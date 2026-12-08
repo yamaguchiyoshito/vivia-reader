@@ -1,0 +1,345 @@
+function textNode(tag, cls, text) {
+  const element = document.createElement(tag);
+  if (cls) element.className = cls;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function hash(value) {
+  let h = 2166136261;
+  for (const ch of value) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return h >>> 0;
+}
+
+function readArticle(detail, routeExcerpt, seed) {
+  if (!Array.isArray(detail.lines)) throw Error('記事の本文を読み取れませんでした');
+  const rows = [], candidates = [];
+  let blockIndent = null;
+  for (const line of detail.lines.slice(1)) {
+    const raw = line.text || '', trimmed = raw.trim();
+    if (!trimmed) continue;
+    const indent = raw.length - raw.trimStart().length;
+    if (blockIndent !== null && indent > blockIndent) continue;
+    blockIndent = null;
+    if (/^(code|table):/.test(trimmed)) { blockIndent = indent; continue; }
+    const content = trimmed.replace(/^>+\s*/, '');
+    if (!content) continue;
+    const prose = content.replace(/\[[^\[\]]+\]|(?:^|\s)#[^\s]+|https?:\/\/\S+/gu, '').trim();
+    if (!prose && !/^\[\[|^\[[*/_~-]+\s/.test(content)) continue;
+    const label = routeExcerpt([{}, {text:content}], Infinity, 1).replace(/(?:^|\s)#[^\s]+/gu,' ').trim();
+    if (!label || /^https?:\/\//i.test(label)) continue;
+    const row = rows.push(label) - 1;
+    if (/^(?:元のChatGPT会話|目次|参考文献|出典|参考リンク|関連リンク|関連ページ|リンク集)(?:$|[：:])/u.test(label) || label===detail.title) continue;
+    for (const match of label.matchAll(/[^。！？!?]+(?:[。！？!?]+[」』”’）)]*|$)/gu)) {
+      const words = match[0].trim();
+      if (words.length < 6 || words.length > 220 || !/[\p{L}]/u.test(words) || /https?:\/\//i.test(words)) continue;
+      const offset = label.indexOf(words,match.index);
+      const weight = (/[。！？!?][」』”’）)]*$/u.test(words) ? 4 : 0) + (words.length>=14 && words.length<=88 ? 3 : 0) + (/^\[[*/_~-]+\s/.test(content) ? -3 : 0);
+      candidates.push({row,offset,words,weight});
+    }
+  }
+  if (!candidates.length) return null;
+  let best = -Infinity, pick;
+  for (const c of candidates) {
+    const rank = c.weight + (c.row>0 && c.row<rows.length-1 ? 1 : 0) + (hash(seed+'|'+detail.title+'|'+c.row+'|'+c.offset)/4294967296)*2;
+    if (rank>best) { best=rank;pick=c; }
+  }
+  const {row,offset,words}=pick;
+  const quote=[words], lead=rows[row].slice(0,offset).trim();
+  let last=row;
+  // Short parallel lines can be read as one passage. Keep their original order.
+  if (!offset && words===rows[row] && words.length<=28 && /[。！？!?]$/u.test(words)) {
+    while (quote.length<3 && rows[last+1]?.length<=30 && /[。！？!?]$/u.test(rows[last+1])) quote.push(rows[++last]);
+  }
+  const tail=rows[row].slice(offset+words.length).trim();
+  return {title:detail.title,quote,before:[...rows.slice(0,row),lead].filter(Boolean),after:[tail,...rows.slice(last+1)].filter(Boolean)};
+}
+
+export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url}) {
+    const deck=pages.slice();
+    for(let i=deck.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [deck[i],deck[j]]=[deck[j],deck[i]];
+    }
+    const opening=deck.findIndex(p=>p.title==='Dance for Two');
+    if(opening>0)[deck[0],deck[opening]]=[deck[opening],deck[0]];
+    const cache=new Map(), pending=new Map(), skipped=new Set(), seed=String(Math.random());
+    async function read(i) {
+      if (skipped.has(i)) return null;
+      if (cache.has(i)) return cache.get(i);
+      if (!pending.has(i)) {
+        const task=(async()=>{
+          const detail=await readPage(deck[i].id,signal);
+          signal.throwIfAborted();
+          const article=readArticle(detail,routeExcerpt,seed);
+          if (!article) { skipped.add(i);return null; }
+          article.position=i;cache.set(i,article);
+          if (cache.size>12) cache.delete(cache.keys().next().value);
+          return article;
+        })().finally(()=>pending.delete(i));
+        pending.set(i,task);
+      }
+      return pending.get(i);
+    }
+    async function seek(start,step,limit) {
+      for (let count=0;count<limit;count++) {
+        signal.throwIfAborted();
+        const i=((start+step*count)%deck.length+deck.length)%deck.length;
+        const article=await read(i);
+        if (article) return article;
+      }
+      return null;
+    }
+    const first=await seek(0,1,deck.length);
+    signal.throwIfAborted();
+    if (!first) { throw Error('一節を表示できる記事がありません。'); }
+    const host=textNode('section','vivia-shidoku');
+    host.setAttribute('aria-label','試読の紙面');body.replaceChildren(host);
+    const root=host.attachShadow({mode:'open'});
+    root.innerHTML='<style>'+style+'</style>'+markup;
+    mount(root,first,signal,(center,dir)=>seek(center.position+dir,dir,deck.length-1),url);
+}
+
+function mount(root,first,signal,findNeighbor,url){
+const el=id=>root.getElementById(id);
+const viewport=el('viewport'),track=el('track'),guide=el('guide');
+const desk=viewport.parentElement;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let center=first, neighbors=new Map(), generation=0;
+let offset=0,gesture=null,settling=false,suppressUntil=0,wheelActive=false,wheelLocked=false,wheelTimer=0;
+const node=textNode;
+function paragraphs(items){const cont=node('div','context');for(const item of items)cont.append(node('p','',item));return cont;}
+function makeSheet(article,active){
+ const sheet=node('article','sheet');
+ sheet.inert=!active;
+ const scroller=node('div','scroll');
+ const page=node('div','page');
+ const lead=node('div','lead'),inner=node('div','lead-inner entering');
+ const heading=node('h2','paper-title entering'), link=node('a','',article.title);
+ link.href=url(article.title);link.target="_blank";link.rel="noopener noreferrer";heading.append(link);lead.append(inner);
+ const excerpt=node('div','excerpt'),quote=node('button','quote');
+ quote.type='button';quote.setAttribute('aria-expanded','false');quote.title='本文を開く';
+ article.quote.forEach(line=>quote.append(node('span','quote-line',line)));
+ const cue=node('span','open-cue','本文を開く');cue.setAttribute('aria-hidden','true');
+ excerpt.append(quote,cue);
+ const tail=node('div','tail entering');
+ page.append(heading,lead,excerpt,tail);scroller.append(page);sheet.append(scroller);
+ quote.addEventListener('click',()=>{
+   if(settling||gesture?.drag)return;
+   if(!inner.childElementCount){inner.append(paragraphs(article.before));tail.append(paragraphs(article.after));}
+   const oldY=quote.getBoundingClientRect().top;
+   const opened=sheet.classList.toggle('open');
+   quote.setAttribute('aria-expanded',String(opened));quote.title=opened?'一節だけに戻す':'本文を開く';
+   if(opened){
+     sheet.style.setProperty('--title-h',heading.offsetHeight+'px');
+     const delta=quote.getBoundingClientRect().top-oldY;
+     scroller.scrollTop+=delta;
+     el('notice').textContent=article.title+' を開きました';
+   }else{scroller.scrollTop=0;el('notice').textContent='一節だけ表示しています';}
+ });
+ return sheet;
+}
+function place(px){offset=px;track.style.transform='translate3d(calc(-100% + '+px+'px),0,0)';}
+function render(previous,fromDirection) {
+ const token=++generation;neighbors=new Map();
+ const empty=()=>{const s=node('article','sheet');s.inert=true;return s;};
+ track.replaceChildren(empty(),makeSheet(center,true),empty());place(0);
+ el('issue').replaceChildren();
+ const failed=new Set();
+ function warning(){
+   const box=el('issue');box.replaceChildren();
+   if(!failed.size)return;
+   box.append('前後の記事を取得できませんでした。');
+   const retry=node('button','','再試行');retry.onclick=()=>{const dirs=[...failed];failed.clear();warning();dirs.forEach(dir=>prepare(dir));};box.append(retry);
+ }
+ async function prepare(dir,known) {
+   const button=el(dir===1?'next':'prev');button.disabled=true;
+   if(dir===1)el('edge').disabled=true;
+   try{
+     const article=known||await findNeighbor(center,dir);
+     if(token!==generation||signal.aborted||!article)return;
+     neighbors.set(dir,article);
+     track.children[dir+1].replaceWith(makeSheet(article,false));
+     button.disabled=false;if(dir===1)el('edge').disabled=false;
+   }catch(err){if(token===generation&&!signal.aborted){failed.add(dir);warning();}}
+ }
+ prepare(-1,fromDirection===1?previous:null);prepare(1,fromDirection===-1?previous:null);
+}
+function finish(direction){
+ if(settling||signal.aborted)return;
+ if(direction&&!neighbors.has(direction))direction=0;
+ if(!direction && Math.abs(offset)<1){place(0);return;}
+ const refocus=direction && track.contains(root.activeElement);
+ settling=true;
+ const target=-direction*viewport.clientWidth;
+ const duration=reduced.matches?0:Math.min(360,Math.max(150,310*Math.abs(target-offset)/viewport.clientWidth));
+ let finished=false;
+ function done(){
+   if(finished||signal.aborted)return;
+   finished=true;clearTimeout(fallback);track.removeEventListener('transitionend',ended);
+   track.style.transition='none';
+   if(direction){
+     const previous=center;center=neighbors.get(direction);render(previous,direction);
+     if(refocus)track.children[1].querySelector('.quote').focus({preventScroll:true});
+     el('notice').textContent='別の記事の一節を表示しました';
+   }else place(0);
+   settling=false;
+ }
+ function ended(e){if(e.target===track&&e.propertyName==='transform')done();}
+ const fallback=setTimeout(done,duration+45);
+ track.addEventListener('transitionend',ended);
+ track.style.transition=duration?'transform '+duration+'ms cubic-bezier(.2,.75,.23,1)':'none';
+ track.getBoundingClientRect();place(target);
+ if(!duration)done();
+}
+function navigate(step){if(!gesture&&!wheelActive&&!guide.open)finish(step);}
+function sizeAnchor(){viewport.style.setProperty('--paper-height',viewport.clientHeight+'px');viewport.style.setProperty('--anchor',Math.round(viewport.clientHeight*.40)+'px');}
+const observer=new ResizeObserver(sizeAnchor);observer.observe(viewport);
+ signal.addEventListener('abort',()=>{observer.disconnect();clearTimeout(wheelTimer);if(guide.open)guide.close();},{once:true});
+sizeAnchor();render();
+el('next').onclick=el('edge').onclick=()=>navigate(1);
+el('prev').onclick=()=>navigate(-1);
+el('help').onclick=()=>guide.showModal();
+root.addEventListener('keydown',e=>{
+ if(guide.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();navigate(e.key==='ArrowRight'?1:-1);}
+});
+desk.addEventListener('click',e=>{
+ if(performance.now()<suppressUntil&&e.detail){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+desk.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||settling||wheelActive||gesture)return;
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:e.timeStamp,velocity:0,drag:false};
+});
+function move(e){
+ const g=gesture;if(!g||e.pointerId!==g.id)return;
+ const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.drag){
+   if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
+   if(Math.abs(dx)<7||Math.abs(dx)<1.15*Math.abs(dy))return;
+   g.drag=true;desk.setPointerCapture(g.id);desk.classList.add('dragging');track.style.transition='none';
+ }
+ if(e.cancelable)e.preventDefault();
+ const dt=e.timeStamp-g.lastTime;
+ if(dt>0)g.velocity=(e.clientX-g.lastX)/dt;
+ g.lastX=e.clientX;g.lastTime=e.timeStamp;
+ place(neighbors.has(-Math.sign(dx)) ? Math.max(-viewport.clientWidth,Math.min(viewport.clientWidth,dx)) : 0);
+}
+function endPointer(e,cancelled){
+ const g=gesture;if(!g||e.pointerId!==g.id)return;
+ gesture=null;
+ if(!g.drag)return;
+ desk.classList.remove('dragging');
+ if(desk.hasPointerCapture(g.id))desk.releasePointerCapture(g.id);
+ suppressUntil=performance.now()+180;
+ const sufficientlyFar=Math.abs(offset)>=Math.min(110,viewport.clientWidth*.18);
+ const flick=Math.abs(offset)>28&&e.timeStamp-g.lastTime<90&&Math.sign(offset)===Math.sign(g.velocity)&&Math.abs(g.velocity)>.55;
+ finish(!cancelled&&(sufficientlyFar||flick)?-Math.sign(offset):0);
+}
+window.addEventListener('pointermove',move,{passive:false,signal});
+window.addEventListener('pointerup',e=>endPointer(e,false),{signal});
+window.addEventListener('pointercancel',e=>endPointer(e,true),{signal});
+desk.addEventListener('lostpointercapture',e=>{if(e.target===desk)endPointer(e,true);},{signal});
+function wheelEnd(){
+ clearTimeout(wheelTimer);
+ wheelTimer=setTimeout(()=>{
+   if(wheelActive){wheelActive=false;finish(Math.abs(offset)>=Math.min(60,viewport.clientWidth*.11)?-Math.sign(offset):0);}
+   wheelLocked=false;
+ },160);
+}
+desk.addEventListener('wheel',e=>{
+ if(e.ctrlKey||gesture||guide.open)return;
+ const dx=e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+ if(!dx||(!e.shiftKey&&Math.abs(dx)<Math.abs(e.deltaY)*1.15))return;
+ e.preventDefault();
+ if(wheelLocked||settling){wheelLocked=true;wheelEnd();return;}
+ wheelActive=true;track.style.transition='none';
+ const multiplier=e.deltaMode===1?16:e.deltaMode===2?viewport.clientWidth:1;
+ if(!neighbors.has(Math.sign(dx))&&!offset){wheelActive=false;return;}
+ const maximum=viewport.clientWidth;
+ place(Math.max(-maximum,Math.min(maximum,offset-dx*multiplier)));
+ if(Math.abs(offset)>=Math.min(145,maximum*.25)){
+   wheelActive=false;wheelLocked=true;finish(-Math.sign(offset));
+ }
+ wheelEnd();
+},{passive:false});
+
+}
+const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">前へ</button><button id=\"next\">次へ</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const style=`
+*{box-sizing:border-box}
+:host{--paper:#fffefa;--ink:#292b29;--green:#244c3d;--muted:#636b63;--line:#dfdfd6;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
+:host{margin:0;color:var(--ink);background:var(--paper);font:16px var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.reader{height:100vh;height:100dvh;min-height:240px;display:grid;grid-template-rows:62px minmax(0,1fr) 63px;overflow:hidden}
+.mast,.foot{display:flex;align-items:center;padding-inline:clamp(20px,5vw,80px)}
+.mast{background:#fff;border-bottom:1px solid var(--line);gap:18px;z-index:3}
+.brand{font:600 31px/1 Georgia,"Times New Roman",serif;letter-spacing:-.075em;color:var(--green)}
+.tab{font:600 15px/1 var(--serif);letter-spacing:.12em;border-left:1px solid var(--line);padding-left:18px}
+.help{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:14px;padding:10px 0 10px 10px;text-underline-offset:5px}
+.help:hover,.foot button:hover{text-decoration:underline}
+.desk{position:relative;overflow:hidden;background:#f7f6f0}
+.viewport{position:absolute;inset:0 12px 0 0;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
+.track{height:100%;width:100%;display:flex;transform:translate3d(-100%,0,0);will-change:transform}
+.sheet{height:100%;flex:0 0 100%;min-width:0;background:var(--paper);border-right:1px solid var(--line);overflow:hidden}
+.scroll{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior-y:contain}
+.scroll::-webkit-scrollbar{display:none}
+.page{width:min(510px,calc(100% - 88px));margin:auto;font-family:var(--serif);line-break:strict;overflow-wrap:anywhere}
+.lead{height:var(--anchor);display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;overflow:hidden}
+.sheet.open .lead{height:auto;min-height:var(--anchor);visibility:visible;overflow:visible}
+.lead-inner{padding:28px 0 25px}
+h1{font:600 24px/1.55 var(--serif);color:var(--green);margin:0 0 15px;letter-spacing:.025em}
+.context{font:400 16px/1.85 var(--serif);letter-spacing:.018em}
+.context p{margin:0}
+.context p+p{margin-top:.45em}
+.excerpt{position:relative}
+.quote{position:relative;display:block;border:0;padding:0;background:none;text-align:left;width:100%;font:400 22px/42px var(--serif);letter-spacing:.015em;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.quote-line{display:block}
+.excerpt::before{content:"";position:absolute;top:6px;bottom:6px;left:-17px;width:2px;background:var(--green);opacity:0;transition:opacity 240ms}
+.open .excerpt::before{opacity:1}
+.open-cue{position:absolute;left:0;top:100%;padding-top:9px;font:13px/1.6 var(--sans);letter-spacing:.045em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity 140ms}
+.quote:focus-visible+.open-cue{opacity:1}
+@media(hover:hover){.quote:hover+.open-cue{opacity:1}}
+@media(hover:none){.open-cue{opacity:1}}
+.open .open-cue{display:none}
+.tail{display:none;padding:27px 0 56px}
+.open .tail{display:block}
+.open .entering{animation:appear 240ms ease-out both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+.edge{touch-action:pan-y pinch-zoom;position:absolute;inset:0 0 0 auto;width:34px;background:transparent;border:0;padding:0;z-index:1}
+.edge::after{content:"";position:absolute;right:0;top:0;bottom:0;width:12px;background:linear-gradient(to right,#dcdcd3 0,#eae9e1 2px,#f8f7f1 6px,#faf9f4 100%);transition:width 180ms ease-out}
+.edge:hover::after,.edge:focus-visible::after{width:20px}
+.edge:focus-visible{outline-offset:-4px}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.foot{border-top:1px solid var(--line);justify-content:space-between;background:#fff}
+.counter{font:15px/1.3 Georgia,"Times New Roman",serif;letter-spacing:.1em;font-variant-numeric:tabular-nums;color:#586258}
+.counter .sep{color:#9b9f95;padding:0 .42em}
+.nav{display:flex;align-items:center;gap:10px}
+.foot button{min-height:42px;min-width:48px;font-size:14px;border:0;background:none;color:var(--green);padding:6px 8px;text-underline-offset:5px}
+dialog{background:var(--paper);color:var(--ink);max-width:min(90vw,390px);border:1px solid var(--line);padding:28px;border-radius:2px}
+dialog::backdrop{background:#18251d38}
+dialog h2{font:600 20px var(--serif);color:var(--green);margin:0 0 14px}
+dialog p{font-size:15px;line-height:1.85;margin:9px 0}
+dialog button{font-size:14px;background:transparent;padding:6px 14px;border:1px solid var(--line);margin-top:10px}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:620px){.reader{grid-template-rows:51px minmax(0,1fr) calc(53px + env(safe-area-inset-bottom))}.foot{padding-bottom:env(safe-area-inset-bottom)}.page{width:calc(100% - 56px)}.quote{font-size:clamp(18px,5.4vw,22px);line-height:1.85}.mast{gap:13px}.brand{font-size:28px}.tab{padding-left:13px}.lead-inner{padding-block:18px 21px}h1{font-size:21px;margin-bottom:12px}.excerpt::before{left:-13px}.tail{padding-top:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.reader{position:relative;height:clamp(340px,72vh,770px);height:clamp(340px,72dvh,770px);min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.foot{min-height:48px;padding:2px clamp(15px,3vw,42px);border-bottom:1px solid var(--line);gap:7px}
+.foot .help{margin:0 auto 0 0}
+.paper-title{display:none}
+.open .paper-title{display:block;position:sticky;top:0;z-index:1;background:var(--paper);padding:16px 0 10px;margin:0;font:600 24px/1.5 var(--serif)}
+.paper-title a{color:var(--green);text-decoration:none}
+.paper-title a:hover{text-decoration:underline;text-underline-offset:.18em}
+.open .lead{min-height:max(0px,calc(var(--anchor) - var(--title-h)))}
+.open .tail{min-height:calc(var(--paper-height) - var(--anchor))}
+.lead-inner{padding:8px 0 24px}
+.quote{color:var(--ink)}
+.blank{margin:0;text-align:center;padding-top:var(--anchor);font:15px var(--sans);color:var(--muted)}
+button:disabled{opacity:.4;cursor:default}
+.issue:empty{display:none}.issue{margin:0;padding:5px 12px;font:14px var(--sans);color:var(--ink)}
+.issue button{margin-left:8px;font:inherit;color:var(--green);background:none;border:0;text-decoration:underline}
+@media(max-width:620px){.reader{height:clamp(310px,68dvh,640px)}.open .paper-title{font-size:20px}}
+`;

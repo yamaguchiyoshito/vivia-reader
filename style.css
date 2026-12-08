@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --vv-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --vv-sans: "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+  --vv-ink: #25392e;
+  --vv-padding: clamp(12px, 2vw, 24px);
+  --vivia-ui-sheet: #f5f4ed;
+}
+* {box-sizing:border-box}
+body {margin:0; min-height:100dvh; color:var(--vv-ink); background:#f4f3ed; font-family:var(--vv-sans)}
+a {color:inherit}
+:focus-visible {outline:2px solid #35644b; outline-offset:4px}
+.masthead {background:#fffefa; border-bottom:1px solid #d9dbd0}
+.bar {display:flex; align-items:center; gap:clamp(20px,4vw,52px); max-width:1232px; min-height:72px; margin:auto; padding:0 clamp(16px,3vw,32px)}
+.wordmark {display:inline-flex; align-items:center; gap:10px; text-decoration:none; font:600 34px/.95 Georgia,serif; letter-spacing:-.07em}
+.wordmark img {border-radius:3px}
+.tabs {display:flex; align-self:stretch; gap:clamp(12px,2.4vw,28px)}
+.tabs a {position:relative; display:grid; align-content:center; padding-inline:8px; color:#617064; font:600 16px/1.5 var(--vv-serif); text-decoration:none; letter-spacing:.08em}
+.tabs a[aria-current=page] {color:#213b2d}
+.tabs a[aria-current=page]::after {content:""; position:absolute; bottom:0; left:4px; right:4px; height:3px; background:#354d3c}
+.original {margin-left:auto; white-space:nowrap; font-size:13px; color:#53645a; text-decoration:none}
+.original:hover,.wordmark:hover {text-decoration:underline; text-underline-offset:4px}
+main {max-width:1232px; margin:clamp(16px,3vw,36px) auto; padding:0 clamp(12px,2.5vw,32px)}
+main>section {background:#fffefa; border:1px solid #d6d9cf}
+.vivia-shidoku {display:block}
+#vivia-project-rail {display:block; width:100%; margin:auto}
+.status {margin:0; padding:32px; font-size:15px; line-height:1.7}
+.status button {font:inherit; color:inherit; margin-left:10px}
+@media (max-width:620px) {
+  .bar {gap:18px; min-height:58px}
+  .wordmark {font-size:27px; gap:6px}
+  .wordmark img {width:28px; height:28px}
+  .tabs {gap:4px}
+  .tabs a {padding-inline:7px}
+  .original {font-size:12px}
+  main {margin:12px auto; padding:0 7px}
+}
