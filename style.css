@@ -10,7 +10,7 @@
 body {margin:0; min-height:100dvh; color:var(--vv-ink); background:#f4f3ed; font-family:var(--vv-sans)}
 a {color:inherit}
 :focus-visible {outline:2px solid #35644b; outline-offset:4px}
-.masthead {background:#fffefa; border-bottom:1px solid #d9dbd0}
+.masthead {position:sticky; top:0; z-index:4; background:#fffefa; border-bottom:1px solid #d9dbd0}
 .bar {display:flex; align-items:center; gap:clamp(20px,4vw,52px); max-width:1232px; min-height:72px; margin:auto; padding:0 clamp(16px,3vw,32px)}
 .wordmark {display:inline-flex; align-items:center; gap:10px; text-decoration:none; font:600 34px/.95 Georgia,serif; letter-spacing:-.07em}
 .wordmark img {border-radius:3px}
@@ -21,7 +21,7 @@ a {color:inherit}
 .original {margin-left:auto; white-space:nowrap; font-size:13px; color:#53645a; text-decoration:none}
 .original:hover,.wordmark:hover {text-decoration:underline; text-underline-offset:4px}
 main {max-width:1232px; margin:clamp(16px,3vw,36px) auto; padding:0 clamp(12px,2.5vw,32px)}
-main>section {background:#fffefa; border:1px solid #d6d9cf}
+main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9cf}
 .vivia-shidoku {display:block}
 #vivia-project-rail {display:block; width:100%; margin:auto}
 .status {margin:0; padding:32px; font-size:15px; line-height:1.7}
