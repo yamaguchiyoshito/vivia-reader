@@ -4,20 +4,32 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './article
 
 const panels = new Map();
 const loads = new Map();
-let catalogRequest;
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景']]);
+const requests = new Map();
 
-function catalog() {
-  if (!catalogRequest) {
-    catalogRequest = fetch(new URL('./data/catalog.json', import.meta.url)).then(response => {
+function snapshot(name) {
+  if (!requests.has(name)) {
+    const request = fetch(new URL('./data/' + name + '.json', import.meta.url)).then(response => {
       if (!response.ok) throw Error('記事一覧を読み込めませんでした。');
       return response.json();
-    }).catch(error => { catalogRequest = undefined; throw error; });
+    }).catch(error => { requests.delete(name); throw error; });
+    requests.set(name, request);
   }
-  return catalogRequest;
+  return requests.get(name);
 }
 
 async function mount(tab, panel, signal) {
-  const pages = await catalog();
+  if (tab === 'map') {
+    const [module, data] = await Promise.all([import('./map.js'), snapshot('landscape')]);
+    module.mountMap(panel, data, signal);
+    return;
+  }
+  if (tab === 'rain') {
+    const [module, data] = await Promise.all([import('./rain.js'), snapshot('landscape')]);
+    module.mountRain(panel, data.pages, signal);
+    return;
+  }
+  const pages = await snapshot('catalog');
   if (tab === 'shidoku') {
     await mountReader(panel, pages, {signal, readPage, routeExcerpt, url: sourceURL});
     return;
@@ -31,8 +43,9 @@ async function mount(tab, panel, signal) {
 }
 
 function show() {
-  const tab = location.hash === '#rail' ? 'rail' : 'shidoku';
-  for (const name of ['shidoku', 'rail']) {
+  const requested = location.hash.slice(1);
+  const tab = tabs.has(requested) ? requested : 'shidoku';
+  for (const name of tabs.keys()) {
     const panel = document.getElementById(name);
     panels.set(name, panel);
     panel.hidden = name !== tab;
@@ -40,7 +53,7 @@ function show() {
     if (name === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  document.title = (tab === 'rail' ? '最大路線図' : '試読') + ' | vivia.';
+  document.title = tabs.get(tab) + ' | vivia.';
   if (loads.has(tab)) return;
   const panel = panels.get(tab);
   const controller = new AbortController();

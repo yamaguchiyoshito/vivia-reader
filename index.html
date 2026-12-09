@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f1eee5">
-<meta name="description" content="vivia. の記事を、一節から、あるいは最大路線図の駅から読む。">
-<title>試読と路線 | vivia.</title>
+<meta name="description" content="vivia. の記事を、一節、路線図、島の地図、雨景から読む。">
+<title>vivia. 閲覧版</title>
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
@@ -17,6 +17,8 @@
     <nav class="tabs" aria-label="記事の読み方">
       <a href="#shidoku" id="link-shidoku" aria-current="page" aria-controls="shidoku">試読</a>
       <a href="#rail" id="link-rail" aria-controls="rail">路線</a>
+      <a href="#map" id="link-map" aria-controls="map">地図</a>
+      <a href="#rain" id="link-rain" aria-controls="rain">雨景</a>
     </nav>
     <a class="original" href="https://scrapbox.io/vivia/" target="_blank" rel="noopener noreferrer">vivia. 本体 <span aria-hidden="true">↗</span></a>
   </div>
@@ -24,6 +26,8 @@
 <main>
   <section id="shidoku" aria-labelledby="link-shidoku"></section>
   <section id="rail" aria-labelledby="link-rail" hidden></section>
+  <section id="map" aria-labelledby="link-map" hidden></section>
+  <section id="rain" aria-labelledby="link-rain" hidden></section>
   <noscript>記事を操作するにはJavaScriptを有効にしてください。</noscript>
 </main>
 </body>

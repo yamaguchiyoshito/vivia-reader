@@ -35,3 +35,18 @@ main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9
   .original {font-size:12px}
   main {margin:12px auto; padding:0 7px}
 }
+
+#vivia-project-topic-map {
+  --vv-paper:#fffefa; --vv-rule:#d6d9cf; --vv-subtle:#53645a;
+  --vv-accent:#285c47; --vv-field:#f3f5ef;
+}
+.ukei {display:block; width:100%; min-width:0}
+@media (max-width:480px) {
+  .bar {display:grid; grid-template-columns:1fr auto; gap:0; padding-top:7px}
+  .wordmark {justify-self:start}
+  .original {grid-row:1; grid-column:2}
+  .tabs {grid-row:2; grid-column:1/-1; justify-content:space-between; gap:0}
+  .tabs a {flex:1; min-height:42px; text-align:center}
+  .tabs a[aria-current=page]::after {left:18%; right:18%}
+  main>section {scroll-margin-top:90px}
+}
