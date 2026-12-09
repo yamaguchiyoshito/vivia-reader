@@ -26,7 +26,7 @@ main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9
 #vivia-project-rail {display:block; width:100%; margin:auto}
 .status {margin:0; padding:32px; font-size:15px; line-height:1.7}
 .status button {font:inherit; color:inherit; margin-left:10px}
-@media (max-width:620px) {
+@media (max-width:900px) {
   .bar {gap:18px; min-height:58px}
   .wordmark {font-size:27px; gap:6px}
   .wordmark img {width:28px; height:28px}
@@ -41,7 +41,7 @@ main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9
   --vv-accent:#285c47; --vv-field:#f3f5ef;
 }
 .ukei {display:block; width:100%; min-width:0}
-@media (max-width:620px) {
+@media (max-width:900px) {
   .bar {display:grid; grid-template-columns:1fr auto; gap:0; padding-top:7px}
   .wordmark {justify-self:start}
   .original {grid-row:1; grid-column:2}
@@ -49,4 +49,13 @@ main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9
   .tabs a {flex:1; min-height:42px; text-align:center}
   .tabs a[aria-current=page]::after {left:18%; right:18%}
   main>section {scroll-margin-top:90px}
+}
+
+@media (min-width:901px){
+  .tabs{gap:clamp(2px,1.4vw,22px)}.tabs a{white-space:nowrap}
+}
+@media (max-width:540px){
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tabs a{min-height:36px}
+  main>section{scroll-margin-top:124px}
 }

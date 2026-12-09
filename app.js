@@ -2,11 +2,11 @@ import { mountReader } from './reader.js?v=4259f8f72ac9';
 import { mountWhole, network } from './rail.js';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
 
-import { savedPassage } from './passages.js';
+import { savedPassage, passageChange } from './passages.js';
 
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -20,7 +20,29 @@ function snapshot(name) {
   return requests.get(name);
 }
 
+const relationTabs = {
+  trail: () => import('./trail.js'),
+  islands: () => import('./islands.js'),
+  discovery: () => import('./discovery.js')
+};
+let relations;
+function loadRelations() {
+  if (!relations) {
+    relations = Promise.all([import('./relations.js'), snapshot('shelf'), snapshot('connections'),
+      snapshot('catalog'), snapshot('landscape')])
+      .then(([module, books, links, catalog, landscape]) =>
+        module.relationModel(books, links, catalog, landscape.pages))
+      .catch(error => { relations = null; throw error; });
+  }
+  return relations;
+}
+
 async function mount(tab, panel, signal, resumeId) {
+  if (Object.hasOwn(relationTabs, tab)) {
+    const [module, model] = await Promise.all([relationTabs[tab](), loadRelations()]);
+    if (!signal.aborted) module.mount(panel, model, signal);
+    return;
+  }
   if (tab === 'shoka') {
     const [module, books] = await Promise.all([import('./shelf.js'), snapshot('shelf')]);
     module.mountShelf(panel, books, signal);
@@ -86,5 +108,18 @@ function show() {
   });
 }
 
+// The discovery view can start from the article most recently read in this tab.
+window.addEventListener(passageChange, event => {
+  try { sessionStorage.setItem('vivia-reader:last-article', JSON.stringify({id:event.detail})); } catch {}
+});
+document.addEventListener('click', event => {
+  if (event.defaultPrevented) return;
+  const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+  if (!link || link.origin !== 'https://scrapbox.io' || !link.pathname.startsWith('/vivia/')) return;
+  try {
+    const title = decodeURIComponent(link.pathname.slice('/vivia/'.length)).replace(/_/g, ' ');
+    if (title) sessionStorage.setItem('vivia-reader:last-article', JSON.stringify({title}));
+  } catch {}
+});
 window.addEventListener('hashchange', show);
 show();
