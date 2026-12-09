@@ -730,7 +730,7 @@ for(const q of o.bays){
 const is=q===bay,detail=chosen&&is?v2:0,amount=reveal*(o.visible?1:ramp(.18,.75,focus))*opacity*(is?1:1-.91*ramp(.08,.98,v2));
 if(amount>.003)terrain(q,q.color,amount,false);
 const names=ramp(.72,.97,focus)*(1-(is?0:1)*ramp(.03,.48,v2));
-label(q.b,sx(q.x),sy(q.y),names,level===1,.80+.2*names+.10*detail);
+label(q.b,sx(q.x),sy(q.y),names,level===1&&(!frame||progress<=1),.80+.2*names+.10*detail);
 const pins=amount*ramp(.56,.97,focus)*(is?1:1-ramp(.12,.91,v2)),text=ramp(.42,.98,detail);
 const rad=blend(W<480?2.65:3.35,5.6,detail);
 for(const a of q.pins){
@@ -823,7 +823,7 @@ function openIslandArticle(id){
   travel(2);
 }
 function expand(q,a){
-if(frame||level!==1)return;
+if(level!==1||(frame&&progress>1))return;
 bay=q;active=a||q.selected||q.pins.find(v=>v.third>=0&&data.titles[v.id].includes(q.title))||q.pins[0];
 travel(2);
 }
