@@ -1,4 +1,4 @@
-import { mountReader } from './reader.js';
+import { mountReader } from './reader.js?v=4259f8f72ac9';
 import { mountWhole, network } from './rail.js';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
 
