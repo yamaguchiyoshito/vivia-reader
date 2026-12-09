@@ -1,3 +1,5 @@
+import {rememberPassage} from './passages.js';
+
 function textNode(tag, cls, text) {
   const element = document.createElement(tag);
   if (cls) element.className = cls;
@@ -11,7 +13,7 @@ function hash(value) {
   return h >>> 0;
 }
 
-function readArticle(detail, routeExcerpt, seed) {
+function readArticle(detail, routeExcerpt, seed, preferredText) {
   if (!Array.isArray(detail.lines)) throw Error('記事の本文を読み取れませんでした');
   const rows = [], candidates = [];
   let blockIndent = null;
@@ -44,6 +46,10 @@ function readArticle(detail, routeExcerpt, seed) {
     const rank = c.weight + (c.row>0 && c.row<rows.length-1 ? 1 : 0) + (hash(seed+'|'+detail.title+'|'+c.row+'|'+c.offset)/4294967296)*2;
     if (rank>best) { best=rank;pick=c; }
   }
+  if (preferredText) {
+    const firstLine = preferredText.split('\n')[0];
+    pick = candidates.find(c=>c.words===firstLine) || pick;
+  }
   const {row,offset,words}=pick;
   const quote=[words], lead=rows[row].slice(0,offset).trim();
   let last=row;
@@ -55,13 +61,14 @@ function readArticle(detail, routeExcerpt, seed) {
   return {title:detail.title,quote,before:[...rows.slice(0,row),lead].filter(Boolean),after:[tail,...rows.slice(last+1)].filter(Boolean)};
 }
 
-export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url}) {
+export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,resume}) {
     const deck=pages.slice();
     for(let i=deck.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
       [deck[i],deck[j]]=[deck[j],deck[i]];
     }
-    const opening=deck.findIndex(p=>p.title==='Dance for Two');
+    const requested=resume ? deck.findIndex(p=>p.id===resume.id) : -1;
+    const opening=requested>=0 ? requested : deck.findIndex(p=>p.title==='Dance for Two');
     if(opening>0)[deck[0],deck[opening]]=[deck[opening],deck[0]];
     const cache=new Map(), pending=new Map(), skipped=new Set(), seed=String(Math.random());
     async function read(i) {
@@ -71,8 +78,11 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url})
         const task=(async()=>{
           const detail=await readPage(deck[i].id,signal);
           signal.throwIfAborted();
-          const article=readArticle(detail,routeExcerpt,seed);
+          const prior=resume?.id===deck[i].id ? resume.passage : null;
+          const articleSeed=prior?.seed || seed;
+          const article=readArticle(detail,routeExcerpt,articleSeed,prior?.text);
           if (!article) { skipped.add(i);return null; }
+          article.id=deck[i].id;article.seed=articleSeed;
           article.position=i;cache.set(i,article);
           if (cache.size>12) cache.delete(cache.keys().next().value);
           return article;
@@ -98,6 +108,7 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url})
     const root=host.attachShadow({mode:'open'});
     root.innerHTML='<style>'+style+'</style>'+markup;
     mount(root,first,signal,(center,dir)=>seek(center.position+dir,dir,deck.length-1),url);
+    if(resume?.id===first.id)root.querySelector('.sheet:not([inert]) .quote').click();
 }
 
 function mount(root,first,signal,findNeighbor,url){
@@ -131,6 +142,7 @@ function makeSheet(article,active){
    const opened=sheet.classList.toggle('open');
    quote.setAttribute('aria-expanded',String(opened));quote.title=opened?'一節だけに戻す':'本文を開く';
    if(opened){
+     rememberPassage(article.id,article.seed,article.quote);
      sheet.style.setProperty('--title-h',heading.offsetHeight+'px');
      const delta=quote.getBoundingClientRect().top-oldY;
      scroller.scrollTop+=delta;

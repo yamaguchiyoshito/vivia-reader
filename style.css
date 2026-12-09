@@ -41,7 +41,7 @@ main>section {scroll-margin-top:88px; background:#fffefa; border:1px solid #d6d9
   --vv-accent:#285c47; --vv-field:#f3f5ef;
 }
 .ukei {display:block; width:100%; min-width:0}
-@media (max-width:480px) {
+@media (max-width:620px) {
   .bar {display:grid; grid-template-columns:1fr auto; gap:0; padding-top:7px}
   .wordmark {justify-self:start}
   .original {grid-row:1; grid-column:2}

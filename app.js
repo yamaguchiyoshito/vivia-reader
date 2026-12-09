@@ -2,9 +2,11 @@ import { mountReader } from './reader.js';
 import { mountWhole, network } from './rail.js';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
 
+import { savedPassage } from './passages.js';
+
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -18,7 +20,12 @@ function snapshot(name) {
   return requests.get(name);
 }
 
-async function mount(tab, panel, signal) {
+async function mount(tab, panel, signal, resumeId) {
+  if (tab === 'shoka') {
+    const [module, books] = await Promise.all([import('./shelf.js'), snapshot('shelf')]);
+    module.mountShelf(panel, books, signal);
+    return;
+  }
   if (tab === 'map') {
     const [module, data] = await Promise.all([import('./map.js'), snapshot('landscape')]);
     module.mountMap(panel, data, signal);
@@ -31,7 +38,8 @@ async function mount(tab, panel, signal) {
   }
   const pages = await snapshot('catalog');
   if (tab === 'shidoku') {
-    await mountReader(panel, pages, {signal, readPage, routeExcerpt, url: sourceURL});
+    const resume=resumeId ? {id:resumeId, passage:savedPassage(resumeId)} : null;
+    await mountReader(panel, pages, {signal, readPage, routeExcerpt, url: sourceURL, resume});
     return;
   }
   const host = document.createElement('div');
@@ -44,6 +52,7 @@ async function mount(tab, panel, signal) {
 
 function show() {
   const requested = location.hash.slice(1);
+  const resumeId = /^shidoku\/([a-f0-9]{24})$/.exec(requested)?.[1];
   const tab = tabs.has(requested) ? requested : 'shidoku';
   for (const name of tabs.keys()) {
     const panel = document.getElementById(name);
@@ -54,7 +63,8 @@ function show() {
     else link.removeAttribute('aria-current');
   }
   document.title = tabs.get(tab) + ' | vivia.';
-  if (loads.has(tab)) return;
+  if (resumeId) loads.get('shidoku')?.abort();
+  else if (loads.has(tab)) return;
   const panel = panels.get(tab);
   const controller = new AbortController();
   loads.set(tab, controller);
@@ -63,7 +73,8 @@ function show() {
   status.setAttribute('role', 'status');
   status.textContent = '記事を読み込み中…';
   panel.replaceChildren(status);
-  mount(tab, panel, controller.signal).catch(() => {
+  mount(tab, panel, controller.signal, resumeId).catch(() => {
+    if (controller.signal.aborted || loads.get(tab) !== controller) return;
     controller.abort();
     loads.delete(tab);
     status.textContent = '記事を読み込めませんでした。';

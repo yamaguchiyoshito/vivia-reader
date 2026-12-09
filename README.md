@@ -1,6 +1,6 @@
 # vivia. 閲覧版
 
-[試読](https://yamaguchiyoshito.github.io/vivia-reader/#shidoku) · [最大路線図](https://yamaguchiyoshito.github.io/vivia-reader/#rail) · [地図](https://yamaguchiyoshito.github.io/vivia-reader/#map) · [雨景](https://yamaguchiyoshito.github.io/vivia-reader/#rain) · [vivia. 本体](https://scrapbox.io/vivia/)
+[試読](https://yamaguchiyoshito.github.io/vivia-reader/#shidoku) · [最大路線図](https://yamaguchiyoshito.github.io/vivia-reader/#rail) · [地図](https://yamaguchiyoshito.github.io/vivia-reader/#map) · [雨景](https://yamaguchiyoshito.github.io/vivia-reader/#rain) · [書架](https://yamaguchiyoshito.github.io/vivia-reader/#shoka) · [vivia. 本体](https://scrapbox.io/vivia/)
 
 vivia. の記事を読むための独立した静的サイトです。公開時に取得した記事と内部リンクを収録しています。
 
@@ -8,6 +8,7 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 - **路線**は記事の内部リンクを無向の接続として組み立てた最大連結成分を、全駅表示で開きます。駅のホバーで一時表示、クリックで選択。出発駅と行き先を選ぶと区間を強調表示します。記事の題名から元ページを開けます。
 - **地図**は、記事の題名と抜粋から共通の話題を選び、276記事を8つの島に配置します。「時間」の島を選ぶと「体験」と「UI」が分離します。分かれた島を選ぶとその中にズームし、話題を押すと記事名と抜粋を読めます。「時間の島へ戻る」で同じ位置に戻ります。「島の記事に近づく」からは選択中の島に直接入れます。
 - **雨景**は545件の記事名から選んだ題名を縦書きで降らせます。ホバーやキーボードフォーカスで記事をプレビューでき、クリック・タップ・Enterで元記事を開きます。再生・一時停止、記事の入れ替え、前景／中景／背景のピント切り替え、雨量・速さ・風景の設定、全画面表示に対応します。
+- **書架**は546件の記事を日本時間の登録日別に収めた11日分の本棚です。最新の棚から始まり、背表紙を選ぶと題名と冒頭の抜粋が手元のカードに現れます。左右の矢印キーでも本を選べます。同じブラウザで試読の本文を開いた本には、その一節と「ここから読む」が表示されます。
 
 ## データと実装
 
@@ -16,6 +17,8 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 記事のID、題名と路線内のリンクを `data/catalog.json` に、本文行と代表画像の参照先を記事ごとのJSONに収録しています。記事本文は同じサイトから読み、記事の画像は元の配信先を参照します。
 
 地図と雨景は同じ日の公開記事一覧から、設定ページなどを除いた545件を使います。`data/landscape.json` は両タブで共有する題名・抜粋・画像参照と、地図の話題別記事・島の分類を保持します。地図に載る記事は少なくとも一つの採用話題に該当した276件です。一つの記事が複数の島に属することがあります。公開記事一覧のJSONから `node scripts/build-landscape.mjs page-list.json data/landscape.json` で再生成できます。
+
+書架は同日午後に取得した `created` を使い、入荷日の中では登録時刻の早い順に並べます。記事IDごとに一冊を収録し、登録日不明の本は専用の棚にまとめます。公開記事一覧から `node scripts/build-shelf.mjs pages.json data/shelf.json [openings.json]` で再生成できます。任意の補完ファイルは記事IDをキー、題名を除く本文行の配列を値とします。試読で開いた一節はそのブラウザに記録されます。
 
 各タブの操作・描画は元のvivia.モジュールを移植し、データ取得と起動処理をこのサイトに合わせています。アイコンは [vivia Design System](https://github.com/yamaguchiyoshito/vivia-design-system) のブランド資産を使用しています。
 
