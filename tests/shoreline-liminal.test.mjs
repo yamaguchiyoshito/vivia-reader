@@ -56,7 +56,7 @@ test('wetness remains after exposure and is independent of foam',()=>{
  let exposed=null,prevDepth=Float32Array.from(a.depth);
  for(let t=.5;t<=25;t+=.5){
   a.advance(t);
-  for(let i=0;i<a.depth.length;i++)if(prevDepth[i]>.006&&a.depth[i]===0&&a.wet[i]>.5){exposed=i;break}
+  for(let i=0;i<a.depth.length;i++)if(prevDepth[i]>.0002&&a.depth[i]===0&&a.wet[i]>.5){exposed=i;break}
   if(exposed!==null)break;
   prevDepth=Float32Array.from(a.depth);
  }

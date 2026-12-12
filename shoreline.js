@@ -12,8 +12,10 @@ export function mount(panel,world,signal){
  const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ波際に言葉は現れていません。'));
  ui.controls.append(history);
  const reveal=control('言葉を表示',null,()=>{model.add(ui.clock.seconds,limit(),true);ui.paint()});reveal.hidden=true;ui.bottom.append(reveal);
- let field=null,frame=0;
+ let field=null,frame=0,drawing=false;
  function draw({ctx,W,H,t,staticMode}){
+  if(drawing)return;drawing=true;
+  try{
   const started=performance.now();
   // Initial grid stays fixed for the lifetime of the physical scene, including fullscreen.
   if(!field){const [cols,rows]=W<S.mobileBreakpoint?L.fields.mobileGrid:L.fields.desktopGrid;field=createSurfaceFields(model.waves,model.seed,cols,rows)}
@@ -35,7 +37,7 @@ export function mount(panel,world,signal){
    if(!rec){
     const b=node('button','world-word shore-word',a.title);b.type='button';b.title=a.title;
     rec={button:b,hover:false,focus:false};
-    const syncHold=()=>{model.hold(w,rec.hover||rec.focus,ui.clock.seconds);if(!ui.active)ui.paint()};
+    const syncHold=()=>{model.hold(w,rec.hover||rec.focus,ui.clock.seconds);if(!ui.active&&!drawing)ui.paint()};
     b.addEventListener('pointerenter',()=>{rec.hover=true;syncHold()},{signal});
     b.addEventListener('pointerleave',()=>{rec.hover=false;syncHold()},{signal});
     b.addEventListener('focus',()=>{rec.focus=true;syncHold()},{signal});
@@ -53,6 +55,7 @@ export function mount(panel,world,signal){
   }
   ui.stage.dataset.shoreFrame=String(++frame);ui.stage.dataset.shoreRenderMs=(performance.now()-started).toFixed(2);
   ui.stage.dataset.shoreTime=t.toFixed(4);ui.stage.dataset.shoreWhite=renderer.whiteAreaRatio.toFixed(5);ui.stage.dataset.shoreGrid=field.cols+'x'+field.rows;
+  }finally{drawing=false}
  }
  ui.start({render:draw,onStatic:()=>{if(ui.reduced&&!model.words.length)model.add(ui.clock.seconds,limit(),true)}});
 }
