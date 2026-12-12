@@ -227,17 +227,17 @@ el('shuffle').onclick=async()=>{
  const button=el('shuffle');
  shuffling=true;button.disabled=true;button.setAttribute('aria-busy','true');
  el('notice').textContent='別の記事を探しています';
- button.textContent='探索中…';
+ 
  try{
    const article=await randomArticle(center);
    if(signal.aborted)return;
    if(!article){el('notice').textContent='別の記事がありません';el('issue').append(node('span','',' 別の記事がありません。'));return;}
    center=article;track.style.transition='none';render();
-   el('notice').textContent='シャッフルで別の記事の一節を表示しました';
+   el('notice').textContent='別の記事の一節を表示しました';
  }catch(err){
-   if(!signal.aborted){el('notice').textContent='シャッフルに失敗しました';el('issue').append(node('span','',' シャッフルに失敗しました。もう一度お試しください。'));}
+   if(!signal.aborted){el('notice').textContent='記事の取得に失敗しました';el('issue').append(node('span','',' 記事の取得に失敗しました。もう一度お試しください。'));}
  }finally{
-   shuffling=false;button.disabled=false;button.removeAttribute('aria-busy');button.textContent='シャッフル';
+   shuffling=false;button.disabled=false;button.removeAttribute('aria-busy');
  }
 };
 el('help').onclick=()=>guide.showModal();
@@ -306,7 +306,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" title=\"別の記事をランダムに表示\">シャッフル</button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。シャッフルでは別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -402,6 +402,6 @@ button:disabled{opacity:.4;cursor:default}
 .open .excerpt::before{left:-24px}
 @media(max-width:620px){.reader{height:clamp(340px,calc(100dvh - 150px),680px)}.page{width:calc(100% - 56px)}.quote{font-size:18px;line-height:1.85}.context{font-size:16px}.open .excerpt::before{left:-12px}.foot{padding-inline:12px}.nav{gap:8px}.nav button{padding-inline:10px}}
 
-#shuffle{min-width:100px;white-space:nowrap}
-@media(max-width:620px){.nav{gap:4px}.nav button{padding-inline:7px;white-space:nowrap}#shuffle{min-width:82px}.foot .help{font-size:12px;min-width:0;padding-inline:2px}}
+#shuffle{min-width:44px;width:44px;padding:0;display:grid;place-items:center}#shuffle[aria-busy=true] svg{opacity:.5}
+@media(max-width:620px){.nav{gap:4px}.nav button{padding-inline:7px;white-space:nowrap}#shuffle{min-width:44px}.foot .help{font-size:12px;min-width:0;padding-inline:2px}}
 `;
