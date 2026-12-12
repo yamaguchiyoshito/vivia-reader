@@ -1,5 +1,5 @@
-import { mountReader } from './reader.js?v=vds011';
-import { mountWhole, network } from './rail.js';
+import { mountReader } from './reader.js?v=vds020';
+import { mountWhole, network } from './rail.js?v=vds020';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
 
 import { savedPassage, passageChange } from './passages.js';
@@ -21,9 +21,9 @@ function snapshot(name) {
 }
 
 const relationTabs = {
-  trail: () => import('./trail.js'),
-  islands: () => import('./islands.js'),
-  discovery: () => import('./discovery.js')
+  trail: () => import('./trail.js?v=vds020'),
+  islands: () => import('./islands.js?v=vds020'),
+  discovery: () => import('./discovery.js?v=vds020')
 };
 let relations;
 function loadRelations() {
@@ -39,7 +39,7 @@ function loadRelations() {
 
 async function mount(tab, panel, signal, resumeId) {
   if (tab === 'observe') {
-    const module = await import('./observe.js');
+    const module = await import('./observe.js?v=vds020');
     if (!signal.aborted) await module.mount(panel);
     return;
   }
@@ -49,17 +49,17 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'shoka') {
-    const [module, books] = await Promise.all([import('./shelf.js'), snapshot('shelf')]);
+    const [module, books] = await Promise.all([import('./shelf.js?v=vds020'), snapshot('shelf')]);
     module.mountShelf(panel, books, signal);
     return;
   }
   if (tab === 'map') {
-    const [module, data] = await Promise.all([import('./map.js'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('./map.js?v=vds020'), snapshot('landscape')]);
     module.mountMap(panel, data, signal);
     return;
   }
   if (tab === 'rain') {
-    const [module, data] = await Promise.all([import('./rain.js'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('./rain.js?v=vds020'), snapshot('landscape')]);
     module.mountRain(panel, data.pages, signal);
     return;
   }
@@ -89,6 +89,11 @@ function show() {
     if (name === tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  const activeLink = document.getElementById('link-' + tab);
+  const strip = activeLink.parentElement;
+  const a = activeLink.getBoundingClientRect(), n = strip.getBoundingClientRect();
+  if (a.left < n.left) strip.scrollLeft -= n.left-a.left+4;
+  else if (a.right > n.right) strip.scrollLeft += a.right-n.right+4;
   document.title = tabs.get(tab) + ' | vivia.';
   if (resumeId) loads.get('shidoku')?.abort();
   else if (loads.has(tab)) return;

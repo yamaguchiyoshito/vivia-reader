@@ -174,7 +174,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #a85c39;outline-offset:2p
 
 .empty{padding:32px 18px;margin:0;background:#f2f4ed;border:1px solid var(--rule);border-radius:6px}
 
-.desk{border:1px solid #cfd5c9;border-radius:9px;overflow:hidden;background:#fff}
+.desk{border:1px solid #cfd5c9;border-radius:var(--vds-interface-radius-panel,16px);overflow:hidden;background:#fff}
 .desk-head{height:61px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #cbd2c4;background:#f4f6ef}
 .day-label{display:flex;align-items:center;gap:13px}
 .day-label h2{font:600 21px/1.4 var(--serif);letter-spacing:.03em;margin:0}
@@ -223,7 +223,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #a85c39;outline-offset:2p
 .archive{margin:26px 0 32px}
 .archive h2{font:600 19px/1.5 var(--serif);margin:0 0 13px}
 .dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
-.date-tile{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:5px;padding:13px 15px;min-height:62px}
+.date-tile{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:var(--vds-interface-radius-input,8px);padding:13px 15px;min-height:62px}
 .date-tile:hover{border-color:#6b806c}
 .date-tile[aria-pressed="true"]{background:#eaf0e5;border-color:#788e74;box-shadow:inset 3px 0 #3c5c43}
 .tile-title{display:block;font:600 15px/1.4 var(--serif)}

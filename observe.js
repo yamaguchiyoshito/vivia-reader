@@ -1,6 +1,6 @@
 export async function mount(panel) {
   const root=document.createElement('div');
-  root.style.cssText='padding:clamp(16px,4vw,42px);max-width:1000px;margin:auto;line-height:1.7';
+  root.style.cssText='padding:clamp(16px,4vw,42px);max-width:1000px;margin:auto;line-height:1.5;font-variant-numeric:tabular-nums';
   panel.replaceChildren(root);
   function el(tag,text,parent=root){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;}
   el('h1','観測 — vivia. 本体');
@@ -41,9 +41,9 @@ export async function mount(panel) {
     function bars(title,items){
       el('h2',title,report);const max=Math.max(1,...items.map(x=>x[1]));
       for(const [label,value,display] of items){
-        const row=el('div','',report);row.style.cssText='display:grid;grid-template-columns:minmax(110px,2fr) 3fr 65px;gap:12px;align-items:center;margin:6px 0';
-        el('span',label,row);const track=el('div','',row);track.style.cssText='background:#e3e7dd;height:10px';
-        const bar=el('div','',track);bar.style.cssText='background:#537960;height:100%;width:'+100*value/max+'%';
+        const row=el('div','',report);row.style.cssText='display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 48px;gap:12px;align-items:center;margin:8px 0;overflow-wrap:anywhere';
+        el('span',label,row);const track=el('div','',row);track.style.cssText='background:#e3e7dd;height:8px;border-radius:999px;overflow:hidden';
+        const bar=el('div','',track);bar.style.cssText='background:#537960;height:100%;border-radius:999px;width:'+100*value/max+'%';
         el('span',display??String(value),row);
       }
     }

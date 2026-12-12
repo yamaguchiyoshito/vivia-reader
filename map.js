@@ -25,7 +25,7 @@ h2{margin:0;font:600 22px/1.5 var(--vv-serif);white-space:nowrap}
 small{color:var(--vv-subtle);font-size:13px}
 button,select,summary{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--vv-accent);outline-offset:2px}
-select{border-radius:6px;padding:2px 8px;border:1px solid var(--vv-rule);background:var(--vv-paper);min-height:44px}
+select{border-radius:var(--vds-interface-radius-input,8px);padding:2px 8px;border:1px solid var(--vv-rule);background:var(--vv-paper);min-height:44px}
 a{display:block;color:var(--vv-ink);text-decoration:none;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 `;
@@ -105,7 +105,7 @@ font:15px/1.45 system-ui,sans-serif;padding:clamp(4px,1.6vw,12px);color:var(--in
 }
 #coastzoom *{box-sizing:border-box}
 #coastzoom [hidden]{display:none!important}
-#coastzoom section{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:0 11px}
+#coastzoom section{background:var(--paper);border:1px solid var(--line);border-radius:var(--vds-interface-radius-panel,16px);padding:0 11px}
 #coastzoom .subhead,#coastzoom footer{display:flex;align-items:center;gap:9px;justify-content:space-between;min-height:55px}
 #coastzoom .subhead h3{font:600 19px/1.35 "Yu Mincho",serif;color:inherit;margin:0;overflow-wrap:anywhere}
 #coastzoom .subhead span,#coastzoom footer,#coastzoom small{font:400 13px/1.4 system-ui;color:var(--quiet)}
@@ -150,9 +150,9 @@ font:15px/1.45 system-ui,sans-serif;padding:clamp(4px,1.6vw,12px);color:var(--in
 #coastzoom .view{height:clamp(410px,38vw,465px)}
 #coastzoom .view{max-width:960px;margin:auto}
 #coastzoom .subhead{min-height:49px}
-#coastzoom .subhead h3{font-family:var(--vv-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#coastzoom .subhead h3{font-family:var(--vv-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #coastzoom .subhead small{white-space:nowrap}
-#coastzoom .big,#coastzoom .bay{font-family:var(--vv-serif);min-width:44px}
+#coastzoom .big,#coastzoom .bay{font-family:var(--vv-sans);min-width:44px}
 #coastzoom .big>span,#coastzoom .bay>span{display:block;overflow:hidden;text-overflow:ellipsis}
 #coastzoom .long>span{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #coastzoom .big:hover{text-decoration:underline}

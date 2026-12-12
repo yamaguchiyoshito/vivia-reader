@@ -160,18 +160,18 @@ content: ""; position: absolute; z-index: -1; pointer-events: none;
 inset: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
 background: var(--head-bg);
 }
-:host #vv-fullnet h2 { margin: 0; font: 600 24px/1.4 var(--vv-serif,serif); }
+:host #vv-fullnet h2 { margin: 0; font: 500 20px/1.4 var(--vv-sans,system-ui); }
 :host #vv-fullnet .total { margin: 0; font: 12px/1.5 var(--vv-sans,system-ui); font-variant-numeric: tabular-nums; }
 :host #vv-fullnet .rail-tools {
 display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 padding: 12px 0; border-bottom: 1px solid var(--rule);
 }
 :host #vv-fullnet .rail-tools nav:not(:empty) { display: flex; align-items: center; gap: 3px; }
-:host #vv-fullnet .rail-tools button { border-radius: 6px; min-height: 38px; }
+:host #vv-fullnet .rail-tools button { border-radius: var(--vds-interface-radius-tab,999px); min-height: 44px; }
 :host #vv-fullnet .rail-tools button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .3em; }
 :host #vv-fullnet .selectors { gap: 8px; }
 :host #vv-fullnet .selectors:has(.source[hidden]) { flex: 1 1 120px; }
-:host #vv-fullnet .selectors select { border: 1px solid var(--rule); border-radius: 6px; }
+:host #vv-fullnet .selectors select { border: 1px solid var(--rule); border-radius: var(--vds-interface-radius-input,8px); }
 :host #vv-fullnet .selectors .from { font-size: 13px; color: var(--muted); }
 :host #vv-fullnet .rail-tools :is(button, select):focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 :host #vv-fullnet .body > div { min-width: 0; }

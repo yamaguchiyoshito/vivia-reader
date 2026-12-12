@@ -43,6 +43,29 @@ header{min-height:56px;padding:2px 14px}#toggle{width:38px;height:38px;min-heigh
 #expanded{inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;overscroll-behavior:contain}
 .wrap.big{width:100%;height:100%;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media(max-width:700px){nav{position:static;transform:none;gap:0;flex:1;justify-content:center}nav button{min-width:0;max-width:50px;flex:1;font-size:13px;letter-spacing:0}.action.icon,#toggle{width:clamp(30px,9.8vw,40px)}#toggle{height:clamp(30px,9.8vw,40px);min-height:0}.row{gap:0}header{min-height:50px;padding:0 5px}#preview{font-size:15px;padding:8px 12px}dialog{padding:14px}}
+/* Quiet Instruments — contemplative content, instrumental controls */
+:host{--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho",serif);font-family:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif)}
+.wrap{border:0;border-radius:var(--vds-interface-radius-panel,16px)}
+.wrap.big{border-radius:0}
+header{border-bottom:0;min-height:60px;padding:8px 12px}
+nav{gap:4px}
+nav button{border-radius:var(--vds-interface-radius-tab,999px);min-height:44px;letter-spacing:0}
+nav button[aria-pressed=true]{background:var(--sage);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+nav button[aria-pressed=true]:after{display:none}
+.action.icon,#toggle{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%}
+.action.icon{background:#e9eee3}
+#toggle{background:var(--green);color:white}
+.action.icon:hover{background:var(--sage)}
+#toggle:hover{background:var(--ink)}
+.action,.button{border-radius:var(--vds-interface-radius-tab,999px);min-height:44px}
+.drop{font-family:var(--serif);font-weight:400}
+#preview{border:0;border-radius:var(--vds-interface-radius-panel,16px);font:400 17px/1.8 var(--serif)}
+#preview small{font-family:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif)}
+dialog{border-radius:var(--vds-interface-radius-floating,24px)}
+.sheet h2{font:500 20px/1.4 var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif)}
+.picker button{min-height:44px;border-radius:var(--vds-interface-radius-tab,999px);border-color:var(--muted)}
+@media(max-width:700px){header{padding:4px 8px}.row{gap:4px}nav button{min-width:44px;max-width:none}}
+@media(max-width:440px){header{display:grid;grid-template-columns:1fr 1fr;gap:4px}header>.row:last-child{justify-self:end}nav{grid-row:2;grid-column:1/-1;justify-content:center}nav button{flex:1;max-width:80px}#preview{font-size:16px}}
 </style><dialog id="expanded" aria-label="雨景"></dialog><div class="wrap">
 <header><div class="row"><button class="action icon" id="toggle"></button><button class="action icon" id="shuffle" title="記事を入れ替える" aria-label="記事を入れ替える"><i data-i="shuffle"></i></button></div>
 <nav aria-label="ピントを合わせる距離"><button aria-pressed="true">全景</button><button aria-pressed="false">前景</button><button aria-pressed="false">中景</button><button aria-pressed="false">背景</button></nav>

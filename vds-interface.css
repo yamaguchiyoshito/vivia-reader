@@ -1,0 +1,47 @@
+/* Vendored from vivia Design System 0.2.0, fbf37d8eac2874da4be4bc2165b1e512725a2dbc, tokens/design-tokens.json (interface scope only). */
+:root {
+  --vds-interface-radius-content: 0px;
+  --vds-interface-radius-input: 8px;
+  --vds-interface-radius-tab: 999px;
+  --vds-interface-radius-panel: 16px;
+  --vds-interface-radius-floating: 24px;
+  --vds-interface-radius-icon: 999px;
+  --vds-interface-space-micro: 4px;
+  --vds-interface-space-related: 8px;
+  --vds-interface-space-group: 12px;
+  --vds-interface-space-panel: 24px;
+  --vds-interface-space-section: 32px;
+  --vds-interface-space-gutter: clamp(16px,3vw,32px);
+  --vds-interface-space-cognitive: clamp(48px,10vh,128px);
+  --vds-interface-type-page: 26px;
+  --vds-interface-type-section: 20px;
+  --vds-interface-type-item: 16px;
+  --vds-interface-type-body: 15px;
+  --vds-interface-type-label: 14px;
+  --vds-interface-type-caption: 13px;
+  --vds-interface-type-controlLeading: 1.4;
+  --vds-interface-type-controlWeight: 500;
+  --vds-interface-target: 44px;
+  --vds-interface-profiles-contemplative-font: Georgia, "Yu Mincho", "Noto Serif CJK JP", serif;
+  --vds-interface-profiles-contemplative-body: 17px;
+  --vds-interface-profiles-contemplative-passage: 20px;
+  --vds-interface-profiles-contemplative-mobileBody: 16px;
+  --vds-interface-profiles-contemplative-mobilePassage: 18px;
+  --vds-interface-profiles-contemplative-leading: 1.95;
+  --vds-interface-profiles-contemplative-tracking: 0.02em;
+  --vds-interface-profiles-contemplative-measure: 600px;
+  --vds-interface-profiles-contemplative-weight: 400;
+  --vds-interface-profiles-exploratory-font: system-ui, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+  --vds-interface-profiles-exploratory-body: 15px;
+  --vds-interface-profiles-exploratory-leading: 1.6;
+  --vds-interface-profiles-exploratory-tracking: 0;
+  --vds-interface-profiles-exploratory-measure: 680px;
+  --vds-interface-profiles-exploratory-weight: 400;
+  --vds-interface-profiles-observational-font: system-ui, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+  --vds-interface-profiles-observational-body: 14px;
+  --vds-interface-profiles-observational-leading: 1.5;
+  --vds-interface-profiles-observational-tracking: 0;
+  --vds-interface-profiles-observational-measure: 680px;
+  --vds-interface-profiles-observational-weight: 400;
+  --vds-interface-profiles-observational-numbers: tabular-nums;
+}

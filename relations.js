@@ -65,12 +65,12 @@ const baseCss = `
   *{box-sizing:border-box}
   a{color:var(--vv-accent);text-underline-offset:.16em}
   button,input,textarea{color:inherit;font:inherit}
-  button,input[type=search]{background:var(--vv-paper);border:1px solid var(--vv-rule);border-radius:4px;padding:5px 10px}
+  button,input[type=search]{background:var(--vv-paper);border:1px solid var(--vv-rule);border-radius:var(--vds-interface-radius-input,8px);padding:8px 12px}
   button{cursor:pointer}button:hover:enabled{border-color:var(--vv-accent)}
   :focus-visible{outline:2px solid var(--vv-accent);outline-offset:2px}
   [hidden]{display:none!important}
   .view-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px 1em;flex-wrap:wrap;margin:0 var(--vv-padding);padding:18px 0 10px;border-bottom:1px solid var(--vv-rule)}
-  .view-heading h2{margin:0;font:600 24px/1.5 var(--vv-serif)}
+  .view-heading h2{margin:0;font:500 20px/1.5 var(--vv-sans)}
   .view-heading span{color:var(--vv-subtle);font:13px/1.5 var(--vv-sans)}
   @media(max-width:700px){.view-heading{padding:12px 0 7px}.view-heading h2{font-size:20px}}
 `;
@@ -84,7 +84,7 @@ export function similarPages(title, candidates) {
     .filter(x => x.score >= 0.12).sort((a, b) => b.score - a.score).slice(0, 4).map(x => x.p);
 }
 const articlePreviewCss=`
-  .route-preview{position:fixed;z-index:5;box-sizing:border-box;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;text-align:left;border:1px solid var(--vv-rule);border-top:2px solid var(--vv-accent);border-radius:6px;background:var(--vv-paper);color:var(--vv-ink);box-shadow:0 6px 22px #142b2226}
+  .route-preview{position:fixed;z-index:5;box-sizing:border-box;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;text-align:left;border:1px solid var(--vv-rule);border-top:2px solid var(--vv-accent);border-radius:var(--vds-interface-radius-panel,16px);background:var(--vv-paper);color:var(--vv-ink);box-shadow:0 6px 22px #142b2226}
   .route-preview :is(h3,h4){font:600 18px/1.45 var(--vv-serif);margin:0}
   .route-preview img{display:block;box-sizing:border-box;width:100%;height:auto;max-height:min(160px,24vh);object-fit:contain;margin:9px 0;border-radius:3px;background:var(--vv-field)}
   .route-preview p{margin:7px 0 10px;font:14px/1.65 var(--vv-sans);color:var(--vv-subtle)}

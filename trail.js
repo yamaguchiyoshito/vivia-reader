@@ -105,7 +105,7 @@ function routePages(graph){
 const routeCss=`
   .route{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;padding:16px var(--vv-padding) 24px;background:var(--vv-paper);overflow-wrap:anywhere}
   .route [hidden]{display:none!important}
-  .route-map{isolation:isolate;background-color:var(--vv-field);background-image:radial-gradient(color-mix(in srgb,var(--vv-accent) 15%,transparent) .8px,transparent .8px);background-size:12px 12px;border:1px solid var(--vv-rule);border-radius:6px}
+  .route-map{isolation:isolate;background-color:var(--vv-field);background-image:radial-gradient(color-mix(in srgb,var(--vv-accent) 15%,transparent) .8px,transparent .8px);background-size:12px 12px;border:1px solid var(--vv-rule);border-radius:var(--vds-interface-radius-panel,16px)}
   .route-tools,.route-ehead{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
   .route-tools{padding:14px 18px}.route small{color:var(--vv-subtle);font:12px/1.5 var(--vv-sans)}.route-tools small{background:var(--vv-field)}
   .route-stops{display:grid;grid-template-columns:repeat(var(--stops),minmax(0,1fr));list-style:none;margin:12px 0 24px;padding:0 20px}
@@ -115,7 +115,7 @@ const routeCss=`
   .route-dot{box-sizing:border-box;width:17px;height:17px;display:block;border-radius:50%;background:var(--vv-field);border:2px solid var(--vv-accent)}
   .route-stop:first-child i,.route-stop:last-child i{background:var(--vv-accent);border:3px solid var(--vv-field);outline:1.5px solid var(--vv-accent)}
   .route-stop strong{font:600 clamp(17px,2.2vw,25px)/1.4 var(--vv-serif);margin-inline:6px;color:var(--vv-ink)}
-  .route-stop .route-title{padding:2px 4px;margin:-2px 0;font:inherit;line-height:inherit;color:inherit;background:transparent;border:0;border-radius:3px;text-decoration:underline;text-decoration-color:var(--vv-rule);text-underline-offset:.18em;overflow-wrap:anywhere}
+  .route-stop .route-title{padding:2px 4px;margin:-2px 0;font:inherit;line-height:inherit;color:inherit;background:transparent;border:0;border-radius:var(--vds-interface-radius-input,8px);text-decoration:underline;text-decoration-color:var(--vv-rule);text-underline-offset:.18em;overflow-wrap:anywhere}
   .route-stop .route-title:hover,.route-stop .route-title[aria-expanded=true]{color:var(--vv-accent);text-decoration-color:currentColor}
   .route-pager{display:flex;gap:12px;align-items:center}.route-pager small{font-variant-numeric:tabular-nums}
   .route-pager button{min-width:64px;min-height:36px}

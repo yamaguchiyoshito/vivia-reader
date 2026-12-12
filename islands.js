@@ -21,8 +21,8 @@ const islandCss=`
   .islands{box-sizing:border-box;width:100%;margin:auto;padding:16px var(--vv-padding) 28px;background:var(--vv-paper);overflow-wrap:anywhere}
   .island-grid{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.4fr);gap:clamp(16px,3vw,34px);align-items:start}
   .islands h3,.islands h4{margin:0;font:600 21px/1.5 var(--vv-serif)}.islands small{font:12px/1.6 var(--vv-sans);color:var(--vv-subtle)}
-  .island-seed{border-radius:7px;border:1px solid var(--vv-rule);background:var(--vv-field);min-width:0}
-  .island-map{position:relative;overflow:hidden;height:155px;border-radius:7px;background:radial-gradient(color-mix(in srgb,var(--vv-accent) 23%,transparent) .7px,transparent 1px) 0 0/10px 10px}
+  .island-seed{border-radius:var(--vds-interface-radius-panel,16px);border:1px solid var(--vv-rule);background:var(--vv-field);min-width:0}
+  .island-map{position:relative;overflow:hidden;height:155px;border-radius:var(--vds-interface-radius-input,8px);background:radial-gradient(color-mix(in srgb,var(--vv-accent) 23%,transparent) .7px,transparent 1px) 0 0/10px 10px}
   .island-contours{position:absolute;inset:11% 15%;transform:rotate(-8deg)}
   .island-contours i{position:absolute;inset:var(--inset);background:color-mix(in srgb,var(--vv-accent) 4%,transparent);border:1px solid color-mix(in srgb,var(--vv-accent) 44%,transparent);border-radius:48% 52% 60% 40% / 52% 34% 66% 48%}
   .island-map b,.island-map em{position:absolute;left:50%;top:50%}.island-map b{right:0;border-top:2px dashed var(--vv-subtle)}.is-connected .island-map b{border-top:2px solid var(--vv-accent)}
@@ -35,7 +35,7 @@ const islandCss=`
   @media(max-width:700px){.island-pager .island-shuffle{min-width:40px}}
   .island-targets>h3{padding-bottom:8px}.island-option{padding:12px;border-top:1px solid var(--vv-rule)}.island-option.selected{border-left:3px solid var(--vv-accent);background:var(--vv-field)}
   .island-option h4{font-size:18px}.island-option p,.island-targets>p{margin:10px 0;font-size:14px}.island-option header button{font-size:12px;flex-shrink:0}
-  .island-line{background:var(--vv-paper);padding:9px 12px;border:1px solid var(--vv-rule);border-radius:5px}.island-line strong{display:block}
+  .island-line{background:var(--vv-paper);padding:9px 12px;border:1px solid var(--vv-rule);border-radius:var(--vds-interface-radius-input,8px)}.island-line strong{display:block}
   .islands .island-commit{margin-top:10px;background:#295c45;color:#fff;border-color:#295c45;font-weight:600}
   .island-search{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:6px 12px;border-top:1px solid var(--vv-rule);padding-top:12px}.island-search input{min-width:0}
   .island-results{grid-column:1/-1;display:grid;gap:2px}.island-results button{text-align:left}.island-message{color:var(--vv-accent);margin:0 0 12px}
