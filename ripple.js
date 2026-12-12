@@ -1,280 +1,312 @@
-import {RIPPLE_SPEC as spec,buildGraph,planRipple,formatPath,pickPair} from './ripple-model.js?v=vds040';
-import {atmosphericState,createAmbientClock,AMBIENT_SPEC} from './ambient.js?v=vds030';
+import {buildGraph,formatPath} from './ripple-model.js?v=vds040';
+import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from './pond-model.js?v=vds050';
+import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
 
 const styles=`
-:host{display:block;--paper:#F5F5ED;--sage:#DCE4D4;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
+:host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-.wrap{padding:clamp(12px,2vw,24px)}
-h2,h3,p{margin:0}
-.intro{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
-.intro h2{font:400 24px/1.4 var(--serif);letter-spacing:.06em}
-.intro p,.notes{font:13px/1.6 var(--sans);color:var(--muted)}
-button,select,a{font:inherit;color:inherit}button,select{min-height:44px}
-button{cursor:pointer;border:0;background:var(--sage);border-radius:999px;padding:8px 16px;font-weight:500}
-button:hover:not(:disabled){background:#C8D8C4}button:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
-a{text-underline-offset:4px}
-select{background:var(--paper);border:1px solid var(--muted);border-radius:8px;padding:7px 10px;max-width:100%;width:100%;font-size:13px}
-.toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;padding-bottom:16px}
-.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-.primary{background:#354C3D;color:white}.primary:hover:not(:disabled){background:#263D30}
-.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.icon{width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center}
-.icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,270px);gap:16px;align-items:start}
-.layout>div{min-width:0}
-.pond{position:relative;height:clamp(430px,64dvh,690px);min-width:0;border-radius:16px;overflow:hidden;isolation:isolate;background:#D0E1D8}
-.pond canvas,.labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.waterstatus{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2;color:#294C40;font-size:11px}
-.waterstatus span{background:#EEF3EACC;border-radius:999px;padding:4px 9px}
-.node{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:44px;max-width:clamp(100px,19%,175px);padding:5px 10px;background:#F5F5ED64;border:1px solid transparent;border-radius:16px;font:400 15px/1.5 var(--serif);white-space:normal;overflow-wrap:anywhere;text-align:center;text-shadow:0 0 8px #F5F5ED;opacity:0;visibility:hidden;transition:opacity 1.1s,background .16s}
-.node.visible{visibility:visible;opacity:1}.node:disabled{opacity:0}
-.node:hover,.node[aria-pressed=true]{background:#FFFEFA;border-color:var(--muted)}
-.node .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.node small{display:block;font:11px/1.4 var(--sans);color:var(--muted);margin-top:2px}
-.node.origin{background:#354C3D;color:white;text-shadow:none;max-width:clamp(112px,23%,220px);padding:8px 12px;border-radius:20px}
-.node.origin small{color:#E9EEE3}.node.origin:hover,.node.origin[aria-pressed=true]{background:#263D30;border-color:#F5F5ED}
-.node.shared{background:#F6F5E9;border-color:#829688;box-shadow:0 0 24px #FFFBE7AA}.node.shared small{font-weight:600}
-.node.deep{background:#F0F3E958}
-.side{background:#E9EEE3;border-radius:16px;padding:20px;min-width:0}
-.eyebrow{font-size:11px;letter-spacing:.08em;color:var(--muted)}
-.side h3{font:400 20px/1.5 var(--serif);margin:8px 0 12px;overflow-wrap:anywhere}
-.side p{font-size:13px;overflow-wrap:anywhere}
-.evidence{border-top:1px solid #C6D3C3;margin-top:16px;padding-top:16px}.evidence p+p{margin-top:10px}
-.path{font-size:12px;color:var(--muted);line-height:1.75}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button{font-size:12px;padding-inline:12px}
-.source{display:inline-block;margin-top:14px;font-size:13px;color:var(--muted)}
-.notes{margin-top:16px;font-size:12px}
-.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#354C3D;margin-right:5px}.dot.shared{background:#F5F5ED;border:1px solid var(--muted)}.dot.deep{background:#A1B6A8}
-.history{margin-top:24px;padding-top:12px;border-top:1px solid #C6D3C3}
-.history h3{font:500 16px/1.5 var(--sans)}
-.historyhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.historyhead button{font-size:12px;background:transparent;text-decoration:underline}
-.historyitems{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.historyitems button{background:var(--paper);border:1px solid #849889;font-size:12px;padding:7px 13px;max-width:100%;overflow-wrap:anywhere;text-align:start}
-.foot{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.8}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{padding:16px}.pond{height:clamp(460px,65dvh,630px)}.toolbar{grid-template-columns:1fr 1fr}.tools{grid-column:1/-1}.node{font-size:14px;max-width:24%}}
-@media(max-width:540px){.wrap{padding:10px}.intro{gap:4px;margin-bottom:12px;display:block}.intro p{font-size:12px;margin-top:4px}.toolbar{gap:8px;padding-bottom:12px}.tools{gap:6px}.primary{padding-inline:12px}.pond{height:550px}.node{font-size:13px;max-width:32%;padding:5px 7px}.node.origin{max-width:42%}.waterstatus{left:8px;right:8px;font-size:10px}.waterstatus span{padding:3px 7px}.node small{font-size:10px}}
+.pond{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:380px;height:clamp(380px,calc(100dvh - var(--pond-offset,152px)),1000px);background:#DBE6DB;cursor:crosshair;touch-action:manipulation}
+.surface{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:crosshair;z-index:1}
+.surface:focus-visible{outline:2px solid var(--muted);outline-offset:-5px;border-radius:16px}
+.pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.water{z-index:0}.rings{z-index:2}.words{position:absolute;inset:0;z-index:3;pointer-events:none}
+.word{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(220px,44%);min-width:44px;min-height:44px;display:grid;place-items:center;text-align:center;padding:8px 10px;border:0;background:none;color:var(--ink);font:400 var(--size,16px)/1.7 var(--serif);letter-spacing:.025em;overflow-wrap:anywhere;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden}
+.word span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.word:hover,.word:focus-visible,.word.pinned{color:#192822;text-decoration:underline;text-decoration-color:#46614C88;text-decoration-thickness:1px;text-underline-offset:6px}
+.word:focus-visible{outline:2px solid var(--muted);border-radius:12px;outline-offset:2px}
+.word:disabled{pointer-events:none;cursor:default}
+.controls{position:absolute;right:16px;top:16px;z-index:6;display:flex;gap:6px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;color:var(--muted);background:#F5F5ED9C;cursor:pointer}
+.icon:hover:not(:disabled){background:var(--paper)}.icon:disabled{opacity:.6;cursor:default}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
+.hint{position:absolute;top:18px;left:22px;max-width:calc(100% - 132px);color:var(--muted);font:400 12px/1.6 var(--sans);opacity:.85;z-index:5;pointer-events:none;transition:opacity 1.4s}
+.hint.dismissed{opacity:0}
+.near{position:absolute;z-index:5;max-width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;width:max-content;border-radius:12px;background:#F5F5EDF2;padding:8px 12px;box-shadow:0 2px 12px #263D3008;color:var(--ink);font:12px/1.6 var(--sans);cursor:default}
+.near a{color:var(--muted);display:inline-flex;min-height:44px;align-items:center;text-underline-offset:3px}
+.near details{max-width:260px}.near summary{cursor:pointer;color:var(--muted);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.near p{margin:4px 0;overflow-wrap:anywhere}
+.near button{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;min-height:44px;padding:0 8px}
+.near .actions{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.full-title{font:400 15px/1.6 var(--serif);max-width:260px}
+.dialog{box-sizing:border-box;width:min(440px,calc(100% - 30px));max-height:75dvh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink);font:14px/1.7 var(--sans)}
+.dialog::backdrop{background:#263D3033}.dialog h2{font:400 22px/1.4 var(--serif);margin:0}
+.dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dialog p{font-size:13px;color:var(--muted)}
+.trace{display:grid;gap:6px}
+.trace button{border:0;border-radius:8px;text-align:left;background:var(--bg);min-height:44px;font:400 15px/1.6 var(--serif);padding:8px 12px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.trace button:hover{background:#DCE4D4}.trace small{display:block;color:var(--muted);font:12px/1.5 var(--sans)}
+.dialog .clear{margin-top:12px;font:13px var(--sans);color:var(--muted);background:none;border:0;min-height:44px;cursor:pointer;text-decoration:underline}.dialog .clear:disabled{opacity:.45}
+.dialog a{color:var(--muted);text-underline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:46%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
-const markup=`<div class="wrap">
-<div class="intro"><h2>波紋</h2><p>一つの思考が、別の思考を揺らしていく。</p></div>
-<div class="toolbar">
-<div class="field"><label for="a">起点 A</label><select id="a"></select></div>
-<div class="field"><label for="b">起点 B — 任意</label><select id="b"></select></div>
-<div class="tools"><button class="primary" id="start">波紋を広げる</button><button class="icon" id="pause"></button><button class="icon" id="random" aria-label="起点を入れ替える" title="起点を入れ替える"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4"/></svg></button><button class="icon" id="skip" aria-label="発見をすべて表示" title="発見をすべて表示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7zM19 5v14"/></svg></button></div>
-</div>
-<div class="layout"><div>
-<div class="pond" id="pond" aria-label="波紋が広がる知識の水面"><canvas id="water" aria-hidden="true"></canvas><div class="waterstatus"><span id="phase">静寂</span><span id="count">0件の発見</span></div><div class="labels" id="labels"></div></div>
-<div class="legend"><span><i class="dot"></i>起点</span><span><i class="dot shared"></i>共通の直接接続</span><span><i class="dot deep"></i>1〜2リンク先</span></div>
-</div><aside class="side" aria-label="選択記事と接続根拠"><div class="eyebrow" id="kind">FIELD NOTE</div><h3 id="detail-title">波紋のあとに、言葉が残る。</h3><p id="detail-body">水面に現れた言葉を選ぶと、起点との接続根拠を確認できます。</p><div class="evidence" id="evidence"></div>
-<div class="actions" id="actions" hidden><button id="makeA">Aにする</button><button id="makeB">Bにする</button></div>
-<a id="source" class="source" target="_blank" rel="noopener noreferrer" hidden>元の記事を読む ↗</a><p class="notes" id="scope"></p>
-<details id="all" class="evidence"><summary id="all-summary">到達候補をすべて見る</summary><div id="all-items" class="historyitems"></div></details></aside></div>
-<section class="history"><div class="historyhead"><h3>余韻 — これまでに見つけた記事</h3><button id="clear">履歴を消去</button></div><div class="historyitems" id="history"></div></section>
-<p class="foot" id="foot"></p><div class="sr" role="status" aria-live="polite" id="announce"></div></div>`;
+const markup=`<div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog>`;
 
 export function mountRipple(panel,pages,connections,signal){
  const graph=buildGraph(pages,connections);
  if(!graph.byId.size)throw Error('記事がありません');
- const host=document.createElement('div');const root=host.attachShadow({mode:'open'});
+ const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
- const $=id=>root.getElementById(id);
- const pond=$('pond'),labels=$('labels'),canvas=$('water'),ctx=canvas.getContext('2d');
- if(!ctx)throw Error('Canvas unavailable');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const timeline=spec.timingSeconds,duration=timeline.residue,wave=spec.wave;
- const history=new Map(),clock=createAmbientClock();
- let plan=null,selected=null,elapsed=0,paused=reduced.matches,visible=false,raf=0,last=null,lastDraw=-Infinity;
- let W=0,H=0,rw=0,rh=0,pixels=null;
+ const $=id=>root.getElementById(id),pond=$('pond'),water=$('water'),rings=$('rings'),words=$('words');
+ const waterCtx=water.getContext('2d'),ringCtx=rings.getContext('2d');
+ if(!waterCtx||!ringCtx)throw Error('Canvas unavailable');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
+ const clock=createAmbientClock(),life=T.fadeIn+T.hold+T.fadeOut,ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
+ const history=new Map(),recent=[];
+ let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
  const title=id=>graph.byId.get(id)?.title??'';
- const option=(id,label)=>{const o=document.createElement('option');o.value=id;o.textContent=label;return o};
- $('b').append(option('','起点 B を使わない'));
- for(const p of [...graph.byId.values()].sort((a,b)=>a.title.localeCompare(b.title,'ja'))){
-  $('a').append(option(p.id,p.title));$('b').append(option(p.id,p.title));
- }
- const initialA=pages.find(p=>p.title==='Intelligent UI')?.id;
- const initialB=pages.find(p=>p.title==='表現形式間の変換の例')?.id;
- const initial=initialA&&initialB?[initialA,initialB]:pickPair(graph);
- $('a').value=initial[0];$('b').value=initial[1]??'';
- $('foot').textContent='保存済みデータ：'+graph.byId.size+'記事・'+graph.edgeCount+'有向リンク（接続あり '+graph.linkedCount+'記事）。リンクを双方向に最大'+spec.maxHops+'段階たどります。共通接続は両起点との直接リンクのみ。位置・距離・波の強さは類似度・重要度・因果を表しません。履歴はこのページを開いている間だけ最大'+spec.display.historyMax+'件保持し、再読み込みまたは履歴消去で消えます。';
+ const random=(a,b)=>a+Math.random()*(b-a);
+ const projectAt=(x,z)=>project(W,H,x,z),unprojectAt=(x,y)=>unproject(W,H,x,y);
+ const limit=()=>W<D.mobileBreakpoint?D.mobileMax:D.desktopMax;
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
- function remember(n){
-  if(!n||n.origin)return;
-  history.delete(n.id);history.set(n.id,{...n,a:plan.a,b:plan.b});
-  while(history.size>spec.display.historyMax)history.delete(history.keys().next().value);
+ $('scope').textContent='保存済みデータ：'+graph.byId.size+'記事・'+graph.edgeCount+'有向リンク。1回の着水では直接リンクから少数を提示し、再起点化で探索を続けます。水面の位置・波の交差や強さは、類似度・重要度・因果を示しません。';
+
+ // Environment: broad, low-contrast color washes only, on an independent clock.
+ function hash(i){let v=Math.imul(i+1,0x9e3779b1);v=Math.imul(v^(v>>>16),0x7feb352d);return ((v^(v>>>15))>>>0)/4294967295}
+ function noise(s,k){const n=Math.floor(s),f=smooth(s-n);return hash(n+k*1009)*(1-f)+hash(n+1+k*1009)*f}
+ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ function color(a,b,v){return 'rgb('+rgb(a).map((n,i)=>Math.round(n+(rgb(b)[i]-n)*v)).join(',')+')'}
+ function background(force=false){
+  const now=clock.seconds;if(!W||!H||(!force&&(now-lastBg)*1000<E.updateMs))return;
+  lastBg=now;const p=waterCtx,phase=noise(now/E.toneSeconds+3,7),light=noise(now/E.lightSeconds+2,9);
+  const grad=p.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,color(E.topWarm,E.topCool,phase));grad.addColorStop(.46,color(E.midWarm,E.midCool,phase));grad.addColorStop(1,color(E.bottomWarm,E.bottomCool,phase));
+  p.fillStyle=grad;p.fillRect(0,0,W,H);
+  function glow(x,y,rx,ry,c){p.save();p.translate(x*W,y*H);p.scale(rx*W,ry*H);const g=p.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,255,255,0)');p.fillStyle=g;p.fillRect(-1,-1,2,2);p.restore()}
+  glow(.63+light*.08,.10,.57,.46,'rgba(255,253,234,.30)');
+  glow(.24,.06,.24,.24,'rgba(68,102,79,.10)');glow(.08,.27,.20,.53,'rgba(66,99,84,.08)');
+  glow(.88,.20,.26,.31,'rgba(83,120,104,.07)');glow(.51,.81,.62,.40,'rgba(244,249,232,.15)');
+  for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?'rgba(255,255,240,.045)':'rgba(75,110,88,.035)');
  }
- function refreshHistory(){
-  const box=$('history');box.replaceChildren();
-  for(const [id,n] of [...history].reverse()){
-   const b=element('button','',title(id));b.type='button';b.onclick=()=>select(id,n);box.append(b)
-  }
-  if(!history.size)box.append(element('span','notes','発見した記事がここに残ります。'));
-  $('clear').disabled=!history.size;
- }
- function select(id,record=null){
-  selected=id;
-  for(const n of plan?.nodes??[])n.el.setAttribute('aria-pressed',String(n.id===id));
-  const current=plan?.candidates.find(n=>n.id===id);
-  const n=record||current;const a=record?.a??plan?.a,b=record?record.b:plan?.b;
-  const isA=id===a,isB=id===b;
-  $('kind').textContent=record?'RESIDUE / 以前の発見':isA?'ORIGIN A':isB?'ORIGIN B':n?.shared?'INTERFERENCE / 共通接続':'FIELD NOTE / 発見';
-  $('detail-title').textContent=title(id);
-  const excerpt=graph.byId.get(id)?.excerpt;
-  $('detail-body').textContent=excerpt?excerpt.slice(0,220)+(excerpt.length>220?'…':''):isA||isB?'この言葉が波紋の起点です。':'保存済みリンクから到達できる記事です。';
-  const evidence=$('evidence');evidence.replaceChildren();
-  if(n?.shared)evidence.append(element('p','path','両方の起点との直接リンクを確認。意味の同一性を示すものではありません。'));
-  for(const [label,path] of [['A',n?.pathA],['B',n?.pathB]])if(path?.length>1)evidence.append(element('p','path',label+'：'+formatPath(graph,path)));
-  if(!evidence.children.length)evidence.append(element('p','path','現在の起点です。'));
-  $('actions').hidden=false;$('source').hidden=false;$('source').href=sourceURL(title(id));
-  $('makeA').disabled=id===plan?.a;$('makeB').disabled=id===plan?.b||id===plan?.a;
- }
- function layoutNodes(){
-  if(!plan||!W||!H)return;
-  const small=W<spec.display.mobileBreakpoint,dual=plan.b!==null,max=small?spec.display.mobileMax:spec.display.desktopMax;
-  const shared=plan.common.slice(0,small?2:3);
-  const others=plan.candidates.filter(n=>!n.shared);
-  const A=others.filter(n=>n.pathA&&(n.pathA.length<=(n.pathB?.length??Infinity)));
-  const B=others.filter(n=>!A.includes(n));
-  const slots=dual?(small?{a:[[.24,.27],[.24,.68],[.19,.82]],b:[[.76,.27],[.76,.68],[.81,.82]],s:[[.5,.13],[.5,.9]]}:{a:[[.18,.24],[.14,.74],[.32,.88],[.33,.10]],b:[[.82,.24],[.86,.74],[.68,.88],[.67,.10]],s:[[.50,.34],[.50,.70],[.50,.13]]}):(small?{a:[[.25,.18],[.76,.18],[.22,.78],[.78,.78],[.23,.56],[.77,.56]]}:{a:[[.20,.22],[.50,.14],[.80,.22],[.20,.75],[.50,.85],[.80,.75],[.12,.48],[.88,.48]]});
-  const origins=[{id:plan.a,x:dual?.26:.5,y:.49,origin:'A',at:0}];
-  if(dual)origins.push({id:plan.b,x:.74,y:.49,origin:'B',at:0});
-  const items=[];
-  const add=(arr,ss)=>{
-   const chosen=arr.slice(0,ss.length);
-   const deep=arr.find(n=>n.distance===2);
-   if(deep&&chosen.length>2&&!chosen.includes(deep))chosen[chosen.length-1]=deep;
-   chosen.forEach((n,i)=>{
-    const begin=n.shared?timeline.sharedStart:n.distance===1?timeline.directStart:timeline.secondaryStart;
-    const end=n.shared?timeline.sharedEnd:n.distance===1?timeline.directEnd:timeline.secondaryEnd;
-    items.push({...n,x:ss[i][0],y:ss[i][1],at:begin+(end-begin)*i/Math.max(1,ss.length-1)});
-   });
-  };
-  if(dual){add(shared,slots.s);add(A,slots.a);add(B,slots.b)}else add(others,slots.a);
-  labels.replaceChildren();
-  plan.nodes=[...origins,...items.slice(0,max)];
-  for(const n of plan.nodes){
-   const el=element('button','node'+(n.origin?' origin':n.shared?' shared':n.distance===2?' deep':''));
-   el.type='button';el.style.left=n.x*100+'%';el.style.top=n.y*100+'%';el.title=title(n.id);
-   const tag=n.origin?'起点 '+n.origin:n.shared?'共通接続':n.distance+'リンク先';
-   el.setAttribute('aria-label',title(n.id)+'、'+tag);el.setAttribute('aria-pressed',String(selected===n.id));
-   el.append(element('span','name',title(n.id)),element('small','',tag));
-   el.onclick=()=>select(n.id);labels.append(el);n.el=el;
-  }
-  const taken=[],bounds=pond.getBoundingClientRect();
-  const overlaps=(a,b)=>a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+5&&a.bottom>b.top-5;
-  plan.nodes=plan.nodes.filter(n=>{
-   const baseX=n.x,baseY=n.y,shifts=n.origin?[[0,0]]:[[0,0],[0,.07],[0,-.07],[.06,0],[-.06,0],[.05,.10],[-.05,.10],[.05,-.10],[-.05,-.10],[0,.16],[0,-.16]];
-   for(const [dx,dy] of shifts){
-    n.el.style.left=(baseX+dx)*100+'%';n.el.style.top=(baseY+dy)*100+'%';
-    const r=n.el.getBoundingClientRect();
-    if(n.origin||(r.left>=bounds.left+6&&r.right<=bounds.right-6&&r.top>=bounds.top+38&&r.bottom<=bounds.bottom-6&&!taken.some(t=>overlaps(t,r)))){
-     n.x=baseX+dx;n.y=baseY+dy;taken.push(r);return true
+ // Physical layer: project actual circles on the water plane, not ellipses attached to text.
+ function ringDraw(){
+  if(!W||!H)return;const p=ringCtx;p.clearRect(0,0,W,H);
+  for(const e of events){
+   const age=t-e.born;
+   for(let i=0;i<R.count;i++){
+    const a=age-i*T.ringDelay;if(a<0||a>T.ringDuration)continue;
+    const rad=R.initialRadius+a*R.radiusPerSecond,fade=(1-smooth((a-1)/T.ringDuration))*smooth(a/.5);
+    p.lineWidth=clamp(R.widthBase+(e.z-.3)*R.widthDepthSlope,R.widthMin,R.widthMax);
+    p.strokeStyle='rgba(66,111,93,'+(R.alpha*fade*(1-i*.13))+')';
+    p.beginPath();let started=false;
+    for(let k=0;k<=100;k++){
+     const angle=k/100*Math.PI*2,z=e.z+rad*Math.sin(angle);
+     if(P.baseDepth-P.depthSlope*z<P.minDenominator){started=false;continue}
+     const s=projectAt(e.x+rad*Math.cos(angle),z);
+     if(!started){p.moveTo(s.x,s.y);started=true}else p.lineTo(s.x,s.y);
     }
+    p.stroke();
    }
-   n.el.remove();return false
+   if(age<2.2){
+    const s=projectAt(e.x,e.z);p.fillStyle='rgba(66,111,93,'+(.45*(1-smooth(age/2.2)))+')';
+    p.beginPath();p.arc(s.x,s.y,1.5,0,Math.PI*2);p.fill();
+   }
+  }
+ }
+ // Semantic layer and residue. A discovery retains its actual path(s) even when the visible label expires.
+ function record(n,seen=false){
+  const previous=history.get(n.id);
+  const entry={id:n.id,paths:n.paths?.length?n.paths:previous?.paths??[],shared:n.shared||(!n.paths?.length&&previous?.shared)||false,seen:!!(seen||previous?.seen)};
+  history.delete(n.id);history.set(n.id,entry);
+  while(history.size>D.historyMax)history.delete(history.keys().next().value);
+ }
+ function wordOpacity(n){return n.pinned||n.frozen?1:opacityAt(t-n.born)}
+ function place(n){
+  const p=projectAt(n.x,n.z);
+  n.el.style.left=p.x+'px';n.el.style.top=p.y+'px';
+  n.el.style.setProperty('--size',clamp(D.fontMin+(n.z-.25)*4.6,D.fontMin,D.fontMax)+'px');
+ }
+ const overlaps=(a,b)=>a.left<b.right+12&&a.right>b.left-12&&a.top<b.bottom+8&&a.bottom>b.top-8;
+ function fitNode(n,others){
+  const shifts=[[0,0],[0,50],[0,-50],[100,0],[-100,0],[95,55],[-95,55],[95,-55],[-95,-55],[0,100],[0,-100],[0,150],[0,-150]];
+  const pos=projectAt(n.x,n.z),bounds=pond.getBoundingClientRect();
+  for(const [dx,dy] of shifts){
+   const pt=unprojectAt(clamp(pos.x+dx,58,Math.max(58,W-58)),clamp(pos.y+dy,76,Math.max(76,H-44)));
+   n.x=pt.x;n.z=pt.z;place(n);const r=n.el.getBoundingClientRect();
+   if(r.left<bounds.left+7||r.right>bounds.right-7||r.top<bounds.top+64||r.bottom>bounds.bottom-9||others.some(o=>overlaps(r,o.el.getBoundingClientRect())))continue;
+   return true;
+  }
+  return false;
+ }
+ const protectedWord=n=>n.pinned||n.frozen||root.activeElement===n.el;
+ function removeNode(n){n.el.remove();nodes=nodes.filter(o=>o!==n)}
+ function makeRoom(){
+  if(nodes.length<limit())return true;
+  const old=nodes.find(n=>!protectedWord(n));
+  if(!old)return false;
+  removeNode(old);return true;
+ }
+ function addWord(candidate,point,delay){
+  if(nodes.some(n=>n.id===candidate.id))return null;
+  record(candidate,false);
+  if(nodes.length>=limit())return null;
+  const el=element('button','word');el.type='button';el.title=title(candidate.id);
+  el.setAttribute('aria-label',title(candidate.id)+'、触れて次の波紋を起こす');el.setAttribute('aria-pressed','false');
+  el.append(element('span','',title(candidate.id)));words.append(el);
+  const n={...candidate,x:point.x,z:point.z,born:t+delay,el,frozen:false,pinned:false,recorded:false};
+  if(!fitNode(n,nodes)){el.remove();return null}
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled){n.frozen=true;updateWords()}});
+  el.addEventListener('pointerleave',()=>unfreeze(n));el.addEventListener('focus',()=>{n.frozen=true;updateWords()});
+  el.addEventListener('blur',()=>unfreeze(n));el.addEventListener('click',()=>touch(n));
+  nodes.push(n);return n;
+ }
+ function unfreeze(n){
+  if(root.activeElement===n.el||n.el.matches(':hover'))return;
+  if(n.frozen&&!n.pinned){n.born=t-T.fadeIn-T.hold+1.6;n.frozen=false;updateWords()}
+ }
+ function releasePin(restoreFocus=false){
+  const old=pin;
+  if(old){old.pinned=false;old.el.classList.remove('pinned');old.el.setAttribute('aria-pressed','false');old.born=t-T.fadeIn-T.hold+1.5;pin=null}
+  $('near').hidden=true;
+  if(restoreFocus&&old?.el.isConnected)old.el.focus({preventScroll:true});
+ }
+ function positionPanel(n){
+  if(!n||$('near').hidden)return;
+  const s=projectAt(n.x,n.z),e=$('near');let top=s.y+n.el.offsetHeight/2+5;
+  if(top+e.offsetHeight>H-12)top=s.y-n.el.offsetHeight/2-e.offsetHeight-5;
+  e.style.top=clamp(top,12,Math.max(12,H-e.offsetHeight-12))+'px';
+  e.style.left=clamp(s.x-e.offsetWidth/2,12,Math.max(12,W-e.offsetWidth-12))+'px';
+ }
+ function linkPanel(n){
+  $('source').href=sourceURL(title(n.id));
+  const span=n.el.firstElementChild;
+  $('full-title').textContent=title(n.id);$('full-title').hidden=!(span.scrollHeight>span.clientHeight+1);
+  $('reason').open=false;
+  const why=$('why');why.replaceChildren();
+  if(n.shared)why.append(element('p','','二つの起点との直接リンク。'));
+  if(n.paths?.length)for(const path of n.paths)why.append(element('p','',formatPath(graph,path)));
+  else why.append(element('p','','偶然の着水で選ばれた起点です。'));
+  $('near').hidden=false;positionPanel(n);
+ }
+ function touch(n){
+  if(!n||!nodes.includes(n))return;
+  if(pin!==n)releasePin();
+  pin=n;n.pinned=true;n.frozen=false;n.el.classList.add('pinned');n.el.setAttribute('aria-pressed','true');
+  n.el.style.opacity=1;record(n,true);linkPanel(n);
+  impact(n.x,n.z,n.id,true,true);$('announce').textContent=title(n.id)+'を起点にしました。';updateWords();
+ }
+ function impact(x,z,id=null,selected=false,manual=false){
+  if(!W||!H)return;
+  if(!id)id=chooseOrigin(graph,[...recent,...nodes.map(n=>n.id)]);
+  if(!id)return;
+  const previous=events.filter(e=>t-e.born<ringLife).map(e=>e.id).reverse();
+  if(!paused&&!reduce.matches){events.push({x,z,id,born:t});if(events.length>12)events=events.slice(-12)}
+  recent.push(id);if(recent.length>7)recent.shift();
+  const instant=paused||reduce.matches,immediate=-T.fadeIn;
+  if(!selected){
+   if(manual)makeRoom();
+   if(nodes.length<limit())addWord({id,paths:[],shared:false},{x,z},instant?immediate:T.originDelay);
+   else record({id,paths:[],shared:false},false);
+  }
+  const candidates=sampleRelated(graph,id,previous,nodes.map(n=>n.id),W<D.mobileBreakpoint?D.mobileRelated:D.desktopRelated);
+  candidates.forEach((candidate,i)=>{
+   const a=random(0,Math.PI*2),r=.09+i*.075;
+   addWord(candidate,{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r},instant?immediate:T.relatedDelay+i*T.relatedStagger);
   });
-  $('scope').textContent='水面 '+plan.nodes.filter(n=>!n.origin).length+'件／到達候補 '+plan.candidates.length+'件（共通直接接続 '+plan.common.length+'件）'+(dual&&!plan.common.length?'。共通の直接接続はありません。':'。');
-  reveal();
+  updateWords();ringDraw();
  }
- function reveal(){
-  if(!plan)return;
-  let changed=false;
-  for(const n of plan.nodes){
-   const show=!!n.origin||elapsed>=n.at;
-   n.el.classList.toggle('visible',show);n.el.disabled=!show;
-   if(show&&!n.origin&&!plan.revealed.has(n.id)){plan.revealed.add(n.id);remember(n);changed=true}
+ function updateWords(){
+  for(const n of [...nodes]){
+   if(t-n.born>=life&&!protectedWord(n)){removeNode(n);continue}
+   const opacity=wordOpacity(n);
+   n.el.style.opacity=opacity;n.el.disabled=opacity<.30&&!protectedWord(n);n.el.style.visibility=opacity<.025?'hidden':'visible';
+   if(!n.recorded&&opacity>=.30){n.recorded=true;record(n,true)}
   }
-  if(changed){refreshHistory();$('announce').textContent=plan.revealed.size+'件の記事が水面に現れました'}
-  $('count').textContent=plan.revealed.size+'件の発見';
-  $('phase').textContent=elapsed>=duration?'余韻':elapsed<timeline.impact?'着水':elapsed<timeline.sharedStart?'伝播':'発見';
-  $('skip').disabled=elapsed>=duration;
+  if(pin)positionPanel(pin);
  }
- function listCandidates(){
-  const list=$('all-items');list.replaceChildren();
-  $('all-summary').textContent='到達候補をすべて見る（'+plan.candidates.length+'件）';
-  if(!plan.candidates.length)list.append(element('p','notes','保存済みリンクから到達できる記事はありません。別の起点を選べます。'));
-  for(const n of plan.candidates){
-   const b=element('button','',title(n.id)+(n.shared?' · 共通接続':' · '+n.distance+'リンク先'));
-   b.type='button';b.onclick=()=>{remember(n);refreshHistory();select(n.id)};list.append(b)
+ function auto(){
+  if(nodes.length<limit()){
+   const p=unprojectAt(random(.18,.82)*W,random(.22,.77)*H);impact(p.x,p.z);
   }
+  nextAuto=t+nextAutoDelay();
  }
- function start(){
-  if($('a').value===$('b').value)$('b').value='';
-  plan=planRipple(graph,$('a').value,$('b').value||null);
-  plan.nodes=[];plan.revealed=new Set();selected=plan.a;
-  elapsed=reduced.matches?duration:0;last=null;
-  $('all').open=false;listCandidates();layoutNodes();select(plan.a);reveal();draw();
-  $('announce').textContent='起点を設定しました。到達候補 '+plan.candidates.length+'件';
+ function pauseState(v){
+  paused=v||reduce.matches;last=null;clock.pause();
+  $('pause').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paused?'M8 5l11 7-11 7z':'M9 5v14M15 5v14')+'"/></svg>';
+  const label=reduce.matches?'軽減モーションで停止中':paused?'再生':'一時停止';
+  $('pause').title=label;$('pause').setAttribute('aria-label',label);$('pause').setAttribute('aria-pressed',String(paused));$('pause').disabled=reduce.matches;run();
  }
- function setPause(value){
-  paused=value;last=null;clock.pause();
-  const b=$('pause');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paused?'M8 5l11 7-11 7z':'M9 5v14M15 5v14')+'"/></svg>';
-  b.title=paused?'再生':'一時停止';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(paused));
-  draw();run();
- }
- $('start').onclick=start;
- $('a').onchange=()=>{if($('a').value===$('b').value)$('b').value=''};
- $('b').onchange=()=>{if($('a').value===$('b').value)$('b').value=''};
- $('makeA').onclick=()=>{if(selected){$('a').value=selected;if($('b').value===selected)$('b').value='';start()}};
- $('makeB').onclick=()=>{if(selected&&selected!==plan.a){$('b').value=selected;start()}};
- $('random').onclick=()=>{const [a,b]=pickPair(graph,[plan?.a,plan?.b]);$('a').value=a;$('b').value=b??'';start()};
- $('pause').onclick=()=>setPause(!paused);
- $('skip').onclick=()=>{elapsed=duration;reveal();draw();$('all').open=true};
- $('clear').onclick=()=>{history.clear();refreshHistory()};
- function resize(){
-  const r=pond.getBoundingClientRect();if(!r.width||!r.height)return;
-  W=r.width;H=r.height;rw=Math.max(2,Math.min(440,Math.round(W*.58)));rh=Math.max(2,Math.round(rw*H/W));
-  canvas.width=rw;canvas.height=rh;pixels=ctx.createImageData(rw,rh);
-  layoutNodes();draw();
- }
- const clamp=x=>Math.max(0,Math.min(255,x));
- const smooth=(a,b,t)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
- function draw(){
-  if(!pixels)return;
-  const out=pixels.data,t=clock.seconds,m=atmosphericState(t),sky=(m.tone-.5)*2,light=m.x;
-  const active=plan?.nodes.filter(n=>n.origin)||[],waveTime=elapsed;
-  const sx=rw/Math.max(rw,rh),sy=rh/Math.max(rw,rh);let p=0;
-  for(let j=0;j<rh;j++){
-   const y=j/(rh-1);
-   for(let i=0;i<rw;i++){
-    const x=i/(rw-1);let nx=0,ny=0;
-    for(let k=0;k<active.length;k++){
-     const o=active[k],age=waveTime-k*wave.originDelay;if(age<=0||age>duration)continue;
-     const dx=(x-o.x)*sx,dy=(y-o.y)*sy,d=Math.sqrt(dx*dx+dy*dy),front=age*wave.frontSpeed,behind=front-d;
-     if(behind<0||behind>wave.packetWidth)continue;
-     const envelope=Math.sin(Math.PI*behind/wave.packetWidth)**2*Math.exp(-d*wave.attenuation)*(1-smooth(wave.fadeStart,duration,age));
-     const w=Math.sin(behind*wave.phase)*envelope;
-     nx+=w*dx/Math.max(.012,d);ny+=w*dy/Math.max(.012,d)
-    }
-    const broad=Math.exp(-((x-light)**2/.16+(y-.21)**2/.65));
-    const texture=Math.sin(x*25+y*18+Math.sin(y*23)*.35+t*.008)*1.2+Math.sin(y*71+x*11)*.65;
-    const glint=11*nx-26*ny+7*Math.max(0,nx-ny)**2;
-    const shade=broad*(18+24*m.light)-y*18+texture+glint+m.fog*4;
-    out[p++]=clamp(181+shade+sky*2);out[p++]=clamp(207+shade+sky*2);out[p++]=clamp(196+shade+sky*4);out[p++]=255;
-   }
-  }
-  ctx.putImageData(pixels,0,0);
- }
- function canRun(){return !signal.aborted&&visible&&!document.hidden&&!panel.hidden&&!paused&&!reduced.matches}
+ function canRun(){return !signal.aborted&&visible&&!panel.hidden&&!document.hidden&&!paused&&!reduce.matches&&!$('dialog').open}
  function frame(now){
   raf=0;if(!canRun()){last=null;clock.pause();return}
-  if(last!==null)elapsed=Math.min(duration,elapsed+Math.min(.1,(now-last)/1000));
+  if(last!==null)t+=Math.max(0,Math.min(.1,(now-last)/1000));
   last=now;clock.tick(now);
-  if(now-lastDraw>=(elapsed>=duration?AMBIENT_SPEC.updateIntervalMs:50)){draw();reveal();lastDraw=now}
-  raf=requestAnimationFrame(frame)
+  if(t>=nextAuto)auto();
+  if(t>=T.hint)$('hint').classList.add('dismissed');
+  events=events.filter(e=>t-e.born<ringLife);background();ringDraw();updateWords();raf=requestAnimationFrame(frame);
  }
  function run(){
   if(raf)cancelAnimationFrame(raf);raf=0;last=null;clock.pause();
-  if(canRun())raf=requestAnimationFrame(frame)
+  if(canRun())raf=requestAnimationFrame(frame);
  }
- const io=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;run()});
- const ro=new ResizeObserver(()=>{if(!signal.aborted)resize()});
+ function fit(){
+  const header=document.querySelector('.masthead');
+  host.style.setProperty('--pond-offset',Math.ceil((header?.getBoundingClientRect().height??112)+28)+'px');
+ }
+ function resize(){
+  const b=pond.getBoundingClientRect();if(!b.width||!b.height)return;
+  W=b.width;H=b.height;dpr=Math.min(devicePixelRatio||1,2);
+  for(const c of [water,rings]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+  const retained=[];
+  for(const n of [...nodes].sort((a,b)=>Number(protectedWord(b))-Number(protectedWord(a)))){
+   if((retained.length<limit()&&fitNode(n,retained))||protectedWord(n)){retained.push(n)}
+   else removeNode(n);
+  }
+  background(true);ringDraw();updateWords();
+ }
+ $('surface').onclick=e=>{
+  const r=pond.getBoundingClientRect(),pt=e.detail===0?{x:W*.5,y:H*.48}:{x:e.clientX-r.left,y:e.clientY-r.top};
+  const p=unprojectAt(pt.x,pt.y);$('hint').classList.add('dismissed');releasePin();impact(p.x,p.z,null,false,true);
+  nextAuto=Math.max(nextAuto,t+T.manualAutoGap);
+ };
+ $('pause').onclick=()=>pauseState(!paused);
+ $('release').onclick=()=>releasePin(true);
+ $('reason').addEventListener('toggle',()=>{if(pin)positionPanel(pin)},{signal});
+ function restoreRecord(entry){
+  $('dialog').close();
+  let n=nodes.find(n=>n.id===entry.id);
+  if(!n){
+   releasePin();makeRoom();
+   n=addWord(entry,unprojectAt(W*.5,H*.48),-T.fadeIn);
+   while(!n){
+    const old=nodes.find(o=>!protectedWord(o));if(!old)break;
+    removeNode(old);n=addWord(entry,unprojectAt(W*.5,H*.48),-T.fadeIn);
+   }
+  }
+  if(n){
+   n.paths=entry.paths;n.shared=entry.shared;touch(n);n.el.focus({preventScroll:true});
+  }else{
+   $('announce').textContent='水面に配置できませんでした。余韻から元の記事を開けます。';
+  }
+ }
+ function refreshHistory(){
+  const box=$('trace');box.replaceChildren();
+  for(const entry of [...history.values()].reverse()){
+   const row=element('div',''),b=element('button','',title(entry.id));b.type='button';b.style.width='100%';
+   if(!entry.seen)b.append(element('small','','未表示の候補'));
+   b.onclick=()=>restoreRecord(entry);
+   const link=element('a','','元記事 ↗');link.href=sourceURL(title(entry.id));link.target='_blank';link.rel='noopener noreferrer';link.style.fontSize='12px';
+   row.append(b,link);box.append(row);
+  }
+  if(!history.size)box.append(element('p','','まだ余韻はありません。'));
+  $('clear').disabled=!history.size;
+ }
+ $('memory').onclick=()=>{refreshHistory();$('dialog').showModal();run()};
+ $('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',run,{signal});
+ $('clear').onclick=()=>{history.clear();refreshHistory()};
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open&&pin){e.preventDefault();releasePin(true)}},{signal});
  document.addEventListener('visibilitychange',run,{signal});
- reduced.addEventListener('change',e=>{if(e.matches){elapsed=duration;reveal();setPause(true)}else run()},{signal});
- signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);io.disconnect();ro.disconnect();clock.pause()},{once:true});
- refreshHistory();resize();start();setPause(paused);ro.observe(pond);io.observe(pond);
+ reduce.addEventListener('change',e=>{
+  if(e.matches){
+   events=[];for(const n of nodes){n.born=t-T.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
+  }else pauseState(paused);
+ },{signal});
+ const ro=new ResizeObserver(()=>{if(!signal.aborted){fit();resize()}});
+ const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;run()});
+ signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);ro.disconnect();io.disconnect();clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
+ fit();resize();pauseState(paused);ro.observe(pond);io.observe(pond);
+ if(reduce.matches){const p=unprojectAt(W*.45,H*.47),initial=pages.find(p=>p.title==='時間的共在')?.id??chooseOrigin(graph);impact(p.x,p.z,initial)}
 }
