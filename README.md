@@ -59,4 +59,8 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 ローカル生成: `node scripts/build-seeds.mjs`。公開ビルドでは `node scripts/build-seeds.mjs data editorial/seed-state.json _site/data/seeds.json`。同一版の予備ファイルも生成します。同期後の公開は workflow_run と既存の定期公開で連携します。
 
-Landscape Continuity (v0.15.0): 散策の候補実装では、長い小径・緩い丘・奥行き・空気遠近法により道の全貌を見せない構成に変更。世界、道、記事、目印は同じ座標と遮蔽を共有します。操作体系はそのままです。作業ブランチで検証・知覚評価を行う段階です。
+### 散策：Landscape Continuity (v0.15.0)
+
+長い小径・緩い丘・奥行き・空気遠近法により道の全貌を見せない構成に変更しました。世界、道、記事、目印は同じ座標と遮蔽を共有します。操作体系はそのままです。移動中は描画負荷を抑え、立ち止まると高精細に復帰します。[散策を開く](https://yamaguchiyoshito.github.io/vivia-reader/#wandering)。
+
+第5版の自動検証（[CI](https://github.com/yamaguchiyoshito/vivia-reader/actions/runs/48993425648)）は合格。1440pxの移動時フレーム間隔p95は33.4msで60fps目標に未達です。知覚品質・実機性能は公開後も評価対象とします。
