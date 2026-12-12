@@ -6,7 +6,7 @@ import { savedPassage, passageChange } from './passages.js';
 
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -38,6 +38,11 @@ function loadRelations() {
 }
 
 async function mount(tab, panel, signal, resumeId) {
+  if (tab === 'observe') {
+    const module = await import('./observe.js');
+    if (!signal.aborted) await module.mount(panel);
+    return;
+  }
   if (Object.hasOwn(relationTabs, tab)) {
     const [module, model] = await Promise.all([relationTabs[tab](), loadRelations()]);
     if (!signal.aborted) module.mount(panel, model, signal);
