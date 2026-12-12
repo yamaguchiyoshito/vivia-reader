@@ -35,6 +35,8 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/smoke-ripple.mjs _site
           node scripts/smoke-world.mjs _site
+          node scripts/build-wandering-preview.mjs _site review-wandering/散策-preview.html
+          node scripts/smoke-wandering-preview.mjs review-wandering/散策-preview.html
       - name: Capture review evidence
         if: always()
         run: |

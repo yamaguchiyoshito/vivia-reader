@@ -50,6 +50,13 @@ try{
    await stage.screenshot({path:out+'/'+width+'-landscape-only.png'});
    await page.addStyleTag({content:'#wandering .world-words,#wandering .world-controls,#wandering .world-bottom{visibility:visible!important}'});
    await page.emulateMedia({reducedMotion:'no-preference'});
+   // Active input is queued on the model; one event burst must not render synchronously.
+   const coalesced=await stage.evaluate(el=>{
+    const before=el.dataset.walkFrame;
+    for(let i=0;i<5;i++)el.dispatchEvent(new WheelEvent('wheel',{deltaY:8,bubbles:true,cancelable:true}));
+    return {before,after:el.dataset.walkFrame,synchronousDraws:Number(el.dataset.walkFrame)-Number(before)};
+   });
+   if(coalesced.synchronousDraws!==0)throw Error('Active wheel burst rendered synchronously');
    const timing=await stage.evaluate(async el=>{
     const samples=[],motion=[],still=[],frames=[],movingFrames=[],start=performance.now();let last=start,serial='',nextInput=start;
     return new Promise(resolve=>{
@@ -66,7 +73,9 @@ try{
      }requestAnimationFrame(tick)
     })
    });
-   results.push({width,startupMs,approachSteps:n,detourSteps:k+1,timing,errors,source:'headless Chromium, static screenshots and normal-motion synthetic wheel measurement; not physical-device performance'});
+   const frameTarget=width<540?1000/30:1000/60;
+   const goals={startupMs:2000,movingRafP95Ms:frameTarget,clockToleranceMs:.5,passed:startupMs<=2000&&timing.movingRafP95Ms!==null&&timing.movingRafP95Ms<=frameTarget+.5};
+   results.push({width,startupMs,approachSteps:n,detourSteps:k+1,timing,coalesced,goals,errors,source:'headless Chromium, static screenshots and normal-motion synthetic wheel measurement; not physical-device performance'});
   }catch(e){results.push({width,error:String(e),errors});await page.screenshot({path:out+'/'+width+'-failure.png'}).catch(()=>{})}
   finally{await page.close()}
  }

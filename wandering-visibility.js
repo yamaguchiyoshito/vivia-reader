@@ -1,5 +1,5 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape4';
-import {clamp,mix,heightAt,along,distance,projectPoint,unprojectAt} from './wandering-geometry.js?v=vds0150-landscape4';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape5';
+import {clamp,mix,heightAt,along,distance,projectPoint,unprojectAt} from './wandering-geometry.js?v=vds0150-landscape5';
 // Exact grid-plane traversal: include cell borders and internal triangle diagonals.
 // Height minus ray height is linear within each terrain triangle.
 export function terrainClearance(eye,p,terrain,stopAt=Infinity){

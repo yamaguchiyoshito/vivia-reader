@@ -1,6 +1,6 @@
-import {LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape4';
-import {clamp,mix,smooth,heightAt,distance} from './wandering-geometry.js?v=vds0150-landscape4';
-import {roadDistance,scenicField} from './wandering-terrain.js?v=vds0150-landscape4';
+import {LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape5';
+import {clamp,mix,smooth,heightAt,distance} from './wandering-geometry.js?v=vds0150-landscape5';
+import {roadDistance,scenicField} from './wandering-terrain.js?v=vds0150-landscape5';
 import {seededRandom} from './world-encounter.js';
 const TAU=2*Math.PI,P=L.palette;
 export const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];

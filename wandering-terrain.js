@@ -1,5 +1,5 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape4';
-import {clamp,mix,smooth,distance,heightAt,makeArc} from './wandering-geometry.js?v=vds0150-landscape4';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape5';
+import {clamp,mix,smooth,distance,heightAt,makeArc} from './wandering-geometry.js?v=vds0150-landscape5';
 import {seededRandom} from './world-encounter.js';
 const TAU=Math.PI*2;
 const key=(a,b)=>[a,b].sort().join('|');
