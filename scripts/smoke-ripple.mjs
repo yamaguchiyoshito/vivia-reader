@@ -23,7 +23,7 @@ try{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if(message.type()==='error'&&message.text().includes('mount failed'))errors.push(message.text())});
-  if(test.missing)await page.route('**/data/fragments.json*',route=>route.fulfill({status:404,body:'missing'}));
+  if(test.missing)await page.route('**/data/seeds.json*',route=>route.fulfill({status:404,body:'missing'}));
   if(test.legacy)await page.addInitScript(()=>{Intl.Segmenter=undefined});
   try{
    await page.goto('http://127.0.0.1:'+server.address().port+'/#ripple');
@@ -63,14 +63,16 @@ try{
    assert.equal(edgeCheck.pointerEvents,'none');
    console.log('Peripheral World browser geometry PASS',test.width,JSON.stringify(edgeCheck));
    const text=(await word.innerText()).trim();
-   assert.ok(Array.from(text).length>=18&&Array.from(text).length<=60,text);
+   assert.ok(Array.from(text).length>=12&&Array.from(text).length<=80,text);
    await word.click();
    await page.locator('#ripple #near').waitFor({state:'visible'});
+   await page.locator('#ripple #reason summary').click();
+   assert.match(await page.locator('#ripple #why').innerText(),/選択理由：/);
    assert.match(await page.locator('#ripple #source').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
    await page.locator('#ripple #memory').click();
    await page.locator('#ripple #dialog').waitFor({state:'visible'});
    assert.ok((await page.locator('#ripple #trace').innerText()).includes(text));
-   if(test.missing)assert.ok((await page.locator('#ripple #scope').innerText()).includes('保存済み抜粋のみ'));
+   if(test.missing)assert.ok((await page.locator('#ripple #scope').innerText()).includes('同一の公開版の予備データ'));
    await page.locator('#ripple #close').click();
    assert.deepEqual(errors,[]);
    console.log('Ripple browser smoke PASS',JSON.stringify(test));

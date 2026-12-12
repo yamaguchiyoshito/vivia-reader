@@ -1,0 +1,47 @@
+name: Sync Scrapbox seeds
+on:
+  schedule:
+    # 06:23 JST
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-scrapbox.yml'
+      - 'scripts/sync-scrapbox.mjs'
+      - 'scripts/seed-compiler.mjs'
+      - 'seed-model.js'
+permissions:
+  contents: read
+concurrency:
+  group: vivia-seed-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate deterministic extraction and sync
+        run: node --test tests/seeds.test.mjs
+      - name: Fetch public pages and cultivate seeds
+        run: node scripts/sync-scrapbox.mjs editorial/seed-state.json
+      - name: Compile and verify snapshot
+        run: node scripts/build-seeds.mjs data editorial/seed-state.json "$RUNNER_TEMP/seeds.json"
+      - name: Commit validated derived state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editorial/seed-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync public Scrapbox seed snapshot"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

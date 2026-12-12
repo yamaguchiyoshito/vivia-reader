@@ -13,7 +13,8 @@ function snapshot(name) {
   if (!requests.has(name)) {
     const url=new URL('./data/' + name + '.json',import.meta.url);
     if(name==='fragments')url.searchParams.set('v','vds080-recovery1');
-    const request = fetch(url,name==='fragments'?{cache:'no-cache'}:undefined).then(response => {
+    if(name==='seeds'||name==='seeds-fallback')url.searchParams.set('v','vds0140');
+    const request = fetch(url,['fragments','seeds','seeds-fallback'].includes(name)?{cache:'no-cache'}:undefined).then(response => {
       if (!response.ok) throw Error(name+'.json: HTTP '+response.status);
       return response.json();
     }).catch(error => { requests.delete(name); throw error; });
@@ -78,11 +79,10 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module, data, links, fragmentModule] = await Promise.all([
-      import('./ripple.js?v=vds0120'),snapshot('landscape'),snapshot('connections'),import('./fragments.js?v=vds080-recovery1')]);
-    if (signal.aborted) return;
-    const fragments=await fragmentModule.loadFragmentIndex(data.pages,()=>snapshot('fragments'),signal);
-    if (!signal.aborted) module.mountRipple(panel,data.pages,links,fragments,signal);
+    const [module,seedModule]=await Promise.all([import('./ripple.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
+    if(signal.aborted)return;
+    const library=await seedModule.loadSeedLibrary(()=>snapshot('seeds'),()=>snapshot('seeds-fallback'),signal);
+    if(!signal.aborted)module.mountRipple(panel,library,signal);
     return;
   }
   if (tab === 'rain') {

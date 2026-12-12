@@ -1,8 +1,9 @@
 import {buildGraph,formatPath} from './ripple-model.js?v=vds040';
-import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from './pond-model.js?v=vds050';
+import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './pond-model.js?v=vds050';
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
-import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080-recovery1';
+import {SEED_SPEC,createSeedSelector} from './seed-model.js?v=vds0140';
+import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from './fragments.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds0100';
 import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0120';
 import {bindFullscreen} from './fullscreen.js?v=1';
@@ -53,13 +54,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:min(340px,calc(78% - 14px));padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
-const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog></div>`;
+const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
 
-export function mountRipple(panel,pages,connections,index,signal){
- const graph=buildGraph(pages,connections);
- const entries=new Map(Object.entries(index.entries??{}).filter(([id,items])=>graph.byId.has(id)&&Array.isArray(items)&&items.length));
- if(!entries.size)throw Error('一文を表示できる記事がありません');
- const eligibleGraph={...graph,byId:new Map([...graph.byId].filter(([id])=>entries.has(id))),adjacent:new Map([...graph.adjacent].filter(([id])=>entries.has(id)).map(([id,neighbors])=>[id,new Set([...neighbors].filter(n=>entries.has(n))) ]))};
+export function mountRipple(panel,index,signal){
+ const graph=buildGraph(index.pages,index.connections);
+ const selector=createSeedSelector(index,graph);
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
  const $=id=>root.getElementById(id),pond=$('pond'),water=$('water'),rings=$('rings'),words=$('words');
@@ -70,22 +69,27 @@ export function mountRipple(panel,pages,connections,index,signal){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
  const F=fragmentSpec.display,FT=fragmentSpec.timingSeconds;
  const clock=createAmbientClock(),ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
- const history=new Map(),recent=[],recentFragments=[];
+ const history=new Map(),recent=[],recentArticles=[],recentKinds=[];
  const disturbance=createDisturbanceScheduler();let outside=null,wasOutside=false;
  let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
- const title=id=>graph.byId.get(id)?.title??'';
+ const title=id=>graph.byId.get(selector.byId.get(id)?.articleId)?.title??'';
  const random=(a,b)=>a+Math.random()*(b-a);
  const projectAt=(x,z)=>project(W,H,x,z),unprojectAt=(x,y)=>unproject(W,H,x,y);
  const limit=()=>W<F.mobileBreakpoint?F.mobileMax:F.desktopMax;
- function candidateFragment(candidate){
-  if(candidate.fragment)return candidate;
-  const fragment=pickFragment(entries.get(candidate.id)??[],recentFragments);
-  if(!fragment)return null;
-  recentFragments.push(fragment.id);if(recentFragments.length>fragmentSpec.selection.avoidRecent)recentFragments.shift();
-  return {...candidate,fragment};
+ function noteSeed(seed){
+  for(const [arr,value,cap] of [[recent,seed.id,SEED_SPEC.selection.avoidRecent],[recentArticles,seed.articleId,3],[recentKinds,seed.kind,2]]){
+   arr.push(value);if(arr.length>cap)arr.shift();
+  }
+ }
+ function provenance(seed){
+  const kind=seed.origin==='seeding'?'意図的な播種':'原文の採集';
+  if(seed.source==='stored-excerpt')return kind+' · 固定抜粋（全文位置未確認）';
+  const source=seed.source==='synced-body'?'同期本文':'固定本文';
+  const stamp=Number.isFinite(seed.sourceUpdated)?' · 更新 '+new Date(seed.sourceUpdated*1000).toLocaleDateString('ja-JP'):'';
+  return kind+' · '+source+' '+(seed.line+1)+'行目'+stamp;
  }
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
- $('scope').textContent=(index.fallback?'一文索引を取得できないため、保存済み抜粋のみで表示しています。':'')+'保存済み '+graph.byId.size+'記事のうち、適格な一文を持つ '+entries.size+'記事・'+[...entries.values()].reduce((n,a)=>n+a.length,0)+'文を使用します。全文優先、保存済み抜粋は全文位置未確認。つながりは記事間の直接リンクであり、文章同士の意味的同一性や因果を示しません。';
+ $('scope').textContent=(index.mirror?'同一の公開版の予備データを使用。':'')+(index.mode==='bootstrap'?'初回同期前の固定スナップショット：':'Scrapbox同期版：')+index.pages.length+'記事・'+index.seeds.length+'文。基準日 '+new Date(index.asOf*1000).toLocaleDateString('ja-JP')+'。原文採集と明示播種のみ。リンク・共通タグや語・作成日の隔たり・偶然によって出会う。選択理由は文章間の意味や因果を示しません。';
 
  // Environment: broad, low-contrast color washes only, on an independent clock.
  function hash(i){let v=Math.imul(i+1,0x9e3779b1);v=Math.imul(v^(v>>>16),0x7feb352d);return ((v^(v>>>15))>>>0)/4294967295}
@@ -144,7 +148,7 @@ export function mountRipple(panel,pages,connections,index,signal){
  function record(n,seen=false){
   if(!n?.fragment)return;
   const key=n.fragment.id,previous=history.get(key);
-  const entry={id:n.id,fragment:n.fragment,paths:n.paths??previous?.paths??[],shared:!!n.shared,seen:!!(seen||previous?.seen)};
+  const entry={id:n.id,fragment:n.fragment,paths:n.paths??previous?.paths??[],reason:n.reason??previous?.reason??{mode:'random'},seen:!!(seen||previous?.seen)};
   history.delete(key);history.set(key,entry);
   while(history.size>F.historyMax)history.delete(history.keys().next().value);
  }
@@ -179,7 +183,7 @@ export function mountRipple(panel,pages,connections,index,signal){
   removeNode(old);return true;
  }
  function addWord(candidate,point,delay){
-  candidate=candidateFragment(candidate);if(!candidate)return null;
+  if(!candidate?.fragment)return null;
   if(nodes.some(n=>n.id===candidate.id)){record(candidate,false);return null}
   record(candidate,false);
   if(nodes.length>=limit())return null;
@@ -215,12 +219,16 @@ export function mountRipple(panel,pages,connections,index,signal){
   $('full-title').textContent=title(n.id);$('full-title').hidden=false;
   $('reason').open=false;
   const why=$('why');why.replaceChildren();
-  const fragment=n.fragment;
-  why.append(element('p','',fragment.source==='stored-body'?'保存済み本文 '+(fragment.line+1)+'行目からの一文。':'保存済み抜粋からの一文（全文位置未確認）。'));
-  why.append(element('p','','接続経路は記事単位です。'))
-  if(n.shared)why.append(element('p','','二つの起点との直接リンク。'));
-  if(n.paths?.length)for(const path of n.paths)why.append(element('p','',formatPath(graph,path)));
-  else why.append(element('p','','偶然の着水で選ばれた起点です。'));
+  const fragment=n.fragment,reason=n.reason??{mode:'random'};
+  why.append(element('p','',provenance(fragment)));
+  if(reason.mode==='link'){
+   why.append(element('p','','選択理由：記事間の直接リンク。文章間の関連・因果を意味しません。'));
+   for(const path of n.paths??[])why.append(element('p','',formatPath(graph,path)));
+  }else if(reason.mode==='tag'){
+   why.append(element('p','','選択理由：共通するタグ・語 '+reason.shared.join('、')+'。意味的関連を断定しません。'));
+  }else if(reason.mode==='time'){
+   why.append(element('p','','選択理由：記事作成日の隔たり '+reason.gapDays+'日。'));
+  }else why.append(element('p','','選択理由：偶然の出会い。関連性を意味しません。'));
   $('near').hidden=false;positionPanel(n);
  }
  function touch(n){
@@ -232,22 +240,28 @@ export function mountRipple(panel,pages,connections,index,signal){
  }
  function impact(x,z,id=null,selected=false,manual=false){
   if(!W||!H)return;
-  if(!id||!entries.has(id))id=chooseOrigin(eligibleGraph,[...recent,...nodes.map(n=>n.id)]);
-  if(!id)return;
-  const previous=events.filter(e=>t-e.born<ringLife).map(e=>e.id).reverse();
+  const occupied=()=>nodes.map(n=>n.id);
+  const origin=selector.byId.get(id)??selector.origin(occupied(),recent,recentArticles,recentKinds);
+  if(!origin)return;
+  id=origin.id;
   if(!paused&&!reduce.matches){events.push({x,z,id,born:t});if(events.length>12)events=events.slice(-12)}
-  recent.push(id);if(recent.length>7)recent.shift();
   const instant=paused||reduce.matches,immediate=-FT.fadeIn;
   if(!selected){
    if(manual)makeRoom();
-   const candidate=candidateFragment({id,paths:[],shared:false});
-   if(candidate){if(nodes.length<limit())addWord(candidate,{x,z},instant?immediate:T.originDelay);else record(candidate,false)}
+   const candidate={id,fragment:origin,reason:{mode:'random'},paths:[]};
+   noteSeed(origin);
+   if(nodes.length<limit())addWord(candidate,{x,z},instant?immediate:T.originDelay);
+   else record(candidate,false);
   }
-  const candidates=sampleRelated(eligibleGraph,id,previous,nodes.map(n=>n.id),W<F.mobileBreakpoint?F.mobileRelated:F.desktopRelated);
-  candidates.forEach((candidate,i)=>{
+  const count=Math.min(W<F.mobileBreakpoint?F.mobileRelated:F.desktopRelated,Math.max(0,limit()-nodes.length));
+  const blocked=[id,...occupied()];
+  for(let i=0;i<count;i++){
+   const choice=selector.companion(origin,blocked,recent,recentArticles,recentKinds);
+   if(!choice)break;
+   const seed=choice.seed;blocked.push(seed.id);noteSeed(seed);
    const a=random(0,Math.PI*2),r=.09+i*.075;
-   addWord(candidate,{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r},instant?immediate:T.relatedDelay+i*T.relatedStagger);
-  });
+   addWord({id:seed.id,fragment:seed,reason:choice.reason,paths:choice.paths},{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r},instant?immediate:T.relatedDelay+i*T.relatedStagger);
+  }
   updateWords();ringDraw();
  }
  function updateWords(){
@@ -328,7 +342,7 @@ export function mountRipple(panel,pages,connections,index,signal){
    }
   }
   if(n){
-   n.paths=entry.paths;n.shared=entry.shared;touch(n);n.el.focus({preventScroll:true});
+   n.paths=entry.paths;n.reason=entry.reason;touch(n);n.el.focus({preventScroll:true});
   }else{
    $('announce').textContent='水面に配置できませんでした。余韻から元の記事を開けます。';
   }
@@ -337,7 +351,7 @@ export function mountRipple(panel,pages,connections,index,signal){
   const box=$('trace');box.replaceChildren();
   for(const entry of [...history.values()].reverse()){
    const row=element('div',''),b=element('button','',entry.fragment.text);b.type='button';b.style.width='100%';
-   b.append(element('small','',title(entry.id)+(entry.fragment.source==='stored-excerpt'?' · 保存済み抜粋':'')));
+   b.append(element('small','',title(entry.id)+' · '+provenance(entry.fragment)));
    if(!entry.seen)b.append(element('small','','未表示の候補'));
    b.onclick=()=>restoreRecord(entry);
    const link=element('a','','元記事 ↗');link.href=sourceURL(title(entry.id));link.target='_blank';link.rel='noopener noreferrer';link.style.fontSize='12px';
@@ -365,5 +379,5 @@ export function mountRipple(panel,pages,connections,index,signal){
  const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;run()});
  signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);ro.disconnect();io.disconnect();clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
  fit();resize();pauseState(paused);ro.observe(pond);io.observe(pond);
- if(reduce.matches){const p=unprojectAt(W*.45,H*.47),initial=pages.find(p=>p.title==='時間的共在'&&entries.has(p.id))?.id??chooseOrigin(eligibleGraph);impact(p.x,p.z,initial)}
+ if(reduce.matches){const p=unprojectAt(W*.45,H*.47);impact(p.x,p.z)}
 }

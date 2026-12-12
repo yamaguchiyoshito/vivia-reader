@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Epistemic Seed v1",
+  "type": "object",
+  "required": [
+    "id",
+    "articleId",
+    "text",
+    "kind",
+    "origin",
+    "source",
+    "line",
+    "start",
+    "end",
+    "sourceHash"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^seed-[0-9a-f]{32}$"
+    },
+    "articleId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{24}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 80
+    },
+    "kind": {
+      "enum": [
+        "inquiry",
+        "inversion",
+        "hypothesis",
+        "analogy",
+        "definition",
+        "unclassified"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "extraction",
+        "seeding"
+      ]
+    },
+    "source": {
+      "enum": [
+        "synced-body",
+        "stored-body",
+        "stored-excerpt"
+      ]
+    },
+    "line": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "lineId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "start": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sourceHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceUpdated": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sourceCommit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

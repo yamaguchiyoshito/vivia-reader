@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Sync Scrapbox seeds']
+    branches: [main]
+    types: [completed]
 permissions:
   contents: read
 concurrency:
@@ -12,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     # Pin the runner to the supported Playwright OS for reproducible browser checks.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -22,7 +27,7 @@ jobs:
         with:
           ref: main
       - name: Collect and persist observations
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python3 scripts/observe.py
           git config user.name "github-actions[bot]"
@@ -40,6 +45,7 @@ jobs:
         run: |
           node --test tests/*.test.mjs
           node --check fragments.js
+          node --check seed-model.js
           node --check fullscreen.js
           node --check disturbance.js
           node --check peripheral.js
@@ -55,6 +61,7 @@ jobs:
           cp index.html .nojekyll *.js *.css _site/
           cp -r assets data _site/
           node scripts/build-fragments.mjs data _site/data/fragments.json
+          node scripts/build-seeds.mjs data editorial/seed-state.json _site/data/seeds.json
           mkdir _site/analytics
           for file in latest.json history.json; do
             if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi
