@@ -2,6 +2,7 @@ import {buildGraph,formatPath} from './ripple-model.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from './pond-model.js?v=vds050';
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
+import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds070';
 import {bindFullscreen} from './fullscreen.js?v=1';
 
@@ -19,8 +20,8 @@ const styles=`
 .surface:focus-visible{outline:2px solid var(--muted);outline-offset:-5px;border-radius:16px}
 .pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
  .water{z-index:0}.disturbance-water{z-index:1}.rings{z-index:2}.disturbance-air{z-index:2}.words{position:absolute;inset:0;z-index:3;pointer-events:none}
-.word{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(220px,44%);min-width:44px;min-height:44px;display:grid;place-items:center;text-align:center;padding:8px 10px;border:0;background:none;color:var(--ink);font:400 var(--size,16px)/1.7 var(--serif);letter-spacing:.025em;overflow-wrap:anywhere;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden}
-.word span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.word{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(340px,56%);min-width:44px;min-height:44px;display:grid;place-items:center;text-align:center;padding:8px 10px;border:0;background:none;color:var(--ink);font:400 var(--size,16px)/1.7 var(--serif);letter-spacing:.025em;overflow-wrap:anywhere;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden}
+.word span{display:block;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
 .word:hover,.word:focus-visible,.word.pinned{color:#192822;text-decoration:underline;text-decoration-color:#46614C88;text-decoration-thickness:1px;text-underline-offset:6px}
 .word:focus-visible{outline:2px solid var(--muted);border-radius:12px;outline-offset:2px}
 .word:disabled{pointer-events:none;cursor:default}
@@ -37,7 +38,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .near p{margin:4px 0;overflow-wrap:anywhere}
 .near button{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;min-height:44px;padding:0 8px}
 .near .actions{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.full-title{font:400 15px/1.6 var(--serif);max-width:260px}
+.full-title{font:400 13px/1.6 var(--serif);max-width:260px;overflow-wrap:anywhere}
 .dialog{box-sizing:border-box;width:min(440px,calc(100% - 30px));max-height:75dvh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink);font:14px/1.7 var(--sans)}
 .dialog::backdrop{background:#263D3033}.dialog h2{font:400 22px/1.4 var(--serif);margin:0}
 .dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -48,14 +49,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .dialog .clear{margin-top:12px;font:13px var(--sans);color:var(--muted);background:none;border:0;min-height:44px;cursor:pointer;text-decoration:underline}.dialog .clear:disabled{opacity:.45}
 .dialog a{color:var(--muted);text-underline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:46%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
+@media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:78%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
-const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog></div>`;
+const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog></div>`;
 
-export function mountRipple(panel,pages,connections,signal){
+export function mountRipple(panel,pages,connections,index,signal){
  const graph=buildGraph(pages,connections);
- if(!graph.byId.size)throw Error('記事がありません');
+ const entries=new Map(Object.entries(index.entries??{}).filter(([id,items])=>graph.byId.has(id)&&Array.isArray(items)&&items.length));
+ if(!entries.size)throw Error('一文を表示できる記事がありません');
+ const eligibleGraph={...graph,byId:new Map([...graph.byId].filter(([id])=>entries.has(id))),adjacent:new Map([...graph.adjacent].filter(([id])=>entries.has(id)).map(([id,neighbors])=>[id,new Set([...neighbors].filter(n=>entries.has(n))) ]))};
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
  const $=id=>root.getElementById(id),pond=$('pond'),water=$('water'),rings=$('rings'),words=$('words');
@@ -64,16 +67,24 @@ export function mountRipple(panel,pages,connections,signal){
  const disturbanceWaterCtx=disturbanceWater.getContext('2d'),disturbanceAirCtx=disturbanceAir.getContext('2d');
  if(!waterCtx||!ringCtx||!disturbanceWaterCtx||!disturbanceAirCtx)throw Error('Canvas unavailable');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
- const clock=createAmbientClock(),life=T.fadeIn+T.hold+T.fadeOut,ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
- const history=new Map(),recent=[];
+ const F=fragmentSpec.display,FT=fragmentSpec.timingSeconds;
+ const clock=createAmbientClock(),ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
+ const history=new Map(),recent=[],recentFragments=[];
  const disturbance=createDisturbanceScheduler();let outside=null,wasOutside=false;
  let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
  const title=id=>graph.byId.get(id)?.title??'';
  const random=(a,b)=>a+Math.random()*(b-a);
  const projectAt=(x,z)=>project(W,H,x,z),unprojectAt=(x,y)=>unproject(W,H,x,y);
- const limit=()=>W<D.mobileBreakpoint?D.mobileMax:D.desktopMax;
+ const limit=()=>W<F.mobileBreakpoint?F.mobileMax:F.desktopMax;
+ function candidateFragment(candidate){
+  if(candidate.fragment)return candidate;
+  const fragment=pickFragment(entries.get(candidate.id)??[],recentFragments);
+  if(!fragment)return null;
+  recentFragments.push(fragment.id);if(recentFragments.length>fragmentSpec.selection.avoidRecent)recentFragments.shift();
+  return {...candidate,fragment};
+ }
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
- $('scope').textContent='保存済みデータ：'+graph.byId.size+'記事・'+graph.edgeCount+'有向リンク。1回の着水では直接リンクから少数を提示し、再起点化で探索を続けます。水面の位置・波の交差や強さは、類似度・重要度・因果を示しません。';
+ $('scope').textContent='保存済み '+graph.byId.size+'記事のうち、適格な一文を持つ '+entries.size+'記事・'+[...entries.values()].reduce((n,a)=>n+a.length,0)+'文を使用します。全文優先、保存済み抜粋は全文位置未確認。つながりは記事間の直接リンクであり、文章同士の意味的同一性や因果を示しません。';
 
  // Environment: broad, low-contrast color washes only, on an independent clock.
  function hash(i){let v=Math.imul(i+1,0x9e3779b1);v=Math.imul(v^(v>>>16),0x7feb352d);return ((v^(v>>>15))>>>0)/4294967295}
@@ -125,12 +136,13 @@ export function mountRipple(panel,pages,connections,signal){
  }
  // Semantic layer and residue. A discovery retains its actual path(s) even when the visible label expires.
  function record(n,seen=false){
-  const previous=history.get(n.id);
-  const entry={id:n.id,paths:n.paths?.length?n.paths:previous?.paths??[],shared:n.shared||(!n.paths?.length&&previous?.shared)||false,seen:!!(seen||previous?.seen)};
-  history.delete(n.id);history.set(n.id,entry);
-  while(history.size>D.historyMax)history.delete(history.keys().next().value);
+  if(!n?.fragment)return;
+  const key=n.fragment.id,previous=history.get(key);
+  const entry={id:n.id,fragment:n.fragment,paths:n.paths??previous?.paths??[],shared:!!n.shared,seen:!!(seen||previous?.seen)};
+  history.delete(key);history.set(key,entry);
+  while(history.size>F.historyMax)history.delete(history.keys().next().value);
  }
- function wordOpacity(n){return n.pinned||n.frozen?1:opacityAt(t-n.born)}
+ function wordOpacity(n){return n.pinned||n.frozen||paused||reduce.matches?1:fragmentOpacity(t-n.born,n.fragment.text)}
  function place(n){
   const p=projectAt(n.x,n.z);
   n.el.style.left=p.x+'px';n.el.style.top=p.y+'px';
@@ -138,12 +150,16 @@ export function mountRipple(panel,pages,connections,signal){
  }
  const overlaps=(a,b)=>a.left<b.right+12&&a.right>b.left-12&&a.top<b.bottom+8&&a.bottom>b.top-8;
  function fitNode(n,others){
-  const shifts=[[0,0],[0,50],[0,-50],[100,0],[-100,0],[95,55],[-95,55],[95,-55],[-95,-55],[0,100],[0,-100],[0,150],[0,-150]];
-  const pos=projectAt(n.x,n.z),bounds=pond.getBoundingClientRect();
-  for(const [dx,dy] of shifts){
-   const pt=unprojectAt(clamp(pos.x+dx,58,Math.max(58,W-58)),clamp(pos.y+dy,76,Math.max(76,H-44)));
-   n.x=pt.x;n.z=pt.z;place(n);const r=n.el.getBoundingClientRect();
-   if(r.left<bounds.left+7||r.right>bounds.right-7||r.top<bounds.top+64||r.bottom>bounds.bottom-9||others.some(o=>overlaps(r,o.el.getBoundingClientRect())))continue;
+  const origin=projectAt(n.x,n.z),bounds=pond.getBoundingClientRect();
+  const shifts=[[0,0],[0,85],[0,-85],[160,0],[-160,0],[140,85],[-140,85],[140,-85],[-140,-85],[0,170],[0,-170]];
+  const targets=[...shifts.map(([dx,dy])=>[origin.x+dx,origin.y+dy]),...[.25,.48,.73].flatMap(y=>[.28,.5,.72].map(x=>[W*x,H*y]))];
+  place(n);
+  for(const [x,y] of targets){
+   const marginX=n.el.offsetWidth/2+8,marginY=n.el.offsetHeight/2+10;
+   if(W<2*marginX||H<64+2*marginY)continue;
+   const pt=unprojectAt(clamp(x,marginX,W-marginX),clamp(y,64+marginY,H-marginY));
+   n.x=pt.x;n.z=pt.z;place(n);const rect=n.el.getBoundingClientRect();
+   if(rect.left<bounds.left+6||rect.right>bounds.right-6||rect.top<bounds.top+64||rect.bottom>bounds.bottom-8||others.some(o=>overlaps(rect,o.el.getBoundingClientRect())))continue;
    return true;
   }
   return false;
@@ -157,12 +173,13 @@ export function mountRipple(panel,pages,connections,signal){
   removeNode(old);return true;
  }
  function addWord(candidate,point,delay){
-  if(nodes.some(n=>n.id===candidate.id))return null;
+  candidate=candidateFragment(candidate);if(!candidate)return null;
+  if(nodes.some(n=>n.id===candidate.id)){record(candidate,false);return null}
   record(candidate,false);
   if(nodes.length>=limit())return null;
-  const el=element('button','word');el.type='button';el.title=title(candidate.id);
-  el.setAttribute('aria-label',title(candidate.id)+'、触れて次の波紋を起こす');el.setAttribute('aria-pressed','false');
-  el.append(element('span','',title(candidate.id)));words.append(el);
+  const el=element('button','word');el.type='button';
+  el.setAttribute('aria-label',candidate.fragment.text+'　触れて次の波紋を起こす');el.setAttribute('aria-pressed','false');
+  el.append(element('span','',candidate.fragment.text));words.append(el);
   const n={...candidate,x:point.x,z:point.z,born:t+delay,el,frozen:false,pinned:false,recorded:false};
   if(!fitNode(n,nodes)){el.remove();return null}
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled){n.frozen=true;updateWords()}});
@@ -172,11 +189,11 @@ export function mountRipple(panel,pages,connections,signal){
  }
  function unfreeze(n){
   if(root.activeElement===n.el||n.el.matches(':hover'))return;
-  if(n.frozen&&!n.pinned){n.born=t-T.fadeIn-T.hold+1.6;n.frozen=false;updateWords()}
+  if(n.frozen&&!n.pinned){n.born=t-FT.fadeIn-fragmentHold(n.fragment.text)+1.6;n.frozen=false;updateWords()}
  }
  function releasePin(restoreFocus=false){
   const old=pin;
-  if(old){old.pinned=false;old.el.classList.remove('pinned');old.el.setAttribute('aria-pressed','false');old.born=t-T.fadeIn-T.hold+1.5;pin=null}
+  if(old){old.pinned=false;old.el.classList.remove('pinned');old.el.setAttribute('aria-pressed','false');old.born=t-FT.fadeIn-fragmentHold(old.fragment.text)+1.5;pin=null}
   $('near').hidden=true;
   if(restoreFocus&&old?.el.isConnected)old.el.focus({preventScroll:true});
  }
@@ -189,10 +206,12 @@ export function mountRipple(panel,pages,connections,signal){
  }
  function linkPanel(n){
   $('source').href=sourceURL(title(n.id));
-  const span=n.el.firstElementChild;
-  $('full-title').textContent=title(n.id);$('full-title').hidden=!(span.scrollHeight>span.clientHeight+1);
+  $('full-title').textContent=title(n.id);$('full-title').hidden=false;
   $('reason').open=false;
   const why=$('why');why.replaceChildren();
+  const fragment=n.fragment;
+  why.append(element('p','',fragment.source==='stored-body'?'保存済み本文 '+(fragment.line+1)+'行目からの一文。':'保存済み抜粋からの一文（全文位置未確認）。'));
+  why.append(element('p','','接続経路は記事単位です。'))
   if(n.shared)why.append(element('p','','二つの起点との直接リンク。'));
   if(n.paths?.length)for(const path of n.paths)why.append(element('p','',formatPath(graph,path)));
   else why.append(element('p','','偶然の着水で選ばれた起点です。'));
@@ -203,22 +222,22 @@ export function mountRipple(panel,pages,connections,signal){
   if(pin!==n)releasePin();
   pin=n;n.pinned=true;n.frozen=false;n.el.classList.add('pinned');n.el.setAttribute('aria-pressed','true');
   n.el.style.opacity=1;record(n,true);linkPanel(n);
-  impact(n.x,n.z,n.id,true,true);$('announce').textContent=title(n.id)+'を起点にしました。';updateWords();
+  impact(n.x,n.z,n.id,true,true);$('announce').textContent='この一文を定着しました。出典：'+title(n.id);updateWords();
  }
  function impact(x,z,id=null,selected=false,manual=false){
   if(!W||!H)return;
-  if(!id)id=chooseOrigin(graph,[...recent,...nodes.map(n=>n.id)]);
+  if(!id||!entries.has(id))id=chooseOrigin(eligibleGraph,[...recent,...nodes.map(n=>n.id)]);
   if(!id)return;
   const previous=events.filter(e=>t-e.born<ringLife).map(e=>e.id).reverse();
   if(!paused&&!reduce.matches){events.push({x,z,id,born:t});if(events.length>12)events=events.slice(-12)}
   recent.push(id);if(recent.length>7)recent.shift();
-  const instant=paused||reduce.matches,immediate=-T.fadeIn;
+  const instant=paused||reduce.matches,immediate=-FT.fadeIn;
   if(!selected){
    if(manual)makeRoom();
-   if(nodes.length<limit())addWord({id,paths:[],shared:false},{x,z},instant?immediate:T.originDelay);
-   else record({id,paths:[],shared:false},false);
+   const candidate=candidateFragment({id,paths:[],shared:false});
+   if(candidate){if(nodes.length<limit())addWord(candidate,{x,z},instant?immediate:T.originDelay);else record(candidate,false)}
   }
-  const candidates=sampleRelated(graph,id,previous,nodes.map(n=>n.id),W<D.mobileBreakpoint?D.mobileRelated:D.desktopRelated);
+  const candidates=sampleRelated(eligibleGraph,id,previous,nodes.map(n=>n.id),W<F.mobileBreakpoint?F.mobileRelated:F.desktopRelated);
   candidates.forEach((candidate,i)=>{
    const a=random(0,Math.PI*2),r=.09+i*.075;
    addWord(candidate,{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r},instant?immediate:T.relatedDelay+i*T.relatedStagger);
@@ -227,7 +246,7 @@ export function mountRipple(panel,pages,connections,signal){
  }
  function updateWords(){
   for(const n of [...nodes]){
-   if(t-n.born>=life&&!protectedWord(n)){removeNode(n);continue}
+   if(!paused&&!reduce.matches&&t-n.born>=fragmentLifetime(n.fragment.text)&&!protectedWord(n)){removeNode(n);continue}
    const opacity=wordOpacity(n);
    n.el.style.opacity=opacity;n.el.disabled=opacity<.30&&!protectedWord(n);n.el.style.visibility=opacity<.025?'hidden':'visible';
    if(!n.recorded&&opacity>=.30){n.recorded=true;record(n,true)}
@@ -241,7 +260,10 @@ export function mountRipple(panel,pages,connections,signal){
   nextAuto=t+nextAutoDelay();
  }
  function pauseState(v){
+  const settle=(v||reduce.matches)&&!paused;
   paused=v||reduce.matches;last=null;clock.pause();
+  if(settle)for(const n of nodes)n.born=t-FT.fadeIn;
+  updateWords();
   $('pause').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paused?'M8 5l11 7-11 7z':'M9 5v14M15 5v14')+'"/></svg>';
   const label=reduce.matches?'軽減モーションで停止中':paused?'再生':'一時停止';
   $('pause').title=label;$('pause').setAttribute('aria-label',label);$('pause').setAttribute('aria-pressed',String(paused));$('pause').disabled=reduce.matches;run();
@@ -286,13 +308,15 @@ export function mountRipple(panel,pages,connections,signal){
  $('reason').addEventListener('toggle',()=>{if(pin)positionPanel(pin)},{signal});
  function restoreRecord(entry){
   $('dialog').close();
-  let n=nodes.find(n=>n.id===entry.id);
+  let n=nodes.find(n=>n.fragment.id===entry.fragment.id);
   if(!n){
-   releasePin();makeRoom();
-   n=addWord(entry,unprojectAt(W*.5,H*.48),-T.fadeIn);
+   releasePin();
+   const other=nodes.find(n=>n.id===entry.id&&!protectedWord(n));if(other)removeNode(other);
+   makeRoom();
+   n=addWord(entry,unprojectAt(W*.5,H*.48),-FT.fadeIn);
    while(!n){
     const old=nodes.find(o=>!protectedWord(o));if(!old)break;
-    removeNode(old);n=addWord(entry,unprojectAt(W*.5,H*.48),-T.fadeIn);
+    removeNode(old);n=addWord(entry,unprojectAt(W*.5,H*.48),-FT.fadeIn);
    }
   }
   if(n){
@@ -304,7 +328,8 @@ export function mountRipple(panel,pages,connections,signal){
  function refreshHistory(){
   const box=$('trace');box.replaceChildren();
   for(const entry of [...history.values()].reverse()){
-   const row=element('div',''),b=element('button','',title(entry.id));b.type='button';b.style.width='100%';
+   const row=element('div',''),b=element('button','',entry.fragment.text);b.type='button';b.style.width='100%';
+   b.append(element('small','',title(entry.id)+(entry.fragment.source==='stored-excerpt'?' · 保存済み抜粋':'')));
    if(!entry.seen)b.append(element('small','','未表示の候補'));
    b.onclick=()=>restoreRecord(entry);
    const link=element('a','','元記事 ↗');link.href=sourceURL(title(entry.id));link.target='_blank';link.rel='noopener noreferrer';link.style.fontSize='12px';
@@ -325,12 +350,12 @@ export function mountRipple(panel,pages,connections,signal){
  document.addEventListener('visibilitychange',run,{signal});
  reduce.addEventListener('change',e=>{
   if(e.matches){
-   disturbance.cancel(clock.seconds);outside=null;drawDisturbances(true);events=[];for(const n of nodes){n.born=t-T.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
+   disturbance.cancel(clock.seconds);outside=null;drawDisturbances(true);events=[];for(const n of nodes){n.born=t-FT.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
   }else{drawDisturbances(true);pauseState(paused)}
  },{signal});
  const ro=new ResizeObserver(()=>{if(!signal.aborted){fit();resize()}});
  const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;run()});
  signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);ro.disconnect();io.disconnect();clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
  fit();resize();pauseState(paused);ro.observe(pond);io.observe(pond);
- if(reduce.matches){const p=unprojectAt(W*.45,H*.47),initial=pages.find(p=>p.title==='時間的共在')?.id??chooseOrigin(graph);impact(p.x,p.z,initial)}
+ if(reduce.matches){const p=unprojectAt(W*.45,H*.47),initial=pages.find(p=>p.title==='時間的共在'&&entries.has(p.id))?.id??chooseOrigin(eligibleGraph);impact(p.x,p.z,initial)}
 }

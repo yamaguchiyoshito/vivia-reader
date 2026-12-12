@@ -37,7 +37,8 @@ jobs:
           node-version: '22'
       - name: Validate ambient motion and JavaScript syntax
         run: |
-          node --test tests/ambient.test.mjs tests/ripple.test.mjs tests/pond.test.mjs tests/disturbance.test.mjs tests/fullscreen.test.mjs
+          node --test tests/ambient.test.mjs tests/ripple.test.mjs tests/pond.test.mjs tests/disturbance.test.mjs tests/fullscreen.test.mjs tests/fragments.test.mjs
+          node --check fragments.js
           node --check fullscreen.js
           node --check disturbance.js
           node --check pond-model.js
@@ -50,6 +51,7 @@ jobs:
           mkdir _site
           cp index.html .nojekyll *.js *.css _site/
           cp -r assets data _site/
+          node scripts/build-fragments.mjs data _site/data/fragments.json
           mkdir _site/analytics
           for file in latest.json history.json; do
             if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi

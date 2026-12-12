@@ -30,3 +30,7 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 ## ローカル表示
 
 リポジトリのルートで `python3 -m http.server 8000` を実行し、ブラウザで `http://localhost:8000/` を開いてください。ビルドは不要です。GitHub Pages の公開元は main ブランチのルートです。
+
+## 波紋の一文データ
+
+公開ビルドでは `node scripts/build-fragments.mjs data _site/data/fragments.json` で保存済み本文・抜粋から一文索引を生成します。ローカルでreaderを配信する前には `node scripts/build-fragments.mjs` を実行してください（data/fragments.jsonを生成）。外部サービスへのアクセスは不要です。

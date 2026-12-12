@@ -59,8 +59,8 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module, data, links] = await Promise.all([import('./ripple.js?v=vds070-full2'), snapshot('landscape'), snapshot('connections')]);
-    if (!signal.aborted) module.mountRipple(panel, data.pages, links, signal);
+    const [module, data, links, fragments] = await Promise.all([import('./ripple.js?v=vds080'), snapshot('landscape'), snapshot('connections'), snapshot('fragments')]);
+    if (!signal.aborted) module.mountRipple(panel, data.pages, links, fragments, signal);
     return;
   }
   if (tab === 'rain') {
