@@ -61,3 +61,26 @@ test('full published snapshot: all indexed passages are complete unchanged subst
  assert.ok(index.entries[time.id].some(f=>f.text===sentence&&f.source==='stored-body'));
  console.log('Verified fragment index',index.stats);
 });
+
+test('missing or invalid published index recovers from stored excerpts without inventing a sentence',async()=>{
+ const {loadFragmentIndex,validateFragmentIndex}=await import('../fragments.js');
+ const pages=[{...article,excerpt:sentence+' '+second}];
+ for(const load of [()=>Promise.reject(Error('HTTP 404')),async()=>({entries:{}})]){
+  const index=await loadFragmentIndex(pages,load);
+  assert.equal(index.fallback,true);
+  assert.deepEqual(index.entries[article.id].map(x=>x.text),[sentence,second]);
+ }
+ const good={entries:{[article.id]:extractExcerptFragments(pages[0])}};
+ assert.equal((await loadFragmentIndex(pages,async()=>good)).fallback,undefined);
+ assert.throws(()=>validateFragmentIndex(pages,{entries:{[article.id]:[{id:'invalid',text:'wrong',articleId:article.id}]}}));
+});
+test('presentation module and conservative excerpt fallback work without Intl.Segmenter',async()=>{
+ const native=Intl.Segmenter;
+ try{
+  Intl.Segmenter=undefined;
+  const mod=await import('../fragments.js?legacy-test');
+  assert.equal(mod.fragmentHold(sentence),Math.max(4.8,Array.from(sentence).length/6));
+  const index=mod.excerptFallbackIndex([{...article,excerpt:sentence+' '+second}]);
+  assert.deepEqual(index.entries[article.id].map(x=>x.text),[sentence,second]);
+ }finally{Intl.Segmenter=native}
+});

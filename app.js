@@ -11,8 +11,10 @@ const requests = new Map();
 
 function snapshot(name) {
   if (!requests.has(name)) {
-    const request = fetch(new URL('./data/' + name + '.json', import.meta.url)).then(response => {
-      if (!response.ok) throw Error('記事一覧を読み込めませんでした。');
+    const url=new URL('./data/' + name + '.json',import.meta.url);
+    if(name==='fragments')url.searchParams.set('v','vds080-recovery1');
+    const request = fetch(url,name==='fragments'?{cache:'no-cache'}:undefined).then(response => {
+      if (!response.ok) throw Error(name+'.json: HTTP '+response.status);
       return response.json();
     }).catch(error => { requests.delete(name); throw error; });
     requests.set(name, request);
@@ -59,8 +61,11 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module, data, links, fragments] = await Promise.all([import('./ripple.js?v=vds080'), snapshot('landscape'), snapshot('connections'), snapshot('fragments')]);
-    if (!signal.aborted) module.mountRipple(panel, data.pages, links, fragments, signal);
+    const [module, data, links, fragmentModule] = await Promise.all([
+      import('./ripple.js?v=vds080-recovery1'),snapshot('landscape'),snapshot('connections'),import('./fragments.js?v=vds080-recovery1')]);
+    if (signal.aborted) return;
+    const fragments=await fragmentModule.loadFragmentIndex(data.pages,()=>snapshot('fragments'),signal);
+    if (!signal.aborted) module.mountRipple(panel,data.pages,links,fragments,signal);
     return;
   }
   if (tab === 'rain') {
@@ -110,15 +115,20 @@ function show() {
   status.setAttribute('role', 'status');
   status.textContent = '記事を読み込み中…';
   panel.replaceChildren(status);
-  mount(tab, panel, controller.signal, resumeId).catch(() => {
+  mount(tab, panel, controller.signal, resumeId).catch(error => {
     if (controller.signal.aborted || loads.get(tab) !== controller) return;
+    console.error('vivia-reader: '+tab+' mount failed',error);
     controller.abort();
     loads.delete(tab);
     status.textContent = '記事を読み込めませんでした。';
     const retry = document.createElement('button');
     retry.textContent = '再読み込み';
-    retry.onclick = show;
+    retry.onclick = tab==='ripple'?()=>location.reload():show;
     status.append(retry);
+    if(tab==='ripple'){
+      const details=document.createElement('details'),summary=document.createElement('summary'),message=document.createElement('small');
+      summary.textContent='読み込みエラーの詳細';message.textContent=String(error?.message??error);details.append(summary,message);status.append(details);
+    }
     panel.replaceChildren(status);
   });
 }

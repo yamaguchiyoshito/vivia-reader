@@ -56,6 +56,11 @@ jobs:
           for file in latest.json history.json; do
             if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi
           done
+      - name: Browser smoke test (published files)
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node scripts/smoke-ripple.mjs _site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

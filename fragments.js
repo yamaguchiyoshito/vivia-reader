@@ -35,7 +35,17 @@ export const FRAGMENT_SPEC = {
   "semantic": "article-links-not-sentence-links"
 };
 const S=FRAGMENT_SPEC.selection,T=FRAGMENT_SPEC.timingSeconds;
-const segmenter=new Intl.Segmenter('ja',{granularity:'sentence'});
+// Runtime presentation must not require Intl.Segmenter. The published index is already segmented.
+let segmenter;
+function segments(text){
+ if(segmenter===undefined){
+  try{segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'sentence'}):null}
+  catch{segmenter=null}
+ }
+ if(segmenter)return segmenter.segment(text);
+ // Conservative fallback: only Japanese sentence boundaries, no invented text.
+ return Array.from(text.matchAll(/[^。！？!?]+[。！？!?]+[」』”’）)]*/gu),m=>({segment:m[0],index:m.index}));
+}
 export const charCount=text=>Array.from(text).length;
 const smooth=x=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v)};
 export function fragmentHold(text){return Math.max(T.minHold,charCount(text)/T.charsPerSecond)}
@@ -67,7 +77,7 @@ function eligible(s,title,excerpt){
 }
 function extractSegment(raw,article,source,line,from=0,to=raw.length){
  const content=raw.slice(from,to),out=[];
- for(const {segment,index} of segmenter.segment(content)){
+ for(const {segment,index} of segments(content)){
   const text=segment.trim();
   if(!eligible(text,article.title,source==='stored-excerpt'))continue;
   const start=from+index+segment.indexOf(text),end=start+text.length;
@@ -108,4 +118,33 @@ export function extractExcerptFragments(article){
 export function pickFragment(fragments,recent=[],random=Math.random){
  const excluded=new Set(recent),available=fragments.filter(x=>!excluded.has(x.id)),pool=available.length?available:fragments;
  return pool.length?pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]:null;
+}
+
+export function validateFragmentIndex(pages,index){
+ const byId=new Map(pages.map(p=>[p.id,p]));
+ const entries={};
+ for(const [id,items] of Object.entries(index?.entries??{})){
+  const page=byId.get(id);if(!page||!Array.isArray(items))continue;
+  const valid=items.filter(f=>f&&f.articleId===id&&typeof f.id==='string'&&typeof f.text==='string'&&eligible(f.text,page.title,f.source==='stored-excerpt')&&
+    ['stored-body','stored-excerpt'].includes(f.source)&&Number.isInteger(f.start)&&Number.isInteger(f.end)&&f.start>=0&&f.end-f.start===f.text.length&&
+    (f.source==='stored-body'?Number.isInteger(f.line)&&f.line>=1:f.line===null&&page.excerpt?.slice(f.start,f.end)===f.text));
+  if(valid.length)entries[id]=valid;
+ }
+ if(!Object.keys(entries).length)throw Error('一文索引に有効なデータがありません。');
+ return {...index,entries};
+}
+export function excerptFallbackIndex(pages){
+ const entries={};
+ for(const page of pages){const fragments=extractExcerptFragments(page);if(fragments.length)entries[page.id]=fragments}
+ return validateFragmentIndex(pages,{version:1,entries,fallback:true});
+}
+export async function loadFragmentIndex(pages,load,signal){
+ try{
+  const index=await load();signal?.throwIfAborted?.();
+  return validateFragmentIndex(pages,index);
+ }catch(error){
+  if(signal?.aborted)throw error;
+  console.warn('波紋: 公開済み一文索引を利用できないため、保存済み抜粋を使用します。',error);
+  return excerptFallbackIndex(pages);
+ }
 }

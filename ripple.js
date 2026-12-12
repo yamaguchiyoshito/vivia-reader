@@ -2,7 +2,7 @@ import {buildGraph,formatPath} from './ripple-model.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from './pond-model.js?v=vds050';
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
-import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080';
+import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds070';
 import {bindFullscreen} from './fullscreen.js?v=1';
 
@@ -84,7 +84,7 @@ export function mountRipple(panel,pages,connections,index,signal){
   return {...candidate,fragment};
  }
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
- $('scope').textContent='保存済み '+graph.byId.size+'記事のうち、適格な一文を持つ '+entries.size+'記事・'+[...entries.values()].reduce((n,a)=>n+a.length,0)+'文を使用します。全文優先、保存済み抜粋は全文位置未確認。つながりは記事間の直接リンクであり、文章同士の意味的同一性や因果を示しません。';
+ $('scope').textContent=(index.fallback?'一文索引を取得できないため、保存済み抜粋のみで表示しています。':'')+'保存済み '+graph.byId.size+'記事のうち、適格な一文を持つ '+entries.size+'記事・'+[...entries.values()].reduce((n,a)=>n+a.length,0)+'文を使用します。全文優先、保存済み抜粋は全文位置未確認。つながりは記事間の直接リンクであり、文章同士の意味的同一性や因果を示しません。';
 
  // Environment: broad, low-contrast color washes only, on an independent clock.
  function hash(i){let v=Math.imul(i+1,0x9e3779b1);v=Math.imul(v^(v>>>16),0x7feb352d);return ((v^(v>>>15))>>>0)/4294967295}
