@@ -1,5 +1,5 @@
-import {WALK_SPEC as S} from './wandering-tokens.js';
-import {createWalk,edgePoint,cameraSpace,projectCamera,projectPoint,clipNear,distance} from './wandering-model.js';
+import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0110-walk-recovery1';
+import {createWalk,edgePoint,cameraSpace,projectCamera,projectPoint,clipNear,distance} from './wandering-model.js?v=vds0110-walk-recovery1';
 import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp,mix} from './world-encounter.js';
 const DEG=180/Math.PI;

@@ -1,5 +1,5 @@
 // Situated Wandering: topology, scenery and article positions are fixed BEFORE movement.
-import {WALK_SPEC as S} from './wandering-tokens.js';
+import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0110-walk-recovery1';
 import {clamp,mix,seededRandom,choose} from './world-encounter.js';
 const TAU=2*Math.PI,rad=d=>d*Math.PI/180;
 export const angleDiff=(a,b)=>((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI;

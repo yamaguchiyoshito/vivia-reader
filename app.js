@@ -40,7 +40,7 @@ function loadRelations() {
 }
 
 const worldTabs = {
-  wandering: () => import('./wandering.js?v=vds0110'),
+  wandering: () => import('./wandering.js?v=vds0110-walk-recovery1'),
   shoreline: () => import('./shoreline.js?v=vds090-full1'),
   bottle: () => import('./bottle.js?v=vds090-full1')
 };
@@ -137,12 +137,18 @@ function show() {
     console.error('vivia-reader: '+tab+' mount failed',error);
     controller.abort();
     loads.delete(tab);
-    status.textContent = '記事を読み込めませんでした。';
+    status.textContent = tab==='wandering'?'散策を読み込めませんでした。':'記事を読み込めませんでした。';
     const retry = document.createElement('button');
     retry.textContent = '再読み込み';
-    retry.onclick = tab==='ripple'?()=>location.reload():show;
+    retry.onclick = tab==='ripple'||tab==='wandering'?()=>{
+      // Failed module imports remain cached within the current document. Reload with
+      // a fresh navigation URL so the updated entrypoint is fetched as well.
+      if(tab==='wandering'){
+        const retryURL=new URL(location.href);retryURL.searchParams.set('retry',Date.now().toString(36));location.replace(retryURL.href);
+      }else location.reload();
+    }:show;
     status.append(retry);
-    if(tab==='ripple'){
+    if(tab==='ripple'||tab==='wandering'){
       const details=document.createElement('details'),summary=document.createElement('summary'),message=document.createElement('small');
       summary.textContent='読み込みエラーの詳細';message.textContent=String(error?.message??error);details.append(summary,message);status.append(details);
     }

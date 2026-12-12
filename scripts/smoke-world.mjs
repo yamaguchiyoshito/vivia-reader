@@ -26,6 +26,13 @@ try{
   try{
    // Cover native and forced dialog fallback using the same live scene.
    if(width===390)await page.addInitScript(()=>{Object.defineProperty(document,'fullscreenEnabled',{configurable:true,get:()=>false})});
+   // Simulate a returning reader with the old, unversioned module URL cached.
+   // A clean-browser smoke test alone cannot catch missing named exports from a stale module.
+   await page.route('**/wandering-model.js*',route=>{
+    const url=new URL(route.request().url());
+    if(!url.searchParams.has('v'))return route.fulfill({contentType:'text/javascript',body:'export function createWalk(){}; export function projectWalk(){};'});
+    return route.continue();
+   });
    await page.goto('http://127.0.0.1:'+server.address().port+'/#wandering');
    async function expand(mode){
     const stage=page.locator('#'+mode+' .world-stage');
@@ -100,4 +107,20 @@ try{
    console.log('World browser smoke PASS',width);
   }finally{await page.close()}
  }
+ // A transient module failure must expose the cause and retry via a new document.
+ const retryPage=await browser.newPage({viewport:{width:768,height:850},reducedMotion:'reduce'});
+ try{
+  let blocked=true;
+  await retryPage.route('**/wandering-model.js*',route=>blocked?route.fulfill({status:503,body:'temporary failure'}):route.continue());
+  await retryPage.goto('http://127.0.0.1:'+server.address().port+'/#wandering');
+  const failed=retryPage.locator('#wandering .status');
+  await failed.getByRole('button',{name:'再読み込み',exact:true}).waitFor({state:'visible'});
+  await failed.locator('summary').click();
+  assert.ok((await failed.locator('small').innerText()).length>0);
+  blocked=false;
+  await failed.getByRole('button',{name:'再読み込み',exact:true}).click();
+  await retryPage.locator('#wandering .world-stage').waitFor({state:'visible',timeout:12000});
+  assert.ok(new URL(retryPage.url()).searchParams.has('retry'));
+  console.log('Wandering stale-module and retry recovery PASS');
+ }finally{await retryPage.close()}
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
