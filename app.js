@@ -6,7 +6,7 @@ import { savedPassage, passageChange } from './passages.js';
 
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['ripple','波紋'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -56,6 +56,11 @@ async function mount(tab, panel, signal, resumeId) {
   if (tab === 'map') {
     const [module, data] = await Promise.all([import('./map.js?v=vds020'), snapshot('landscape')]);
     module.mountMap(panel, data, signal);
+    return;
+  }
+  if (tab === 'ripple') {
+    const [module, data, links] = await Promise.all([import('./ripple.js?v=vds040'), snapshot('landscape'), snapshot('connections')]);
+    if (!signal.aborted) module.mountRipple(panel, data.pages, links, signal);
     return;
   }
   if (tab === 'rain') {

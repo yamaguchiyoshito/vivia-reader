@@ -37,7 +37,9 @@ jobs:
           node-version: '22'
       - name: Validate ambient motion and JavaScript syntax
         run: |
-          node --test tests/ambient.test.mjs
+          node --test tests/ambient.test.mjs tests/ripple.test.mjs
+          node --check ripple.js
+          node --check ripple-model.js
           node --check rain.js
           node --check app.js
       - name: Stage static site
