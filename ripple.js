@@ -3,11 +3,18 @@ import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds070';
+import {bindFullscreen} from './fullscreen.js?v=1';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 .pond{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:380px;height:clamp(380px,calc(100dvh - var(--pond-offset,152px)),1000px);background:#DBE6DB;cursor:crosshair;touch-action:manipulation}
+#scene{display:block;min-width:0}
+#expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#DBE6DB;overflow:hidden;overscroll-behavior:contain}
+#expanded::backdrop{background:#DBE6DB}
+#scene.big,#scene:fullscreen{width:100%;height:100%;min-height:0;margin:0;box-sizing:border-box;background:#DBE6DB;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#scene.big .pond,#scene:fullscreen .pond{height:100%;min-height:0;max-height:none;border-radius:0}
+#scene.big .surface:focus-visible,#scene:fullscreen .surface:focus-visible{border-radius:0}
 .surface{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:crosshair;z-index:1}
 .surface:focus-visible{outline:2px solid var(--muted);outline-offset:-5px;border-radius:16px}
 .pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -22,7 +29,7 @@ const styles=`
 .icon:hover:not(:disabled){background:var(--paper)}.icon:disabled{opacity:.6;cursor:default}
 .icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
-.hint{position:absolute;top:18px;left:22px;max-width:calc(100% - 132px);color:var(--muted);font:400 12px/1.6 var(--sans);opacity:.85;z-index:5;pointer-events:none;transition:opacity 1.4s}
+.hint{position:absolute;top:18px;left:22px;max-width:calc(100% - 184px);color:var(--muted);font:400 12px/1.6 var(--sans);opacity:.85;z-index:5;pointer-events:none;transition:opacity 1.4s}
 .hint.dismissed{opacity:0}
 .near{position:absolute;z-index:5;max-width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;width:max-content;border-radius:12px;background:#F5F5EDF2;padding:8px 12px;box-shadow:0 2px 12px #263D3008;color:var(--ink);font:12px/1.6 var(--sans);cursor:default}
 .near a{color:var(--muted);display:inline-flex;min-height:44px;align-items:center;text-underline-offset:3px}
@@ -44,7 +51,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:46%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
-const markup=`<div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog>`;
+const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog></div>`;
 
 export function mountRipple(panel,pages,connections,signal){
  const graph=buildGraph(pages,connections);
@@ -259,6 +266,7 @@ export function mountRipple(panel,pages,connections,signal){
  }
  function resize(){
   const b=pond.getBoundingClientRect();if(!b.width||!b.height)return;
+  if(b.width===W&&b.height===H&&Math.min(devicePixelRatio||1,2)===dpr)return;
   W=b.width;H=b.height;dpr=Math.min(devicePixelRatio||1,2);
   for(const c of [water,rings,disturbanceWater,disturbanceAir]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
   const retained=[];
@@ -308,7 +316,12 @@ export function mountRipple(panel,pages,connections,signal){
  $('memory').onclick=()=>{refreshHistory();$('dialog').showModal();run()};
  $('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',run,{signal});
  $('clear').onclick=()=>{history.clear();refreshHistory()};
- root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open&&pin){e.preventDefault();releasePin(true)}},{signal});
+ const fullscreen=bindFullscreen({scene:$('scene'),root,expanded:$('expanded'),button:$('full'),signal,
+  blocked:()=>$('dialog').open,
+  onChange:()=>{fit();resize();run()},
+  onError:()=>{$('announce').textContent='画面を切り替えられませんでした。'}
+ });
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!fullscreen.isExpanded()&&!$('dialog').open&&pin){e.preventDefault();releasePin(true)}},{signal});
  document.addEventListener('visibilitychange',run,{signal});
  reduce.addEventListener('change',e=>{
   if(e.matches){
