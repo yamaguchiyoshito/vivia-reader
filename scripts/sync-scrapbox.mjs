@@ -75,7 +75,7 @@ export async function synchronize(previous,{get=fetchJSON,wait=delay,now=()=>Mat
  const removed=Object.keys(previous?.pages??{}).filter(id=>!pages[id]).length;
  const state={policyVersion:POLICY_VERSION,asOf:now(),pages:Object.fromEntries(Object.entries(pages).sort(([a],[b])=>a.localeCompare(b)))};
  const library=compileLibrary(state);
- return {state,stats:{...library.stats,changed:changed.length,removed,unchanged:Object.keys(pages).length-changed.length}};
+ return {state,stats:{...library.stats,changed:changed.length,removed,unchanged:Object.keys(pages).length-changed.length,titleLineExcluded:Object.values(pages).filter(p=>p.excludedReason==='title-line-mismatch').length}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const path=process.argv[2]??'editorial/seed-state.json',previous=existsSync(path)?read(path):null;

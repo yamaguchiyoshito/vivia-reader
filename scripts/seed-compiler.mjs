@@ -48,10 +48,11 @@ function termsFor(title,seeds){
 export function extractPage(p,lines,{source='synced-body',links=[]}={}){
  if(!eligiblePage(p)||!Array.isArray(lines)||lines.length===0)throw Error('Invalid source page');
  const raw=lines.map(l=>typeof l==='string'?l:l?.text);
- if(raw.some(s=>typeof s!=='string')||raw[0].trim()!==p.title)throw Error('Source title/lines mismatch: '+p.id);
+ if(raw.some(s=>typeof s!=='string'))throw Error('Invalid source lines: '+p.id);
+ const titleMismatch=raw[0].trim()!==p.title.trim();
  const hash=sha(JSON.stringify(raw)),explicit=p.title===S.selection.explicitPage;
  const tags=new Set(),seeds=[];let block=null,metadata=false;
- const denied=raw.some(l=>/(?:^|\s)#(?:波紋対象外|no-ripple)(?=$|\s)/iu.test(l));
+ const denied=titleMismatch||raw.some(l=>/(?:^|\s)#(?:波紋対象外|no-ripple)(?=$|\s)/iu.test(l));
  for(let i=1;i<raw.length;i++){
   const line=raw[i],trimmed=line.trim();if(!trimmed)continue;
   const indent=line.length-line.trimStart().length;
@@ -67,7 +68,7 @@ export function extractPage(p,lines,{source='synced-body',links=[]}={}){
   seeds.push(...extractSegments(p,line,source,i,typeof lines[i]==='object'?lines[i].id:null,start,end,hash,explicit));
  }
  const list=unique(seeds);
- return {id:p.id,title:p.title,created:p.created??null,updated:p.updated??null,commitId:p.commitId??null,sourceHash:hash,tags:[...tags].sort(),terms:termsFor(p.title,list),links:[...new Set(links.filter(x=>typeof x==='string'))].sort(),seeds:list};
+ return {id:p.id,title:p.title,created:p.created??null,updated:p.updated??null,commitId:p.commitId??null,sourceHash:hash, ...(titleMismatch?{excludedReason:'title-line-mismatch'}:{}),tags:[...tags].sort(),terms:termsFor(p.title,list),links:[...new Set(links.filter(x=>typeof x==='string'))].sort(),seeds:list};
 }
 export function extractExcerpt(p,excerpt,links=[]){
  const hash=sha(excerpt),seeds=unique(extractSegments(p,excerpt,'stored-excerpt',null,null,0,excerpt.length,hash));

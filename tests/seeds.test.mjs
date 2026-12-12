@@ -103,3 +103,9 @@ test('bootstrap from the real fixed snapshots is explicit and preserves raw subs
  }
  console.log('Bootstrap seeds',l.stats);
 });
+
+test('title whitespace is tolerated but a mismatched first line is excluded without rewriting source',()=>{
+ const p=meta(A,'時間の認識');
+ const ok=extractPage({...p,title:p.title+' '},[p.title,first]);assert.equal(ok.seeds.length,1);
+ const excluded=extractPage(p,['別の先頭行',first]);assert.equal(excluded.seeds.length,0);assert.equal(excluded.excludedReason,'title-line-mismatch');
+});
