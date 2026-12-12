@@ -1,6 +1,7 @@
-import {WORLD_SPEC} from './world-tokens.js';
-import {clamp,smooth,between,choose,eligible} from './world-encounter.js';
-const S=WORLD_SPEC.shoreline;
+// VDS-WLD-139/141: words are anchored by an exposure event; physical RNG is independent.
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0160-shore1';
+import {createWaveClock,projectShore} from './shoreline-geometry.js?v=vds0160-shore1';
+import {smooth,choose,seededRandom} from './world-encounter.js';
 export function shoreOpacity(age){
  if(age<0)return 0;
  if(age<S.fadeInSeconds)return smooth(age/S.fadeInSeconds);
@@ -8,22 +9,55 @@ export function shoreOpacity(age){
  return 1-smooth((age-S.fadeInSeconds-S.holdSeconds)/S.fadeOutSeconds);
 }
 export function createShore(world,rng=Math.random){
- let start=0,period=between(S.wavePeriodSeconds,rng),amplitude=between(S.waveAmplitudeRatio,rng),fired=false,serial=0;
- const words=[],history=new Map();
+ const seed=typeof rng==='number'?rng>>>0:Math.floor(rng()*0xffffffff)>>>0;
+ const waves=createWaveClock(seed^0xc77a5),manual=seededRandom(seed^0x555af),articleRng=seededRandom(seed^0x81b75);
+ const words=[],history=new Map(),pending=[];let nextEvent=0,serial=0,lastTime=0;
+ const lifetime=S.fadeInSeconds+S.holdSeconds+S.fadeOutSeconds;
  function remember(a){history.delete(a.id);history.set(a.id,a);while(history.size>S.historyMax)history.delete(history.keys().next().value)}
- function add(time,limit,staticWord=false){if(!world.pages.length)return;
-   const active=new Set(words.map(w=>w.id));let pool=world.pages.filter(p=>!active.has(p.id)&&!history.has(p.id));
-   if(!pool.length)pool=world.pages.filter(p=>!active.has(p.id));if(!pool.length||words.length>=limit)return;
-   const p=choose(pool,rng),slot=[0,1,2,3].find(i=>!words.some(w=>w.slot===i));
-   if(slot===undefined)return;words.push({key:++serial,id:p.id,slot,born:time-(staticWord?S.fadeInSeconds:0),held:false});remember(p);
+ function age(w,t){return (w.held?w.heldAt:t)-w.born}
+ function validAnchor(anchor){
+  if(!anchor)return false;const p=projectShore(anchor.s,anchor.n);
+  if(p.x<.13||p.x>.87||p.y<.20||p.y>.87)return false;
+  return words.every(w=>Math.abs(w.s-anchor.s)>=L.encounter.anchorMinSeparationRatio||Math.abs(projectShore(w.s,w.n).y-p.y)>.12)
+ }
+ function manualAnchor(time){
+  for(let i=0;i<24;i++){const s=.16+manual()*.68,n=waves.sample(s,time).front+.017+manual()*.055,a={s,n,waveId:null};if(validAnchor(a))return a}
+  return null
+ }
+ function add(time,limit,staticWord=false,anchor=null){
+  if(!world.pages.length||words.length>=limit)return null;
+  if(!anchor)anchor=manualAnchor(time);
+  if(!validAnchor(anchor))return null;
+  const active=new Set(words.map(w=>w.id));let pool=world.pages.filter(p=>!active.has(p.id)&&!history.has(p.id));
+  if(!pool.length)pool=world.pages.filter(p=>!active.has(p.id));
+  const p=choose(pool,articleRng);if(!p)return null;
+  const w={key:++serial,id:p.id,s:anchor.s,n:anchor.n,waveId:anchor.waveId,born:time-(staticWord?S.fadeInSeconds:0),held:false,heldAt:null,manual:staticWord};
+  words.push(w);remember(p);return w
+ }
+ function plan(event){
+  const r=seededRandom(seed^Math.imul(event.id+1,0x9e3779b9)^0xa7c21);
+  if(r()>=L.encounter.probability)return;
+  const count=r()<L.encounter.secondWordProbability?2:1;
+  for(let j=0;j<count;j++){
+   const s=.16+r()*.68,anchor=waves.exposure(event,s,.53+r()*.18);
+   if(anchor)pending.push(anchor)
+  }
  }
  function tick(time,limit){
-   for(let i=words.length-1;i>=0;i--)if(!words[i].held&&shoreOpacity(time-words[i].born)<=0&&time>words[i].born)words.splice(i,1);
-   while(time>=start+period){start+=period;period=between(S.wavePeriodSeconds,rng);amplitude=between(S.waveAmplitudeRatio,rng);fired=false}
-   const phase=clamp((time-start)/period,0,1);
-   if(phase>=.34&&!fired){fired=true;if(rng()<S.occurrenceProbability){const n=1+Math.floor(rng()*2);for(let i=0;i<n;i++)add(time,limit)}}
-   return amplitude*(1-Math.cos(phase*2*Math.PI))/2;
+  time=Math.max(lastTime,time);lastTime=time;
+  for(let i=words.length-1;i>=0;i--)if(!words[i].held&&age(words[i],time)>=lifetime)words.splice(i,1);
+  const events=waves.eventsThrough(time);
+  while(nextEvent<events.length)plan(events[nextEvent++]);
+  pending.sort((a,b)=>a.due-b.due);
+  while(pending.length&&pending[0].due<=time){
+   const anchor=pending.shift();
+   if(time-anchor.due<lifetime)add(anchor.due,limit,false,anchor)
+  }
+  return waves.sample(.5,time).runup
  }
- function hold(word,on,time){if(on){word.held=true}else if(word.held){word.held=false;word.born=time-S.fadeInSeconds}}
- return {words,history,tick,add,hold,opacity:(word,t)=>word.held?1:shoreOpacity(t-word.born)};
+ function hold(w,on,time){
+  if(on&&!w.held){w.held=true;w.heldAt=time}
+  else if(!on&&w.held){w.born+=Math.max(0,time-w.heldAt);w.held=false;w.heldAt=null}
+ }
+ return{seed,waves,words,history,tick,add,hold,age,opacity:(w,t)=>w.held?1:shoreOpacity(age(w,t))};
 }

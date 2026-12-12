@@ -1,0 +1,13 @@
+/* Shoreline Liminal, VDS 0.16.0. Scoped to the fixed shore observer. */
+.world-stage[data-mode=shoreline]{background:#EAE4D5;cursor:default}
+.world-stage[data-mode=shoreline] .shore-word{
+ max-width:300px;min-height:44px;padding:5px 9px;line-height:1.55!important;
+ color:#263D30!important;text-shadow:0 1px 5px #F5F5EDb8;
+ background:transparent;border-radius:8px;box-shadow:none;
+}
+.world-stage[data-mode=shoreline] .shore-word:hover,.world-stage[data-mode=shoreline] .shore-word:focus-visible{
+ background:#F5F5EDe6;text-shadow:none;
+}
+.world-stage[data-mode=shoreline] .world-control{background:#F5F5EDc9;box-shadow:none}
+.world-stage[data-mode=shoreline] .world-control:hover,.world-stage[data-mode=shoreline] .world-control:focus-visible{background:#F5F5ED}
+@media(max-width:540px){.world-stage[data-mode=shoreline] .shore-word{max-width:41%;font-size:16px}}

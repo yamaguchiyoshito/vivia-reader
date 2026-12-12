@@ -94,7 +94,14 @@ try{
    const shore=page.locator('#shoreline .world-stage');
    await shore.waitFor({state:'visible',timeout:12000});
    await shore.getByRole('button',{name:'言葉を表示'}).click();
+   const anchor=shore.locator('.shore-word').first();await anchor.waitFor({state:'visible'});
+   const fixed=await anchor.getAttribute('data-shore-anchor'),grid=await shore.getAttribute('data-shore-grid');
+   const frozen=await shore.getAttribute('data-shore-time');
+   assert.ok(fixed&&grid);
    await expand('shoreline');
+   assert.equal(await anchor.getAttribute('data-shore-anchor'),fixed);
+   assert.equal(await shore.getAttribute('data-shore-grid'),grid);
+   assert.equal(await shore.getAttribute('data-shore-time'),frozen);
    await shore.getByRole('button',{name:'余韻'}).click();
    const history=page.locator('#shoreline .world-dialog[open] .world-list button').first();
    await history.waitFor({state:'visible'});await history.click();
