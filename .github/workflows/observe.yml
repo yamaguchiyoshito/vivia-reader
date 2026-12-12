@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pin the runner to the supported Playwright OS for reproducible browser checks.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
