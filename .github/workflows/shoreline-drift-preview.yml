@@ -41,6 +41,14 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/smoke-ripple.mjs _site
           node scripts/smoke-world.mjs _site
+      - name: Capture drift review
+        run: node scripts/review-drift.mjs _site
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shoreline-drift-review
+          path: review-drift/
+          if-no-files-found: warn
       - name: Save local candidate (no public deployment)
         uses: actions/upload-artifact@v4
         if: success()

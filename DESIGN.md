@@ -145,3 +145,5 @@ The owner explicitly approved publishing the tested revision 1 to GitHub Pages. 
 Integrated bottle into shoreline; shared clock and projection, local analytic velocity plus shoreward transport, independent random streams, sealed ID, on-demand static reception, legacy hash normalization. Approximate physical transport, not a full fluid coupling; release is a short outward motion; full visual review pending. Other motifs unchanged. No public deployment.
 
 Revision 2: water-depth-driven partial glass film, small buoyancy offset, dry contact shadow and held dwell preservation. Adds a 100-seed trajectory/identity test. SVG film is a stylized approximation, not optical refraction or exact foam occlusion. Visual review pending.
+
+Revision 3: foreground glass film samples the same shoreline front and foam field at projected bottle pixels. The mask approximates the bottle silhouette, with softened water coverage and restrained foam opacity. Not a physical refraction simulation. Review captures actual production UI with the real visible-time clock, rather than rendering an independent concept. Revision 2 passed all candidate CI (49040246688). Main unchanged.

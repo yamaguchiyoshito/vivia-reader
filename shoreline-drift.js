@@ -1,5 +1,5 @@
 import {seededRandom,between,clamp,sampleBottle,smooth} from './world-encounter.js';
-import {projectShore,perspective} from './shoreline-geometry.js?v=vds0160-shore1';
+import {projectShore,perspective,unprojectShore} from './shoreline-geometry.js?v=vds0160-shore1';
 // VDS 0.17.0 6f139c858bad69c529c87c709438a56a1bc0fd00
 export const DRIFT={initial:[30,60],quiet:[90,210],travel:[35,80],dwell:[40,90],release:[2,4]};
 export function createShoreDrift(world,waves,seed){
@@ -38,3 +38,23 @@ export function createShoreDrift(world,waves,seed){
  return{advance,receive,release,pose,hold(v){held=v},get phase(){return phase},get serial(){return serial},get id(){return id},get s(){return s},get n(){return n}};
 }
 export const BOTTLE_SVG='<svg viewBox="-30 -60 60 120" aria-hidden="true"><defs><linearGradient id="shore-drift-glass"><stop stop-color="#709683" stop-opacity=".8"/><stop offset=".22" stop-color="#d4e3d0" stop-opacity=".85"/><stop offset=".55" stop-color="#e3e8d6" stop-opacity=".38"/><stop offset="1" stop-color="#83a590" stop-opacity=".8"/></linearGradient></defs><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="url(#shore-drift-glass)" stroke="#749783" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><path d="M-12 -3Q0 -5 11 -3L11 34Q0 37 -12 34Z" fill="#EAE3C9" opacity=".88"/><path d="M-18 2V36M17 3V34M-16 40Q0 45 16 40" stroke="#F7F8EF" stroke-width="1.4" fill="none" opacity=".8"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19V39Q23 46 15 46H-15Q-23 46-23 39Z" fill="#AFC8B7" fill-opacity=".42"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19" fill="none" stroke="#F5F5ED" stroke-width="1.1" stroke-opacity=".65"/></svg>';
+
+// Reproject the shared surface at each point across the visible bottle.
+// A soft film and the existing foam density are composited in front of glass.
+export function paintBottleForeground(canvas,W,H,p,field){
+ const size=Math.max(44,p.length),res=Math.ceil(size*2);
+ if(canvas.width!==res||canvas.height!==res){canvas.width=res;canvas.height=res}
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(res,res),a=p.angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
+ const {cols,rows,nRange,foam,front}=field;
+ for(let y=0;y<res;y++)for(let x=0;x<res;x++){
+  const dx=(x+.5)/res*size-size/2,dy=(y+.5)/res*size-size/2;
+  const lx=(dx*cos+dy*sin)*120/p.length,ly=(-dx*sin+dy*cos)*120/p.length;
+  const half=ly< -26?8:ly< -14?8+(ly+26)/12*10:23;
+  if(ly< -43||ly>46||Math.abs(lx)>half)continue;
+  const q=unprojectShore(p.x+dx,p.y+dy,W,H),i=Math.max(0,Math.min(cols-1,Math.round(q.s*(cols-1)))),j=Math.max(0,Math.min(rows-1,Math.round((q.n-nRange[0])/(nRange[1]-nRange[0])*(rows-1))));
+  const depth=front[i]-q.n,water=smooth((depth+.0015)/.018),lower=smooth((ly+9)/43),white=smooth((foam[j*cols+i]-.18)/.55)*water*lower;
+  const alpha=water*lower*.25+white*.42;if(alpha<.005)continue;
+  const k=(y*res+x)*4;image.data[k]=Math.round(177+72*white);image.data[k+1]=Math.round(202+46*white);image.data[k+2]=Math.round(186+52*white);image.data[k+3]=Math.round(alpha*255);
+ }
+ ctx.putImageData(image,0,0);
+}
