@@ -11,7 +11,7 @@ const A='000000000000000000000001',B='000000000000000000000002',C='0000000000000
 const now=1797000000,day=86400;
 const meta=(id,title,age=1,updated=100)=>({id,title,created:now-age*day,updated,commitId:'c'+updated});
 const first='同じ時刻にいることと、同じ時間を生きていることは違う。',second='変化しないものがあるから、変化に気づくことができる。';
-const manual='未来の仕事のために今日の時間を使う';
+const manual='未来の仕事のために今日の余力を使う';
 const corpus=()=>[
  [meta(A,'時間の認識',2),['時間の認識',first,'#時間'],['過去の認識']],
  [meta(B,'過去の認識',40),['過去の認識',second,'#時間'],[]],

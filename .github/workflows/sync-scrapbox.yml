@@ -11,6 +11,8 @@ on:
       - 'scripts/sync-scrapbox.mjs'
       - 'scripts/seed-compiler.mjs'
       - 'seed-model.js'
+      - 'tests/seeds.test.mjs'
+      - 'scripts/build-seeds.mjs'
 permissions:
   contents: read
 concurrency:
