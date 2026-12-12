@@ -1,4 +1,4 @@
-import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape3';
+import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape4';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};

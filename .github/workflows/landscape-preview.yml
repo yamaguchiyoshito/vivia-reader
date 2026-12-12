@@ -46,3 +46,10 @@ jobs:
           path: |
             review-wandering/
           if-no-files-found: warn
+      - name: Save local preview site (no public deployment)
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: landscape-static-preview
+          path: _site/
+          include-hidden-files: true

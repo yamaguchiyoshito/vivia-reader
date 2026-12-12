@@ -24,3 +24,7 @@
 /* Keep the text surface translucent and modest; the world remains the primary layer. */
 .world-stage[data-mode=wandering] .walk-word{background:#EFF1E4a6;padding:5px 9px;box-shadow:none;border:0}
 .world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5EDed}
+
+/* A modest, softly edged reading surface; the title remains readable on darker foliage. */
+.world-stage[data-mode=wandering] .walk-word{max-width:280px;border-radius:12px;background:linear-gradient(105deg,#EFF1E4e8,#EFF1E4bf);padding:5px 8px}
+.world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5EDf5}

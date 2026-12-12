@@ -1,8 +1,8 @@
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape3';
-import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape3';
-import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape3';
-import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape3';
-import {clamp} from './wandering-geometry.js?v=vds0150-landscape3';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape4';
+import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape4';
+import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape4';
+import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape4';
+import {clamp} from './wandering-geometry.js?v=vds0150-landscape4';
 import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 const DEG=180/Math.PI;
 export function mount(panel,world,signal){
@@ -76,7 +76,7 @@ export function mount(panel,world,signal){
    if(keys.size>=limit)continue;
    const article=world.byId.get(a.id);if(!article)continue;
    const size=clamp(Math.round(22-6*d/S.articleRevealDistance),16,22),x=p.x,y=p.y;
-   const width=Math.min(W*(W<540?.43:.34),340,Math.max(54,Array.from(article.title).length*size+16)),height=Array.from(article.title).length*size>width-16?60:44;
+   const width=Math.min(W*(W<540?.43:.28),280,Math.max(54,Array.from(article.title).length*size+16)),height=Array.from(article.title).length*size>width-16?60:44;
    const rect={l:x-width/2,r:x+width/2,t:y-height/2,b:y+height/2};
    if(rect.l<6||rect.r>W-6||rect.t<4||rect.b>H-4||bounds.some(b=>rect.l<b.r+6&&rect.r>b.l-6&&rect.t<b.b+5&&rect.b>b.t-5))continue;
    const anchor={...a,y:a.y+1.04};

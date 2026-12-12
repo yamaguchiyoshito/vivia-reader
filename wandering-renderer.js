@@ -1,7 +1,7 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape3';
-import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from './wandering-geometry.js?v=vds0150-landscape3';
-import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './wandering-landscape.js?v=vds0150-landscape3';
-import {buildGroundMaterial} from './wandering-ground.js?v=vds0150-landscape3';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape4';
+import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from './wandering-geometry.js?v=vds0150-landscape4';
+import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './wandering-landscape.js?v=vds0150-landscape4';
+import {buildGroundMaterial} from './wandering-ground.js?v=vds0150-landscape4';
 const pack=(r,g,b)=>((255<<24)|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const fog=d=>smooth((d-L.visibility.pathFogStart)/(L.visibility.pathFogEnd-L.visibility.pathFogStart));
 const worldColor=(color,d,light=1)=>{const a=fog(d);return pack(mix(color[0]*light,P.fog[0],a),mix(color[1]*light,P.fog[1],a),mix(color[2]*light,P.fog[2],a))};
@@ -78,11 +78,11 @@ export function terrainTiles(ter,step=12){
  return tiles;
 }
 export function makeLandscapeRenderer(){
- let worldRef=null,ground=null,tiles=[],target=null,ctx2=null,img=null,buf=null,depth=null,W=0,H=0,cache=null,details=[],lastRenderMs=0,revision=0,quality='still',motionScale=.44;const targets=new Map();
+ let worldRef=null,ground=null,tiles=[],target=null,ctx2=null,img=null,buf=null,depth=null,W=0,H=0,cache=null,details=[],lastRenderMs=0,revision=0,quality='still',motionScale=.38;const targets=new Map();
  function setup(w,h,moving){
   // A bounded raster target keeps geometry/depth exact in the sampled image.
   quality=moving?'motion':'still';
-  const scale=moving?Math.min(motionScale,580/w,340/h):Math.min(.82,1080/w,620/h);
+  const scale=moving?Math.min(motionScale,480/w,300/h):Math.min(.82,1080/w,620/h);
   const nw=Math.max(1,Math.round(w*scale)),nh=Math.max(1,Math.round(h*scale));
   if(nw===W&&nh===H)return;
   W=nw;H=nh;const id=W+'x'+H;let frame=targets.get(id);
@@ -97,7 +97,7 @@ export function makeLandscapeRenderer(){
    cache=key;depth.fill(0);details=[];const light=.975+.023*Math.sin(time*Math.PI*2/510+world.phase),wind=windAt(time,world.seed);sky(buf,W,H,cam,world,light);
    const cos=Math.cos(cam.yaw),sin=Math.sin(cam.yaw),f=focal(W,H),horizon=H*S.horizonRatio;
    const transform=p=>{const x=p.x-cam.x,z=p.z-cam.z;return{x:x*cos-z*sin,y:p.y-cam.y,z:x*sin+z*cos}};
-   const project=p=>({x:W/2+f*p.x/p.z,y:horizon-f*p.y/p.z,depth:p.z});
+   const project=p=>p.screen??(p.screen={x:W/2+f*p.x/p.z,y:horizon-f*p.y/p.z,depth:p.z});
    const drawCamera=(a,b,c,color)=>{
     if((a.z<S.nearPlane&&b.z<S.nearPlane&&c.z<S.nearPlane)||(a.z>S.visibleDepth&&b.z>S.visibleDepth&&c.z>S.visibleDepth))return;
     const t=W/(2*f);
@@ -113,7 +113,15 @@ export function makeLandscapeRenderer(){
    const drawTri=tr=>drawCamera(transform(tr.a),transform(tr.b),transform(tr.c),tr.color);
    // Height-field triangles exactly match heightAt / ray traversal.
    const ter=world.terrain,{min,n,cell,heights}=ter,reach=S.visibleDepth+4;
-   const tan=W/(2*f);
+   const tan=W/(2*f),near=S.nearPlane,far=S.visibleDepth;
+   // The same exact triangles are used for both modes. Cache projection of each
+   // shared vertex; only triangles crossing clipping planes use the slow path.
+   const terrainTriangle=(a,b,c)=>{
+    if(a.z>=near&&b.z>=near&&c.z>=near&&a.z<=far&&b.z<=far&&c.z<=far){
+     if((a.x < -a.z*tan-1&&b.x < -b.z*tan-1&&c.x < -c.z*tan-1)||(a.x>a.z*tan+1&&b.x>b.z*tan+1&&c.x>c.z*tan+1))return;
+     rasterTriangle(buf,depth,W,H,project(a),project(b),project(c),null)
+    }else drawCamera(a,b,c,null)
+   };
    for(const tile of tiles){
     const dx=tile.x-cam.x,dz=tile.z-cam.z,qx=dx*cos-dz*sin,qz=dx*sin+dz*cos,r=tile.radius;
     if(qz+r<S.nearPlane||qz-r>S.visibleDepth||Math.abs(qx)>Math.max(0,qz)*tan+r*(1+tan)+1)continue;
@@ -124,7 +132,7 @@ export function makeLandscapeRenderer(){
     for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
      const k=(j-j0)*width+i-i0,a=verts[k],b=verts[k+1],c=verts[k+width],d=verts[k+width+1];
      if(a.z < -cell*2||a.z>S.visibleDepth+cell*2||Math.abs(a.x)>Math.max(0,a.z)*tan+cell*3)continue;
-     drawCamera(a,b,c,null);drawCamera(b,d,c,null)
+     terrainTriangle(a,b,c);terrainTriangle(b,d,c)
     }
    }
    // Shade the actual terrain surface by inverse projection. The road mask is a
@@ -137,7 +145,11 @@ export function makeLandscapeRenderer(){
     if(c.z+radius<S.nearPlane||c.z-radius>S.visibleDepth||Math.abs(c.x)>Math.max(0,c.z)*W/(2*f)+radius*2+1)continue;
     const transformed=new Map(),vertex=p=>{let v=transformed.get(p);if(!v){v=transform(p);transformed.set(p,v)}return v};
     for(const tr of m.triangles)drawCamera(vertex(tr.a),vertex(tr.b),vertex(tr.c),tr.color);
-    if(m.details&&distance(cam,center)<10)for(const detail of m.details)for(const tr of detailTriangles(detail,wind))details.push(tr);
+    if(m.details&&distance(cam,center)<(quality==='motion'?6.8:10))for(const detail of m.details){
+     // Only fine, non-occluding marks change with detail budget.
+     if(quality==='motion'&&detail.kind==='leaf'&&detail.length<.145)continue;
+     for(const tr of detailTriangles(detail,wind))details.push(tr);
+    }
    }
    for(const p of world.grassPatches){
     const d=distance(p,cam);if(d>13)continue;
@@ -158,7 +170,7 @@ export function makeLandscapeRenderer(){
    detailProjected.push({ps,depth:center.depth,color:tr.color})
   }
   detailProjected.sort((a,b)=>b.depth-a.depth);
-  for(const {ps,depth:d,color} of detailProjected){const a=fog(d),c=colorMix(color,P.fog,a);ctx.fillStyle='rgb('+c.map(Math.round).join(',')+')';ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);ctx.lineTo(ps[1].x,ps[1].y);ctx.lineTo(ps[2].x,ps[2].y);ctx.closePath();ctx.fill()}
+  for(const {ps,depth:d,color} of detailProjected){const a=fog(d),c=colorMix(color,P.fog,a);ctx.fillStyle='rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')';ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);ctx.lineTo(ps[1].x,ps[1].y);ctx.lineTo(ps[2].x,ps[2].y);ctx.closePath();ctx.fill()}
   lastRenderMs=performance.now()-started;
  }
  function visible(w,h,p,tolerance=.025){

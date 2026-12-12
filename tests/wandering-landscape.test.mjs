@@ -95,3 +95,19 @@ test('depth-only terrain raster preserves existing pigment until shading',()=>{
  rasterTriangle(buffer,depth,W,H,{x:0,y:0,depth:3},{x:11,y:0,depth:3},{x:0,y:11,depth:3},null);
  assert.equal(buffer[3*W+3],444);assert.ok(Math.abs(depth[3*W+3]-1/3)<1e-6);
 });
+
+test('tree silhouettes, rooted undergrowth and opaque geometry remain deterministic',()=>{
+ const world=buildLandscapeGeometry(42),a=generateScenery(world);
+ const trees=a.opaqueMeshes.filter(m=>m.kind==='tree');
+ assert.ok(trees.length>0);assert.ok(a.opaqueMeshes.some(m=>m.kind==='shrub'));
+ assert.ok(new Set(trees.map(t=>t.shape.style<.34?0:t.shape.style<.72?1:2)).size===3);
+ for(const t of trees){
+  assert.ok(t.shape.height>0&&t.shape.spread>0);
+  assert.ok(t.triangles.length>0&&t.triangles.length<1800);
+  const p=a.places.find(p=>p.id===t.id);assert.ok(p);
+  assert.ok(Math.abs(t.bounds.minY-p.y)<.1);
+ }
+ for(const p of a.places.filter(p=>p.kind==='tree'||p.kind==='shrub')){
+  assert.ok(roadDistance(world,p.x,p.z)>.32);
+ }
+});

@@ -1,7 +1,7 @@
 // VDS-WLD-129/130/132: the road is a ground material, not an overlapping mesh.
-import {clamp,mix,smooth,heightAt} from './wandering-geometry.js?v=vds0150-landscape3';
-import {PALETTE as P,colorMix} from './wandering-landscape.js?v=vds0150-landscape3';
-import {scenicField} from './wandering-terrain.js?v=vds0150-landscape3';
+import {clamp,mix,smooth,heightAt} from './wandering-geometry.js?v=vds0150-landscape4';
+import {PALETTE as P,colorMix} from './wandering-landscape.js?v=vds0150-landscape4';
+import {scenicField} from './wandering-terrain.js?v=vds0150-landscape4';
 function gridSample(data,n,min,cell,x,z,stride=1,k=0){
  const u=clamp((x-min)/cell,0,n-1.00001),v=clamp((z-min)/cell,0,n-1.00001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;
  const l=(j*n+i)*stride+k,r=l+n*stride;
