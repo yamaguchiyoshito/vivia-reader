@@ -12,9 +12,9 @@ const styles=`
 #scene{display:block;min-width:0}
 #expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#DBE6DB;overflow:hidden;overscroll-behavior:contain}
 #expanded::backdrop{background:#DBE6DB}
-#scene.big,#scene:fullscreen{width:100%;height:100%;min-height:0;margin:0;box-sizing:border-box;background:#DBE6DB;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#scene.big .pond,#scene:fullscreen .pond{height:100%;min-height:0;max-height:none;border-radius:0}
-#scene.big .surface:focus-visible,#scene:fullscreen .surface:focus-visible{border-radius:0}
+#scene.big{width:100%;height:100%;min-height:0;margin:0;box-sizing:border-box;background:#DBE6DB;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#scene.big .pond{height:100%;min-height:0;max-height:none;border-radius:0}
+#scene.big .surface:focus-visible{border-radius:0}
 .surface{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:crosshair;z-index:1}
 .surface:focus-visible{outline:2px solid var(--muted);outline-offset:-5px;border-radius:16px}
 .pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
