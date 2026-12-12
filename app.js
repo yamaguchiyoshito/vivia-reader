@@ -79,7 +79,7 @@ async function mount(tab, panel, signal, resumeId) {
   }
   if (tab === 'ripple') {
     const [module, data, links, fragmentModule] = await Promise.all([
-      import('./ripple.js?v=vds0100r1'),snapshot('landscape'),snapshot('connections'),import('./fragments.js?v=vds080-recovery1')]);
+      import('./ripple.js?v=vds0120'),snapshot('landscape'),snapshot('connections'),import('./fragments.js?v=vds080-recovery1')]);
     if (signal.aborted) return;
     const fragments=await fragmentModule.loadFragmentIndex(data.pages,()=>snapshot('fragments'),signal);
     if (!signal.aborted) module.mountRipple(panel,data.pages,links,fragments,signal);

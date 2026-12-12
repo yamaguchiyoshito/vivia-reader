@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PERIPHERAL_SPEC as S,peripheralInsets,windResponse,paintPeripheralForeground,paintPeripheralWater} from '../peripheral.js';
+import {PERIPHERAL_SPEC as S,MATERIAL_SPEC as M,peripheralInsets,windResponse,materialResponse,taperedRibbon,paintPeripheralForeground,paintPeripheralWater} from '../peripheral.js';
 import {paintDisturbance} from '../disturbance.js';
 test('edge reserves leave central water available on all target widths',()=>{
  for(const W of [320,390,540,768,1440,2560]){
@@ -46,4 +46,29 @@ test('Pond Gaze suppresses duplicate grass while preserving airborne wind trace'
  assert.ok(air.calls.some(c=>c[0]==='fill'));
  assert.ok(!air.calls.some(c=>c[0]==='stroke'));
  assert.ok(surface.calls.every(c=>c[0]==='clearRect'));
+});
+
+test('material response has different gain and delayed onset within one wind event',()=>{
+ const calm={leaf:0,grass:0,branch:0,stone:0};
+ assert.deepEqual(materialResponse(null),calm);
+ assert.deepEqual(materialResponse({type:'wind',progress:1,envelope:0,direction:-1}),calm);
+ assert.deepEqual(materialResponse({type:'drift',progress:.5,envelope:1,direction:1}),calm);
+ const early=materialResponse({type:'wind',progress:.03,envelope:.2,direction:1});
+ assert.ok(early.leaf>0);assert.equal(early.grass,0);assert.equal(early.branch,0);
+ for(const direction of [-1,1]){
+  const peak=materialResponse({type:'wind',progress:.5,envelope:1,direction});
+  assert.ok(Math.abs(peak.leaf)>Math.abs(peak.grass)&&Math.abs(peak.grass)>Math.abs(peak.branch));
+  assert.equal(peak.stone,0);
+  for(const k of ['leaf','grass','branch'])assert.ok(peak[k]*direction>0&&Math.abs(peak[k])<=M.response[k].gain);
+ }
+});
+test('ribbon width decreases continuously from root to tip',()=>{
+ const n=M.taper.samples,points=taperedRibbon(u=>[20*u,0],3,.2,n);
+ assert.equal(points.length,2*(n+1));
+ let previous=Infinity;
+ for(let i=0;i<=n;i++){
+  const a=points[i],b=points[points.length-1-i],width=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  assert.ok(width<=previous+1e-9);previous=width;
+ }
+ assert.ok(Math.abs(previous-.2)<1e-9);
 });

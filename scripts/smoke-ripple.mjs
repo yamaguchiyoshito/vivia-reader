@@ -33,7 +33,7 @@ try{
    const edgeCheck=await page.evaluate(async()=>{
     const shadow=document.querySelector('#ripple').firstElementChild.shadowRoot;
     const pond=shadow.getElementById('pond'),air=shadow.getElementById('disturbance-air');
-    const {peripheralInsets,paintPeripheralForeground}=await import('./peripheral.js?v=vds0100r1');
+    const {peripheralInsets,paintPeripheralForeground}=await import('./peripheral.js?v=vds0120');
     const rect=pond.getBoundingClientRect(),W=rect.width,H=rect.height;
     const {edge,wordInset}=peripheralInsets(W);
     const inspect=(canvas,side)=>{const w=canvas.width,h=canvas.height,d=canvas.getContext('2d').getImageData(0,0,w,h).data;

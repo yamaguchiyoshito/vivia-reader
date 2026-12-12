@@ -4,7 +4,7 @@ import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds0100';
-import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0100r1';
+import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0120';
 import {bindFullscreen} from './fullscreen.js?v=1';
 
 const styles=`
