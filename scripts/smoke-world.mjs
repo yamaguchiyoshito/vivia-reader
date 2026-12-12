@@ -54,20 +54,34 @@ try{
    const walk=page.locator('#wandering .world-stage');
    await walk.waitFor({state:'visible',timeout:12000});
    const place=()=>walk.getAttribute('data-walk-place'),gaze=()=>walk.getAttribute('data-walk-gaze');
-   await walk.locator('.walk-branch').first().waitFor({state:'visible'});
-   const initial=await place();
-   assert.ok(initial);assert.ok(await walk.locator('.walk-branch').count()>=3);
-   await walk.getByRole('button',{name:'右を見る',exact:true}).click();
+   await walk.getByRole('button',{name:'前進',exact:true}).waitFor({state:'visible'});
+   const initial=await place();assert.ok(initial);
+   const forward=walk.getByRole('button',{name:'前進',exact:true}),back=walk.getByRole('button',{name:'後退',exact:true}),options=walk.locator('.walk-options summary');
+   assert.equal(await walk.getByRole('button',{name:'右を見る',exact:true}).count(),0);
+   assert.equal(await walk.locator('.walk-branches').count(),0);
+   await options.click();await walk.getByRole('button',{name:'右を見る',exact:true}).click();
    assert.equal(await place(),initial);assert.equal(await gaze(),'30');
-   await walk.getByRole('button',{name:'左を見る',exact:true}).click();
-   assert.equal(await gaze(),'0');
-   await walk.getByRole('button',{name:'前進',exact:true}).click();
-   const straight=await place();assert.notEqual(straight,initial);
-   await walk.getByRole('button',{name:'後退',exact:true}).click();
-   assert.equal(await place(),initial);
-   const side=walk.getByRole('button',{name:'左の道',exact:true});
-   await side.click();assert.notEqual(await place(),straight);
-   await walk.getByRole('button',{name:'後退',exact:true}).click();assert.equal(await place(),initial);
+   await walk.focus();await page.keyboard.press('ArrowLeft');assert.equal(await gaze(),'0');
+   // No choice is required even when passing the first fork.
+   let sawOffer=false;
+   for(let i=0;i<26;i++){
+    const prev=await place();await forward.click();assert.notEqual(await place(),prev);
+    if(await walk.getAttribute('data-walk-offer')==='yes')sawOffer=true;
+    assert.notEqual(await walk.getAttribute('data-walk-kind'),'detour');
+    assert.ok(await walk.locator('.walk-detour:visible').count()<=1);
+   }
+   assert.ok(sawOffer);
+   for(let i=0;i<26;i++)await back.click();assert.equal(await place(),initial);
+   // Optional selection does not move; the same forward control enters and exits the small path.
+   let steps=0;
+   while(await walk.getAttribute('data-walk-offer')!=='yes'&&steps<26){await forward.click();steps++}
+   assert.equal(await walk.getAttribute('data-walk-offer'),'yes');
+   const entry=await place();await options.click();await walk.getByRole('button',{name:'小径へ',exact:true}).click();
+   assert.equal(await place(),entry);assert.equal(await walk.getAttribute('data-walk-pending'),'yes');
+   let entered=false,merged=false;
+   for(let i=0;i<40;i++){await forward.click();steps++;const kind=await walk.getAttribute('data-walk-kind');if(kind==='detour')entered=true;if(entered&&kind==='main'){merged=true;break}}
+   assert.ok(entered&&merged);
+   for(let i=0;i<steps;i++)await back.click();assert.equal(await place(),initial);
    await expand('wandering');
    // Nearby list is the non-motion, accessible alternative even if no word is in the view.
    await walk.getByRole('button',{name:'近くの言葉',exact:true}).click();

@@ -1,5 +1,5 @@
-import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0110-walk-recovery1';
-import {createWalk,edgePoint,cameraSpace,projectCamera,projectPoint,clipNear,distance} from './wandering-model.js?v=vds0110-walk-recovery1';
+import {WALK_SPEC as S} from './wandering-tokens.js?v=vds0130-flow1';
+import {createWalk,edgePoint,cameraSpace,projectCamera,projectPoint,clipNear,distance} from './wandering-model.js?v=vds0130-flow1';
 import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp,mix} from './world-encounter.js';
 const DEG=180/Math.PI;
@@ -59,34 +59,53 @@ function paintTerrain(ctx,W,H,cam,space,t){
   }ctx.restore();
  }
 }
-function branchLabel(choice){const d=choice.dir*DEG;return Math.abs(d)<38?'正面の道':Math.abs(d)>142?'後ろの道':d<0?'左の道':'右の道'}
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'wandering',world,signal);
- ui.stage.setAttribute('aria-label','散策：上下で歩く、左右で見回す、分岐では道を選ぶ');
- let walk=createWalk(world,Math.floor(Math.random()*0xffffffff)),buttons=new Map(),pointer=null,choiceSignature='';
- const branches=node('div','walk-branches'),travel=node('div','walk-travel');branches.setAttribute('role','group');branches.setAttribute('aria-label','進む道を選ぶ');
- ui.bottom.classList.add('walk-bottom');ui.bottom.append(branches,travel);
+ ui.stage.setAttribute('aria-label','散策：上下で歩く、左右で見回す。近くの小径は任意で選択できます');
+ let walk=createWalk(world,Math.floor(Math.random()*0xffffffff)),buttons=new Map(),pointer=null;
+ const travel=node('div','walk-travel');ui.bottom.classList.add('walk-bottom');ui.bottom.append(travel);
  const instant=()=>ui.reduced||!ui.active;
- function stageFocus(){if(document.activeElement?.classList.contains('world-word')||document.activeElement?.closest('.walk-branches'))ui.stage.focus({preventScroll:true})}
- function move(delta,explicit=false){if(ui.dialog.open)return;stageFocus();walk.move(delta,performance.now(),instant(),explicit);ui.paint()}
+ function stageFocus(){if(document.activeElement?.classList.contains('world-word')||document.activeElement?.classList.contains('walk-detour'))ui.stage.focus({preventScroll:true})}
+ function move(delta){if(ui.dialog.open)return;stageFocus();walk.move(delta,performance.now(),instant());ui.paint()}
  function look(delta){if(ui.dialog.open)return;stageFocus();walk.look(delta,performance.now(),instant());ui.paint()}
- function take(choice){stageFocus();walk.choosePath(choice.edgeId,performance.now(),instant());ui.paint()}
- function gazeButton(label,dir){const b=control(label,null,()=>look(dir*S.lookStepDeg));b.classList.add('walk-gaze');b.innerHTML=dir<0?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6M20 12H8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6M4 12h12"/></svg>';return b}
- const back=control('後退','down',()=>move(-S.moveStep,true)),forward=control('前進','up',()=>move(S.moveStep,true));
- travel.append(gazeButton('左を見る',-1),back,forward,gazeButton('右を見る',1));
- const reset=control('新しい散策','reset',()=>{walk=createWalk(world,Math.floor(Math.random()*0xffffffff));for(const b of buttons.values())b.remove();buttons.clear();choiceSignature='';ui.stage.focus({preventScroll:true});ui.paint()});
- const list=control('近くの言葉','history',()=>{const items=[...new Set(walk.nearArticles().map(x=>x.id))].map(id=>world.byId.get(id)).filter(Boolean);ui.list('近くの言葉',items,list,'この辺りにはまだ言葉がありません。')});
- ui.controls.append(list,reset);
- ui.stage.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||ui.dialog.open)return;e.preventDefault();const mul=e.deltaMode===1?16:e.deltaMode===2?300:1;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))look(clamp(e.deltaX*mul/6,-22,22));else move(clamp(e.deltaY*mul/145,-1.5,1.5))},{passive:false,signal});
- ui.stage.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(e.key==='ArrowUp'||e.key==='ArrowDown')move(e.key==='ArrowUp'?S.moveStep:-S.moveStep,true);else look(e.key==='ArrowLeft'?-S.lookStepDeg:S.lookStepDeg)}},{signal});
- ui.stage.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};ui.stage.setPointerCapture(e.pointerId)},{signal});
- ui.stage.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;if(!pointer.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)pointer.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(pointer.axis==='x')look(-dx*.35);else if(pointer.axis==='y')move(-dy/80);else return;pointer.x=e.clientX;pointer.y=e.clientY},{signal});
+ function take(){const o=walk.offer();if(!o)return;walk.choosePath(o.edgeId);ui.paint()}
+ const back=control('後退','down',()=>move(-S.moveStep)),forward=control('前進','up',()=>move(S.moveStep));
+ travel.append(back,forward);
+ const options=node('details','walk-options'),summary=node('summary','world-control walk-options-trigger');
+ summary.setAttribute('aria-label','補助操作');summary.title='補助操作';summary.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="19" cy="12" r="1.1" fill="currentColor"/></svg>';
+ const menu=node('div','walk-options-menu');
+ function closeOptions(){options.open=false;summary.focus({preventScroll:true})}
+ const left=control('左を見る',null,()=>{closeOptions();look(-S.lookStepDeg)}),right=control('右を見る',null,()=>{closeOptions();look(S.lookStepDeg)});
+ const reset=control('新しい散策',null,()=>{closeOptions();walk=createWalk(world,Math.floor(Math.random()*0xffffffff));for(const b of buttons.values())b.remove();buttons.clear();ui.stage.focus({preventScroll:true});ui.paint()});
+ const alt=control('小径へ',null,()=>{closeOptions();take()});alt.hidden=true;menu.append(left,right,reset,alt);options.append(summary,menu);
+ const list=control('近くの言葉','history',()=>{options.open=false;const items=[...new Set(walk.nearArticles().map(x=>x.id))].map(id=>world.byId.get(id)).filter(Boolean);ui.list('近くの言葉',items,list,'この辺りにはまだ言葉がありません。')});
+ ui.controls.append(list,options);
+ // The optional affordance lives on the path itself, not in a row of choices.
+ const detour=control('小径へ',null,take);detour.classList.add('walk-detour');detour.hidden=true;detour.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19c0-6 3-9 9-12M11 7h6v6"/></svg>';ui.words.append(detour);
+ options.addEventListener('toggle',()=>ui.paint(),{signal});
+ ui.stage.addEventListener('pointerdown',e=>{if(options.open&&!options.contains(e.target))options.open=false},{signal});
+ ui.stage.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||ui.dialog.open||options.contains(e.target))return;e.preventDefault();const mul=e.deltaMode===1?16:e.deltaMode===2?300:1;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))look(clamp(e.deltaX*mul/6,-22,22));else move(clamp(e.deltaY*mul/145,-1.5,1.5))},{passive:false,signal});
+ ui.stage.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'&&options.open){e.preventDefault();e.stopPropagation();closeOptions();return}
+  if(options.contains(e.target))return;
+  if(e.key==='Enter'&&e.target===ui.stage&&walk.offer()){e.preventDefault();take();return}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(e.key==='ArrowUp'||e.key==='ArrowDown')move(e.key==='ArrowUp'?S.moveStep:-S.moveStep);else look(e.key==='ArrowLeft'?-S.lookStepDeg:S.lookStepDeg)}
+ },{signal});
+ ui.stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,summary,.walk-options')||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};ui.stage.setPointerCapture(e.pointerId)},{signal});
+ ui.stage.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=pointer.y-e.clientY;if(!pointer.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)pointer.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(pointer.axis==='x')look(-dx*.35);else if(pointer.axis==='y')move(-dy/80);else return;pointer.x=e.clientX;pointer.y=e.clientY},{signal});
  for(const name of ['pointerup','pointercancel','lostpointercapture'])ui.stage.addEventListener(name,()=>{pointer=null},{signal});
- function controls(){
-  const cs=walk.choices(),signature=cs.map(c=>c.edgeId+':'+branchLabel(c)).join(',');
-  if(signature!==choiceSignature){choiceSignature=signature;branches.replaceChildren();const counts=new Map();for(const c of cs){const base=branchLabel(c),n=(counts.get(base)??0)+1;counts.set(base,n);const label=base+(n>1?' '+n:'');const b=control(label,null,()=>take(c));b.classList.add('walk-branch');branches.append(b)}}
-  branches.hidden=cs.length<2;back.disabled=!walk.canBack;
-  const loc=walk.location;ui.stage.dataset.walkPlace=loc.at??loc.edgeId+':'+loc.progress.toFixed(4);ui.stage.dataset.walkGaze=String(Math.round(loc.gaze*DEG));
+ function controls(W,H,cam){
+  const o=walk.offer(),p=o?projectPoint(W,H,cam,o.anchor):null;
+  const show=!!p&&p.x>=28&&p.x<=W-28&&p.y>=H*.32&&p.y<=H-84&&!options.open;
+  if(!show&&document.activeElement===detour)ui.stage.focus({preventScroll:true});
+  detour.hidden=!show;
+  if(show){detour.style.left=p.x+'px';detour.style.top=p.y+'px';detour.firstElementChild.style.transform=p.x<W/2?'scaleX(-1)':'none'}
+  const label=o?.selected?'寄り道を取り消す':'小径へ';
+  detour.setAttribute('aria-label',label);detour.title=label;detour.setAttribute('aria-pressed',String(!!o?.selected));
+  alt.hidden=!o;alt.textContent=label;alt.setAttribute('aria-label',label);alt.title=label;alt.setAttribute('aria-pressed',String(!!o?.selected));
+  back.disabled=!walk.canBack;
+  const loc=walk.location;ui.stage.dataset.walkPlace=loc.at??loc.edgeId+':'+loc.progress.toFixed(4);ui.stage.dataset.walkGaze=String(Math.round(loc.gaze*DEG));ui.stage.dataset.walkOffer=o?'yes':'no';ui.stage.dataset.walkPending=walk.pending?'yes':'no';ui.stage.dataset.walkKind=loc.edgeId?walk.space.edges.get(loc.edgeId).kind:'node';
  }
  function draw({ctx,W,H,t,now}){
   const cam=walk.advance(now);paintTerrain(ctx,W,H,cam,walk.space,t);
@@ -112,7 +131,7 @@ export function mount(panel,world,signal){
    if(document.activeElement===b&&keys.size<limit){keys.add(id);updateWord(b,W/2,H*.68,16,1,true)}
    else{if(document.activeElement===b)ui.stage.focus({preventScroll:true});b.remove();buttons.delete(id)}
   }
-  controls();
+  controls(W,H,cam);
  }
  ui.start({render:draw,onStop:()=>{walk.stop();pointer=null}});
 }

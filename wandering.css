@@ -1,11 +1,19 @@
-/* VDS 0.11.0 Situated Wandering — scoped to the walking surface. */
+/* VDS 0.13.0 Effortless Wandering — no permanent route-choice strip. */
 .world-stage[data-mode=wandering]{touch-action:pinch-zoom;cursor:default}
-.world-stage[data-mode=wandering] .world-bottom.walk-bottom{flex-direction:column;gap:7px;bottom:14px;width:min(95%,520px)}
-.world-stage[data-mode=wandering] .walk-branches,.world-stage[data-mode=wandering] .walk-travel{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
-.world-stage[data-mode=wandering] .walk-branches[hidden]{display:none}
-.world-stage[data-mode=wandering] .walk-branch{font-size:12px;min-height:44px;padding:0 10px;background:#F5F5EDc9}
-.world-stage[data-mode=wandering] .walk-travel .world-control{width:44px;height:44px;padding:0}
-.world-stage[data-mode=wandering] .walk-gaze{background:#F5F5EDa6}
+.world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:14px;width:auto}
+.world-stage[data-mode=wandering] .walk-travel{display:flex;justify-content:center;align-items:center;gap:8px}
+.world-stage[data-mode=wandering] .walk-travel .world-control{width:44px;height:44px;padding:0;background:#F5F5EDb5}
+.world-stage[data-mode=wandering] .walk-travel .world-control:disabled{opacity:.33}
 .world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3b8;border-radius:8px;box-shadow:none}
 .world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5ED}
-@media(max-width:540px){.world-stage[data-mode=wandering] .walk-branches{gap:4px}.world-stage[data-mode=wandering] .walk-branch{padding:0 8px}.world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:10px}}
+.world-stage[data-mode=wandering] .walk-options{position:relative;align-self:flex-start}
+.world-stage[data-mode=wandering] .walk-options-trigger{list-style:none;cursor:pointer;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.world-stage[data-mode=wandering] .walk-options-trigger::-webkit-details-marker{display:none}
+.world-stage[data-mode=wandering] .walk-options-menu{position:absolute;top:50px;right:0;display:flex;flex-direction:column;gap:2px;min-width:132px;padding:6px;background:#F5F5EDf7;border:1px solid #84988944;border-radius:12px;z-index:5;box-shadow:0 5px 18px #19282212}
+.world-stage[data-mode=wandering] .walk-options:not([open]) .walk-options-menu{display:none}
+.world-stage[data-mode=wandering] .walk-options-menu button{justify-content:flex-start;text-align:left;background:transparent;font-size:13px}
+.world-stage[data-mode=wandering] .walk-options-menu button:hover{background:#DCE4D4}
+.world-stage[data-mode=wandering] .walk-detour{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);min-width:44px;min-height:44px;width:44px;height:44px;padding:0;border:1px solid #84988955;background:#F5F5EDc9;z-index:2;box-shadow:none}
+.world-stage[data-mode=wandering] .walk-detour[aria-pressed=true]{background:#DCE4D4;border-color:#46614C}
+.world-stage[data-mode=wandering] .walk-detour svg{width:19px;height:19px}
+@media(max-width:540px){.world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:10px}}

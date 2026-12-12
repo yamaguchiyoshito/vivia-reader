@@ -1,5 +1,5 @@
-// VDS 0.11.0, da1bb983879435cfd6a1ef6a4584c1606e29f9e4; generated from motion.wanderingWorld.
-export const WALK_SPEC = {
+// VDS 0.13.0, 33f875c85598138c511b1e62dc4da787bb5f3327; generated from motion.wanderingWorld + wanderingFlow.
+export const WALK_WORLD_SPEC = {
   "scope": "interface.mixed.wandering.spatial-world",
   "gridSize": 9,
   "nodeSpacing": 5,
@@ -35,3 +35,35 @@ export const WALK_SPEC = {
   "mobileMaxArticles": 4,
   "mobileBreakpoint": 540
 };
+export const WALK_FLOW_SPEC = {
+  "scope": "interface.mixed.wandering.continuous-walk",
+  "extends": "motion.wanderingWorld",
+  "mainNodeCount": 48,
+  "loopRadii": [
+    30,
+    27
+  ],
+  "junctionEveryNodes": 6,
+  "firstJunctionNode": 5,
+  "junctionStepTarget": [
+    15,
+    25
+  ],
+  "maxOutgoingAlternatives": 1,
+  "maxVisibleChoices": 1,
+  "junctionStop": false,
+  "detourSpanNodes": 3,
+  "detourOffset": [
+    3.8,
+    5.4
+  ],
+  "detourWidth": [
+    0.42,
+    0.62
+  ],
+  "detourOfferDistance": 4.6,
+  "defaultContinuation": "main-or-current-detour",
+  "gazeControls": "on-demand",
+  "settleMaxMs": 250
+};
+export const WALK_SPEC = {...WALK_WORLD_SPEC,...WALK_FLOW_SPEC};
