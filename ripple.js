@@ -4,7 +4,7 @@ import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds0100';
-import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0100';
+import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0100r1';
 import {bindFullscreen} from './fullscreen.js?v=1';
 
 const styles=`
@@ -300,7 +300,8 @@ export function mountRipple(panel,pages,connections,index,signal){
   for(const c of [water,rings,disturbanceWater,disturbanceAir]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
   const retained=[];
   for(const n of [...nodes].sort((a,b)=>Number(protectedWord(b))-Number(protectedWord(a)))){
-   if((retained.length<limit()&&fitNode(n,retained))||(protectedWord(n)&&(fitNode(n,[])||true))){retained.push(n)}
+   if(retained.length<limit()&&fitNode(n,retained))retained.push(n);
+   else if(protectedWord(n)){fitNode(n,[]);retained.push(n)}
    else removeNode(n);
   }
   background(true);drawDisturbances(true);ringDraw();updateWords();

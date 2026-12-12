@@ -26,7 +26,7 @@ function canvasStub(){
  const calls=[];
  const p=new Proxy({},{
   get(_t,k){return (...a)=>{calls.push([k,...a]);if(k==='createRadialGradient'||k==='createLinearGradient')return {addColorStop(){}}}},
-  set(_t,k,v){calls.push([k,v]);return true}
+  set(_t,k,v){calls.push([k,typeof v==='object'&&v!==null?'gradient':v]);return true}
  });return {calls,p};
 }
 test('static scene is deterministic, wind changes foreground, non-wind does not',()=>{

@@ -52,7 +52,7 @@ export function peripheralInsets(W){
 export function windResponse(state){
  if(state?.type!=='wind')return 0;
  const e=clamp(state.envelope??0,0,1),dir=state.direction<0?-1:1;
- return dir*e*(.78+.22*Math.sin((state.progress??0)*Math.PI*2));
+ return e===0?0:dir*e*(.78+.22*Math.sin((state.progress??0)*Math.PI*2));
 }
 function clip(p,x,y,w,h,fn){
  p.save();p.beginPath();p.rect(x,y,w,h);p.clip();fn();p.restore();
