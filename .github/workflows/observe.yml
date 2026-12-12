@@ -1,25 +1,59 @@
-name: Observe vivia views
+name: Observe and publish vivia
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: vivia-observation
+  group: vivia-pages
   cancel-in-progress: false
 jobs:
-  collect:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/observe.py
-      - run: |
+        with:
+          ref: main
+      - name: Collect and persist observations
+        if: github.event_name != 'push'
+        run: |
+          python3 scripts/observe.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add analytics/
-          git diff --cached --quiet && exit 0
-          git commit -m "Record vivia views"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          if ! git diff --cached --quiet; then
+            git commit -m "Record vivia views"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Stage static site
+        run: |
+          mkdir _site
+          cp index.html .nojekyll *.js *.css _site/
+          cp -r assets data _site/
+          mkdir _site/analytics
+          for file in latest.json history.json; do
+            if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
