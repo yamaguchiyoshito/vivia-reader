@@ -1,15 +1,15 @@
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape1';
-import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape1';
-import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape1';
-import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape1';
-import {clamp} from './wandering-geometry.js?v=vds0150-landscape1';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape2';
+import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape2';
+import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape2';
+import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape2';
+import {clamp} from './wandering-geometry.js?v=vds0150-landscape2';
 import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 const DEG=180/Math.PI;
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'wandering',world,signal);
  ui.stage.setAttribute('aria-label','散策：上下で歩く、左右で見回す。近くの小径は任意で選択できます');
  let walk=createWalk(world,Math.floor(Math.random()*0xffffffff)),buttons=new Map(),pointer=null;
- const renderer=makeLandscapeRenderer();
+ const renderer=makeLandscapeRenderer();let lastWorld=null,lastKey='',frameCount=0;
  const travel=node('div','walk-travel');ui.bottom.classList.add('walk-bottom');ui.bottom.append(travel);
  const instant=()=>ui.reduced||!ui.active;
  function stageFocus(){if(document.activeElement?.classList.contains('world-word')||document.activeElement?.classList.contains('walk-detour'))ui.stage.focus({preventScroll:true})}
@@ -55,11 +55,15 @@ export function mount(panel,world,signal){
   const loc=walk.location;ui.stage.dataset.walkPlace=loc.at??loc.edgeId+':'+loc.progress.toFixed(4);ui.stage.dataset.walkGaze=String(Math.round(loc.gaze*DEG));ui.stage.dataset.walkOffer=o?'yes':'no';ui.stage.dataset.walkPending=walk.pending?'yes':'no';ui.stage.dataset.walkKind=loc.edgeId?walk.space.edges.get(loc.edgeId).kind:'node';
  }
  function draw({ctx,W,H,t,now}){
-  const cam=walk.advance(now);renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced);
+  const cam=walk.advance(now),start=performance.now(),key=[W,H,ui.canvas.width,ui.canvas.height,cam.x,cam.y,cam.z,cam.yaw,ui.reduced?0:Math.floor(t*4)/4,walk.pending,options.open,walk.location.edgeId,walk.location.progress].join(':');
+  // The canvas already contains the still scene; avoid raster + LOS/DOM work on idle frames.
+  if(lastWorld===walk.space&&lastKey===key)return;
+  lastWorld=walk.space;lastKey=key;
+  renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced);
   const skyH=H*S.horizonRatio;
   const limit=W<S.mobileBreakpoint?S.mobileMaxArticles:S.desktopMaxArticles,keys=new Set(),bounds=[];
   // A distant presence has no text or accessible article identity until the observer approaches.
-  const visible=walk.space.articles.map(a=>({a,d:distance(a,cam),p:articleProjection(W,H,cam,walk.space,{...a,y:a.y+1.04})})).filter(o=>o.p&&o.d<=S.articleNoticeDistance&&o.p.x>20&&o.p.x<W-20&&o.p.y>skyH-H*.08&&o.p.y<H*.80&&renderer.visible(W,H,o.p)).sort((a,b)=>a.d-b.d);
+  const visible=walk.space.articles.map(a=>({a,d:distance(a,cam)})).filter(o=>o.d<=S.articleNoticeDistance).map(o=>({...o,p:articleProjection(W,H,cam,walk.space,{...o.a,y:o.a.y+1.04})})).filter(o=>o.p&&o.p.x>20&&o.p.x<W-20&&o.p.y>skyH-H*.08&&o.p.y<H*.80&&renderer.visible(W,H,o.p)).sort((a,b)=>a.d-b.d);
   for(const {a,d,p} of visible){
    if(d>S.articleRevealDistance){
     const size=clamp(p.scale*.10,2.5,7);ctx.globalAlpha=clamp((S.articleNoticeDistance-d)/7,.12,.44);ctx.fillStyle='#668C7C';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.6,size,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;continue
@@ -67,7 +71,7 @@ export function mount(panel,world,signal){
    if(keys.size>=limit)continue;
    const article=world.byId.get(a.id);if(!article)continue;
    const size=clamp(Math.round(22-6*d/S.articleRevealDistance),16,22),x=p.x,y=p.y;
-   const width=Math.min(W*.43,Math.max(54,Array.from(article.title).length*size+16)),height=Array.from(article.title).length*size>width?60:44;
+   const width=Math.min(W*(W<540?.43:.34),340,Math.max(54,Array.from(article.title).length*size+16)),height=Array.from(article.title).length*size>width-16?60:44;
    const rect={l:x-width/2,r:x+width/2,t:y-height/2,b:y+height/2};
    if(rect.l<6||rect.r>W-6||rect.t<4||rect.b>H-4||bounds.some(b=>rect.l<b.r+6&&rect.r>b.l-6&&rect.t<b.b+5&&rect.b>b.t-5))continue;
    const anchor={...a,y:a.y+1.04};
@@ -76,13 +80,14 @@ export function mount(panel,world,signal){
    if(visibleCorners<L.visibility.articleVisibleMin)continue;
    bounds.push(rect);let b=buttons.get(a.key);
    if(!b){b=node('button','world-word walk-word',article.title);b.type='button';b.addEventListener('click',()=>{walk.stop();ui.article(article,b,'散策に戻る')},{signal});buttons.set(a.key,b);ui.words.append(b)}
-   keys.add(a.key);updateWord(b,x,y,size,1,true);
+   keys.add(a.key);b.style.width=width+'px';updateWord(b,x,y,size,1,true);
   }
   // Never relocate an occluded article to the foreground. Restore focus to the stage.
   for(const [id,b] of buttons)if(!keys.has(id)){
    if(document.activeElement===b)ui.stage.focus({preventScroll:true});b.remove();buttons.delete(id)
   }
   controls(W,H,cam);
+  ui.stage.dataset.walkFrame=String(++frameCount);ui.stage.dataset.walkRenderMs=(performance.now()-start).toFixed(2);ui.stage.dataset.walkRaster=renderer.resolution.join('x');
  }
  ui.start({render:draw,onStop:()=>{walk.stop();pointer=null}});
 }

@@ -4,7 +4,7 @@
 .world-stage[data-mode=wandering] .walk-travel{display:flex;justify-content:center;align-items:center;gap:8px}
 .world-stage[data-mode=wandering] .walk-travel .world-control{width:44px;height:44px;padding:0;background:#F5F5EDb5}
 .world-stage[data-mode=wandering] .walk-travel .world-control:disabled{opacity:.33}
-.world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3e8;border-radius:5px;box-shadow:none}
+.world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3c7;border-radius:5px;box-shadow:none}
 .world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5ED}
 .world-stage[data-mode=wandering] .walk-options{position:relative;align-self:flex-start}
 .world-stage[data-mode=wandering] .walk-options-trigger{list-style:none;cursor:pointer;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
@@ -17,3 +17,6 @@
 .world-stage[data-mode=wandering] .walk-detour[aria-pressed=true]{background:#DCE4D4;border-color:#46614C}
 .world-stage[data-mode=wandering] .walk-detour svg{width:19px;height:19px}
 @media(max-width:540px){.world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:10px}}
+
+/* The long title remains accessible in full; its in-scene surface is limited to two lines. */
+.world-stage[data-mode=wandering] .walk-word{max-width:340px;text-shadow:0 1px 3px #F5F5ED75;line-clamp:2}

@@ -1,9 +1,9 @@
 // Landscape Continuity: the world, not the route diagram, is rendered.
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape1';
-import {angleDiff,clamp,mix,rad,distance,along,edgePoint,heightAt,projectPoint,projectCamera,cameraSpace,clipNear} from './wandering-geometry.js?v=vds0150-landscape1';
-import {buildLandscapeGeometry} from './wandering-terrain.js?v=vds0150-landscape1';
-import {validateLandscape} from './wandering-visibility.js?v=vds0150-landscape1';
-import {generateScenery} from './wandering-landscape.js?v=vds0150-landscape1';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape2';
+import {angleDiff,clamp,mix,rad,distance,along,edgePoint,heightAt,projectPoint,projectCamera,cameraSpace,clipNear} from './wandering-geometry.js?v=vds0150-landscape2';
+import {buildLandscapeGeometry} from './wandering-terrain.js?v=vds0150-landscape2';
+import {validateLandscape} from './wandering-visibility.js?v=vds0150-landscape2';
+import {generateScenery} from './wandering-landscape.js?v=vds0150-landscape2';
 import {seededRandom,choose} from './world-encounter.js';
 export {angleDiff,distance,edgePoint,projectPoint,projectCamera,cameraSpace,clipNear};
 const TAU=2*Math.PI;

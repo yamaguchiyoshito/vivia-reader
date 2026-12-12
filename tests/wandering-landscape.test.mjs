@@ -5,7 +5,7 @@ import {validateLandscape,isOccluded,junctionSamples,terrainClearance,articlePro
 import {heightAt,along,distance,projectPoint,unprojectAt} from '../wandering-geometry.js';
 import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../wandering-tokens.js';
 import {createWalk} from '../wandering-model.js';
-import {windAt,generateScenery,grassTriangles} from '../wandering-landscape.js';
+import {windAt,generateScenery,grassTriangles,detailTriangles} from '../wandering-landscape.js';
 import {rasterTriangle} from '../wandering-renderer.js';
 
 test('100 geometry seeds: opposing junctions occluded, visible local paths and walkable grades',()=>{
@@ -55,4 +55,31 @@ test('scenery is fixed, material geometry finite and wind uses bounded envelopes
  for(const p of a.places.filter(p=>p.kind!=='water'))assert.ok(roadDistance(w,p.x,p.z)>.3);
  const patch=a.grassPatches[0];assert.deepEqual(grassTriangles(patch,{strength:0,angle:1}),grassTriangles(patch,{strength:0,angle:3}));
  let active=0,quiet=0;for(let t=0;t<=600;t++){const a=windAt(t,42);assert.ok(a.strength>=0&&a.strength<=1);if(a.strength)active++;else quiet++}assert.ok(active>0&&quiet>active)
+});
+
+test('road is a continuous ground-material union, with no depth-overlapping strip',async()=>{
+ const {buildGroundMaterial,roadCoverage,sampleGround}=await import('../wandering-ground.js');
+ const w=buildLandscapeGeometry(42);Object.assign(w,generateScenery(w));const g=buildGroundMaterial(w);
+ for(const edge of w.edges.values()){
+  for(const p of edge.samples)assert.ok(roadCoverage(g,p.x,p.z)>.80,'center gap '+edge.id);
+ }
+ for(const junction of w.detours){
+  const p=w.nodes.get(junction.entry);assert.ok(roadCoverage(g,p.x,p.z)>.93);
+  const q=w.nodes.get(junction.exit);assert.ok(roadCoverage(g,q.x,q.z)>.93);
+ }
+ assert.ok(roadCoverage(g,0,0)<.01);
+ const p=w.nodes.get(w.start),rgb=sampleGround(g,p.x,p.z,[0,0,0]);assert.ok(rgb.every(x=>Number.isFinite(x)&&x>=0&&x<=255));
+});
+test('fine branches and leaves respond to the same bounded wind, not their own clocks',()=>{
+ const world=buildLandscapeGeometry(42),scene=generateScenery(world);
+ const tree=scene.opaqueMeshes.find(m=>m.kind==='tree'&&m.details?.length);
+ assert.ok(tree);const geometry=JSON.stringify(tree.triangles);
+ for(const kind of ['branch','leaf']){
+  const d=tree.details.find(v=>v.kind===kind);assert.ok(d);
+  const still=detailTriangles(d,{strength:0,angle:0});
+  assert.deepEqual(still,detailTriangles(d,{strength:0,angle:2}));
+  assert.notDeepEqual(still,detailTriangles(d,{strength:.7,angle:1}));
+  assert.deepEqual(still,detailTriangles(d,{strength:0,angle:1}));
+ }
+ assert.equal(JSON.stringify(tree.triangles),geometry);
 });
