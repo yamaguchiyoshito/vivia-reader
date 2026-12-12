@@ -143,3 +143,5 @@ The owner explicitly approved publishing the tested revision 1 to GitHub Pages. 
 ## Shoreline Drift v0.17.0 candidate
 
 Integrated bottle into shoreline; shared clock and projection, local analytic velocity plus shoreward transport, independent random streams, sealed ID, on-demand static reception, legacy hash normalization. Approximate physical transport, not a full fluid coupling; release is a short outward motion; full visual review pending. Other motifs unchanged. No public deployment.
+
+Revision 2: water-depth-driven partial glass film, small buoyancy offset, dry contact shadow and held dwell preservation. Adds a 100-seed trajectory/identity test. SVG film is a stylized approximation, not optical refraction or exact foam occlusion. Visual review pending.

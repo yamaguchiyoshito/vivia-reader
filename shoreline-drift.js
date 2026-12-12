@@ -16,10 +16,11 @@ export function createShoreDrift(world,waves,seed){
   if(t<last)return;
   while(last+1/30<=t+1e-8){last+=1/30;const dt=1/30;
    if(phase==='quiet'){if(last>=due)spawn(last);continue}
-   if(held||phase==='open')continue;
+   if(held||phase==='open'){if(phase==='stranded')stranded+=dt;continue;}
    const f=waves.sample(s,last);
    if(phase==='drifting'){
     const depth=f.front-n,approach=.28/travel;
+    // Shoreward transport persists through the short oscillatory return flow.
     s=clamp(s+Math.sin(last*.19+s*5)*.0015*dt,.16,.82);
     n+=dt*(approach*(.52+.48*smooth(depth/.045))+f.velocity*.87);
     if(n>=f.front-.001){n=f.front+.003;phase='stranded';stranded=last}
@@ -33,7 +34,7 @@ export function createShoreDrift(world,waves,seed){
  }
  function receive(t,instant=false){if(phase==='quiet'&&instant)spawn(t,true);if(!id||!['drifting','stranded'].includes(phase))return null;phase='open';return world.byId.get(id)}
  function release(t,instant=false){if(!id)return;if(instant){finish(t);return}held=false;phase='releasing';releaseStart=t;releaseDuration=between(DRIFT.release,rng)}
- function pose(W,H,t){const p=projectShore(s,n,W,H),f=waves.sample(s,t),a=clamp(1-(f.front-n)/.28,0,1),length=(18+58*smooth(a))*clamp(W/900,.72,1.2)*perspective(s);return{x:p.x,y:p.y,length,angle:angle+(phase==='stranded'?0:8*Math.sin(t*.7+s*5)),opacity:phase==='releasing'?1-.7*clamp((t-releaseStart)/releaseDuration,0,1):1}}
+ function pose(W,H,t){const p=projectShore(s,n,W,H),f=waves.sample(s,t),a=clamp(1-(f.front-n)/.28,0,1),length=(18+58*smooth(a))*clamp(W/900,.72,1.2)*perspective(s),depth=f.front-n,wet=smooth((depth+.004)/.025),bob=wet*Math.sin(t*1.7+s*9)*1.3;return{x:p.x,y:p.y+bob,length,wet,depth,angle:angle+wet*8*Math.sin(t*.7+s*5),opacity:phase==='releasing'?1-.7*clamp((t-releaseStart)/releaseDuration,0,1):1}}
  return{advance,receive,release,pose,hold(v){held=v},get phase(){return phase},get serial(){return serial},get id(){return id},get s(){return s},get n(){return n}};
 }
-export const BOTTLE_SVG='<svg viewBox="-30 -60 60 120" aria-hidden="true"><defs><linearGradient id="shore-drift-glass"><stop stop-color="#709683" stop-opacity=".8"/><stop offset=".22" stop-color="#d4e3d0" stop-opacity=".85"/><stop offset=".55" stop-color="#e3e8d6" stop-opacity=".38"/><stop offset="1" stop-color="#83a590" stop-opacity=".8"/></linearGradient></defs><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="url(#shore-drift-glass)" stroke="#749783" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><path d="M-12 -3Q0 -5 11 -3L11 34Q0 37 -12 34Z" fill="#EAE3C9" opacity=".88"/><path d="M-18 2V36M17 3V34M-16 40Q0 45 16 40" stroke="#F7F8EF" stroke-width="1.4" fill="none" opacity=".8"/></svg>';
+export const BOTTLE_SVG='<svg viewBox="-30 -60 60 120" aria-hidden="true"><defs><linearGradient id="shore-drift-glass"><stop stop-color="#709683" stop-opacity=".8"/><stop offset=".22" stop-color="#d4e3d0" stop-opacity=".85"/><stop offset=".55" stop-color="#e3e8d6" stop-opacity=".38"/><stop offset="1" stop-color="#83a590" stop-opacity=".8"/></linearGradient></defs><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="url(#shore-drift-glass)" stroke="#749783" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><path d="M-12 -3Q0 -5 11 -3L11 34Q0 37 -12 34Z" fill="#EAE3C9" opacity=".88"/><path d="M-18 2V36M17 3V34M-16 40Q0 45 16 40" stroke="#F7F8EF" stroke-width="1.4" fill="none" opacity=".8"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19V39Q23 46 15 46H-15Q-23 46-23 39Z" fill="#AFC8B7" fill-opacity=".42"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19" fill="none" stroke="#F5F5ED" stroke-width="1.1" stroke-opacity=".65"/></svg>';

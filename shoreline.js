@@ -5,7 +5,7 @@ import {createSurfaceFields} from './shoreline-residue.js?v=vds0160-shore1';
 import {createShoreRenderer} from './shoreline-renderer.js?v=vds0160-shore1';
 import {makeSurface,node,control,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp} from './world-encounter.js';
-import {createShoreDrift,BOTTLE_SVG} from './shoreline-drift.js?v=vds0170-drift1';
+import {createShoreDrift,BOTTLE_SVG} from './shoreline-drift.js?v=vds0170-drift2';
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
  ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');
@@ -32,8 +32,8 @@ export function mount(panel,world,signal){
   if(!staticMode)drift.advance(t);staticReceive.hidden=!staticMode;
   const shown=['drifting','stranded','releasing'].includes(drift.phase),available=['drifting','stranded'].includes(drift.phase),p=drift.pose(W,H,t);
   if(!shown&&document.activeElement===bottle)ui.stage.focus({preventScroll:true});
-  bottle.hidden=!shown;bottle.disabled=!available;bottle.tabIndex=available?0:-1;bottle.style.left=p.x+'px';bottle.style.top=p.y+'px';bottle.style.width=bottle.style.height=Math.max(44,p.length)+'px';bottle.style.opacity=String(p.opacity);bottle.firstElementChild.style.width=bottle.firstElementChild.style.height=p.length+'px';bottle.firstElementChild.style.transform='rotate('+p.angle+'deg)';
-  if(shown){ctx.save();ctx.fillStyle='rgba(65,89,70,.10)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+p.length*.12,p.length*.32,p.length*.09,-.2,0,Math.PI*2);ctx.fill();ctx.restore()}
+  bottle.hidden=!shown;bottle.disabled=!available;bottle.tabIndex=available?0:-1;bottle.style.left=p.x+'px';bottle.style.top=p.y+'px';bottle.style.width=bottle.style.height=Math.max(44,p.length)+'px';bottle.style.opacity=String(p.opacity);bottle.firstElementChild.style.width=bottle.firstElementChild.style.height=p.length+'px';bottle.firstElementChild.style.transform='rotate('+p.angle+'deg)';bottle.style.setProperty('--bottle-wet',String(p.wet));
+  if(shown){ctx.save();ctx.fillStyle='rgba(65,89,70,'+(.07+.12*(1-p.wet))+')';ctx.beginPath();ctx.ellipse(p.x+2,p.y+p.length*.12,p.length*.32,p.length*.09,-.2,0,Math.PI*2);ctx.fill();ctx.restore()}
   const present=new Set(),rects=shown?[{l:p.x-Math.max(44,p.length)/2,r:p.x+Math.max(44,p.length)/2,t:p.y-Math.max(44,p.length)/2,b:p.y+Math.max(44,p.length)/2}]:[];
   ui.stage.dataset.driftPhase=drift.phase;ui.stage.dataset.driftSerial=String(drift.serial);
   const ordered=[...model.words].sort((a,b)=>{
