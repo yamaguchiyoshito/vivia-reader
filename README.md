@@ -40,3 +40,5 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 ## 波紋の一文データ
 
 公開ビルドでは `node scripts/build-fragments.mjs data _site/data/fragments.json` で保存済み本文・抜粋から一文索引を生成します。ローカルでreaderを配信する前には `node scripts/build-fragments.mjs` を実行してください（data/fragments.jsonを生成）。外部サービスへのアクセスは不要です。
+
+散策・波際・投瓶も、右上の全画面表示アイコンで雨景・波紋と同様に表示を切り替えられます。Escまたは同じアイコンで解除し、散策位置・波の時間・余韻・瓶の状態は保持します。

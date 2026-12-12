@@ -40,9 +40,9 @@ function loadRelations() {
 }
 
 const worldTabs = {
-  wandering: () => import('./wandering.js?v=vds090'),
-  shoreline: () => import('./shoreline.js?v=vds090'),
-  bottle: () => import('./bottle.js?v=vds090')
+  wandering: () => import('./wandering.js?v=vds090-full1'),
+  shoreline: () => import('./shoreline.js?v=vds090-full1'),
+  bottle: () => import('./bottle.js?v=vds090-full1')
 };
 let worldModel;
 function loadWorld(){

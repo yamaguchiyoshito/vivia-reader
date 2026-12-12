@@ -32,3 +32,12 @@
 @media(prefers-reduced-motion:reduce){.world-stage *, .world-dialog *{transition:none!important;animation:none!important}}
 
 @media(prefers-reduced-motion:no-preference){.world-dialog[data-mode=bottle][open]{animation:world-paper-open 750ms cubic-bezier(.2,.7,.25,1) both}@keyframes world-paper-open{from{transform:translateY(9px) scale(.98)}to{transform:translateY(0) scale(1)}}}
+
+/* Same native fullscreen / viewport-dialog fallback contract as Rain and Pond Gaze.
+   Move the already mounted scene (including the reading dialog), never remount it. */
+.world-scene{width:100%;min-width:0}
+.world-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#DCE4D4;overflow:hidden;overscroll-behavior:contain}
+.world-expanded::backdrop{background:#DCE4D4}
+.world-scene.big,.world-scene:fullscreen{box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;background:#DCE4D4;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
+.world-scene.big .world-stage,.world-scene:fullscreen .world-stage{height:100%;min-height:0;max-height:none;border-radius:0}
+.world-fullscreen{padding:0;width:44px;height:44px}

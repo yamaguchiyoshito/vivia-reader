@@ -24,7 +24,26 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error'&&m.text().includes('mount failed'))errors.push(m.text())});
   try{
+   // Cover native and forced dialog fallback using the same live scene.
+   if(width===390)await page.addInitScript(()=>{Object.defineProperty(document,'fullscreenEnabled',{configurable:true,get:()=>false})});
    await page.goto('http://127.0.0.1:'+server.address().port+'/#wandering');
+   async function expand(mode){
+    const stage=page.locator('#'+mode+' .world-stage');
+    await stage.evaluate(el=>{el.dataset.fullscreenProbe='same'});
+    await stage.getByRole('button',{name:'全画面表示',exact:true}).click();
+    await page.locator('#'+mode+' .world-scene.big').waitFor({state:'visible'});
+    assert.equal(await stage.getAttribute('data-fullscreen-probe'),'same');
+    const box=await stage.boundingBox();
+    assert.ok(box.width>=width-4&&box.height>=846,JSON.stringify(box));
+    if(width===390)assert.equal(await page.locator('#'+mode+' .world-expanded[open]').count(),1);
+    return stage;
+   }
+   async function collapse(mode,escape=false){
+    const stage=page.locator('#'+mode+' .world-stage');
+    if(escape)await page.keyboard.press('Escape');else await stage.getByRole('button',{name:'全画面を解除',exact:true}).click();
+    await page.locator('#'+mode+' .world-scene.big').waitFor({state:'detached'});
+    assert.equal(await stage.getAttribute('data-fullscreen-probe'),'same');
+   }
    const walk=page.locator('#wandering .world-stage');
    await walk.waitFor({state:'visible',timeout:12000});
    const current=()=>page.locator('#wandering .world-word[aria-hidden="false"]').allTextContents();
@@ -32,28 +51,35 @@ try{
    await walk.getByRole('button',{name:'前進',exact:true}).click();
    await walk.getByRole('button',{name:'後退',exact:true}).click();
    assert.deepEqual(await current(),initial);
+   await expand('wandering');
    await page.locator('#wandering .world-word[aria-hidden="false"]').first().click();
-   await page.locator('#wandering dialog[open]').waitFor({state:'visible'});
-   assert.match(await page.locator('#wandering dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
-   await page.keyboard.press('Escape');
+   await page.locator('#wandering .world-dialog[open]').waitFor({state:'visible'});
+   assert.match(await page.locator('#wandering .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+   await page.locator('#wandering .world-dialog').getByRole('button',{name:'散策に戻る'}).click();
+   await collapse('wandering',width===390);
+   assert.deepEqual(await current(),initial);
    await page.locator('#link-shoreline').click();
    const shore=page.locator('#shoreline .world-stage');
    await shore.waitFor({state:'visible',timeout:12000});
    await shore.getByRole('button',{name:'言葉を表示'}).click();
+   await expand('shoreline');
    await shore.getByRole('button',{name:'余韻'}).click();
-   const history=page.locator('#shoreline dialog[open] .world-list button').first();
+   const history=page.locator('#shoreline .world-dialog[open] .world-list button').first();
    await history.waitFor({state:'visible'});await history.click();
-   assert.match(await page.locator('#shoreline dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
-   await page.keyboard.press('Escape');
+   assert.match(await page.locator('#shoreline .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+   await page.locator('#shoreline .world-dialog').getByRole('button',{name:'戻る',exact:false}).click();
+   await collapse('shoreline');
    await page.locator('#link-bottle').click();
    const bottle=page.locator('#bottle .world-stage');
    await bottle.waitFor({state:'visible',timeout:12000});
    const unopened=bottle.getByRole('button',{name:'瓶を開封する'});await unopened.waitFor({state:'visible'});
    assert.equal(await unopened.innerText(),'');
+   await expand('bottle');
    await bottle.getByRole('button',{name:'受け取る'}).click();
-   await page.locator('#bottle dialog[open] h2').waitFor({state:'visible'});
-   assert.match(await page.locator('#bottle dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
-   await page.locator('#bottle dialog').getByRole('button',{name:'海へ戻す'}).click();
+   await page.locator('#bottle .world-dialog[open] h2').waitFor({state:'visible'});
+   assert.match(await page.locator('#bottle .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+   await page.locator('#bottle .world-dialog').getByRole('button',{name:'海へ戻す'}).click();
+   await collapse('bottle');
    await bottle.getByRole('button',{name:'見送る'}).click();
    await page.locator('#link-wandering').click();
    assert.deepEqual(await current(),initial);

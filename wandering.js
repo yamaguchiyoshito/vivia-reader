@@ -1,6 +1,6 @@
 import {WORLD_SPEC} from './world-tokens.js';
 import {createWalk,projectWalk} from './wandering-model.js';
-import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js';
+import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp} from './world-encounter.js';
 const S=WORLD_SPEC.wandering;
 export function mount(panel,world,signal){

@@ -1,6 +1,6 @@
 import {WORLD_SPEC} from './world-tokens.js';
 import {createBottle} from './bottle-model.js';
-import {makeSurface,node,control,drawSky} from './world-surface.js';
+import {makeSurface,node,control,drawSky} from './world-surface.js?v=vds090-full1';
 import {mix,clamp} from './world-encounter.js';
 const B=WORLD_SPEC.bottleArrival;
 const bottleSvg='<svg viewBox="-29 -55 58 110" aria-hidden="true"><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="#E1E9D9" fill-opacity=".65" stroke="#668C7C" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><rect x="-12" y="-3" width="23" height="37" rx="1" fill="#F1EEE5" stroke="#B9B29A" stroke-width=".6"/><path d="M-7 5H6M-7 11H5M-7 17H6M-7 23H3" stroke="#A89B7D" stroke-width=".6"/><path d="M-18 2V36" stroke="#F1EEE5" stroke-width="1.4"/></svg>';
