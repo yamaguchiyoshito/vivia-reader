@@ -59,7 +59,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module, data, links] = await Promise.all([import('./ripple.js?v=vds050'), snapshot('landscape'), snapshot('connections')]);
+    const [module, data, links] = await Promise.all([import('./ripple.js?v=vds070'), snapshot('landscape'), snapshot('connections')]);
     if (!signal.aborted) module.mountRipple(panel, data.pages, links, signal);
     return;
   }

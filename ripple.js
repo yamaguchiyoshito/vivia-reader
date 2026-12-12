@@ -2,6 +2,7 @@ import {buildGraph,formatPath} from './ripple-model.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from './pond-model.js?v=vds050';
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
+import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds070';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
@@ -10,7 +11,7 @@ const styles=`
 .surface{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:crosshair;z-index:1}
 .surface:focus-visible{outline:2px solid var(--muted);outline-offset:-5px;border-radius:16px}
 .pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.water{z-index:0}.rings{z-index:2}.words{position:absolute;inset:0;z-index:3;pointer-events:none}
+ .water{z-index:0}.disturbance-water{z-index:1}.rings{z-index:2}.disturbance-air{z-index:2}.words{position:absolute;inset:0;z-index:3;pointer-events:none}
 .word{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(220px,44%);min-width:44px;min-height:44px;display:grid;place-items:center;text-align:center;padding:8px 10px;border:0;background:none;color:var(--ink);font:400 var(--size,16px)/1.7 var(--serif);letter-spacing:.025em;overflow-wrap:anywhere;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden}
 .word span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .word:hover,.word:focus-visible,.word.pinned{color:#192822;text-decoration:underline;text-decoration-color:#46614C88;text-decoration-thickness:1px;text-underline-offset:6px}
@@ -43,7 +44,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:46%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
-const markup=`<div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog>`;
+const markup=`<div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42件保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog>`;
 
 export function mountRipple(panel,pages,connections,signal){
  const graph=buildGraph(pages,connections);
@@ -52,10 +53,13 @@ export function mountRipple(panel,pages,connections,signal){
  root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
  const $=id=>root.getElementById(id),pond=$('pond'),water=$('water'),rings=$('rings'),words=$('words');
  const waterCtx=water.getContext('2d'),ringCtx=rings.getContext('2d');
- if(!waterCtx||!ringCtx)throw Error('Canvas unavailable');
+ const disturbanceWater=$('disturbance-water'),disturbanceAir=$('disturbance-air');
+ const disturbanceWaterCtx=disturbanceWater.getContext('2d'),disturbanceAirCtx=disturbanceAir.getContext('2d');
+ if(!waterCtx||!ringCtx||!disturbanceWaterCtx||!disturbanceAirCtx)throw Error('Canvas unavailable');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
  const clock=createAmbientClock(),life=T.fadeIn+T.hold+T.fadeOut,ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
  const history=new Map(),recent=[];
+ const disturbance=createDisturbanceScheduler();let outside=null,wasOutside=false;
  let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
  const title=id=>graph.byId.get(id)?.title??'';
  const random=(a,b)=>a+Math.random()*(b-a);
@@ -82,6 +86,11 @@ export function mountRipple(panel,pages,connections,signal){
   for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?'rgba(255,255,240,.045)':'rgba(75,110,88,.035)');
  }
  // Physical layer: project actual circles on the water plane, not ellipses attached to text.
+ function drawDisturbances(force=false){
+  if(!W||!H)return;
+  if(force||outside||wasOutside)paintDisturbance(disturbanceWaterCtx,disturbanceAirCtx,W,H,reduce.matches?null:outside,{stillGrass:!reduce.matches});
+  wasOutside=!!outside;
+ }
  function ringDraw(){
   if(!W||!H)return;const p=ringCtx;p.clearRect(0,0,W,H);
   for(const e of events){
@@ -96,7 +105,8 @@ export function mountRipple(panel,pages,connections,signal){
      const angle=k/100*Math.PI*2,z=e.z+rad*Math.sin(angle);
      if(P.baseDepth-P.depthSlope*z<P.minDenominator){started=false;continue}
      const s=projectAt(e.x+rad*Math.cos(angle),z);
-     if(!started){p.moveTo(s.x,s.y);started=true}else p.lineTo(s.x,s.y);
+     const offset=ringPerturbation(outside,W,H,s.x,s.y);
+     if(!started){p.moveTo(s.x+offset.x,s.y+offset.y);started=true}else p.lineTo(s.x+offset.x,s.y+offset.y);
     }
     p.stroke();
    }
@@ -236,7 +246,8 @@ export function mountRipple(panel,pages,connections,signal){
   last=now;clock.tick(now);
   if(t>=nextAuto)auto();
   if(t>=T.hint)$('hint').classList.add('dismissed');
-  events=events.filter(e=>t-e.born<ringLife);background();ringDraw();updateWords();raf=requestAnimationFrame(frame);
+  events=events.filter(e=>t-e.born<ringLife);outside=disturbance.advance(clock.seconds);
+  background();drawDisturbances();ringDraw();updateWords();raf=requestAnimationFrame(frame);
  }
  function run(){
   if(raf)cancelAnimationFrame(raf);raf=0;last=null;clock.pause();
@@ -249,13 +260,13 @@ export function mountRipple(panel,pages,connections,signal){
  function resize(){
   const b=pond.getBoundingClientRect();if(!b.width||!b.height)return;
   W=b.width;H=b.height;dpr=Math.min(devicePixelRatio||1,2);
-  for(const c of [water,rings]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+  for(const c of [water,rings,disturbanceWater,disturbanceAir]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
   const retained=[];
   for(const n of [...nodes].sort((a,b)=>Number(protectedWord(b))-Number(protectedWord(a)))){
    if((retained.length<limit()&&fitNode(n,retained))||protectedWord(n)){retained.push(n)}
    else removeNode(n);
   }
-  background(true);ringDraw();updateWords();
+  background(true);drawDisturbances(true);ringDraw();updateWords();
  }
  $('surface').onclick=e=>{
   const r=pond.getBoundingClientRect(),pt=e.detail===0?{x:W*.5,y:H*.48}:{x:e.clientX-r.left,y:e.clientY-r.top};
@@ -301,8 +312,8 @@ export function mountRipple(panel,pages,connections,signal){
  document.addEventListener('visibilitychange',run,{signal});
  reduce.addEventListener('change',e=>{
   if(e.matches){
-   events=[];for(const n of nodes){n.born=t-T.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
-  }else pauseState(paused);
+   disturbance.cancel(clock.seconds);outside=null;drawDisturbances(true);events=[];for(const n of nodes){n.born=t-T.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
+  }else{drawDisturbances(true);pauseState(paused)}
  },{signal});
  const ro=new ResizeObserver(()=>{if(!signal.aborted){fit();resize()}});
  const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;run()});
