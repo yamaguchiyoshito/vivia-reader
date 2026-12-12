@@ -100,6 +100,17 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,r
       }
       return null;
     }
+    async function randomArticle(current) {
+      const choices=deck.map((_,i)=>i).filter(i=>i!==current.position&&!skipped.has(i));
+      while(choices.length){
+        signal.throwIfAborted();
+        const j=Math.floor(Math.random()*choices.length);
+        const i=choices[j];choices[j]=choices[choices.length-1];choices.pop();
+        const article=await read(i);
+        if(article)return article;
+      }
+      return null;
+    }
     const first=await seek(0,1,deck.length);
     signal.throwIfAborted();
     if (!first) { throw Error('一節を表示できる記事がありません。'); }
@@ -107,16 +118,16 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,r
     host.setAttribute('aria-label','試読の紙面');body.replaceChildren(host);
     const root=host.attachShadow({mode:'open'});
     root.innerHTML='<style>'+style+'</style>'+markup;
-    mount(root,first,signal,(center,dir)=>seek(center.position+dir,dir,deck.length-1),url);
+    mount(root,first,signal,(center,dir)=>seek(center.position+dir,dir,deck.length-1),url,randomArticle);
     if(resume?.id===first.id)root.querySelector('.sheet:not([inert]) .quote').click();
 }
 
-function mount(root,first,signal,findNeighbor,url){
+function mount(root,first,signal,findNeighbor,url,randomArticle){
 const el=id=>root.getElementById(id);
 const viewport=el('viewport'),track=el('track'),guide=el('guide');
 const desk=viewport.parentElement;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let center=first, neighbors=new Map(), generation=0;
+let center=first, neighbors=new Map(), generation=0, shuffling=false;
 let offset=0,gesture=null,settling=false,suppressUntil=0,wheelActive=false,wheelLocked=false,wheelTimer=0;
 const node=textNode;
 function paragraphs(items){const cont=node('div','context');for(const item of items)cont.append(node('p','',item));return cont;}
@@ -136,7 +147,7 @@ function makeSheet(article,active){
  const tail=node('div','tail entering');
  page.append(heading,lead,excerpt,tail);scroller.append(page);sheet.append(scroller);
  quote.addEventListener('click',()=>{
-   if(settling||gesture?.drag)return;
+   if(settling||shuffling||gesture?.drag)return;
    if(!inner.childElementCount){inner.append(paragraphs(article.before));tail.append(paragraphs(article.after));}
    const oldY=quote.getBoundingClientRect().top;
    const opened=sheet.classList.toggle('open');
@@ -178,7 +189,7 @@ function render(previous,fromDirection) {
  prepare(-1,fromDirection===1?previous:null);prepare(1,fromDirection===-1?previous:null);
 }
 function finish(direction){
- if(settling||signal.aborted)return;
+ if(settling||shuffling||signal.aborted)return;
  if(direction&&!neighbors.has(direction))direction=0;
  if(!direction && Math.abs(offset)<1){place(0);return;}
  const refocus=direction && track.contains(root.activeElement);
@@ -211,6 +222,24 @@ const observer=new ResizeObserver(sizeAnchor);observer.observe(viewport);
 sizeAnchor();render();
 el('next').onclick=el('edge').onclick=()=>navigate(1);
 el('prev').onclick=()=>navigate(-1);
+el('shuffle').onclick=async()=>{
+ if(shuffling||settling||gesture||wheelActive||guide.open||signal.aborted)return;
+ const button=el('shuffle');
+ shuffling=true;button.disabled=true;button.setAttribute('aria-busy','true');
+ el('notice').textContent='別の記事を探しています';
+ button.textContent='探索中…';
+ try{
+   const article=await randomArticle(center);
+   if(signal.aborted)return;
+   if(!article){el('notice').textContent='別の記事がありません';el('issue').append(node('span','',' 別の記事がありません。'));return;}
+   center=article;track.style.transition='none';render();
+   el('notice').textContent='シャッフルで別の記事の一節を表示しました';
+ }catch(err){
+   if(!signal.aborted){el('notice').textContent='シャッフルに失敗しました';el('issue').append(node('span','',' シャッフルに失敗しました。もう一度お試しください。'));}
+ }finally{
+   shuffling=false;button.disabled=false;button.removeAttribute('aria-busy');button.textContent='シャッフル';
+ }
+};
 el('help').onclick=()=>guide.showModal();
 root.addEventListener('keydown',e=>{
  if(guide.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat)return;
@@ -220,7 +249,7 @@ desk.addEventListener('click',e=>{
  if(performance.now()<suppressUntil&&e.detail){e.preventDefault();e.stopImmediatePropagation();}
 },true);
 desk.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||settling||wheelActive||gesture)return;
+ if(!e.isPrimary||e.button!==0||settling||shuffling||wheelActive||gesture)return;
  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:e.timeStamp,velocity:0,drag:false};
 });
 function move(e){
@@ -260,7 +289,7 @@ function wheelEnd(){
  },160);
 }
 desk.addEventListener('wheel',e=>{
- if(e.ctrlKey||gesture||guide.open)return;
+ if(e.ctrlKey||gesture||guide.open||shuffling)return;
  const dx=e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
  if(!dx||(!e.shiftKey&&Math.abs(dx)<Math.abs(e.deltaY)*1.15))return;
  e.preventDefault();
@@ -277,7 +306,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" title=\"別の記事をランダムに表示\">シャッフル</button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。シャッフルでは別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -372,4 +401,7 @@ button:disabled{opacity:.4;cursor:default}
 .edge::after{background:linear-gradient(to right,#849889,#DCE4D4 2px,#E9EEE3 6px,#F5F5ED)}
 .open .excerpt::before{left:-24px}
 @media(max-width:620px){.reader{height:clamp(340px,calc(100dvh - 150px),680px)}.page{width:calc(100% - 56px)}.quote{font-size:18px;line-height:1.85}.context{font-size:16px}.open .excerpt::before{left:-12px}.foot{padding-inline:12px}.nav{gap:8px}.nav button{padding-inline:10px}}
+
+#shuffle{min-width:100px;white-space:nowrap}
+@media(max-width:620px){.nav{gap:4px}.nav button{padding-inline:7px;white-space:nowrap}#shuffle{min-width:82px}.foot .help{font-size:12px;min-width:0;padding-inline:2px}}
 `;
