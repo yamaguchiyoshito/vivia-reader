@@ -131,7 +131,7 @@ function makeSheet(article,active){
  const excerpt=node('div','excerpt'),quote=node('button','quote');
  quote.type='button';quote.setAttribute('aria-expanded','false');quote.title='本文を開く';
  article.quote.forEach(line=>quote.append(node('span','quote-line',line)));
- const cue=node('span','open-cue','本文を開く');cue.setAttribute('aria-hidden','true');
+ const cue=node('span','open-cue','本文を開く ↗');cue.setAttribute('aria-hidden','true');
  excerpt.append(quote,cue);
  const tail=node('div','tail entering');
  page.append(heading,lead,excerpt,tail);scroller.append(page);sheet.append(scroller);
@@ -205,7 +205,7 @@ function finish(direction){
  if(!duration)done();
 }
 function navigate(step){if(!gesture&&!wheelActive&&!guide.open)finish(step);}
-function sizeAnchor(){viewport.style.setProperty('--paper-height',viewport.clientHeight+'px');viewport.style.setProperty('--anchor',Math.round(viewport.clientHeight*.40)+'px');}
+function sizeAnchor(){viewport.style.setProperty('--paper-height',viewport.clientHeight+'px');viewport.style.setProperty('--anchor',Math.round(viewport.clientHeight*.34)+'px');}
 const observer=new ResizeObserver(sizeAnchor);observer.observe(viewport);
  signal.addEventListener('abort',()=>{observer.disconnect();clearTimeout(wheelTimer);if(guide.open)guide.close();},{once:true});
 sizeAnchor();render();
@@ -277,10 +277,10 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">前へ</button><button id=\"next\">次へ</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
-:host{--paper:#fffefa;--ink:#292b29;--green:#244c3d;--muted:#636b63;--line:#dfdfd6;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
+:host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
 :host{margin:0;color:var(--ink);background:var(--paper);font:16px var(--sans)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
@@ -291,7 +291,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
 .tab{font:600 15px/1 var(--serif);letter-spacing:.12em;border-left:1px solid var(--line);padding-left:18px}
 .help{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:14px;padding:10px 0 10px 10px;text-underline-offset:5px}
 .help:hover,.foot button:hover{text-decoration:underline}
-.desk{position:relative;overflow:hidden;background:#f7f6f0}
+.desk{position:relative;overflow:hidden;background:#E9EEE3}
 .viewport{position:absolute;inset:0 12px 0 0;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
 .track{height:100%;width:100%;display:flex;transform:translate3d(-100%,0,0);will-change:transform}
 .sheet{height:100%;flex:0 0 100%;min-width:0;background:var(--paper);border-right:1px solid var(--line);overflow:hidden}
@@ -324,7 +324,7 @@ h1{font:600 24px/1.55 var(--serif);color:var(--green);margin:0 0 15px;letter-spa
 .edge:hover::after,.edge:focus-visible::after{width:20px}
 .edge:focus-visible{outline-offset:-4px}
 .dragging,.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
-.foot{border-top:1px solid var(--line);justify-content:space-between;background:#fff}
+.foot{border-top:1px solid var(--line);justify-content:space-between;background:var(--paper)}
 .counter{font:15px/1.3 Georgia,"Times New Roman",serif;letter-spacing:.1em;font-variant-numeric:tabular-nums;color:#586258}
 .counter .sep{color:#9b9f95;padding:0 .42em}
 .nav{display:flex;align-items:center;gap:10px}
@@ -354,4 +354,22 @@ button:disabled{opacity:.4;cursor:default}
 .issue:empty{display:none}.issue{margin:0;padding:5px 12px;font:14px var(--sans);color:var(--ink)}
 .issue button{margin-left:8px;font:inherit;color:var(--green);background:none;border:0;text-decoration:underline}
 @media(max-width:620px){.reader{height:clamp(310px,68dvh,640px)}.open .paper-title{font-size:20px}}
+
+/* VDS 0.1.1 — editorial reading surface */
+:host{--serif:Georgia,"Yu Mincho","Noto Serif CJK JP",serif;--sans:system-ui,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif}
+.reader{height:clamp(340px,calc(100dvh - 188px),820px)}
+.page{width:min(780px,calc(100% - 112px))}
+.quote{font-size:clamp(24px,3vw,34px);line-height:1.8;letter-spacing:.025em}
+.context{font:400 18px/1.9 var(--sans);letter-spacing:0}
+.context p+p{margin-top:8px}
+.open .paper-title{font-size:clamp(24px,3vw,32px);padding:24px 0 16px}
+.open-cue{opacity:1;padding-top:16px;font-size:14px;letter-spacing:0}
+.quote:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.foot{background:var(--paper);min-height:56px;border-bottom:0;padding-inline:24px}
+.foot button{min-height:44px;font-size:14px}
+.nav button{border:1px solid var(--muted);border-radius:2px;padding-inline:16px}
+.nav button:not(:disabled):hover{background:var(--green);color:#fff;text-decoration:none}
+.edge::after{background:linear-gradient(to right,#849889,#DCE4D4 2px,#E9EEE3 6px,#F5F5ED)}
+.open .excerpt::before{left:-24px}
+@media(max-width:620px){.reader{height:clamp(340px,calc(100dvh - 150px),680px)}.page{width:calc(100% - 56px)}.quote{font-size:24px;line-height:1.75}.context{font-size:16px}.open .excerpt::before{left:-12px}.foot{padding-inline:12px}.nav{gap:8px}.nav button{padding-inline:10px}}
 `;
