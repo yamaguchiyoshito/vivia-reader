@@ -1,0 +1,11 @@
+/* VDS 0.11.0 Situated Wandering — scoped to the walking surface. */
+.world-stage[data-mode=wandering]{touch-action:pinch-zoom;cursor:default}
+.world-stage[data-mode=wandering] .world-bottom.walk-bottom{flex-direction:column;gap:7px;bottom:14px;width:min(95%,520px)}
+.world-stage[data-mode=wandering] .walk-branches,.world-stage[data-mode=wandering] .walk-travel{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.world-stage[data-mode=wandering] .walk-branches[hidden]{display:none}
+.world-stage[data-mode=wandering] .walk-branch{font-size:12px;min-height:44px;padding:0 10px;background:#F5F5EDc9}
+.world-stage[data-mode=wandering] .walk-travel .world-control{width:44px;height:44px;padding:0}
+.world-stage[data-mode=wandering] .walk-gaze{background:#F5F5EDa6}
+.world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3b8;border-radius:8px;box-shadow:none}
+.world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5ED}
+@media(max-width:540px){.world-stage[data-mode=wandering] .walk-branches{gap:4px}.world-stage[data-mode=wandering] .walk-branch{padding:0 8px}.world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:10px}}

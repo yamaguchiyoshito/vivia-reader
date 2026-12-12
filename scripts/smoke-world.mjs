@@ -46,18 +46,29 @@ try{
    }
    const walk=page.locator('#wandering .world-stage');
    await walk.waitFor({state:'visible',timeout:12000});
-   const current=()=>page.locator('#wandering .world-word[aria-hidden="false"]').allTextContents();
-   const initial=await current();assert.ok(initial.length>0);
+   const place=()=>walk.getAttribute('data-walk-place'),gaze=()=>walk.getAttribute('data-walk-gaze');
+   await walk.locator('.walk-branch').first().waitFor({state:'visible'});
+   const initial=await place();
+   assert.ok(initial);assert.ok(await walk.locator('.walk-branch').count()>=3);
+   await walk.getByRole('button',{name:'右を見る',exact:true}).click();
+   assert.equal(await place(),initial);assert.equal(await gaze(),'30');
+   await walk.getByRole('button',{name:'左を見る',exact:true}).click();
+   assert.equal(await gaze(),'0');
    await walk.getByRole('button',{name:'前進',exact:true}).click();
+   const straight=await place();assert.notEqual(straight,initial);
    await walk.getByRole('button',{name:'後退',exact:true}).click();
-   assert.deepEqual(await current(),initial);
+   assert.equal(await place(),initial);
+   const side=walk.getByRole('button',{name:'左の道',exact:true});
+   await side.click();assert.notEqual(await place(),straight);
+   await walk.getByRole('button',{name:'後退',exact:true}).click();assert.equal(await place(),initial);
    await expand('wandering');
-   await page.locator('#wandering .world-word[aria-hidden="false"]').first().click();
-   await page.locator('#wandering .world-dialog[open]').waitFor({state:'visible'});
+   // Nearby list is the non-motion, accessible alternative even if no word is in the view.
+   await walk.getByRole('button',{name:'近くの言葉',exact:true}).click();
+   await page.locator('#wandering .world-dialog .world-list button').first().click();
+   await page.locator('#wandering .world-dialog[open] a').waitFor({state:'visible'});
    assert.match(await page.locator('#wandering .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
-   await page.locator('#wandering .world-dialog').getByRole('button',{name:'散策に戻る'}).click();
-   await collapse('wandering',width===390);
-   assert.deepEqual(await current(),initial);
+   await page.locator('#wandering .world-dialog').getByRole('button',{name:'戻る',exact:true}).click();
+   await collapse('wandering',width===390);assert.equal(await place(),initial);
    await page.locator('#link-shoreline').click();
    const shore=page.locator('#shoreline .world-stage');
    await shore.waitFor({state:'visible',timeout:12000});
@@ -82,7 +93,7 @@ try{
    await collapse('bottle');
    await bottle.getByRole('button',{name:'見送る'}).click();
    await page.locator('#link-wandering').click();
-   assert.deepEqual(await current(),initial);
+   assert.equal(await place(),initial);
    assert.equal(await page.locator('nav.tabs a').count(),13);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(errors,[]);
