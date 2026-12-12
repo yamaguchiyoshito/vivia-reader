@@ -1,6 +1,6 @@
-import {LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape2';
-import {clamp,mix,smooth,heightAt,distance} from './wandering-geometry.js?v=vds0150-landscape2';
-import {roadDistance,scenicField} from './wandering-terrain.js?v=vds0150-landscape2';
+import {LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape3';
+import {clamp,mix,smooth,heightAt,distance} from './wandering-geometry.js?v=vds0150-landscape3';
+import {roadDistance,scenicField} from './wandering-terrain.js?v=vds0150-landscape3';
 import {seededRandom} from './world-encounter.js';
 const TAU=2*Math.PI,P=L.palette;
 export const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -40,16 +40,20 @@ function lobe(c,rx,ry,rz,seed,base,light,segments=14,rings=6,organic=true){
  }return out;
 }
 function tree(place){
- const {x,y,z,scale,seed}=place,rng=seededRandom(seed),height=2.3+1.9*scale,turn=rng()*TAU,lean=.15+rng()*.24;
+ const {x,y,z,scale,seed}=place,rng=seededRandom(seed);
+ // Distinct silhouettes, not the same tree stamp at different scales.
+ const style=rng(),height=(style<.33?2.45:style<.72?2.95:1.85)+(style<.33?2.1:style<.72?2.6:1.65)*scale;
+ const spread=style<.33?1:style<.72?.72:1.14,turn=rng()*TAU,lean=.13+rng()*(style<.72?.37:.70);
+ const baseLeaf=colorMix(PALETTE.leaf,PALETTE.grass,style<.33?.22:style<.72?.03:.32);
  const root={x,y,z},low={x:x+Math.sin(turn)*lean*.14,y:y+height*.22,z:z+Math.cos(turn)*lean*.14},mid={x:x+Math.sin(turn)*lean*.4,y:y+height*.46,z:z+Math.cos(turn)*lean*.4},top={x:x+Math.sin(turn)*lean,y:y+height*.92,z:z+Math.cos(turn)*lean};
  const triangles=[...taper(root,low,.13*scale,.091*scale,PALETTE.branch,7),...taper(low,mid,.091*scale,.055*scale,PALETTE.branch,7),...taper(mid,top,.055*scale,.012,PALETTE.branch,7)];
  const foliage=[],details=[];
  // Irregular boughs and several overlapping, low contrast foliage masses rather than circles.
- for(let i=0;i<4;i++){
-  const a=turn+i*2.4+(rng()-.5)*.55,reach=(.62+rng()*.42)*scale,base={...mid,y:y+height*(.38+i*.09)},tip={x:x+Math.cos(a)*reach,y:y+height*(.68+i*.045),z:z+Math.sin(a)*reach};
+ for(let i=0;i<(style<.33?4:style<.72?3:5);i++){
+  const a=turn+i*2.4+(rng()-.5)*.75,reach=(.55+rng()*.46)*scale*spread,base={...mid,y:y+height*(.35+i*.075)},tip={x:x+Math.cos(a)*reach,y:y+height*(.57+i*.067+(rng()-.5)*.075),z:z+Math.sin(a)*reach};
   triangles.push(...taper(base,tip,.042*scale,.006,PALETTE.branch));
-  const c={...tip,y:tip.y+.15*scale},w=(.48+rng()*.32)*scale,tone=colorMix(PALETTE.leaf,PALETTE.leafLight,rng()*.38);
-  foliage.push(...lobe(c,w,.72*w,w*.86,(seed+i*137)>>>0,tone,PALETTE.leafLight,14,6));
+  const c={...tip,y:tip.y+.15*scale},w=(.47+rng()*.28)*scale*spread,tone=colorMix(baseLeaf,PALETTE.leafLight,rng()*.5);
+  foliage.push(...lobe(c,w,(style<.33?.65:style<.72?.96:.52)*w,w*.84,(seed+i*137)>>>0,tone,PALETTE.leafLight,14,6));
   for(let j=0;j<2;j++){
    const theta=a+(j?1:-1)*(.55+rng()*.55),extra={x:c.x+Math.cos(theta)*w*.76,y:c.y+(rng()-.35)*w*.66,z:c.z+Math.sin(theta)*w*.76},size=w*(.38+rng()*.19);
    foliage.push(...lobe(extra,size,size*.72,size*.83,(seed+i*137+j*311+19)>>>0,tone,PALETTE.leafLight,10,5));
@@ -61,7 +65,7 @@ function tree(place){
    }
   }
  }
- foliage.push(...lobe({...top,y:top.y-.09},.73*scale,.68*scale,.69*scale,seed^0xa151,PALETTE.leaf,PALETTE.leafLight,16,7));
+ foliage.push(...lobe({...top,y:top.y-.09},.65*scale*spread,.64*scale*(style<.72?1:.65),.61*scale*spread,seed^0xa151,baseLeaf,PALETTE.leafLight,16,7));
  return {...mesh(place.id,'tree',[...triangles,...foliage]),details};
 }
 function stone(place){
@@ -91,7 +95,7 @@ export function generateScenery(world){
   for(let j=0;j<count;j++){
    const a=base+j*2.39,off=2.1+rng()*7.2,p={x:n.x+Math.cos(a)*off,z:n.z+Math.sin(a)*off};
    const treeChance=f.density*.86;
-   const kind=rng()<treeChance?'tree':rng()<.12?'stone':'grass',scale=kind==='tree'?.66+rng()*.65:.65+rng()*.65,clear=kind==='tree'?1.7*scale:kind==='stone'?.70*scale:.35;
+   const kind=rng()<treeChance?'tree':rng()<.12?'stone':'grass',scale=kind==='tree'?.66+rng()*.65:.65+rng()*.65,clear=kind==='tree'?1.9*scale:kind==='stone'?.70*scale:.35;
    if(roadDistance(world,p.x,p.z)<L.visibility.roadClearance+clear)continue;
    if(places.some(q=>distance(q,p)<(kind==='tree'&&q.kind==='tree'?1.75:.52)))continue;
    add(p,kind,scale)

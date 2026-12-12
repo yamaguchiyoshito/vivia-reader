@@ -51,17 +51,17 @@ try{
    await page.addStyleTag({content:'#wandering .world-words,#wandering .world-controls,#wandering .world-bottom{visibility:visible!important}'});
    await page.emulateMedia({reducedMotion:'no-preference'});
    const timing=await stage.evaluate(async el=>{
-    const samples=[],frames=[],start=performance.now();let last=start,serial='',nextInput=start;
+    const samples=[],motion=[],still=[],frames=[],start=performance.now();let last=start,serial='',nextInput=start;
     return new Promise(resolve=>{
      function tick(now){
       frames.push(now-last);last=now;
       const key=el.dataset.walkFrame;
-      if(key&&key!==serial){serial=key;const value=Number(el.dataset.walkRenderMs);if(Number.isFinite(value))samples.push(value)}
+      if(key&&key!==serial){serial=key;const value=Number(el.dataset.walkRenderMs);if(Number.isFinite(value)){samples.push(value);(el.dataset.walkQuality==='motion'?motion:still).push(value)}}
       if(now>=nextInput&&now-start<2200){el.dispatchEvent(new WheelEvent('wheel',{deltaY:52,bubbles:true,cancelable:true}));nextInput=now+100}
       if(now-start<3000)requestAnimationFrame(tick);
       else{
        const percentile=(arr,q)=>{const a=arr.filter(Number.isFinite).sort((a,b)=>a-b);return a.length?Math.round(a[Math.ceil(q*a.length)-1]*100)/100:null};
-       resolve({renderSamples:samples.length,renderP50Ms:percentile(samples,.5),renderP95Ms:percentile(samples,.95),rafP95Ms:percentile(frames.slice(1),.95),raster:el.dataset.walkRaster})
+       resolve({renderSamples:samples.length,renderP50Ms:percentile(samples,.5),renderP95Ms:percentile(samples,.95),motionSamples:motion.length,motionP95Ms:percentile(motion,.95),stillSamples:still.length,stillP95Ms:percentile(still,.95),rafP95Ms:percentile(frames.slice(1),.95),raster:el.dataset.walkRaster})
       }
      }requestAnimationFrame(tick)
     })

@@ -1,15 +1,15 @@
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape2';
-import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape2';
-import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape2';
-import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape2';
-import {clamp} from './wandering-geometry.js?v=vds0150-landscape2';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape3';
+import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape3';
+import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape3';
+import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape3';
+import {clamp} from './wandering-geometry.js?v=vds0150-landscape3';
 import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
 const DEG=180/Math.PI;
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'wandering',world,signal);
  ui.stage.setAttribute('aria-label','散策：上下で歩く、左右で見回す。近くの小径は任意で選択できます');
  let walk=createWalk(world,Math.floor(Math.random()*0xffffffff)),buttons=new Map(),pointer=null;
- const renderer=makeLandscapeRenderer();let lastWorld=null,lastKey='',frameCount=0;
+ const renderer=makeLandscapeRenderer();let lastWorld=null,lastKey='',frameCount=0,lastPose='',lastMotion=-Infinity;
  const travel=node('div','walk-travel');ui.bottom.classList.add('walk-bottom');ui.bottom.append(travel);
  const instant=()=>ui.reduced||!ui.active;
  function stageFocus(){if(document.activeElement?.classList.contains('world-word')||document.activeElement?.classList.contains('walk-detour'))ui.stage.focus({preventScroll:true})}
@@ -55,11 +55,16 @@ export function mount(panel,world,signal){
   const loc=walk.location;ui.stage.dataset.walkPlace=loc.at??loc.edgeId+':'+loc.progress.toFixed(4);ui.stage.dataset.walkGaze=String(Math.round(loc.gaze*DEG));ui.stage.dataset.walkOffer=o?'yes':'no';ui.stage.dataset.walkPending=walk.pending?'yes':'no';ui.stage.dataset.walkKind=loc.edgeId?walk.space.edges.get(loc.edgeId).kind:'node';
  }
  function draw({ctx,W,H,t,now}){
-  const cam=walk.advance(now),start=performance.now(),key=[W,H,ui.canvas.width,ui.canvas.height,cam.x,cam.y,cam.z,cam.yaw,ui.reduced?0:Math.floor(t*4)/4,walk.pending,options.open,walk.location.edgeId,walk.location.progress].join(':');
+  const cam=walk.advance(now),start=performance.now(),pose=[cam.x,cam.y,cam.z,cam.yaw].join(':');
+  if(lastWorld!==walk.space){lastPose=pose;lastMotion=-Infinity;}
+  else if(lastPose!==pose){lastMotion=now;lastPose=pose;}
+  // Keep motion quality for a short settling window, avoiding resize thrash between wheel events.
+  const moving=!ui.reduced&&now-lastMotion<160;
+  const key=[W,H,ui.canvas.width,ui.canvas.height,pose,moving?'moving':'still',ui.reduced?0:Math.floor(t*4)/4,walk.pending,options.open,walk.location.edgeId,walk.location.progress].join(':');
   // The canvas already contains the still scene; avoid raster + LOS/DOM work on idle frames.
   if(lastWorld===walk.space&&lastKey===key)return;
   lastWorld=walk.space;lastKey=key;
-  renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced);
+  renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced,moving);
   const skyH=H*S.horizonRatio;
   const limit=W<S.mobileBreakpoint?S.mobileMaxArticles:S.desktopMaxArticles,keys=new Set(),bounds=[];
   // A distant presence has no text or accessible article identity until the observer approaches.
@@ -87,7 +92,7 @@ export function mount(panel,world,signal){
    if(document.activeElement===b)ui.stage.focus({preventScroll:true});b.remove();buttons.delete(id)
   }
   controls(W,H,cam);
-  ui.stage.dataset.walkFrame=String(++frameCount);ui.stage.dataset.walkRenderMs=(performance.now()-start).toFixed(2);ui.stage.dataset.walkRaster=renderer.resolution.join('x');
+  ui.stage.dataset.walkFrame=String(++frameCount);ui.stage.dataset.walkRenderMs=(performance.now()-start).toFixed(2);ui.stage.dataset.walkRaster=renderer.resolution.join('x');ui.stage.dataset.walkQuality=renderer.quality;
  }
  ui.start({render:draw,onStop:()=>{walk.stop();pointer=null}});
 }

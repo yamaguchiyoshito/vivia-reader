@@ -6,7 +6,7 @@ import {heightAt,along,distance,projectPoint,unprojectAt} from '../wandering-geo
 import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../wandering-tokens.js';
 import {createWalk} from '../wandering-model.js';
 import {windAt,generateScenery,grassTriangles,detailTriangles} from '../wandering-landscape.js';
-import {rasterTriangle} from '../wandering-renderer.js';
+import {rasterTriangle,terrainTiles} from '../wandering-renderer.js';
 
 test('100 geometry seeds: opposing junctions occluded, visible local paths and walkable grades',()=>{
  let min=Infinity,max=0,pairs=0,failures=[];
@@ -58,7 +58,7 @@ test('scenery is fixed, material geometry finite and wind uses bounded envelopes
 });
 
 test('road is a continuous ground-material union, with no depth-overlapping strip',async()=>{
- const {buildGroundMaterial,roadCoverage,sampleGround}=await import('../wandering-ground.js');
+ const {buildGroundMaterial,roadCoverage,sampleGround,bakedGroundPixel}=await import('../wandering-ground.js');
  const w=buildLandscapeGeometry(42);Object.assign(w,generateScenery(w));const g=buildGroundMaterial(w);
  for(const edge of w.edges.values()){
   for(const p of edge.samples)assert.ok(roadCoverage(g,p.x,p.z)>.80,'center gap '+edge.id);
@@ -69,6 +69,7 @@ test('road is a continuous ground-material union, with no depth-overlapping stri
  }
  assert.ok(roadCoverage(g,0,0)<.01);
  const p=w.nodes.get(w.start),rgb=sampleGround(g,p.x,p.z,[0,0,0]);assert.ok(rgb.every(x=>Number.isFinite(x)&&x>=0&&x<=255));
+ const pixel=bakedGroundPixel(g,p.x,p.z,true);for(const [i,shift] of [0,8,16].entries())assert.ok(Math.abs(((pixel>>>shift)&255)-rgb[i])<15);
 });
 test('fine branches and leaves respond to the same bounded wind, not their own clocks',()=>{
  const world=buildLandscapeGeometry(42),scene=generateScenery(world);
@@ -82,4 +83,15 @@ test('fine branches and leaves respond to the same bounded wind, not their own c
   assert.deepEqual(still,detailTriangles(d,{strength:0,angle:1}));
  }
  assert.equal(JSON.stringify(tree.triangles),geometry);
+});
+
+test('terrain tiles cover every cell once without changing geometric resolution',()=>{
+ const terrain={n:26,min:-10,cell:.45},tiles=terrainTiles(terrain,12),seen=new Uint8Array(25*25);
+ for(const t of tiles)for(let j=t.j;j<t.j1;j++)for(let i=t.i;i<t.i1;i++)seen[j*25+i]++;
+ assert.ok(seen.every(n=>n===1));
+});
+test('depth-only terrain raster preserves existing pigment until shading',()=>{
+ const W=12,H=12,buffer=new Uint32Array(W*H).fill(444),depth=new Float32Array(W*H);
+ rasterTriangle(buffer,depth,W,H,{x:0,y:0,depth:3},{x:11,y:0,depth:3},{x:0,y:11,depth:3},null);
+ assert.equal(buffer[3*W+3],444);assert.ok(Math.abs(depth[3*W+3]-1/3)<1e-6);
 });

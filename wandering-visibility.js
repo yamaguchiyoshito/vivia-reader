@@ -1,5 +1,5 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape2';
-import {clamp,mix,heightAt,along,distance,projectPoint,unprojectAt} from './wandering-geometry.js?v=vds0150-landscape2';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape3';
+import {clamp,mix,heightAt,along,distance,projectPoint,unprojectAt} from './wandering-geometry.js?v=vds0150-landscape3';
 // Exact grid-plane traversal: include cell borders and internal triangle diagonals.
 // Height minus ray height is linear within each terrain triangle.
 export function terrainClearance(eye,p,terrain,stopAt=Infinity){
@@ -18,18 +18,34 @@ export function terrainClearance(eye,p,terrain,stopAt=Infinity){
   if(check(next))return best;t=next;
  }return best;
 }
-function rayTriangle(eye,p,a,b,c){
- const d=[p.x-eye.x,p.y-eye.y,p.z-eye.z],u=[b.x-a.x,b.y-a.y,b.z-a.z],v=[c.x-a.x,c.y-a.y,c.z-a.z];
- const cross=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],dot=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2];
- const h=cross(d,v),det=dot(u,h);if(Math.abs(det)<1e-9)return false;
- const s=[eye.x-a.x,eye.y-a.y,eye.z-a.z],q=cross(s,u),inv=1/det,x=dot(s,h)*inv,y=dot(d,q)*inv,t=dot(v,q)*inv;
- return x>=0&&y>=0&&x+y<=1&&t>1e-5&&t<.997;
+// Scalar Möller-Trumbore, with segment-box rejection before triangle tests.
+// The exact same opaque triangle geometry is retained at both raster resolutions.
+function rayTriangle(eye,d,a,b,c){
+ const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z;
+ const hx=d.y*vz-d.z*vy,hy=d.z*vx-d.x*vz,hz=d.x*vy-d.y*vx;
+ const det=ux*hx+uy*hy+uz*hz;if(Math.abs(det)<1e-9)return false;
+ const sx=eye.x-a.x,sy=eye.y-a.y,sz=eye.z-a.z,inv=1/det,u=(sx*hx+sy*hy+sz*hz)*inv;
+ if(u<0||u>1)return false;
+ const qx=sy*uz-sz*uy,qy=sz*ux-sx*uz,qz=sx*uy-sy*ux;
+ const v=(d.x*qx+d.y*qy+d.z*qz)*inv;if(v<0||u+v>1)return false;
+ const t=(vx*qx+vy*qy+vz*qz)*inv;return t>1e-5&&t<.997;
+}
+function segmentBox(eye,d,b){
+ let lo=0,hi=1;
+ for(const [k,min,max] of [['x',b.minX,b.maxX],['y',b.minY,b.maxY],['z',b.minZ,b.maxZ]]){
+  if(!Number.isFinite(min)||!Number.isFinite(max))continue;
+  if(Math.abs(d[k])<1e-9){if(eye[k]<min||eye[k]>max)return false;continue}
+  let a=(min-eye[k])/d[k],z=(max-eye[k])/d[k];if(a>z){const t=a;a=z;z=t}
+  lo=Math.max(lo,a);hi=Math.min(hi,z);if(lo>hi)return false
+ }
+ return true
 }
 export function isOccluded(eye,p,world,clearance=.006){
  if(terrainClearance(eye,p,world.terrain,clearance)>=clearance)return true;
+ const d={x:p.x-eye.x,y:p.y-eye.y,z:p.z-eye.z};
  for(const mesh of world.opaqueMeshes??[]){
-  const b=mesh.bounds;if(b&&(Math.min(eye.x,p.x)>b.maxX||Math.max(eye.x,p.x)<b.minX||Math.min(eye.z,p.z)>b.maxZ||Math.max(eye.z,p.z)<b.minZ))continue;
-  for(const tr of mesh.triangles){if(rayTriangle(eye,p,tr.a,tr.b,tr.c))return true}
+  if(mesh.bounds&&!segmentBox(eye,d,mesh.bounds))continue;
+  for(const tr of mesh.triangles){if(rayTriangle(eye,d,tr.a,tr.b,tr.c))return true}
  }return false;
 }
 // Check actual attached road arms, in arc-length units, including previous/next main edges.
