@@ -3,7 +3,8 @@ import {POND_SPEC as spec,clamp,smooth,project,unproject,opacityAt,nextAutoDelay
 import {createAmbientClock} from './ambient.js?v=vds030';
 import {sourceURL} from './articles.js';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity,pickFragment} from './fragments.js?v=vds080-recovery1';
-import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds070';
+import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './disturbance.js?v=vds0100';
+import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './peripheral.js?v=vds0100';
 import {bindFullscreen} from './fullscreen.js?v=1';
 
 const styles=`
@@ -30,7 +31,7 @@ const styles=`
 .icon:hover:not(:disabled){background:var(--paper)}.icon:disabled{opacity:.6;cursor:default}
 .icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
-.hint{position:absolute;top:18px;left:22px;max-width:calc(100% - 184px);color:var(--muted);font:400 12px/1.6 var(--sans);opacity:.85;z-index:5;pointer-events:none;transition:opacity 1.4s}
+.hint{position:absolute;top:18px;left:max(22px, var(--pond-word-inset, 22px));max-width:calc(100% - 184px);color:var(--muted);font:400 12px/1.6 var(--sans);opacity:.85;z-index:5;pointer-events:none;transition:opacity 1.4s}
 .hint.dismissed{opacity:0}
 .near{position:absolute;z-index:5;max-width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;width:max-content;border-radius:12px;background:#F5F5EDF2;padding:8px 12px;box-shadow:0 2px 12px #263D3008;color:var(--ink);font:12px/1.6 var(--sans);cursor:default}
 .near a{color:var(--muted);display:inline-flex;min-height:44px;align-items:center;text-underline-offset:3px}
@@ -49,7 +50,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .dialog .clear{margin-top:12px;font:13px var(--sans);color:var(--muted);background:none;border:0;min-height:44px;cursor:pointer;text-decoration:underline}.dialog .clear:disabled{opacity:.45}
 .dialog a{color:var(--muted);text-underline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:78%;padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
+@media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:min(340px,calc(78% - 14px));padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/data/connections.json" target="_blank" rel="noopener noreferrer">接続データの出典 ↗</a></dialog></div>`;
@@ -102,11 +103,16 @@ export function mountRipple(panel,pages,connections,index,signal){
   glow(.24,.06,.24,.24,'rgba(68,102,79,.10)');glow(.08,.27,.20,.53,'rgba(66,99,84,.08)');
   glow(.88,.20,.26,.31,'rgba(83,120,104,.07)');glow(.51,.81,.62,.40,'rgba(244,249,232,.15)');
   for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?'rgba(255,255,240,.045)':'rgba(75,110,88,.035)');
+  paintPeripheralWater(p,W,H,phase);
  }
  // Physical layer: project actual circles on the water plane, not ellipses attached to text.
  function drawDisturbances(force=false){
   if(!W||!H)return;
-  if(force||outside||wasOutside)paintDisturbance(disturbanceWaterCtx,disturbanceAirCtx,W,H,reduce.matches?null:outside,{stillGrass:!reduce.matches});
+  if(force||outside||wasOutside){
+   const state=reduce.matches?null:outside;
+   paintDisturbance(disturbanceWaterCtx,disturbanceAirCtx,W,H,state,{stillGrass:false,drawGrass:false});
+   paintPeripheralForeground(disturbanceAirCtx,W,H,state);
+  }
   wasOutside=!!outside;
  }
  function ringDraw(){
@@ -150,16 +156,16 @@ export function mountRipple(panel,pages,connections,index,signal){
  }
  const overlaps=(a,b)=>a.left<b.right+12&&a.right>b.left-12&&a.top<b.bottom+8&&a.bottom>b.top-8;
  function fitNode(n,others){
-  const origin=projectAt(n.x,n.z),bounds=pond.getBoundingClientRect();
+  const origin=projectAt(n.x,n.z),bounds=pond.getBoundingClientRect(),{wordInset}=peripheralInsets(W);
   const shifts=[[0,0],[0,85],[0,-85],[160,0],[-160,0],[140,85],[-140,85],[140,-85],[-140,-85],[0,170],[0,-170]];
   const targets=[...shifts.map(([dx,dy])=>[origin.x+dx,origin.y+dy]),...[.25,.48,.73].flatMap(y=>[.28,.5,.72].map(x=>[W*x,H*y]))];
   place(n);
   for(const [x,y] of targets){
-   const marginX=n.el.offsetWidth/2+8,marginY=n.el.offsetHeight/2+10;
+   const marginX=n.el.offsetWidth/2+wordInset,marginY=n.el.offsetHeight/2+10;
    if(W<2*marginX||H<64+2*marginY)continue;
    const pt=unprojectAt(clamp(x,marginX,W-marginX),clamp(y,64+marginY,H-marginY));
    n.x=pt.x;n.z=pt.z;place(n);const rect=n.el.getBoundingClientRect();
-   if(rect.left<bounds.left+6||rect.right>bounds.right-6||rect.top<bounds.top+64||rect.bottom>bounds.bottom-8||others.some(o=>overlaps(rect,o.el.getBoundingClientRect())))continue;
+   if(rect.left<bounds.left+wordInset-1||rect.right>bounds.right-wordInset+1||rect.top<bounds.top+64||rect.bottom>bounds.bottom-8||others.some(o=>overlaps(rect,o.el.getBoundingClientRect())))continue;
    return true;
   }
   return false;
@@ -290,10 +296,11 @@ export function mountRipple(panel,pages,connections,index,signal){
   const b=pond.getBoundingClientRect();if(!b.width||!b.height)return;
   if(b.width===W&&b.height===H&&Math.min(devicePixelRatio||1,2)===dpr)return;
   W=b.width;H=b.height;dpr=Math.min(devicePixelRatio||1,2);
+  pond.style.setProperty('--pond-word-inset',peripheralInsets(W).wordInset+'px');
   for(const c of [water,rings,disturbanceWater,disturbanceAir]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
   const retained=[];
   for(const n of [...nodes].sort((a,b)=>Number(protectedWord(b))-Number(protectedWord(a)))){
-   if((retained.length<limit()&&fitNode(n,retained))||protectedWord(n)){retained.push(n)}
+   if((retained.length<limit()&&fitNode(n,retained))||(protectedWord(n)&&(fitNode(n,[])||true))){retained.push(n)}
    else removeNode(n);
   }
   background(true);drawDisturbances(true);ringDraw();updateWords();

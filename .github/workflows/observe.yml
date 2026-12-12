@@ -42,6 +42,7 @@ jobs:
           node --check fragments.js
           node --check fullscreen.js
           node --check disturbance.js
+          node --check peripheral.js
           node --check pond-model.js
           node --check ripple.js
           node --check ripple-model.js

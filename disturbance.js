@@ -179,12 +179,12 @@ function subsurface(p,W,H,s){
  for(let i=0;i<2;i++){p.beginPath();p.moveTo(-size*(1.2+i*.5),size*(.1+i*.07));p.quadraticCurveTo(-size*.65,-size*(.16+i*.05),-size*.05,0);p.stroke()}
  p.restore();
 }
-function windForeground(p,W,H,s,showStill){
+function windForeground(p,W,H,s,showStill,drawGrass){
  const m=S.motifs.wind,active=s?.type==='wind',e=active?s.envelope:0;
  if(!showStill&&!active)return;
  const span=Math.min(W,H)*.12,base=clamp(span,24,52);
  // Fixed foreground blades provide a reference: the breeze is visible in what bends.
- p.save();p.lineCap='round';p.lineJoin='round';
+ if(drawGrass){p.save();p.lineCap='round';p.lineJoin='round';
  for(let i=0;i<m.grassCount;i++){
   const side=i<3?1:-1,j=i<3?i:i-3;
   const rootX=side===1?7+j*11:W-8-j*10;
@@ -195,7 +195,7 @@ function windForeground(p,W,H,s,showStill){
   p.lineWidth=i%2?.8:1.15;p.beginPath();p.moveTo(rootX,H+2);
   p.quadraticCurveTo(rootX+gust*h*.20,H-h*.58,rootX+bend*h,H-h);p.stroke();
  }
- p.restore();
+ p.restore();}
  if(active&&s.airborne){
   // One tiny airborne trace traverses the observer's space and never strikes the water.
   const u=s.progress,d=s.direction,x=W*(d===1?-.05+1.1*u:1.05-1.1*u);
@@ -205,10 +205,10 @@ function windForeground(p,W,H,s,showStill){
   p.fillStyle='rgba(113,133,101,'+a+')';p.beginPath();p.moveTo(-3,0);p.quadraticCurveTo(0,-2.5,4,0);p.quadraticCurveTo(0,2,-3,0);p.fill();p.restore();
  }
 }
-export function paintDisturbance(surface,air,W,H,state,{stillGrass=true}={}){
+export function paintDisturbance(surface,air,W,H,state,{stillGrass=true,drawGrass=true}={}){
  surface.clearRect(0,0,W,H);air.clearRect(0,0,W,H);
  if(state?.type==='distantWave')distant(surface,W,H,state);
  else if(state?.type==='drift')drift(surface,W,H,state);
  else if(state?.type==='subsurface')subsurface(surface,W,H,state);
- windForeground(air,W,H,state,stillGrass);
+ windForeground(air,W,H,state,stillGrass,drawGrass);
 }
