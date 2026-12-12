@@ -1,0 +1,39 @@
+import {seededRandom,between,clamp,sampleBottle,smooth} from './world-encounter.js';
+import {projectShore,perspective} from './shoreline-geometry.js?v=vds0160-shore1';
+// VDS 0.17.0 6f139c858bad69c529c87c709438a56a1bc0fd00
+export const DRIFT={initial:[30,60],quiet:[90,210],travel:[35,80],dwell:[40,90],release:[2,4]};
+export function createShoreDrift(world,waves,seed){
+ const rng=seededRandom(seed^0x726af1),content=seededRandom(seed^0x197fd),recent=[];
+ let phase='quiet',due=between(DRIFT.initial,rng),last=0,id=null,s=.65,n=-.28,angle=62,travel=60,born=0,stranded=0,dwell=60,held=false,releaseStart=0,releaseDuration=3,serial=0;
+ function spawn(t,instant=false){
+  const a=sampleBottle(world,recent,content);if(!a){due=t+between(DRIFT.quiet,rng);return}
+  id=a.id;recent.push(id);if(recent.length>Math.min(12,Math.max(1,world.pages.length-1)))recent.shift();
+  serial++;s=.24+rng()*.47;travel=between(DRIFT.travel,rng);dwell=between(DRIFT.dwell,rng);born=t;
+  const f=waves.sample(s,t);n=instant?f.front+.009:f.front-.28;phase=instant?'stranded':'drifting';stranded=t;held=false
+ }
+ function finish(t){id=null;phase='quiet';held=false;due=t+between(DRIFT.quiet,rng)}
+ function advance(t){
+  if(t<last)return;
+  while(last+1/30<=t+1e-8){last+=1/30;const dt=1/30;
+   if(phase==='quiet'){if(last>=due)spawn(last);continue}
+   if(held||phase==='open')continue;
+   const f=waves.sample(s,last);
+   if(phase==='drifting'){
+    const depth=f.front-n,approach=.28/travel;
+    s=clamp(s+Math.sin(last*.19+s*5)*.0015*dt,.16,.82);
+    n+=dt*(approach*(.52+.48*smooth(depth/.045))+f.velocity*.87);
+    if(n>=f.front-.001){n=f.front+.003;phase='stranded';stranded=last}
+   }else if(phase==='stranded'){
+    if(last-stranded>=dwell&&f.front>n+.006&&f.velocity>0){phase='releasing';releaseStart=last;releaseDuration=between(DRIFT.release,rng)}
+    else if(f.front>n){n+=Math.max(0,f.velocity)*dt*.13}
+   }else if(phase==='releasing'){
+    n-=dt*(.12/releaseDuration+Math.max(0,-f.velocity));if(last-releaseStart>=releaseDuration)finish(last)
+   }
+  }
+ }
+ function receive(t,instant=false){if(phase==='quiet'&&instant)spawn(t,true);if(!id||!['drifting','stranded'].includes(phase))return null;phase='open';return world.byId.get(id)}
+ function release(t,instant=false){if(!id)return;if(instant){finish(t);return}held=false;phase='releasing';releaseStart=t;releaseDuration=between(DRIFT.release,rng)}
+ function pose(W,H,t){const p=projectShore(s,n,W,H),f=waves.sample(s,t),a=clamp(1-(f.front-n)/.28,0,1),length=(18+58*smooth(a))*clamp(W/900,.72,1.2)*perspective(s);return{x:p.x,y:p.y,length,angle:angle+(phase==='stranded'?0:8*Math.sin(t*.7+s*5)),opacity:phase==='releasing'?1-.7*clamp((t-releaseStart)/releaseDuration,0,1):1}}
+ return{advance,receive,release,pose,hold(v){held=v},get phase(){return phase},get serial(){return serial},get id(){return id},get s(){return s},get n(){return n}};
+}
+export const BOTTLE_SVG='<svg viewBox="-30 -60 60 120" aria-hidden="true"><defs><linearGradient id="shore-drift-glass"><stop stop-color="#709683" stop-opacity=".8"/><stop offset=".22" stop-color="#d4e3d0" stop-opacity=".85"/><stop offset=".55" stop-color="#e3e8d6" stop-opacity=".38"/><stop offset="1" stop-color="#83a590" stop-opacity=".8"/></linearGradient></defs><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="url(#shore-drift-glass)" stroke="#749783" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><path d="M-12 -3Q0 -5 11 -3L11 34Q0 37 -12 34Z" fill="#EAE3C9" opacity=".88"/><path d="M-18 2V36M17 3V34M-16 40Q0 45 16 40" stroke="#F7F8EF" stroke-width="1.4" fill="none" opacity=".8"/></svg>';

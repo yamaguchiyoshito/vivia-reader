@@ -6,7 +6,7 @@ import { savedPassage, passageChange } from './passages.js';
 
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['wandering','散策'], ['rain','雨景'], ['ripple','波紋'], ['shoreline','波際'], ['bottle','投瓶'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['wandering','散策'], ['rain','雨景'], ['ripple','波紋'], ['shoreline','波際'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -42,8 +42,7 @@ function loadRelations() {
 
 const worldTabs = {
   wandering: () => import('./wandering.js?v=vds0150-landscape5'),
-  shoreline: () => import('./shoreline.js?v=vds0160-shore1'),
-  bottle: () => import('./bottle.js?v=vds090-full1')
+  shoreline: () => import('./shoreline.js?v=vds0170-drift1')
 };
 let worldModel;
 function loadWorld(){
@@ -105,7 +104,8 @@ async function mount(tab, panel, signal, resumeId) {
 }
 
 function show() {
-  const requested = location.hash.slice(1);
+  const requested = location.hash.slice(1)==='bottle'?'shoreline':location.hash.slice(1);
+  if(location.hash==='#bottle')history.replaceState(null,'',location.pathname+location.search+'#shoreline');
   const resumeId = /^shidoku\/([a-f0-9]{24})$/.exec(requested)?.[1];
   const tab = tabs.has(requested) ? requested : 'shidoku';
   for (const name of tabs.keys()) {

@@ -5,6 +5,7 @@ import {createSurfaceFields} from './shoreline-residue.js?v=vds0160-shore1';
 import {createShoreRenderer} from './shoreline-renderer.js?v=vds0160-shore1';
 import {makeSurface,node,control,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp} from './world-encounter.js';
+import {createShoreDrift,BOTTLE_SVG} from './shoreline-drift.js?v=vds0170-drift1';
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
  ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');
@@ -12,6 +13,12 @@ export function mount(panel,world,signal){
  const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ波際に言葉は現れていません。'));
  ui.controls.append(history);
  const reveal=control('言葉を表示',null,()=>{model.add(ui.clock.seconds,limit(),true);ui.paint()});reveal.hidden=true;ui.bottom.append(reveal);
+ const drift=createShoreDrift(world,model.waves,model.seed);
+ const bottle=node('button','world-bottle shore-drift-bottle');bottle.type='button';bottle.setAttribute('aria-label','瓶を開封する');bottle.innerHTML=BOTTLE_SVG;bottle.hidden=true;ui.words.append(bottle);
+ let hover=false,focus=false;const hold=()=>drift.hold(hover||focus);
+ bottle.addEventListener('pointerenter',()=>{hover=true;hold()},{signal});bottle.addEventListener('pointerleave',()=>{hover=false;hold()},{signal});bottle.addEventListener('focus',()=>{focus=true;hold()},{signal});bottle.addEventListener('blur',()=>{focus=false;hold()},{signal});
+ const receive=()=>{const a=drift.receive(ui.clock.seconds,ui.staticMode);if(a)ui.article(a,bottle.hidden?staticReceive:bottle,'海へ戻す',()=>{drift.release(ui.clock.seconds,ui.staticMode);hover=false;focus=false;ui.paint()})};
+ const staticReceive=control('瓶を受け取る',null,receive);staticReceive.hidden=true;ui.bottom.append(staticReceive);bottle.addEventListener('click',receive,{signal});
  let field=null,frame=0,drawing=false;
  function draw({ctx,W,H,t,staticMode}){
   if(drawing)return;drawing=true;
@@ -22,7 +29,13 @@ export function mount(panel,world,signal){
   if(!staticMode)model.tick(t,limit());
   reveal.hidden=!staticMode;
   renderer.render(ctx,W,H,t,model.waves,field);
-  const present=new Set(),rects=[];
+  if(!staticMode)drift.advance(t);staticReceive.hidden=!staticMode;
+  const shown=['drifting','stranded','releasing'].includes(drift.phase),available=['drifting','stranded'].includes(drift.phase),p=drift.pose(W,H,t);
+  if(!shown&&document.activeElement===bottle)ui.stage.focus({preventScroll:true});
+  bottle.hidden=!shown;bottle.disabled=!available;bottle.tabIndex=available?0:-1;bottle.style.left=p.x+'px';bottle.style.top=p.y+'px';bottle.style.width=bottle.style.height=Math.max(44,p.length)+'px';bottle.style.opacity=String(p.opacity);bottle.firstElementChild.style.width=bottle.firstElementChild.style.height=p.length+'px';bottle.firstElementChild.style.transform='rotate('+p.angle+'deg)';
+  if(shown){ctx.save();ctx.fillStyle='rgba(65,89,70,.10)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+p.length*.12,p.length*.32,p.length*.09,-.2,0,Math.PI*2);ctx.fill();ctx.restore()}
+  const present=new Set(),rects=shown?[{l:p.x-Math.max(44,p.length)/2,r:p.x+Math.max(44,p.length)/2,t:p.y-Math.max(44,p.length)/2,b:p.y+Math.max(44,p.length)/2}]:[];
+  ui.stage.dataset.driftPhase=drift.phase;ui.stage.dataset.driftSerial=String(drift.serial);
   const ordered=[...model.words].sort((a,b)=>{
    const af=nodes.get(a.key)?.button===document.activeElement,bf=nodes.get(b.key)?.button===document.activeElement;
    return Number(bf)-Number(af)||Number(b.held)-Number(a.held)||a.key-b.key

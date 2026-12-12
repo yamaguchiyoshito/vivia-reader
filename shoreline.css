@@ -11,3 +11,5 @@
 .world-stage[data-mode=shoreline] .world-control{background:#F5F5EDc9;box-shadow:none}
 .world-stage[data-mode=shoreline] .world-control:hover,.world-stage[data-mode=shoreline] .world-control:focus-visible{background:#F5F5ED}
 @media(max-width:540px){.world-stage[data-mode=shoreline] .shore-word{max-width:41%;font-size:16px}}
+
+.world-stage[data-mode=shoreline] .shore-drift-bottle{z-index:1;outline-offset:3px}.shore-drift-bottle svg{filter:none;pointer-events:none}.shore-drift-bottle:focus-visible{outline:1px solid #46614C;border-radius:50%}
