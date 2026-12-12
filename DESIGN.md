@@ -13,3 +13,9 @@ Brand: vivia identity + atlas paper/sage exploration palette. Artifact: interfac
 - Shuffle remains icon-only with accessible name. Data collection, routes, rain simulation and article selection are unchanged.
 
 Rules: VDS-TYP-101–107, VDS-LAY-101–102, VDS-UIX-101–103, VDS-WEB-101. The logo is an unmodified approved original. Browser checks at 390/768/1440, keyboard/gesture and reduced motion are required; not certified by source edits. No new tracking or external font dependencies.
+
+## Ambient Temporality — VDS 0.3.0
+
+Normative reference: https://github.com/yamaguchiyoshito/vivia-design-system/tree/45f6c70853b37a3c806c03609b5afce8f0939a22
+
+The rain view adopts VDS-MOT-101–108. The original static terrain, horizon, article lanes and water simulation remain. A separate atmosphere canvas overlays bounded changes in light, haze, sky tone and reflection at 250ms intervals. The initial state/noise phases follow the preview; its simplified renderer is not copied verbatim because the existing terrain and textures are preserved. The visible-active-time clock pauses on user pause, hidden/offscreen view and reduced motion; it does not depend on rain speed or density. Resize and landscape selection redraw at the current ambient time. The clock resets on page reload. The interface typography/radius values remain pinned to the unchanged 0.2.0 interface tokens. Browser and long-duration perceptual validation must be reported separately from source/unit tests.

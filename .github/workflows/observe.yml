@@ -32,6 +32,14 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate ambient motion and JavaScript syntax
+        run: |
+          node --test tests/ambient.test.mjs
+          node --check rain.js
+          node --check app.js
       - name: Stage static site
         run: |
           mkdir _site

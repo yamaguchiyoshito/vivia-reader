@@ -1,4 +1,5 @@
 import {sourceURL} from './articles.js';
+import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from './ambient.js?v=vds030';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.
 export function mountRain(container,pages,signal){
@@ -71,7 +72,7 @@ dialog{border-radius:var(--vds-interface-radius-floating,24px)}
 <nav aria-label="ピントを合わせる距離"><button aria-pressed="true">全景</button><button aria-pressed="false">前景</button><button aria-pressed="false">中景</button><button aria-pressed="false">背景</button></nav>
 <div class="row"><button id="settings" title="雨の設定" aria-label="雨の設定" class="action icon"><i data-i="settings"></i></button><button id="full" class="action icon"><i></i></button></div>
 </header>
-<main aria-label="降ってくる記事名"><canvas id="view" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div id="drops"></div><div id="preview" hidden></div></main>
+<main aria-label="降ってくる記事名"><canvas id="view" aria-hidden="true"></canvas><canvas id="atmosphere" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div id="drops"></div><div id="preview" hidden></div></main>
 <div id="announce" class="sr" role="status"></div>
 <dialog id="panel" aria-labelledby="pTitle"><div class="sheet"><div class="row between sheetHeader"><h2 id="pTitle">雨の設定</h2><button autofocus class="action icon" id="close" aria-label="閉じる"><i data-i="x"></i></button></div><div id="content" class="sheet"></div></div></dialog>
 </div>`;
@@ -87,6 +88,8 @@ doc.querySelectorAll('[data-i]').forEach(i=>icon(i,i.dataset.i));
 const scene=$('main'),root=$('#drops'),panel=$('#panel'),content=$('#content'),tip=$('#preview'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const used=keys.map(k=>memo.used?.get(k)||0);
 let inView=false, photoTimer;
+const environmentClock=createAmbientClock(memo.environmentSeconds);
+let atmosphereContext=null,lastAtmosphere=-Infinity;
 let W,H,ctx,focusDepth=memo.depth||0,stopped=reduce.matches||!!memo.stopped,density=memo.density??1,speed=memo.speed??1,landscape=memo.landscape||0,active=null,lanes=[],raf=0,previous=0;
 const random=(a=0,b=1)=>a+Math.random()*(b-a);
 function seed(n){return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
@@ -94,13 +97,12 @@ function initCanvas(id){
  const c=$(id),s=Math.min(2,window.devicePixelRatio||1);
  c.width=W*s;c.height=H*s;const p=c.getContext('2d');p.scale(s,s);return p;
 }
-// Static terrain and reflected light are drawn once per resize.
+// Fixed terrain and reflection textures are drawn once per resize or landscape selection.
 function drawScene(){
- const p=initCanvas('#view'),rnd=seed(428),lake=.79*H;
+ const p=initCanvas('#view'),rnd=seed(AMBIENT_SPEC.terrainSeed),lake=AMBIENT_SPEC.horizonRatio*H;
  function grad(y,end,colors){let g=p.createLinearGradient(0,y,0,end);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
  p.fillStyle=grad(0,H,['#fafbf8','#f3f7f3','#dce9e7']);p.fillRect(0,0,W,H);
  if(!landscape){
-  const glow=p.createRadialGradient(W*.6,H*.51,4,W*.6,H*.51,W*.55);glow.addColorStop(0,'#fffff9fa');glow.addColorStop(1,'#ffffff00');p.fillStyle=glow;p.fillRect(0,0,W,H);
   const raw=Array.from({length:2048},rnd);
   function noise(t){let i=Math.floor(t),d=t-i;d=d*d*(3-2*d);return raw[i%2048]*(1-d)+raw[(i+1)%2048]*d-.5}
   for(let k=0;k<7;k++){
@@ -139,14 +141,19 @@ function drawScene(){
    p.drawImage(p.canvas,0,(lake-1-i*1.9)*ratio,W*ratio,ratio,(rnd()-.5)*(9+i),lake+i,W,1)
   }
   p.globalAlpha=1;
-  const glow=p.createRadialGradient(W*.57,lake,1,W*.57,lake,W*.46);glow.addColorStop(0,'#fffdf0c0');glow.addColorStop(1,'#fffdf000');p.fillStyle=glow;p.fillRect(0,lake,W,H-lake);
  }
  for(let i=0;i<W;i++){
   let t=rnd()**1.9;p.fillStyle=rnd()<.65?'#ffffff69':'#5f978919';p.fillRect(rnd()*W,lake+t*(H-lake),4+rnd()*64,.45+t*.63);
  }
  let tile=document.createElement('canvas');tile.width=tile.height=200;let q=tile.getContext('2d'),buf=q.createImageData(200,200);
  for(let i=0;i<buf.data.length;i+=4){buf.data[i]=buf.data[i+1]=buf.data[i+2]=rnd()<.5?0:255;buf.data[i+3]=rnd()*8}
- q.putImageData(buf,0,0);p.fillStyle=p.createPattern(tile,'repeat');p.fillRect(0,0,W,H)
+ q.putImageData(buf,0,0);p.fillStyle=p.createPattern(tile,'repeat');p.fillRect(0,0,W,H);
+ atmosphereContext=initCanvas('#atmosphere');drawAmbient(true);
+}
+function drawAmbient(force=false){
+ const seconds=environmentClock.seconds;
+ if(!atmosphereContext||(!force&&(seconds-lastAtmosphere)*1000<AMBIENT_SPEC.updateIntervalMs))return;
+ paintAtmosphere(atmosphereContext,W,H,seconds);lastAtmosphere=seconds;
 }
 let threads=[],waves=[];
 function resetWater(){
@@ -269,23 +276,30 @@ function advance(dt){
  }
  water(dt)
 }
+function canAnimate(){
+ return !signal.aborted&&inView&&!stopped&&!document.hidden&&!panel.open&&!box.closest('[hidden]');
+}
 function frame(now){
+ if(!canAnimate()){raf=0;previous=0;environmentClock.pause();return}
  if(!previous)previous=now;
  if(now-previous>=1000/60-1){advance(Math.min(.055,(now-previous)/1000)*[.56,1,1.65][speed]);previous=now}
+ // Ambient time is independent of the foreground speed and density.
+ if(!reduce.matches){environmentClock.tick(now);drawAmbient()}
+ else environmentClock.pause();
  raf=requestAnimationFrame(frame)
 }
 function run(){
- cancelAnimationFrame(raf);raf=previous=0;
- if(!signal.aborted&&inView&&!stopped&&!document.hidden&&!panel.open)raf=requestAnimationFrame(frame)
+ cancelAnimationFrame(raf);raf=previous=0;environmentClock.pause();
+ if(canAnimate())raf=requestAnimationFrame(frame)
 }
 function playback(){
- const a=$('#toggle');a.title=stopped?'雨を再生':'雨を一時停止';a.setAttribute('aria-label',a.title);
+ const a=$('#toggle');a.title=stopped?'雨景を再生':'雨景を一時停止';a.setAttribute('aria-label',a.title);
  a.replaceChildren();icon(make('i','','',a),stopped?'play':'pause');run()
 }
 $('#toggle').onclick=()=>{stopped=!stopped;playback()};
 $('#shuffle').onclick=()=>{layout();$('#announce').textContent='記事を入れ替えました'};
 document.addEventListener('visibilitychange',run,{signal});
-reduce.addEventListener('change',e=>{if(e.matches){stopped=true;playback()}},{signal});
+reduce.addEventListener('change',e=>{environmentClock.pause();if(e.matches){stopped=true;playback()}else run()},{signal});
 doc.querySelectorAll('nav button').forEach((b,i,group)=>b.onclick=()=>{
  leave(active);focusDepth=i;group.forEach(item=>item.setAttribute('aria-pressed',item===b));
  for(const l of lanes){
@@ -311,6 +325,7 @@ function settings(){
  line('速さ',['ゆっくり','ふつう','速め'],speed,i=>speed=i);
  line('風景',['山と湖','水面のみ'],landscape,i=>{landscape=i;drawScene()});
  make('p','記事名にカーソルを合わせると、降り続けたままプレビューが表示されます。押すと元記事が別タブで開きます。','',content);
+ make('p','光と霧は雨の速さとは独立して、数分かけてゆっくり変わります。雨景を一時停止すると、背景もその時点で止まります。','',content);
 }
 const full=$('#full'),wrap=$('.wrap'),expanded=$('#expanded');
 function syncSize(){
@@ -368,9 +383,9 @@ const io=new IntersectionObserver(entries=>{
  inView=entries[entries.length-1].isIntersecting;run()
 });
 signal.addEventListener('abort',()=>{
- cancelAnimationFrame(raf);ro.disconnect();io.disconnect();clearTimeout(photoTimer);
+ cancelAnimationFrame(raf);environmentClock.pause();ro.disconnect();io.disconnect();clearTimeout(photoTimer);
  if(panel.open)panel.close();if(expanded.open)expanded.close();
- Object.assign(memo,{depth:focusDepth,stopped,density,speed,landscape,
+ Object.assign(memo,{depth:focusDepth,stopped,density,speed,landscape,environmentSeconds:environmentClock.seconds,
     used:new Map(keys.map((k,i)=>[k,used[i]])),
     lanes:lanes.map(l=>({key:keys[l.id],pos:(l.y+l.len)/(l.bottom+l.len),hit:l.hit}))});
 },{once:true});

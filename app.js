@@ -59,7 +59,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'rain') {
-    const [module, data] = await Promise.all([import('./rain.js?v=vds020'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('./rain.js?v=vds030'), snapshot('landscape')]);
     module.mountRain(panel, data.pages, signal);
     return;
   }
