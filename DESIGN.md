@@ -147,3 +147,7 @@ Integrated bottle into shoreline; shared clock and projection, local analytic ve
 Revision 2: water-depth-driven partial glass film, small buoyancy offset, dry contact shadow and held dwell preservation. Adds a 100-seed trajectory/identity test. SVG film is a stylized approximation, not optical refraction or exact foam occlusion. Visual review pending.
 
 Revision 3: foreground glass film samples the same shoreline front and foam field at projected bottle pixels. The mask approximates the bottle silhouette, with softened water coverage and restrained foam opacity. Not a physical refraction simulation. Review captures actual production UI with the real visible-time clock, rather than rendering an independent concept. Revision 2 passed all candidate CI (49040246688). Main unchanged.
+
+### Shoreline Drift — public rollout (revision 3)
+
+Owner explicitly requested Pages publication. Revision 2 passed full candidate CI (49040246688). Revision 3 candidate f250c7b4ce6c233452eb482c061c110e715ba7ca passed model/syntax tests and site staging (49040492098); its browser regression and natural-arrival screenshot review were not complete at the time of the publication request. Main publication retains the existing mandatory browser regression gate before deploying. No manual aesthetic, real-device, or precise optical validation is claimed. Only documentation differs from revision 3. Preserve current main history and all other motifs and seed synchronization. Deployment completion is checked independently.
