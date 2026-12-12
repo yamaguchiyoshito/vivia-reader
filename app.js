@@ -6,7 +6,7 @@ import { savedPassage, passageChange } from './passages.js';
 
 const panels = new Map();
 const loads = new Map();
-const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['rain','雨景'], ['ripple','波紋'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
+const tabs = new Map([['shidoku','試読'], ['rail','最大路線図'], ['map','地図'], ['wandering','散策'], ['rain','雨景'], ['ripple','波紋'], ['shoreline','波際'], ['bottle','投瓶'], ['shoka','書架'], ['trail','道筋'], ['islands','浮島'], ['discovery','発見'], ['observe','観測']]);
 const requests = new Map();
 
 function snapshot(name) {
@@ -39,7 +39,24 @@ function loadRelations() {
   return relations;
 }
 
+const worldTabs = {
+  wandering: () => import('./wandering.js?v=vds090'),
+  shoreline: () => import('./shoreline.js?v=vds090'),
+  bottle: () => import('./bottle.js?v=vds090')
+};
+let worldModel;
+function loadWorld(){
+  if(!worldModel)worldModel=Promise.all([import('./world-encounter.js'),snapshot('shelf'),snapshot('landscape'),snapshot('connections'),snapshot('catalog')])
+    .then(([module,books,landscape,connections,catalog])=>module.makeWorld(books,landscape,connections,catalog))
+    .catch(error=>{worldModel=null;throw error});
+  return worldModel;
+}
 async function mount(tab, panel, signal, resumeId) {
+  if(Object.hasOwn(worldTabs,tab)){
+    const [module,world]=await Promise.all([worldTabs[tab](),loadWorld()]);
+    if(!signal.aborted)module.mount(panel,world,signal);
+    return;
+  }
   if (tab === 'observe') {
     const module = await import('./observe.js?v=vds020');
     if (!signal.aborted) await module.mount(panel);

@@ -38,7 +38,7 @@ jobs:
           node-version: '22'
       - name: Validate ambient motion and JavaScript syntax
         run: |
-          node --test tests/ambient.test.mjs tests/ripple.test.mjs tests/pond.test.mjs tests/disturbance.test.mjs tests/fullscreen.test.mjs tests/fragments.test.mjs
+          node --test tests/*.test.mjs
           node --check fragments.js
           node --check fullscreen.js
           node --check disturbance.js
@@ -47,6 +47,7 @@ jobs:
           node --check ripple-model.js
           node --check rain.js
           node --check app.js
+          for file in world-*.js wandering*.js shoreline*.js bottle*.js; do node --check "$file"; done
       - name: Stage static site
         run: |
           mkdir _site
@@ -62,6 +63,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
           node scripts/smoke-ripple.mjs _site
+          node scripts/smoke-world.mjs _site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

@@ -51,3 +51,13 @@ Pond Gaze now manifests complete 18–60 Unicode-code-point sentences rather tha
 ### Fragment delivery recovery
 
 The published fragment index is fetched with a revision and HTTP revalidation. If it is missing, malformed or contains no valid records, the view reconstructs a conservative excerpt-only index from the already loaded landscape snapshot; provenance and the reduced coverage remain explicit. Importing the presentation module no longer requires Intl.Segmenter. The fallback uses complete Japanese sentences when segmentation is unavailable. Errors include diagnostic details and Ripple retry reloads the page to refresh the module graph. A headless browser smoke test on the staged Pages artifact covers normal loading and index-missing/legacy-segmentation recovery, including selection and residue. This does not establish the exact error in a particular user's browser or verify external deployment accessibility.
+
+## Modes of Encounter — VDS 0.9.0
+
+Normative reference: https://github.com/yamaguchiyoshito/vivia-design-system/tree/e6ed4f6b6757cdc93ec9a4324a087b1d7851d812/media/world-motifs.md
+
+VDS-WLD-101–112, WLD-001–008, Quiet Instruments and Ambient Temporality. Three independent routes #wandering, #shoreline and #bottle; no required transition or new world simulation. world-tokens.js vendors the three motion profiles from VDS 0.9.0. Canvas 2D for the environment, native DOM buttons and dialogs for reading. Title + stored excerpt with source, not a sentence-first Epistemic Fragment profile. Existing Pond Gaze fragments and external disturbances stay independent.
+
+Wandering: seeded route; 50% direct connection (either direction), 20% common stored topic, 30% global selection; empty candidate class falls back globally. Position and generated route persist in memory, with at most 250ms settle. Shoreline: independent wave and word lifecycle, 65% occurrence, no click-to-create wave, max 42 residue entries. Bottle: one fixed article ID per arrival, 40/30/20/10 selection by global/older-half/unread-in-page/direct-connection; no identity on the pre-opening button. The three modes share visited IDs only in page memory; no persistence, sending, or tracking. All new routes use the same cached shelf/landscape/connections/catalog snapshots.
+
+Visibility, tab hiding, intersection, dialog, and reduced motion stop active time. Static/paused direct controls and native focus restoration provide access without waiting. Existing 10 tabs and data are not rewritten. Automated model/syntax validation is in the publish workflow. Browser layout, touch, accessibility and long-duration perceptual quality must be verified separately; not certified by unit tests.

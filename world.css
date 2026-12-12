@@ -1,0 +1,34 @@
+/* Modes of Encounter / VDS 0.9.0. Isolated from other reader tabs. */
+.world-stage{position:relative;width:100%;height:clamp(420px,calc(100dvh - 172px),850px);min-width:0;overflow:hidden;border-radius:var(--vds-interface-radius-panel,16px);isolation:isolate;background:#DCE4D4;color:#263D30;outline-offset:-3px}
+.world-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.world-words{position:absolute;inset:0;pointer-events:none}
+.world-stage button:disabled,.world-dialog button:disabled{opacity:.45;cursor:default}
+.world-stage button,.world-dialog button{font:400 13px/1.4 var(--vv-sans,system-ui);color:#263D30;cursor:pointer}
+.world-stage button:focus-visible,.world-dialog :focus-visible{outline:2px solid #46614C;outline-offset:2px}
+.world-word{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;max-width:43%;padding:5px 8px;background:transparent;border:0;pointer-events:auto;font-family:var(--vv-serif,serif)!important;font-weight:400!important;line-height:1.45!important;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#263D30!important}
+.world-word:hover,.world-word:focus-visible{background:#F5F5EDdd;border-radius:8px}
+.world-word[hidden],.world-control[hidden],.world-bottle[hidden]{display:none!important}
+.world-controls{position:absolute;top:10px;right:10px;display:flex;gap:5px;z-index:3}
+.world-bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;max-width:95%}
+.world-control{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:#F5F5EDd9;border-radius:999px;padding:0 13px;white-space:nowrap}
+.world-control:hover,.world-control:focus-visible{background:#F5F5ED}
+.world-control svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.world-control.text{font-size:13px}
+.world-stage[data-mode=wandering]{touch-action:pan-x pinch-zoom}
+.world-stage[data-mode=wandering] .world-word{touch-action:manipulation}
+.world-bottle{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;min-width:44px;min-height:44px;pointer-events:auto;display:grid;place-items:center;touch-action:manipulation}
+.world-bottle svg{display:block;width:100%;height:100%;overflow:visible}
+.world-dialog{border:0;border-radius:2px;background:#F5F5ED;color:#263D30;box-shadow:0 12px 65px #19282226;width:min(650px,calc(100% - 32px));max-height:calc(100dvh - 40px);padding:clamp(22px,5vw,50px);overflow:auto}
+.world-dialog::backdrop{background:#19282243}
+.world-dialog h2{font:400 clamp(21px,3vw,30px)/1.5 var(--vv-serif,serif);margin:0 0 22px;overflow-wrap:anywhere}
+.world-dialog p{font:400 17px/1.95 var(--vv-serif,serif);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 24px;max-width:600px}
+.world-dialog .world-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;font:13px/1.5 var(--vv-sans,system-ui)}
+.world-dialog a,.world-dialog .world-list button{color:#263D30;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.world-dialog .world-list{display:flex;flex-direction:column;align-items:stretch;margin:0 0 18px;padding:0}
+.world-dialog .world-list button{border:0;border-bottom:1px solid #84988955;background:none;text-align:left;white-space:normal;font:400 17px/1.6 var(--vv-serif,serif);padding:8px 0}
+.world-dialog .world-note{font:13px/1.65 var(--vv-sans,system-ui);color:#46614C}
+.world-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:540px){.world-stage{height:clamp(390px,calc(100dvh - 146px),740px)}.world-word{max-width:44%}.world-dialog p{font-size:16px}.world-controls{top:8px;right:8px}.world-bottom{bottom:10px}}
+@media(prefers-reduced-motion:reduce){.world-stage *, .world-dialog *{transition:none!important;animation:none!important}}
+
+@media(prefers-reduced-motion:no-preference){.world-dialog[data-mode=bottle][open]{animation:world-paper-open 750ms cubic-bezier(.2,.7,.25,1) both}@keyframes world-paper-open{from{transform:translateY(9px) scale(.98)}to{transform:translateY(0) scale(1)}}}
