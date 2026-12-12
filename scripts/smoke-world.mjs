@@ -64,22 +64,22 @@ try{
    await walk.focus();await page.keyboard.press('ArrowLeft');assert.equal(await gaze(),'0');
    // No choice is required even when passing the first fork.
    let sawOffer=false;
-   for(let i=0;i<26;i++){
+   for(let i=0;i<40;i++){
     const prev=await place();await forward.click();assert.notEqual(await place(),prev);
     if(await walk.getAttribute('data-walk-offer')==='yes')sawOffer=true;
     assert.notEqual(await walk.getAttribute('data-walk-kind'),'detour');
     assert.ok(await walk.locator('.walk-detour:visible').count()<=1);
    }
    assert.ok(sawOffer);
-   for(let i=0;i<26;i++)await back.click();assert.equal(await place(),initial);
+   for(let i=0;i<40;i++)await back.click();assert.equal(await place(),initial);
    // Optional selection does not move; the same forward control enters and exits the small path.
    let steps=0;
-   while(await walk.getAttribute('data-walk-offer')!=='yes'&&steps<26){await forward.click();steps++}
+   while(await walk.getAttribute('data-walk-offer')!=='yes'&&steps<45){await forward.click();steps++}
    assert.equal(await walk.getAttribute('data-walk-offer'),'yes');
    const entry=await place();await options.click();await walk.getByRole('button',{name:'小径へ',exact:true}).click();
    assert.equal(await place(),entry);assert.equal(await walk.getAttribute('data-walk-pending'),'yes');
    let entered=false,merged=false;
-   for(let i=0;i<40;i++){await forward.click();steps++;const kind=await walk.getAttribute('data-walk-kind');if(kind==='detour')entered=true;if(entered&&kind==='main'){merged=true;break}}
+   for(let i=0;i<65;i++){await forward.click();steps++;const kind=await walk.getAttribute('data-walk-kind');if(kind==='detour')entered=true;if(entered&&kind==='main'){merged=true;break}}
    assert.ok(entered&&merged);
    for(let i=0;i<steps;i++)await back.click();assert.equal(await place(),initial);
    await expand('wandering');

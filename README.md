@@ -58,3 +58,5 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 初回同期まで固定スナップショットを使い、以後は検証済みの同期状態から公開時に種子索引を作ります。収集失敗で前回状態を破棄しません。
 
 ローカル生成: `node scripts/build-seeds.mjs`。公開ビルドでは `node scripts/build-seeds.mjs data editorial/seed-state.json _site/data/seeds.json`。同一版の予備ファイルも生成します。同期後の公開は workflow_run と既存の定期公開で連携します。
+
+Landscape Continuity (v0.15.0): 散策の候補実装では、長い小径・緩い丘・奥行き・空気遠近法により道の全貌を見せない構成に変更。世界、道、記事、目印は同じ座標と遮蔽を共有します。操作体系はそのままです。作業ブランチで検証・知覚評価を行う段階です。

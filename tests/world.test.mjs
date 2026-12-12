@@ -19,7 +19,7 @@ test('a fixed main loop and sparse, single rejoining detours precede walking',()
  for(const seed of [1,42,917,4294967295]){
   const a=buildWalkingWorld(w,seed),b=buildWalkingWorld(w,seed);assert.deepEqual(a,b);
   assert.equal(a.mainEdges.length,WALK_SPEC.mainNodeCount);
-  assert.equal(a.detours.length,8);assert.equal(a.entryOptions.size,a.detours.length);
+  assert.equal(a.detours.length,WALK_SPEC.maxDetours);assert.equal(a.validation.ok,true);assert.equal(a.entryOptions.size,a.detours.length);
   assert.ok([...a.nodes.values()].every(n=>n.links.length<=3));
   for(let i=0;i<a.mainEdges.length;i++){
    const e=a.edges.get(a.mainEdges[i]),next=a.edges.get(a.mainEdges[(i+1)%a.mainEdges.length]);assert.equal(e.b.id,next.a.id);
@@ -32,7 +32,7 @@ test('a fixed main loop and sparse, single rejoining detours precede walking',()
    assert.ok(d.edges.every(id=>a.edges.get(id).kind==='detour'));
    const next=a.detours[(i+1)%a.detours.length];
    let steps=0,j=d.mainIndex;while(j!==next.mainIndex){steps+=a.edges.get(a.mainEdges[j]).length/WALK_SPEC.moveStep;j=(j+1)%a.mainEdges.length}
-   assert.ok(steps>=WALK_SPEC.junctionStepTarget[0]&&steps<=WALK_SPEC.junctionStepTarget[1],String(steps));
+   assert.ok(steps>=40&&steps<=65,String(steps));
   }
   assert.ok([...a.edges.values()].some(e=>!e.articles.length));assert.ok([...a.edges.values()].some(e=>e.articles.length>=2));
   assert.ok(a.landmarks.some(x=>x.kind==='water'));
@@ -54,14 +54,14 @@ test('detour is optional, queued without movement, rejoined by same input and re
  const w=build(),a=createWalk(w,42),origin=a.location,space=a.space;
  let total=0,clock=0;
  function step(delta){clock+=300;assert.ok(a.move(delta,clock,true));total+=delta}
- while(!a.offer()&&total<35)step(WALK_SPEC.moveStep);
+ while(!a.offer()&&total<50)step(WALK_SPEC.moveStep);
  const o=a.offer();assert.ok(o);const before=a.location;
  assert.ok(a.choosePath(o.edgeId));assert.deepEqual(a.location,before);assert.equal(a.pending,o.edgeId);
  assert.ok(a.choosePath(o.edgeId));assert.equal(a.pending,null);
  assert.ok(a.choosePath(o.edgeId));a.look(30,clock+10,true);assert.equal(a.location.x,before.x);assert.equal(a.location.z,before.z);assert.notEqual(a.location.gaze,before.gaze);
  a.look(-30,clock+20,true);
  let entered=false,merged=false;
- for(let i=0;i<40;i++){step(WALK_SPEC.moveStep);const kind=a.location.edgeId&&space.edges.get(a.location.edgeId).kind;if(kind==='detour')entered=true;if(entered&&kind==='main'){merged=true;break}}
+ for(let i=0;i<65;i++){step(WALK_SPEC.moveStep);const kind=a.location.edgeId&&space.edges.get(a.location.edgeId).kind;if(kind==='detour')entered=true;if(entered&&kind==='main'){merged=true;break}}
  assert.ok(entered&&merged);assert.equal(a.pending,null);
  assert.ok(a.move(-total,clock+300,true));assert.deepEqual(a.location,origin);assert.equal(a.space,space);assert.deepEqual(space,buildWalkingWorld(w,42));
 });

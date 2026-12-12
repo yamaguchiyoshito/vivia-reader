@@ -1,10 +1,10 @@
-/* VDS 0.13.0 Effortless Wandering — no permanent route-choice strip. */
+/* VDS 0.15.0 Landscape Continuity — no permanent route-choice strip. */
 .world-stage[data-mode=wandering]{touch-action:pinch-zoom;cursor:default}
 .world-stage[data-mode=wandering] .world-bottom.walk-bottom{bottom:14px;width:auto}
 .world-stage[data-mode=wandering] .walk-travel{display:flex;justify-content:center;align-items:center;gap:8px}
 .world-stage[data-mode=wandering] .walk-travel .world-control{width:44px;height:44px;padding:0;background:#F5F5EDb5}
 .world-stage[data-mode=wandering] .walk-travel .world-control:disabled{opacity:.33}
-.world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3b8;border-radius:8px;box-shadow:none}
+.world-stage[data-mode=wandering] .walk-word{max-width:43%;background:#E9EEE3e8;border-radius:5px;box-shadow:none}
 .world-stage[data-mode=wandering] .walk-word:hover,.world-stage[data-mode=wandering] .walk-word:focus-visible{background:#F5F5ED}
 .world-stage[data-mode=wandering] .walk-options{position:relative;align-self:flex-start}
 .world-stage[data-mode=wandering] .walk-options-trigger{list-style:none;cursor:pointer;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}

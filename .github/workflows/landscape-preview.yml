@@ -1,0 +1,48 @@
+name: Landscape candidate validation
+on:
+  push:
+    branches: ['landscape-continuity-v015']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Model and syntax tests
+        run: |
+          node --test tests/*.test.mjs
+          for f in *.js; do node --check "$f"; done
+      - name: Stage candidate only
+        run: |
+          mkdir _site
+          cp index.html .nojekyll *.js *.css _site/
+          cp -r assets data _site/
+          node scripts/build-fragments.mjs data _site/data/fragments.json
+          node scripts/build-seeds.mjs data editorial/seed-state.json _site/data/seeds.json
+          mkdir _site/analytics
+          for file in latest.json history.json; do
+            if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi
+          done
+      - name: Browser checks
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node scripts/smoke-ripple.mjs _site
+          node scripts/smoke-world.mjs _site
+      - name: Capture review evidence
+        if: always()
+        run: |
+          if [ -d _site ] && [ -d node_modules/playwright ]; then node scripts/review-wandering.mjs _site; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landscape-review
+          path: |
+            review-wandering/
+          if-no-files-found: warn
