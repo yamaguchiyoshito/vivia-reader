@@ -151,3 +151,7 @@ Revision 3: foreground glass film samples the same shoreline front and foam fiel
 ### Shoreline Drift — public rollout (revision 3)
 
 Owner explicitly requested Pages publication. Revision 2 passed full candidate CI (49040246688). Revision 3 candidate f250c7b4ce6c233452eb482c061c110e715ba7ca passed model/syntax tests and site staging (49040492098); its browser regression and natural-arrival screenshot review were not complete at the time of the publication request. Main publication retains the existing mandatory browser regression gate before deploying. No manual aesthetic, real-device, or precise optical validation is claimed. Only documentation differs from revision 3. Preserve current main history and all other motifs and seed synchronization. Deployment completion is checked independently.
+
+### Shoreline Drift — revision 4, bottle size
+
+Increase visible bottle length by a smooth factor of 1.18 at far distance to 1.40 at arrival (1.29 at midpoint), at the owner's request. Preserve trajectory, timing, perspective and article identity. The existing hit target (minimum 44 CSS px), foreground water mask, contact shadow and article exclusion rectangle all derive from the same enlarged pose length. This reader-specific tuning takes precedence over the initial size guidance in the VDS profile; no design-system release or other motif changes. Regression checks include the size curve at 390/768/1440 CSS px. Actual perceived size awaits user review.
