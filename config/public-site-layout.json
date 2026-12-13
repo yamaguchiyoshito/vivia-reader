@@ -313,12 +313,12 @@
         "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "./model/residue.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1"
+        "sourceSpecifier": "./model/residue.js?v=vds0200-memory1-r05a1",
+        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1-r05a1"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a1",
+        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a1"
       },
       {
         "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a",
@@ -403,8 +403,8 @@
         "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../model/residue.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1"
+        "sourceSpecifier": "../model/residue.js?v=vds0200-memory1-r05a1",
+        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1-r05a1"
       },
       {
         "sourceSpecifier": "../../../runtime/world/encounter.js",
@@ -523,8 +523,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04e2a",
-        "publishedSpecifier": "./experience-registry.js?v=r04e2a"
+        "sourceSpecifier": "./experiences.js?v=r05a1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -579,8 +579,8 @@
         "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2a"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r04e2a",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r04e2a"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a1"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
