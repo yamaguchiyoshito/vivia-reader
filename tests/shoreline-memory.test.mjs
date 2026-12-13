@@ -15,14 +15,16 @@ test('signed retreat is smooth through maximum reach, peak retreat and recovery'
   assert.equal(pulseShape(e,e.duration+e.recovery).retreat,0);
   for(const b of [0,e.rise,e.rise+e.dwell,e.rise+e.dwell+e.fall*D.incident.retreatOnsetFraction,e.duration,e.duration+e.recovery]){
    const a=pulseShape(e,b-1e-5),z=pulseShape(e,b+1e-5);
-   assert.ok(Math.abs(a.value-z.value)<1e-6&&Math.abs(a.retreat-z.retreat)<1e-6)
+   // At retreat onset the positive pulse is still moving. Test continuity of both value and slope.
+   assert.ok(Math.abs(a.value-z.value)<2e-5&&Math.abs(a.retreat-z.retreat)<2e-5);
+   assert.ok(Math.abs(a.derivative-z.derivative)<1e-4&&Math.abs(a.retreatDerivative-z.retreatDerivative)<1e-4)
   }
  }
 });
 test('100 seeds: 120 s at 10 Hz, measured projected motion and long gaps',()=>{
  const spans=[],full=[],advance=[],retreat=[],overlap=[],gaps=[];let negative=0;
  for(let seed=0;seed<100;seed++){
-  const clock=createWaveClock(seed),ys=[],speeds=[],over=0;let count=0;
+  const clock=createWaveClock(seed),ys=[];let over=0,count=0;
   for(let k=0;k<=1200;k++){
    const t=k*.1,v=clock.sample(.5,t),p=projectShore(.5,v.front,1440,700);
    assert.ok(Number.isFinite(p.y)&&v.retreat>=0&&v.retreat<=.085+1e-9);
