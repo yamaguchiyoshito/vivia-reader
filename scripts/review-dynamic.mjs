@@ -14,7 +14,7 @@ const server=createServer(async(req,res)=>{try{
  res.setHeader('Content-Type',mime[extname(path)]??'application/octet-stream');res.end(await readFile(path))
  }catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const url='http://127.0.0.1:'+server.address().port,report={live:[],diagnostic:null,notes:'Headless Chromium. Timestack uses the actual candidate renderer, fixed seed 42 and reduced 192x72 model grid, sampled at 10Hz for 120s accelerated scene time. The vertical axis is fixed cross-shore scene distance, not metres. Not fitted to measured coastal imagery.'};
+const url='http://127.0.0.1:'+server.address().port,report={live:[],diagnostic:null,notes:'Headless Chromium. Timestack uses the actual candidate renderer, fixed seed 42 and reduced 192x96 model grid, sampled at 10Hz for 600s accelerated scene time. Full and zoomed 120s/600s images share the same simulated sequence; separate film image shows thickness, not observed brightness. The vertical axis is fixed cross-shore scene distance, not metres. Not fitted to measured coastal imagery.'};
 let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -51,29 +51,46 @@ try{
  try{
   await page.goto(url+'/dynamic-harness.html');
   await page.evaluate(async()=>{
-   const {createWaveClock,projectShore}=await import('./shoreline-geometry.js?v=vds0190-dynamic1');
-   const {createSurfaceFields}=await import('./shoreline-residue.js?v=vds0190-dynamic1');
-   const {createShoreRenderer}=await import('./shoreline-renderer.js?v=vds0190-dynamic1');
-   const clock=createWaveClock(42),field=createSurfaceFields(clock,42,192,72),renderer=createShoreRenderer();
+   const {createWaveClock,projectShore}=await import('./shoreline-geometry.js?v=vds0200-memory1');
+   const {createSurfaceFields}=await import('./shoreline-residue.js?v=vds0200-memory1');
+   const {createShoreRenderer}=await import('./shoreline-renderer.js?v=vds0200-memory1');
+   const clock=createWaveClock(42),field=createSurfaceFields(clock,42,192,96),renderer=createShoreRenderer();
    const canvas=document.querySelector('canvas');canvas.width=480;canvas.height=360;const ctx=canvas.getContext('2d',{willReadFrequently:true});
-   const timeline=document.createElement('canvas');timeline.width=1201;timeline.height=260;const tc=timeline.getContext('2d'),image=tc.createImageData(1201,260),csv=[],s=.5;
-   const yy=Array.from({length:260},(_,j)=>Math.max(0,Math.min(359,Math.round(projectShore(s,-4.2+4.47*j/259,480,360).y))));
+   const N=6001,images=[],csv=[],s=.5,active=new Float32Array(field.rows),episodes=[],rewet=[];
+   for(const range of [[-4.2,.42],[-.25,.34],[-.25,.34]]){const c=document.createElement('canvas');c.width=N;c.height=220;const context=c.getContext('2d');images.push({c,context,image:context.createImageData(N,220),range})}
+   const maps=images.map(({range})=>Array.from({length:220},(_,j)=>{const n=range[0]+(range[1]-range[0])*j/219;return {y:Math.max(0,Math.min(359,Math.round(projectShore(s,n,480,360).y))),row:Math.max(0,Math.min(field.rows-1,Math.round((n-field.nRange[0])/(field.nRange[1]-field.nRange[0])*(field.rows-1))))}}));
    window.reviewDynamic={batch(from,to){
     for(let i=from;i<=to;i++){
      const t=i/10,v=clock.sample(s,t);renderer.render(ctx,480,360,t,clock,field);
      const stripe=ctx.getImageData(240,0,1,360).data;
-     for(let j=0;j<260;j++){const p=(j*1201+i)*4,k=yy[j]*4;image.data[p]=stripe[k];image.data[p+1]=stripe[k+1];image.data[p+2]=stripe[k+2];image.data[p+3]=255}
-     csv.push([t,v.front,v.tide,v.runup,v.velocity,v.flow,v.activeCount,v.group,renderer.whiteAreaRatio].map(x=>Number(x).toFixed(6)).join(','))
+     const col=Math.round(s*(field.cols-1));let filmCount=0,filmMax=0,filmReach=-.42;
+     for(let j=0;j<field.rows;j++){const k=j*field.cols+col,f=field.film[k];filmMax=Math.max(filmMax,f);const on=f>=.0015&&field.depth[k]===0;
+      if(on){active[j]+=.1;filmCount++;filmReach=field.nRange[0]+(field.nRange[1]-field.nRange[0])*j/(field.rows-1)}
+      else if(active[j]>0){(field.depth[k]>0?rewet:episodes).push(active[j]);active[j]=0}}
+     for(let m=0;m<images.length;m++){const data=images[m].image.data;
+      for(let j=0;j<220;j++){const p=(j*N+i)*4,k=maps[m][j].y*4;
+       if(m<2){data[p]=stripe[k];data[p+1]=stripe[k+1];data[p+2]=stripe[k+2]}
+       else{const h=field.film[maps[m][j].row*field.cols+col]/.012;data[p]=Math.round(25+210*h);data[p+1]=Math.round(45+186*h);data[p+2]=Math.round(40+168*h)}
+       data[p+3]=255
+      }
+     }
+     csv.push([t,v.front,v.tide,v.runup,v.retreat,v.velocity,v.flow,v.activeCount,v.group,renderer.whiteAreaRatio,filmMax,filmCount,filmReach].map(x=>Number(x).toFixed(6)).join(','))
     }
     return {to,time:field.time,white:renderer.whiteAreaRatio}
    },finish(){
-    tc.putImageData(image,0,0);return {png:timeline.toDataURL('image/png').split(',')[1],csv:'seconds,front,mean,runup,front_velocity,parcel_flow,active_events,group,bright_field_area\n'+csv.join('\n')+'\n',samples:csv.length,time:field.time}
+    const pngs={};for(let m=0;m<images.length;m++){
+     const {c,context,image}=images[m];context.putImageData(image,0,0);
+     const name=['full','zoom','film'][m];pngs[name+'-600s']=c.toDataURL('image/png').split(',')[1];
+     const crop=document.createElement('canvas');crop.width=1201;crop.height=c.height;crop.getContext('2d').drawImage(c,0,0,1201,c.height,0,0,1201,c.height);pngs[name+'-120s']=crop.toDataURL('image/png').split(',')[1];
+    }
+    const summarize=a=>{a=a.slice().sort((x,y)=>x-y);const q=v=>a.length?a[Math.floor((a.length-1)*v)]:null;return{count:a.length,p50:q(.5),p90:q(.9),p95:q(.95)}};
+    return {pngs,csv:'seconds,front,mean,runup,retreat,front_velocity,parcel_flow,active_events,group,bright_field_area,film_max,film_cells,film_landward_reach\n'+csv.join('\n')+'\n',samples:csv.length,time:field.time,filmEpisodes:{drained:summarize(episodes),rewet:summarize(rewet),censored:summarize(Array.from(active).filter(x=>x>0))}}
    }}
   });
-  for(let from=0;from<=1200;from+=50)await page.evaluate(([a,b])=>window.reviewDynamic.batch(a,b),[from,Math.min(1200,from+49)]);
+  for(let from=0;from<=6000;from+=50)await page.evaluate(([a,b])=>window.reviewDynamic.batch(a,b),[from,Math.min(6000,from+49)]);
   const result=await page.evaluate(()=>window.reviewDynamic.finish());
-  await writeFile(out+'/timestack-120s.png',Buffer.from(result.png,'base64'));await writeFile(out+'/timestack-120s.csv',result.csv);
-  await page.locator('canvas').screenshot({path:out+'/diagnostic-120s.png'});
-  report.diagnostic={samples:result.samples,time:result.time,seed:42,modelGrid:[192,72],transectS:.5,nRange:[-4.2,.27]};
+  for(const [name,png] of Object.entries(result.pngs))await writeFile(out+'/timestack-'+name+'.png',Buffer.from(png,'base64'));await writeFile(out+'/timestack-600s.csv',result.csv);
+  await page.locator('canvas').screenshot({path:out+'/diagnostic-600s.png'});
+  report.diagnostic={samples:result.samples,time:result.time,seed:42,modelGrid:[192,96],transectS:.5,nRange:[-4.2,.42],filmEpisodes:result.filmEpisodes};
  }finally{await page.close()}
 }finally{await writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser?.close();await new Promise(r=>server.close(r))}
