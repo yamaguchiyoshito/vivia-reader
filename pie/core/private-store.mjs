@@ -16,6 +16,9 @@ import {buildFormationReconstruction,emptyFormationHistory,validateFormationHist
 
 import {buildFormationGenealogy,emptyGenealogyHistory,validateGenealogyHistory,appendGenealogyHistory} from './formation-genealogy.mjs';
 
+import {batchFromFormation} from './formation-review-claims.mjs';
+import {emptyFormationReviewLedger,validateFormationReviewLedger,registerFormationReviewBatch,applyFormationReview,assertFormationReviewExtension,projectFormationReview} from './formation-review.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -293,6 +296,39 @@ export class PrivateStore{
   if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-genealogy.enc.json'),seal(next,this.#key,Buffer.from('PIE formation genealogy v1')));
   const view=profile.views.retrospective;
   return {inserted:next!==history,snapshots:next.snapshots.length,identities:view.identities.length,nodes:view.nodes.length,edges:view.edges.length,branch_candidates:view.relation_groups.filter(g=>g.kind==='branch_candidate').length,merge_candidates:view.relation_groups.filter(g=>g.kind==='merge_candidate').length,unknown_ancestry:view.coverage.unknown_ancestry};
+ }
+ readFormationReviewLedger(){
+  this.#check();const path=join(this.#dir,'formation-review.enc.json');
+  if(!lstatOrNull(path))return emptyFormationReviewLedger();
+  return validateFormationReviewLedger(unseal(readSecure(path),this.#key,Buffer.from('PIE formation review v1')));
+ }
+ #saveFormationReview(old,next){
+  assertFormationReviewExtension(old,next);
+  if(next===old||canonical(old)===canonical(next))return false;
+  atomicWrite(this.#dir,join(this.#dir,'formation-review.enc.json'),seal(next,this.#key,Buffer.from('PIE formation review v1')));
+  return true;
+ }
+ prepareFormationReview(){
+  this.#check();
+  const reconstruction=this.readFormationHistory().snapshots.at(-1),genealogy=this.readFormationGenealogyHistory().snapshots.at(-1);
+  if(!reconstruction||!genealogy)throw Error('Build current formation reconstruction and genealogy first');
+  const batch=batchFromFormation(reconstruction,genealogy),old=this.readFormationReviewLedger(),next=registerFormationReviewBatch(old,batch);
+  return {batch_id:batch.batch_id,inserted:this.#saveFormationReview(old,next)};
+ }
+ applyFormationReview(request,recordedAt){
+  this.#check();const old=this.readFormationReviewLedger(),next=applyFormationReview(old,request,recordedAt);
+  return {batch_id:request.batch_id,inserted:this.#saveFormationReview(old,next)};
+ }
+ readFormationReviewView(batchId,{through='latest'}={}){
+  this.#check();const ledger=this.readFormationReviewLedger(),batch=ledger.batches.find(b=>b.batch_id===batchId);
+  if(!batch)throw Error('Unknown formation review batch');
+  const reconstruction=this.readFormationHistory({allowStale:true}).snapshots.find(s=>s.snapshot_id===batch.reconstruction_ref),genealogy=this.readFormationGenealogyHistory({allowStale:true}).snapshots.find(s=>s.snapshot_id===batch.genealogy_ref);
+  if(!reconstruction||!genealogy||canonical(batchFromFormation(reconstruction,genealogy))!==canonical(batch))throw Error('Formation review batch not grounded in local history');
+  const projection=projectFormationReview(ledger,batchId,{through});
+  const refs=new Set(batch.claims.flatMap(c=>c.signal_refs));
+  const signal_catalog=reconstruction.profile.signal_catalog.filter(s=>refs.has(s.signal_id));
+  if(signal_catalog.length!==refs.size)throw Error('Unresolved formation review view evidence');
+  return {batch,projection,signal_catalog};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
