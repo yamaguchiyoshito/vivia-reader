@@ -1,0 +1,36 @@
+name: Architecture foundation
+on:
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'docs/architecture/**'
+      - 'docs/engineering/**'
+      - 'config/performance-budgets.json'
+      - 'tools/architecture/**'
+      - '.github/workflows/architecture-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate pinned baseline and document index
+        run: |
+          node --test tools/architecture/foundation.test.mjs
+          node tools/architecture/check-docs.mjs
+      - name: Capture tracked repository inventory
+        run: node tools/architecture/audit-repository.mjs HEAD > "$RUNNER_TEMP/repository-inventory.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repository-inventory
+          path: ${{ runner.temp }}/repository-inventory.json
+          retention-days: 7

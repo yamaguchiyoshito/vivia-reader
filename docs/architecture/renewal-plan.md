@@ -1,0 +1,44 @@
+# Vivia Architecture Renewal
+
+Status: active execution plan, not deployed architecture. Baseline: 8721d1e3d3d689afa8ff189fb0f588503d007778 (2026-12-13).
+
+## Objective
+Cognitive locality: reduce the irrelevant code humans and agents read, the irrelevant modules browsers load, and the irrelevant work scheduled jobs execute. Preserve the diversity of knowledge encounters rather than merging their semantics.
+
+## Non-negotiable invariants
+- All 12 tabs and existing hash navigation, including #bottle → #shoreline and #shidoku/<article-id>, remain functional; preserve browser state, accessibility, reduced motion, fullscreen behavior and source links.
+- For equivalent seed, input and time, retain intended layouts, article selections, wave events, simulation continuity, and visual material. Performance tuning must not silently change these.
+- Preserve existing data inclusion/exclusion rules, source provenance, fallback semantics and last-known-good publication.
+- Maintain the public/private boundary of PIE; no local private data or derived profiles in public Git, CI or Pages.
+- Approved publication assets at immutable commits remain valid; retain approvals and idempotent write/verification safety.
+
+## Execution backlog
+
+| ID | Scope | Depends on | Exit evidence | Status |
+|---|---|---|---|---|
+| R00-A | Pin static inventory and add repeatable audit | — | Inventory reproduced from baseline SHA | implemented in foundation PR; CI pending |
+| R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | planned |
+| R01 | Establish ownership, rules, index and target design | R00-A | Indexed docs, explicit proposed/observed status, quality gates | foundation PR |
+| R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | planned |
+| R03 | Separate scheduled observation, derive, validation, deployment; fingerprints and publisher coordination | R00-B, R01 | No full tests for unchanged validated code; last-good/overlap tests | planned |
+| R04 | Experience registry, lazy modules/CSS/data, lifecycle and bounded cache | R02, R00-B | All routes, navigation race, resource leak and request tests | planned |
+| R05 | Profile and optimize map, rail, ripple, wandering, shoreline | R04 | Per-scene benchmark and fixed-seed visual/semantic equivalence | planned |
+| R06 | Exact candidate index, PIE segment/cache and incremental processing | R00-B, R01 | Differential equivalence, synthetic-scale timings, privacy and provenance tests | planned |
+| R07 | Enforce architecture, contracts, docs, performance and visual regression checks | R02–R06 | Automated gates with documented exceptions | planned |
+
+R02 and R03 may proceed independently after baseline measurement when they touch disjoint paths. Split R05/R06 by domain. No phase requires a big-bang rewrite.
+
+## Review and release
+One PR per coherent change. For each PR attach: scope, baseline/candidate SHA, changed inputs, test commands/results, before/after measures where applicable, semantic invariants, rollback procedure, and updated docs. An unmeasured gate remains pending, not passed. No automatic merge or deployment is part of this foundation change.
+
+Mechanical moves retain history, keep old public data/asset paths until consumers are verified, and use compatibility facades only where necessary. Rollback: revert the isolated PR; if a new data version was published, restore the last validated manifest/artifact, without replaying Cosense writes.
+
+## Sources and navigation
+- [Static baseline](baseline.md)
+- [Target architecture](target-architecture.md)
+- [Pipeline design](pipeline-architecture.md)
+- [Experience runtime](experience-runtime.md)
+- [Engineering rules](../engineering/engineering-rules.md)
+- [Performance rules](../engineering/performance-rules.md)
+- [Documentation rules](../engineering/documentation-rules.md)
+- [Machine-readable index](renewal-index.json)

@@ -1,5 +1,7 @@
 # vivia. 閲覧版
 
+開発・保守： [再構築計画](docs/architecture/renewal-plan.md) · [AI作業入口](AGENTS.md) · [現状ベースライン](docs/architecture/baseline.md) · [設計文書索引](docs/architecture/renewal-index.json)
+
 [試読](https://yamaguchiyoshito.github.io/vivia-reader/#shidoku) · [最大路線図](https://yamaguchiyoshito.github.io/vivia-reader/#rail) · [地図](https://yamaguchiyoshito.github.io/vivia-reader/#map) · [雨景](https://yamaguchiyoshito.github.io/vivia-reader/#rain) · [書架](https://yamaguchiyoshito.github.io/vivia-reader/#shoka) · [道筋](https://yamaguchiyoshito.github.io/vivia-reader/#trail) · [浮島](https://yamaguchiyoshito.github.io/vivia-reader/#islands) · [発見](https://yamaguchiyoshito.github.io/vivia-reader/#discovery) · [vivia. 本体](https://scrapbox.io/vivia/)
 
 vivia. の記事を読むための独立した静的サイトです。公開時に取得した記事と内部リンクを収録しています。
@@ -35,7 +37,7 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 ## ローカル表示
 
-リポジトリのルートで `python3 -m http.server 8000` を実行し、ブラウザで `http://localhost:8000/` を開いてください。ビルドは不要です。GitHub Pages の公開元は main ブランチのルートです。
+リポジトリのルートで `python3 -m http.server 8000` を実行し、ブラウザで `http://localhost:8000/` を開いてください。ビルドは不要です。GitHub Pages は [Observe and publish vivia](.github/workflows/observe.yml) が main の資材から生成した `_site` を公開します。
 
 ## 波紋の一文データ
 

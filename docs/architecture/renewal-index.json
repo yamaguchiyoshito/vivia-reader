@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "documents": [
+    {
+      "id": "REN-PLAN",
+      "path": "docs/architecture/renewal-plan.md",
+      "status": "active",
+      "kind": "plan",
+      "dependsOn": [],
+      "scope": [
+        "repository"
+      ]
+    },
+    {
+      "id": "REN-BASE",
+      "path": "docs/architecture/baseline.md",
+      "status": "observed",
+      "kind": "baseline",
+      "dependsOn": [
+        "REN-PLAN"
+      ],
+      "scope": [
+        "repository"
+      ]
+    },
+    {
+      "id": "REN-ARCH",
+      "path": "docs/architecture/target-architecture.md",
+      "status": "proposed",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-PLAN"
+      ],
+      "scope": [
+        "apps/",
+        "packages/",
+        "data/"
+      ]
+    },
+    {
+      "id": "REN-PIPE",
+      "path": "docs/architecture/pipeline-architecture.md",
+      "status": "proposed",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-ARCH"
+      ],
+      "scope": [
+        ".github/workflows/",
+        "scripts/",
+        "pipelines/"
+      ]
+    },
+    {
+      "id": "REN-RUNTIME",
+      "path": "docs/architecture/experience-runtime.md",
+      "status": "proposed",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-ARCH"
+      ],
+      "scope": [
+        "app.js",
+        "apps/reader/"
+      ]
+    },
+    {
+      "id": "REN-ENG",
+      "path": "docs/engineering/engineering-rules.md",
+      "status": "active",
+      "kind": "rule",
+      "dependsOn": [
+        "REN-PLAN"
+      ],
+      "scope": [
+        "repository"
+      ]
+    },
+    {
+      "id": "REN-PERF",
+      "path": "docs/engineering/performance-rules.md",
+      "status": "proposed",
+      "kind": "quality",
+      "dependsOn": [
+        "REN-BASE",
+        "REN-ENG"
+      ],
+      "scope": [
+        "repository"
+      ]
+    },
+    {
+      "id": "REN-DOC",
+      "path": "docs/engineering/documentation-rules.md",
+      "status": "active",
+      "kind": "rule",
+      "dependsOn": [
+        "REN-ENG"
+      ],
+      "scope": [
+        "docs/",
+        "AGENTS.md"
+      ]
+    }
+  ]
+}

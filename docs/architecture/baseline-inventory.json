@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "commit": "8721d1e3d3d689afa8ff189fb0f588503d007778",
+  "trackedFiles": 250,
+  "trackedBytes": 4407701,
+  "groups": {
+    "rootJS": {
+      "count": 47,
+      "bytes": 466201
+    },
+    "rootCSS": {
+      "count": 5,
+      "bytes": 15907
+    },
+    "workflows": {
+      "count": 12,
+      "bytes": 21860
+    },
+    "scripts": {
+      "count": 18,
+      "bytes": 86501
+    },
+    "tests": {
+      "count": 25,
+      "bytes": 133999
+    },
+    "data": {
+      "count": 79,
+      "bytes": 493728
+    },
+    "markdown": {
+      "count": 12,
+      "bytes": 141534
+    },
+    "pie": {
+      "count": 25,
+      "bytes": 158298
+    }
+  },
+  "largestRootJS": [
+    {
+      "path": "map.js",
+      "bytes": 48532
+    },
+    {
+      "path": "rail.js",
+      "bytes": 46530
+    },
+    {
+      "path": "ripple.js",
+      "bytes": 27713
+    },
+    {
+      "path": "rain.js",
+      "bytes": 27427
+    },
+    {
+      "path": "reader.js",
+      "bytes": 26574
+    },
+    {
+      "path": "islands.js",
+      "bytes": 24891
+    },
+    {
+      "path": "shelf.js",
+      "bytes": 21265
+    },
+    {
+      "path": "discovery.js",
+      "bytes": 14124
+    },
+    {
+      "path": "trail.js",
+      "bytes": 13125
+    },
+    {
+      "path": "wandering-renderer.js",
+      "bytes": 12645
+    }
+  ],
+  "runtimeStatus": "not_measured",
+  "workflowTimingStatus": "not_available_for_baseline_commit",
+  "historicalEvidence": {
+    "wanderingFrameIntervalP95Ms": 33.4,
+    "viewportWidth": 1440,
+    "source": "README.md",
+    "sourceVersion": "v0.15.0",
+    "note": "historical observation, not a measurement of baseline commit"
+  }
+}
