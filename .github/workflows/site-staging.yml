@@ -1,0 +1,27 @@
+name: Public staging equivalence
+on:
+  pull_request:
+    paths:
+      - 'tools/build/**'
+      - 'config/public-site-layout.json'
+      - '.github/workflows/site-staging.yml'
+      - '.github/workflows/observe.yml'
+      - '.github/workflows/*preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare legacy and new public artifact
+        run: node --test tools/build/stage-site.test.mjs
+      - name: Validate existing models
+        run: node --test tests/*.test.mjs

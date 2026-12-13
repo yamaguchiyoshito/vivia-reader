@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "description": "Public deployment contract; source paths may move, published URLs must not change.",
+  "files": {
+    ".nojekyll": ".nojekyll",
+    "ambient.js": "ambient.js",
+    "app.js": "app.js",
+    "articles.js": "articles.js",
+    "bottle-model.js": "bottle-model.js",
+    "bottle.js": "bottle.js",
+    "discovery.js": "discovery.js",
+    "disturbance.js": "disturbance.js",
+    "fragments.js": "fragments.js",
+    "fullscreen.js": "fullscreen.js",
+    "index.html": "index.html",
+    "islands.js": "islands.js",
+    "map.js": "map.js",
+    "observe.js": "observe.js",
+    "passages.js": "passages.js",
+    "peripheral.js": "peripheral.js",
+    "pond-model.js": "pond-model.js",
+    "rail.js": "rail.js",
+    "rain.js": "rain.js",
+    "reader.js": "reader.js",
+    "relations.js": "relations.js",
+    "ripple-model.js": "ripple-model.js",
+    "ripple.js": "ripple.js",
+    "seed-model.js": "seed-model.js",
+    "shelf.js": "shelf.js",
+    "shoreline-drift.js": "shoreline-drift.js",
+    "shoreline-dynamic-tokens.js": "shoreline-dynamic-tokens.js",
+    "shoreline-geometry.js": "shoreline-geometry.js",
+    "shoreline-memory-tokens.js": "shoreline-memory-tokens.js",
+    "shoreline-model.js": "shoreline-model.js",
+    "shoreline-renderer.js": "shoreline-renderer.js",
+    "shoreline-residue.js": "shoreline-residue.js",
+    "shoreline-spatial-tokens.js": "shoreline-spatial-tokens.js",
+    "shoreline-tokens.js": "shoreline-tokens.js",
+    "shoreline-waves.js": "shoreline-waves.js",
+    "shoreline.css": "shoreline.css",
+    "shoreline.js": "shoreline.js",
+    "style.css": "style.css",
+    "trail.js": "trail.js",
+    "vds-interface.css": "vds-interface.css",
+    "wandering-geometry.js": "wandering-geometry.js",
+    "wandering-ground.js": "wandering-ground.js",
+    "wandering-landscape.js": "wandering-landscape.js",
+    "wandering-model.js": "wandering-model.js",
+    "wandering-renderer.js": "wandering-renderer.js",
+    "wandering-terrain.js": "wandering-terrain.js",
+    "wandering-tokens.js": "wandering-tokens.js",
+    "wandering-visibility.js": "wandering-visibility.js",
+    "wandering.css": "wandering.css",
+    "wandering.js": "wandering.js",
+    "world-encounter.js": "world-encounter.js",
+    "world-surface.js": "world-surface.js",
+    "world-tokens.js": "world-tokens.js",
+    "world.css": "world.css"
+  },
+  "trees": [
+    {
+      "source": "assets",
+      "target": "assets",
+      "pattern": "^(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg$"
+    },
+    {
+      "source": "data",
+      "target": "data",
+      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|shelf|fragments|seeds|seeds-fallback)\\.json$"
+    }
+  ],
+  "optionalFiles": {
+    "analytics/latest.json": "analytics/latest.json",
+    "analytics/history.json": "analytics/history.json"
+  },
+  "generated": [
+    "data/fragments.json",
+    "data/seeds.json",
+    "data/seeds-fallback.json"
+  ]
+}

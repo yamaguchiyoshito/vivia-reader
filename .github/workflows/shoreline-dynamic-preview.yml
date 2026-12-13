@@ -22,15 +22,7 @@ jobs:
           for f in *.js; do node --check "$f"; done
       - name: Stage candidate
         run: |
-          mkdir _site
-          cp index.html .nojekyll *.js *.css _site/
-          cp -r assets data _site/
-          node scripts/build-fragments.mjs data _site/data/fragments.json
-          node scripts/build-seeds.mjs data editorial/seed-state.json _site/data/seeds.json
-          mkdir _site/analytics
-          for file in latest.json history.json; do
-            if [ -f "analytics/$file" ]; then cp "analytics/$file" _site/analytics/; fi
-          done
+          node tools/build/stage-site.mjs _site
       - name: Browser regression checks
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
