@@ -1,5 +1,5 @@
-import {sourceURL} from './articles.js';
-import {savedPassage, passageChange, isPassageKey} from './passages.js';
+import {sourceURL} from '../../../../../articles.js';
+import {savedPassage, passageChange, isPassageKey} from '../../../../../passages.js';
 const zone='Asia/Tokyo';
 const dayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
 const labelFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:zone,year:'numeric',month:'long',day:'numeric',weekday:'short'});

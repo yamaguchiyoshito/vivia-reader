@@ -1,5 +1,5 @@
-import { mountReader } from './reader.js?v=vds020';
-import { mountWhole, network } from './rail.js?v=vds020';
+import { mountReader } from './apps/reader/src/experiences/reading/index.js?v=vds020';
+import { mountWhole, network } from './apps/reader/src/experiences/rail/index.js?v=vds020';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
 
 import { savedPassage, passageChange } from './passages.js';
@@ -24,9 +24,9 @@ function snapshot(name) {
 }
 
 const relationTabs = {
-  trail: () => import('./trail.js?v=vds020'),
-  islands: () => import('./islands.js?v=vds020'),
-  discovery: () => import('./discovery.js?v=vds020')
+  trail: () => import('./apps/reader/src/experiences/trail/index.js?v=vds020'),
+  islands: () => import('./apps/reader/src/experiences/islands/index.js?v=vds020'),
+  discovery: () => import('./apps/reader/src/experiences/discovery/index.js?v=vds020')
 };
 let relations;
 function loadRelations() {
@@ -58,7 +58,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'observe') {
-    const module = await import('./observe.js?v=vds020');
+    const module = await import('./apps/reader/src/experiences/observe/index.js?v=vds020');
     if (!signal.aborted) await module.mount(panel);
     return;
   }
@@ -68,12 +68,12 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'shoka') {
-    const [module, books] = await Promise.all([import('./shelf.js?v=vds020'), snapshot('shelf')]);
+    const [module, books] = await Promise.all([import('./apps/reader/src/experiences/shelf/index.js?v=vds020'), snapshot('shelf')]);
     module.mountShelf(panel, books, signal);
     return;
   }
   if (tab === 'map') {
-    const [module, data] = await Promise.all([import('./map.js?v=vds020'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('./apps/reader/src/experiences/map/index.js?v=vds020'), snapshot('landscape')]);
     module.mountMap(panel, data, signal);
     return;
   }
@@ -85,7 +85,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'rain') {
-    const [module, data] = await Promise.all([import('./rain.js?v=vds030'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('./apps/reader/src/experiences/rain/index.js?v=vds030'), snapshot('landscape')]);
     module.mountRain(panel, data.pages, signal);
     return;
   }

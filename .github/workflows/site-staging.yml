@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/build/**'
+      - 'apps/reader/**'
+      - 'app.js'
       - 'config/public-site-layout.json'
       - '.github/workflows/site-staging.yml'
       - '.github/workflows/observe.yml'
@@ -13,15 +15,29 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Compare legacy and new public artifact
+      - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
+      - name: Compare mechanical relocation with exact base checkout
+        if: startsWith(github.head_ref, 'refactor/02b-')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before-source" "$BASE_SHA"
+          (cd "$RUNNER_TEMP/before-source" && node tools/build/stage-site.mjs "$RUNNER_TEMP/before-site")
+          node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"
+          node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/after-site"
+      - name: Validate source JavaScript syntax
+        run: |
+          node --check app.js
+          find apps/reader -name '*.js' -type f -print0 | xargs -0 -r -n1 node --check
       - name: Validate existing models
         run: node --test tests/*.test.mjs

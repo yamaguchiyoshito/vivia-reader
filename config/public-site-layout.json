@@ -5,28 +5,29 @@
     ".nojekyll": ".nojekyll",
     "ambient.js": "ambient.js",
     "app.js": "app.js",
+    "apps/reader/src/experiences/discovery/index.js": "discovery.js",
+    "apps/reader/src/experiences/islands/index.js": "islands.js",
+    "apps/reader/src/experiences/map/index.js": "map.js",
+    "apps/reader/src/experiences/observe/index.js": "observe.js",
+    "apps/reader/src/experiences/rail/index.js": "rail.js",
+    "apps/reader/src/experiences/rain/index.js": "rain.js",
+    "apps/reader/src/experiences/reading/index.js": "reader.js",
+    "apps/reader/src/experiences/shelf/index.js": "shelf.js",
+    "apps/reader/src/experiences/trail/index.js": "trail.js",
     "articles.js": "articles.js",
     "bottle-model.js": "bottle-model.js",
     "bottle.js": "bottle.js",
-    "discovery.js": "discovery.js",
     "disturbance.js": "disturbance.js",
     "fragments.js": "fragments.js",
     "fullscreen.js": "fullscreen.js",
     "index.html": "index.html",
-    "islands.js": "islands.js",
-    "map.js": "map.js",
-    "observe.js": "observe.js",
     "passages.js": "passages.js",
     "peripheral.js": "peripheral.js",
     "pond-model.js": "pond-model.js",
-    "rail.js": "rail.js",
-    "rain.js": "rain.js",
-    "reader.js": "reader.js",
     "relations.js": "relations.js",
     "ripple-model.js": "ripple-model.js",
     "ripple.js": "ripple.js",
     "seed-model.js": "seed-model.js",
-    "shelf.js": "shelf.js",
     "shoreline-drift.js": "shoreline-drift.js",
     "shoreline-dynamic-tokens.js": "shoreline-dynamic-tokens.js",
     "shoreline-geometry.js": "shoreline-geometry.js",
@@ -40,7 +41,6 @@
     "shoreline.css": "shoreline.css",
     "shoreline.js": "shoreline.js",
     "style.css": "style.css",
-    "trail.js": "trail.js",
     "vds-interface.css": "vds-interface.css",
     "wandering-geometry.js": "wandering-geometry.js",
     "wandering-ground.js": "wandering-ground.js",
@@ -77,5 +77,113 @@
     "data/fragments.json",
     "data/seeds.json",
     "data/seeds-fallback.json"
-  ]
+  ],
+  "importRelocations": {
+    "apps/reader/src/experiences/reading/index.js": [
+      {
+        "sourceSpecifier": "../../../../../passages.js",
+        "publishedSpecifier": "./passages.js"
+      }
+    ],
+    "apps/reader/src/experiences/rail/index.js": [
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      }
+    ],
+    "apps/reader/src/experiences/map/index.js": [
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      }
+    ],
+    "apps/reader/src/experiences/shelf/index.js": [
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../passages.js",
+        "publishedSpecifier": "./passages.js"
+      }
+    ],
+    "apps/reader/src/experiences/rain/index.js": [
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../ambient.js?v=vds030",
+        "publishedSpecifier": "./ambient.js?v=vds030"
+      }
+    ],
+    "apps/reader/src/experiences/trail/index.js": [
+      {
+        "sourceSpecifier": "../../../../../relations.js",
+        "publishedSpecifier": "./relations.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      }
+    ],
+    "apps/reader/src/experiences/islands/index.js": [
+      {
+        "sourceSpecifier": "../../../../../relations.js",
+        "publishedSpecifier": "./relations.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      }
+    ],
+    "apps/reader/src/experiences/discovery/index.js": [
+      {
+        "sourceSpecifier": "../../../../../relations.js",
+        "publishedSpecifier": "./relations.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      }
+    ],
+    "app.js": [
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/reading/index.js?v=vds020",
+        "publishedSpecifier": "./reader.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/rail/index.js?v=vds020",
+        "publishedSpecifier": "./rail.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/trail/index.js?v=vds020",
+        "publishedSpecifier": "./trail.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/islands/index.js?v=vds020",
+        "publishedSpecifier": "./islands.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/discovery/index.js?v=vds020",
+        "publishedSpecifier": "./discovery.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/observe/index.js?v=vds020",
+        "publishedSpecifier": "./observe.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/shelf/index.js?v=vds020",
+        "publishedSpecifier": "./shelf.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/map/index.js?v=vds020",
+        "publishedSpecifier": "./map.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/rain/index.js?v=vds030",
+        "publishedSpecifier": "./rain.js?v=vds030"
+      }
+    ]
+  }
 }
