@@ -1,5 +1,5 @@
-import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../../../../relations.js';
-import {sourceURL as url} from '../../../../../articles.js';
+import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js';
+import {sourceURL as url} from '../../data/articles.js';
 
 function buildProjectGraph(records) {
   const nodes=[], edges=[], exact=new Map(), folded=new Map(), seenIds=new Set();

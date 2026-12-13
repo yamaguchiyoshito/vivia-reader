@@ -81,69 +81,69 @@
   "importRelocations": {
     "apps/reader/src/experiences/reading/index.js": [
       {
-        "sourceSpecifier": "../../../../../passages.js",
+        "sourceSpecifier": "../../data/passages.js",
         "publishedSpecifier": "./passages.js"
       }
     ],
     "apps/reader/src/experiences/rail/index.js": [
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       }
     ],
     "apps/reader/src/experiences/shelf/index.js": [
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       },
       {
-        "sourceSpecifier": "../../../../../passages.js",
+        "sourceSpecifier": "../../data/passages.js",
         "publishedSpecifier": "./passages.js"
       }
     ],
     "apps/reader/src/experiences/rain/index.js": [
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       },
       {
-        "sourceSpecifier": "../../../../../ambient.js?v=vds030",
+        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030",
         "publishedSpecifier": "./ambient.js?v=vds030"
       }
     ],
     "apps/reader/src/experiences/trail/index.js": [
       {
-        "sourceSpecifier": "../../../../../relations.js",
+        "sourceSpecifier": "../../data/relations.js",
         "publishedSpecifier": "./relations.js"
       },
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       }
     ],
     "apps/reader/src/experiences/islands/index.js": [
       {
-        "sourceSpecifier": "../../../../../relations.js",
+        "sourceSpecifier": "../../data/relations.js",
         "publishedSpecifier": "./relations.js"
       },
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       }
     ],
     "apps/reader/src/experiences/discovery/index.js": [
       {
-        "sourceSpecifier": "../../../../../relations.js",
+        "sourceSpecifier": "../../data/relations.js",
         "publishedSpecifier": "./relations.js"
       },
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       }
     ],
@@ -169,7 +169,7 @@
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../../../../world-surface.js?v=vds090-full1",
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1",
         "publishedSpecifier": "./world-surface.js?v=vds090-full1"
       }
     ],
@@ -195,7 +195,7 @@
         "publishedSpecifier": "./wandering-landscape.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
@@ -233,7 +233,7 @@
         "publishedSpecifier": "./wandering-terrain.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
@@ -265,7 +265,7 @@
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
