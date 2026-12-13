@@ -41,19 +41,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate ambient motion and JavaScript syntax
-        run: |
-          node --test tests/*.test.mjs
-          node tools/build/check-public-sources.mjs
-      - name: Stage static site
+      - name: Stage static site and validate fresh observation data
         run: |
           node tools/build/stage-site.mjs _site
+          node tools/build/validate-observations.mjs _site
+      - name: Fingerprint verification inputs
+        id: fingerprint
+        run: node tools/build/validation-receipt.mjs fingerprint . _site "$RUNNER_TEMP/vivia-key.json"
+      - name: Restore exact verified receipt
+        id: receipt
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vivia-validation/receipt.json
+          key: vivia-main-validation-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Decide whether full verification is needed
+        id: verification
+        env:
+          EXACT_HIT: ${{ steps.receipt.outcome == 'success' && steps.receipt.outputs.cache-hit == 'true' }}
+          ALLOW_REUSE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_run') }}
+        run: node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" "$EXACT_HIT" "$ALLOW_REUSE"
+      - name: Validate models and JavaScript syntax
+        if: steps.verification.outputs.reuse != 'true'
+        run: |
+          node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs
+          node tools/build/check-public-sources.mjs
       - name: Browser smoke test (published files)
+        if: steps.verification.outputs.reuse != 'true'
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
           node scripts/smoke-ripple.mjs _site
           node scripts/smoke-world.mjs _site
+      - name: Record verified inputs
+        if: steps.verification.outputs.reuse != 'true'
+        run: node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" . _site
+      - name: Save verified receipt
+        if: github.ref == 'refs/heads/main' && steps.verification.outputs.reuse != 'true' && steps.receipt.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vivia-validation/receipt.json
+          key: vivia-main-validation-v1-${{ steps.fingerprint.outputs.key }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

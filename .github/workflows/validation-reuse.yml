@@ -1,0 +1,38 @@
+name: Validation reuse checks
+on:
+  pull_request:
+    paths:
+      - 'tools/build/validation-receipt*'
+      - 'tools/build/validate-observations.mjs'
+      - '.github/workflows/observe.yml'
+      - '.github/workflows/validation-reuse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate reuse policy and observation schema
+        run: node --test tools/build/validation-receipt.test.mjs
+      - name: Validate staged observation and cold/warm decisions
+        run: |
+          node tools/build/stage-site.mjs "$RUNNER_TEMP/site"
+          node tools/build/validate-observations.mjs "$RUNNER_TEMP/site"
+          node tools/build/validation-receipt.mjs fingerprint . "$RUNNER_TEMP/site" "$RUNNER_TEMP/key.json"
+          GITHUB_OUTPUT="$RUNNER_TEMP/decision.txt" node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/key.json" "$RUNNER_TEMP/cache/receipt.json" false true
+          grep -Fx 'reuse=false' "$RUNNER_TEMP/decision.txt"
+          node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/key.json" "$RUNNER_TEMP/cache/receipt.json" . "$RUNNER_TEMP/site"
+          GITHUB_OUTPUT="$RUNNER_TEMP/decision.txt" node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/key.json" "$RUNNER_TEMP/cache/receipt.json" true true
+          grep -Fx 'reuse=true' "$RUNNER_TEMP/decision.txt"
+          printf '\n' >> "$RUNNER_TEMP/site/app.js"
+          node tools/build/validation-receipt.mjs fingerprint . "$RUNNER_TEMP/site" "$RUNNER_TEMP/key.json"
+          GITHUB_OUTPUT="$RUNNER_TEMP/recheck.txt" node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/key.json" "$RUNNER_TEMP/cache/receipt.json" true true
+          grep -Fx 'reuse=false' "$RUNNER_TEMP/recheck.txt"
