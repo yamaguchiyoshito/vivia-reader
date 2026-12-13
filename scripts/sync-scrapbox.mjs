@@ -1,6 +1,6 @@
 // Public Cosense adapter. No credentials, writes to Cosense, or raw full-body cache in Git.
-import {readFileSync,existsSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
+import {readFileSync,existsSync,writeFileSync,mkdirSync,renameSync,mkdtempSync,rmSync} from 'node:fs';
+import {dirname,resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {eligiblePage,extractPage,compileLibrary,POLICY_VERSION} from './seed-compiler.mjs';
 const BASE='https://scrapbox.io',PROJECT='vivia',delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -75,11 +75,20 @@ export async function synchronize(previous,{get=fetchJSON,wait=delay,now=()=>Mat
  const removed=Object.keys(previous?.pages??{}).filter(id=>!pages[id]).length;
  const state={policyVersion:POLICY_VERSION,asOf:now(),pages:Object.fromEntries(Object.entries(pages).sort(([a],[b])=>a.localeCompare(b)))};
  const library=compileLibrary(state);
- return {state,stats:{...library.stats,changed:changed.length,removed,unchanged:Object.keys(pages).length-changed.length,titleLineExcluded:Object.values(pages).filter(p=>p.excludedReason==='title-line-mismatch').length}};
+ return {state,library,stats:{...library.stats,changed:changed.length,removed,unchanged:Object.keys(pages).length-changed.length,titleLineExcluded:Object.values(pages).filter(p=>p.excludedReason==='title-line-mismatch').length}};
+}
+export function persistValidatedSync(path,{state,library}){
+ // synchronize already compiles and validates the library once. Persist the exact
+ // serialized source snapshot only after that successful computation.
+ if(library?.mode!=='synced'||library.asOf!==state.asOf||state.policyVersion!==POLICY_VERSION)throw Error('Unvalidated seed state');
+ mkdirSync(dirname(path),{recursive:true});const temp=mkdtempSync(join(dirname(path),'.seed-state-'));
+ try{const target=join(temp,'state.json'),bytes=JSON.stringify(state)+'\n';writeFileSync(target,bytes);
+  if(readFileSync(target,'utf8')!==bytes)throw Error('Seed state write mismatch');renameSync(target,path);
+ }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const path=process.argv[2]??'editorial/seed-state.json',previous=existsSync(path)?read(path):null;
- const {state,stats}=await synchronize(previous);
- mkdirSync(dirname(path),{recursive:true});writeFileSync(path+'.tmp',JSON.stringify(state)+'\n');renameSync(path+'.tmp',path);
- console.log('Cosense seed sync',JSON.stringify(stats));
+ const result=await synchronize(previous);
+ persistValidatedSync(path,result);
+ console.log('Cosense seed sync',JSON.stringify(result.stats));
 }

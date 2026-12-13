@@ -6,6 +6,7 @@ on:
       - 'publication/**'
       - 'scripts/publication-manager.mjs'
       - 'tests/publication-manager.test.mjs'
+      - 'tools/persistence/**'
       - '.github/workflows/publication-verification.yml'
   schedule:
     - cron: '41 11 * * *'
@@ -20,8 +21,14 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -31,6 +38,7 @@ jobs:
         with:
           name: publication-ledger
           path: publication/ledger.json
+          if-no-files-found: error
           retention-days: 30
   persist:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -41,16 +49,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.verify.outputs.base }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           name: publication-ledger
           path: publication
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publication/ledger.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Verify Observatory publication state"
-            git push origin HEAD:main
-          fi
+      - name: Persist only against the verified approval revision
+        env:
+          BASE: ${{ needs.verify.outputs.base }}
+        run: node tools/persistence/persist-main.mjs publication "$BASE"

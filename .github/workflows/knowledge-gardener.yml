@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/knowledge-gardener.mjs'
       - 'tests/knowledge-gardener.test.mjs'
+      - 'tools/persistence/**'
       - '.github/workflows/knowledge-gardener.yml'
   schedule:
     - cron: '15 11 * * *'
@@ -19,20 +20,33 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+      decision: ${{ steps.gardener.outputs.decision }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test tests/knowledge-gardener.test.mjs
-      - run: node scripts/knowledge-gardener.mjs editorial/seed-state.json gardener
+      - id: gardener
+        run: node scripts/knowledge-gardener.mjs editorial/seed-state.json gardener
       - uses: actions/upload-artifact@v4
+        if: steps.gardener.outputs.decision == 'analyze'
         with:
           name: knowledge-gardener
-          path: gardener/
+          path: |
+            gardener/snapshot.json
+            gardener/latest.json
+            gardener/analysis-receipt.json
+          if-no-files-found: error
           retention-days: 30
   persist:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.analyze.outputs.decision == 'analyze'
     needs: analyze
     runs-on: ubuntu-24.04
     permissions:
@@ -40,17 +54,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.analyze.outputs.base }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           name: knowledge-gardener
           path: gardener
-      - name: Persist public-source analysis
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gardener/
-          if ! git diff --cached --quiet; then
-            git commit -m "Record knowledge structure observation"
-            git push origin HEAD:main
-          fi
+      - name: Persist only against the computed source revision
+        env:
+          BASE: ${{ needs.analyze.outputs.base }}
+        run: node tools/persistence/persist-main.mjs gardener "$BASE"

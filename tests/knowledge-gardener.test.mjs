@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze} from '../scripts/knowledge-gardener.mjs';
+import {analyze,runGardener} from '../scripts/knowledge-gardener.mjs';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 const now=1800000000;
 const page=(id,title,links=[],terms=['時間','認識'],age=1,hash=id)=>({id,title,links,terms,tags:[],updated:now-age*86400,sourceHash:hash});
 const state=(pages,asOf=now)=>({asOf,pages:Object.fromEntries(pages.map(p=>[p.id,p]))});
@@ -30,4 +33,29 @@ test('ambiguous normalized titles never resolve to arbitrary page',()=>{
  const r=analyze(state([page('a','A',['Ｂ']),page('b','B'),page('c','Ｂ')]));
  assert.equal(r.result.metrics.directedEdges,0);
  assert.equal(r.result.metrics.unresolvedReferences,1);
+});
+
+test('exact input skips analysis before pair enumeration; time and implementation changes re-evaluate',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'vivia-gardener-')),input=join(dir,'input.json'),out=join(dir,'out');
+ try{
+  let calls=0;
+  const compute=(...args)=>{calls++;return analyze(...args)},identity={engine:'one'};
+  const run=()=>runGardener(input,out,{compute,identity});
+  const source=state([page('a','A'),page('b','B')]);
+  writeFileSync(input,JSON.stringify(source));
+  assert.equal(run().decision,'analyze');assert.equal(calls,1);
+  const original=readFileSync(join(out,'latest.json'),'utf8');
+  assert.equal(run().decision,'reuse');assert.equal(calls,1);assert.equal(readFileSync(join(out,'latest.json'),'utf8'),original);
+  writeFileSync(input,JSON.stringify(state([page('a','A'),page('b','B'),page('c','C')],now+86400)));
+  assert.equal(run().decision,'analyze');assert.equal(calls,2);
+  const delta=JSON.parse(readFileSync(join(out,'latest.json'),'utf8')).delta;
+  assert.deepEqual(delta.added,['c']);
+  assert.equal(runGardener(input,out,{compute,identity:{engine:'two'}}).decision,'analyze');assert.equal(calls,3);
+  assert.deepEqual(JSON.parse(readFileSync(join(out,'latest.json'),'utf8')).delta,delta);
+  assert.equal(runGardener(input,out,{compute,identity:{engine:'two'}}).decision,'reuse');assert.equal(calls,3);
+  const sameTime=state([page('a','changed'),page('b','B'),page('c','C')],now+86400);
+  writeFileSync(input,JSON.stringify(sameTime));const before=readFileSync(join(out,'latest.json'),'utf8');
+  assert.throws(()=>runGardener(input,out,{compute,identity:{engine:'two'}}),/Conflicting or damaged/);
+  assert.equal(readFileSync(join(out,'latest.json'),'utf8'),before);
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });

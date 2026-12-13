@@ -10,3 +10,7 @@
 実行: `node --test tests/knowledge-gardener.test.mjs`、`node scripts/knowledge-gardener.mjs editorial/seed-state.json gardener`。
 
 出力は公開リポジトリの公開由来データのみ。Readerの画面やPagesの公開ファイル構成は変更しない。PRでは検証とartifact生成のみ。mainの定期・手動実行でのみ結果をコミットする。個人フィードバックやInterest Radarの個人プロファイルはここには保存しない。
+
+## Exact analysis reuse
+
+`analysis-receipt.json` binds the source bytes, analyzer/runtime and the two output digests. Exact repeat preserves the last observed delta and skips analysis before candidate enumeration. The persist job checks its computation revision and refuses stale results. See [pipeline architecture](../docs/architecture/pipeline-architecture.md).
