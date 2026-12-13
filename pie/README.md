@@ -13,14 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
-M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5: 形成史の個別主張・改訂単位の本人レビュー、訂正・棄却・再確認の暗号化履歴。M8.6: 時点単位の差分・バッチ再開、ソース選択、レビュー優先順位、合成ベンチマーク。M8.7のUIは計画段階。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5: 形成史の個別主張・改訂単位の本人レビュー、訂正・棄却・再確認の暗号化履歴。M8.6: 時点単位の差分・バッチ再開、ソース選択、レビュー優先順位、合成ベンチマーク。M8.7: ローカル専用Formation Atlas、二重時間の探索、原文根拠、本人レビュー。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs tests/pie-formation-experience.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -572,3 +572,18 @@ Optional formation-backfill.json (0600): {"batchSize":8,"withDividuals":false,"r
 Review preparation retains all claims; the bounded priority queue selects changed previously reviewed claims before unreviewed ones, then kind-based impact and capped support count. It never auto-submits or hides claims from the full review projection. Use the explicit M8.5 view to inspect priorities (default 20; API reviewLimit configurable). The batch CLI's reviewLimit controls its summary, not persisted decisions.
 
 Synthetic benchmark: node tools/pie/benchmark-formation.mjs --records 1000 (larger opt-in up to 30000). It measures full/initial checkpoint/incremental/finalization paths and asserts deep equality to full reconstruction. There is no fixed speed assertion. Prefix batches bound the number of expensive prefix evaluations, not elapsed time, memory, signal extraction or genealogy cost. Each invocation still validates the corpus, computes task fingerprints and rewrites an encrypted checkpoint; finalization and genealogy/review are currently whole-stage operations. Real-data source coverage, runtime and memory have not been measured by this change.
+
+
+## M8.7 Formation Atlas — local experience
+
+Complete M8.6 in your own encrypted local store, then launch with the same key and store directory:
+
+```sh
+node pie/core/formation-experience-server.mjs --store-dir "$HOME/.local/share/pie"
+```
+
+Open the one-time process-local URL printed in the terminal. It contains a random bearer token in the fragment; do not share, log, or capture it. The fragment is removed from the address bar after startup; reopening/reloading requires the original URL. Stop the server with Ctrl-C. This is a local application, not a publicly hosted website. It binds exclusively to 127.0.0.1 with a random available port and exact Host/Origin checks; authenticated JSON operations require the per-process bearer. It serves only explicit static assets, no CORS or external assets, no arbitrary file endpoint, no browser persistence and no generated plaintext view. Private records are in memory during use; the local device/browser and filesystem remain the trust boundary. A user on the device with access to the bearer may access the view; it is not multi-user identity authentication. Do not expose it through tunnels or proxies.
+
+Choose an interpretation snapshot (recording time), a source cutoff and a clock mode. The interface displays a searchable/paginated interest list, formation milestones, objectives and distribution changes, contextual practice/formation candidates, directional lineage cards, and exact evidence anchors on demand. All are hypotheses. Unknown and incomplete coverage remains visible. Historical lineage only shows edges whose endpoints occur by the cutoff; branch/merge aggregates are shown at the final source cutoff only. Lists with preview caps disclose counts. The latest complete matching parent pair is shown; stale or historic snapshots are read-only for new reviews. The priority review view allows explicit accept/revise/hold/reject on exact current claim revisions with an acknowledgement checkbox; correction and dates are optional except a revise statement is required. The engine records the existing encrypted self-report overlay; no source data, IDs or AI claims are rewritten. The UI can prepare the current review batch explicitly. Historical review views show latest recorded decisions associated with the selected batch, not a replay of historical review event time. Existing CLI remains available for historical projection.
+
+Design: local exploratory/observational adoption of the Reader's VDS 0.2.0 interface tokens (fbf37d8eac2874da4be4bc2165b1e512725a2dbc), paper/sage palette, system fonts, 8px controls, 16px panels, 44px interaction targets; no shared runtime network dependencies. Browser smoke uses synthetic fixtures at 390/768/1440. Public staging allowlist remains unchanged. Real personal dataset UI, scale, and perceptual quality require local validation.
