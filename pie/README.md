@@ -20,7 +20,7 @@ M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追�
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs tests/pie-formation-experience.test.mjs tests/pie-formation-links.test.mjs tests/pie-formation-link-review.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs tests/pie-formation-experience.test.mjs tests/pie-formation-links.test.mjs tests/pie-formation-link-review.test.mjs tests/pie-chatgpt-export-audit.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -617,3 +617,17 @@ After building temporal links, launch Formation Atlas with the existing local se
 Only the latest fresh full-cutoff retrospective view accepts explicit self judgments. Select accept/revise/hold/reject and acknowledge the self declaration. Revise requires a textual alternative; it does not edit the original relation. The server binds the exact snapshot, link and revision IDs; past or stale snapshots are read-only. Decisions are encrypted in formation-link-review.enc.json, separately hash-chained and validated against retained link history. Exact replay is a no-op, conflicting IDs and altered revisions fail. Unchanged decisions survive new link builds; changed revisions require review; disappeared links retain prior feedback. Historical saved link views freeze review knowledge at the snapshot recording time; known_at_cutoff additionally excludes feedback after the selected knowledge cutoff. Self is a local declaration, not external authentication.
 
 Accepted links alone form scope-local connected components. Shared/unresolved units remain shared; no count of independent recurrence or new formation gate is inferred. For the current retrospective M8 track only, the Atlas adds a supplemental accepted-link view if both analyses have exactly the same fresh signal parent and cutoff and the component has an exact shared signal anchor. Other snapshots or unmatched components are not silently linked. M7/M8 histories, formation gate, profile IDs, and genealogy remain unchanged. The semantic link view is still available independently. No automatic acceptance or private export, external model calls, or public site changes. The B06 real-data review is a separate explicit user activity; synthetic tests do not imply any personal link has been accepted.
+
+
+## M10 B07 — ChatGPT export audit
+
+The audit is separate from sync and never imports or changes Evidence. Place the explicitly selected reviewed pilot package and official export conversation JSON files (not an entire ZIP) in an existing mode-0700 directory outside Git, with mode-0600 file permissions.
+
+```sh
+node pie/core/audit-chatgpt-export.mjs --store-dir "$HOME/.local/share/pie" \
+  --pilot reviewed-pilot.json --export conversations.json
+```
+
+Multiple explicitly named export JSON files can follow --export. The supported format is the existing adapter's conversation array with native IDs, mapping and current_node. Each file is bounded to 128 MiB by default; split larger exports locally. Other formats are not assumed compatible. All selected conversation metadata (including missing active paths) and active-path user text counts are inventoried. Legacy pilot excerpts are matched by exact original substring and recorded timestamp second or JST calendar day, never by title alone; retain missing and ambiguous status. Unique matches identify a native conversation/message and UTF-16 anchor, not original authorship or proven independent recurrence. Exact and cross-source duplicate/lineage checks are a separate step before using recovered support units. No synthetic provider IDs.
+
+Deterministic monthly-stratified conversation split: up to 300 calibration/discovery conversations combined and 50 separate holdout conversations; all candidate pilot-match conversations excluded from holdout and discovery. If ambiguity exceeds the retained match cap, holdout is blocked; cross-conversation duplicates must still be checked before scoring. Selected files cannot establish full account coverage. No LLM calls, automatic profile confirmation, or writes to the original sources/store. The report is explicitly generated as a sensitive content-addressed mode-0600 plaintext JSON with native IDs and metadata, no message bodies; the terminal prints aggregate counts only. Keep it private and delete according to local policy. Full real-data execution requires the user's actual export, not synthetic fixtures.
