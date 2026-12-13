@@ -98,6 +98,7 @@ try{
     }finally{await page.close()}
   }
   // A failed data fetch must stay retryable without reloading the document.
+  {
   const {page}=await createPage();
   try{
     let blocked=true;
@@ -110,6 +111,7 @@ try{
     assert.equal(await page.evaluate(()=>window.__viviaRetryProbe),1);
     console.log('READER_DATA_RECOVERY '+JSON.stringify({id:'map',passed:true}));
   }finally{await page.close()}
+  }
   // Compare actual repeated public body reads with the prior uncached contract.
   const fixture=JSON.parse(readFileSync(resolve(root,'data/catalog.json'),'utf8')).find(p=>/^[a-f0-9]{24}$/.test(p.id)&&existsSync(resolve(root,'data',p.id+'.json')));
   assert.ok(fixture);
