@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 `;
 const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
 
-export function mountRipple(panel,index,signal){
+export function mountRipple(panel,index,signal,lifecycle){
  const graph=buildGraph(index.pages,index.connections);
  const selector=createSeedSelector(index,graph);
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
@@ -288,7 +288,7 @@ export function mountRipple(panel,index,signal){
   const label=reduce.matches?'軽減モーションで停止中':paused?'再生':'一時停止';
   $('pause').title=label;$('pause').setAttribute('aria-label',label);$('pause').setAttribute('aria-pressed',String(paused));$('pause').disabled=reduce.matches;run();
  }
- function canRun(){return !signal.aborted&&visible&&!panel.hidden&&!document.hidden&&!paused&&!reduce.matches&&!$('dialog').open}
+ function canRun(){return !signal.aborted&&lifecycle?.active!==false&&visible&&!panel.hidden&&!document.hidden&&!paused&&!reduce.matches&&!$('dialog').open}
  function frame(now){
   raf=0;if(!canRun()){last=null;clock.pause();return}
   if(last!==null)t+=Math.max(0,Math.min(.1,(now-last)/1000));
@@ -365,19 +365,32 @@ export function mountRipple(panel,index,signal){
  $('clear').onclick=()=>{history.clear();refreshHistory()};
  const fullscreen=bindFullscreen({scene:$('scene'),root,expanded:$('expanded'),button:$('full'),signal,
   blocked:()=>$('dialog').open,
-  onChange:()=>{fit();resize();run()},
+  onChange:()=>{if(lifecycle?.active!==false){fit();resize();run()}},
   onError:()=>{$('announce').textContent='画面を切り替えられませんでした。'}
  });
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!fullscreen.isExpanded()&&!$('dialog').open&&pin){e.preventDefault();releasePin(true)}},{signal});
- document.addEventListener('visibilitychange',run,{signal});
- reduce.addEventListener('change',e=>{
-  if(e.matches){
+ let lastReduced=reduce.matches;
+ function motionChanged(){
+  lastReduced=reduce.matches;
+  if(reduce.matches){
    disturbance.cancel(clock.seconds);outside=null;drawDisturbances(true);events=[];for(const n of nodes){n.born=t-FT.fadeIn;n.frozen=false}pauseState(true);updateWords();ringDraw();
   }else{drawDisturbances(true);pauseState(paused)}
- },{signal});
- const ro=new ResizeObserver(()=>{if(!signal.aborted){fit();resize()}});
- const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;run()});
- signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);ro.disconnect();io.disconnect();clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
- fit();resize();pauseState(paused);ro.observe(pond);io.observe(pond);
+ }
+ const onActivate=lifecycle?.onActivate??(start=>start(signal));
+ function observePond(activeSignal){
+  const ro=new ResizeObserver(()=>{if(!activeSignal.aborted){fit();resize()}});
+  const io=new IntersectionObserver(es=>{if(activeSignal.aborted)return;visible=es.at(-1).isIntersecting;run()});
+  document.addEventListener('visibilitychange',run,{signal:activeSignal});
+  reduce.addEventListener('change',motionChanged,{signal:activeSignal});
+  activeSignal.addEventListener('abort',()=>{
+   visible=false;run();ro.disconnect();io.disconnect();
+   if($('dialog').open)$('dialog').close();
+   if(fullscreen.isExpanded()&&!signal.aborted)void fullscreen.toggle();
+  },{once:true});
+  fit();resize();if(lastReduced!==reduce.matches)motionChanged();
+  ro.observe(pond);io.observe(pond);
+ }
+ signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
+ fit();resize();pauseState(paused);onActivate(observePond);
  if(reduce.matches){const p=unprojectAt(W*.45,H*.47);impact(p.x,p.z)}
 }

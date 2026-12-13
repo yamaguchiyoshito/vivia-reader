@@ -56,3 +56,5 @@ All registered experience loaders are dynamic imports. Keep the shell free of st
 Public JSON reads share the document-scoped `src/data/resources.js` cache. Article bodies are isolated per consumer and LRU bounded; shared snapshots are read-only. Do not bypass this layer for stored article or knowledge snapshot reads. Live analytics retain their no-store policy. Resource cache limits are encoded JSON bytes, not a total-heap guarantee.
 
 The lifecycle manager retains mounted view state on tab switches and discards unfinished mounts. Do not attach DOM after a canceled asynchronous mount; check the lifetime signal after awaits. Activation scopes are renewed on reentry; legacy scene-specific visibility behavior remains until migrated in R04-D2.
+
+Ambient scenes register active-only observers and event listeners using `scope.onActivate(activeSignal => …)`. Setup is repeated on activation; abort must synchronously cancel frames and disconnect observers. Preserve model state and use mount lifetime for persistent DOM handlers. This contract currently covers rain, ripple, wandering and shoreline; the remaining views are not migrated yet.

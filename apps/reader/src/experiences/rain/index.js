@@ -2,7 +2,7 @@ import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.
-export function mountRain(container,pages,signal){
+export function mountRain(container,pages,signal,lifecycle){
  const box=document.createElement('section');box.className='ukei';box.setAttribute('aria-label','雨景');
  container.replaceChildren(box);
  const memo={};
@@ -224,7 +224,7 @@ function showTip(l){
  clearTimeout(photoTimer);
  const src=pages[l.id].image;
  if(src)photoTimer=setTimeout(()=>{
-  if(signal.aborted||active!==l)return;
+  if(signal.aborted||lifecycle?.active===false||active!==l)return;
   const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();tip.prepend(img);img.src=src;
  },230);
  const excerpt=pages[l.id].excerpt;
@@ -277,7 +277,7 @@ function advance(dt){
  water(dt)
 }
 function canAnimate(){
- return !signal.aborted&&inView&&!stopped&&!document.hidden&&!panel.open&&!box.closest('[hidden]');
+ return !signal.aborted&&lifecycle?.active!==false&&inView&&!stopped&&!document.hidden&&!panel.open&&!box.closest('[hidden]');
 }
 function frame(now){
  if(!canAnimate()){raf=0;previous=0;environmentClock.pause();return}
@@ -298,8 +298,7 @@ function playback(){
 }
 $('#toggle').onclick=()=>{stopped=!stopped;playback()};
 $('#shuffle').onclick=()=>{layout();$('#announce').textContent='記事を入れ替えました'};
-document.addEventListener('visibilitychange',run,{signal});
-reduce.addEventListener('change',e=>{environmentClock.pause();if(e.matches){stopped=true;playback()}else run()},{signal});
+function motionChanged(){environmentClock.pause();if(reduce.matches){stopped=true;playback()}else run()}
 doc.querySelectorAll('nav button').forEach((b,i,group)=>b.onclick=()=>{
  leave(active);focusDepth=i;group.forEach(item=>item.setAttribute('aria-pressed',item===b));
  for(const l of lanes){
@@ -336,32 +335,32 @@ function syncSize(){
 }
 function restore(){
  if(expanded.open)return;
- doc.append(wrap);syncSize();full.focus({preventScroll:true});
+ doc.append(wrap);syncSize();if(lifecycle?.active!==false)full.focus({preventScroll:true});
 }
 expanded.addEventListener('close',restore,{signal});
-document.addEventListener('fullscreenchange',syncSize,{signal});
+
 let switching=false;
 full.onclick=async()=>{
- if(switching)return;
+ if(switching||signal.aborted||lifecycle?.active===false)return;
  leave(active);switching=true;
  try{
   if(expanded.open){expanded.close();return}
   if(doc.fullscreenElement===wrap){await document.exitFullscreen();return}
   if(document.fullscreenEnabled&&wrap.requestFullscreen){
-   try{await wrap.requestFullscreen();return}catch{}
+   try{await wrap.requestFullscreen();if((signal.aborted||lifecycle?.active===false)&&doc.fullscreenElement===wrap)await document.exitFullscreen();return}catch{}
   }
-  if(signal.aborted)return;
+  if(signal.aborted||lifecycle?.active===false)return;
   expanded.append(wrap);expanded.showModal();full.focus({preventScroll:true});
  }catch{
   if(!expanded.open&&expanded.contains(wrap))restore();
   $('#announce').textContent='画面を切り替えられませんでした。';
  }finally{switching=false;syncSize()}
 };
-document.addEventListener('keydown',e=>{
+function fullscreenKey(e){
  if(e.key==='Escape'&&!panel.open&&(expanded.open||doc.fullscreenElement===wrap)){
   e.preventDefault();full.click()
  }
-},{signal});
+}
 function resize(){
  if(!scene.clientWidth||W===scene.clientWidth&&H===scene.clientHeight)return;
  const start=!W;
@@ -377,17 +376,32 @@ function resize(){
  water(0)
 }
 const fit=()=>box.style.setProperty('--offset',Math.max(0,Math.round(box.getBoundingClientRect().top+window.scrollY+16))+'px');
-window.addEventListener('resize',fit,{signal});
-const ro=new ResizeObserver(()=>{if(!signal.aborted)resize()});
-const io=new IntersectionObserver(entries=>{
- inView=entries[entries.length-1].isIntersecting;run()
-});
+const onActivate=lifecycle?.onActivate??(start=>start(signal));
+function observeRain(activeSignal){
+ const ro=new ResizeObserver(()=>{if(!activeSignal.aborted)resize()});
+ const io=new IntersectionObserver(entries=>{
+  if(activeSignal.aborted)return;
+  inView=entries[entries.length-1].isIntersecting;run()
+ });
+ window.addEventListener('resize',fit,{signal:activeSignal});
+ document.addEventListener('visibilitychange',run,{signal:activeSignal});
+ document.addEventListener('fullscreenchange',syncSize,{signal:activeSignal});
+ document.addEventListener('keydown',fullscreenKey,{signal:activeSignal});
+ reduce.addEventListener('change',motionChanged,{signal:activeSignal});
+ activeSignal.addEventListener('abort',()=>{
+  inView=false;run();ro.disconnect();io.disconnect();leave(active);
+  if(panel.open)panel.close();if(expanded.open)expanded.close();
+  if(doc.fullscreenElement===wrap)Promise.resolve(document.exitFullscreen()).catch(()=>{});
+ },{once:true});
+ fit();resize();syncSize();if(reduce.matches&&!stopped)motionChanged();
+ ro.observe(scene);io.observe(scene);
+}
 signal.addEventListener('abort',()=>{
- cancelAnimationFrame(raf);environmentClock.pause();ro.disconnect();io.disconnect();clearTimeout(photoTimer);
+ cancelAnimationFrame(raf);environmentClock.pause();clearTimeout(photoTimer);
  if(panel.open)panel.close();if(expanded.open)expanded.close();
  Object.assign(memo,{depth:focusDepth,stopped,density,speed,landscape,environmentSeconds:environmentClock.seconds,
     used:new Map(keys.map((k,i)=>[k,used[i]])),
     lanes:lanes.map(l=>({key:keys[l.id],pos:(l.y+l.len)/(l.bottom+l.len),hit:l.hit}))});
 },{once:true});
-fit();resize();syncSize();playback();ro.observe(scene);io.observe(scene)
+fit();resize();syncSize();playback();onActivate(observeRain)
 }
