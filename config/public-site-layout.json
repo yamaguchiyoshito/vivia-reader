@@ -177,8 +177,8 @@
         "publishedSpecifier": "./wandering-visibility.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0150-landscape5",
-        "publishedSpecifier": "./wandering-renderer.js?v=vds0150-landscape5"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0150-landscape5-r04e2b",
+        "publishedSpecifier": "./wandering-renderer.js?v=vds0150-landscape5-r04e2b"
       },
       {
         "sourceSpecifier": "./model/geometry.js?v=vds0150-landscape5",
@@ -523,8 +523,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04e2a",
-        "publishedSpecifier": "./experience-registry.js?v=r04e2a"
+        "sourceSpecifier": "./experiences.js?v=r04e2b",
+        "publishedSpecifier": "./experience-registry.js?v=r04e2b"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -575,8 +575,8 @@
         "publishedSpecifier": "./relations.js?v=r04d2b2"
       },
       {
-        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04e2a",
-        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2a"
+        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b",
+        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2b"
       },
       {
         "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r04e2a",

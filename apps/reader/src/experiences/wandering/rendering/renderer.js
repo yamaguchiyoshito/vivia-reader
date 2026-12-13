@@ -79,6 +79,8 @@ export function terrainTiles(ter,step=12){
 }
 export function makeLandscapeRenderer(){
  let worldRef=null,ground=null,tiles=[],target=null,ctx2=null,img=null,buf=null,depth=null,W=0,H=0,cache=null,details=[],lastRenderMs=0,revision=0,quality='still',motionScale=.38;const targets=new Map();
+ // Only the terrain depth is invariant under wind/light changes at an exact camera pose.
+ let terrainKey=null,terrainDepth=null,terrainBuilds=0,terrainHits=0;
  function setup(w,h,moving){
   // A bounded raster target keeps geometry/depth exact in the sampled image.
   quality=moving?'motion':'still';
@@ -91,10 +93,10 @@ export function makeLandscapeRenderer(){
   target=frame.canvas;ctx2=frame.context;img=frame.image;buf=frame.buf;depth=frame.depth;cache=null;
  }
  function render(ctx,w,h,cam,world,t,staticMode=false,moving=false){
-  const started=performance.now();setup(w,h,moving&&!staticMode);if(worldRef!==world){worldRef=world;ground=buildGroundMaterial(world);tiles=terrainTiles(world.terrain);cache=null}
-  const time=staticMode?0:Math.floor(t*4)/4,key=[W,H,cam.x,cam.y,cam.z,cam.yaw,time].join(':');
+  const started=performance.now();setup(w,h,moving&&!staticMode);if(worldRef!==world){worldRef=world;ground=buildGroundMaterial(world);tiles=terrainTiles(world.terrain);cache=null;terrainKey=null;terrainDepth=null}
+  const time=staticMode?0:Math.floor(t*4)/4,poseKey=[W,H,cam.x,cam.y,cam.z,cam.yaw].join(':'),key=poseKey+':'+time;
   if(cache!==key){
-   cache=key;depth.fill(0);details=[];const light=.975+.023*Math.sin(time*Math.PI*2/510+world.phase),wind=windAt(time,world.seed);sky(buf,W,H,cam,world,light);
+   cache=key;details=[];const light=.975+.023*Math.sin(time*Math.PI*2/510+world.phase),wind=windAt(time,world.seed);sky(buf,W,H,cam,world,light);
    const cos=Math.cos(cam.yaw),sin=Math.sin(cam.yaw),f=focal(W,H),horizon=H*S.horizonRatio;
    const transform=p=>{const x=p.x-cam.x,z=p.z-cam.z;return{x:x*cos-z*sin,y:p.y-cam.y,z:x*sin+z*cos}};
    const project=p=>p.screen??(p.screen={x:W/2+f*p.x/p.z,y:horizon-f*p.y/p.z,depth:p.z});
@@ -122,6 +124,10 @@ export function makeLandscapeRenderer(){
      rasterTriangle(buf,depth,W,H,project(a),project(b),project(c),null)
     }else drawCamera(a,b,c,null)
    };
+   if(quality==='still'&&terrainKey===poseKey&&terrainDepth?.length===depth.length){
+    depth.set(terrainDepth);terrainHits++;
+   }else{
+    depth.fill(0);terrainBuilds++;
    for(const tile of tiles){
     const dx=tile.x-cam.x,dz=tile.z-cam.z,qx=dx*cos-dz*sin,qz=dx*sin+dz*cos,r=tile.radius;
     if(qz+r<S.nearPlane||qz-r>S.visibleDepth||Math.abs(qx)>Math.max(0,qz)*tan+r*(1+tan)+1)continue;
@@ -133,6 +139,12 @@ export function makeLandscapeRenderer(){
      const k=(j-j0)*width+i-i0,a=verts[k],b=verts[k+1],c=verts[k+width],d=verts[k+width+1];
      if(a.z < -cell*2||a.z>S.visibleDepth+cell*2||Math.abs(a.x)>Math.max(0,a.z)*tan+cell*3)continue;
      terrainTriangle(a,b,c);terrainTriangle(b,d,c)
+    }
+   }
+    // Never cache the depth after opaque scenery or moving grass has been drawn.
+    if(quality==='still'){
+     if(terrainDepth?.length!==depth.length)terrainDepth=new Float32Array(depth.length);
+     terrainDepth.set(depth);terrainKey=poseKey;
     }
    }
    // Shade the actual terrain surface by inverse projection. The road mask is a
@@ -178,5 +190,5 @@ export function makeLandscapeRenderer(){
   const x=clamp(Math.floor(p.x/w*W),0,W-1),y=clamp(Math.floor(p.y/h*H),0,H-1),z=depth[y*W+x];
   return !z||1/z>=p.depth-tolerance
  }
- return{render,visible,get resolution(){return[W,H]},get lastRenderMs(){return lastRenderMs},get revision(){return revision},get quality(){return quality}}
+ return{render,visible,get resolution(){return[W,H]},get lastRenderMs(){return lastRenderMs},get revision(){return revision},get quality(){return quality},get terrainDepthStats(){return {builds:terrainBuilds,hits:terrainHits,bytes:terrainDepth?.byteLength??0}}}
 }

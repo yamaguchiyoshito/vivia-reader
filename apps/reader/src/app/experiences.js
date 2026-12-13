@@ -51,7 +51,7 @@ export const EXPERIENCES=freeze([
   },{title:'最大路線図'}),
   experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04e2a'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2a'),world,mountScene,
+  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
   experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04e2a'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
