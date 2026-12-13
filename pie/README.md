@@ -13,14 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
-M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5以降のレビュー等は計画段階。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5: 形成史の個別主張・改訂単位の本人レビュー、訂正・棄却・再確認の暗号化履歴。M8.6以降のバックフィル・UIは計画段階。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -504,3 +504,46 @@ The local-only engine produces both retrospective and known_at_cutoff views from
 A lineage edge requires an earlier and a later node, exact independently sourced signal anchors at each endpoint, shared context/method or objective/method/context as defined by the edge type, and later version evidence after the earlier node cutoff. Support units are recomputed in the target prefix. Same-time or same-unit evidence cannot establish directed lineage. Interest antecedent links require the same object but do not assert ancestry or causality. Branch/merge groups combine at least two distinct peer identities and two independent endpoint units. All qualifying distinct prior identities and relation types remain candidates; one latest provable version and one proof pair per type are retained. Unknown ancestry stays unknown. Evidence membership is many-to-many. Explicit keys and proximity are weak hypotheses, not psychological or causal conclusions.
 
 The engine writes formation-genealogy.enc.json with separate AES-GCM AAD and hash-chained snapshots. Current reads reject stale reconstruction parents; previous snapshots remain available explicitly. CLI outputs counts only. M8.5 will add human review of identity and lineage claims; this release neither confirms nor merges them. Capacity limits fail closed rather than silently discarding edges. Real corpus performance and accuracy are not yet measured.
+
+
+## M8.5 Formation Review
+
+After building the current M8.3 reconstruction and M8.4 genealogy:
+
+```sh
+node pie/core/formation-review-local.mjs --store-dir "$HOME/.local/share/pie" --prepare
+```
+
+The command registers a batch bound to both local parent snapshots. It emits only counts and a local filename. The explicitly requested view file (formation-review-view-<hash>.json, mode 0600) contains private claims, review projections, and referenced signal anchors/snippets. Keep it outside Git; it is readable plaintext and must be protected/deleted according to local data policy. No full original documents are exported by this command. Review the exact claim_id and revision_id in that view.
+
+Create formation-review-decisions.json (0600) with explicit self feedback. Synthetic shape (replace IDs and timestamps with those from the actual batch and review):
+
+```json
+{
+  "schema_version": 1,
+  "batch_id": "frb_<actual digest>",
+  "submission_id": "unique-local-submission-id",
+  "reviewed_at": "2026-01-02T00:00:00.000Z",
+  "actor": "self",
+  "decisions": [
+    {
+      "claim_id": "frc_<actual digest>",
+      "revision_id": "frr_<actual digest>",
+      "decision": "revise",
+      "note": null,
+      "correction": {
+        "statement": "My recollection differs from the observed source date.",
+        "valid_time": {"from": "2018-01-01", "to": "2018-12-31", "precision": "range"}
+      }
+    }
+  ]
+}
+```
+
+```sh
+node pie/core/formation-review-local.mjs --store-dir "$HOME/.local/share/pie" --apply
+```
+
+Decision is accept / revise / hold / reject. For non-revise decisions set correction to null; revise requires a self-reported alternative statement, with optional interval (valid_time=null if no interval). All fields are explicit; no inference may submit feedback. The local operator is responsible for authenticating that input is actually the person's decision; actor is a local declaration, not independent identity authentication. An acceptance applies only to the exact claim revision, not to future evidence or other claims. Rejections and holds of an unchanged revision stay out of the default queue. A changed assertion or support set creates a new revision and requires revalidation unless that exact revision has already been reviewed. A late review of an old revision cannot replace an exact current-revision decision. Missing claims retain past decisions but are not treated as extinct. Prior interpretations can be projected by event ID; corrected recollections remain self-reports, not rewritten Evidence or automatically proven facts.
+
+The encrypted formation-review.enc.json ledger is separate from M7 profile review and the M8.1 formation event ledger. The identity-continuity decision is separate from lineage-relation decisions; no ID is merged and no genealogy edge is rewritten automatically. Reviewable claims are derived from the retrospective reconstruction and genealogy, with references to exact signals; known-at-cutoff views are not separately reviewed in this milestone. Review records and local view files are never exported to public CI or Pages. Historical batch application remains possible after new Evidence makes the current parents stale. No real personal reviews have been executed by this implementation.
