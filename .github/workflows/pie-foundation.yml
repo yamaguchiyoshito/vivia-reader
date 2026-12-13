@@ -4,6 +4,7 @@ on:
     paths:
       - 'pie/**'
       - 'tests/pie-evidence.test.mjs'
+      - 'tests/pie-private-store.test.mjs'
       - '.github/workflows/pie-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -18,4 +19,4 @@ jobs:
         with:
           node-version: '22'
       - run: node pie/core/privacy-guard.mjs
-      - run: node --test tests/pie-evidence.test.mjs
+      - run: node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs
