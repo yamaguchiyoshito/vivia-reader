@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DYNAMIC_SPEC as D} from '../shoreline-dynamic-tokens.js';
+import {MEMORY_WAVES as D} from '../shoreline-memory-tokens.js';
 import {createWaveClock,travelDistance,propagationSpeed,pulseShape} from '../shoreline-waves.js';
 import {projectShore} from '../shoreline-geometry.js';
 import {createShore} from '../shoreline-model.js';
@@ -16,16 +16,16 @@ test('100 seeds: dynamic swash has continuous boundaries, overlapping pulses, va
   let lo=Infinity,hi=-Infinity;
   for(const e of events){
    energyKinds.add(e.band);
-   assert.ok(e.period>=4.8&&e.period<=8.2);
+   assert.ok(e.quietGap?e.period>=9&&e.period<=12:e.period>=4.8&&e.period<=8.2);
    assert.ok(e.duration===e.rise+e.dwell+e.fall);
-   assert.ok(e.amplitude>=.02&&e.amplitude<=.10);
+   assert.ok(e.amplitude>=.025&&e.amplitude<=.17);
    assert.equal(pulseShape(e,0).value,0);
    assert.equal(pulseShape(e,e.rise).value,1);
    assert.equal(pulseShape(e,e.duration).value,0);
    for(const s of [.08,.5,.92]){
     const a=clock.arrival(e,s);
     assert.ok(a>=e.start&&a<=e.start+1.8+1e-9);
-    for(const b of [a,a+e.rise,a+e.rise+e.dwell,a+e.duration]){
+    for(const b of [a,a+e.rise,a+e.rise+e.dwell,a+e.duration,a+e.duration+e.recovery]){
      const x=clock.sample(s,b-1e-5),y=clock.sample(s,b+1e-5);
      assert.ok(Math.abs(x.front-y.front)<1e-5);
     }
@@ -39,7 +39,7 @@ test('100 seeds: dynamic swash has continuous boundaries, overlapping pulses, va
    assert.ok(Math.abs((after.front-before.front)/.002-p.velocity)<.001);
    assert.ok(Math.abs(p.flow)<=D.incident.flowMax+1e-9);
    assert.ok(p.runup>=0&&p.runup<=D.incident.frontRunupMax);
-   assert.ok(p.front>=-.061&&p.front<=.216);
+   assert.ok(p.retreat>=0&&p.retreat<=D.incident.frontRetreatMax);assert.ok(p.front>=-.191&&p.front<=.321);
    if(p.activeCount>1)overlap++;
    if(p.flow<-.002&&p.velocity>.002)reversal++;
    const y1=projectShore(.5,before.front,1440,700).y,y2=projectShore(.5,after.front,1440,700).y;
@@ -49,7 +49,7 @@ test('100 seeds: dynamic swash has continuous boundaries, overlapping pulses, va
   const span=hi-lo;ranges.push(span);spanMin=Math.min(spanMin,span);spanMax=Math.max(spanMax,span)
  }
  assert.ok(overlap>1000);assert.ok(reversal>100);assert.equal(energyKinds.size,3);
- assert.ok(spanMin>.055);assert.ok(peakSpeed>25&&peakSpeed<180);
+ assert.ok(spanMin>.055);assert.ok(peakSpeed>25&&peakSpeed<360);
  sampleSpeeds.sort((a,b)=>a-b);ranges.sort((a,b)=>a-b);
  console.log('Dynamic swash diagnostics',JSON.stringify({seeds:100,overlap,reversal,peakProjectedSpeed:peakSpeed,positiveSpeedP95:sampleSpeeds[Math.floor(sampleSpeeds.length*.95)],minWorldSpan:spanMin,maxWorldSpan:spanMax,medianWorldSpan:ranges[50]}));
 });

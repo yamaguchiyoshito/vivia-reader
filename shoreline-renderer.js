@@ -11,7 +11,7 @@ const color=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
 const pack=(r,g,b)=>(0xff000000|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const css=(c,a)=>'rgba('+c.map(Math.round).join(',')+','+a+')';
 export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],residualFilm=0){
- const wet=smooth(w),film=smooth(d/.027),residual=smooth(residualFilm/.012)*(1-smooth(d/.006)),water=smooth((d-.006)/.145),deep=smooth((d-.11)/.23);
+ const wet=smooth(w),film=smooth(d/.027),residual=smooth((residualFilm-.0004)/.006)*(1-smooth(d/.006)),water=smooth((d-.006)/.145),deep=smooth((d-.11)/.23);
  // Damp sand remains visible through the thinnest water film.
  const shade=1.6*(texture-.5),alpha=foamVisibility(f,foamThreshold)*(.86+.10*smooth(f));
  const inside=smooth((f-.20)/.60),foamTone=.09+.07*(1-inside)+.055*(texture-.5);

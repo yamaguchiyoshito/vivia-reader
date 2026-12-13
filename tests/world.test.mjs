@@ -78,7 +78,7 @@ test('shore words fade independently, hold and retain bounded residue',()=>{
  const w=build(),m=createShore(w,()=>.1),s=WORLD_SPEC.shoreline;
  assert.equal(shoreOpacity(0),0);assert.equal(shoreOpacity(s.fadeInSeconds),1);assert.equal(shoreOpacity(s.fadeInSeconds+s.holdSeconds+s.fadeOutSeconds),0);
  m.add(0,4,true);const first=m.words[0];m.hold(first,true,0);m.tick(20,4);assert.equal(m.opacity(first,20),1);m.hold(first,false,20);
- for(let t=21;t<=1800;t++){const a=m.tick(t,4);assert.ok(a>=0&&a<=.155+1e-9);assert.ok(m.words.length<=4);assert.ok(m.history.size<=42)}
+ for(let t=21;t<=1800;t++){const a=m.tick(t,4);assert.ok(a>=0&&a<=.22+1e-9);assert.ok(m.words.length<=4);assert.ok(m.history.size<=42)}
  assert.ok(m.history.size>0);
 });
 test('a bottle ID is fixed at arrival and open; reading and skipping are optional',()=>{

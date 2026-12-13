@@ -13,14 +13,14 @@ test('100 seeds: asymmetric wave recurrence, continuity, perspective and exposur
   const a=createWaveClock(seed),b=createWaveClock(seed),events=a.eventsThrough(130);
   assert.deepEqual(events,b.eventsThrough(130));
   for(const event of events){
-   assert.ok(event.period>=4.8&&event.period<=8.2);assert.ok(event.rise<event.fall);
-   assert.ok(event.amplitude>=.02&&event.amplitude<=.10);
+   assert.ok(event.quietGap?event.period>=9&&event.period<=12:event.period>=4.8&&event.period<=8.2);assert.ok(event.rise<event.fall);
+   assert.ok(event.amplitude>=.025&&event.amplitude<=.17);
    for(const s of [.08,.30,.56,.82,.94]){
     const boundary=event.start+event.period+localDelay(s,event);
     const x=a.sample(s,boundary-.00001),y=a.sample(s,boundary+.00001);
     assert.ok(Math.abs(x.front-y.front)<1e-5);
     const peak=event.start+event.period*event.peak+localDelay(s,event),p=a.sample(s,peak);
-    assert.ok(p.runup>=0&&p.runup<=.155+1e-9);
+    assert.ok(p.runup>=0&&p.runup<=.22+1e-9);
     const e=a.exposure(event,s,.61);
     if(e){
      exposures++;
