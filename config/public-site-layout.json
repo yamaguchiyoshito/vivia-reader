@@ -305,11 +305,11 @@
         "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../world-surface.js?v=vds090-full1",
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1",
         "publishedSpecifier": "./world-surface.js?v=vds090-full1"
       },
       {
-        "sourceSpecifier": "../../../../../world-encounter.js",
+        "sourceSpecifier": "../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -319,7 +319,7 @@
     ],
     "apps/reader/src/experiences/shoreline/model/drift.js": [
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -341,7 +341,7 @@
         "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -369,7 +369,7 @@
         "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -391,7 +391,7 @@
         "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -409,7 +409,7 @@
         "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
@@ -427,31 +427,31 @@
         "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
     "apps/reader/src/experiences/shoreline/legacy/bottle.js": [
       {
-        "sourceSpecifier": "../../../../../../world-tokens.js",
+        "sourceSpecifier": "../../../runtime/world/tokens.js",
         "publishedSpecifier": "./world-tokens.js"
       },
       {
-        "sourceSpecifier": "../../../../../../world-surface.js?v=vds090-full1",
+        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1",
         "publishedSpecifier": "./world-surface.js?v=vds090-full1"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
     "apps/reader/src/experiences/shoreline/legacy/bottle-model.js": [
       {
-        "sourceSpecifier": "../../../../../../world-tokens.js",
+        "sourceSpecifier": "../../../runtime/world/tokens.js",
         "publishedSpecifier": "./world-tokens.js"
       },
       {
-        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "sourceSpecifier": "../../../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       }
     ],
@@ -465,19 +465,19 @@
         "publishedSpecifier": "./pond-model.js?v=vds050"
       },
       {
-        "sourceSpecifier": "../../../../../ambient.js?v=vds030",
+        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030",
         "publishedSpecifier": "./ambient.js?v=vds030"
       },
       {
-        "sourceSpecifier": "../../../../../articles.js",
+        "sourceSpecifier": "../../data/articles.js",
         "publishedSpecifier": "./articles.js"
       },
       {
-        "sourceSpecifier": "../../../../../seed-model.js?v=vds0140",
+        "sourceSpecifier": "../../../../../packages/knowledge/seeds/model.js?v=vds0140",
         "publishedSpecifier": "./seed-model.js?v=vds0140"
       },
       {
-        "sourceSpecifier": "../../../../../fragments.js?v=vds080-recovery1",
+        "sourceSpecifier": "../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1",
         "publishedSpecifier": "./fragments.js?v=vds080-recovery1"
       },
       {
@@ -489,7 +489,7 @@
         "publishedSpecifier": "./peripheral.js?v=vds0120"
       },
       {
-        "sourceSpecifier": "../../../../../fullscreen.js?v=1",
+        "sourceSpecifier": "../../runtime/fullscreen/index.js?v=1",
         "publishedSpecifier": "./fullscreen.js?v=1"
       }
     ],

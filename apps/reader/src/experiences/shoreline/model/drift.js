@@ -1,4 +1,4 @@
-import {seededRandom,between,clamp,sampleBottle,smooth} from '../../../../../../world-encounter.js';
+import {seededRandom,between,clamp,sampleBottle,smooth} from '../../../runtime/world/encounter.js';
 import {projectShore,projectLength,normalAtY,unprojectShore} from './geometry.js?v=vds0200-memory1';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 import {DYNAMIC_SPEC as D} from '../design/dynamic-tokens.js?v=vds0200-memory1';
