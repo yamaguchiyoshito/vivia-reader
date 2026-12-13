@@ -10,12 +10,13 @@ export function retryFor(entry,error){
   // can be retried in place, but module errors require a fresh navigation.
   return entry.retry==='remount'&&error instanceof ExperienceModuleError?'replace':entry.retry;
 }
+import {createResourceCache} from '../data/resources.js?v=r04c1';
 const freeze=Object.freeze;
 const plan=(sources,load)=>freeze({sources:freeze(sources),load});
-const single=name=>plan([name],ctx=>ctx.snapshot(name));
+const single=name=>plan([name],(ctx,signal)=>ctx.snapshot(name,signal));
 function composed(id,names,importModel,compose){
-  return plan(names,ctx=>ctx.memo(id,()=>Promise.all([loadModule(importModel),...names.map(name=>ctx.snapshot(name))])
-    .then(([module,...data])=>compose(module,...data))));
+  return plan(names,(ctx,signal)=>ctx.memo(id,sharedSignal=>Promise.all([loadModule(importModel),...names.map(name=>ctx.snapshot(name,sharedSignal))])
+    .then(([module,...data])=>{sharedSignal.throwIfAborted();return compose(module,...data)}),signal));
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
@@ -26,7 +27,7 @@ const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
   if(signal.aborted)return;
-  return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0]),()=>ctx.snapshot(seedSources[1]),signal);
+  return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0],signal),()=>ctx.snapshot(seedSources[1],signal),signal);
 });
 // The observe module owns the independently refreshed analytics reads.
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
@@ -63,8 +64,8 @@ export const EXPERIENCES=freeze([
   experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04c1'),relations,mountScene),
   experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020-r04c1'),relations,mountScene),
   experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020-r04c1'),relations,mountScene),
-  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020'),observation,
-    (m,panel)=>m.mount(panel))
+  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020-r04d1'),observation,
+    (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);
 const byId=new Map(EXPERIENCES.map(entry=>[entry.id,entry]));
 export const DEFAULT_EXPERIENCE=EXPERIENCES[0].id;
@@ -77,14 +78,10 @@ export function resolveRoute(hash){
 }
 
 export function createModelMemo(){
-  const models=new Map();
-  return (id,load)=>{
-    if(!models.has(id)){
-      const pending=Promise.resolve().then(load).catch(error=>{models.delete(id);throw error});
-      models.set(id,pending);
-    }
-    return models.get(id);
-  };
+  // There are only two composed plans. Count-bound their completed values;
+  // this is not a bound on the retained heap of the mounted experiences.
+  const models=createResourceCache({maxEntries:2,maxBytes:0});
+  return (id,load,signal)=>models.get(id,async sharedSignal=>({value:await load(sharedSignal),bytes:0}),signal);
 }
 export async function mountExperience(entry,panel,signal,resumeId,context){
   if(signal.aborted)return;

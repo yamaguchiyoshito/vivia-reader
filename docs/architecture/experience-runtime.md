@@ -45,3 +45,11 @@ The paired cold-navigation benchmark stages the R04-A and R04-B revisions with i
 - Keep existing adjacent-passage prefetch and per-reader derived-passage cache. No new speculative fetching, persistence across page navigation, TTL, or background refresh. Observation data still uses its existing no-store path and mount lifecycle.
 
 The test suite covers cancellation isolation, last-subscriber abort, stale completion, retry, LRU and byte limits, schema errors and caller mutation. Browser checks assert no additional body request when restoring a saved passage and one network request for 16 actual same-article API calls in a fresh document. Do not equate request reduction with whole-page latency or heap reduction. R04-D will separately address mounted experience lifetime and inactive resources.
+
+## R04-D1: mount transaction and activation scope (candidate)
+
+`app/lifecycle.js` owns loading, active, inactive, error and disposed transitions. A generation record binds one panel, its lifetime controller and its replaceable activation controller. Switching away during initial loading disposes the incomplete mount, aborts its lifetime and clears its partial DOM. Superseded completions and failures cannot change the new generation. Once a mount completes, switching away aborts its activation signal but retains the lifetime and DOM; revisiting does not remount. Explicit saved-passage navigation still disposes/remounts. A failed current mount releases its scope and remains retryable.
+
+Registry snapshot plans now subscribe with a cancellation signal. Composed models use the same subscriber-aware resource cache as public JSON, bounded to two completed model entries; canceling the last subscriber aborts snapshot preparation and prevents stale composition. ESM import itself is not abortable. Observation fetches also honor mount cancellation while preserving no-store and initial-empty behavior.
+
+Existing scene visibility/animation observers remain in charge of mounted rendering for now. The activation scope is exposed to mount adapters for later adoption; this PR does not claim that all inactive scene timers or resources have been released. No forced eviction or reconstruction of completed view state is introduced. R04-D2/E will integrate individual resource owners and measure hidden work.

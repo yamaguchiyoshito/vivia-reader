@@ -6,6 +6,7 @@
     "apps/reader/index.html": "index.html",
     "apps/reader/src/app/experiences.js": "experience-registry.js",
     "apps/reader/src/app/index.js": "app.js",
+    "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js",
     "apps/reader/src/data/articles.js": "articles.js",
     "apps/reader/src/data/passages.js": "passages.js",
     "apps/reader/src/data/relations.js": "relations.js",
@@ -505,12 +506,16 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04c1",
-        "publishedSpecifier": "./experience-registry.js?v=r04c1"
+        "sourceSpecifier": "./experiences.js?v=r04d1",
+        "publishedSpecifier": "./experience-registry.js?v=r04d1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
         "publishedSpecifier": "./reader-resources.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./lifecycle.js?v=r04d1",
+        "publishedSpecifier": "./experience-lifecycle.js?v=r04d1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -561,8 +566,8 @@
         "publishedSpecifier": "./world-encounter.js"
       },
       {
-        "sourceSpecifier": "../experiences/observe/index.js?v=vds020",
-        "publishedSpecifier": "./observe.js?v=vds020"
+        "sourceSpecifier": "../experiences/observe/index.js?v=vds020-r04d1",
+        "publishedSpecifier": "./observe.js?v=vds020-r04d1"
       },
       {
         "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04c1",
@@ -591,6 +596,10 @@
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04c1",
         "publishedSpecifier": "./rail.js?v=vds020-r04c1"
+      },
+      {
+        "sourceSpecifier": "../data/resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
       }
     ],
     "apps/reader/src/data/articles.js": [

@@ -32,7 +32,7 @@ test('registry plans share the intended data dependencies',()=>{
 test('model memo deduplicates in-flight work and allows retry after failure',async()=>{
   const memo=createModelMemo();let calls=0;
   const load=()=>{calls++;return 42};
-  const a=memo('world',load),b=memo('world',load);assert.equal(a,b);assert.equal(await a,42);assert.equal(calls,1);
+  const a=memo('world',load),b=memo('world',load);assert.equal(await a,42);assert.equal(await b,42);assert.equal(calls,1);
   await assert.rejects(memo('relations',()=>{throw Error('temporary')}),/temporary/);
   assert.equal(await memo('relations',()=>7),7);
 });
@@ -65,4 +65,19 @@ test('module errors require a fresh document while data failures retain existing
   });
   assert.equal(retryFor(get('wandering'),dataError),'replace');
   assert.equal(retryFor(get('ripple'),dataError),'reload');
+});
+
+test('composed model consumers share work and last cancellation aborts preparation',async()=>{
+  const memo=createModelMemo(),a=new AbortController(),b=new AbortController();
+  let complete,underlying,calls=0;
+  const load=signal=>{calls++;underlying=signal;return new Promise(r=>{complete=r})};
+  const first=memo('world',load,a.signal),second=memo('world',load,b.signal);
+  const rejected=assert.rejects(first,{name:'AbortError'});
+  await Promise.resolve();a.abort();await rejected;
+  assert.equal(underlying.aborted,false);complete('world');assert.equal(await second,'world');assert.equal(calls,1);
+  const c=new AbortController();let pendingSignal;
+  const pending=memo('relations',signal=>{pendingSignal=signal;return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}))},c.signal);
+  const canceled=assert.rejects(pending,{name:'AbortError'});
+  await Promise.resolve();c.abort();await canceled;assert.ok(pendingSignal.aborted);
+  assert.equal(await memo('relations',()=>42),42);
 });
