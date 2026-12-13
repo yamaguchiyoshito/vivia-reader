@@ -13,6 +13,20 @@
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
     "apps/reader/src/experiences/shelf/index.js": "shelf.js",
+    "apps/reader/src/experiences/shoreline/design/dynamic-tokens.js": "shoreline-dynamic-tokens.js",
+    "apps/reader/src/experiences/shoreline/design/memory-tokens.js": "shoreline-memory-tokens.js",
+    "apps/reader/src/experiences/shoreline/design/spatial-tokens.js": "shoreline-spatial-tokens.js",
+    "apps/reader/src/experiences/shoreline/design/style.css": "shoreline.css",
+    "apps/reader/src/experiences/shoreline/design/tokens.js": "shoreline-tokens.js",
+    "apps/reader/src/experiences/shoreline/index.js": "shoreline.js",
+    "apps/reader/src/experiences/shoreline/legacy/bottle-model.js": "bottle-model.js",
+    "apps/reader/src/experiences/shoreline/legacy/bottle.js": "bottle.js",
+    "apps/reader/src/experiences/shoreline/model/drift.js": "shoreline-drift.js",
+    "apps/reader/src/experiences/shoreline/model/geometry.js": "shoreline-geometry.js",
+    "apps/reader/src/experiences/shoreline/model/residue.js": "shoreline-residue.js",
+    "apps/reader/src/experiences/shoreline/model/shore.js": "shoreline-model.js",
+    "apps/reader/src/experiences/shoreline/model/waves.js": "shoreline-waves.js",
+    "apps/reader/src/experiences/shoreline/rendering/renderer.js": "shoreline-renderer.js",
     "apps/reader/src/experiences/trail/index.js": "trail.js",
     "apps/reader/src/experiences/wandering/design/style.css": "wandering.css",
     "apps/reader/src/experiences/wandering/design/tokens.js": "wandering-tokens.js",
@@ -25,8 +39,6 @@
     "apps/reader/src/experiences/wandering/rendering/landscape.js": "wandering-landscape.js",
     "apps/reader/src/experiences/wandering/rendering/renderer.js": "wandering-renderer.js",
     "articles.js": "articles.js",
-    "bottle-model.js": "bottle-model.js",
-    "bottle.js": "bottle.js",
     "disturbance.js": "disturbance.js",
     "fragments.js": "fragments.js",
     "fullscreen.js": "fullscreen.js",
@@ -38,18 +50,6 @@
     "ripple-model.js": "ripple-model.js",
     "ripple.js": "ripple.js",
     "seed-model.js": "seed-model.js",
-    "shoreline-drift.js": "shoreline-drift.js",
-    "shoreline-dynamic-tokens.js": "shoreline-dynamic-tokens.js",
-    "shoreline-geometry.js": "shoreline-geometry.js",
-    "shoreline-memory-tokens.js": "shoreline-memory-tokens.js",
-    "shoreline-model.js": "shoreline-model.js",
-    "shoreline-renderer.js": "shoreline-renderer.js",
-    "shoreline-residue.js": "shoreline-residue.js",
-    "shoreline-spatial-tokens.js": "shoreline-spatial-tokens.js",
-    "shoreline-tokens.js": "shoreline-tokens.js",
-    "shoreline-waves.js": "shoreline-waves.js",
-    "shoreline.css": "shoreline.css",
-    "shoreline.js": "shoreline.js",
     "style.css": "style.css",
     "vds-interface.css": "vds-interface.css",
     "world-encounter.js": "world-encounter.js",
@@ -187,6 +187,10 @@
       {
         "sourceSpecifier": "./apps/reader/src/experiences/wandering/index.js?v=vds0150-landscape5",
         "publishedSpecifier": "./wandering.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/shoreline/index.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1"
       }
     ],
     "apps/reader/src/experiences/wandering/index.js": [
@@ -319,6 +323,182 @@
       {
         "sourceSpecifier": "./geometry.js?v=vds0150-landscape5",
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/index.js": [
+      {
+        "sourceSpecifier": "./design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./design/memory-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-memory-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./model/shore.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-model.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./model/geometry.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./model/residue.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../world-surface.js?v=vds090-full1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+      },
+      {
+        "sourceSpecifier": "../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "./model/drift.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-drift.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/model/drift.js": [
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../design/spatial-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-spatial-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../design/dynamic-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-dynamic-tokens.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/model/geometry.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "../design/spatial-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-spatial-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./waves.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-waves.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/design/memory-tokens.js": [
+      {
+        "sourceSpecifier": "./dynamic-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-dynamic-tokens.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/model/shore.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "../design/dynamic-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-dynamic-tokens.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/rendering/renderer.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../model/geometry.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../model/residue.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "../design/spatial-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-spatial-tokens.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/model/residue.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-geometry.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "../design/memory-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-memory-tokens.js?v=vds0200-memory1"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/model/waves.js": [
+      {
+        "sourceSpecifier": "../design/memory-tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-memory-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0200-memory1",
+        "publishedSpecifier": "./shoreline-tokens.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/legacy/bottle.js": [
+      {
+        "sourceSpecifier": "../../../../../../world-tokens.js",
+        "publishedSpecifier": "./world-tokens.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-surface.js?v=vds090-full1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/shoreline/legacy/bottle-model.js": [
+      {
+        "sourceSpecifier": "../../../../../../world-tokens.js",
+        "publishedSpecifier": "./world-tokens.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
       }
     ]
   }

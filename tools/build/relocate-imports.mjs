@@ -29,9 +29,9 @@ export function relocateImports(text, source, layout) {
     if (layout.files[sourceTarget] !== publicTarget || sourceSuffix !== publicSuffix) {
       throw Error('Import relocation changes module identity: ' + source + ' ' + before);
     }
-    // Current repository uses single-line ESM declarations and literal dynamic imports.
+    // Current repository uses single-line ESM import/re-export declarations and literal dynamic imports.
     // Replace only the import specifier token, retaining quotes, queries and all other bytes.
-    const pattern = /(^[ \t]*import[ \t]+(?:[^;\r\n]*?\bfrom[ \t]*)?|\bimport\([ \t]*)(['"])([^'"\r\n]+)\2/gm;
+    const pattern = /(^[ \t]*(?:import[ \t]+(?:[^;\r\n]*?\bfrom[ \t]*)?|export[ \t]+[^;\r\n]*?\bfrom[ \t]*)|\bimport\([ \t]*)(['"])([^'"\r\n]+)\2/gm;
     let count = 0;
     text = text.replace(pattern, (all, prefix, quote, specifier) => {
       if (specifier !== before) return all;

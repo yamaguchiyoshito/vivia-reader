@@ -1,6 +1,6 @@
-import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0200-memory1';
-import {clamp,mix,smooth,between,seededRandom} from './world-encounter.js';
-import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0200-memory1';
+import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
+import {clamp,mix,smooth,between,seededRandom} from '../../../../../../world-encounter.js';
+import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const P=L.projection,Q=L.wave,TAU=Math.PI*2;
 const HORIZON=V.horizonRatio,K=V.depthPerNormalUnit;
 export const coastBase=s=>mix(P.baseNear,P.baseFar,s)+P.curveAmplitude*(.75*Math.sin(s*TAU+.7)+.25*Math.sin(s*TAU*2.1+1.2));
@@ -35,7 +35,7 @@ export const projectedAreaScale=(s,n)=>Math.abs(xDerivative(s)*K*perspective(s,n
 export function scenePixelUnit(W,H){return Math.min(W*V.bottleLength.widthRatio,H*V.bottleLength.heightRatio)}
 export function projectLength(W,H,s,n,length=1){return scenePixelUnit(W,H)*perspective(s,n)*length}
 export function visibleSpan(n){return [Math.min(-.02,K*n/(2*shoreDepth(0))-.04),Math.max(1.02,1-K*n/(2*shoreDepth(1))+.04)]}
-export {createWaveClock,localDelay} from './shoreline-waves.js?v=vds0200-memory1';
+export {createWaveClock,localDelay} from './waves.js?v=vds0200-memory1';
 const easeDerivative=u=>u<=0||u>=1?0:6*u*(1-u);
 export function runupShape(phase,peak,end){
  if(phase<=0||phase>=end)return{value:0,derivative:0};
