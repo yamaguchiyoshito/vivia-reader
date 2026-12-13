@@ -1,4 +1,4 @@
-import {sourceURL} from '../../data/articles.js';
+import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
 const zone='Asia/Tokyo';
 const dayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});

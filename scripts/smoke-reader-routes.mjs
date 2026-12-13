@@ -52,7 +52,7 @@ try{
   }
   console.log('READER_DIRECT_ROUTES '+JSON.stringify({passed:EXPERIENCES.length,unrelatedEntrypoints:0}));
   for(const width of [390,1440]){
-    const {page,errors}=await createPage(width);
+    const {page,errors,requests}=await createPage(width);
     try{
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       // Save the actual opening passage, not a guessed excerpt from metadata.
@@ -66,11 +66,16 @@ try{
       for(const e of EXPERIENCES.slice(1)){await page.locator('#link-'+e.id).click();await ready(page,e)}
       await page.evaluate(()=>location.hash='bottle');await ready(page,entry('shoreline'));await page.waitForURL(/#shoreline$/);
       await page.evaluate(()=>location.hash='shidoku');await ready(page,entry('shidoku'));
+      const beforeCount=requests.filter(p=>p==='/data/'+article+'.json').length;
+      assert.ok(beforeCount>=1);
       await page.evaluate(id=>location.hash='shidoku/'+id,article);
       await page.waitForFunction(id=>location.hash==='#shidoku/'+id&&document.getElementById('shidoku')?.firstElementChild?.shadowRoot?.querySelector('.sheet:not([inert]) .quote')?.getAttribute('aria-expanded')==='true',article,{timeout:30000});
       await ready(page,entry('shidoku'));
       const resumed=await page.evaluate(id=>JSON.parse(localStorage.getItem('vivia-reader:passage:'+id)),article);
       assert.deepEqual(resumed,saved);
+      const afterCount=requests.filter(p=>p==='/data/'+article+'.json').length;
+      assert.equal(afterCount,beforeCount,'Saved article must be reused from shared data cache');
+      console.log('READER_ARTICLE_REUSE '+JSON.stringify({width,articleRequestsBefore:beforeCount,articleRequestsAfter:afterCount,additionalRequests:afterCount-beforeCount}));
       await page.evaluate(()=>location.hash='unknown');await ready(page,entry('shidoku'));
       assert.deepEqual(errors,[]);
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
@@ -93,6 +98,7 @@ try{
     }finally{await page.close()}
   }
   // A failed data fetch must stay retryable without reloading the document.
+  {
   const {page}=await createPage();
   try{
     let blocked=true;
@@ -104,5 +110,28 @@ try{
     blocked=false;await retry.click();await ready(page,entry('map'));
     assert.equal(await page.evaluate(()=>window.__viviaRetryProbe),1);
     console.log('READER_DATA_RECOVERY '+JSON.stringify({id:'map',passed:true}));
+  }finally{await page.close()}
+  }
+  // Compare actual repeated public body reads with the prior uncached contract.
+  const fixture=JSON.parse(readFileSync(resolve(root,'data/catalog.json'),'utf8')).find(p=>/^[a-f0-9]{24}$/.test(p.id)&&existsSync(resolve(root,'data',p.id+'.json')));
+  assert.ok(fixture);
+  const {page,requests}=await createPage();
+  try{
+    await page.goto(base+'/#observe');await ready(page,entry('observe'));
+    const id=fixture.id,path='/data/'+id+'.json',before=requests.filter(p=>p===path).length;
+    const measured=await page.evaluate(async id=>{
+      const {readPage}=await import('./articles.js?v=r04c1');
+      const {readerData}=await import('./reader-resources.js?v=r04c1');
+      const start=performance.now();
+      const values=await Promise.all(Array.from({length:8},()=>readPage(id)));
+      const sharedMs=performance.now()-start;
+      values[0].lines[0].text='changed by one consumer';
+      if(values[1].lines[0].text==='changed by one consumer')throw Error('Shared mutation');
+      for(let i=0;i<8;i++)await readPage(id);
+      return {sharedMs,stats:readerData.stats().articles};
+    },id);
+    const additional=requests.filter(p=>p===path).length-before;
+    assert.equal(additional,1);assert.equal(measured.stats.started,1);assert.equal(measured.stats.joined,7);assert.equal(measured.stats.hits,8);
+    console.log('READER_SHARED_REQUESTS '+JSON.stringify({calls:16,networkRequests:additional,joined:measured.stats.joined,hits:measured.stats.hits,sharedMs:measured.sharedMs}));
   }finally{await page.close()}
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

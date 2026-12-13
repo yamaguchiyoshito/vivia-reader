@@ -1,7 +1,7 @@
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050';
 import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030';
-import {sourceURL} from '../../data/articles.js';
+import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';

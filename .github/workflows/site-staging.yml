@@ -43,6 +43,7 @@ jobs:
       - name: Validate source JavaScript syntax
         run: |
           node tools/build/check-public-sources.mjs
+          for file in scripts/smoke-*.mjs tools/benchmark/*.mjs; do node --check "$file"; done
       - name: Validate existing models
         run: node --test tests/*.test.mjs
       - name: Verify registry-generated accessible markup

@@ -1,4 +1,4 @@
-import {sourceURL} from '../../data/articles.js';
+import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.

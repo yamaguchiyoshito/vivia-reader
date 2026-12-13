@@ -1,5 +1,5 @@
-import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js';
-import {sourceURL as url} from '../../data/articles.js';
+import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js?v=r04c1';
+import {sourceURL as url} from '../../data/articles.js?v=r04c1';
 
 const curatedConnections = new Map([
   ["アンドレイ・タルコフスキー『惑星ソラリス』",[{"kind":"対角線","target":"パーソナライズの逆説","question":"自分の履歴を外した推薦で初めて見えるものは何か？","reason":"海が観測者の記憶を返す像と、推薦が利用者の履歴を反映する構造が対応する。映画では生成された存在が自律する点で、推薦とは異なる。"},{"kind":"セレンディピティ","target":"夢の断片記憶","question":"観測者が同じ異常を報告したら、どこまでが外部の証拠になるか？","reason":"媒介は「出所より強く残る質感」。個人にとって確かな体験を、他者も確かめられる観測に変換できるかを問う。"},{"kind":"近い例","target":"時間認識が異なる他者との対話","question":"観測間隔を変えれば、沈黙に見えた現象を応答と判定できるか？","reason":"未知の他者との対話という共通点がある。相手の時間尺度に合わせて観測するという試し方を加える。"}]],

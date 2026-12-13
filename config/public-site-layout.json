@@ -9,6 +9,7 @@
     "apps/reader/src/data/articles.js": "articles.js",
     "apps/reader/src/data/passages.js": "passages.js",
     "apps/reader/src/data/relations.js": "relations.js",
+    "apps/reader/src/data/resources.js": "reader-resources.js",
     "apps/reader/src/experiences/discovery/index.js": "discovery.js",
     "apps/reader/src/experiences/islands/index.js": "islands.js",
     "apps/reader/src/experiences/map/index.js": "map.js",
@@ -88,20 +89,20 @@
     ],
     "apps/reader/src/experiences/rail/index.js": [
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       }
     ],
     "apps/reader/src/experiences/shelf/index.js": [
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../../data/passages.js",
@@ -110,8 +111,8 @@
     ],
     "apps/reader/src/experiences/rain/index.js": [
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030",
@@ -120,32 +121,32 @@
     ],
     "apps/reader/src/experiences/trail/index.js": [
       {
-        "sourceSpecifier": "../../data/relations.js",
-        "publishedSpecifier": "./relations.js"
+        "sourceSpecifier": "../../data/relations.js?v=r04c1",
+        "publishedSpecifier": "./relations.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       }
     ],
     "apps/reader/src/experiences/islands/index.js": [
       {
-        "sourceSpecifier": "../../data/relations.js",
-        "publishedSpecifier": "./relations.js"
+        "sourceSpecifier": "../../data/relations.js?v=r04c1",
+        "publishedSpecifier": "./relations.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       }
     ],
     "apps/reader/src/experiences/discovery/index.js": [
       {
-        "sourceSpecifier": "../../data/relations.js",
-        "publishedSpecifier": "./relations.js"
+        "sourceSpecifier": "../../data/relations.js?v=r04c1",
+        "publishedSpecifier": "./relations.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       }
     ],
     "apps/reader/src/experiences/wandering/index.js": [
@@ -170,8 +171,8 @@
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04c1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
       }
     ],
     "apps/reader/src/experiences/wandering/model/walk.js": [
@@ -306,8 +307,8 @@
         "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04c1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
       },
       {
         "sourceSpecifier": "../../runtime/world/encounter.js",
@@ -438,8 +439,8 @@
         "publishedSpecifier": "./world-tokens.js"
       },
       {
-        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1-r04c1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
       },
       {
         "sourceSpecifier": "../../../runtime/world/encounter.js",
@@ -470,8 +471,8 @@
         "publishedSpecifier": "./ambient.js?v=vds030"
       },
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../../../../../packages/knowledge/seeds/model.js?v=vds0140",
@@ -496,16 +497,20 @@
     ],
     "apps/reader/src/app/index.js": [
       {
-        "sourceSpecifier": "../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../data/passages.js",
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04b1",
-        "publishedSpecifier": "./experience-registry.js?v=r04b1"
+        "sourceSpecifier": "./experiences.js?v=r04c1",
+        "publishedSpecifier": "./experience-registry.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "../data/resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -514,8 +519,8 @@
         "publishedSpecifier": "./ambient.js"
       },
       {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "./encounter.js",
@@ -528,28 +533,28 @@
     ],
     "apps/reader/src/app/experiences.js": [
       {
-        "sourceSpecifier": "../experiences/trail/index.js?v=vds020",
-        "publishedSpecifier": "./trail.js?v=vds020"
+        "sourceSpecifier": "../experiences/trail/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./trail.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/islands/index.js?v=vds020",
-        "publishedSpecifier": "./islands.js?v=vds020"
+        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./islands.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/discovery/index.js?v=vds020",
-        "publishedSpecifier": "./discovery.js?v=vds020"
+        "sourceSpecifier": "../experiences/discovery/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./discovery.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../data/relations.js",
-        "publishedSpecifier": "./relations.js"
+        "sourceSpecifier": "../data/relations.js?v=r04c1",
+        "publishedSpecifier": "./relations.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5",
-        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5"
+        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04c1",
+        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r04c1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r04c1"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
@@ -560,32 +565,38 @@
         "publishedSpecifier": "./observe.js?v=vds020"
       },
       {
-        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020",
-        "publishedSpecifier": "./shelf.js?v=vds020"
+        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./shelf.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/map/index.js?v=vds020",
-        "publishedSpecifier": "./map.js?v=vds020"
+        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./map.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140",
-        "publishedSpecifier": "./ripple.js?v=vds0140"
+        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04c1",
+        "publishedSpecifier": "./ripple.js?v=vds0140-r04c1"
       },
       {
         "sourceSpecifier": "../../../../packages/knowledge/seeds/model.js?v=vds0140",
         "publishedSpecifier": "./seed-model.js?v=vds0140"
       },
       {
-        "sourceSpecifier": "../experiences/rain/index.js?v=vds030",
-        "publishedSpecifier": "./rain.js?v=vds030"
+        "sourceSpecifier": "../experiences/rain/index.js?v=vds030-r04c1",
+        "publishedSpecifier": "./rain.js?v=vds030-r04c1"
       },
       {
         "sourceSpecifier": "../experiences/reading/index.js?v=vds020",
         "publishedSpecifier": "./reader.js?v=vds020"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020",
-        "publishedSpecifier": "./rail.js?v=vds020"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04c1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04c1"
+      }
+    ],
+    "apps/reader/src/data/articles.js": [
+      {
+        "sourceSpecifier": "./resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
       }
     ]
   }

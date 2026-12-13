@@ -1,4 +1,4 @@
-import { articlePreviewBody, readPage, sourceURL as url } from './articles.js';
+import { articlePreviewBody, readPage, sourceURL as url } from './articles.js?v=r04c1';
 
 export const normalize = value => String(value ?? '').replace(/_/g, ' ').normalize('NFKC').toLowerCase().trim();
 export function el(tag, text) {
