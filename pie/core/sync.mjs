@@ -7,22 +7,32 @@ import { validateContract } from './validate.mjs';
 import { PrivateStore, privateDirectory, keyFromHex, readSecure } from './private-store.mjs';
 import { GitHubAdapter } from '../adapters/github.mjs';
 import { CosenseSnapshotAdapter } from '../adapters/cosense-snapshot.mjs';
+import { QiitaAdapter } from '../adapters/qiita.mjs';
+import { PublicFeedAdapter } from '../adapters/public-feed.mjs';
+import { NotionPagesAdapter } from '../adapters/notion-pages.mjs';
+import { ChatGPTExportAdapter } from '../adapters/chatgpt-export.mjs';
 
 function plainObject(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
-export function configure(config){
+// The adapter registry defines the only allowed options and access scope.
+// Extension requires a new registry entry, not changes to Evidence contracts.
+const factories=new Map([
+ ['github-public',{provider:'github',scope:'public',keys:['owner','readmeRepos','maxPages'],make:o=>new GitHubAdapter(o),identity:o=>o.owner.toLowerCase()}],
+ ['cosense-snapshot',{provider:'cosense',scope:'public',keys:['project','snapshotPath'],make:o=>new CosenseSnapshotAdapter(o),identity:o=>o.project}],
+ ['qiita-public',{provider:'qiita',scope:'public',keys:['handle','maxPages'],make:o=>new QiitaAdapter(o),identity:o=>o.handle.toLowerCase()}],
+ ['sizu-rss',{provider:'sizu',scope:'public',keys:['handle'],make:o=>new PublicFeedAdapter({...o,provider:'sizu'}),identity:o=>o.handle.toLowerCase()}],
+ ['speakerdeck-rss',{provider:'speakerdeck',scope:'public',keys:['handle'],make:o=>new PublicFeedAdapter({...o,provider:'speakerdeck'}),identity:o=>o.handle.toLowerCase()}],
+ ['notion-pages',{provider:'notion',scope:'restricted',keys:['pageIds','maxBlocks'],make:o=>new NotionPagesAdapter(o),identity:(_,s)=>s.account_id}],
+ ['chatgpt-export',{provider:'chatgpt',scope:'restricted',keys:['files','maxFileBytes'],make:(o,root)=>new ChatGPTExportAdapter({...o,root}),identity:(_,s)=>s.account_id}]
+]);
+export function configure(config,{root}={}){
  if(!plainObject(config)||config.schema_version!==1||!Array.isArray(config.sources)||!config.sources.length)throw Error('Invalid local configuration');
  const entries=config.sources.map(entry=>{
   if(!plainObject(entry)||!validateContract('source',entry.source)||!plainObject(entry.options))throw Error('Invalid source configuration');
   const source=entry.source,options=entry.options;
-  if(source.scope!=='public'||source.capabilities.delta||source.capabilities.deletion)throw Error('Only public full-scan sources supported in this milestone');
-  let adapter,identity;
-  if(source.provider==='github'&&source.adapter_id==='github-public'){
-   if(Object.keys(options).some(k=>!['owner','readmeRepos','maxPages'].includes(k)))throw Error('Unknown GitHub option');
-   adapter=new GitHubAdapter(options);identity=options.owner.toLowerCase();
-  }else if(source.provider==='cosense'&&source.adapter_id==='cosense-snapshot'){
-   if(Object.keys(options).some(k=>!['project','snapshotPath'].includes(k)))throw Error('Unknown Cosense option');
-   adapter=new CosenseSnapshotAdapter(options);identity=options.project;
-  }else throw Error('Unsupported source adapter');
+  const factory=factories.get(source.adapter_id);
+  if(!factory||source.provider!==factory.provider||source.scope!==factory.scope||source.capabilities.delta||source.capabilities.deletion)throw Error('Invalid adapter or scope');
+  if(Object.keys(options).some(k=>!factory.keys.includes(k)))throw Error('Unknown adapter option');
+  const adapter=factory.make(options,root),identity=factory.identity(options,source);
   const fingerprint=createHash('sha256').update(JSON.stringify([source.provider,source.adapter_id,source.person_id,source.account_id,identity])).digest('hex');
   return {source,adapter,fingerprint};
  });
@@ -31,7 +41,7 @@ export function configure(config){
 }
 export async function runLocal(dir,key,{now=()=>new Date().toISOString()}={}){
  const root=privateDirectory(dir);
- const entries=configure(JSON.parse(readSecure(join(root,'sources.json'))));
+ const entries=configure(JSON.parse(readSecure(join(root,'sources.json'))),{root});
  const store=new PrivateStore(root,key);
  try{
   for(const e of entries)store.assertSource(e.source.source_id,e.fingerprint);
