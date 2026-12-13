@@ -28,3 +28,7 @@ PRではquick測定を実行する。手動Actionsのfull=trueでは5反復、30
 performance-baseline Artifactにraw JSONとコミット、環境、公開資材ハッシュ、測定方式を保存する。ローカルのraw成果物はGitに入れない。公開可能な集計サマリーは[ベースライン記録](../architecture/baselines/2026-12-13-quick.md)として保存する。異なるモード・環境・入力ハッシュの数値を無条件に比較しない。fullの実測、first meaningful paintの明示マーク、全Experienceのhiddenリソース追跡、CPU制限時・実機試験は後続で整備する。
 
 [性能設計ルール](performance-rules.md) · [再構築計画](../architecture/renewal-plan.md)
+
+## R04-E2a: scheduler profiling
+
+The browser benchmark opens a bounded opt-in scheduler session for each selected owner (8192 retained records; totals cover the full session). Scheduler callbackMs is the wall-time sum of that owner's JavaScript callbacks in one native frame, including synchronous layout and error handling, not total CPU usage or display FPS. Owner-frame intervals can include intentional idle gaps. Keep native probe intervals and world render duration separate. The 16.7 ms reference is diagnostic, not a blocking budget. Multiple callbacks are candidates for investigation, not proof of redundant work. Compare identical scenarios and report dropped sample counts.
