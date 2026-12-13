@@ -1,4 +1,4 @@
-import {sourceURL} from './articles.js';
+import {sourceURL} from '../../../../../articles.js';
 
 // Island geometry and camera motion are shared with the original vivia. map.
 export function mountMap(panel,record,signal){

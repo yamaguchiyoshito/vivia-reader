@@ -6,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { publicFiles, stageSite } from './stage-site.mjs';
+import { relocateImports } from './relocate-imports.mjs';
 
 const fixture=()=>realpathSync(mkdtempSync(join(tmpdir(),'vivia-stage-test-')));
 function inventory(root) {
@@ -17,14 +18,19 @@ function inventory(root) {
 }
 function legacy(out) {
   mkdirSync(out);
-  for (const p of readdirSync('.')) if (/^[^/]+\.(js|css)$/.test(p)||['index.html','.nojekyll'].includes(p)) cpSync(p,join(out,p));
+  const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
+  for(const [source,target] of Object.entries(layout.files)) {
+    const to=join(out,target);
+    if(Object.hasOwn(layout.importRelocations??{},source))writeFileSync(to,relocateImports(readFileSync(source,'utf8'),source,layout));
+    else cpSync(source,to);
+  }
   for(const p of ['assets','data'])cpSync(p,join(out,p),{recursive:true});
   execFileSync(process.execPath,['scripts/build-fragments.mjs','data',join(out,'data/fragments.json')]);
   execFileSync(process.execPath,['scripts/build-seeds.mjs','data','editorial/seed-state.json',join(out,'data/seeds.json')]);
   mkdirSync(join(out,'analytics'));
   for(const p of ['latest.json','history.json'])if(existsSync('analytics/'+p))cpSync('analytics/'+p,join(out,'analytics',p));
 }
-test('candidate public output matches legacy clean-checkout staging byte for byte',()=>{
+test('candidate public output matches declared public layout and legacy data generation',()=>{
   const dir=fixture(),old=join(dir,'legacy'),next=join(dir,'candidate');
   try {
     legacy(old);stageSite(next);
@@ -52,4 +58,22 @@ test('allowlist excludes private and untracked data, rejects unreviewed tracked 
     rmSync(join(root,'data/catalog.json'));symlinkSync(join(root,'pie/private.json'),join(root,'data/catalog.json'));
     assert.throws(()=>publicFiles(root,layout),/Non-regular public source/);
   } finally {rmSync(root,{recursive:true,force:true})}
+});
+
+test('relocation preserves module identity, query and untouched code bytes',()=>{
+  const source='apps/reader/src/experiences/a/index.js';
+  const spec='../../../../../articles.js?v=1';
+  const layout={files:{[source]:'a.js','articles.js':'articles.js'},importRelocations:{
+    [source]:[{sourceSpecifier:spec,publishedSpecifier:'./articles.js?v=1'}]
+  }};
+  const before="import {readPage} from '"+spec+"';\nconst label = '"+spec+"';\n";
+  assert.equal(relocateImports(before,source,layout),"import {readPage} from './articles.js?v=1';\nconst label = '"+spec+"';\n");
+  assert.throws(()=>relocateImports('const x=1;',source,layout),/Expected one/);
+  assert.throws(()=>relocateImports(before+before,source,layout),/Expected one/);
+  const wrong=structuredClone(layout);wrong.importRelocations[source][0].publishedSpecifier='./other.js?v=1';
+  assert.throws(()=>relocateImports(before,source,wrong),/changes module identity/);
+  const dynamic={files:{'app.js':'app.js',[source]:'a.js'},importRelocations:{
+    'app.js':[{sourceSpecifier:'./'+source+'?v=1',publishedSpecifier:'./a.js?v=1'}]
+  }};
+  assert.equal(relocateImports("const load=()=>import('./"+source+"?v=1');",'app.js',dynamic),"const load=()=>import('./a.js?v=1');");
 });

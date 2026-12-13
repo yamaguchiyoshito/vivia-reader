@@ -37,7 +37,14 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 ## ローカル表示
 
-リポジトリのルートで `python3 -m http.server 8000` を実行し、ブラウザで `http://localhost:8000/` を開いてください。ビルドは不要です。GitHub Pages は [Observe and publish vivia](.github/workflows/observe.yml) が main の資材から生成した `_site` を公開します。
+Node.js 22で公開資材を生成し、そのディレクトリを配信してください。ソースはExperience別に配置され、公開パスはビルドで維持するため、ルートの直接配信はサポートしません。
+
+```sh
+node tools/build/stage-site.mjs _site
+python3 -m http.server 8000 --directory _site
+```
+
+ブラウザで `http://localhost:8000/` を開いてください。再生成時は既存の `_site` を別名に退避するか、新しい出力先を指定してください。ビルドは不要です。GitHub Pages は [Observe and publish vivia](.github/workflows/observe.yml) が main の資材から生成した `_site` を公開します。
 
 ## 波紋の一文データ
 

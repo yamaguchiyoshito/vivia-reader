@@ -1,8 +1,9 @@
 // Build the public static artifact only. No network, private stores, or deployment.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { relocateImports } from './relocate-imports.mjs';
 
 const safePath = path => typeof path === 'string' && path.length > 0 &&
   !isAbsolute(path) && !path.includes('\\') && path.split('/').every(p => p && p !== '.' && p !== '..');
@@ -54,6 +55,9 @@ export function stageSite(destination, sourceRoot = process.cwd()) {
   if (existsSync(out)) throw Error('Output already exists: ' + out);
   const layout = readJSON(join(root, 'config/public-site-layout.json'));
   const entries = publicFiles(root, layout);
+  for (const source of Object.keys(layout.importRelocations ?? {})) {
+    if (!Object.hasOwn(layout.files, source)) throw Error('Unknown relocated source: ' + source);
+  }
   const state = join(root,'editorial/seed-state.json');
   if (existsSync(state)) {
     execFileSync('git',['ls-files','--error-unmatch','editorial/seed-state.json'],{cwd:root,stdio:'pipe'});
@@ -64,7 +68,10 @@ export function stageSite(destination, sourceRoot = process.cwd()) {
   try {
     for (const {source,target} of entries) {
       const to=join(temp,target);
-      mkdirSync(dirname(to),{recursive:true}); copyFileSync(join(root,source),to);
+      mkdirSync(dirname(to),{recursive:true});
+      if (Object.hasOwn(layout.importRelocations ?? {}, source)) {
+        writeFileSync(to, relocateImports(readFileSync(join(root,source),'utf8'),source,layout));
+      } else copyFileSync(join(root,source),to);
     }
     mkdirSync(join(temp,'analytics'),{recursive:true});
     // Derive from staged public inputs; untracked working-tree bodies cannot affect the artifact.
