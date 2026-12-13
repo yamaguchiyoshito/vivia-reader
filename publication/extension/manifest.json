@@ -12,7 +12,8 @@
     "https://scrapbox.io/*"
   ],
   "background": {
-    "service_worker": "worker.js"
+    "service_worker": "worker.js",
+    "type": "module"
   },
   "action": {
     "default_title": "Observatory Publisher",
