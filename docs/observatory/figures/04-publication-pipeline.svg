@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#537f78"/></marker><style>text{font-family:'Noto Sans JP',sans-serif;fill:#34434a}.title{font-size:34px;font-weight:700}.h{font-size:25px;font-weight:700}.t{font-size:19px}.s{font-size:16px;fill:#64748b}.box{fill:#fff;stroke:#b9c7c0;stroke-width:2}.green{fill:#eaf1ed;stroke:#537f78;stroke-width:2}.gold{fill:#f5efe3;stroke:#b38b56;stroke-width:2}.line{stroke:#537f78;stroke-width:3;fill:none;marker-end:url(#arr)}.muted{stroke:#94a3b8;stroke-width:2;fill:none}</style></defs><rect width="1600" height="1000" fill="#fafaf7"/>
+<text x="800" y="65" class="title" text-anchor="middle">Publication Pipeline — 採用から保存確認まで</text>
+<rect x="550" y="105" width="500" height="100" rx="16" class="green"/><text x="800" y="145" class="h" text-anchor="middle">Knowledge Feedback</text><text x="800" y="180" class="s" text-anchor="middle">採用のみを公開承認として扱う</text>
+<path d="M800 205 V255" class="line"/>
+<rect x="550" y="265" width="500" height="100" rx="16" class="box"/><text x="800" y="305" class="h" text-anchor="middle">Article Compiler</text><text x="800" y="340" class="s" text-anchor="middle">本文・内部リンク・出典・Fig</text>
+<path d="M800 365 V415" class="line"/>
+<rect x="550" y="425" width="500" height="100" rx="16" class="gold"/><text x="800" y="465" class="h" text-anchor="middle">Publication Manager</text><text x="800" y="500" class="s" text-anchor="middle">ID・ハッシュ・重複・既存ページを照合</text>
+<path d="M800 525 V575" class="line"/>
+<rect x="550" y="585" width="500" height="100" rx="16" class="box"/><text x="800" y="625" class="h" text-anchor="middle">Chrome Publisher</text><text x="800" y="660" class="s" text-anchor="middle">ログイン済みブラウザで1件ずつ処理</text>
+<path d="M800 685 V735" class="line"/>
+<rect x="550" y="745" width="500" height="100" rx="16" class="green"/><text x="800" y="785" class="h" text-anchor="middle">Cosense Readback</text><text x="800" y="820" class="s" text-anchor="middle">本文・Fig URL・Feedback IDを再取得</text>
+<path d="M800 845 V890" class="line"/>
+<text x="800" y="940" class="h" text-anchor="middle">VERIFIED のみ完了。UNKNOWN / CONFLICT は停止</text>
+</svg>
