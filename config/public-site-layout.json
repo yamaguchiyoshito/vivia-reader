@@ -172,8 +172,8 @@
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04c1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04d2a",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04d2a"
       }
     ],
     "apps/reader/src/experiences/wandering/model/walk.js": [
@@ -308,8 +308,8 @@
         "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04c1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04d2a",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04d2a"
       },
       {
         "sourceSpecifier": "../../runtime/world/encounter.js",
@@ -440,8 +440,8 @@
         "publishedSpecifier": "./world-tokens.js"
       },
       {
-        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1-r04c1",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04c1"
+        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1-r04d2a",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04d2a"
       },
       {
         "sourceSpecifier": "../../../runtime/world/encounter.js",
@@ -506,16 +506,16 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04d1",
-        "publishedSpecifier": "./experience-registry.js?v=r04d1"
+        "sourceSpecifier": "./experiences.js?v=r04d2a",
+        "publishedSpecifier": "./experience-registry.js?v=r04d2a"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
         "publishedSpecifier": "./reader-resources.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "./lifecycle.js?v=r04d1",
-        "publishedSpecifier": "./experience-lifecycle.js?v=r04d1"
+        "sourceSpecifier": "./lifecycle.js?v=r04d2a",
+        "publishedSpecifier": "./experience-lifecycle.js?v=r04d2a"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -554,12 +554,12 @@
         "publishedSpecifier": "./relations.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04c1",
-        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04c1"
+        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04d2a",
+        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04d2a"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r04c1",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r04c1"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r04d2a",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r04d2a"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
@@ -578,16 +578,16 @@
         "publishedSpecifier": "./map.js?v=vds020-r04c1"
       },
       {
-        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04c1",
-        "publishedSpecifier": "./ripple.js?v=vds0140-r04c1"
+        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04d2a",
+        "publishedSpecifier": "./ripple.js?v=vds0140-r04d2a"
       },
       {
         "sourceSpecifier": "../../../../packages/knowledge/seeds/model.js?v=vds0140",
         "publishedSpecifier": "./seed-model.js?v=vds0140"
       },
       {
-        "sourceSpecifier": "../experiences/rain/index.js?v=vds030-r04c1",
-        "publishedSpecifier": "./rain.js?v=vds030-r04c1"
+        "sourceSpecifier": "../experiences/rain/index.js?v=vds030-r04d2a",
+        "publishedSpecifier": "./rain.js?v=vds030-r04d2a"
       },
       {
         "sourceSpecifier": "../experiences/reading/index.js?v=vds020",

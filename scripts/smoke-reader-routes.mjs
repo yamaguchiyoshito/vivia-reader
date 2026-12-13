@@ -109,6 +109,54 @@ try{
       console.log('READER_LIFECYCLE '+JSON.stringify({staleMount:false,retained:true,reopened:true}));
     }finally{release();await page.close()}
   }
+  // Native observer instances must be disconnected while each ambient scene is suspended.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        const tracked=[];
+        for(const name of ['ResizeObserver','IntersectionObserver']){
+          const Native=window[name];
+          window[name]=class extends Native{
+            constructor(cb){super(cb);this.targets=new Set();tracked.push(this)}
+            observe(target,...args){this.targets.add(target);return super.observe(target,...args)}
+            unobserve(target){this.targets.delete(target);return super.unobserve(target)}
+            disconnect(){this.targets.clear();return super.disconnect()}
+          };
+        }
+        window.__ambientObserverCount=id=>tracked.filter(o=>[...o.targets].some(target=>{
+          for(let node=target;node;node=node.parentNode||node.host)if(node.id===id&&node.tagName==='SECTION')return true;
+          return false;
+        })).length;
+      });
+      await page.goto(base+'/#observe');await ready(page,entry('observe'));
+      const ids=['rain','ripple','wandering','shoreline'];
+      for(const id of ids){
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        assert.equal(await page.evaluate(id=>window.__ambientObserverCount(id),id),2,id+' observer activation');
+        await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+        assert.equal(await page.evaluate(id=>window.__ambientObserverCount(id),id),0,id+' observer suspension');
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        assert.equal(await page.evaluate(id=>window.__ambientObserverCount(id),id),2,id+' observer reactivation');
+        await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+        assert.equal(await page.evaluate(id=>window.__ambientObserverCount(id),id),0,id+' repeated suspension');
+      }
+      // Real animation (not reduced motion): frame and simulation time stop off-route.
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
+      const stage=page.locator('#shoreline [data-shore-frame]');
+      const sample=()=>stage.evaluate(e=>({frame:Number(e.dataset.shoreFrame),time:Number(e.dataset.shoreTime)}));
+      const first=await sample();
+      await page.waitForFunction(n=>Number(document.querySelector('#shoreline [data-shore-frame]').dataset.shoreFrame)>n,first.frame);
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      const before=await sample();await page.waitForTimeout(250);assert.deepEqual(await sample(),before);
+      await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
+      await page.waitForFunction(n=>Number(document.querySelector('#shoreline [data-shore-frame]').dataset.shoreFrame)>n,before.frame);
+      const after=await sample();assert.ok(after.time>=before.time);
+      assert.deepEqual(errors,[]);
+      console.log('READER_AMBIENT_LIFECYCLE '+JSON.stringify({scenes:ids.length,activeObservers:2,suspendedObservers:0,hiddenFrames:0,hiddenTimeAdvance:0}));
+    }finally{await page.close()}
+  }
   // Newly lazy entry modules must recover from an initial failed import.
   for(const id of ['shidoku','rail']){
     const {page}=await createPage();

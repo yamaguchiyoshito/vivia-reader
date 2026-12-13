@@ -60,3 +60,27 @@ test('current failure discards the instance and permits retry',async()=>{
   await manager.select(entry('a'),a);assert.equal(manager.state('a'),'active');
   manager.dispose('a');assert.equal(manager.state('a'),'unmounted');assert.equal(a.clears,2);
 });
+
+test('activation setup runs once per active period; disposal aborts and clears registrations',async()=>{
+  const starts=[],stops=[],a=panel(),b=panel();
+  const manager=createExperienceLifecycle({mount(e,p,scope){
+    scope.onActivate(activeSignal=>{
+      starts.push(e.id);activeSignal.addEventListener('abort',()=>stops.push(e.id),{once:true});
+    });
+  },onError:assert.fail});
+  await manager.select(entry('a'),a);await manager.select(entry('a'),a);
+  await manager.select(entry('b'),b);await manager.select(entry('a'),a);
+  assert.deepEqual(starts,['a','b','a']);assert.deepEqual(stops,['a','b']);
+  manager.disposeAll();assert.deepEqual(stops,['a','b','a']);
+});
+
+test('failed activation disposes its resources and remains retryable',async()=>{
+  let count=0;const errors=[],stops=[],a=panel(),b=panel();
+  const manager=createExperienceLifecycle({mount(e,p,scope){
+    if(e.id!=='a')return;
+    scope.onActivate(s=>{s.addEventListener('abort',()=>stops.push('a'),{once:true});if(++count===2)throw Error('activation failure')});
+  },onError(e,p,error){errors.push(error.message)}});
+  await manager.select(entry('a'),a);await manager.select(entry('b'),b);await manager.select(entry('a'),a);
+  assert.equal(manager.state('a'),'unmounted');assert.deepEqual(errors,['activation failure']);assert.deepEqual(stops,['a','a']);
+  await manager.select(entry('a'),a);assert.equal(manager.state('a'),'active');
+});

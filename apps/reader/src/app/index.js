@@ -2,9 +2,9 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04d1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04d2a';
 
-import { createExperienceLifecycle } from './lifecycle.js?v=r04d1';
+import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
 const panels = new Map();
 const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};

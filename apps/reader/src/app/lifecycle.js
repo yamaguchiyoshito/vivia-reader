@@ -8,10 +8,13 @@ export function createExperienceLifecycle({mount,onError}){
     record.state='suspended';
     record.activation.abort();
   }
-  function activate(record){
+  function activate(record,entry){
     record.activation=new AbortController();
     record.state='active';
     current=record;
+    try{
+      for(const start of record.starts)start(record.activation.signal);
+    }catch(error){discard(record);onError(entry,record.panel,error)}
   }
   function discard(record){
     if(current===record)current=null;
@@ -19,6 +22,7 @@ export function createExperienceLifecycle({mount,onError}){
     record.state='disposed';
     record.activation.abort();
     record.lifetime.abort();
+    record.starts.clear();
     record.panel.replaceChildren();
   }
   async function run(record,entry){
@@ -47,12 +51,18 @@ export function createExperienceLifecycle({mount,onError}){
     let record=records.get(id);
     // A direct passage requests a fresh reader instance, not the previously displayed deck.
     if(record&&resumeId){discard(record);record=null}
-    if(record){activate(record);return record.pending}
-    record={id,panel,resumeId,state:'mounting',lifetime:new AbortController(),activation:new AbortController()};
+    if(record){activate(record,entry);return record.pending}
+    record={id,panel,resumeId,state:'mounting',starts:new Set(),lifetime:new AbortController(),activation:new AbortController()};
     record.scope=Object.freeze({
       signal:record.lifetime.signal,
       get activationSignal(){return record.activation.signal},
-      get active(){return record.state==='mounting'||record.state==='active'}
+      get active(){return record.state==='mounting'||record.state==='active'},
+      // Register once per mounted instance; each setup owns the supplied activation signal.
+      onActivate(start){
+        if(record.lifetime.signal.aborted)return;
+        record.starts.add(start);
+        if(!record.activation.signal.aborted)start(record.activation.signal);
+      }
     });
     records.set(id,record);current=record;
     record.pending=run(record,entry);
