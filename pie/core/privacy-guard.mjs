@@ -1,0 +1,12 @@
+// Guard the PIE engineering subtree. This is a narrow allowlist, not a general DLP scanner.
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+const files=execFileSync('git',['ls-files','-z','pie','tests/pie-evidence.test.mjs','.github/workflows/pie-foundation.yml'],{encoding:'utf8'}).split('\0').filter(Boolean);
+const allowed=/^(pie\/(?:core\/[a-z-]+\.mjs|adapters\/fixture\.mjs|schemas\/contracts\.schema\.json|README\.md)|tests\/pie-evidence\.test\.mjs|\.github\/workflows\/pie-foundation\.yml)$/;
+const secretPatterns=[/gh[pousr]_[A-Za-z0-9]{30,}/,/github_pat_[A-Za-z0-9_]{30,}/,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/sk-[A-Za-z0-9_-]{30,}/];
+for(const path of files){
+ if(!allowed.test(path))throw Error('Unreviewed PIE path: '+path);
+ const content=readFileSync(path,'utf8');
+ if(secretPatterns.some(p=>p.test(content)))throw Error('Potential credential in '+path);
+}
+console.log('PIE tracked-path and credential-pattern guard passed');
