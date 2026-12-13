@@ -1,0 +1,7 @@
+# Cosense browser publisher
+
+初期版は本人の操作で1件ずつ転記する。UserScriptの権限は強いため、コードを確認してから自分のページの `code:script.js` ブロックに内容を貼り付け、個人設定のUserScriptを有効にしてリロードする。既存スクリプトは消さない。外部コードの動的importは不要。
+
+vivia内の右下の Observatory 転記 ボタンを押すと、mainの公開approved.jsonをデータとして読み込み、対象ページとFigを確認する。READYのみ確認ダイアログを出す。確認後、Cosense公式の本文付きURLで転記する。遷移後は本文・Fig URL・IDを再取得して照合する。次のボタン操作は前回の照合を確定するために必要。UNKNOWNやCONFLICTの場合は停止し、再投稿しない。S01など既存の手動転記は自動追記しない。
+
+この版は自動起動・無人投稿をしない。Web LocksとlocalStorageで同一ブラウザ内の競合と不明な投稿状態を抑制するが、他端末や人による同時編集との原子的排他は保証しない。mainのマニフェストを信頼する前提で、各投稿を本人が確認する。GitHubへの認証情報送信は行わず、外部fetchはcredentials:omitとする。実ブラウザでの保存・SVG描画は未検証。停止するにはUserScriptを無効化する。未確認のpendingを消して再試行しない。
