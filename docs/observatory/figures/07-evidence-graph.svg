@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3Z" fill="#537f78"/></marker><style>text{font-family:'Noto Sans JP',sans-serif;fill:#34434a}.title{font-size:34px;font-weight:700}.h{font-size:25px;font-weight:700}.t{font-size:19px}.s{font-size:16px;fill:#64748b}.box{fill:#fff;stroke:#b9c7c0;stroke-width:2}.green{fill:#eaf1ed;stroke:#537f78;stroke-width:2}.gold{fill:#f5efe3;stroke:#b38b56;stroke-width:2}.line{stroke:#537f78;stroke-width:3;fill:none;marker-end:url(#a)}.dashed{stroke:#b38b56;stroke-width:2;stroke-dasharray:7 6;fill:none}</style></defs><rect width="1600" height="1000" fill="#fafaf7"/>
+<text x="800" y="65" text-anchor="middle" class="title">Evidence → Signal → Graph Assertion</text>
+<rect x="90" y="150" width="350" height="175" rx="16" class="gold"/><text x="265" y="200" text-anchor="middle" class="h">Evidence</text><text x="265" y="245" text-anchor="middle" class="t">観測された原資料</text><text x="265" y="285" text-anchor="middle" class="s">source · author · time · URL · hash</text>
+<rect x="625" y="150" width="350" height="175" rx="16" class="box"/><text x="800" y="200" text-anchor="middle" class="h">Signal</text><text x="800" y="245" text-anchor="middle" class="t">行動パターンの解釈</text><text x="800" y="285" text-anchor="middle" class="s">repetition · creation · transfer</text>
+<rect x="1160" y="150" width="350" height="175" rx="16" class="green"/><text x="1335" y="200" text-anchor="middle" class="h">Profile Assertion</text><text x="1335" y="245" text-anchor="middle" class="t">関心・分人に関する仮説</text><text x="1335" y="285" text-anchor="middle" class="s">claim · confidence · valid time</text>
+<path d="M440 235 H620 M975 235 H1155" class="line"/>
+<rect x="210" y="480" width="1180" height="140" rx="16" class="box"/><text x="800" y="530" text-anchor="middle" class="h">Interest Graph</text><text x="800" y="575" text-anchor="middle" class="t">Person / Account / Context / Dividual / Interest / Question / Practice / Relation</text>
+<path d="M1335 325 V410 H800 V475" class="line"/>
+<rect x="500" y="735" width="600" height="115" rx="16" class="gold"/><text x="800" y="780" text-anchor="middle" class="h">User Feedback</text><text x="800" y="820" text-anchor="middle" class="s">confirm · correct · merge · split · reject · retire</text>
+<path d="M800 620 V730" class="line"/>
+<path d="M500 790 H390 V400 H265 V330" class="dashed"/>
+<text x="290" y="700" class="s">訂正は元Evidenceを変更せず解釈を更新</text>
+</svg>
