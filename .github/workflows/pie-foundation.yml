@@ -7,6 +7,7 @@ on:
       - 'tests/pie-private-store.test.mjs'
       - 'tests/pie-source-adapters.test.mjs'
       - 'tests/pie-interest-graph.test.mjs'
+      - 'tests/pie-dividual-engine.test.mjs'
       - '.github/workflows/pie-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -21,4 +22,4 @@ jobs:
         with:
           node-version: '22'
       - run: node pie/core/privacy-guard.mjs
-      - run: node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs
+      - run: node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs
