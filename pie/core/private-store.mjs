@@ -6,6 +6,7 @@ import {MemoryEvidenceStore} from './evidence.mjs';
 import {validateContract} from './validate.mjs';
 import {hash,canonical,segments,verifyAnchor} from './graph-evidence.mjs';
 import {appendTemporalProfile} from './temporal-engine.mjs';
+import {emptyReviewLedger,validateReviewLedger,assertReviewExtension,batchFromTemporal} from './review-engine.mjs';
 
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
@@ -167,6 +168,27 @@ export class PrivateStore{
   const old=this.readTemporalHistory(),next=appendTemporalProfile(old,profile);
   if(next===old)return false;
   atomicWrite(this.#dir,join(this.#dir,'temporal-history.enc.json'),seal(next,this.#key,Buffer.from('PIE temporal history v1')));
+  return true;
+ }
+ readReviewLedger(){
+  this.#check();const path=join(this.#dir,'review-ledger.enc.json');
+  if(!lstatOrNull(path))return emptyReviewLedger();
+  return validateReviewLedger(unseal(readSecure(path),this.#key,Buffer.from('PIE review ledger v1')));
+ }
+ saveReviewLedger(ledger){
+  this.#check();
+  const old=this.readReviewLedger();
+  assertReviewExtension(old,ledger);
+  const added=ledger.batches.slice(old.batches.length).filter(b=>b.source_kind==='temporal_snapshot');
+  if(added.length){
+   const snapshots=new Map(this.readTemporalHistory().snapshots.map(s=>[s.snapshot_id,s]));
+   for(const b of added){
+    const s=snapshots.get(b.source_ref);
+    if(!s||canonical(batchFromTemporal(s))!==canonical(b))throw Error('Review batch not grounded in local temporal history');
+   }
+  }
+  if(canonical(old)===canonical(ledger))return false;
+  atomicWrite(this.#dir,join(this.#dir,'review-ledger.enc.json'),seal(ledger,this.#key,Buffer.from('PIE review ledger v1')));
   return true;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
