@@ -73,7 +73,7 @@ function fixture(rows,{fail=null,changeList=false}={}){
 }
 test('initial full sync, delta-only body retrieval, rename/update, deletion, and failure preservation',async()=>{
  const rows=corpus(),one=fixture(rows),options={wait:async()=>{},now:()=>now};
- const initial=await synchronize(null,{...options,get:one.get});assert.equal(one.details.length,4);assert.equal(initial.stats.changed,4);
+ const initial=await synchronize(null,{...options,get:one.get});assert.equal(one.details.length,4);assert.equal(initial.stats.changed,4);assert.deepEqual(initial.library,compileLibrary(initial.state));
  const unchanged=fixture(rows);const result=await synchronize(initial.state,{...options,get:unchanged.get});assert.equal(unchanged.details.length,0);assert.equal(result.stats.unchanged,4);
  const newer=[rows[0],[meta(B,'改名した認識',40,101),['改名した認識',second,'#時間'],[]],rows[3]];
  const delta=fixture(newer);const changed=await synchronize(initial.state,{...options,get:delta.get});

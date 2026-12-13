@@ -1,5 +1,7 @@
 // Deterministic knowledge maintenance over the public seed snapshot.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {performance} from 'node:perf_hooks';
 import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const day=86400;
@@ -64,13 +66,48 @@ export function analyze(state,previous=null){
  const result={schemaVersion:1,sourceAsOf:state.asOf,source:'editorial/seed-state.json',scope:'eligible public source pages; lexical proxy, not semantic proof',metrics:{articles:pages.length,directedEdges:edges.size,isolated:ids.filter(id=>graph.get(id).size===0).length,components:components.length,largestComponent:components[0]?.length??0,unresolvedReferences:unresolved.length},delta,candidates:{connection:candidates.filter(c=>c.type==='connection').slice(0,40),rediscovery:candidates.filter(c=>c.type==='rediscovery').slice(0,40),bridge:bridges},unresolvedReferences:unresolved.slice(0,100)};
  return {snapshot,result};
 }
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const readOptional=path=>{try{return readFileSync(path)}catch(e){if(e.code==='ENOENT')return null;throw e}};
+const parse=bytes=>bytes===null?null:JSON.parse(bytes);
+const receiptFile='analysis-receipt.json';
+const runtimeIdentity=()=>({node:process.version,icu:process.versions.icu,locale:Intl.DateTimeFormat().resolvedOptions().locale,implementation:digest(readFileSync(new URL(import.meta.url)))});
+const encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
+const validPrior=(snapshot,latest)=>snapshot?.schemaVersion===1&&latest?.schemaVersion===1&&
+ Number.isFinite(snapshot.sourceAsOf)&&snapshot.sourceAsOf===latest.sourceAsOf&&
+ snapshot.pages&&Array.isArray(snapshot.edges)&&latest.delta&&
+ ['added','removed','changed','edgesAdded','edgesRemoved'].every(k=>Array.isArray(latest.delta[k]));
+function atomic(path,bytes){writeFileSync(path+'.tmp',bytes);renameSync(path+'.tmp',path)}
+
+export function runGardener(input,output,{compute=analyze,identity=runtimeIdentity()}={}){
+ const started=performance.now(),source=readFileSync(input),sourceHash=digest(source),state=JSON.parse(source);
+ const key=digest(JSON.stringify({version:1,sourceHash,identity}));
+ const priorSnapshot=readOptional(output+'/snapshot.json'),priorLatest=readOptional(output+'/latest.json');
+ const previous=parse(priorSnapshot),latest=parse(priorLatest);
+ let receipt=null;try{receipt=parse(readOptional(output+'/'+receiptFile))}catch(e){if(!(e instanceof SyntaxError))throw e}
+ const verified=receipt?.version===1&&priorSnapshot!==null&&priorLatest!==null&&
+  receipt.snapshotHash===digest(priorSnapshot)&&receipt.latestHash===digest(priorLatest)&&validPrior(previous,latest);
+ if(verified&&receipt.key===key&&receipt.sourceHash===sourceHash&&previous.sourceAsOf===state.asOf){
+  return {decision:'reuse',key,sourceAsOf:state.asOf,ms:performance.now()-started};
+ }
+ if((previous===null)!==(latest===null)||previous&&!validPrior(previous,latest))throw Error('Incomplete prior Gardener state');
+ const {snapshot,result}=compute(state,previous);
+ if(previous?.sourceAsOf===snapshot.sourceAsOf){
+  // A new implementation may recompute ranking on the same observation, but
+  // it must not replace the last observed delta with an empty self-diff.
+  if(JSON.stringify(previous)!==JSON.stringify(snapshot)||
+     (receipt?.sourceHash&&receipt.sourceHash!==sourceHash)||
+     (receipt?.version===1&&!verified))throw Error('Conflicting or damaged same-time Gardener state; require a newer source snapshot');
+  result.delta=latest.delta;
+ }
+ const snapshotBytes=encode(snapshot),latestBytes=encode(result);
+ const nextReceipt={version:1,key,sourceHash,sourceAsOf:state.asOf,snapshotHash:digest(snapshotBytes),latestHash:digest(latestBytes)};
+ mkdirSync(output,{recursive:true});
+ atomic(output+'/snapshot.json',snapshotBytes);
+ atomic(output+'/latest.json',latestBytes);
+ atomic(output+'/'+receiptFile,encode(nextReceipt));
+ return {decision:'analyze',key,sourceAsOf:state.asOf,ms:performance.now()-started,metrics:result.metrics};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [input='editorial/seed-state.json',output='gardener']=process.argv.slice(2);
- const read=p=>JSON.parse(readFileSync(p,'utf8'));
- let previous=null;try{previous=read(output+'/snapshot.json')}catch(e){if(e.code!=='ENOENT')throw e}
- const {snapshot,result}=analyze(read(input),previous);
- if(previous?.sourceAsOf===snapshot.sourceAsOf){console.log('No new source snapshot; preserving last diff');process.exit(0)}
- mkdirSync(output,{recursive:true});
- for(const [name,data] of [['snapshot.json',snapshot],['latest.json',result]]){const p=output+'/'+name;writeFileSync(p+'.tmp',JSON.stringify(data,null,2)+'\n');renameSync(p+'.tmp',p)}
- console.log(JSON.stringify(result.metrics));
+ console.log('GARDENER_TASK '+JSON.stringify(runGardener(input,output)));
 }
