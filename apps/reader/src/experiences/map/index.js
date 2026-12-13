@@ -1,7 +1,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 
 // Island geometry and camera motion are shared with the original vivia. map.
-export function mountMap(panel,record,signal){
+export function mountMap(panel,record,signal,lifecycle){
 const elem=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const host=elem('div');host.id='vivia-project-topic-map';panel.replaceChildren(host);
 const root=host.attachShadow({mode:'open'}), css=elem('style'),header=elem('header');
@@ -15,7 +15,7 @@ const snapshot={pages:record.pages};
 const index=new Map();
 branches.forEach((family,i)=>family.forEach(g=>index.set(g[0].key,i)));
 const empty=()=>({focus:null});
-let path=[empty()],controller;
+let path=[empty()],controller,activeSignal,activateView;
 signal.addEventListener('abort',()=>controller?.abort(),{once:true});
 const panelStyle=`
 :host{display:block;margin:auto;width:100%;box-sizing:border-box;color:var(--vv-ink);background:var(--vv-paper);font:15px/1.6 var(--vv-sans);padding:var(--vv-padding) var(--vv-padding) 30px}
@@ -51,8 +51,9 @@ function display(before,restore){
   const remember=update=>Object.assign(entry,update);
   const map=elem('div');map.hidden=true;
   root.replaceChildren(css,header,map);
-  coast(root,map,{groups,titles,ids,snapshot,base,family,origin,jump,remember,entry,
+  activateView=coast(root,map,{groups,titles,ids,snapshot,base,family,origin,jump,remember,entry,
     depth:path.length-1,fresh:before!==undefined&&before!==family},controller.signal);
+  if(activeSignal&&!activeSignal.aborted)activateView(activeSignal);
   if(before!==undefined){
     const idx=origin>=0?origin:index.get(restore);
     const el=root.querySelectorAll('button.big')[idx];
@@ -60,6 +61,8 @@ function display(before,restore){
   }
 }
 display();
+const onActivate=lifecycle?.onActivate??(start=>start(signal));
+onActivate(next=>{activeSignal=next;activateView(next)});
 return snapshot;
 }
 function coast(shadow,map,data,signal){
@@ -188,7 +191,7 @@ const rare=(j,id)=>matches(j,id).sort((a,b)=>a.ids.length-b.ids.length)[0];
 const name=j=>groups[j][0].name;
 const theme=j=>'p'+((j<data.base.length?j:data.family)%6);
 const majors=groups.map((g,j)=>({b:marker(name(j),'big',()=>pickOrigin(origin===j?-1:j),sets[j].size),j}));
-let W,H,dpr,base,pair,bay,level=0,progress=0,frame=0,colors={},active,lay;
+let W,H,dpr,base,pair,bay,level=0,progress=0,frame=0,colors={},active,lay,suspended=false;
 const edges=[];
 for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
 const ids=[...sets[i]].filter(z=>sets[j].has(z)),s=score(ids.length,sets[i].size,sets[j].size);
@@ -342,7 +345,7 @@ function bindPair(b,o){
     if(!shown){showPair(o);return}
     // Keep the current article while crossing another counter on the way to its link.
     hoverTimer=setTimeout(()=>{
-      if(!signal.aborted&&!frame&&!level&&!root.hidden&&available(o)&&b.isConnected)showPair(o);
+      if(!signal.aborted&&!suspended&&!frame&&!level&&!root.hidden&&available(o)&&b.isConnected)showPair(o);
     },110);
   };
   b.onpointerleave=()=>clearTimeout(hoverTimer);
@@ -661,7 +664,7 @@ function stepDrift(){
 }
 signal.addEventListener('abort',()=>cancelAnimationFrame(drift),{once:true});
 function paint(){
-if(!base||!W||signal.aborted)return;
+if(!base||!W||signal.aborted||suspended)return;
 stepDrift();
 const v=progress,v1=Math.min(1,v),v2=Math.max(0,v-1);
 const cam=lay=(v===0?base:v<=1?camera(base,pair,v):camera(pair,bay,v2)),z=cam.z;
@@ -782,7 +785,7 @@ pager.append(button('前へ',()=>turn(-1)),document.createTextNode(' '+(bay.page
 remember({level,pair:level?pair.ident:'',bay:level===2?bay.title:''});
 }
 function travel(to,started=performance.now()){
-if(to<0||signal.aborted)return;
+if(to<0||signal.aborted||suspended)return;
 cancelAnimationFrame(frame);
 const start=progress,t0=started,ms=Math.abs(to-start)*(Math.max(start,to)>1?670:940);
 level=to;heading();
@@ -930,10 +933,30 @@ function checkSize(){
   if(view.clientWidth&&(view.clientWidth!==W||view.clientHeight!==H||
     dpr!==Math.min(2.5,devicePixelRatio||1)))layout();
 }
-const resize=new ResizeObserver(checkSize);resize.observe(view);
-window.addEventListener('resize',checkSize,{signal});
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors={};layout()},{signal});
-signal.addEventListener('abort',()=>{resize.disconnect();cancelAnimationFrame(frame);clearTimeout(hoverTimer)},{once:true});
+const palette=matchMedia('(prefers-color-scheme:dark)');
+let dark=palette.matches;
+function activateView(activationSignal){
+  const activeSignal=AbortSignal.any([signal,activationSignal]);
+  if(activeSignal.aborted)return;
+  const wasSuspended=suspended;suspended=false;
+  // Settle the selected destination only when it becomes visible again.
+  if(wasSuspended){
+    progress=level;
+    const now=performance.now();
+    for(const m of fleet.values())m.t=now-m.ms-1;
+    if(dark!==palette.matches){colors={};dark=palette.matches;layout()}
+    else{checkSize();paint()}
+    if(level===2)select(active);
+  }
+  const resize=new ResizeObserver(()=>{if(!activeSignal.aborted)checkSize()});resize.observe(view);
+  window.addEventListener('resize',checkSize,{signal:activeSignal});
+  palette.addEventListener('change',()=>{dark=palette.matches;colors={};layout()},{signal:activeSignal});
+  activeSignal.addEventListener('abort',()=>{
+    suspended=true;resize.disconnect();cancelAnimationFrame(frame);frame=0;
+    cancelAnimationFrame(drift);drift=0;clearTimeout(hoverTimer);
+  },{once:true});
+}
+return activateView;
 }
 const done=new WeakSet();
 function labelMap(root){
@@ -979,8 +1002,15 @@ if(!next)return;
 title.textContent=next;
 if(['← 全景','← 周辺'].includes(back.textContent)&&/^\d+記事$/.test(count.textContent))count.textContent='共通'+count.textContent;
 }
-const obs=new MutationObserver(apply);obs.observe(title,{childList:true});signal.addEventListener("abort",()=>obs.disconnect(),{once:true});apply();
+apply();
+return activationSignal=>{
+  const activeSignal=AbortSignal.any([signal,activationSignal]);
+  if(activeSignal.aborted)return;
+  const obs=new MutationObserver(apply);obs.observe(title,{childList:true});
+  activeSignal.addEventListener('abort',()=>obs.disconnect(),{once:true});apply();
+};
 }
-enhance(shadow,map,data,signal);
-labelMap(shadow.getElementById('coastzoom'));
+const activateView=enhance(shadow,map,data,signal);
+const activateLabel=labelMap(shadow.getElementById('coastzoom'));
+return activeSignal=>{activateView(activeSignal);activateLabel?.(activeSignal)};
 }

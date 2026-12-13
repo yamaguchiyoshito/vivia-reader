@@ -222,7 +222,7 @@ color-scheme: only light;
 `;
 // Preserve the shared coordinates in overview and zoom.
 const originalPlan=plan.slice(); for(const preset of outlying)plan.push(...preset[2]);
-export function mountWhole(shadow,all,signal,{readPage,articlePreviewBody,routeExcerpt}){ if(!all.size){shadow.textContent='表示できる駅がありません。';return} const groups=[],presets=[['Intelligent UI',36,originalPlan],...outlying],singles=[],unseen=new Set(all.keys()); const articles=[],belongs=[],styles=[],adj=[],names=[],edges=[],bends={},sort=(i,j)=>all.get(i).title.localeCompare(all.get(j).title,'ja'); for(const [i,n] of all){ articles[i]=[n.title];adj[i]=[...n.near]; if(!unseen.delete(i))continue; if(!n.near.size){singles.push(i);continue} const ids=[i]; for(const j of ids)for(const q of all.get(j).near)if(unseen.delete(q))ids.push(q); const set=new Set(ids); let template=null,best=0; for(const p of presets){
+export function mountWhole(shadow,all,signal,{readPage,articlePreviewBody,routeExcerpt,lifecycle}){ if(!all.size){shadow.textContent='表示できる駅がありません。';return} const groups=[],presets=[['Intelligent UI',36,originalPlan],...outlying],singles=[],unseen=new Set(all.keys()); const articles=[],belongs=[],styles=[],adj=[],names=[],edges=[],bends={},sort=(i,j)=>all.get(i).title.localeCompare(all.get(j).title,'ja'); for(const [i,n] of all){ articles[i]=[n.title];adj[i]=[...n.near]; if(!unseen.delete(i))continue; if(!n.near.size){singles.push(i);continue} const ids=[i]; for(const j of ids)for(const q of all.get(j).near)if(unseen.delete(q))ids.push(q); const set=new Set(ids); let template=null,best=0; for(const p of presets){
 const count=p[2].filter(r=>set.has(r[0])).length; if(count>best){template=p;best=count} } const fixed=new Set(template?.[2].map(r=>r[0])); const head=set.has(template?.[1])?template[1]:ids.slice().sort((a,b)=>all.get(b).near.size-all.get(a).near.size||sort(a,b))[0];
 // Joined networks can share template coordinates. Reflow only the smaller one.
 for(const j of ids)if(!fixed.has(j))all.get(j).point=null; const s=stationPlan(all,head,ids); Object.assign(bends,s.bends); for(const [j,x,y,t] of s.rows)names[j]=t; const name=head===template?.[1]?template[0]:names[head]; groups.push({name,head,first:head,ids:s.rows.map(r=>r[0]),nodes:s.rows,edges:s.edges,rank:template?presets.indexOf(template):999}); } groups.sort((a,b)=>b.ids.length-a.ids.length||a.rank-b.rank||sort(a.first,b.first)); const solo=groups.length; singles.sort(sort); if(singles.length)groups.push({name:'単独駅',head:singles[0],first:singles[0],ids:singles,edges:[]}); groups.forEach((g,k)=>{ for(const i of g.ids)belongs[i]=k; for(const e of g.edges){ if(k>0||g.rank>0)e[2]=6;
@@ -230,7 +230,7 @@ edges.push(e);styles[e[0]]=styles[e[1]]=e[2]; } }); shadow.innerHTML=fullMarkup;
 const C={},paths=()=>routes[which]||[];
 // Keep a few rendered bodies, including the selected station, for this visit only.
 const pane=$('footer'),content=$('.rail-content'),recent=new Map();
-let displayed,previewTimer;
+let displayed,previewTimer,suspended=false;
 function discard(entry){
   entry.abort.abort();
   entry.body.clear();
@@ -280,8 +280,9 @@ function article(i){
   }
   function load(){
     previewTimer=null;
+    if(suspended||signal.aborted||entry.abort.signal.aborted)return;
     entry.started=true;
-    entry.body.render(node).then(()=>{entry.done=true;interim()});
+    entry.body.render(node).then(()=>{if(entry.abort.signal.aborted)return;entry.done=true;interim()});
     interim();
   }
   interim();
@@ -358,7 +359,7 @@ function cancelPan(){
 }
 function pan(){
   panFrame=0;
-  if(!queued||signal.aborted)return;
+  if(!queued||signal.aborted||suspended)return;
   const dx=queued[0]-offset[0],dy=queued[1]-offset[1];
   offset=queued;queued=null;
   if(!dx&&!dy)return;
@@ -427,10 +428,11 @@ function obstacles(){
 }
 function layout(animate=false){
   cancelPan();cancelAnimationFrame(frame);
-  W=board.clientWidth;if(!W||signal.aborted)return;
+  if(signal.aborted||suspended)return;
+  W=board.clientWidth;if(!W)return;
   dpr=Math.min(3,devicePixelRatio||1);paletteColors();
   const prior=snapshot||cur,a=scene();cur=a;moving=true;hits.hidden=true;
-function done(){ moving=false;snapshot=null;resizeCanvas(a.height);paint(a);syncBoxes(a,true);hits.hidden=false; }
+function done(){ frame=0;moving=false;snapshot=null;resizeCanvas(a.height);paint(a);syncBoxes(a,true);hits.hidden=false; }
 if(!animate||!prior||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
 const capture=()=>{const a=document.createElement('canvas');a.width=canvas.width;a.height=canvas.height;a.getContext('2d').drawImage(canvas,0,0);return a}; const before=capture();resizeCanvas(a.height);paint(a);const after=capture(); resizeCanvas(prior.height);ctx.clearRect(0,0,W,H);ctx.drawImage(before,0,0,before.width/dpr,before.height/dpr);
 // Crossfade context only. Stations and bends share a single affine interpolation.
@@ -464,5 +466,30 @@ const move=board.onpointermove; board.onpointermove=e=>{ if(drag?.id===e.pointer
   if(e.key==='Escape'){if(zoom>1)zoomTo(1);else show(0,groups[0].first);}
 };
 show(0,baseId,false);
-const resize=new ResizeObserver(()=>{if(board.clientWidth!==W){resetScale();zoomUI();layout()}}); resize.observe(board); signal.addEventListener('abort',()=>{resize.disconnect();cancelAnimationFrame(frame)},{once:true}); window.addEventListener('resize',()=>{resetScale();zoomUI();layout()},{signal}); matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{delete C.ink;layout()},{signal}); }
+const palette=matchMedia('(prefers-color-scheme:dark)');
+let dark=palette.matches;
+const onActivate=lifecycle?.onActivate??(start=>start(signal));
+onActivate(activeSignal=>{
+  const returning=suspended;suspended=false;
+  function checkSize(){if(!activeSignal.aborted&&board.clientWidth&&board.clientWidth!==W){resetScale();zoomUI();layout()}}
+  if(returning){
+    if(dark!==palette.matches){dark=palette.matches;delete C.ink}
+    if(board.clientWidth&&board.clientWidth!==W){resetScale();zoomUI()}
+    layout();footer();
+  }
+  const resize=new ResizeObserver(checkSize);resize.observe(board);
+  window.addEventListener('resize',checkSize,{signal:activeSignal});
+  palette.addEventListener('change',()=>{dark=palette.matches;delete C.ink;layout()},{signal:activeSignal});
+  activeSignal.addEventListener('abort',()=>{
+    suspended=true;resize.disconnect();cancelAnimationFrame(frame);frame=0;
+    const pointer=drag?.id;cancelPan();
+    if(pointer!=null&&board.hasPointerCapture(pointer))board.releasePointerCapture(pointer);
+    clearTimeout(previewTimer);previewTimer=null;
+    for(const [key,entry] of recent){
+      if(entry.done&&!entry.failed)continue;
+      discard(entry);recent.delete(key);if(displayed===entry)displayed=null;
+    }
+  },{once:true});
+});
+}
 // end vivia-rail-overview v2
