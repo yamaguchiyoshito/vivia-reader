@@ -6,11 +6,11 @@ import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {chromium} from 'playwright';
 import {startFormationExperience} from '../../pie/core/formation-experience-server.mjs';
-import {populateFormationExperience} from '../../tests/pie-formation-experience-fixture.mjs';
+import {populateFormationExperience,populateSemanticLinks,at,later} from '../../tests/pie-formation-experience-fixture.mjs';
 const dir=mkdtempSync(join(tmpdir(),'pie-browser-fixture-')),key=randomBytes(32);
 let browser,app;
 try{
- populateFormationExperience(dir,key);populateFormationExperience(dir,key,{second:true});app=await startFormationExperience(dir,key);
+ populateFormationExperience(dir,key);populateSemanticLinks(dir,key,at);populateFormationExperience(dir,key,{second:true});populateSemanticLinks(dir,key,later);app=await startFormationExperience(dir,key);
  browser=await chromium.launch({headless:true});
  for(const width of [390,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[],external=[];
@@ -41,8 +41,23 @@ try{
   await page.locator('#snapshot').selectOption({index:1});
   await page.locator('#status').filter({hasText:'過去の時点・履歴（閲覧専用）'}).waitFor();
   assert.equal(await page.locator('.review-form').count(),0);
+  await page.getByRole('button',{name:'意味的接続',exact:true}).click();
+  await page.getByRole('heading',{name:'意味的接続の探索・本人レビュー'}).waitFor();
+  await page.locator('#links .semantic-link-card details summary').first().click();
+  await page.locator('#links .semantic-link-card blockquote').first().waitFor();
+  if(width===1440){
+   const form=page.locator('.semantic-review-form').first();
+   await form.locator('select').selectOption('accept');await form.locator('input[type=checkbox]').check();await form.getByRole('button',{name:'接続の判断を保存'}).click();
+   await page.getByText('接続に対する本人の判断を保存しました。').waitFor();
+   await page.locator('#link-filter').selectOption('accepted_by_self');
+   await page.locator('#links .semantic-link-card .tag').filter({hasText:/^本人承認$/}).first().waitFor();
+   assert.equal(await page.locator('#links .semantic-link-card').count(),1);
+  }
+  await page.locator('#link-snapshot').selectOption({index:1});
+  await page.locator('#status').filter({hasText:'過去の接続・古い解析（閲覧専用）'}).waitFor();
+  assert.equal(await page.locator('.semantic-review-form').count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   await page.close();
  }
- console.log('PIE local browser smoke passed: 390 / 768 / 1440, time controls, evidence, explicit review, historical read-only, no external requests.');
+ console.log('PIE local browser smoke passed: 390 / 768 / 1440, time controls, evidence, explicit review, historical read-only, semantic link review, no external requests.');
 }finally{if(browser)await browser.close();if(app)await app.close();key.fill(0);rmSync(dir,{recursive:true,force:true})}

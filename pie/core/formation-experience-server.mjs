@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {PrivateStore,privateDirectory,keyFromHex} from './private-store.mjs';
 import {experienceCatalog,experienceView,experienceEvidence,experienceReviews,experiencePrepareReview,experienceSubmitReview} from './formation-experience-model.mjs';
+import {experienceLinkCatalog,experienceLinkView,experienceSubmitLinkReview} from './formation-link-experience.mjs';
 const assets=new Map([
  ['/', ['index.html','text/html; charset=utf-8']],
  ['/app.mjs',['app.mjs','text/javascript; charset=utf-8']],
@@ -14,6 +15,9 @@ const assets=new Map([
 ]);
 const actions=new Map([
  ['/api/catalog',s=>experienceCatalog(s)],
+ ['/api/link-catalog',s=>experienceLinkCatalog(s)],
+ ['/api/links',(s,b)=>experienceLinkView(s,b)],
+ ['/api/link-review',(s,b)=>experienceSubmitLinkReview(s,b,new Date().toISOString())],
  ['/api/view',(s,b)=>experienceView(s,b)],
  ['/api/evidence',(s,b)=>experienceEvidence(s,b)],
  ['/api/reviews',(s,b)=>experienceReviews(s,b)],
