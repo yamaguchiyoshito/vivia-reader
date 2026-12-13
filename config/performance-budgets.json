@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "status": "proposed",
+  "baselineCommit": "8721d1e3d3d689afa8ff189fb0f588503d007778",
+  "policy": "Baseline measurements are required before thresholds become blocking; semantic and privacy invariants are mandatory from the start.",
+  "scenarios": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2
+    },
+    "tabs": {
+      "cycles": 20,
+      "sequence": [
+        "shidoku",
+        "rail",
+        "map",
+        "wandering",
+        "rain",
+        "ripple",
+        "shoreline",
+        "shoka",
+        "trail",
+        "islands",
+        "discovery",
+        "observe"
+      ]
+    },
+    "animation": {
+      "warmupSeconds": 5,
+      "sampleSeconds": 30,
+      "repetitions": 5
+    },
+    "knowledge": {
+      "syntheticCorpusSizes": [
+        500,
+        1000,
+        5000,
+        10000
+      ],
+      "changedRatios": [
+        0,
+        0.01,
+        0.1
+      ]
+    },
+    "pie": {
+      "syntheticEvidenceSizes": [
+        1000,
+        10000,
+        50000
+      ]
+    }
+  },
+  "targets": [
+    {
+      "metric": "reader_shell_js_gzip",
+      "unit": "bytes",
+      "max": 30720
+    },
+    {
+      "metric": "unneeded_experience_requests",
+      "unit": "count",
+      "max": 0
+    },
+    {
+      "metric": "warm_tab_switch_p95",
+      "unit": "ms",
+      "max": 100
+    },
+    {
+      "metric": "frame_interval_p95_desktop",
+      "unit": "ms",
+      "max": 16.7
+    },
+    {
+      "metric": "frame_interval_p95_constrained",
+      "unit": "ms",
+      "max": 33.3
+    },
+    {
+      "metric": "hidden_experience_render_calls",
+      "unit": "count",
+      "max": 0
+    },
+    {
+      "metric": "retained_heap_growth_after_warm_cycles",
+      "unit": "percent",
+      "max": 10
+    },
+    {
+      "metric": "unchanged_article_body_fetches",
+      "unit": "count",
+      "max": 0
+    },
+    {
+      "metric": "unchanged_code_full_test_runs_per_data_refresh",
+      "unit": "count",
+      "max": 0
+    },
+    {
+      "metric": "identical_fingerprint_rebuilds",
+      "unit": "count",
+      "max": 0
+    }
+  ]
+}
