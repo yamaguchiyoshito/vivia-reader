@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#537f78"/></marker><style>text{font-family:'Noto Sans JP',sans-serif;fill:#34434a}.title{font-size:34px;font-weight:700}.h{font-size:25px;font-weight:700}.t{font-size:19px}.s{font-size:16px;fill:#64748b}.box{fill:#fff;stroke:#b9c7c0;stroke-width:2}.green{fill:#eaf1ed;stroke:#537f78;stroke-width:2}.gold{fill:#f5efe3;stroke:#b38b56;stroke-width:2}.line{stroke:#537f78;stroke-width:3;fill:none;marker-end:url(#arr)}.muted{stroke:#94a3b8;stroke-width:2;fill:none}</style></defs><rect width="1600" height="1000" fill="#fafaf7"/>
+<text x="800" y="65" class="title" text-anchor="middle">Knowledge Gardener — Candidate Extraction</text>
+<rect x="520" y="115" width="560" height="115" rx="16" class="green"/><text x="800" y="160" class="h" text-anchor="middle">editorial/seed-state.json</text><text x="800" y="200" class="s" text-anchor="middle">ページID・本文ハッシュ・特徴語・タグ・リンク</text>
+<path d="M800 230 V290" class="line"/>
+<rect x="120" y="300" width="400" height="140" rx="16" class="box"/><text x="320" y="350" class="h" text-anchor="middle">構造分析</text><text x="320" y="390" class="s" text-anchor="middle">連結成分・孤立・リンク差分・距離</text>
+<rect x="1080" y="300" width="400" height="140" rx="16" class="box"/><text x="1280" y="350" class="h" text-anchor="middle">特徴語分析</text><text x="1280" y="390" class="s" text-anchor="middle">IDF重み・コサイン類似度・更新日時</text>
+<path d="M650 230 L320 295" class="line"/><path d="M950 230 L1280 295" class="line"/>
+<path d="M520 370 H640" class="line"/><path d="M1080 370 H960" class="line"/>
+<rect x="600" y="500" width="400" height="125" rx="16" class="gold"/><text x="800" y="550" class="h" text-anchor="middle">候補生成</text><text x="800" y="590" class="s" text-anchor="middle">接続・媒介・再活性化・探索</text>
+<path d="M320 440 L650 495" class="line"/><path d="M1280 440 L950 495" class="line"/>
+<rect x="600" y="700" width="400" height="130" rx="16" class="green"/><text x="800" y="750" class="h" text-anchor="middle">ChatGPTによる意味評価</text><text x="800" y="790" class="s" text-anchor="middle">新しい操作・説明力・移植可能性</text>
+<path d="M800 625 V695" class="line"/>
+<text x="800" y="900" class="t" text-anchor="middle">機械的類似度は候補抽出に使い、意味的正しさの証明には使わない</text>
+</svg>
