@@ -31,3 +31,25 @@ The hourly observation still collects the current data and preserves the existin
 Only the main scheduled and successful seed-sync-triggered publication runs may reuse an exact main cache hit with a matching valid receipt. Push and manual runs force full verification. Cache miss, expiry, malformed receipt, missing file or mismatched input performs full tests and browser smoke. Save a receipt only after successful full verification and rechecking the fingerprint. PR CI tests decisions using fixtures; it never seeds the main receipt cache. A cache receipt is trusted within the main Actions trust boundary and contains hashes only; it is not an attestation or persistent release record. If an existing immutable cache entry is malformed, full tests continue until eviction or manual deletion. Fresh staging remains mandatory, so a cache hit cannot serve stale site files.
 
 This removes repeated browser setup and model validation on unchanged observation-only refreshes without changing schedules or skipping observation schema checks. Durable runtime savings are not yet measured. Separation of collection/publish, race-safe shared-state persistence, content-based derived-output caching and observation-specific browser coverage remain follow-up work. Do not mark R03 complete on the basis of this change alone.
+
+## R03-B1: independent deterministic derived-output cache (implementation candidate)
+
+R03-A main push [run 49062064403](https://github.com/yamaguchiyoshito/vivia-reader/actions/runs/49062064403) succeeded, recorded a cold validation miss and saved its verification receipt. A real scheduled receipt hit is still unmeasured.
+
+Fragments and seeds now have separate content keys. Fragments depend on landscape and stored body JSON plus their implementation. Synced seeds depend on editorial/seed-state.json (including its asOf) and seed compiler/model; bootstrap seeds instead depend on landscape, shelf, connections and stored body JSON. Both keys cover the shared stage/cache/layout code and Node/ICU/Unicode/locale/platform identity. View counts, unrelated Reader code and other inputs are excluded unless they change an actual dependency. Adding/removing a body, changing rules or changing asOf invalidates the relevant task. Do not freeze the source timestamp for performance: it affects seed age and Gardener temporal ranking.
+
+The cache contains only the explicitly generated public JSON bytes, encoded with their checksums, task name and key. When enabled, restore uses an exact key without fallback prefixes; staged JSON is verified on every hit (including seed mirror equality, mode/source time, and fragment source offsets). Missing, malformed or mismatched content rebuilds using the current generators. An unavailable cache service cannot block the normal build. No cache envelope, editorial state or private content is deployed. Full artifact verification and fresh observation checks still apply. Cache entries are saved by main only after successful verification; PR tests use local fixtures and do not populate production caches. Rebuilds remain the default for local/preview builds unless a cache directory is explicitly supplied.
+
+Measure task wall time, decision and output bytes via DERIVED_TASK. Compare full cold and warm staged output paths/hashes and exercise independent invalidation and corruption recovery. These timings exclude GitHub cache transport, so net workflow improvement must be measured after deployment. The remote cache is disabled by default: set the repository Actions variable VIVIA_DERIVED_REMOTE_CACHE=true only for a measured trial. Local explicit cache reuse is available independently. The existing derivation path remains the default on production runners, avoiding extra network steps where the measured compute saving is below transport overhead. A separate follow-up will eliminate duplicate sync/derive work without changing observation-time semantics. R03 is not complete.
+
+### Observed local result (2026-12-13)
+
+[PR CI run 49062449947](https://github.com/yamaguchiyoshito/vivia-reader/actions/runs/49062449947) at 7ea9f507f172508244948305f5d3c620bb724eea: 144 staged files matched byte for byte across cold, warm, missing and corrupted cache cases. Single recorded cold/warm pair (task-local elapsed time, milliseconds, excludes cache transport and fingerprint planning):
+
+| Task | Cold (build + local cache write) | Warm (read + verify) | Saved |
+|---|---:|---:|---:|
+| Fragments | 66.99 | 11.55 | 55.44 |
+| Seeds | 580.65 | 68.49 | 512.16 |
+| Total | 647.64 | 80.04 | 567.60 |
+
+This is not a p95, and cold includes cache write rather than the previous uncached production baseline. The sub-second saving does not justify enabling two remote cache operations on every hourly run without end-to-end evidence. Compare total job time including restore/save and cache-hit rates before enabling it. No repository variable was changed by this PR.
