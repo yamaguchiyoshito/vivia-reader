@@ -2,10 +2,11 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04c1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04d1';
+
+import { createExperienceLifecycle } from './lifecycle.js?v=r04d1';
 
 const panels = new Map();
-const loads = new Map();
 const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
 
 function show() {
@@ -26,28 +27,30 @@ function show() {
   if (a.left < n.left) strip.scrollLeft -= n.left-a.left+4;
   else if (a.right > n.right) strip.scrollLeft += a.right-n.right+4;
   document.title = entry.title + ' | vivia.';
-  if (resumeId) loads.get('shidoku')?.abort();
-  else if (loads.has(tab)) return;
-  const panel = panels.get(tab);
-  const controller = new AbortController();
-  loads.set(tab, controller);
-  const status = document.createElement('p');
-  status.className = 'status';
-  status.setAttribute('role', 'status');
-  status.textContent = '記事を読み込み中…';
+  lifecycle.select(entry,panels.get(tab),resumeId);
+}
+
+function statusFor(panel,message){
+  const status=document.createElement('p');
+  status.className='status';
+  status.setAttribute('role','status');
+  status.textContent=message;
   panel.replaceChildren(status);
-  mountExperience(entry, panel, controller.signal, resumeId,context).catch(error => {
-    if (controller.signal.aborted || loads.get(tab) !== controller) return;
-    console.error('vivia-reader: '+tab+' mount failed',error);
-    controller.abort();
-    loads.delete(tab);
-    status.textContent = entry.errorMessage;
-    const retry = document.createElement('button');
-    retry.textContent = '再読み込み';
+  return status;
+}
+const lifecycle=createExperienceLifecycle({
+  mount(entry,panel,scope,resumeId){
+    statusFor(panel,'記事を読み込み中…');
+    return mountExperience(entry,panel,scope.signal,resumeId,{...context,lifecycle:scope});
+  },
+  onError(entry,panel,error){
+    console.error('vivia-reader: '+entry.id+' mount failed',error);
+    const status=statusFor(panel,entry.errorMessage);
+    const retry=document.createElement('button');
+    retry.textContent='再読み込み';
     const recovery=retryFor(entry,error);
-    retry.onclick = recovery!=='remount'?()=>{
-      // Failed module imports remain cached within the current document. Reload with
-      // a fresh navigation URL so the updated entrypoint is fetched as well.
+    retry.onclick=recovery!=='remount'?()=>{
+      // Failed ESM imports are cached for this document.
       if(recovery==='replace'){
         const retryURL=new URL(location.href);retryURL.searchParams.set('retry',Date.now().toString(36));location.replace(retryURL.href);
       }else location.reload();
@@ -57,9 +60,12 @@ function show() {
       const details=document.createElement('details'),summary=document.createElement('summary'),message=document.createElement('small');
       summary.textContent='読み込みエラーの詳細';message.textContent=String(error?.message??error);details.append(summary,message);status.append(details);
     }
-    panel.replaceChildren(status);
-  });
-}
+  }
+});
+window.addEventListener('pagehide',event=>{
+  // Preserve the instance and listeners when the document enters the back-forward cache.
+  if(!event.persisted)lifecycle.disposeAll();
+});
 
 // The discovery view can start from the article most recently read in this tab.
 window.addEventListener(passageChange, event => {

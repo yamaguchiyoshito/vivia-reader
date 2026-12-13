@@ -12,7 +12,7 @@ export function retryFor(entry,error){
 }
 const freeze=Object.freeze;
 const plan=(sources,load)=>freeze({sources:freeze(sources),load});
-const single=name=>plan([name],ctx=>ctx.snapshot(name));
+const single=name=>plan([name],(ctx,signal)=>ctx.snapshot(name,signal));
 function composed(id,names,importModel,compose){
   return plan(names,ctx=>ctx.memo(id,()=>Promise.all([loadModule(importModel),...names.map(name=>ctx.snapshot(name))])
     .then(([module,...data])=>compose(module,...data))));
@@ -26,7 +26,7 @@ const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
   if(signal.aborted)return;
-  return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0]),()=>ctx.snapshot(seedSources[1]),signal);
+  return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0],signal),()=>ctx.snapshot(seedSources[1],signal),signal);
 });
 // The observe module owns the independently refreshed analytics reads.
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
@@ -63,8 +63,8 @@ export const EXPERIENCES=freeze([
   experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04c1'),relations,mountScene),
   experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020-r04c1'),relations,mountScene),
   experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020-r04c1'),relations,mountScene),
-  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020'),observation,
-    (m,panel)=>m.mount(panel))
+  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020-r04d1'),observation,
+    (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);
 const byId=new Map(EXPERIENCES.map(entry=>[entry.id,entry]));
 export const DEFAULT_EXPERIENCE=EXPERIENCES[0].id;
