@@ -13,14 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
-M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3以降の形成推論・レビューは計画段階。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4以降の系譜・レビュー等は計画段階。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -472,3 +472,20 @@ node pie/core/build-formation-signals.mjs --store-dir "$HOME/.local/share/pie"
 ```
 
 The command uses committed Evidence, validates the source registry/fingerprints and writes formation-signals.enc.json under the existing lock and separate AES-GCM AAD. It outputs counts only. Lexical cache keys include evidence identity, revision, body hash, rules and extractor version; semantic analysis keys additionally include proposals and producer versions. Semantic proposals are validated each run, not called by the engine. Independent support units are recomputed globally, not cached. Unknown/curated/other-authored/AI-generated data and explicit quote/code spans cannot supply direct formation signals; pasted text cannot be reliably distinguished in all cases. Source creation/publication/modification dates and ingestion time are kept separately; newest source metadata is a conservative version bound, not a formation date. Evidence ingested after as_of is excluded from the knowledge-time snapshot. Unavailable or undated records do not establish mental absence. This is a candidate signal index, not formation history, objective trajectories or a confirmed profile. No actual personal dataset has been benchmarked by this implementation.
+
+
+## M8.3 Formation Reconstruction
+
+After building formation signals, run:
+
+```sh
+node pie/core/build-formation.mjs --store-dir "$HOME/.local/share/pie"
+# Optional: compare with the current local M5 dividual graph.
+node pie/core/build-formation.mjs --store-dir "$HOME/.local/share/pie" --with-dividuals
+```
+
+Optional private formation-reconstruction.json (0600): {"cutoffs":["2020-12-31T23:59:59.999Z"],"policy":{"minUnits":5,"minSpanDays":90,"minObjectiveUnits":2,"minCommitmentUnits":2,"windowDays":[30,90,365],"minWindowUnits":2,"minDivergence":0.25}}. Cutoffs are UTC ISO times no later than the input signal snapshot; default is an adaptive monthly grid up to 120 points including current source time.
+
+Every prefix has a retrospective view (evidence available at signal snapshot knowledge time) and known_at_cutoff view (also excludes Evidence observed after the cutoff). Both use today's frozen lexical rules, exclude undated or future-version evidence and all semantic proposals, and recompute support-unit deduplication within the prefix. Neither is a claim about actual historical mental state or the extractor that existed at that time. Each object trajectory is a hypothesis, not a dividual. A formation candidate additionally needs recurring near context+method, repeated objective, independent commitment signals and span gates. Objective distributions use distinct units in adjacent windows, excluding units crossing both windows; JSD is a change candidate, not a replacement or causal claim. Sparse windows do not emit a shift. Coverage is recorded, never used to infer absence.
+
+Optional backward search uses current M5 candidate evidence to find matching lexical/semantic keys, preserving object-only matches as weak candidates and comparing with forward results. It never modifies forward prefixes. Pilot feedback IDs are not automatically reconciled with M5 IDs. Event proposals carry exact evidence anchors and conservative inferred date bounds; they are not automatically appended to M8.1 or confirmed. The encrypted formation-reconstruction.enc.json keeps hash-chained snapshots including the signal catalog, two-clock prefixes, backward candidates and competing hypotheses. Identical profiles are a no-op; changed snapshots require increasing recorded_at. Read of the current history rejects stale parent hashes. Prior snapshots remain inspectable with allowStale. No external calls or real-data processing by CI. The current implementation is a deterministic baseline with full prefix recomputation; measured large-corpus incremental processing and semantics beyond explicit keys are deferred.
