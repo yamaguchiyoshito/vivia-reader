@@ -21,17 +21,17 @@ export function keyFromHex(hex){
  if(typeof hex!=='string'||! /^[0-9a-f]{64}$/i.test(hex))throw Error('Set a 32-byte store key');
  return Buffer.from(hex,'hex');
 }
-function seal(state,key){
- const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);c.setAAD(aad);
+function seal(state,key,associated=aad){
+ const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);c.setAAD(associated);
  const data=Buffer.concat([c.update(JSON.stringify(state),'utf8'),c.final()]);
  return JSON.stringify({version:1,iv:iv.toString('base64'),tag:c.getAuthTag().toString('base64'),ciphertext:data.toString('base64')})+'\n';
 }
-function unseal(envelope,key){
+function unseal(envelope,key,associated=aad){
  const e=JSON.parse(envelope);
  if(e.version!==1)throw Error('Unsupported store version');
  const iv=Buffer.from(e.iv,'base64'),tag=Buffer.from(e.tag,'base64');
  if(iv.length!==12||tag.length!==16)throw Error('Invalid encrypted envelope');
- const d=createDecipheriv('aes-256-gcm',key,iv);d.setAAD(aad);d.setAuthTag(tag);
+ const d=createDecipheriv('aes-256-gcm',key,iv);d.setAAD(associated);d.setAuthTag(tag);
  return JSON.parse(Buffer.concat([d.update(Buffer.from(e.ciphertext,'base64')),d.final()]).toString('utf8'));
 }
 export function readSecure(path){
@@ -84,6 +84,24 @@ export class PrivateStore{
   // Evidence and its cursor commit in the same authenticated, atomically replaced snapshot.
   atomicWrite(this.#dir,this.#file,seal({version:1,records:this.#store.all(),sync:Object.fromEntries(next)},this.#key));
   this.#sync=next;
+ }
+ saveGraph(graph){
+  this.#check();
+  if(graph?.privacy!=='private'||graph.schema_version!==1||typeof graph.engine_version!=='string'||!Array.isArray(graph.nodes)||!Array.isArray(graph.relations)||!Array.isArray(graph.signals)||!Array.isArray(graph.assertions))throw Error('Invalid graph snapshot');
+  const ids=new Set(this.#store.all().map(e=>e.evidence_id)),nodes=new Set();
+  for(const n of graph.nodes){if(!validateContract('node',n)||nodes.has(n.node_id)||n.evidence_refs.some(id=>!ids.has(id)))throw Error('Invalid graph node');nodes.add(n.node_id)}
+  for(const r of graph.relations)if(!validateContract('relation',r)||!nodes.has(r.subject_ref)||!nodes.has(r.object_ref)||r.evidence_refs.some(id=>!ids.has(id)))throw Error('Invalid graph relation');
+  for(const s of graph.signals)if(!validateContract('signal',s)||s.evidence_refs.some(id=>!ids.has(id)))throw Error('Invalid graph signal');
+  for(const a of graph.assertions)if(!validateContract('assertion',a)||!nodes.has(a.object_ref)||[...a.supporting_evidence_refs,...a.contradicting_evidence_refs].some(id=>!ids.has(id)))throw Error('Invalid graph assertion');
+  atomicWrite(this.#dir,join(this.#dir,'interest-graph.enc.json'),seal(graph,this.#key,Buffer.from('PIE interest graph v1')));
+ }
+ readGraph(){
+  this.#check();
+  const path=join(this.#dir,'interest-graph.enc.json');
+  if(!lstatOrNull(path))return null;
+  const graph=unseal(readSecure(path),this.#key,Buffer.from('PIE interest graph v1'));
+  if(graph?.privacy!=='private'||graph.schema_version!==1)throw Error('Invalid graph snapshot');
+  return graph;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
