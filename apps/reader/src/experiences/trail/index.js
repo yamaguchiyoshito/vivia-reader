@@ -1,4 +1,4 @@
-import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js?v=r04c1';
+import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js?v=r04d2b2';
 import {sourceURL as url} from '../../data/articles.js?v=r04c1';
 
 function buildProjectGraph(records) {
@@ -136,7 +136,7 @@ const routeCss=`
   .route-vertical .route-stop::after{top:50%}
   @media(max-width:700px){.route-tools{padding:12px}.route-row{grid-template-columns:1fr;gap:3px}.route-quote{font-size:14px}.route-ehead h3{font-size:18px}}
 `;
-function projectRouteView(graph, model, setSummary){
+function projectRouteView(graph, model, setSummary,lifecycle){
   const wrapper=el('div');wrapper.className='route';
   const book=routePages(graph);
   if(!book.total){
@@ -178,8 +178,13 @@ function projectRouteView(graph, model, setSummary){
   const compact=matchMedia('(max-width:700px)');
   let length=0;
   function orient(){wrapper.classList.toggle('route-vertical',compact.matches||length>4);}
-  compact.addEventListener('change',orient);
-  const preview=routeArticlePreview(wrapper, model.readArticle, 'trail-preview');
+  const lifetime=new AbortController();
+  const onActivate=lifecycle?.onActivate??(start=>start(lifetime.signal));
+  onActivate(activeSignal=>{
+    const signal=AbortSignal.any([activeSignal,lifetime.signal]);
+    orient();compact.addEventListener('change',orient,{signal});
+  });
+  const preview=routeArticlePreview(wrapper, model.readArticle, 'trail-preview',lifecycle);
   function citation(source, target, slot) {
     const match = model.outgoing.get(source.id)?.get(target.id);
     const link = el('a');
@@ -222,12 +227,12 @@ function projectRouteView(graph, model, setSummary){
 
   }
   draw();
-  return {wrapper,dispose(){preview.dispose();compact.removeEventListener('change',orient);}};
+  return {wrapper,dispose(){lifetime.abort();preview.dispose();}};
 }
 
-export function mount(panel, model, signal) {
+export function mount(panel, model, signal,lifecycle) {
   const {body, setSummary} = frame(panel, '道筋', routeCss);
-  const view = projectRouteView(buildProjectGraph(model.pages), model, setSummary);
+  const view = projectRouteView(buildProjectGraph(model.pages), model, setSummary,lifecycle);
   body.append(view.wrapper);
   signal.addEventListener('abort', () => view.dispose(), {once: true});
 }

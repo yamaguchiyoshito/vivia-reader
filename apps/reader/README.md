@@ -60,3 +60,5 @@ The lifecycle manager retains mounted view state on tab switches and discards un
 Ambient scenes register active-only observers and event listeners using `scope.onActivate(activeSignal => …)`. Setup is repeated on activation; abort must synchronously cancel frames and disconnect observers. Preserve model state and use mount lifetime for persistent DOM handlers. This contract currently covers rain, ripple, wandering and shoreline; the remaining views are not migrated yet.
 
 Map, rail and trial reading use activation-scoped resize observers and cancel pending navigation work on suspension. The map combines activation with nested-view lifetime; trial reading preserves the center sheet and retries missing neighbors on return. Do not remount solely to resume an observer or request.
+
+Shared relation previews, storage reconciliation and fullscreen document listeners are activation-scoped. Close a transient preview or dialog when suspended; retain selection/history and completed article data. Local DOM handlers remain mount-scoped. External image loads already started by the browser are not guaranteed to abort.

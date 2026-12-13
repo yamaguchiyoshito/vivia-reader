@@ -198,6 +198,39 @@ try{
       console.log('READER_NAVIGATION_LIFECYCLE '+JSON.stringify({scenes:3,activeResizeObservers:1,suspendedResizeObservers:0,retained:true,readerPassage:true}));
     }finally{await page.close()}
   }
+  // Shared previews, comparison state and fallback fullscreen survive route suspension safely.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        Object.defineProperty(document,'fullscreenEnabled',{get:()=>false});
+      });
+      await page.goto(base+'/#trail');await ready(page,entry('trail'));
+      const trigger=page.locator('#trail .route-title').first();
+      await trigger.focus();
+      await page.waitForFunction(()=>{const p=document.querySelector('#trail').firstElementChild.shadowRoot.querySelector('#trail-preview');return p&&!p.hidden});
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      assert.equal(await page.locator('#trail #trail-preview').evaluate(e=>e.hidden),true);
+      await page.evaluate(()=>location.hash='trail');await ready(page,entry('trail'));
+      await trigger.focus();
+      await page.waitForFunction(()=>!document.querySelector('#trail').firstElementChild.shadowRoot.querySelector('#trail-preview').hidden);
+      await page.evaluate(()=>location.hash='discovery');await ready(page,entry('discovery'));
+      const names=await page.locator('#discovery .discovery-page h3').allTextContents();
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      await page.evaluate(()=>location.hash='discovery');await ready(page,entry('discovery'));
+      assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
+      await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
+      const button=page.locator('#shoreline .world-fullscreen');
+      await button.click();
+      await page.waitForFunction(()=>document.querySelector('#shoreline .world-expanded').open);
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      assert.equal(await page.locator('#shoreline .world-expanded').evaluate(e=>e.open),false);
+      await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
+      assert.equal(await button.getAttribute('aria-pressed'),'false');
+      assert.deepEqual(errors,[]);
+      console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true}));
+    }finally{await page.close()}
+  }
   // Newly lazy entry modules must recover from an initial failed import.
   for(const id of ['shidoku','rail']){
     const {page}=await createPage();

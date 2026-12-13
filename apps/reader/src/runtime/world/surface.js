@@ -1,7 +1,7 @@
 import {createAmbientClock,atmosphericState} from '../animation/ambient.js';
 import {readPage,routeExcerpt,sourceURL} from '../../data/articles.js?v=r04c1';
 import {clamp} from './encounter.js';
-import {bindFullscreen} from '../fullscreen/index.js?v=1';
+import {bindFullscreen} from '../fullscreen/index.js?v=r04d2b2';
 const icons={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="m9 5 11 7-11 7z"/>',history:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2"/>',reset:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7"/>',up:'<path d="m5 15 7-7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
 export function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 export function control(label,icon,action){
@@ -27,7 +27,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
  function running(){return drawable()&&!paused&&!reduce.matches&&!dialog.open}
  function paint(now=performance.now()){if(signal.aborted||lifecycle?.active===false||panel.hidden||document.hidden||!dimensions())return;render({ctx,W,H,t:clock.seconds,now,staticMode:paused||reduce.matches})}
  function frame(now){raf=0;if(!running()){clock.pause();onStop();return}clock.tick(now);paint(now);raf=requestAnimationFrame(frame)}
- function sync(){if(!started||signal.aborted||lifecycle?.active===false)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())void fullscreen.toggle();if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=requestAnimationFrame(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
+ function sync(){if(!started||signal.aborted||lifecycle?.active===false)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())fullscreen.close();if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=requestAnimationFrame(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
  // For standalone legacy mounts retain the old hidden-panel observation contract.
  const onActivate=lifecycle?.onActivate??(start=>start(signal));
  function observeSurface(activeSignal){
@@ -41,7 +41,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
    visible=false;io.disconnect();ro.disconnect();mo?.disconnect();
    if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();onStop();clearReading();
    if(dialog.open)dialog.close();
-   if(fullscreen?.isExpanded()&&!signal.aborted)void fullscreen.toggle();
+   if(fullscreen?.isExpanded()&&!signal.aborted)fullscreen.close();
   },{once:true});
   sync();
  }
@@ -66,7 +66,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
  function start(opts){
   render=opts.render;onStop=opts.onStop??onStop;onResume=opts.onResume??onResume;onStatic=opts.onStatic??onStatic;
   const full=node('button','world-control world-fullscreen');full.type='button';controls.append(full);
-  fullscreen=bindFullscreen({scene,root:panel,expanded,button:full,signal,blocked:()=>dialog.open,
+  fullscreen=bindFullscreen({scene,root:panel,expanded,button:full,signal,lifecycle,blocked:()=>dialog.open,
    onChange:()=>{if(!panel.hidden){paint();sync()}},onError:()=>{announce.textContent='全画面表示を切り替えられませんでした。'}});
   // A nested article dialog owns Escape; do not let the outer viewport dialog close with it.
   expanded.addEventListener('cancel',e=>{if(dialog.open)e.preventDefault()},{signal});
