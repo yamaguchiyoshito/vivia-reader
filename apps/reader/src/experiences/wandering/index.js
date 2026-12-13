@@ -1,7 +1,7 @@
 import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './design/tokens.js?v=vds0150-landscape5';
 import {createWalk,distance} from './model/walk.js?v=vds0150-landscape5';
 import {articleProjection} from './model/visibility.js?v=vds0150-landscape5';
-import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5';
+import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5-r04e2b';
 import {clamp,projectPoint} from './model/geometry.js?v=vds0150-landscape5';
 import {makeSurface,node,control,drawSky,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a';
 const DEG=180/Math.PI;

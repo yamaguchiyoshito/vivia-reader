@@ -1,0 +1,44 @@
+name: Wandering depth comparison
+on:
+  pull_request:
+    paths:
+      - 'apps/reader/src/experiences/wandering/**'
+      - 'tools/render-profile/terrain-depth-compare.mjs'
+      - '.github/workflows/wandering-depth-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: startsWith(github.head_ref, 'refactor/04e2b1-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage paired public revisions
+        env:
+          BASE_SHA: 94aea8403f7ce292f3b784347097893db4b7b37f
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before-source" "$BASE_SHA"
+          (cd "$RUNNER_TEMP/before-source" && node tools/build/stage-site.mjs "$RUNNER_TEMP/before-site")
+          node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Compare exact stationary renderer
+        env:
+          BASE_SHA: 94aea8403f7ce292f3b784347097893db4b7b37f
+        run: node tools/render-profile/terrain-depth-compare.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/after-site" "$RUNNER_TEMP/terrain-depth-comparison.json" "$BASE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: terrain-depth-comparison
+          path: ${{ runner.temp }}/terrain-depth-comparison.json
+          retention-days: 30
