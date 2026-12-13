@@ -16,9 +16,14 @@ try{for(const width of [390,768,1440]){
  const stage=page.locator('#shoreline .world-stage');await stage.waitFor({state:'visible'});
  // Real clock and actual app, no production debug hooks. Wait for naturally occurring stages.
  const states=[];
- for(const phase of ['quiet','drifting','stranded']){
- await page.waitForFunction(p=>document.querySelector('#shoreline .world-stage')?.dataset.driftPhase===p,phase,{timeout:240000});
- const state=await stage.evaluate(el=>({phase:el.dataset.driftPhase,time:Number(el.dataset.shoreTime),frame:Number(el.dataset.shoreRenderMs),serial:el.dataset.driftSerial}));
+ for(const phase of ['quiet','offscreen','entry','drifting','stranded']){
+ await page.waitForFunction(p=>{const d=document.querySelector('#shoreline .world-stage')?.dataset;if(!d)return false;
+  if(p==='offscreen')return d.driftPhase==='drifting'&&d.driftVisible==='false';
+  if(p==='entry')return d.driftPhase==='drifting'&&d.driftVisible==='true';
+  if(p==='drifting')return d.driftPhase==='drifting'&&Number(d.driftY)>.24;
+  return d.driftPhase===p
+ },phase,{timeout:240000});
+ const state=await stage.evaluate(el=>({phase:el.dataset.driftPhase,time:Number(el.dataset.shoreTime),frame:Number(el.dataset.shoreRenderMs),serial:el.dataset.driftSerial,y:Number(el.dataset.driftY),length:Number(el.dataset.driftLength),visible:el.dataset.driftVisible}));
  await stage.screenshot({path:out+'/'+width+'-'+phase+'.png'});states.push(state)
  }
  const bottle=stage.getByRole('button',{name:'瓶を開封する'});await bottle.click();

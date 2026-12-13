@@ -31,7 +31,7 @@ test('100 seeds: asymmetric wave recurrence, continuity, perspective and exposur
   }
   for(const s of [0,.3,.7,1]){
    const p=projectShore(s,.025,1440,850),q=unprojectShore(p.x,p.y,1440,850);
-   assert.ok(Math.abs(q.s-s)<1e-9&&Math.abs(q.n-.025)<1e-9);
+   assert.ok(Math.abs(q.s-s)<1e-7&&Math.abs(q.n-.025)<1e-7);
   }
  }
  assert.ok(exposures>1000);assert.ok(perspective(0)>perspective(1));

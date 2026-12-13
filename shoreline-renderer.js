@@ -1,9 +1,10 @@
 // Selective realism: translucent shallow water, damp sand, coherent foam and a few individual bubbles.
 import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
-import {coastBase,perspective,projectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
+import {perspective,projectShore,unprojectShore,projectLength,visibleSpan} from './shoreline-geometry.js?v=vds0180-spatial1';
 import {foamVisibility} from './shoreline-residue.js?v=vds0180-spatial1';
 import {clamp,mix,smooth} from './world-encounter.js';
-const TAU=Math.PI*2,P=L.palette,F=L.fields;
+import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0180-spatial1';
+const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const C=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,rgb(v)]));
 const color=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
@@ -25,64 +26,69 @@ export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0])
  return out
 }
 export function createShoreRenderer(){
- let off=null,offCtx=null,image=null,pixels=null,grid=null,rw=0,rh=0,lastField=null,lastRevision=-1,lastSize='',whiteArea=0;
+ let off=null,offCtx=null,image=null,pixels=null,grid=null,rw=0,rh=0,lastField=null,lastRevision=-1,lastSize='',whiteArea=0,map=null,weights=null;
  const result={render,get whiteAreaRatio(){return whiteArea},get resolution(){return[rw,rh]}};
  function setup(W,H,field){
   const w=field.cols,h=Math.min(540,Math.max(160,Math.round(w*H/W)));
   const size=w+'x'+h;
   if(size===lastSize&&grid?.length===field.cols*field.rows)return;
   rw=w;rh=h;lastSize=size;off=document.createElement('canvas');off.width=rw;off.height=rh;offCtx=off.getContext('2d',{alpha:false});
-  image=offCtx.createImageData(rw,rh);pixels=new Uint32Array(image.data.buffer);grid=new Uint32Array(field.cols*field.rows);lastRevision=-1
+  image=offCtx.createImageData(rw,rh);pixels=new Uint32Array(image.data.buffer);grid=new Uint32Array(field.cols*field.rows);lastRevision=-1;
+  // Inverse projection is cached per raster size, not recomputed every frame.
+  const count=rw*rh,{cols,rows,nRange}=field,[n0,n1]=nRange;
+  map={index:new Uint32Array(count),u:new Float32Array(count),v:new Float32Array(count),fade:new Float32Array(count),air:new Float32Array(count)};
+  weights=new Float32Array(cols*rows);
+  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+   const q=unprojectShore(x,y,rw-1,rh-1),k=y*rw+x;
+   const sx=clamp(q.s,0,1)*(cols-1),fy=(q.n-n0)/(n1-n0)*(rows-1),sy=clamp(fy,0,rows-1),i=Math.min(cols-2,Math.floor(sx)),j=Math.min(rows-2,Math.floor(sy));
+   map.index[k]=j*cols+i;map.u[k]=sx-i;map.v[k]=sy-j;
+   map.fade[k]=fy<0?-smooth((n0-q.n)/.9):fy>rows-1?smooth((q.n-n1)/.16):0;
+   map.air[k]=smooth((.44-(y/(rh-1)+.16))/.30);
+   if(fy>=0&&fy<=rows-1)weights[Math.round(sy)*cols+Math.round(sx)]+=1/count
+  }
  }
  function raster(field){
-  const {cols,rows,nRange,foam,wet,depth,texture}=field,[n0,n1]=nRange;
+  const {cols,foam,wet,depth,texture}=field;
   let threshold=.085,area=0;
-  // Shape-preserving coverage control: when necessary, raise the lower-density
-  // threshold rather than painting more bright material. This is a design proxy.
   for(let pass=0;pass<5;pass++){
-   area=0;
-   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)if(foamVisibility(foam[j*cols+i],threshold)>.60)area+=perspective(i/(cols-1))*(n1-n0)/(cols*rows);
+   area=0;for(let i=0;i<grid.length;i++)if(foamVisibility(foam[i],threshold)>.60)area+=weights[i];
    if(area<=F.maxBrightFoamAreaRatio||threshold>=.48)break;threshold+=.09
   }
   whiteArea=area;
-  const out=[0,0,0];for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out);grid[i]=pack(...out)}
-  // Inverse-map the cross-shore grid into one raster. Interpolate vertically
-  // instead of drawing hundreds of misaligned strips.
-  for(let x=0;x<rw;x++){
-   const s=x/(rw-1),base=coastBase(s),scale=perspective(s);
-   for(let y=0;y<rh;y++){
-    const n=(y/(rh-1)-base)/scale,fy=(n-n0)/(n1-n0)*(rows-1),k=y*rw+x;
-    if(fy<=0){
-     const top=grid[x],a=smooth(Math.min(1,-fy/30));
-     pixels[k]=pack(mix(top&255,C.deepWater[0],a),mix((top>>>8)&255,C.deepWater[1],a),mix((top>>>16)&255,C.deepWater[2],a));continue
-    }
-    if(fy>=rows-1){
-     const bottom=grid[(rows-1)*cols+x],a=smooth(Math.min(1,(fy-rows+1)/24));
-     pixels[k]=pack(mix(bottom&255,C.drySand[0],a),mix((bottom>>>8)&255,C.drySand[1],a),mix((bottom>>>16)&255,C.drySand[2],a));continue
-    }
-    const j=fy|0,u=fy-j,p=grid[j*cols+x],q=grid[(j+1)*cols+x];
-    pixels[k]=pack(mix(p&255,q&255,u),mix((p>>>8)&255,(q>>>8)&255,u),mix((p>>>16)&255,(q>>>16)&255,u))
-   }
+  const out=[0,0,0];
+  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out);grid[i]=pack(...out)}
+  const {index,u,v,fade,air}=map;
+  for(let k=0;k<pixels.length;k++){
+   const i=index[k],p=grid[i],q=grid[i+1],r=grid[i+cols],s=grid[i+cols+1],a=u[k],b=v[k],z=fade[k];
+   let rr=mix(mix(p&255,q&255,a),mix(r&255,s&255,a),b);
+   let gg=mix(mix((p>>>8)&255,(q>>>8)&255,a),mix((r>>>8)&255,(s>>>8)&255,a),b);
+   let bb=mix(mix((p>>>16)&255,(q>>>16)&255,a),mix((r>>>16)&255,(s>>>16)&255,a),b);
+   if(z<0){
+    const f=-z,h=air[k]*.28;rr=mix(rr,mix(C.deepWater[0],190,h),f);gg=mix(gg,mix(C.deepWater[1],207,h),f);bb=mix(bb,mix(C.deepWater[2],196,h),f);
+   }else if(z>0){rr=mix(rr,C.drySand[0],z);gg=mix(gg,C.drySand[1],z);bb=mix(bb,C.drySand[2],z)}
+   pixels[k]=pack(rr,gg,bb)
   }
   offCtx.putImageData(image,0,0)
  }
  function waves(ctx,W,H,t,clock){
-  const count=5,fade=Math.min(1,W/540);
   ctx.lineCap='round';ctx.lineJoin='round';
-  // Independent incoming crests travel from offshore and dissolve before runup.
-  for(let j=0;j<count;j++){
-   const period=20.7+j*.83,q=((t/period+j*.211+.09)%1+1)%1,envelope=Math.sin(Math.PI*q)**2;
-   const n=-.49+q*.43;
-   const path=(offset)=>{
+  // World-spaced traveling crests; a fixed crest ID survives the cycle boundary.
+  const phase=t/O.periodSeconds,first=Math.floor(phase)+1;
+  for(let j=0;j<O.crestCount;j++){
+   const k=first+j,n=O.nearEnd-O.spacing*(k-phase);
+   const envelope=smooth((O.nearEnd-n)/.30)*(1-smooth((-n-O.farFadeStart)/(O.farFadeEnd-O.farFadeStart)));
+   const [left,right]=visibleSpan(n-.08),scale=perspective(.5,n);
+   if(envelope<.005)continue;
+   const path=offset=>{
     ctx.beginPath();let began=false;
-    for(let i=0;i<=90;i++){
-     const s=i/90,v=clock.sample(s,t),d=n+offset+.008*Math.sin(s*TAU*(1.4+j*.17)+t*.10+j)+.004*Math.sin(s*TAU*4.2-t*.065+j*.9);
+    for(let i=0;i<=144;i++){
+     const s=mix(left,right,i/144),d=n+offset+.034*Math.sin(s*TAU*1.25+k*.83)+.013*Math.sin(s*TAU*3.4-k*.37),v=clock.sample(clamp(s,0,1),t);
      if(d>v.front-.019){began=false;continue}
      const p=projectShore(s,d,W,H);if(!began){ctx.moveTo(p.x,p.y);began=true}else ctx.lineTo(p.x,p.y)
     }
    };
-   ctx.strokeStyle=css(C.waterLine,.15*envelope);ctx.lineWidth=.55+fade*.19;path(.0013);ctx.stroke();
-   ctx.strokeStyle=css(C.foam,.16*envelope);ctx.lineWidth=.68;path(-.0016);ctx.stroke()
+   ctx.strokeStyle=css(C.waterLine,envelope*(.16+.17*scale));ctx.lineWidth=Math.max(.32,1.25*scale);path(0);ctx.stroke();
+   ctx.strokeStyle=css(C.foam,envelope*(.12+.18*scale));ctx.lineWidth=Math.max(.28,1.0*scale);path(-.009);ctx.stroke()
   }
  }
  function lip(ctx,W,H,t,clock){
@@ -105,9 +111,8 @@ export function createShoreRenderer(){
   }
  }
  function marks(ctx,W,H,t,field){
-  const sizeScale=clamp(W/1000,.55,1.3);
   for(const m of field.visibleMarks(t)){
-   const p=projectShore(m.s,m.n,W,H),r=m.size*perspective(m.s)*sizeScale;
+   const p=projectShore(m.s,m.n,W,H),r=projectLength(W,H,m.s,m.n,m.size/100);
    if(r*2<L.comfort.subpixelThresholdCssPx||p.y<0||p.y>H)continue;
    // Small, filled irregular flecks. No dark rings, no cellular grid.
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.24+m.angle);
@@ -119,13 +124,14 @@ export function createShoreRenderer(){
  }
  function peripheral(ctx,W,H){
   // Fixed peripheral presence; small, asymmetric stones and grass, not decoration of every edge.
-  const scale=clamp(W/900,.55,1.15),sx=W*.895,sy=H*.875;
+  const a=unprojectShore(.895,.875),p=projectShore(a.s,a.n,W,H),scale=projectLength(W,H,a.s,a.n,.01),sx=p.x,sy=p.y;
   ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
   ctx.fillStyle='rgba(96,108,91,.10)';ctx.beginPath();ctx.ellipse(0,4,15,4,0,0,TAU);ctx.fill();
   ctx.fillStyle=P.stone;ctx.beginPath();ctx.moveTo(-13,1);ctx.quadraticCurveTo(-14,-6,-5,-9);ctx.quadraticCurveTo(6,-11,13,-2);ctx.quadraticCurveTo(11,4,-3,5);ctx.quadraticCurveTo(-10,5,-13,1);ctx.fill();
   ctx.fillStyle='rgba(241,238,226,.35)';ctx.beginPath();ctx.moveTo(-11,-4);ctx.quadraticCurveTo(-3,-11,6,-6);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(164,180,163,.57)';ctx.beginPath();ctx.ellipse(19,11,4.2,2.0,-.16,0,TAU);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(W*.982,H*1.01);ctx.scale(scale,scale);ctx.fillStyle='rgba(113,139,115,.48)';
+  const g=unprojectShore(.982,1.01),gp=projectShore(g.s,g.n,W,H),gs=projectLength(W,H,g.s,g.n,.01);
+  ctx.save();ctx.translate(gp.x,gp.y);ctx.scale(gs,gs);ctx.fillStyle='rgba(113,139,115,.48)';
   for(const [dx,dy,root] of [[-18,-45,-3],[9,-34,2],[-30,-26,-6],[4,-54,-1]]){
    ctx.beginPath();ctx.moveTo(root,0);ctx.quadraticCurveTo(root+dx*.15,dy*.52,dx,dy);ctx.quadraticCurveTo(root+dx*.31,dy*.48,root+1.4,0);ctx.closePath();ctx.fill()
   }ctx.restore()
