@@ -237,8 +237,12 @@ try{
     try{
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.goto(base+'/#shoreline');await ready(page,entry('shoreline'));
-      const readStats=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');return frameScheduler.stats()});
-      await page.waitForFunction(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');return frameScheduler.stats().owners.shoreline?.executed>2});
+      // Import once, then poll a synchronous counter predicate. An async predicate
+      // can be treated as truthy before the counter has reached the required value.
+      await page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');window.__readerFrameStats=()=>frameScheduler.stats()});
+      const readStats=()=>page.evaluate(()=>window.__readerFrameStats());
+      const waitForFrames=owner=>page.waitForFunction(id=>(window.__readerFrameStats().owners[id]?.executed??0)>2,owner,{timeout:30000});
+      await waitForFrames('shoreline');
       const first=await readStats();assert.ok(first.nativeRequests>0);assert.ok(first.owners.shoreline.executed>2);
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       const stopped=await readStats();
@@ -248,7 +252,7 @@ try{
       assert.equal(idle.nativeFrames,stopped.nativeFrames);
       assert.equal(idle.owners.shoreline.executed,stopped.owners.shoreline.executed);
       await page.evaluate(()=>location.hash='rain');await ready(page,entry('rain'));
-      await page.waitForFunction(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');return frameScheduler.stats().owners.rain?.executed>2});
+      await waitForFrames('rain');
       const resumed=await readStats();
       assert.ok(resumed.owners.rain.executed>2);assert.equal(resumed.owners.shoreline.executed,idle.owners.shoreline.executed);
       assert.ok(resumed.pending<=1);assert.deepEqual(errors,[]);
