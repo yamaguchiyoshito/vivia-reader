@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#537f78"/></marker><style>text{font-family:'Noto Sans JP',sans-serif;fill:#34434a}.title{font-size:34px;font-weight:700}.h{font-size:25px;font-weight:700}.t{font-size:19px}.s{font-size:16px;fill:#64748b}.box{fill:#fff;stroke:#b9c7c0;stroke-width:2}.green{fill:#eaf1ed;stroke:#537f78;stroke-width:2}.gold{fill:#f5efe3;stroke:#b38b56;stroke-width:2}.line{stroke:#537f78;stroke-width:3;fill:none;marker-end:url(#arr)}.muted{stroke:#94a3b8;stroke-width:2;fill:none}</style></defs><rect width="1600" height="1000" fill="#fafaf7"/>
+<text x="800" y="65" class="title" text-anchor="middle">vivia Observatory — System Architecture</text>
+<rect x="70" y="125" width="400" height="170" rx="18" class="gold"/><text x="270" y="175" class="h" text-anchor="middle">外部世界</text><text x="270" y="220" class="t" text-anchor="middle">Web / RSS / 論文 / 作品 / イベント</text><text x="270" y="260" class="s" text-anchor="middle">変化・新規性・矛盾・機会</text>
+<rect x="1130" y="125" width="400" height="170" rx="18" class="green"/><text x="1330" y="175" class="h" text-anchor="middle">内部知識</text><text x="1330" y="220" class="t" text-anchor="middle">Cosense / vivia / Reader</text><text x="1330" y="260" class="s" text-anchor="middle">記事・リンク・概念・認識状態</text>
+<rect x="80" y="390" width="350" height="140" rx="16" class="box"/><text x="255" y="445" class="h" text-anchor="middle">Interest Radar</text><text x="255" y="490" class="s" text-anchor="middle">外部変化の観測</text>
+<rect x="1170" y="390" width="350" height="140" rx="16" class="box"/><text x="1345" y="445" class="h" text-anchor="middle">Knowledge Gardener</text><text x="1345" y="490" class="s" text-anchor="middle">内部構造の観測・保守</text>
+<path d="M270 295 V385" class="line"/><path d="M1330 295 V385" class="line"/>
+<rect x="560" y="390" width="480" height="140" rx="16" class="gold"/><text x="800" y="445" class="h" text-anchor="middle">Knowledge Resonance</text><text x="800" y="490" class="s" text-anchor="middle">外部変化 × 内部知識の共鳴</text>
+<path d="M430 460 H555" class="line"/><path d="M1170 460 H1045" class="line"/>
+<rect x="560" y="625" width="480" height="125" rx="16" class="green"/><text x="800" y="675" class="h" text-anchor="middle">Knowledge Feedback</text><text x="800" y="715" class="s" text-anchor="middle">採用 / 保留 / 既知 / 棄却</text>
+<path d="M800 530 V620" class="line"/>
+<rect x="80" y="825" width="420" height="110" rx="16" class="box"/><text x="290" y="870" class="h" text-anchor="middle">GitHub Actions</text><text x="290" y="910" class="s" text-anchor="middle">差分分析・テスト・状態永続化</text>
+<rect x="590" y="825" width="420" height="110" rx="16" class="box"/><text x="800" y="870" class="h" text-anchor="middle">Chrome Publisher</text><text x="800" y="910" class="s" text-anchor="middle">投稿キュー・保存確認</text>
+<rect x="1100" y="825" width="420" height="110" rx="16" class="green"/><text x="1310" y="870" class="h" text-anchor="middle">vivia / Cosense</text><text x="1310" y="910" class="s" text-anchor="middle">知識の正本・記事・Fig</text>
+<path d="M800 750 V810" class="line"/><path d="M500 880 H585" class="line"/><path d="M1010 880 H1095" class="line"/>
+</svg>
