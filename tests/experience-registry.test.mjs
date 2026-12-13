@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience} from '../apps/reader/src/app/experiences.js';
+import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
 const expected=['shidoku','rail','map','wandering','rain','ripple','shoreline','shoka','trail','islands','discovery','observe'];
@@ -45,4 +45,24 @@ test('mount dispatch uses only selected module and data, and aborted mounts do n
   const pending=mountExperience({...entry,data:{load:()=>new Promise(r=>{finish=r})}},panel,slow.signal,'resume',{});
   slow.abort();finish(data);await pending;
   assert.deepEqual(log,['module','data','mount','module']);
+});
+
+test('every registry entry has a deferred import, without shell Experience imports',()=>{
+  const shell=readFileSync(new URL('../apps/reader/src/app/index.js',import.meta.url),'utf8');
+  assert.doesNotMatch(shell,/from\s+['"][^'"]*\/experiences\//);
+  for(const entry of EXPERIENCES)assert.match(entry.load.toString(),/\bimport\(/,entry.id);
+});
+test('module errors require a fresh document while data failures retain existing retry policy',async()=>{
+  const controller=new AbortController(),error=Error('temporary module failure');
+  const entry={retry:'remount',load:()=>Promise.reject(error),data:{load:()=>[]},mount:()=>assert.fail('unexpected mount')};
+  await assert.rejects(mountExperience(entry,{},controller.signal,null,{}),e=>{
+    assert.ok(e instanceof ExperienceModuleError);assert.equal(e.cause,error);
+    assert.equal(retryFor(entry,e),'replace');return true;
+  });
+  const dataError=Error('temporary data failure');
+  await assert.rejects(mountExperience({...entry,load:()=>({}),data:{load:()=>Promise.reject(dataError)}},{},controller.signal,null,{}),e=>{
+    assert.equal(e,dataError);assert.equal(retryFor(entry,e),'remount');return true;
+  });
+  assert.equal(retryFor(get('wandering'),dataError),'replace');
+  assert.equal(retryFor(get('ripple'),dataError),'reload');
 });

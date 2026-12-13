@@ -1,9 +1,7 @@
-import * as reading from '../experiences/reading/index.js?v=vds020';
-import * as rail from '../experiences/rail/index.js?v=vds020';
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/articles.js';
 
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience } from './experiences.js?v=r04a1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04b1';
 
 const panels = new Map();
 const loads = new Map();
@@ -23,7 +21,7 @@ function snapshot(name) {
   return requests.get(name);
 }
 
-const context={eager:{reading,rail},snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
+const context={snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
 
 function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
@@ -61,15 +59,16 @@ function show() {
     status.textContent = entry.errorMessage;
     const retry = document.createElement('button');
     retry.textContent = '再読み込み';
-    retry.onclick = entry.retry!=='remount'?()=>{
+    const recovery=retryFor(entry,error);
+    retry.onclick = recovery!=='remount'?()=>{
       // Failed module imports remain cached within the current document. Reload with
       // a fresh navigation URL so the updated entrypoint is fetched as well.
-      if(entry.retry==='replace'){
+      if(recovery==='replace'){
         const retryURL=new URL(location.href);retryURL.searchParams.set('retry',Date.now().toString(36));location.replace(retryURL.href);
       }else location.reload();
     }:show;
     status.append(retry);
-    if(entry.errorDetails){
+    if(entry.errorDetails||error instanceof ExperienceModuleError){
       const details=document.createElement('details'),summary=document.createElement('summary'),message=document.createElement('small');
       summary.textContent='読み込みエラーの詳細';message.textContent=String(error?.message??error);details.append(summary,message);status.append(details);
     }

@@ -26,3 +26,11 @@ Static accessible navigation and panel markup are generated from the same regist
 R04-A does not claim transfer-size reduction: reading and rail remain eager and the new module adds small overhead. R04-B will measure lazy loading in the same environment before changing it.
 
 The new route smoke test directly opens every registered experience at 1440 px and navigates all experiences at 390 and 1440 px, checks the active section/title/aria-current, legacy bottle alias, saved-passage identity and unknown-hash fallback. Production full validation runs it alongside the existing ripple/world checks; a verified exact receipt can reuse these results.
+
+## R04-B: demand-loaded Experience modules (implementation candidate)
+
+All twelve registry loaders now use literal dynamic imports. The shell has no static imports of experience implementation modules. On cold direct navigation it fetches only the selected entry module, its shared dependencies and its data plan. On navigation to another view, the browser resolves the newly needed module; existing panel/model reuse remains unchanged. Stylesheets remain eager for this phase to isolate JS effects and avoid introducing a flash of unstyled content.
+
+Entry/module dependency import failures are tagged separately from data/mount failures. For normal remount policies a failed module import retries with a fresh document and cache-busting navigation query; ordinary data failures continue to retry in place. Existing wandering and ripple recovery policies remain in force. Unit and browser tests assert exact route behavior and no unselected entrypoint requests, and exercise reader/rail module-failure recovery and map data-failure recovery.
+
+The paired cold-navigation benchmark stages the R04-A and R04-B revisions with identical public data, uses the same Chromium/runner and local gzip HTTP serving, and alternates samples in fresh browser contexts. It records entrypoint requests, JS encoded bytes and proxy readiness latency separately. The measured transfer saving is not an assertion of production latency improvement. CSS lazy loading, request/cache unification and lifecycle scopes remain separate work.

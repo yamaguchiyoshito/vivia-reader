@@ -1,9 +1,20 @@
 // Canonical experience registry. Safe to import from Node: browser work starts at mount.
+export class ExperienceModuleError extends Error {
+  constructor(cause){super('モジュールを読み込めませんでした: '+String(cause?.message??cause),{cause});this.name='ExperienceModuleError'}
+}
+async function loadModule(load){
+  try{return await load()}catch(error){throw new ExperienceModuleError(error)}
+}
+export function retryFor(entry,error){
+  // Failed ESM evaluation/import is cached by the document. Network data errors
+  // can be retried in place, but module errors require a fresh navigation.
+  return entry.retry==='remount'&&error instanceof ExperienceModuleError?'replace':entry.retry;
+}
 const freeze=Object.freeze;
 const plan=(sources,load)=>freeze({sources:freeze(sources),load});
 const single=name=>plan([name],ctx=>ctx.snapshot(name));
-function composed(id,names,loadModule,compose){
-  return plan(names,ctx=>ctx.memo(id,()=>Promise.all([loadModule(),...names.map(name=>ctx.snapshot(name))])
+function composed(id,names,importModel,compose){
+  return plan(names,ctx=>ctx.memo(id,()=>Promise.all([loadModule(importModel),...names.map(name=>ctx.snapshot(name))])
     .then(([module,...data])=>compose(module,...data))));
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
@@ -13,7 +24,7 @@ const world=composed('world',['shelf','landscape','connections','catalog'],
   ()=>import('../runtime/world/encounter.js'),(m,...data)=>m.makeWorld(...data));
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
-  const m=await import('../../../../packages/knowledge/seeds/model.js?v=vds0140');
+  const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
   if(signal.aborted)return;
   return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0]),()=>ctx.snapshot(seedSources[1]),signal);
 });
@@ -25,12 +36,12 @@ function experience(id,label,load,data,mount,options={}){
   return freeze({id,label,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読',ctx=>ctx.eager.reading,catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読',()=>import('../experiences/reading/index.js?v=vds020'),catalog,(m,panel,pages,ctx)=>{
     const {signal,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線',ctx=>ctx.eager.rail,catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020'),catalog,(m,panel,pages,ctx)=>{
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
@@ -77,7 +88,7 @@ export function createModelMemo(){
 }
 export async function mountExperience(entry,panel,signal,resumeId,context){
   if(signal.aborted)return;
-  const [module,data]=await Promise.all([entry.load(context),entry.data.load(context,signal)]);
+  const [module,data]=await Promise.all([loadModule(()=>entry.load(context)),entry.data.load(context,signal)]);
   if(signal.aborted)return;
   return entry.mount(module,panel,data,{...context,signal,resumeId});
 }

@@ -49,3 +49,5 @@ The source tree is not directly served. Asset URLs and the two module-relative a
 ## Experience registration
 
 The canonical entry is `src/app/experiences.js` (route, title, label, loader, data plan, mount adapter and retry policy). Add or modify an entry there, regenerate accessible markup with `node tools/build/sync-experience-markup.mjs --write`, update the public layout if a new module is added, and extend the route contract and browser tests. Do not reintroduce per-tab mount branches in the shell.
+
+All registered experience loaders are dynamic imports. Keep the shell free of static imports of experience implementations. The published route smoke test checks that cold navigation fetches only the selected entrypoint; keep module-error recovery distinct from data-error retry.
