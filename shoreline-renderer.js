@@ -72,23 +72,26 @@ export function createShoreRenderer(){
  }
  function waves(ctx,W,H,t,clock){
   ctx.lineCap='round';ctx.lineJoin='round';
-  // World-spaced traveling crests; a fixed crest ID survives the cycle boundary.
-  const phase=t/O.periodSeconds,first=Math.floor(phase)+1;
-  for(let j=0;j<O.crestCount;j++){
-   const k=first+j,n=O.nearEnd-O.spacing*(k-phase);
-   const envelope=smooth((O.nearEnd-n)/.30)*(1-smooth((-n-O.farFadeStart)/(O.farFadeEnd-O.farFadeStart)));
-   const [left,right]=visibleSpan(n-.08),scale=perspective(.5,n);
-   if(envelope<.005)continue;
-   const path=offset=>{
-    ctx.beginPath();let began=false;
-    for(let i=0;i<=144;i++){
-     const s=mix(left,right,i/144),d=n+offset+.034*Math.sin(s*TAU*1.25+k*.83)+.013*Math.sin(s*TAU*3.4-k*.37),v=clock.sample(clamp(s,0,1),t);
-     if(d>v.front-.019){began=false;continue}
-     const p=projectShore(s,d,W,H);if(!began){ctx.moveTo(p.x,p.y);began=true}else ctx.lineTo(p.x,p.y)
-    }
+  // Every visible offshore crest belongs to the same arrival event that will drive the swash.
+  const samples=64,events=clock.offshoreEvents(t);
+  for(const event of events){
+   const center=clock.crest(event,.5,t);if(!center)continue;
+   const [left,right]=visibleSpan(center.n-.20),scale=perspective(.5,center.n);
+   if(center.alpha<.005)continue;
+   const segments=[];
+   for(let i=0;i<=samples;i++){
+    const s=mix(left,right,i/samples),crest=clock.crest(event,s,t);
+    if(!crest||crest.alpha<.005){segments.push(null);continue}
+    const d=crest.n;
+    const ripple=(.026*Math.sin(s*TAU*1.25+event.phaseSeed)+.009*Math.sin(s*TAU*3.4-event.phaseSeed))*smooth(crest.d/.22);
+    segments.push({s,d:d+ripple})
+   }
+   const path=offset=>{ctx.beginPath();let began=false;
+    for(const v of segments){if(!v){began=false;continue}const p=projectShore(v.s,v.d+offset,W,H);if(!began){ctx.moveTo(p.x,p.y);began=true}else ctx.lineTo(p.x,p.y)}
    };
-   ctx.strokeStyle=css(C.waterLine,envelope*(.16+.17*scale));ctx.lineWidth=Math.max(.32,1.25*scale);path(0);ctx.stroke();
-   ctx.strokeStyle=css(C.foam,envelope*(.12+.18*scale));ctx.lineWidth=Math.max(.28,1.0*scale);path(-.009);ctx.stroke()
+   const strength=.46+.54*event.strength,alpha=center.alpha*strength;
+   ctx.strokeStyle=css(C.waterLine,alpha*(.13+.23*scale));ctx.lineWidth=Math.max(.27,1.45*scale);path(0);ctx.stroke();
+   ctx.strokeStyle=css(C.foam,alpha*(.10+.27*scale));ctx.lineWidth=Math.max(.24,1.18*scale);path(-.008);ctx.stroke()
   }
  }
  function lip(ctx,W,H,t,clock){
@@ -96,7 +99,7 @@ export function createShoreRenderer(){
   const count=19;
   for(let j=0;j<count;j++){
    const s0=j/count,s1=(j+1)/count,v=clock.sample((s0+s1)/2,t);
-   const pattern=.52+.29*Math.sin((s0+s1)*15+v.wave.phaseSeed)+.16*Math.sin(s0*67+t*.19);
+   const pattern=.52+.29*Math.sin((s0+s1)*15+t*.17)+.16*Math.sin(s0*67+t*.19);
    const a=v.breaking*smooth((pattern-.12)/.64);
    if(a<.045)continue;
    const x0=s0+.003,x1=s1-.004,pts=[];

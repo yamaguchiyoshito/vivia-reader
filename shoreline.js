@@ -68,6 +68,7 @@ export function mount(panel,world,signal){
    const w=model.words.find(x=>x.key===key);if(w&&w.held)model.hold(w,false,t);
    rec.button.remove();nodes.delete(key)
   }
+  const swash=model.waves.sample(.5,t);ui.stage.dataset.swashFront=swash.front.toFixed(5);ui.stage.dataset.swashFlow=swash.flow.toFixed(5);ui.stage.dataset.swashActive=String(swash.activeCount);
   ui.stage.dataset.shoreFrame=String(++frame);ui.stage.dataset.shoreRenderMs=(performance.now()-started).toFixed(2);
   ui.stage.dataset.shoreTime=t.toFixed(4);ui.stage.dataset.shoreWhite=renderer.whiteAreaRatio.toFixed(5);ui.stage.dataset.shoreGrid=field.cols+'x'+field.rows;
   }finally{drawing=false}

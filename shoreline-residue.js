@@ -2,7 +2,8 @@
 import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
 import {localDelay,projectedAreaScale} from './shoreline-geometry.js?v=vds0190-dynamic1';
 import {clamp,mix,smooth,between,seededRandom} from './world-encounter.js';
-const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=L.projection.fieldNormalRange;
+import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0190-dynamic1';
+const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=D.fields.normalRange;
 export const decayFor=(seconds,halfLife)=>Math.pow(.5,Math.max(0,seconds)/halfLife);
 export function foamVisibility(density,threshold=.085){
  return smooth((density-threshold)/.61)
@@ -12,10 +13,10 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
  const count=cols*rows,dt=1/F.updateHz,dn=(N[1]-N[0])/(rows-1),rng=seededRandom(seed^0x7f1c9),phase=Array.from({length:7},()=>rng()*TAU);
  let foam=new Float32Array(count),next=new Float32Array(count);
  const wet=new Float32Array(count),depth=new Float32Array(count),pattern=new Float32Array(count),texture=new Float32Array(count);
- const front=new Float32Array(cols),velocity=new Float32Array(cols),along=new Float32Array(cols),breakage=new Float32Array(cols),height=new Float32Array(cols),foamDecay=new Float32Array(cols),wetDecay=new Float32Array(cols);
+ const front=new Float32Array(cols),velocity=new Float32Array(cols),along=new Float32Array(cols),breakage=new Float32Array(cols),height=new Float32Array(cols),foamDecay=new Float32Array(cols),residualDecay=new Float32Array(cols),wetDecay=new Float32Array(cols);
  for(let i=0;i<cols;i++){
-  const s=i/(cols-1),half=mix(...F.foamHalfLifeSeconds,.5+.5*Math.sin(s*TAU*1.3+phase[0])),wetHalf=mix(...F.wetHalfLifeSeconds,.5+.5*Math.sin(s*TAU*.76+phase[1]));
-  foamDecay[i]=decayFor(dt,half);wetDecay[i]=decayFor(dt,wetHalf)
+  const s=i/(cols-1),half=mix(...D.fields.freshFoamHalfLifeSeconds,.5+.5*Math.sin(s*TAU*1.3+phase[0])),residualHalf=mix(...D.fields.residualFoamHalfLifeSeconds,.5+.5*Math.sin(s*TAU*1.3+phase[0])),wetHalf=mix(...D.fields.wetHalfLifeSeconds,.5+.5*Math.sin(s*TAU*.76+phase[1]));
+  foamDecay[i]=decayFor(dt,half);residualDecay[i]=decayFor(dt,residualHalf);wetDecay[i]=decayFor(dt,wetHalf)
  }
  for(let j=0;j<rows;j++){
   const n=N[0]+j*dn;
@@ -32,7 +33,7 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
  function columnsAt(t){
   for(let i=0;i<cols;i++){
    const s=i/(cols-1),v=clock.sample(s,t);
-   front[i]=v.front;velocity[i]=clamp(v.velocity*1.12,-F.advectionNormalMax,F.advectionNormalMax);
+   front[i]=v.front;velocity[i]=v.flow+(velocity[i]-v.flow)*Math.exp(-dt/D.fields.flowResponseSeconds);
    along[i]=F.advectionAlongMax*.27*Math.sin(s*TAU*.76+t*.16+phase[1])*(.35+.65*v.breaking);
    breakage[i]=v.breaking;height[i]=v.height
   }
@@ -57,10 +58,10 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
  function spawnThrough(t){
   const events=clock.eventsThrough(t+3);
   while(lastEvent<events.length){
-   const e=events[lastEvent++],r=seededRandom(seed^Math.imul(e.id+5,0x9e3779b9)),groups=2+Math.floor(r()*3),n=e.quiet?3:12+Math.floor(r()*9),centers=Array.from({length:groups},()=>.035+r()*.86);
+   const e=events[lastEvent++],r=seededRandom(seed^Math.imul(e.id+5,0x9e3779b9)),groups=2+Math.floor(r()*3),n=e.quiet?2:D.fields.markCount[0]+Math.floor(r()*(D.fields.markCount[1]-D.fields.markCount[0]+1)),centers=Array.from({length:groups},()=>.035+r()*.86);
    for(let i=0;i<n;i++){
-    const s=clamp(centers[i%groups]+(r()-.5)*.14,.015,.98),born=e.start+e.period*e.peak+localDelay(s)+(r()-.30)*3.2;
-    const f=clock.sample(s,born),radius=.42+Math.pow(r(),2.5)*2.8,life=between(F.foamHalfLifeSeconds,r)*2.8;
+    const s=clamp(centers[i%groups]+(r()-.5)*.14,.015,.98),born=clock.arrival(e,s)+e.rise+(r()-.30)*1.4;
+    const f=clock.sample(s,born),radius=.42+Math.pow(r(),2.5)*2.8,life=between(D.fields.residualFoamHalfLifeSeconds,r)*1.6;
     if(born+life<0||radius<C.subpixelThresholdCssPx/2)continue;
     marks.push({id:e.id+':'+i,born,s,n:f.front-.002-r()*.016,initialS:s,radius,life,aspect:1.3+r()*1.7,angle:(r()-.5)*.7,alpha:.30+r()*.39,anchored:false})
    }
@@ -88,10 +89,10 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
     if(adv>.00005||src>0){
      const left=foam[k-(i>0?1:0)],right=foam[k+(i<cols-1?1:0)],up=foam[k-(j>0?cols:0)],down=foam[k+(j<rows-1?cols:0)];
      adv=mix(adv,(left+right+up+down)*.25,F.foamDiffusion*(submerged?1:.16));
-     const decay=foamDecay[i]*(submerged?1:.997);
+     const decay=submerged?foamDecay[i]:residualDecay[i];
      adv*=decay;
      // Source is a continuous density increment rather than a particle shower.
-     adv+=Math.min(1,src*dt*5.8)*(1-adv)
+     adv+=Math.min(1,src*dt*D.fields.sourceGain)*(1-adv)
     }
     next[k]=clamp(adv,0,1)
    }
@@ -100,11 +101,11 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
   for(let i=marks.length-1;i>=0;i--){
    const m=marks[i],age=t-m.born;if(age>=m.life){marks.splice(i,1);continue}if(age<0)continue;
    const col=Math.min(cols-1,Math.max(0,Math.round(m.s*(cols-1))));
-   if(!m.anchored&&m.n<=front[col]-.002){m.s=clamp(m.s+along[col]*dt*.65,.005,.995);m.n+=velocity[col]*dt*.62}
+   if(m.n<=front[col]-.002){m.anchored=false;m.s=clamp(m.s+along[col]*dt*.65,.005,.995);m.n+=velocity[col]*dt*.62}
    else if(age>.3)m.anchored=true
   }
   // Bound visible and queued material marks, retaining the most recent ones.
-  while(marks.length>C.maxDetachedMarks)marks.shift();
+  while(marks.length>D.fields.maxDetachedMarks)marks.shift();
   revision++
  }
  function advance(t){
