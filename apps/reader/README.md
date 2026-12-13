@@ -45,3 +45,7 @@ Run `node tools/build/check-public-sources.mjs` to check every declared public J
 | `../../packages/knowledge/` | Shared fragment and seed logic also consumed by Node pipelines. |
 
 The source tree is not directly served. Asset URLs and the two module-relative article/snapshot reads in the moved shell and articles module intentionally retain their original emitted-site semantics; the staging step flattens them to their existing public URLs. The temporary import relocation table retains original public module specifiers. Do not rewrite scene algorithms or data semantics in a mechanical relocation.
+
+## Experience registration
+
+The canonical entry is `src/app/experiences.js` (route, title, label, loader, data plan, mount adapter and retry policy). Add or modify an entry there, regenerate accessible markup with `node tools/build/sync-experience-markup.mjs --write`, update the public layout if a new module is added, and extend the route contract and browser tests. Do not reintroduce per-tab mount branches in the shell.
