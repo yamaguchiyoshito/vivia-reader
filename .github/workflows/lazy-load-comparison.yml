@@ -1,0 +1,44 @@
+name: Lazy load comparison
+on:
+  pull_request:
+    paths:
+      - 'apps/reader/src/app/**'
+      - 'tools/benchmark/initial-load-compare.mjs'
+      - '.github/workflows/lazy-load-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: startsWith(github.head_ref, 'refactor/04b-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage the exact paired revisions
+        env:
+          BASE_SHA: 0791570d65b0e98def967bff2c0a50d67a2a11bf
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before-source" "$BASE_SHA"
+          (cd "$RUNNER_TEMP/before-source" && node tools/build/stage-site.mjs "$RUNNER_TEMP/before-site")
+          node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Compare cold routes
+        env:
+          BASE_SHA: 0791570d65b0e98def967bff2c0a50d67a2a11bf
+        run: node tools/benchmark/initial-load-compare.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/after-site" "$RUNNER_TEMP/lazy-load-comparison.json" "$BASE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: lazy-load-comparison
+          path: ${{ runner.temp }}/lazy-load-comparison.json
+          retention-days: 30

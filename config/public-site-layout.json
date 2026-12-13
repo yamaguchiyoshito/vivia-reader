@@ -496,14 +496,6 @@
     ],
     "apps/reader/src/app/index.js": [
       {
-        "sourceSpecifier": "../experiences/reading/index.js?v=vds020",
-        "publishedSpecifier": "./reader.js?v=vds020"
-      },
-      {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020",
-        "publishedSpecifier": "./rail.js?v=vds020"
-      },
-      {
         "sourceSpecifier": "../data/articles.js",
         "publishedSpecifier": "./articles.js"
       },
@@ -512,8 +504,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04a1",
-        "publishedSpecifier": "./experience-registry.js?v=r04a1"
+        "sourceSpecifier": "./experiences.js?v=r04b1",
+        "publishedSpecifier": "./experience-registry.js?v=r04b1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -586,6 +578,14 @@
       {
         "sourceSpecifier": "../experiences/rain/index.js?v=vds030",
         "publishedSpecifier": "./rain.js?v=vds030"
+      },
+      {
+        "sourceSpecifier": "../experiences/reading/index.js?v=vds020",
+        "publishedSpecifier": "./reader.js?v=vds020"
+      },
+      {
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020",
+        "publishedSpecifier": "./rail.js?v=vds020"
       }
     ]
   }

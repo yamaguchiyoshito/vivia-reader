@@ -22,8 +22,9 @@ async function createPage(width=1440){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   await page.addInitScript(()=>{let seed=246813579;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}});
+  const requests=[];page.on('request',req=>{const u=new URL(req.url());if(u.origin===base)requests.push(u.pathname)});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('mount failed'))errors.push(m.text())});
-  return {page,errors};
+  return {page,errors,requests};
 }
 async function ready(page,entry){
   await page.waitForFunction(id=>{
@@ -40,14 +41,16 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   for(const e of EXPERIENCES){
-    const {page,errors}=await createPage();
-    try{await page.goto(base+'/#'+e.id,{waitUntil:'domcontentloaded'});await ready(page,e);assert.deepEqual(errors,[],e.id);}
+    const {page,errors,requests}=await createPage();
+    try{await page.goto(base+'/#'+e.id,{waitUntil:'domcontentloaded'});await ready(page,e);assert.deepEqual(errors,[],e.id);assertSelectedOnly(requests,e.id);}
     finally{await page.close()}
   }
-  console.log('READER_DIRECT_ROUTES '+JSON.stringify({passed:EXPERIENCES.length}));
+  console.log('READER_DIRECT_ROUTES '+JSON.stringify({passed:EXPERIENCES.length,unrelatedEntrypoints:0}));
   for(const width of [390,1440]){
     const {page,errors}=await createPage(width);
     try{
@@ -73,4 +76,33 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
+  // Newly lazy entry modules must recover from an initial failed import.
+  for(const id of ['shidoku','rail']){
+    const {page}=await createPage();
+    try{
+      let blocked=true;
+      await page.route('**/'+publicEntry[id]+'*',route=>blocked?route.fulfill({status:503,body:'temporary module failure'}):route.continue());
+      await page.goto(base+'/#'+id);
+      const retry=page.locator('#'+id+' .status').getByRole('button',{name:'再読み込み'});
+      await retry.waitFor({state:'visible',timeout:30000});
+      blocked=false;
+      await retry.click();
+      await page.waitForURL(url=>url.searchParams.has('retry')&&url.hash==='#'+id);
+      await ready(page,entry(id));
+      console.log('READER_MODULE_RECOVERY '+JSON.stringify({id,passed:true}));
+    }finally{await page.close()}
+  }
+  // A failed data fetch must stay retryable without reloading the document.
+  const {page}=await createPage();
+  try{
+    let blocked=true;
+    await page.route('**/data/landscape.json*',route=>blocked?route.fulfill({status:503,body:'temporary data failure'}):route.continue());
+    await page.goto(base+'/#map');
+    await page.evaluate(()=>window.__viviaRetryProbe=1);
+    const retry=page.locator('#map .status').getByRole('button',{name:'再読み込み'});
+    await retry.waitFor({state:'visible',timeout:30000});
+    blocked=false;await retry.click();await ready(page,entry('map'));
+    assert.equal(await page.evaluate(()=>window.__viviaRetryProbe),1);
+    console.log('READER_DATA_RECOVERY '+JSON.stringify({id:'map',passed:true}));
+  }finally{await page.close()}
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
