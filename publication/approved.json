@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "2026-12-13-G01",
+      "decision": "accepted",
+      "mode": "create",
+      "title": "道跡を素材として地図を生成する",
+      "body": "地図は必ずしも世界の構造を直接記述するものではない。\n 認識主体が世界と接触した履歴を再構成することによっても、地図は生成される。\n [地図とガイドと道跡の違い]\n [地図には発見と記録、両方の意味がある]",
+      "figure": "https://raw.githubusercontent.com/yamaguchiyoshito/vivia-reader/d890758a20cf497b2201caca46b686d21077d450/assets/observatory/2026-12-13/G01.svg"
+    },
+    {
+      "id": "2026-12-13-G03",
+      "decision": "accepted",
+      "mode": "append",
+      "title": "管理すべきはタスクの順序ではなく、タスクによって認知拘束されている時間",
+      "body": "[* 認知拘束と展望記憶]\n タスクには実行コストだけでなく、将来の実行を保証するために認識状態を保持するコストが含まれる。\n [展望記憶（Prospective Memory）]の外部化は、後者を削減するための技術である。",
+      "figure": "https://raw.githubusercontent.com/yamaguchiyoshito/vivia-reader/d890758a20cf497b2201caca46b686d21077d450/assets/observatory/2026-12-13/G03.svg"
+    },
+    {
+      "id": "2026-12-13-S01",
+      "decision": "accepted",
+      "mode": "create",
+      "title": "知識には光源が必要である",
+      "body": "知識の蓄積は、そこに存在する関係を自動的に可視化するわけではない。\n 問いは知識を照らす光源として機能する。\n 問いを変えると、同一の知識集合から異なる関係が出現する。\n [認識の計算的詩学]",
+      "figure": "https://raw.githubusercontent.com/yamaguchiyoshito/vivia-reader/d890758a20cf497b2201caca46b686d21077d450/assets/observatory/2026-12-13/S01.svg"
+    }
+  ]
+}
