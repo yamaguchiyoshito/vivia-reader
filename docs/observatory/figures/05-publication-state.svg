@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#537f78"/></marker><style>text{font-family:'Noto Sans JP',sans-serif;fill:#34434a}.title{font-size:34px;font-weight:700}.h{font-size:25px;font-weight:700}.t{font-size:19px}.s{font-size:16px;fill:#64748b}.box{fill:#fff;stroke:#b9c7c0;stroke-width:2}.green{fill:#eaf1ed;stroke:#537f78;stroke-width:2}.gold{fill:#f5efe3;stroke:#b38b56;stroke-width:2}.line{stroke:#537f78;stroke-width:3;fill:none;marker-end:url(#arr)}.muted{stroke:#94a3b8;stroke-width:2;fill:none}</style></defs><rect width="1600" height="1000" fill="#fafaf7"/>
+<text x="800" y="65" class="title" text-anchor="middle">Publication State Machine — Fail Closed</text>
+<rect x="80" y="170" width="240" height="110" rx="16" class="green"/><text x="200" y="215" class="h" text-anchor="middle">READY</text><text x="200" y="250" class="s" text-anchor="middle">事前照合OK</text>
+<rect x="440" y="170" width="240" height="110" rx="16" class="gold"/><text x="560" y="215" class="h" text-anchor="middle">PENDING</text><text x="560" y="250" class="s" text-anchor="middle">投稿意図を保存</text>
+<rect x="800" y="170" width="240" height="110" rx="16" class="box"/><text x="920" y="215" class="h" text-anchor="middle">PUBLISHING</text><text x="920" y="250" class="s" text-anchor="middle">Cosenseページを開く</text>
+<rect x="1160" y="170" width="300" height="110" rx="16" class="green"/><text x="1310" y="215" class="h" text-anchor="middle">VERIFYING</text><text x="1310" y="250" class="s" text-anchor="middle">本文を再取得</text>
+<path d="M320 225 H435 M680 225 H795 M1040 225 H1155" class="line"/>
+<rect x="1160" y="430" width="300" height="115" rx="16" class="green"/><text x="1310" y="475" class="h" text-anchor="middle">VERIFIED</text><text x="1310" y="515" class="s" text-anchor="middle">次の候補へ</text>
+<path d="M1310 280 V425" class="line"/>
+<rect x="430" y="430" width="600" height="150" rx="16" class="gold"/><text x="730" y="480" class="h" text-anchor="middle">STOPPED</text><text x="730" y="525" class="s" text-anchor="middle">UNKNOWN / CONFLICT / 通信障害 / 衝突</text><text x="730" y="555" class="s" text-anchor="middle">状態確認まで再投稿しない</text>
+<path d="M920 280 V360 H730 V425" class="line"/><path d="M1310 280 V360 H1030 V430" class="muted"/>
+<text x="800" y="700" class="t" text-anchor="middle">S01：既存ページの別名が確認されているため自動投稿対象外</text>
+<text x="800" y="755" class="s" text-anchor="middle">単一ブラウザ内の状態管理。複数端末間の原子的排他は保証しない。</text>
+</svg>
