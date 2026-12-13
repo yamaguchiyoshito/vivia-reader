@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "status": "observed_quick_summary",
+  "date": "2026-12-13",
+  "codeCommit": "e1559df1c1e11ddb159d40bffe81514babdbe205",
+  "runId": 49060214222,
+  "jobId": 150909763793,
+  "artifactId": 16653532202,
+  "source": "CI log BROWSER_BASELINE, KNOWLEDGE_BASELINE and WORKFLOW_BASELINE; raw samples and environment in time-limited artifact",
+  "method": {
+    "runner": "ubuntu-24.04",
+    "node": "22",
+    "playwright": "1.51.1",
+    "desktop": "1440x900 DPR1",
+    "mobile": "390x844 DPR2; not a physical device",
+    "frameSamples": 2,
+    "frameSampleSeconds": 3,
+    "frameWarmupSeconds": 1,
+    "tabCycles": 2,
+    "externalNetwork": "blocked for browser; mock API for sync",
+    "httpCache": "disabled; warm panel reuse"
+  },
+  "browser": [
+    {
+      "device": "desktop",
+      "cold": [
+        {
+          "tab": "shidoku",
+          "readyMs": 186,
+          "jsEncodedBytes": 34243
+        },
+        {
+          "tab": "rail",
+          "readyMs": 155,
+          "jsEncodedBytes": 34243
+        },
+        {
+          "tab": "map",
+          "readyMs": 150,
+          "jsEncodedBytes": 52064
+        },
+        {
+          "tab": "wandering",
+          "readyMs": 679,
+          "jsEncodedBytes": 69524
+        },
+        {
+          "tab": "rain",
+          "readyMs": 457,
+          "jsEncodedBytes": 47175
+        },
+        {
+          "tab": "ripple",
+          "readyMs": 234,
+          "jsEncodedBytes": 64697
+        },
+        {
+          "tab": "shoreline",
+          "readyMs": 314,
+          "jsEncodedBytes": 64614
+        },
+        {
+          "tab": "shoka",
+          "readyMs": 167,
+          "jsEncodedBytes": 41980
+        },
+        {
+          "tab": "trail",
+          "readyMs": 122,
+          "jsEncodedBytes": 42849
+        },
+        {
+          "tab": "islands",
+          "readyMs": 120,
+          "jsEncodedBytes": 47688
+        },
+        {
+          "tab": "discovery",
+          "readyMs": 122,
+          "jsEncodedBytes": 43283
+        },
+        {
+          "tab": "observe",
+          "readyMs": 109,
+          "jsEncodedBytes": 36365
+        }
+      ],
+      "warmP95Ms": 67.01188900000125,
+      "heapGrowthPercent": 0.6867128486125471,
+      "hiddenWorldRenderDelta": [
+        0,
+        0
+      ],
+      "frames": [
+        {
+          "tab": "wandering",
+          "mode": "idle",
+          "p95": 50,
+          "renderP95": 59.9
+        },
+        {
+          "tab": "wandering",
+          "mode": "moving",
+          "p95": 33.400000000001455,
+          "renderP95": 15.5
+        },
+        {
+          "tab": "shoreline",
+          "mode": "idle",
+          "p95": 50,
+          "renderP95": 25.3
+        },
+        {
+          "tab": "ripple",
+          "mode": "idle",
+          "p95": 16.700000000004366,
+          "renderP95": null
+        },
+        {
+          "tab": "rain",
+          "mode": "idle",
+          "p95": 16.700000000004366,
+          "renderP95": null
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "cold": [
+        {
+          "tab": "shidoku",
+          "readyMs": 119,
+          "jsEncodedBytes": 34243
+        },
+        {
+          "tab": "rail",
+          "readyMs": 157,
+          "jsEncodedBytes": 34243
+        },
+        {
+          "tab": "map",
+          "readyMs": 153,
+          "jsEncodedBytes": 52064
+        },
+        {
+          "tab": "wandering",
+          "readyMs": 641,
+          "jsEncodedBytes": 69524
+        },
+        {
+          "tab": "rain",
+          "readyMs": 366,
+          "jsEncodedBytes": 47175
+        },
+        {
+          "tab": "ripple",
+          "readyMs": 238,
+          "jsEncodedBytes": 64697
+        },
+        {
+          "tab": "shoreline",
+          "readyMs": 323,
+          "jsEncodedBytes": 64614
+        },
+        {
+          "tab": "shoka",
+          "readyMs": 142,
+          "jsEncodedBytes": 41980
+        },
+        {
+          "tab": "trail",
+          "readyMs": 126,
+          "jsEncodedBytes": 42849
+        },
+        {
+          "tab": "islands",
+          "readyMs": 126,
+          "jsEncodedBytes": 47688
+        },
+        {
+          "tab": "discovery",
+          "readyMs": 142,
+          "jsEncodedBytes": 43283
+        },
+        {
+          "tab": "observe",
+          "readyMs": 107,
+          "jsEncodedBytes": 36365
+        }
+      ],
+      "warmP95Ms": 79.43175100000371,
+      "heapGrowthPercent": 0.8244504101156018,
+      "hiddenWorldRenderDelta": [
+        0,
+        0
+      ],
+      "frames": [
+        {
+          "tab": "wandering",
+          "mode": "idle",
+          "p95": 16.799999999999272,
+          "renderP95": 35.2
+        },
+        {
+          "tab": "wandering",
+          "mode": "moving",
+          "p95": 33.400000000001455,
+          "renderP95": 11
+        },
+        {
+          "tab": "shoreline",
+          "mode": "idle",
+          "p95": 33.400000000001455,
+          "renderP95": 13.6
+        },
+        {
+          "tab": "ripple",
+          "mode": "idle",
+          "p95": 16.700000000004366,
+          "renderP95": null
+        },
+        {
+          "tab": "rain",
+          "mode": "idle",
+          "p95": 16.700000000004366,
+          "renderP95": null
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "sync": [
+      {
+        "n": 500,
+        "scenario": "initial",
+        "wallMs": 86.414006,
+        "requests": {
+          "list": 10,
+          "links": 1,
+          "body": 500,
+          "delayMs": 152800
+        },
+        "changed": 500,
+        "stateDigest": "164c164e06de3dc91f1ac849d6520f8b2456b3392aca5a7050908969141bdf10"
+      },
+      {
+        "n": 500,
+        "scenario": "unchanged",
+        "wallMs": 6.024526000000009,
+        "requests": {
+          "list": 10,
+          "links": 1,
+          "body": 0,
+          "delayMs": 2800
+        },
+        "changed": 0,
+        "stateDigest": "164c164e06de3dc91f1ac849d6520f8b2456b3392aca5a7050908969141bdf10"
+      },
+      {
+        "n": 500,
+        "scenario": "one-change",
+        "wallMs": 6.708136999999994,
+        "requests": {
+          "list": 10,
+          "links": 1,
+          "body": 1,
+          "delayMs": 3100
+        },
+        "changed": 1,
+        "stateDigest": "c7025941e409f539b7fa00f1937a4b15bdbb6acafec22727fc810a3b3c9f4e7d"
+      },
+      {
+        "n": 500,
+        "scenario": "ten-percent",
+        "wallMs": 12.431826000000001,
+        "requests": {
+          "list": 10,
+          "links": 1,
+          "body": 49,
+          "delayMs": 17500
+        },
+        "changed": 49,
+        "stateDigest": "883002b6f8a681ae1f8b12c6847a599e3e102429fc982e353cc4c8b9c1b5aaaf"
+      },
+      {
+        "n": 1000,
+        "scenario": "initial",
+        "wallMs": 145.91771699999998,
+        "requests": {
+          "list": 20,
+          "links": 1,
+          "body": 1000,
+          "delayMs": 306300
+        },
+        "changed": 1000,
+        "stateDigest": "abaa40be027529a89932e0b8830c6d0578c5166f6dc0236d9319ce2263395ca1"
+      },
+      {
+        "n": 1000,
+        "scenario": "unchanged",
+        "wallMs": 12.238008999999977,
+        "requests": {
+          "list": 20,
+          "links": 1,
+          "body": 0,
+          "delayMs": 6300
+        },
+        "changed": 0,
+        "stateDigest": "abaa40be027529a89932e0b8830c6d0578c5166f6dc0236d9319ce2263395ca1"
+      },
+      {
+        "n": 1000,
+        "scenario": "one-change",
+        "wallMs": 9.310199999999952,
+        "requests": {
+          "list": 20,
+          "links": 1,
+          "body": 1,
+          "delayMs": 6600
+        },
+        "changed": 1,
+        "stateDigest": "704696a3516d688942164e8985e03030237fe61ee17a6daab4a790d29b5cca27"
+      },
+      {
+        "n": 1000,
+        "scenario": "ten-percent",
+        "wallMs": 17.833144000000004,
+        "requests": {
+          "list": 20,
+          "links": 1,
+          "body": 99,
+          "delayMs": 36000
+        },
+        "changed": 99,
+        "stateDigest": "d46b23b0bccc863716927be0bac6a791d5b3f8e0580c5d1c938ef7cd2d01d44b"
+      }
+    ],
+    "gardener": [
+      {
+        "n": 500,
+        "enumeratedPairUpperBound": 124750,
+        "rawMs": [
+          48.688579000000004,
+          56.13027099999999
+        ],
+        "ms": {
+          "count": 2,
+          "p50": 48.688579000000004,
+          "p95": 56.13027099999999,
+          "p99": 56.13027099999999,
+          "max": 56.13027099999999
+        },
+        "digest": "4dd7101979bb80b94a071d044a51180f8e536248991dc8f2445ae1183a5415a3"
+      },
+      {
+        "n": 1000,
+        "enumeratedPairUpperBound": 499500,
+        "rawMs": [
+          168.15222199999994,
+          150.519223
+        ],
+        "ms": {
+          "count": 2,
+          "p50": 150.519223,
+          "p95": 168.15222199999994,
+          "p99": 168.15222199999994,
+          "max": 168.15222199999994
+        },
+        "digest": "cea7013b0db5e8c0c02605c7d34fc8b7857b2330ed476bf333bce0d85e961464"
+      },
+      {
+        "n": 5000,
+        "enumeratedPairUpperBound": 12497500,
+        "rawMs": [
+          2899.179283,
+          2826.819174
+        ],
+        "ms": {
+          "count": 2,
+          "p50": 2826.819174,
+          "p95": 2899.179283,
+          "p99": 2899.179283,
+          "max": 2899.179283
+        },
+        "digest": "f8e73b204f3c5b70de81bac80e096bb4b2b2f2a63bf43d4b336ea1f970aec78d"
+      }
+    ],
+    "pie": [
+      {
+        "n": 1000,
+        "normalizeMs": 17.626994999999624,
+        "graphMs": {
+          "count": 2,
+          "p50": 78.51500100000067,
+          "p95": 83.97104299999955,
+          "p99": 83.97104299999955,
+          "max": 83.97104299999955
+        },
+        "rawMs": [
+          78.51500100000067,
+          83.97104299999955
+        ],
+        "nodeCount": 2,
+        "digest": "e3d1eccbe682120ee205be778639bedaa260337dfc22062913c8a06ae028f389"
+      },
+      {
+        "n": 10000,
+        "normalizeMs": 100.15546799999993,
+        "graphMs": {
+          "count": 2,
+          "p50": 606.7673719999993,
+          "p95": 646.7212770000006,
+          "p99": 646.7212770000006,
+          "max": 646.7212770000006
+        },
+        "rawMs": [
+          606.7673719999993,
+          646.7212770000006
+        ],
+        "nodeCount": 2,
+        "digest": "59b5115436685d0c84204cdbef8085f637958d0cf6f8cd2dda80bbc9bfbd727d"
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "observe.yml",
+      "status": "observed",
+      "runs": [
+        {
+          "id": 49058662991,
+          "conclusion": "success",
+          "queueSeconds": 0,
+          "jobSeconds": [
+            88,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sync-scrapbox.yml",
+      "status": "no_completed_scheduled_runs",
+      "runs": []
+    },
+    {
+      "name": "knowledge-gardener.yml",
+      "status": "no_completed_scheduled_runs",
+      "runs": []
+    },
+    {
+      "name": "publication-verification.yml",
+      "status": "no_completed_scheduled_runs",
+      "runs": []
+    }
+  ]
+}

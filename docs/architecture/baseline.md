@@ -30,3 +30,6 @@ Machine-readable baseline: [baseline-inventory.json](baseline-inventory.json). R
 Browser timings, memory, current animation performance, scheduled workflow duration and API request counts: **not measured at the pinned commit**. Workflow-run lookup for this exact SHA returned no runs for push/schedule/workflow_run. The README reports historical wandering p95 frame interval 33.4 ms at 1440 px in v0.15.0; it is not current baseline data.
 
 Next capture: [performance rules](../engineering/performance-rules.md). Use synthetic public-safe fixtures for large-scale tests; keep private PIE measurements and data local.
+
+## Subsequent measurement
+The separate [2026-12-13 Quick baseline](baselines/2026-12-13-quick.md) is observed at the measurement PR commit. Do not conflate it with the original static inventory SHA.
