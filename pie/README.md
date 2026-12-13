@@ -1,4 +1,4 @@
-# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph
+# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph / Dividual Engine
 
 [Implementation specification](../docs/observatory/implementation-spec.md)
 
@@ -8,13 +8,14 @@ M1: 共通契約、帰属・改訂ID・重複判定・取得状態の管理。
 M2: ローカルの暗号化ストア（AES-256-GCM、単一writer、アトミック更新）。
 M3: 全8ソースインスタンスに対応する取得・インポートAdapter。範囲は後述。
 M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮説の検証・保存。
+M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -238,9 +239,94 @@ transfers_to / reframesにはさらにcontext_before、context_after、mechanism
 graph-evidence.mjs の segments(evidence)。表示UI、訂正イベント、分人推定、
 Temporal Profileは今後の実装対象。平文をGitやCIログへ出さない。
 
+## M5: Context & Dividual Engine
+
+分人を固定の人格分類、アカウント、トピッククラスタとして扱わない。
+ここでの出力は関係・環境・活動等の明示的な文脈と、その文脈で繰り返される
+表現・探究方法の組合せに対する**観測仮説**である。本人の内面や本質の診断ではない。
+関心・問いは成立後の候補を説明する補助情報であり、それだけで分人を生成しない。
+
+### 実行
+
+M3 syncとM4 build-graphを先に実施する。非公開ディレクトリに
+dividual-rules.json（0600）を配置する。以下は合成例。
+
+```json
+{
+  "schema_version": 1,
+  "contexts": [
+    {"key":"making","label":"制作","dimension":"activity","aliases":["作品制作の場で"]},
+    {"key":"discussion","label":"対話","dimension":"relationship","aliases":["読書会で"]}
+  ],
+  "expressions": [
+    {"key":"analogy","label":"比喩の提示","aliases":["比喩として"]}
+  ]
+}
+```
+
+dimensionはactivity / relationship / environment / audience。
+aliasは明示的な文脈・表現の手掛かりを記述し、アカウント名やセンシティブな属性を
+分類規則に用いない。既存のpracticeノードも表現側の候補として使える。
+
+```sh
+node pie/core/build-dividuals.mjs --store-dir "$HOME/.local/share/pie"
+```
+
+### 推定条件
+
+- ContextとExpressionまたはPracticeの原文位置が、同一Evidence内の同じ
+  非メタデータ区画にあり、別々の範囲として出現し、距離が240 UTF-16コード単位以内。
+- 引用行・コードフェンス内の記述を除外する（完全な引用判定ではない）。
+- 既知のAI生成、他者著作、引用、Observatory来歴は対象外。
+- 分人候補には本人の発言として取得されたテキスト、本人帰属の確認された著作等の
+  direct supportを要求する。作者不明・収集資料は文脈候補の観測には使えても、
+  分人の成立条件には使わない。ChatGPTのユーザー発言は投稿行為の証拠であり、
+  貼り付けた文章の原著者や内容への同意を保証しない。
+- 改訂、同一会話、同一リポジトリ、検出できた同文転載を同じsupport unitに集約。
+- 3独立support unit以上、異なるunitから少なくとも2つの観測元日付が必要。
+  日付不明の資料を取得日時で補わない。日付はUTCの日単位。
+- 生成した全dividualはhypothesis。confidenceは固定的な確認優先度であり、
+  心理学的測定値ではない。条件を満たさない組合せはreview_queueへ。
+
+分人IDはPerson、Contextキー、Expression/Practiceキーから決定する。
+証拠を追加してもキーが同じならIDを維持する。キーの変更・統合・分割の
+履歴管理および本人の確定・棄却はM6/M7で実装する。
+1件のEvidenceが複数の候補に属してよい。所属しないものも消さない。
+
+### 関係候補
+
+| kind | 意味 |
+|---|---|
+| overlap_candidate | 複数候補がsupport unitを共有する |
+| cross_context_reuse_candidate | 異なる文脈で同じ表現・探究方法が現れる |
+| merge_review | 同じ文脈で2単位以上、Jaccard重複率0.5以上の共有 |
+| separation_review | 同じ文脈に独立した支持集合を持つ候補が共存する |
+
+統合・分離の提案は自動適用しない。転用の方向・因果関係も断定しない。
+重複は矛盾や分類失敗ではなく、そのまま保持できる。
+
+### 意味的文脈の入力契約
+
+任意のdividual-proposals.json（0600）で、明示的なルール以外の文脈・表現を
+追加できる。トップレベルはschema_version=1、producer、contexts、expressions。
+各要素はkey、label、anchors、explanationを持ち、contextsにはdimensionも必要。
+anchorsはM4と同じ原文位置形式（evidence_id、segment_id、start、end、quote）。
+引用一致、非メタデータ、非引用・コード領域を検証する。
+追加の説明は仮説として保存し、自動LLMや外部サービスに個人データを送信しない。
+
+### 保存・再現性
+
+出力はdividual-graph.enc.json。AES-256-GCMで暗号化し、Interest Graphのハッシュと
+Evidence corpus hashを記録する。古いInterest Graphからの生成を拒否する。
+PrivateStore.readDividualGraph()は親グラフ変更後に古い結果の読み出しを拒否する。
+再構築前に過去の候補を明示的に参照する開発用途ではallowStale=trueを指定できる。
+原文位置、参照の実在性、多対多の所属、未所属集合を保存時に検証する。
+CLIは件数のみを標準出力する。個人の内容や推定を公開Git/CIに格納しない。
+
 ## 次の開発
 
-実環境の初回同期・復元確認、未知の関心を抽出する意味解析の接続、
-Context / Dividual Engine、Temporal Profile、Feedback、Observatoryとの統合。
+実環境の初回同期・復元確認、未知の関心・文脈を抽出する意味解析の接続、
+Temporal Profile、Feedback、Observatoryとの統合。現行M5はルールベースの候補生成と
+根拠付き提案の取り込みであり、分人の無教師発見、確定、履歴管理は未実装。
 公開CIには非公開データも秘密鍵も渡さない。公開リポジトリのguardは限定的な
 パス・認証情報パターン検査であり、包括的なDLPではない。
