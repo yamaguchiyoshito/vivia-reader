@@ -4,6 +4,7 @@ import {constants,existsSync,lstatSync,statSync,fstatSync,realpathSync,openSync,
 import {resolve,dirname,join} from 'node:path';
 import {MemoryEvidenceStore} from './evidence.mjs';
 import {validateContract} from './validate.mjs';
+import {hash,canonical,segments,verifyAnchor} from './graph-evidence.mjs';
 
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
@@ -102,6 +103,51 @@ export class PrivateStore{
   const graph=unseal(readSecure(path),this.#key,Buffer.from('PIE interest graph v1'));
   if(graph?.privacy!=='private'||graph.schema_version!==1)throw Error('Invalid graph snapshot');
   return graph;
+ }
+ saveDividualGraph(snapshot){
+  this.#check();
+  const graph=this.readGraph();
+  if(!graph||snapshot?.privacy!=='private'||snapshot.schema_version!==1||snapshot.engine_version!=='pie-dividual-v1'||snapshot.parent_graph_hash!==hash(canonical(graph))||snapshot.corpus_hash!==graph.corpus_hash||snapshot.person_ref!==graph.person_ref||!Array.isArray(snapshot.contexts)||!Array.isArray(snapshot.dividuals)||!Array.isArray(snapshot.memberships)||!Array.isArray(snapshot.relations)||!Array.isArray(snapshot.unassigned_evidence_refs))throw Error('Invalid or stale dividual snapshot');
+  const records=new Map(this.#store.all().map(e=>[e.evidence_id,e])),bySeg=new Map(),contexts=new Set(),dividuals=new Map(),nodes=new Set(graph.nodes.map(n=>n.node_id));
+  const known=ids=>Array.isArray(ids)&&ids.every(id=>records.has(id));
+  const checkAnchors=aa=>{
+   if(!Array.isArray(aa)||!aa.length)throw Error('Missing dividual provenance');
+   for(const a of aa){if(records.has(a?.evidence_id)&&!bySeg.has(a.evidence_id))bySeg.set(a.evidence_id,segments(records.get(a.evidence_id)));verifyAnchor(a,records,bySeg)}
+   return [...new Set(aa.map(a=>a.evidence_id))].sort();
+  };
+  for(const c of snapshot.contexts){
+   if(!validateContract('context',c)||contexts.has(c.context_id)||!known(c.evidence_refs))throw Error('Invalid context');
+   const o=snapshot.context_observations?.[c.context_id];
+   if(!o||o.review_status!=='hypothesis'||canonical(checkAnchors(o.anchors))!==canonical([...c.evidence_refs].sort()))throw Error('Invalid context provenance');
+   contexts.add(c.context_id);
+  }
+  for(const d of snapshot.dividuals){
+   if(!validateContract('dividual',d)||d.review_status!=='hypothesis'||dividuals.has(d.dividual_id)||!d.context_refs.length||!d.context_refs.every(id=>contexts.has(id))||!known(d.evidence_refs))throw Error('Invalid dividual');
+   const o=snapshot.dividual_observations?.[d.dividual_id];
+   if(!o||o.review_status!=='hypothesis'||!d.context_refs.includes(o.context_ref)||canonical(checkAnchors(o.anchors))!==canonical([...d.evidence_refs].sort())||!Array.isArray(o.related_nodes)||o.related_nodes.some(n=>!nodes.has(n.node_ref)||canonical(checkAnchors(n.anchors))!==canonical([...n.evidence_refs].sort())))throw Error('Invalid dividual provenance');
+   if(o.feature_type==='practice'&&!nodes.has(o.feature_ref))throw Error('Unknown practice');
+   if(o.feature_type==='expression'&&!Object.hasOwn(snapshot.expression_observations??{},o.feature_ref))throw Error('Unknown expression');
+   if(!['practice','expression'].includes(o.feature_type))throw Error('Unknown feature type');
+   dividuals.set(d.dividual_id,new Set(d.evidence_refs));
+  }
+  const assigned=new Map();
+  for(const m of snapshot.memberships){
+   if(!records.has(m.evidence_ref)||assigned.has(m.evidence_ref)||!Array.isArray(m.dividual_refs)||!m.dividual_refs.length||new Set(m.dividual_refs).size!==m.dividual_refs.length||!m.dividual_refs.every(id=>dividuals.get(id)?.has(m.evidence_ref)))throw Error('Invalid membership');
+   assigned.set(m.evidence_ref,new Set(m.dividual_refs));
+  }
+  for(const [d,ids] of dividuals)for(const id of ids)if(!assigned.get(id)?.has(d))throw Error('Missing membership');
+  if(!known(snapshot.unassigned_evidence_refs)||new Set(snapshot.unassigned_evidence_refs).size!==snapshot.unassigned_evidence_refs.length||snapshot.unassigned_evidence_refs.some(id=>assigned.has(id)))throw Error('Invalid unassigned set');
+  for(const r of snapshot.relations)if(r.review_status!=='hypothesis'||!Array.isArray(r.dividual_refs)||r.dividual_refs.length!==2||new Set(r.dividual_refs).size!==2||!r.dividual_refs.every(id=>dividuals.has(id))||!known(r.evidence_refs))throw Error('Invalid dividual relation');
+  atomicWrite(this.#dir,join(this.#dir,'dividual-graph.enc.json'),seal(snapshot,this.#key,Buffer.from('PIE dividual graph v1')));
+ }
+ readDividualGraph({allowStale=false}={}){
+  this.#check();const path=join(this.#dir,'dividual-graph.enc.json');
+  if(!lstatOrNull(path))return null;
+  const snapshot=unseal(readSecure(path),this.#key,Buffer.from('PIE dividual graph v1'));
+  if(snapshot?.privacy!=='private'||snapshot.schema_version!==1||snapshot.engine_version!=='pie-dividual-v1')throw Error('Invalid dividual snapshot');
+  const graph=this.readGraph();
+  if(!allowStale&&(!graph||snapshot.parent_graph_hash!==hash(canonical(graph))))throw Error('Stale dividual snapshot; rebuild first');
+  return snapshot;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
