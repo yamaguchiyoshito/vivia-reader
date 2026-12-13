@@ -49,7 +49,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/04')
+        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1

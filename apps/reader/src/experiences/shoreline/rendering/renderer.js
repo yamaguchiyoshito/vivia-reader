@@ -1,7 +1,7 @@
 // Selective realism: translucent shallow water, damp sand, coherent foam and a few individual bubbles.
 import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
 import {perspective,projectShore,unprojectShore,projectLength,visibleSpan} from '../model/geometry.js?v=vds0200-memory1';
-import {foamVisibility} from '../model/residue.js?v=vds0200-memory1';
+import {foamVisibility} from '../model/residue.js?v=vds0200-memory1-r05a1';
 import {clamp,mix,smooth} from '../../../runtime/world/encounter.js';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
@@ -15,15 +15,17 @@ export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],
  // Damp sand remains visible through the thinnest water film.
  const shade=1.6*(texture-.5),alpha=foamVisibility(f,foamThreshold)*(.86+.10*smooth(f));
  const inside=smooth((f-.20)/.60),foamTone=.09+.07*(1-inside)+.055*(texture-.5);
+ // Identical scalar weights for all three channels; evaluate once per cell.
+ const filmBlend=film*.44,sheenBlend=.24+.28*texture,residualBlend=residual*(.46+.23*texture),foamBlend=clamp(foamTone,.02,.23);
  for(let k=0;k<3;k++){
   let sand=mix(C.drySand[k],C.wetSand[k],wet)+shade;
-  let base=mix(sand,C.thinFilm[k],film*.44);
+  let base=mix(sand,C.thinFilm[k],filmBlend);
   // Residual liquid is a reflective tint over wet sand, not another white boundary.
-  const sheen=mix(C.shallowWater[k],C.thinFilm[k],.24+.28*texture);
-  base=mix(base,sheen,residual*(.46+.23*texture));
+  const sheen=mix(C.shallowWater[k],C.thinFilm[k],sheenBlend);
+  base=mix(base,sheen,residualBlend);
   base=mix(base,C.shallowWater[k],water);
   base=mix(base,C.deepWater[k],deep);
-  const white=mix(C.foam[k],C.foamShade[k],clamp(foamTone,.02,.23));
+  const white=mix(C.foam[k],C.foamShade[k],foamBlend);
   out[k]=mix(base,white,alpha)
  }
  return out
@@ -59,7 +61,7 @@ export function createShoreRenderer(){
   }
   whiteArea=area;
   const out=[0,0,0];
-  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out,film[i]);grid[i]=pack(...out)}
+  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out,film[i]);grid[i]=pack(out[0],out[1],out[2])}
   const {index,u,v,fade,air}=map;
   for(let k=0;k<pixels.length;k++){
    const i=index[k],p=grid[i],q=grid[i+1],r=grid[i+cols],s=grid[i+cols+1],a=u[k],b=v[k],z=fade[k];

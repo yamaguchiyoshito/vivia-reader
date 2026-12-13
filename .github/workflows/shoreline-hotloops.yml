@@ -1,0 +1,34 @@
+name: Shoreline exact hot-loop comparison
+on:
+  pull_request:
+    paths:
+      - 'apps/reader/src/experiences/shoreline/**'
+      - 'tests/shoreline-hotloops.test.mjs'
+      - 'tests/fixtures/shoreline-*.mjs'
+      - 'tools/shoreline/**'
+      - '.github/workflows/shoreline-hotloops.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare original field, pigment and RGBA output
+        run: node --test tests/shoreline-hotloops.test.mjs
+      - name: Measure both kernels
+        run: node tools/shoreline/compare-hotloops.mjs "$RUNNER_TEMP/shoreline-hotloops.json"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: shoreline-hotloops
+          path: ${{ runner.temp }}/shoreline-hotloops.json
+          retention-days: 30

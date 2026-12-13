@@ -15,6 +15,11 @@ export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows
  let foam=new Float32Array(count),next=new Float32Array(count),film=new Float32Array(count),nextFilm=new Float32Array(count);
  const everWet=new Uint8Array(count),drainage=new Float32Array(cols),filmDryDecay=decayFor(dt,M.halfLifeSeconds[0]),filmWetDecay=decayFor(dt,M.halfLifeSeconds[1]);
  const wet=new Float32Array(count),depth=new Float32Array(count),pattern=new Float32Array(count),texture=new Float32Array(count);
+ // Column-only factors use Float64 to preserve the previous Number arithmetic.
+ const xLimit=cols-1.000001,yLimit=rows-1.000001,flowBlend=Math.exp(-dt/D.fields.flowResponseSeconds);
+ const wetX=new Uint32Array(cols),wetU=new Float64Array(cols),dryX=new Uint32Array(cols),dryU=new Float64Array(cols);
+ const wetDY=new Float64Array(cols),drainDY=new Float64Array(cols),drainCfl=new Float64Array(cols);
+ for(let i=0;i<cols;i++){const x=clamp(i,0,xLimit);dryX[i]=x|0;dryU[i]=x-dryX[i]}
  const front=new Float32Array(cols),velocity=new Float32Array(cols),along=new Float32Array(cols),breakage=new Float32Array(cols),height=new Float32Array(cols),foamDecay=new Float32Array(cols),residualDecay=new Float32Array(cols),wetDecay=new Float32Array(cols);
  for(let i=0;i<cols;i++){
   const s=i/(cols-1),half=mix(...D.fields.freshFoamHalfLifeSeconds,.5+.5*Math.sin(s*TAU*1.3+phase[0])),residualHalf=mix(...D.fields.residualFoamHalfLifeSeconds,.5+.5*Math.sin(s*TAU*1.3+phase[0])),wetHalf=mix(...D.fields.wetHalfLifeSeconds,.5+.5*Math.sin(s*TAU*.76+phase[1]));
@@ -35,9 +40,13 @@ export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows
  function columnsAt(t){
   for(let i=0;i<cols;i++){
    const s=i/(cols-1),v=clock.sample(s,t);
-   front[i]=v.front;velocity[i]=v.flow+(velocity[i]-v.flow)*Math.exp(-dt/D.fields.flowResponseSeconds);
+   front[i]=v.front;velocity[i]=v.flow+(velocity[i]-v.flow)*flowBlend;
    along[i]=F.advectionAlongMax*.27*Math.sin(s*TAU*.76+t*.16+phase[1])*(.35+.65*v.breaking);
-   breakage[i]=v.breaking;height[i]=v.height;drainage[i]=clamp(M.drainSpeed[0]+Math.max(0,-velocity[i])*M.flowCoupling,...M.drainSpeed)
+   breakage[i]=v.breaking;height[i]=v.height;drainage[i]=clamp(M.drainSpeed[0]+Math.max(0,-velocity[i])*M.flowCoupling,...M.drainSpeed);
+   // These expressions depend on the Float32 column state, not the row.
+   const x=clamp(i-along[i]*dt*(cols-1),0,xLimit);
+   wetX[i]=x|0;wetU[i]=x-wetX[i];wetDY[i]=velocity[i]*dt/dn;
+   drainDY[i]=drainage[i]*M.foamMobility*dt/dn;drainCfl[i]=clamp(drainage[i]*dt/dn,0,.95)
   }
  }
  function sourceAt(k,d,b){
@@ -70,9 +79,9 @@ export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows
   }
  }
  spawnThrough(0);
- function sampleFoam(x,y){
-  x=clamp(x,0,cols-1.000001);y=clamp(y,0,rows-1.000001);
-  const i=x|0,j=y|0,u=x-i,v=y-j,k=j*cols+i;
+ function sampleFoam(i,u,y){
+  y=clamp(y,0,yLimit);
+  const j=y|0,v=y-j,k=j*cols+i;
   return mix(mix(foam[k],foam[k+1],u),mix(foam[k+cols],foam[k+cols+1],u),v)
  }
  function stepOnce(t){
@@ -87,7 +96,7 @@ export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows
     // No direct film generation on never-inundated ground. Rewetting merges into the main water.
     let residual=0;
     if(!submerged&&everWet[k]){
-     const cfl=clamp(drainage[i]*dt/dn,0,.95),up=j<rows-1?film[k+cols]:0;
+     const cfl=drainCfl[i],up=j<rows-1?film[k+cols]:0;
      residual=(film[k]*(1-cfl)+up*cfl)*mix(filmDryDecay,filmWetDecay,w);
      if(previousDepth>0)residual=Math.max(residual,mix(...M.initialThickness,.36+.64*pattern[k]));
      residual=clamp(residual,0,M.maxThickness)
@@ -96,9 +105,8 @@ export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows
     wet[k]=submerged?Math.min(1,w+(1-w)*.16):Math.max(w*wetDecay[i],smooth(residual/M.maxThickness)*.7);
     // Follow moving water only while submerged. Exposed foam is anchored.
     const draining=!submerged&&residual>=M.visibleThreshold;
-    const x=submerged?i-along[i]*dt*(cols-1):i;
-    const y=submerged?j-velocity[i]*dt/dn:draining?j+drainage[i]*M.foamMobility*dt/dn:j;
-    let adv=submerged||draining?sampleFoam(x,y):foam[k];
+    let adv=submerged?sampleFoam(wetX[i],wetU[i],j-wetDY[i]):
+     draining?sampleFoam(dryX[i],dryU[i],j+drainDY[i]):foam[k];
     const src=sourceAt(k,d,breakage[i]);
     if(adv>.00005||src>0){
      const left=foam[k-(i>0?1:0)],right=foam[k+(i<cols-1?1:0)],up=foam[k-(j>0?cols:0)],down=foam[k+(j<rows-1?cols:0)];
