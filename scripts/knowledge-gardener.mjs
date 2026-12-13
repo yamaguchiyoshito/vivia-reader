@@ -9,7 +9,47 @@ const key=s=>s.normalize('NFKC').replace(/_/g,' ').trim().toLowerCase();
 const sorted=x=>[...x].sort();
 const round=x=>Math.round(x*1000)/1000;
 const pair=(a,b)=>JSON.stringify(sorted([a,b]));
-export function analyze(state,previous=null){
+// Count only pairs that share at least two distinct normalized features.
+// Per-row counters bound auxiliary storage to O(N + total postings), not O(N^2).
+// Posting lists and yielded candidates use the original sorted article order.
+export function* indexedPairs(ids,features,diagnostics={}){
+ const postings=new Map();
+ for(let i=0;i<ids.length;i++){
+  const terms=features.get(ids[i]);
+  if(terms.size<2)continue;
+  for(const term of terms){
+   if(!postings.has(term))postings.set(term,[]);
+   postings.get(term).push(i);
+  }
+ }
+ const n=ids.length,counts=new Uint8Array(n);
+ diagnostics.totalPairs=n*(n-1)/2;diagnostics.postingEntries=0;diagnostics.postingVisits=0;diagnostics.candidatePairs=0;
+ for(const list of postings.values())diagnostics.postingEntries+=list.length;
+ function upperBound(list,index){
+  let lo=0,hi=list.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(list[mid]<=index)lo=mid+1;else hi=mid}
+  return lo;
+ }
+ for(let i=0;i<n;i++){
+  const terms=features.get(ids[i]);
+  if(terms.size<2)continue;
+  const touched=[],qualified=[];
+  for(const term of terms){
+   const list=postings.get(term);
+   if(list.length<2)continue;
+   for(let k=upperBound(list,i);k<list.length;k++){
+    const j=list[k];diagnostics.postingVisits++;
+    if(counts[j]===0){counts[j]=1;touched.push(j)}
+    else if(counts[j]===1){counts[j]=2;qualified.push(j)}
+   }
+  }
+  qualified.sort((a,b)=>a-b);
+  for(const j of qualified){diagnostics.candidatePairs++;yield [ids[i],ids[j]]}
+  for(const j of touched)counts[j]=0;
+ }
+}
+
+export function analyze(state,previous=null,{diagnostics={}}={}){
  if(!Number.isFinite(state?.asOf)||!state.pages||!Object.keys(state.pages).length)throw Error('Invalid/empty seed snapshot');
  const pages=Object.values(state.pages).sort((a,b)=>a.id.localeCompare(b.id));
  const ids=pages.map(p=>p.id), byId=new Map(), titles=new Map(), graph=new Map(), edges=new Set(), unresolved=[];
@@ -46,8 +86,7 @@ export function analyze(state,previous=null){
  const norms=new Map(ids.map(id=>[id,Math.sqrt([...features.get(id)].reduce((s,t)=>s+weight(t)**2,0))]));
  const componentOf=new Map(components.flatMap((c,i)=>c.map(id=>[id,i])));
  const candidates=[];
- for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-  let a=ids[i],b=ids[j];
+ for(const [a,b] of indexedPairs(ids,features,diagnostics)){
   if(graph.get(a).has(b)||!norms.get(a)||!norms.get(b))continue;
   const shared=[...features.get(a)].filter(t=>features.get(b).has(t)).sort((a,b)=>weight(b)-weight(a)||a.localeCompare(b));
   if(shared.length<2)continue;
