@@ -7,6 +7,8 @@ vivia Observatoryの設計・実装・運用ドキュメント。
 - [全体設計（architecture.md）](./architecture.md)
 - [Personal Intellectual Ecosystem 実装仕様（implementation-spec.md）](./implementation-spec.md)
 
+- [分人形成エンジン M8 実装計画](./pie-formation-plan.md)
+
 ## Implementation figures
 
 | Fig | 内容 |
