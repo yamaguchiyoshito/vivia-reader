@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {FRAGMENT_SPEC as S,extractBodyFragments,extractExcerptFragments,fragmentHold,fragmentLifetime,fragmentOpacity,charCount,pickFragment} from '../fragments.js';
+import {FRAGMENT_SPEC as S,extractBodyFragments,extractExcerptFragments,fragmentHold,fragmentLifetime,fragmentOpacity,charCount,pickFragment} from '../packages/knowledge/fragments/index.js';
 import {buildFragmentIndex} from '../scripts/build-fragments.mjs';
 
 const article={id:'000000000000000000000001',title:'時間と記憶'};
@@ -63,7 +63,7 @@ test('full published snapshot: all indexed passages are complete unchanged subst
 });
 
 test('missing or invalid published index recovers from stored excerpts without inventing a sentence',async()=>{
- const {loadFragmentIndex,validateFragmentIndex}=await import('../fragments.js');
+ const {loadFragmentIndex,validateFragmentIndex}=await import('../packages/knowledge/fragments/index.js');
  const pages=[{...article,excerpt:sentence+' '+second}];
  for(const load of [()=>Promise.reject(Error('HTTP 404')),async()=>({entries:{}})]){
   const index=await loadFragmentIndex(pages,load);
@@ -78,7 +78,7 @@ test('presentation module and conservative excerpt fallback work without Intl.Se
  const native=Intl.Segmenter;
  try{
   Intl.Segmenter=undefined;
-  const mod=await import('../fragments.js?legacy-test');
+  const mod=await import('../packages/knowledge/fragments/index.js?legacy-test');
   assert.equal(mod.fragmentHold(sentence),Math.max(4.8,Array.from(sentence).length/6));
   const index=mod.excerptFallbackIndex([{...article,excerpt:sentence+' '+second}]);
   assert.deepEqual(index.entries[article.id].map(x=>x.text),[sentence,second]);

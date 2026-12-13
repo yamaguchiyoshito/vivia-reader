@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bindFullscreen} from '../fullscreen.js';
+import {bindFullscreen} from '../apps/reader/src/runtime/fullscreen/index.js';
 
 function fixture(mode='native'){
  const signal=new AbortController(),root=new EventTarget(),doc=new EventTarget(),home={append(n){n.parentNode=this}};

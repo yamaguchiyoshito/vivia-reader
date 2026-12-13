@@ -1,6 +1,6 @@
 import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../design/tokens.js?v=vds0150-landscape5';
 import {clamp,mix,smooth,distance,heightAt,makeArc} from './geometry.js?v=vds0150-landscape5';
-import {seededRandom} from '../../../../../../world-encounter.js';
+import {seededRandom} from '../../../runtime/world/encounter.js';
 const TAU=Math.PI*2;
 const key=(a,b)=>[a,b].sort().join('|');
 // The broad ridges are real height-field geometry, not invisible visibility masks.

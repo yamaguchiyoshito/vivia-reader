@@ -1,8 +1,8 @@
-import { mountReader } from './apps/reader/src/experiences/reading/index.js?v=vds020';
-import { mountWhole, network } from './apps/reader/src/experiences/rail/index.js?v=vds020';
-import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from './articles.js';
+import { mountReader } from '../experiences/reading/index.js?v=vds020';
+import { mountWhole, network } from '../experiences/rail/index.js?v=vds020';
+import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/articles.js';
 
-import { savedPassage, passageChange } from './passages.js';
+import { savedPassage, passageChange } from '../data/passages.js';
 
 const panels = new Map();
 const loads = new Map();
@@ -24,14 +24,14 @@ function snapshot(name) {
 }
 
 const relationTabs = {
-  trail: () => import('./apps/reader/src/experiences/trail/index.js?v=vds020'),
-  islands: () => import('./apps/reader/src/experiences/islands/index.js?v=vds020'),
-  discovery: () => import('./apps/reader/src/experiences/discovery/index.js?v=vds020')
+  trail: () => import('../experiences/trail/index.js?v=vds020'),
+  islands: () => import('../experiences/islands/index.js?v=vds020'),
+  discovery: () => import('../experiences/discovery/index.js?v=vds020')
 };
 let relations;
 function loadRelations() {
   if (!relations) {
-    relations = Promise.all([import('./relations.js'), snapshot('shelf'), snapshot('connections'),
+    relations = Promise.all([import('../data/relations.js'), snapshot('shelf'), snapshot('connections'),
       snapshot('catalog'), snapshot('landscape')])
       .then(([module, books, links, catalog, landscape]) =>
         module.relationModel(books, links, catalog, landscape.pages))
@@ -41,12 +41,12 @@ function loadRelations() {
 }
 
 const worldTabs = {
-  wandering: () => import('./apps/reader/src/experiences/wandering/index.js?v=vds0150-landscape5'),
-  shoreline: () => import('./apps/reader/src/experiences/shoreline/index.js?v=vds0200-memory1')
+  wandering: () => import('../experiences/wandering/index.js?v=vds0150-landscape5'),
+  shoreline: () => import('../experiences/shoreline/index.js?v=vds0200-memory1')
 };
 let worldModel;
 function loadWorld(){
-  if(!worldModel)worldModel=Promise.all([import('./world-encounter.js'),snapshot('shelf'),snapshot('landscape'),snapshot('connections'),snapshot('catalog')])
+  if(!worldModel)worldModel=Promise.all([import('../runtime/world/encounter.js'),snapshot('shelf'),snapshot('landscape'),snapshot('connections'),snapshot('catalog')])
     .then(([module,books,landscape,connections,catalog])=>module.makeWorld(books,landscape,connections,catalog))
     .catch(error=>{worldModel=null;throw error});
   return worldModel;
@@ -58,7 +58,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'observe') {
-    const module = await import('./apps/reader/src/experiences/observe/index.js?v=vds020');
+    const module = await import('../experiences/observe/index.js?v=vds020');
     if (!signal.aborted) await module.mount(panel);
     return;
   }
@@ -68,24 +68,24 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'shoka') {
-    const [module, books] = await Promise.all([import('./apps/reader/src/experiences/shelf/index.js?v=vds020'), snapshot('shelf')]);
+    const [module, books] = await Promise.all([import('../experiences/shelf/index.js?v=vds020'), snapshot('shelf')]);
     module.mountShelf(panel, books, signal);
     return;
   }
   if (tab === 'map') {
-    const [module, data] = await Promise.all([import('./apps/reader/src/experiences/map/index.js?v=vds020'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('../experiences/map/index.js?v=vds020'), snapshot('landscape')]);
     module.mountMap(panel, data, signal);
     return;
   }
   if (tab === 'ripple') {
-    const [module,seedModule]=await Promise.all([import('./apps/reader/src/experiences/ripple/index.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
+    const [module,seedModule]=await Promise.all([import('../experiences/ripple/index.js?v=vds0140'),import('../../../../packages/knowledge/seeds/model.js?v=vds0140')]);
     if(signal.aborted)return;
     const library=await seedModule.loadSeedLibrary(()=>snapshot('seeds'),()=>snapshot('seeds-fallback'),signal);
     if(!signal.aborted)module.mountRipple(panel,library,signal);
     return;
   }
   if (tab === 'rain') {
-    const [module, data] = await Promise.all([import('./apps/reader/src/experiences/rain/index.js?v=vds030'), snapshot('landscape')]);
+    const [module, data] = await Promise.all([import('../experiences/rain/index.js?v=vds030'), snapshot('landscape')]);
     module.mountRain(panel, data.pages, signal);
     return;
   }

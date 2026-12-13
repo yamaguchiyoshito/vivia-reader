@@ -21,7 +21,7 @@ function findPoint(title,all){
   }
   return presetByTitle.get(keyFor(title))?.find(row=>!all.has(row[0]));
 }
-import {sourceURL as href} from '../../../../../articles.js';
+import {sourceURL as href} from '../../data/articles.js';
 export function network(data){
 const all=new Map(),exact=new Map(),fold=new Map(),seen=new Set();
 let serial=300;

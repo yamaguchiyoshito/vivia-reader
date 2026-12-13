@@ -4,8 +4,8 @@ import {createShore} from './model/shore.js?v=vds0200-memory1';
 import {projectShore} from './model/geometry.js?v=vds0200-memory1';
 import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1';
 import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1';
-import {makeSurface,node,control,updateWord} from '../../../../../world-surface.js?v=vds090-full1';
-import {clamp} from '../../../../../world-encounter.js';
+import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1';
+import {clamp} from '../../runtime/world/encounter.js';
 import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();

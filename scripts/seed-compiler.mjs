@@ -1,6 +1,6 @@
 // Deterministic editorial extraction and compilation. Original text is never generated or paraphrased.
 import {createHash} from 'node:crypto';
-import {SEED_SPEC as S,normalizeWord,countChars,classifySeed,validateSeedLibrary} from '../seed-model.js';
+import {SEED_SPEC as S,normalizeWord,countChars,classifySeed,validateSeedLibrary} from '../packages/knowledge/seeds/model.js';
 export const POLICY_VERSION=1;
 export const sha=s=>createHash('sha256').update(s).digest('hex');
 const sentenceSegmenter=new Intl.Segmenter('ja',{granularity:'sentence'});

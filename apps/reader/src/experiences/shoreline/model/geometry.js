@@ -1,5 +1,5 @@
 import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
-import {clamp,mix,smooth,between,seededRandom} from '../../../../../../world-encounter.js';
+import {clamp,mix,smooth,between,seededRandom} from '../../../runtime/world/encounter.js';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const P=L.projection,Q=L.wave,TAU=Math.PI*2;
 const HORIZON=V.horizonRatio,K=V.depthPerNormalUnit;

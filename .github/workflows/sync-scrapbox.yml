@@ -10,7 +10,7 @@ on:
       - '.github/workflows/sync-scrapbox.yml'
       - 'scripts/sync-scrapbox.mjs'
       - 'scripts/seed-compiler.mjs'
-      - 'seed-model.js'
+      - 'packages/knowledge/seeds/**'
       - 'tests/seeds.test.mjs'
       - 'scripts/build-seeds.mjs'
 permissions:

@@ -60,8 +60,11 @@
         "REN-ARCH"
       ],
       "scope": [
-        "app.js",
-        "apps/reader/"
+        "apps/reader/src/app/",
+        "apps/reader/src/runtime/",
+        "apps/reader/src/data/",
+        "apps/reader/src/experiences/",
+        "packages/knowledge/"
       ]
     },
     {

@@ -1,4 +1,4 @@
-import {rememberPassage} from '../../../../../passages.js';
+import {rememberPassage} from '../../data/passages.js';
 
 function textNode(tag, cls, text) {
   const element = document.createElement(tag);
