@@ -48,7 +48,7 @@ export function publicFiles(root, layout) {
   return [...entries].map(([source, target]) => ({source, target})).sort((a,b)=>a.target<b.target?-1:a.target>b.target?1:0);
 }
 
-export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=process.env.VIVIA_DERIVED_CACHE_DIR??null} = {}) {
+export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=process.env.VIVIA_DERIVED_CACHE_DIR||null} = {}) {
   const root = realpathSync(sourceRoot), out = resolve(destination), rel = relative(root, out);
   if (!rel || ['assets','data','analytics','editorial','pie','publication'].some(p => rel === p || rel.startsWith(p+sep))) {
     throw Error('Unsafe output directory');

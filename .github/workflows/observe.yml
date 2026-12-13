@@ -42,10 +42,12 @@ jobs:
         with:
           node-version: '22'
       - name: Plan independent derivations
+        if: vars.VIVIA_DERIVED_REMOTE_CACHE == 'true'
         id: derived
         run: node tools/build/derived-plan.mjs
       - name: Restore public fragment cache
         id: fragments-cache
+        if: vars.VIVIA_DERIVED_REMOTE_CACHE == 'true'
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
@@ -53,6 +55,7 @@ jobs:
           key: vivia-fragments-v1-${{ steps.derived.outputs.fragments_key }}
       - name: Restore public seed cache
         id: seeds-cache
+        if: vars.VIVIA_DERIVED_REMOTE_CACHE == 'true'
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
@@ -60,7 +63,7 @@ jobs:
           key: vivia-seeds-v1-${{ steps.derived.outputs.seeds_key }}
       - name: Stage static site and validate fresh observation data
         env:
-          VIVIA_DERIVED_CACHE_DIR: ${{ runner.temp }}/vivia-derived
+          VIVIA_DERIVED_CACHE_DIR: ${{ vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && format('{0}/vivia-derived', runner.temp) || '' }}
         run: |
           node tools/build/stage-site.mjs _site
           node tools/build/validate-observations.mjs _site
@@ -103,14 +106,14 @@ jobs:
           path: ${{ runner.temp }}/vivia-validation/receipt.json
           key: vivia-main-validation-v1-${{ steps.fingerprint.outputs.key }}
       - name: Save verified public fragment output
-        if: github.ref == 'refs/heads/main' && steps.fragments-cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.fragments-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vivia-derived/fragments.json
           key: vivia-fragments-v1-${{ steps.derived.outputs.fragments_key }}
       - name: Save verified public seed output
-        if: github.ref == 'refs/heads/main' && steps.seeds-cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.seeds-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
