@@ -19,7 +19,7 @@ function composed(id,names,importModel,compose){
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
-  ()=>import('../data/relations.js'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
+  ()=>import('../data/relations.js?v=r04c1'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
   ()=>import('../runtime/world/encounter.js'),(m,...data)=>m.makeWorld(...data));
 const seedSources=['seeds','seeds-fallback'];
@@ -41,7 +41,7 @@ export const EXPERIENCES=freeze([
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020'),catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04c1'),catalog,(m,panel,pages,ctx)=>{
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
@@ -49,20 +49,20 @@ export const EXPERIENCES=freeze([
     return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody});
   },{title:'最大路線図'}),
-  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020'),landscape,
+  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04c1'),landscape,
     (m,panel,data,{signal})=>m.mountMap(panel,data,signal)),
-  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5'),world,mountScene,
+  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04c1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030'),landscape,
+  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04c1'),landscape,
     (m,panel,data,{signal})=>m.mountRain(panel,data.pages,signal)),
-  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140'),seeds,
+  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04c1'),seeds,
     (m,panel,data,{signal})=>m.mountRipple(panel,data,signal),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1'),world,mountScene),
-  experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020'),shelf,
+  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04c1'),world,mountScene),
+  experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020-r04c1'),shelf,
     (m,panel,data,{signal})=>m.mountShelf(panel,data,signal)),
-  experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020'),relations,mountScene),
-  experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020'),relations,mountScene),
-  experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020'),relations,mountScene),
+  experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04c1'),relations,mountScene),
+  experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020-r04c1'),relations,mountScene),
+  experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020-r04c1'),relations,mountScene),
   experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020'),observation,
     (m,panel)=>m.mount(panel))
 ]);
