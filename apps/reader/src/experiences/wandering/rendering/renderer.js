@@ -1,7 +1,7 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from './wandering-tokens.js?v=vds0150-landscape5';
-import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from './wandering-geometry.js?v=vds0150-landscape5';
-import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './wandering-landscape.js?v=vds0150-landscape5';
-import {buildGroundMaterial} from './wandering-ground.js?v=vds0150-landscape5';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../design/tokens.js?v=vds0150-landscape5';
+import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from '../model/geometry.js?v=vds0150-landscape5';
+import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './landscape.js?v=vds0150-landscape5';
+import {buildGroundMaterial} from './ground.js?v=vds0150-landscape5';
 const pack=(r,g,b)=>((255<<24)|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const fog=d=>smooth((d-L.visibility.pathFogStart)/(L.visibility.pathFogEnd-L.visibility.pathFogStart));
 const worldColor=(color,d,light=1)=>{const a=fog(d);return pack(mix(color[0]*light,P.fog[0],a),mix(color[1]*light,P.fog[1],a),mix(color[2]*light,P.fog[2],a))};

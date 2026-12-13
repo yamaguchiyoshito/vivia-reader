@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildLandscapeGeometry,roadDistance,scenicField} from '../wandering-terrain.js';
-import {validateLandscape,isOccluded,junctionSamples,terrainClearance,articleProjection} from '../wandering-visibility.js';
-import {heightAt,along,distance,projectPoint,unprojectAt} from '../wandering-geometry.js';
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../wandering-tokens.js';
-import {createWalk} from '../wandering-model.js';
-import {windAt,generateScenery,grassTriangles,detailTriangles} from '../wandering-landscape.js';
-import {rasterTriangle,terrainTiles} from '../wandering-renderer.js';
+import {buildLandscapeGeometry,roadDistance,scenicField} from '../apps/reader/src/experiences/wandering/model/terrain.js';
+import {validateLandscape,isOccluded,junctionSamples,terrainClearance,articleProjection} from '../apps/reader/src/experiences/wandering/model/visibility.js';
+import {heightAt,along,distance,projectPoint,unprojectAt} from '../apps/reader/src/experiences/wandering/model/geometry.js';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../apps/reader/src/experiences/wandering/design/tokens.js';
+import {createWalk} from '../apps/reader/src/experiences/wandering/model/walk.js';
+import {windAt,generateScenery,grassTriangles,detailTriangles} from '../apps/reader/src/experiences/wandering/rendering/landscape.js';
+import {rasterTriangle,terrainTiles} from '../apps/reader/src/experiences/wandering/rendering/renderer.js';
 
 test('100 geometry seeds: opposing junctions occluded, visible local paths and walkable grades',()=>{
  let min=Infinity,max=0,pairs=0,failures=[];
@@ -58,7 +58,7 @@ test('scenery is fixed, material geometry finite and wind uses bounded envelopes
 });
 
 test('road is a continuous ground-material union, with no depth-overlapping strip',async()=>{
- const {buildGroundMaterial,roadCoverage,sampleGround,bakedGroundPixel}=await import('../wandering-ground.js');
+ const {buildGroundMaterial,roadCoverage,sampleGround,bakedGroundPixel}=await import('../apps/reader/src/experiences/wandering/rendering/ground.js');
  const w=buildLandscapeGeometry(42);Object.assign(w,generateScenery(w));const g=buildGroundMaterial(w);
  for(const edge of w.edges.values()){
   for(const p of edge.samples)assert.ok(roadCoverage(g,p.x,p.z)>.80,'center gap '+edge.id);

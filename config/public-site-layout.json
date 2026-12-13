@@ -14,6 +14,16 @@
     "apps/reader/src/experiences/reading/index.js": "reader.js",
     "apps/reader/src/experiences/shelf/index.js": "shelf.js",
     "apps/reader/src/experiences/trail/index.js": "trail.js",
+    "apps/reader/src/experiences/wandering/design/style.css": "wandering.css",
+    "apps/reader/src/experiences/wandering/design/tokens.js": "wandering-tokens.js",
+    "apps/reader/src/experiences/wandering/index.js": "wandering.js",
+    "apps/reader/src/experiences/wandering/model/geometry.js": "wandering-geometry.js",
+    "apps/reader/src/experiences/wandering/model/terrain.js": "wandering-terrain.js",
+    "apps/reader/src/experiences/wandering/model/visibility.js": "wandering-visibility.js",
+    "apps/reader/src/experiences/wandering/model/walk.js": "wandering-model.js",
+    "apps/reader/src/experiences/wandering/rendering/ground.js": "wandering-ground.js",
+    "apps/reader/src/experiences/wandering/rendering/landscape.js": "wandering-landscape.js",
+    "apps/reader/src/experiences/wandering/rendering/renderer.js": "wandering-renderer.js",
     "articles.js": "articles.js",
     "bottle-model.js": "bottle-model.js",
     "bottle.js": "bottle.js",
@@ -42,16 +52,6 @@
     "shoreline.js": "shoreline.js",
     "style.css": "style.css",
     "vds-interface.css": "vds-interface.css",
-    "wandering-geometry.js": "wandering-geometry.js",
-    "wandering-ground.js": "wandering-ground.js",
-    "wandering-landscape.js": "wandering-landscape.js",
-    "wandering-model.js": "wandering-model.js",
-    "wandering-renderer.js": "wandering-renderer.js",
-    "wandering-terrain.js": "wandering-terrain.js",
-    "wandering-tokens.js": "wandering-tokens.js",
-    "wandering-visibility.js": "wandering-visibility.js",
-    "wandering.css": "wandering.css",
-    "wandering.js": "wandering.js",
     "world-encounter.js": "world-encounter.js",
     "world-surface.js": "world-surface.js",
     "world-tokens.js": "world-tokens.js",
@@ -183,6 +183,142 @@
       {
         "sourceSpecifier": "./apps/reader/src/experiences/rain/index.js?v=vds030",
         "publishedSpecifier": "./rain.js?v=vds030"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/wandering/index.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/index.js": [
+      {
+        "sourceSpecifier": "./design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./model/walk.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-model.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./model/visibility.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-visibility.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-renderer.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./model/geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../../../../../world-surface.js?v=vds090-full1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/model/walk.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./terrain.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-terrain.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./visibility.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-visibility.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../rendering/landscape.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-landscape.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/model/geometry.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/rendering/ground.js": [
+      {
+        "sourceSpecifier": "../model/geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./landscape.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-landscape.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../model/terrain.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-terrain.js?v=vds0150-landscape5"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/rendering/landscape.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../model/geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../model/terrain.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-terrain.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/rendering/renderer.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../model/geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./landscape.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-landscape.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./ground.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-ground.js?v=vds0150-landscape5"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/model/terrain.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "../../../../../../world-encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/wandering/model/visibility.js": [
+      {
+        "sourceSpecifier": "../design/tokens.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-tokens.js?v=vds0150-landscape5"
+      },
+      {
+        "sourceSpecifier": "./geometry.js?v=vds0150-landscape5",
+        "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       }
     ]
   }

@@ -41,7 +41,7 @@ function loadRelations() {
 }
 
 const worldTabs = {
-  wandering: () => import('./wandering.js?v=vds0150-landscape5'),
+  wandering: () => import('./apps/reader/src/experiences/wandering/index.js?v=vds0150-landscape5'),
   shoreline: () => import('./shoreline.js?v=vds0200-memory1')
 };
 let worldModel;
