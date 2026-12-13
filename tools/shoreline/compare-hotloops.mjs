@@ -6,13 +6,16 @@ import {createWaveClock} from '../../apps/reader/src/experiences/shoreline/model
 import {createSurfaceFields} from '../../apps/reader/src/experiences/shoreline/model/residue.js';
 import {createShoreRenderer} from '../../apps/reader/src/experiences/shoreline/rendering/renderer.js';
 import {createSurfaceFields as referenceFields} from '../../tests/fixtures/shoreline-residue-reference.mjs';
-import {createShoreRenderer as referenceRenderer} from '../../tests/fixtures/shoreline-renderer-reference.mjs';
+import {createShoreRenderer as originalRenderer} from '../../tests/fixtures/shoreline-renderer-reference.mjs';
+import {createShoreRenderer as a1Renderer} from '../../tests/fixtures/shoreline-renderer-a1-reference.mjs';
 import {installRasterCapture} from '../../tests/fixtures/shoreline-canvas.mjs';
 import {environment,stats,report} from '../benchmark/shared.mjs';
 const capture=installRasterCapture(),rows=[];
+const a1=process.argv.includes('--a1');
+const referenceRenderer=a1?a1Renderer:originalRenderer;
 function run(scenario,old){
  const {cols,rows,W,H}=scenario,seed=42,clock=createWaveClock(seed);
- const field=(old?referenceFields:createSurfaceFields)(clock,seed,cols,rows),renderer=(old?referenceRenderer:createShoreRenderer)();
+ const field=(old&&!a1?referenceFields:createSurfaceFields)(clock,seed,cols,rows),renderer=(old?referenceRenderer:createShoreRenderer)();
  // Warm the initial raster and both loops. Match the exact simulated time.
  for(let i=0;i<=15;i++){const t=i/30;field.advance(t);renderer.render(capture.context,W,H,t,clock,field)}
  const step=[],raster=[];
@@ -39,5 +42,5 @@ try{
   rows.push(row);
   console.log('SHORELINE_KERNEL '+JSON.stringify({scenario:scenario.name,steps:a.step.count,beforeStepP50:a.step.p50,afterStepP50:b.step.p50,beforeRasterP50:a.raster.p50,afterRasterP50:b.raster.p50,beforeTotalP50:a.total.p50,afterTotalP50:b.total.p50,beforeTotalP95:a.total.p95,afterTotalP95:b.total.p95,exact:true}));
  }
- report(process.argv[2]??'benchmark-results/shoreline-hotloops.json',{schemaVersion:1,referenceCommit:'01b7182cfdd928612cd5be4c8e99a2459f466189',environment:environment(),method:'60 fixed 30Hz steps per repetition, 3 alternating repetitions, actual grid and pixel buffers; CPU kernel and mocked vector canvas only',rows});
+ report(process.argv[2]??'benchmark-results/shoreline-hotloops.json',{schemaVersion:1,referenceCommit:a1?'94aea8403f7ce292f3b784347097893db4b7b37f':'01b7182cfdd928612cd5be4c8e99a2459f466189',environment:environment(),method:'60 fixed 30Hz steps per repetition, 3 alternating repetitions, actual grid and pixel buffers; CPU kernel and mocked vector canvas only',rows});
 }finally{capture.restore()}

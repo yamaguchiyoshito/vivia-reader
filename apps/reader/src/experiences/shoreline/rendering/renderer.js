@@ -30,6 +30,24 @@ export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],
  }
  return out
 }
+// These paths operate only on packed RGBA, not on the exported unrounded pigment.
+// The surface fields have finite bounded inputs. With zero foam alpha and saturated
+// depth, the final RGB is the integer deep-water palette (any floating residue in
+// mix(a,b,1) is far below half a channel). At zero depth, wetness and residual
+// film weight, all blends are zero and the exact original sand shading remains.
+// A conservative depth bound avoids floating-point ambiguity at saturation.
+const packedDeep=pack(C.deepWater[0],C.deepWater[1],C.deepWater[2]);
+export function packedSurfacePigment(d,w,f,texture,threshold,residualFilm,out){
+ if(f<=threshold){
+  if(d>=.35)return packedDeep;
+  if(d===0&&w===0&&residualFilm<=.0004){
+   const shade=1.6*(texture-.5);
+   return pack(C.drySand[0]+shade,C.drySand[1]+shade,C.drySand[2]+shade)
+  }
+ }
+ surfacePigment(d,w,f,texture,threshold,out,residualFilm);
+ return pack(out[0],out[1],out[2])
+}
 export function createShoreRenderer(){
  let off=null,offCtx=null,image=null,pixels=null,grid=null,rw=0,rh=0,lastField=null,lastRevision=-1,lastSize='',whiteArea=0,map=null,weights=null;
  const result={render,get whiteAreaRatio(){return whiteArea},get resolution(){return[rw,rh]}};
@@ -41,15 +59,20 @@ export function createShoreRenderer(){
   image=offCtx.createImageData(rw,rh);pixels=new Uint32Array(image.data.buffer);grid=new Uint32Array(field.cols*field.rows);lastRevision=-1;
   // Inverse projection is cached per raster size, not recomputed every frame.
   const count=rw*rh,{cols,rows,nRange}=field,[n0,n1]=nRange;
-  map={index:new Uint32Array(count),u:new Float32Array(count),v:new Float32Array(count),fade:new Float32Array(count),air:new Float32Array(count)};
+  map={index:new Uint32Array(count),u:new Float32Array(count),v:new Float32Array(count),fade:new Float32Array(count),fogR:new Float64Array(rh),fogG:new Float64Array(rh),fogB:new Float64Array(rh)};
   weights=new Float32Array(cols*rows);
-  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+  for(let y=0;y<rh;y++){
+   // The old per-pixel air weight was stored as Float32. Round once exactly
+   // as before, then retain the original Number color interpolation per row.
+   const h=Math.fround(smooth((.44-(y/(rh-1)+.16))/.30))*.28;
+   map.fogR[y]=mix(C.deepWater[0],190,h);map.fogG[y]=mix(C.deepWater[1],207,h);map.fogB[y]=mix(C.deepWater[2],196,h);
+   for(let x=0;x<rw;x++){
    const q=unprojectShore(x,y,rw-1,rh-1),k=y*rw+x;
    const sx=clamp(q.s,0,1)*(cols-1),fy=(q.n-n0)/(n1-n0)*(rows-1),sy=clamp(fy,0,rows-1),i=Math.min(cols-2,Math.floor(sx)),j=Math.min(rows-2,Math.floor(sy));
    map.index[k]=j*cols+i;map.u[k]=sx-i;map.v[k]=sy-j;
    map.fade[k]=fy<0?-smooth((n0-q.n)/.9):fy>rows-1?smooth((q.n-n1)/.16):0;
-   map.air[k]=smooth((.44-(y/(rh-1)+.16))/.30);
    if(fy>=0&&fy<=rows-1)weights[Math.round(sy)*cols+Math.round(sx)]+=1/count
+   }
   }
  }
  function raster(field){
@@ -61,17 +84,23 @@ export function createShoreRenderer(){
   }
   whiteArea=area;
   const out=[0,0,0];
-  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out,film[i]);grid[i]=pack(out[0],out[1],out[2])}
-  const {index,u,v,fade,air}=map;
-  for(let k=0;k<pixels.length;k++){
+  for(let i=0;i<grid.length;i++)grid[i]=packedSurfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,film[i],out);
+  const {index,u,v,fade,fogR,fogG,fogB}=map;
+  for(let y=0,k=0;y<rh;y++){
+   const fr=fogR[y],fg=fogG[y],fb=fogB[y],end=k+rw;
+   for(;k<end;k++){
    const i=index[k],p=grid[i],q=grid[i+1],r=grid[i+cols],s=grid[i+cols+1],a=u[k],b=v[k],z=fade[k];
+   // With identical corner colors and no fade, all bilinear terms are exact
+   // integer constants. Retain the original interpolation everywhere else.
+   if(z===0&&p===q&&p===r&&p===s){pixels[k]=p;continue}
    let rr=mix(mix(p&255,q&255,a),mix(r&255,s&255,a),b);
    let gg=mix(mix((p>>>8)&255,(q>>>8)&255,a),mix((r>>>8)&255,(s>>>8)&255,a),b);
    let bb=mix(mix((p>>>16)&255,(q>>>16)&255,a),mix((r>>>16)&255,(s>>>16)&255,a),b);
    if(z<0){
-    const f=-z,h=air[k]*.28;rr=mix(rr,mix(C.deepWater[0],190,h),f);gg=mix(gg,mix(C.deepWater[1],207,h),f);bb=mix(bb,mix(C.deepWater[2],196,h),f);
+    const f=-z;rr=mix(rr,fr,f);gg=mix(gg,fg,f);bb=mix(bb,fb,f);
    }else if(z>0){rr=mix(rr,C.drySand[0],z);gg=mix(gg,C.drySand[1],z);bb=mix(bb,C.drySand[2],z)}
    pixels[k]=pack(rr,gg,bb)
+   }
   }
   offCtx.putImageData(image,0,0)
  }
