@@ -1,11 +1,11 @@
-import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
-import {createShore} from './shoreline-model.js?v=vds0180-spatial1';
-import {projectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
-import {createSurfaceFields} from './shoreline-residue.js?v=vds0180-spatial1';
-import {createShoreRenderer} from './shoreline-renderer.js?v=vds0180-spatial1';
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
+import {createShore} from './shoreline-model.js?v=vds0190-dynamic1';
+import {projectShore} from './shoreline-geometry.js?v=vds0190-dynamic1';
+import {createSurfaceFields} from './shoreline-residue.js?v=vds0190-dynamic1';
+import {createShoreRenderer} from './shoreline-renderer.js?v=vds0190-dynamic1';
 import {makeSurface,node,control,updateWord} from './world-surface.js?v=vds090-full1';
 import {clamp} from './world-encounter.js';
-import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './shoreline-drift.js?v=vds0180-spatial1';
+import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './shoreline-drift.js?v=vds0190-dynamic1';
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
  ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');
@@ -68,6 +68,7 @@ export function mount(panel,world,signal){
    const w=model.words.find(x=>x.key===key);if(w&&w.held)model.hold(w,false,t);
    rec.button.remove();nodes.delete(key)
   }
+  const swash=model.waves.sample(.5,t);ui.stage.dataset.swashFront=swash.front.toFixed(5);ui.stage.dataset.swashFlow=swash.flow.toFixed(5);ui.stage.dataset.swashActive=String(swash.activeCount);
   ui.stage.dataset.shoreFrame=String(++frame);ui.stage.dataset.shoreRenderMs=(performance.now()-started).toFixed(2);
   ui.stage.dataset.shoreTime=t.toFixed(4);ui.stage.dataset.shoreWhite=renderer.whiteAreaRatio.toFixed(5);ui.stage.dataset.shoreGrid=field.cols+'x'+field.rows;
   }finally{drawing=false}

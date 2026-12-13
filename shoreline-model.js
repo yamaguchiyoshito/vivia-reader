@@ -1,7 +1,8 @@
 // VDS-WLD-139/141: words are anchored by an exposure event; physical RNG is independent.
-import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
-import {createWaveClock,projectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
-import {smooth,choose,seededRandom} from './world-encounter.js';
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
+import {createWaveClock,projectShore} from './shoreline-geometry.js?v=vds0190-dynamic1';
+import {smooth,choose,seededRandom,between} from './world-encounter.js';
+import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0190-dynamic1';
 export function shoreOpacity(age){
  if(age<0)return 0;
  if(age<S.fadeInSeconds)return smooth(age/S.fadeInSeconds);
@@ -11,7 +12,7 @@ export function shoreOpacity(age){
 export function createShore(world,rng=Math.random){
  const seed=typeof rng==='number'?rng>>>0:Math.floor(rng()*0xffffffff)>>>0;
  const waves=createWaveClock(seed^0xc77a5),manual=seededRandom(seed^0x555af),articleRng=seededRandom(seed^0x81b75);
- const words=[],history=new Map(),pending=[];let nextEvent=0,serial=0,lastTime=0;
+ const words=[],history=new Map(),pending=[],encounterRng=seededRandom(seed^0x2bf031),encounterTimes=[];let nextEvent=0,serial=0,lastTime=0,nextEncounter=between(D.encounter.intervalSeconds,encounterRng)*.45;
  const lifetime=S.fadeInSeconds+S.holdSeconds+S.fadeOutSeconds;
  function remember(a){history.delete(a.id);history.set(a.id,a);while(history.size>S.historyMax)history.delete(history.keys().next().value)}
  function age(w,t){return (w.held?w.heldAt:t)-w.born}
@@ -47,11 +48,14 @@ export function createShore(world,rng=Math.random){
   time=Math.max(lastTime,time);lastTime=time;
   for(let i=words.length-1;i>=0;i--)if(!words[i].held&&age(words[i],time)>=lifetime)words.splice(i,1);
   const events=waves.eventsThrough(time);
-  while(nextEvent<events.length)plan(events[nextEvent++]);
+  while(nextEvent<events.length){
+   const e=events[nextEvent++];if(e.start<nextEncounter)continue;
+   encounterTimes.push(nextEncounter);nextEncounter+=between(D.encounter.intervalSeconds,encounterRng);plan(e)
+  }
   pending.sort((a,b)=>a.due-b.due);
   while(pending.length&&pending[0].due<=time){
    const anchor=pending.shift();
-   if(time-anchor.due<lifetime)add(anchor.due,limit,false,anchor)
+   if(time-anchor.due<lifetime&&waves.sample(anchor.s,time).front<=anchor.n-L.encounter.exposureThreshold+1e-7)add(anchor.due,limit,false,anchor)
   }
   return waves.sample(.5,time).runup
  }
@@ -59,5 +63,5 @@ export function createShore(world,rng=Math.random){
   if(on&&!w.held){w.held=true;w.heldAt=time}
   else if(!on&&w.held){w.born+=Math.max(0,time-w.heldAt);w.held=false;w.heldAt=null}
  }
- return{seed,waves,words,history,tick,add,hold,age,opacity:(w,t)=>w.held?1:shoreOpacity(age(w,t))};
+ return{seed,waves,words,history,tick,add,hold,age,get encounterTimes(){return encounterTimes.slice()},opacity:(w,t)=>w.held?1:shoreOpacity(age(w,t))};
 }
