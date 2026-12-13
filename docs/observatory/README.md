@@ -5,6 +5,16 @@ vivia Observatoryの設計・実装・運用ドキュメント。
 ## Primary document
 
 - [全体設計（architecture.md）](./architecture.md)
+- [Personal Intellectual Ecosystem 実装仕様（implementation-spec.md）](./implementation-spec.md)
+
+## Implementation figures
+
+| Fig | 内容 |
+|---|---|
+| [06](./figures/06-pie-architecture.svg) | PIEのコンポーネント構成 |
+| [07](./figures/07-evidence-graph.svg) | Evidence・Signal・Profile Assertionの分離 |
+| [08](./figures/08-temporal-lifecycle.svg) | 関心・分人の時間的ライフサイクル |
+| [09](./figures/09-ingestion-pipeline.svg) | マルチソース取得・推論パイプライン |
 
 ## Figures
 
