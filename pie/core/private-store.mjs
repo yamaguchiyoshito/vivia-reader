@@ -5,6 +5,7 @@ import {resolve,dirname,join} from 'node:path';
 import {MemoryEvidenceStore} from './evidence.mjs';
 import {validateContract} from './validate.mjs';
 import {hash,canonical,segments,verifyAnchor} from './graph-evidence.mjs';
+import {appendTemporalProfile} from './temporal-engine.mjs';
 
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
@@ -148,6 +149,25 @@ export class PrivateStore{
   const graph=this.readGraph();
   if(!allowStale&&(!graph||snapshot.parent_graph_hash!==hash(canonical(graph))))throw Error('Stale dividual snapshot; rebuild first');
   return snapshot;
+ }
+ readTemporalHistory(){
+  this.#check();const path=join(this.#dir,'temporal-history.enc.json');
+  if(!lstatOrNull(path))return {schema_version:1,snapshots:[]};
+  const history=unseal(readSecure(path),this.#key,Buffer.from('PIE temporal history v1'));
+  if(history?.schema_version!==1||!Array.isArray(history.snapshots)||!history.snapshots.length)throw Error('Invalid temporal history');
+  appendTemporalProfile(history,history.snapshots.at(-1).profile); // validates chain, idempotent
+  return history;
+ }
+ saveTemporalProfile(profile){
+  this.#check();
+  const g=this.readGraph(),d=this.readDividualGraph();
+  if(!g||!d||profile?.person_ref!==g.person_ref||profile.corpus_hash!==g.corpus_hash||profile.parent_graph_hash!==hash(canonical(g))||profile.parent_dividual_hash!==hash(canonical(d)))throw Error('Stale temporal profile');
+  const known=new Set(this.#store.all().map(e=>e.evidence_id)),entities=new Set([...g.nodes.map(n=>n.node_id),...d.dividuals.map(n=>n.dividual_id)]);
+  if(!Array.isArray(profile.entities)||profile.entities.length!==entities.size||new Set(profile.entities.map(e=>e.entity_ref)).size!==entities.size||profile.entities.some(e=>!entities.has(e.entity_ref)||!Array.isArray(e.evidence_refs)||e.evidence_refs.some(r=>!known.has(r))||!Array.isArray(e.direct_evidence_refs)||e.direct_evidence_refs.some(r=>!e.evidence_refs.includes(r))))throw Error('Invalid temporal profile references');
+  const old=this.readTemporalHistory(),next=appendTemporalProfile(old,profile);
+  if(next===old)return false;
+  atomicWrite(this.#dir,join(this.#dir,'temporal-history.enc.json'),seal(next,this.#key,Buffer.from('PIE temporal history v1')));
+  return true;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }

@@ -8,6 +8,7 @@ on:
       - 'tests/pie-source-adapters.test.mjs'
       - 'tests/pie-interest-graph.test.mjs'
       - 'tests/pie-dividual-engine.test.mjs'
+      - 'tests/pie-temporal-engine.test.mjs'
       - '.github/workflows/pie-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -22,4 +23,12 @@ jobs:
         with:
           node-version: '22'
       - run: node pie/core/privacy-guard.mjs
-      - run: node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs
+      - run: node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pie-engineering-bundle
+          path: |
+            pie/
+            tests/pie-*.test.mjs
+          retention-days: 7
