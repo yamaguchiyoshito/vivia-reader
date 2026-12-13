@@ -1,6 +1,6 @@
 # PIE — Dividual Formation Engine (M8)
 
-Status: active implementation plan. Baseline: M1–M7; implementation of M8.1 is included in the introducing PR. Later milestones are proposed, not deployed. Only synthetic data belongs in Git or CI.
+Status: active implementation plan. Baseline: M1–M7; M8.1 implements the ledger; M8.2 implements candidate extraction and encrypted cache. M8.3–M8.7 remain proposed. Implementation status is distinct from merge/deployment and real-data verification. Only synthetic data belongs in Git or CI.
 
 ## Purpose and invariants
 
@@ -25,6 +25,12 @@ The event payload is defined by formation_event in pie/schemas/contracts.schema.
 Identity is a content hash scoped to person_ref, independent of recording time. A separate entry hash chains previous entry, event ID, UTC recorded_at and payload. Replays are no-ops. Corrections append a new event and reference an active prior event in the same trajectory; the prior event remains inspectable. Knowledge-time projection selects events recorded at or before a timestamp and excludes only supersessions then known. Valid-time reconstruction is a later milestone. The M8.1 ledger is not a measure of mental state.
 
 The store exposes readFormationLedger() and appendFormation({personRef,payloads,recordedAt,sources}). It reuses PrivateStore single-writer ownership, secure reads, atomic fsync/rename and AES-256-GCM with separate AAD, stores formation-ledger.enc.json outside Git, and requires committed Evidence. Non-null dividual refs require a local graph for the same person. Source scope is validated at append; callers must provide the trusted local source registry. Only direct attribution with exact non-metadata anchors is accepted; pasted text cannot be perfectly identified. No CLI, model inference, automatic event extraction, formation review, data migration or production data runs are provided in M8.1. Existing M1–M7 contracts remain unchanged. Existing source-date limitations (e.g. revised document text and original creation time) must be respected by M8.2.
+
+## M8.2 implementation
+
+formation-signals.mjs is a pure seven-axis extraction engine and build-formation-signals.mjs is the private local CLI. Literal rules and semantic proposals produce anchored hypotheses; no signal automatically becomes a formation event. The cache reuses validated lexical matches per immutable revision and extractor/rules digest. Semantic proposals are revalidated and included in the analysis key with model/prompt provenance. Cross-document support units are recalculated across the eligible corpus, including exact duplicates. The store owns snapshot creation and encryption rather than accepting arbitrary cache files. A stale snapshot is rejected for normal reads when committed Evidence changes; source registry/rules fingerprints are recorded and a rebuild is required after configuration changes. Current snapshots are not a substitute for the append-only history. Source time distinguishes created/published/modified/observed; the newest metadata date is a conservative revision bound, not a mental-state date. Only records observed by as_of can enter the knowledge-time snapshot. A later prefix-analysis milestone must use version bounds, coverage and a separately selected historical cutoff, without present-day profile input.
+
+Limits: lexical coverage depends on configured rules; meaning proposals are imported, not generated; quotation detection is conservative; no model accuracy or real-corpus performance claim. The current encrypted snapshot is rewritten as a single file. A bounded batch/checkpoint pipeline and objective inference belong to M8.3/M8.6.
 
 ## Analysis design (proposed)
 

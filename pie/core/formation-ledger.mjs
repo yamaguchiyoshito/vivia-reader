@@ -53,7 +53,7 @@ export function validateFormationLedger(ledger){
 }
 // Text location is verified against exact original UTF-16 offsets. A conservative
 // quote/fence guard cannot establish the author of pasted prose.
-function excludedSpan(s,a){
+export function excludedFormationSpan(s,a){
  let fenced=false,offset=0;
  for(const line of s.text.split('\n')){
   const end=offset+line.length, fence=/^\s*(?:\x60{3,}|~{3,})/.test(line);
@@ -74,7 +74,7 @@ function checkEvidence(payload,recordedAt,index,personRef,sources=null){
   const e=records.get(a.evidence_id);
   if(e&&!bySegments.has(a.evidence_id))bySegments.set(a.evidence_id,segments(e));
   const {evidence,segment}=verifyAnchor(a,records,bySegments);
-  if(supportClass(evidence)!=='direct'||segment.kind==='metadata'||excludedSpan(segment,a)||evidence.authorship.author_ref&&evidence.authorship.author_ref!==personRef)throw Error('Formation requires direct, non-metadata support');
+  if(supportClass(evidence)!=='direct'||segment.kind==='metadata'||excludedFormationSpan(segment,a)||evidence.authorship.author_ref&&evidence.authorship.author_ref!==personRef)throw Error('Formation requires direct, non-metadata support');
   if(!Number.isFinite(Date.parse(evidence.time.observed_at))||Date.parse(evidence.time.observed_at)>Date.parse(recordedAt))throw Error('Evidence not available at recorded time');
   if(sources&&(!sources.get(evidence.source_id)?.enabled||sources.get(evidence.source_id).person_id!==personRef))throw Error('Formation source scope mismatch');
   if(payload.assertion_type==='observation'){
