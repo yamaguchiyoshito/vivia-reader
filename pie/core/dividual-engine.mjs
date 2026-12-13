@@ -149,7 +149,7 @@ export function generateDividualGraph({evidence,sources,graph,rules,proposals=nu
  for(const c of contexts.values())for(const a of c.anchors){
   if(!direct(byId.get(a.evidence_id),sourceMap))continue;
   for(const {f,a:b} of featureIndex.get(segmentKey(a))??[]){
-   if(!near(a,b)||anchorKey(a)===anchorKey(b))continue;
+   if(!near(a,b)||a.start<b.end&&b.start<a.end)continue; // distinct non-overlapping cues
    const k=canonical([c.id,f.id]);let p=pairs.get(k);
    if(!p){p={c,f,anchors:[],matches:[]};pairs.set(k,p)}
    p.anchors.push(a,b);p.matches.push({context_anchor:a,feature_anchor:b});
@@ -167,6 +167,7 @@ export function generateDividualGraph({evidence,sources,graph,rules,proposals=nu
    review.push({kind:'insufficient_recurrence',context_ref:p.c.id,feature_ref:p.f.id,evidence_refs:ids,...stats});
    continue;
   }
+  if(dividuals.length>=500)throw Error('Candidate limit exceeded; narrow rules');
   const id=stableId('div_',[people[0],p.c.id,p.f.id]);
   const node={dividual_id:id,label:p.c.label+' × '+p.f.label,context_refs:[p.c.id],evidence_refs:ids,review_status:'hypothesis',confidence:stats.source_families.length>=2?0.55:0.45};
   assertContract('dividual',node);dividuals.push(node);
