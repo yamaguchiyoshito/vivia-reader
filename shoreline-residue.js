@@ -1,6 +1,6 @@
 // Fixed-step, bounded surface-field approximation. No per-frame random particles.
-import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
-import {localDelay,projectedAreaScale} from './shoreline-geometry.js?v=vds0180-spatial1';
+import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
+import {localDelay,projectedAreaScale} from './shoreline-geometry.js?v=vds0190-dynamic1';
 import {clamp,mix,smooth,between,seededRandom} from './world-encounter.js';
 const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=L.projection.fieldNormalRange;
 export const decayFor=(seconds,halfLife)=>Math.pow(.5,Math.max(0,seconds)/halfLife);
