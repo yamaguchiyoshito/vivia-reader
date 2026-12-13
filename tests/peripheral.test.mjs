@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PERIPHERAL_SPEC as S,MATERIAL_SPEC as M,peripheralInsets,windResponse,materialResponse,taperedRibbon,paintPeripheralForeground,paintPeripheralWater} from '../peripheral.js';
-import {paintDisturbance} from '../disturbance.js';
+import {PERIPHERAL_SPEC as S,MATERIAL_SPEC as M,peripheralInsets,windResponse,materialResponse,taperedRibbon,paintPeripheralForeground,paintPeripheralWater} from '../apps/reader/src/experiences/ripple/rendering/peripheral.js';
+import {paintDisturbance} from '../apps/reader/src/experiences/ripple/rendering/disturbance.js';
 test('edge reserves leave central water available on all target widths',()=>{
  for(const W of [320,390,540,768,1440,2560]){
   const {edge,wordInset}=peripheralInsets(W);

@@ -12,6 +12,11 @@
     "apps/reader/src/experiences/rail/index.js": "rail.js",
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
+    "apps/reader/src/experiences/ripple/index.js": "ripple.js",
+    "apps/reader/src/experiences/ripple/model/graph.js": "ripple-model.js",
+    "apps/reader/src/experiences/ripple/model/pond.js": "pond-model.js",
+    "apps/reader/src/experiences/ripple/rendering/disturbance.js": "disturbance.js",
+    "apps/reader/src/experiences/ripple/rendering/peripheral.js": "peripheral.js",
     "apps/reader/src/experiences/shelf/index.js": "shelf.js",
     "apps/reader/src/experiences/shoreline/design/dynamic-tokens.js": "shoreline-dynamic-tokens.js",
     "apps/reader/src/experiences/shoreline/design/memory-tokens.js": "shoreline-memory-tokens.js",
@@ -39,16 +44,11 @@
     "apps/reader/src/experiences/wandering/rendering/landscape.js": "wandering-landscape.js",
     "apps/reader/src/experiences/wandering/rendering/renderer.js": "wandering-renderer.js",
     "articles.js": "articles.js",
-    "disturbance.js": "disturbance.js",
     "fragments.js": "fragments.js",
     "fullscreen.js": "fullscreen.js",
     "index.html": "index.html",
     "passages.js": "passages.js",
-    "peripheral.js": "peripheral.js",
-    "pond-model.js": "pond-model.js",
     "relations.js": "relations.js",
-    "ripple-model.js": "ripple-model.js",
-    "ripple.js": "ripple.js",
     "seed-model.js": "seed-model.js",
     "style.css": "style.css",
     "vds-interface.css": "vds-interface.css",
@@ -191,6 +191,10 @@
       {
         "sourceSpecifier": "./apps/reader/src/experiences/shoreline/index.js?v=vds0200-memory1",
         "publishedSpecifier": "./shoreline.js?v=vds0200-memory1"
+      },
+      {
+        "sourceSpecifier": "./apps/reader/src/experiences/ripple/index.js?v=vds0140",
+        "publishedSpecifier": "./ripple.js?v=vds0140"
       }
     ],
     "apps/reader/src/experiences/wandering/index.js": [
@@ -499,6 +503,44 @@
       {
         "sourceSpecifier": "../../../../../../world-encounter.js",
         "publishedSpecifier": "./world-encounter.js"
+      }
+    ],
+    "apps/reader/src/experiences/ripple/index.js": [
+      {
+        "sourceSpecifier": "./model/graph.js?v=vds040",
+        "publishedSpecifier": "./ripple-model.js?v=vds040"
+      },
+      {
+        "sourceSpecifier": "./model/pond.js?v=vds050",
+        "publishedSpecifier": "./pond-model.js?v=vds050"
+      },
+      {
+        "sourceSpecifier": "../../../../../ambient.js?v=vds030",
+        "publishedSpecifier": "./ambient.js?v=vds030"
+      },
+      {
+        "sourceSpecifier": "../../../../../articles.js",
+        "publishedSpecifier": "./articles.js"
+      },
+      {
+        "sourceSpecifier": "../../../../../seed-model.js?v=vds0140",
+        "publishedSpecifier": "./seed-model.js?v=vds0140"
+      },
+      {
+        "sourceSpecifier": "../../../../../fragments.js?v=vds080-recovery1",
+        "publishedSpecifier": "./fragments.js?v=vds080-recovery1"
+      },
+      {
+        "sourceSpecifier": "./rendering/disturbance.js?v=vds0100",
+        "publishedSpecifier": "./disturbance.js?v=vds0100"
+      },
+      {
+        "sourceSpecifier": "./rendering/peripheral.js?v=vds0120",
+        "publishedSpecifier": "./peripheral.js?v=vds0120"
+      },
+      {
+        "sourceSpecifier": "../../../../../fullscreen.js?v=1",
+        "publishedSpecifier": "./fullscreen.js?v=1"
       }
     ]
   }

@@ -78,7 +78,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module,seedModule]=await Promise.all([import('./ripple.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
+    const [module,seedModule]=await Promise.all([import('./apps/reader/src/experiences/ripple/index.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
     if(signal.aborted)return;
     const library=await seedModule.loadSeedLibrary(()=>snapshot('seeds'),()=>snapshot('seeds-fallback'),signal);
     if(!signal.aborted)module.mountRipple(panel,library,signal);

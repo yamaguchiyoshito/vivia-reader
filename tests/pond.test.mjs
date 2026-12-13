@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildGraph} from '../ripple-model.js';
-import {POND_SPEC as spec,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from '../pond-model.js';
+import {buildGraph} from '../apps/reader/src/experiences/ripple/model/graph.js';
+import {POND_SPEC as spec,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from '../apps/reader/src/experiences/ripple/model/pond.js';
 test('projection and inverse preserve a clicked water position at all review widths',()=>{
  for(const W of [390,768,1440])for(const H of [380,600,900])for(const x of [0,W*.2,W*.5,W*.8,W])for(const y of [0,H*.2,H*.5,H*.8,H]){
   const q=unproject(W,H,x,y),p=project(W,H,q.x,q.z);assert.ok(Math.abs(p.x-x)<1e-8);assert.ok(Math.abs(p.y-y)<1e-8);
