@@ -41,7 +41,7 @@ export const EXPERIENCES=freeze([
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04e1'),catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04e2a'),catalog,(m,panel,pages,ctx)=>{
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
@@ -49,15 +49,15 @@ export const EXPERIENCES=freeze([
     return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle});
   },{title:'最大路線図'}),
-  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04e1'),landscape,
+  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04e2a'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e1'),world,mountScene,
+  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2a'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04e1'),landscape,
+  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04e2a'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04e1'),seeds,
+  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04e1'),world,mountScene),
+  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04e2a'),world,mountScene),
   experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),

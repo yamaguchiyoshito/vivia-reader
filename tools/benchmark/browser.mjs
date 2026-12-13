@@ -73,7 +73,12 @@ async function navigate(page,tab){
 }
 async function sampleFrames(page,tab,mode){
   await page.waitForTimeout(warmup);
-  return page.evaluate(({duration,tab,mode})=>new Promise(resolve=>{
+  return page.evaluate(async({duration,tab,mode})=>{
+    const urls=[...new Set(performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/frame-scheduler.js')).map(e=>e.name))];
+    if(urls.length!==1)throw Error('Expected one frame scheduler URL: '+urls.length);
+    const {frameScheduler}=await import(urls[0]);
+    const session=frameScheduler.startMeasurement({owner:tab,capacity:8192,budgetMs:16.7});
+    try{return await new Promise(resolve=>{
     const frames=[],renders=[],start=performance.now();
     let prev=null,seen=null,steps=0,lastMove=start;
     const stage=document.querySelector('#'+tab+' .world-stage');
@@ -84,11 +89,12 @@ async function sampleFrames(page,tab,mode){
       }
       const frame=stage?.dataset.walkFrame??stage?.dataset.shoreFrame;
       if(frame&&frame!==seen){seen=frame;const ms=Number(stage.dataset.walkRenderMs??stage.dataset.shoreRenderMs);if(Number.isFinite(ms))renders.push(ms);}
-      if(now-start>=duration){resolve({frames,renders,elapsedMs:now-start,inputSteps:steps});return;}
+      if(now-start>=duration){resolve({frames,renders,elapsedMs:now-start,inputSteps:steps,scheduler:session.stop()});return;}
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
-  }),{duration,tab,mode});
+  });}finally{session.stop()}
+  },{duration,tab,mode});
 }
 async function memory(page,client){
   await client.send('HeapProfiler.collectGarbage');
@@ -125,7 +131,14 @@ try{
         await navigate(page,tab);
         const raw=[];
         for(let i=0;i<samples;i++)raw.push(await sampleFrames(page,tab,mode));
-        frames.push({tab,mode,raw,intervalMs:stats(raw.flatMap(s=>s.frames)),renderMs:stats(raw.flatMap(s=>s.renders))});
+        const profiles=raw.map(s=>s.scheduler);
+        assert.ok(profiles.every(p=>p.frameCount>0),tab+' missing scheduler samples');
+        const measured=profiles.flatMap(p=>p.samples);
+        frames.push({tab,mode,raw,intervalMs:stats(raw.flatMap(s=>s.frames)),renderMs:stats(raw.flatMap(s=>s.renders)),
+          scheduler:{callbackMs:stats(measured.map(s=>s.callbackMs)),ownerFrameIntervalMs:stats(measured.map(s=>s.intervalMs).filter(v=>v!==null)),
+            frameCount:profiles.reduce((n,p)=>n+p.frameCount,0),callbackCount:profiles.reduce((n,p)=>n+p.callbackCount,0),
+            overBudgetFrames:profiles.reduce((n,p)=>n+p.overBudgetFrames,0),multiCallbackFrames:profiles.reduce((n,p)=>n+p.multiCallbackFrames,0),
+            droppedSamples:profiles.reduce((n,p)=>n+p.droppedSamples,0),budgetMs:16.7}});
       }
       await navigate(page,'shidoku');await page.waitForTimeout(250);
       const counts=()=>page.evaluate(()=>['wandering','shoreline'].map(id=>{
@@ -140,7 +153,7 @@ try{
     }finally{await page.close()}
   }
   const value={schemaVersion:1,mode:full?'full':'quick',environment:{...environment(),browser:browser.version()},stagedHash:staged.hash,stagedFiles:staged.files,
-    method:{readiness:'visible mounted panel + two requestAnimationFrame callbacks; proxy, not first meaningful paint',externalNetwork:'blocked',httpCache:'disabled; warm means already mounted in same document',randomSeed:246813579,samples,durationMs:duration,warmupMs:warmup,renderSamples:'world scene dataset counters sampled by rAF; other scenes unavailable'},results};
+    method:{readiness:'visible mounted panel + two requestAnimationFrame callbacks; proxy, not first meaningful paint',externalNetwork:'blocked',httpCache:'disabled; warm means already mounted in same document',randomSeed:246813579,samples,durationMs:duration,warmupMs:warmup,renderSamples:'world scene dataset counters sampled by rAF; shared scheduler callback wall time and owner-frame intervals captured separately; 16.7ms diagnostic threshold, not a blocking budget'},results};
   report(output,value);
-  console.log('BROWSER_BASELINE '+JSON.stringify(results.map(r=>({device:r.device,cold:r.cold.map(c=>({tab:c.tab,readyMs:Math.round(c.readyMs),jsEncodedBytes:c.resources.filter(x=>x.path.split('?')[0].endsWith('.js')).reduce((a,x)=>a+x.encodedBytes,0)})),warmP95Ms:r.warm.ms.p95,heapGrowthPercent:r.heap.growthPercent,hiddenWorldRenderDelta:r.hiddenWorldRenderDelta,frames:r.frames.map(f=>({tab:f.tab,mode:f.mode,p95:f.intervalMs.p95,renderP95:f.renderMs.p95}))}))));
+  console.log('BROWSER_BASELINE '+JSON.stringify(results.map(r=>({device:r.device,cold:r.cold.map(c=>({tab:c.tab,readyMs:Math.round(c.readyMs),jsEncodedBytes:c.resources.filter(x=>x.path.split('?')[0].endsWith('.js')).reduce((a,x)=>a+x.encodedBytes,0)})),warmP95Ms:r.warm.ms.p95,heapGrowthPercent:r.heap.growthPercent,hiddenWorldRenderDelta:r.hiddenWorldRenderDelta,frames:r.frames.map(f=>({tab:f.tab,mode:f.mode,p95:f.intervalMs.p95,renderP95:f.renderMs.p95,callbackP95:f.scheduler.callbackMs.p95,ownerIntervalP95:f.scheduler.ownerFrameIntervalMs.p95,overBudgetFrames:f.scheduler.overBudgetFrames,multiCallbackFrames:f.scheduler.multiCallbackFrames,droppedSamples:f.scheduler.droppedSamples}))}))));
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
