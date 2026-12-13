@@ -109,5 +109,7 @@ export function runGardener(input,output,{compute=analyze,identity=runtimeIdenti
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [input='editorial/seed-state.json',output='gardener']=process.argv.slice(2);
- console.log('GARDENER_TASK '+JSON.stringify(runGardener(input,output)));
+ const result=runGardener(input,output);
+ if(process.env.GITHUB_OUTPUT)writeFileSync(process.env.GITHUB_OUTPUT,'decision='+result.decision+'\n',{flag:'a'});
+ console.log('GARDENER_TASK '+JSON.stringify(result));
 }
