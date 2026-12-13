@@ -1,4 +1,4 @@
-# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph / Dividual Engine / Temporal Engine
+# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph / Dividual Engine / Temporal Engine / Profile Review
 
 [Implementation specification](../docs/observatory/implementation-spec.md)
 
@@ -10,13 +10,14 @@ M3: 全8ソースインスタンスに対応する取得・インポートAdapte
 M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮説の検証・保存。
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
+M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -358,8 +359,96 @@ M7の本人による訂正イベントと接続するまで自動生成しない
 以前のグラフ生成規則・親グラフ全体を版ごとに復元する機能は未実装。
 公開CIには合成テストとコードだけを使用する。
 
+## M7: Profile Review
+
+観測と本人の判断を分離する。既存のInterest Graph、Dividual Graph、
+Temporal Profileを承認結果で上書きしない。本人の承認は仮説モデルの
+採用であり、人格の固定や心理状態の認定ではない。
+
+### レビューの準備と適用
+
+sync、build-graph、build-dividuals、build-temporalを実行した後：
+
+```sh
+node pie/core/review-local.mjs --store-dir "$HOME/.local/share/pie" --prepare
+```
+
+最新の時間スナップショットからreview batchを作成し、元スナップショットの
+ID、候補の一意ID、ラベル、根拠、観測状態を固定する。
+結果の件数と、非公開ディレクトリ内のreview-viewファイル名を表示する。
+そのファイルを本人がローカルで読んで判断する。
+
+同じ専用ディレクトリのreview-decisions.json（0600）に以下の形式で
+本人の判断を明示する。IDは合成例ではなく、prepareの出力から正確に転記する。
+
+```json
+{
+  "schema_version": 1,
+  "batch_id": "<review batch ID>",
+  "submission_id": "<unique local submission ID>",
+  "reviewed_on": "2026-01-01",
+  "actor": "self",
+  "decisions": [
+    {
+      "review_id": "<review target ID>",
+      "dividual_id": "<exact dividual ID>",
+      "decision": "accept",
+      "display_label": "本人が採用した表示名"
+    }
+  ]
+}
+```
+
+decisionはaccept / revise / hold / reject。reviseにはnoteまたはdisplay_labelを
+必要とする。未評価は送信しなくてよい。actorはローカル操作者による明示的な
+宣言であり、独立した本人認証や電子署名ではない。
+
+```sh
+node pie/core/review-local.mjs --store-dir "$HOME/.local/share/pie" --apply
+```
+
+同じsubmission ID・同じ内容の再実行は冪等。同じIDで内容を変更する操作は拒否する。
+新たな訂正は別のsubmission IDで登録する。全イベントはハッシュチェーンとして
+review-ledger.enc.jsonにAES-256-GCMで保存する。既存の履歴の削除・改変を拒否する。
+カレンダー日単位のreviewed_onと、元の観測日時は別フィールドに保持する。
+
+### 承認状態の引継ぎ
+
+- 同じPerson、分人ID、観測ラベル：承認を引き継ぐ。根拠の変化は別フラグ。
+- 同じIDで観測ラベルが変わる：needs_revalidation。直前の判断を保持する。
+- 次回のグラフで非出力：観測なしとして扱い、最後の本人判断を保持する。
+- 別ID、別Person：自動承認しない。
+- hold / reject / revise：本人の判断を変更するが、観測履歴を削除しない。
+
+新しい時間プロファイルをbuild-temporalで生成した後にprepareすると
+最新のレビュー済み表示を得られる。projectReviewのthrough引数で
+baselineまたは過去のレビューイベントを指定して状態を再現できる。
+実際の分人の統合・分割・引退イベントは別仕様とし、現行のreviewでは
+候補の削除・自動的な同一視・自動引退を行わない。
+
+### 実データ実証のレビュー移行
+
+会話内の実証結果のような要約JSONは、完全な認証済み時間スナップショットとは
+別の入力型pilot_summaryとして扱う。元の未評価source_reportと、本人が明示した
+submissionを持つpilot-reviewed-package.jsonを専用ディレクトリに置き、
+権限を0600にして次を実行する。
+
+```sh
+node pie/core/review-local.mjs --store-dir "$HOME/.local/share/pie" --import-pilot
+```
+
+事前計算済みの承認ステータスを信用せず、元の候補ID・根拠対応・明示的な
+判断を検証して再計算する。pilotには正規のPerson IDと完全な元グラフがないため、
+別の実運用コーパスへの承認移植は自動化しない。対応関係を照合したうえで
+新しい実運用のレビューを行う。元の実証内での承認履歴は保持する。
+
+review-viewおよびインポートファイルはローカルの平文JSON。暗号化ストア本体とは
+異なるため、非公開ディレクトリのアクセス制御とOSディスク暗号化を利用し、
+Gitや共有フォルダに置かない。公開CIは合成データでのみ動作する。
+
 ## 次の開発
 
-本人の実データでのローカルE2E、意味解析の自動実行、本人による確定・訂正イベント、
-観測結果のレビューUI、Observatoryとの統合。
+本人の全ソースの初回同期、意味解析の独立した自動実行、実運用コーパスとの
+対応づけ、分人の統合・分割・引退に関する本人承認、Observatoryとの統合。
+現行M7は明示的な判断の履歴管理とレビュー済み表示であり、自動人格判定はしない。
 プライバシーguardは限定的なパス・認証情報パターン検査であり、包括的なDLPではない。
