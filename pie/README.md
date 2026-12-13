@@ -13,14 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
-M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2以降の抽出・形成推論・レビューは計画段階。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3以降の形成推論・レビューは計画段階。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -455,3 +455,20 @@ Gitや共有フォルダに置かない。公開CIは合成データでのみ動
 対応づけ、分人の統合・分割・引退に関する本人承認、Observatoryとの統合。
 現行M7は明示的な判断の履歴管理とレビュー済み表示であり、自動人格判定はしない。
 プライバシーguardは限定的なパス・認証情報パターン検査であり、包括的なDLPではない。
+
+
+## M8.2 Formation Signals
+
+After sync, create formation-rules.json (0600) in the private store directory. Synthetic example:
+
+```json
+{"schema_version":1,"rules":[{"axis":"objective","key":"garden","label":"Synthetic garden","aliases":["create a garden"]}]}
+```
+
+Axes: object / question / objective / method / value / context / commitment. Rules match literal phrases, not confirmed intentions. An optional formation-proposals.json (0600) contains schema_version=1, producer={name,model_version,prompt_version}, signals=[{axis,key,label,anchor,explanation}]. Anchor is {evidence_id,segment_id,start,end,quote} with UTF-16 offsets; it must match eligible direct Evidence. A semantic proposal is never a confirmed event. No automatic external model calls.
+
+```sh
+node pie/core/build-formation-signals.mjs --store-dir "$HOME/.local/share/pie"
+```
+
+The command uses committed Evidence, validates the source registry/fingerprints and writes formation-signals.enc.json under the existing lock and separate AES-GCM AAD. It outputs counts only. Lexical cache keys include evidence identity, revision, body hash, rules and extractor version; semantic analysis keys additionally include proposals and producer versions. Semantic proposals are validated each run, not called by the engine. Independent support units are recomputed globally, not cached. Unknown/curated/other-authored/AI-generated data and explicit quote/code spans cannot supply direct formation signals; pasted text cannot be reliably distinguished in all cases. Source creation/publication/modification dates and ingestion time are kept separately; newest source metadata is a conservative version bound, not a formation date. Evidence ingested after as_of is excluded from the knowledge-time snapshot. Unavailable or undated records do not establish mental absence. This is a candidate signal index, not formation history, objective trajectories or a confirmed profile. No actual personal dataset has been benchmarked by this implementation.

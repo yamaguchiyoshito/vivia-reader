@@ -10,6 +10,8 @@ import {emptyReviewLedger,validateReviewLedger,assertReviewExtension,batchFromTe
 
 import {emptyFormationLedger,verifyFormationEvidence,appendFormationEvents} from './formation-ledger.mjs';
 
+import {buildFormationSignals,validateFormationSignalSnapshot,formationCorpusHash} from './formation-signals.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -218,6 +220,22 @@ export class PrivateStore{
   if(next===old)return false;
   atomicWrite(this.#dir,join(this.#dir,'formation-ledger.enc.json'),seal(next,this.#key,Buffer.from('PIE formation ledger v1')));
   return true;
+ }
+ // The cache is always generated from committed Evidence under the same writer lock.
+ readFormationSignals({allowStale=false}={}){
+  this.#check();const path=join(this.#dir,'formation-signals.enc.json');
+  if(!lstatOrNull(path))return null;
+  const snapshot=validateFormationSignalSnapshot(unseal(readSecure(path),this.#key,Buffer.from('PIE formation signals v1')));
+  if(!allowStale&&snapshot.corpus_hash!==formationCorpusHash(this.#committedFormationEvidence()))throw Error('Stale formation signals; rebuild first');
+  return snapshot;
+ }
+ buildFormationSignals({sources,rules,proposals=null,asOf}){
+  this.#check();
+  const previous=this.readFormationSignals({allowStale:true});
+  const {snapshot,stats}=buildFormationSignals({evidence:this.#committedFormationEvidence(),sources,rules,proposals,previous,asOf});
+  if(!snapshot.coverage.eligible_records)throw Error('No eligible formation evidence');
+  if(canonical(previous)!==canonical(snapshot))atomicWrite(this.#dir,join(this.#dir,'formation-signals.enc.json'),seal(snapshot,this.#key,Buffer.from('PIE formation signals v1')));
+  return stats;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
