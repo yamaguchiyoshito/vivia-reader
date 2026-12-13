@@ -4,7 +4,7 @@
 
 ## 実行
 
-Node 22、Playwright 1.51.1、Chromium、Gitが必要。既存の公開ビルドと同じ資材を一時領域へ生成する。外部サイトの取得・Cosenseへの投稿・Pages公開はしない。
+Node 22、Playwright 1.51.1、Chromium、Gitが必要。本番・Previewと同じステージング実装（tools/build/stage-site.mjs）で公開資材を一時領域へ生成する。外部サイトの取得・Cosenseへの投稿・Pages公開はしない。
 
     npm install --no-save --package-lock=false playwright@1.51.1
     npx playwright install chromium
@@ -25,6 +25,6 @@ PRではquick測定を実行する。手動Actionsのfull=trueでは5反復、30
 - workflow timing: 最大5件の完了済みschedule実行のジョブ・ステップ時間を取得する。存在しない場合は明示する。請求時間ではない。
 
 ## 成果物と比較
-performance-baseline Artifactにraw JSONとコミット、環境、公開資材ハッシュ、測定方式を保存する。ローカル成果物はGitに入れない。異なるモード・環境・入力ハッシュの数値を無条件に比較しない。fullの実測、first meaningful paintの明示マーク、全Experienceのhiddenリソース追跡、CPU制限時・実機試験は後続で整備する。
+performance-baseline Artifactにraw JSONとコミット、環境、公開資材ハッシュ、測定方式を保存する。ローカルのraw成果物はGitに入れない。公開可能な集計サマリーは[ベースライン記録](../architecture/baselines/2026-12-13-quick.md)として保存する。異なるモード・環境・入力ハッシュの数値を無条件に比較しない。fullの実測、first meaningful paintの明示マーク、全Experienceのhiddenリソース追跡、CPU制限時・実機試験は後続で整備する。
 
 [性能設計ルール](performance-rules.md) · [再構築計画](../architecture/renewal-plan.md)

@@ -17,9 +17,9 @@ Cognitive locality: reduce the irrelevant code humans and agents read, the irrel
 | ID | Scope | Depends on | Exit evidence | Status |
 |---|---|---|---|---|
 | R00-A | Pin static inventory and add repeatable audit | — | Inventory reproduced from baseline SHA | merged; CI passed |
-| R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | quick/full harness added; execution evidence pending |
+| R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | quick CI passed and merged (#15); full protocol pending |
 | R01 | Establish ownership, rules, index and target design | R00-A | Indexed docs, explicit proposed/observed status, quality gates | merged; CI passed |
-| R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | planned |
+| R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | R02-A merged (#16); 144 public files matched; domain moves next |
 | R03 | Separate scheduled observation, derive, validation, deployment; fingerprints and publisher coordination | R00-B, R01 | No full tests for unchanged validated code; last-good/overlap tests | planned |
 | R04 | Experience registry, lazy modules/CSS/data, lifecycle and bounded cache | R02, R00-B | All routes, navigation race, resource leak and request tests | planned |
 | R05 | Profile and optimize map, rail, ripple, wandering, shoreline | R04 | Per-scene benchmark and fixed-seed visual/semantic equivalence | planned |
@@ -29,7 +29,7 @@ Cognitive locality: reduce the irrelevant code humans and agents read, the irrel
 R02 and R03 may proceed independently after baseline measurement when they touch disjoint paths. Split R05/R06 by domain. No phase requires a big-bang rewrite.
 
 ## Review and release
-One PR per coherent change. For each PR attach: scope, baseline/candidate SHA, changed inputs, test commands/results, before/after measures where applicable, semantic invariants, rollback procedure, and updated docs. An unmeasured gate remains pending, not passed. No automatic merge or deployment is part of this foundation change.
+One PR per coherent change. For each PR attach: scope, baseline/candidate SHA, changed inputs, test commands/results, before/after measures where applicable, semantic invariants, rollback procedure, and updated docs. An unmeasured gate remains pending, not passed. Repository owner authorized agent-led merges after verified gates on 2026-12-13. Verify the exact PR head and CI results; do not bypass failed/pending gates or broaden deployment scope.
 
 Mechanical moves retain history, keep old public data/asset paths until consumers are verified, and use compatibility facades only where necessary. Rollback: revert the isolated PR; if a new data version was published, restore the last validated manifest/artifact, without replaying Cosense writes.
 
@@ -44,3 +44,4 @@ Mechanical moves retain history, keep old public data/asset paths until consumer
 - [Machine-readable index](renewal-index.json)
 
 - [Benchmark runbook](../engineering/benchmark-runbook.md)
+- [Quick baseline 2026-12-13](baselines/2026-12-13-quick.md)

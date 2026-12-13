@@ -115,6 +115,20 @@
         "tools/benchmark/",
         ".github/workflows/performance-baseline.yml"
       ]
+    },
+    {
+      "id": "REN-QUICK-20261213",
+      "path": "docs/architecture/baselines/2026-12-13-quick.md",
+      "status": "observed",
+      "kind": "baseline",
+      "dependsOn": [
+        "REN-BENCH",
+        "REN-BASE"
+      ],
+      "scope": [
+        "repository",
+        "tools/benchmark/"
+      ]
     }
   ]
 }
