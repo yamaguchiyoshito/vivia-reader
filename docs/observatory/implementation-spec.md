@@ -25,7 +25,9 @@ The system must preserve the distinction between:
 
 A new source is added by registering an adapter and source configuration. It must not require changes to the canonical graph model.
 
-## 1. Confirmed identity and source scope
+## 1. Identity and source scope
+
+The Sizu handles in this public specification are placeholders. The actual account-to-person mapping belongs in the private configuration, not public Git. The account ownership assertions for the local deployment are maintained privately.
 
 ### 1.1 Person and accounts
 
@@ -33,8 +35,8 @@ Use one canonical person record for the user. The following accounts are confirm
 
 | Account ID | Provider | Handle / URL | Ownership |
 |---|---|---|---|
-| `sizu_ymgc3` | Sizu | `https://sizu.me/ymgc3` | self |
-| `sizu_kaneko_tamaki` | Sizu | `https://sizu.me/kaneko_tamaki` | self; alternate name |
+| `sizu_primary` | Sizu | `https://sizu.me/<primary-handle>` | self |
+| `sizu_alias` | Sizu | `https://sizu.me/<alias-handle>` | self; alternate name |
 | `qiita_ymgc3` | Qiita | `https://qiita.com/ymgc3` | self |
 | `speakerdeck_ymgc` | Speaker Deck | user-supplied `https://speakerdeck.com/ymgc` | self; canonical handle must be verified |
 | `github_yamaguchiyoshito` | GitHub | `https://github.com/yamaguchiyoshito` | self |
@@ -44,7 +46,7 @@ Use one canonical person record for the user. The following accounts are confirm
 
 **Identity rules**
 
-1. `kaneko_tamaki` is an account alias of the same person, not another person.
+1. `alias-handle` is an account alias of the same person, not another person.
 2. Account identity does not imply a distinct dividual. The two Sizu accounts must not be automatically mapped to two dividuals.
 3. One account may express multiple contexts/dividual patterns; one dividual pattern may appear across multiple accounts.
 4. Notion pages and vivia articles require item-level authorship classification. Workspace/project ownership is not proof that every block or claim was authored by the user.
@@ -57,8 +59,8 @@ Use one canonical person record for the user. The following accounts are confirm
 |---|---|---|---|
 | `chatgpt` | conversation-history adapter | user messages, conversation metadata; assistant messages only as interaction context | available history / export |
 | `notion` | Notion API / connector adapter | authored and curated pages, page metadata, blocks | delta + targeted fetch |
-| `sizu_ymgc3` | public web adapter | public posts and metadata | full bootstrap + delta if available |
-| `sizu_kaneko_tamaki` | public web adapter | public posts and metadata | full bootstrap + delta if available |
+| `sizu_primary` | public web adapter | public posts and metadata | full bootstrap + delta if available |
+| `sizu_alias` | public web adapter | public posts and metadata | full bootstrap + delta if available |
 | `qiita_ymgc3` | Qiita API adapter | public articles, tags, timestamps | API delta |
 | `speakerdeck_ymgc` | public web / document adapter | public decks, descriptions, transcripts/PDF text where accessible | profile bootstrap + delta |
 | `github_yamaguchiyoshito` | GitHub API adapter | public repositories, README/docs, commits, issues, PRs, releases | API delta |
@@ -174,11 +176,11 @@ Do not store sensitive personal attributes in this model.
 
 ```json
 {
-  "account_id": "sizu_kaneko_tamaki",
+  "account_id": "sizu_alias",
   "person_id": "person:self",
   "provider": "sizu",
-  "handle": "kaneko_tamaki",
-  "canonical_url": "https://sizu.me/kaneko_tamaki",
+  "handle": "alias-handle",
+  "canonical_url": "https://sizu.me/<alias-handle>",
   "ownership": "user_confirmed",
   "aliases": [],
   "valid_from": null,
@@ -625,7 +627,7 @@ Pilot clusters to test against the source corpus:
 
 The public GitHub repositories `complexity-and-order`, `consciousness-as-computation`, `multi-scale-time`, `living-the-written`, `relevance`, `historical-design-mining` and `vivia-reader` are initial Evidence candidates, not confirmed dividuals or definitive interests.
 
-The 2022 Notion Dots concept, including the emphasis on intellectual discovery and new combinations of knowledge, is a candidate for a long-term interest lineage with current vivia work. Validate the lineage against the original Notion content and intervening evidence before asserting continuity.
+Long-term interest lineage across old private notes and current public artifacts is a hypothesis until the original notes and intervening evidence have been reviewed. Keep the actual private note references and inferred lineage in the private store.
 
 ## 10. Acceptance criteria
 
