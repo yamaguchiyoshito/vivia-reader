@@ -100,6 +100,10 @@ test('private semantic context proposals require exact original spans',()=>{
  const bad=structuredClone(p);bad.contexts[0].anchors[0].quote='fabricated';
  assert.throws(()=>build(e,{proposals:bad}),/anchor/);
 });
+test('overlapping context and practice text cannot count as two independent cues',()=>{
+ const e=directThree(),overlapRules={schema_version:1,contexts:[{key:'bad',label:'重複する文脈',dimension:'activity',aliases:['構造比較を用いる']}],expressions:[]};
+ assert.equal(build(e,{rules:overlapRules}).dividuals.length,0);
+});
 test('parent graph must match the current corpus and verified anchors',()=>{
  const e=directThree(),g=generateGraph({evidence:e,sources,rules:graphRules,asOf:at});
  assert.throws(()=>build([...e,pattern('github',4)],{graph:g}),/stale/);
