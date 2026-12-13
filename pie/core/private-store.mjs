@@ -19,6 +19,9 @@ import {buildFormationGenealogy,emptyGenealogyHistory,validateGenealogyHistory,a
 import {batchFromFormation} from './formation-review-claims.mjs';
 import {emptyFormationReviewLedger,validateFormationReviewLedger,registerFormationReviewBatch,applyFormationReview,assertFormationReviewExtension,projectFormationReview} from './formation-review.mjs';
 
+import {advanceFormationCheckpoint,completeFormationCheckpoint,validateFormationCheckpoint} from './formation-backfill.mjs';
+import {prioritizeFormationReview} from './formation-review-priority.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -319,7 +322,7 @@ export class PrivateStore{
   this.#check();const old=this.readFormationReviewLedger(),next=applyFormationReview(old,request,recordedAt);
   return {batch_id:request.batch_id,inserted:this.#saveFormationReview(old,next)};
  }
- readFormationReviewView(batchId,{through='latest'}={}){
+ readFormationReviewView(batchId,{through='latest',reviewLimit=20}={}){
   this.#check();const ledger=this.readFormationReviewLedger(),batch=ledger.batches.find(b=>b.batch_id===batchId);
   if(!batch)throw Error('Unknown formation review batch');
   const reconstruction=this.readFormationHistory({allowStale:true}).snapshots.find(s=>s.snapshot_id===batch.reconstruction_ref),genealogy=this.readFormationGenealogyHistory({allowStale:true}).snapshots.find(s=>s.snapshot_id===batch.genealogy_ref);
@@ -328,7 +331,35 @@ export class PrivateStore{
   const refs=new Set(batch.claims.flatMap(c=>c.signal_refs));
   const signal_catalog=reconstruction.profile.signal_catalog.filter(s=>refs.has(s.signal_id));
   if(signal_catalog.length!==refs.size)throw Error('Unresolved formation review view evidence');
-  return {batch,projection,signal_catalog};
+  return {batch,projection,signal_catalog,priority_queue:prioritizeFormationReview(projection,{limit:reviewLimit})};
+ }
+ readFormationCheckpoint(){
+  this.#check();const path=join(this.#dir,'formation-checkpoint.enc.json');
+  if(!lstatOrNull(path))return null;
+  return validateFormationCheckpoint(unseal(readSecure(path),this.#key,Buffer.from('PIE formation checkpoint v1')));
+ }
+ advanceFormationBackfill({sources,recordedAt,withDividuals=false,cutoffs=null,policy={},batchSize=8}){
+  this.#check();
+  if(typeof withDividuals!=='boolean'||typeof recordedAt!=='string'||!Number.isFinite(Date.parse(recordedAt))||new Date(recordedAt).toISOString()!==recordedAt)throw Error('Invalid formation backfill settings');
+  const signals=this.readFormationSignals();
+  if(!signals||recordedAt<signals.as_of)throw Error('Build current formation signals first');
+  const dividual=withDividuals?this.readDividualGraph():null;
+  if(withDividuals&&!dividual)throw Error('Build dividual graph first');
+  const evidence=this.#committedFormationEvidence(),previous=this.readFormationCheckpoint();
+  const coverage=sources.filter(s=>s.enabled).map(s=>{
+   const c=this.coverage(s.source_id);
+   return {source_id:s.source_id,status:c?.status??'not_synced',last_success_at:c?.last_success_at??null,coverage:c?.coverage??null};
+  });
+  const input={snapshot:signals,evidence,sources,dividual,coverage,cutoffs,policy};
+  const {checkpoint,stats}=advanceFormationCheckpoint({...input,previous,batchSize});
+  // Checkpoint commit precedes finalization. A crash after this write is
+  // recoverable by replay; no partial reconstruction is published.
+  if(canonical(previous)!==canonical(checkpoint))atomicWrite(this.#dir,join(this.#dir,'formation-checkpoint.enc.json'),seal(checkpoint,this.#key,Buffer.from('PIE formation checkpoint v1')));
+  if(!stats.ready)return {...stats,reconstruction_inserted:false};
+  const profile=completeFormationCheckpoint(input,checkpoint);
+  const history=this.readFormationHistory({allowStale:true}),next=appendFormationReconstruction(history,profile,recordedAt);
+  if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-reconstruction.enc.json'),seal(next,this.#key,Buffer.from('PIE formation reconstruction v1')));
+  return {...stats,reconstruction_inserted:next!==history};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
