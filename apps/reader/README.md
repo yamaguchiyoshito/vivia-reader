@@ -1,6 +1,6 @@
 # Reader source layout
 
-All twelve active Reader experiences now have their own source directories under `src/experiences/`. Shell and shared runtime/data/model modules remain at the root until their own migration. The three complex scenes separate model, rendering and design where those responsibilities already exist. No rendering or data semantics are intentionally changed.
+All twelve active Reader experiences now have their own source directories under `src/experiences/`. The shell, common runtime, data access, shared CSS and HTML entry are now also grouped under this app; pure shared knowledge models live under `packages/knowledge/`. The three complex scenes separate model, rendering and design where those responsibilities already exist. No rendering or data semantics are intentionally changed.
 
 | Experience | Public module |
 |---|---|
@@ -30,3 +30,18 @@ Run `node tools/build/stage-site.mjs _site` from repository root. Serve `_site`,
 - `ripple/model/`: graph and pond; `ripple/rendering/`: disturbance and peripheral rendering.
 
 Run `node tools/build/check-public-sources.mjs` to check every declared public JS source. Source imports and tests use source paths; browser tests and published output retain the existing flat public paths. The compatibility bridge also supports declared single-line re-exports.
+
+## Shared source ownership
+
+| Path | Responsibility |
+|---|---|
+| `index.html` | HTML entry for the staged public artifact; URLs in markup target the public layout. |
+| `src/app/index.js` | Navigation, experience mounting and data snapshot dispatch. |
+| `src/runtime/animation/ambient.js` | Shared ambient clock and atmospheric rendering. |
+| `src/runtime/fullscreen/index.js` | Fullscreen controls and fallback. |
+| `src/runtime/world/` | Shared world model, surfaces and tokens. |
+| `src/data/` | Article reads, passage state and relation helpers (mixed concerns retained pending R04). |
+| `src/styles/` | Common layout, interface and world styles. |
+| `../../packages/knowledge/` | Shared fragment and seed logic also consumed by Node pipelines. |
+
+The source tree is not directly served. Asset URLs and the two module-relative article/snapshot reads in the moved shell and articles module intentionally retain their original emitted-site semantics; the staging step flattens them to their existing public URLs. The temporary import relocation table retains original public module specifiers. Do not rewrite scene algorithms or data semantics in a mechanical relocation.

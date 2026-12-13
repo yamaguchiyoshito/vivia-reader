@@ -2,7 +2,7 @@
 import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
 import {perspective,projectShore,unprojectShore,projectLength,visibleSpan} from '../model/geometry.js?v=vds0200-memory1';
 import {foamVisibility} from '../model/residue.js?v=vds0200-memory1';
-import {clamp,mix,smooth} from '../../../../../../world-encounter.js';
+import {clamp,mix,smooth} from '../../../runtime/world/encounter.js';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];

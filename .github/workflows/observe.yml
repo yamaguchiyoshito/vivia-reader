@@ -50,6 +50,7 @@ jobs:
         run: node tools/build/validation-receipt.mjs fingerprint . _site "$RUNNER_TEMP/vivia-key.json"
       - name: Restore exact verified receipt
         id: receipt
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vivia-validation/receipt.json
@@ -57,7 +58,7 @@ jobs:
       - name: Decide whether full verification is needed
         id: verification
         env:
-          EXACT_HIT: ${{ steps.receipt.outputs.cache-hit }}
+          EXACT_HIT: ${{ steps.receipt.outcome == 'success' && steps.receipt.outputs.cache-hit == 'true' }}
           ALLOW_REUSE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_run') }}
         run: node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" "$EXACT_HIT" "$ALLOW_REUSE"
       - name: Validate models and JavaScript syntax
@@ -77,6 +78,7 @@ jobs:
         run: node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" . _site
       - name: Save verified receipt
         if: github.ref == 'refs/heads/main' && steps.verification.outputs.reuse != 'true' && steps.receipt.outputs.cache-hit != 'true'
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vivia-validation/receipt.json

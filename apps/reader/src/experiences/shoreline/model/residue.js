@@ -1,7 +1,7 @@
 // Fixed-step, bounded surface-field approximation. No per-frame random particles.
 import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
 import {projectShore,projectedAreaScale} from './geometry.js?v=vds0200-memory1';
-import {clamp,mix,smooth,between,seededRandom} from '../../../../../../world-encounter.js';
+import {clamp,mix,smooth,between,seededRandom} from '../../../runtime/world/encounter.js';
 import {MEMORY_WAVES as D} from '../design/memory-tokens.js?v=vds0200-memory1';
 const M=D.fields.film;
 const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=D.fields.normalRange;

@@ -1,12 +1,12 @@
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050';
-import {createAmbientClock} from '../../../../../ambient.js?v=vds030';
-import {sourceURL} from '../../../../../articles.js';
-import {SEED_SPEC,createSeedSelector} from '../../../../../seed-model.js?v=vds0140';
-import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../fragments.js?v=vds080-recovery1';
+import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030';
+import {sourceURL} from '../../data/articles.js';
+import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
+import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
 import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120';
-import {bindFullscreen} from '../../../../../fullscreen.js?v=1';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=1';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}

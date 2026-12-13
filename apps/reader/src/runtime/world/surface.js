@@ -1,7 +1,7 @@
-import {createAmbientClock,atmosphericState} from './ambient.js';
-import {readPage,routeExcerpt,sourceURL} from './articles.js';
-import {clamp} from './world-encounter.js';
-import {bindFullscreen} from './fullscreen.js?v=1';
+import {createAmbientClock,atmosphericState} from '../animation/ambient.js';
+import {readPage,routeExcerpt,sourceURL} from '../../data/articles.js';
+import {clamp} from './encounter.js';
+import {bindFullscreen} from '../fullscreen/index.js?v=1';
 const icons={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="m9 5 11 7-11 7z"/>',history:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2"/>',reset:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7"/>',up:'<path d="m5 15 7-7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
 export function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 export function control(label,icon,action){

@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {extractBodyFragments,extractExcerptFragments} from '../fragments.js';
+import {extractBodyFragments,extractExcerptFragments} from '../packages/knowledge/fragments/index.js';
 export function buildFragmentIndex(dir){
  const pages=JSON.parse(readFileSync(join(dir,'landscape.json'),'utf8')).pages;
  const entries={};let bodyArticles=0,excerptArticles=0,total=0;

@@ -4,7 +4,7 @@ import {angleDiff,clamp,mix,rad,distance,along,edgePoint,heightAt,projectPoint,p
 import {buildLandscapeGeometry} from './terrain.js?v=vds0150-landscape5';
 import {validateLandscape} from './visibility.js?v=vds0150-landscape5';
 import {generateScenery} from '../rendering/landscape.js?v=vds0150-landscape5';
-import {seededRandom,choose} from '../../../../../../world-encounter.js';
+import {seededRandom,choose} from '../../../runtime/world/encounter.js';
 export {angleDiff,distance,edgePoint,projectPoint,projectCamera,cameraSpace,clipNear};
 const TAU=2*Math.PI;
 function shuffled(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

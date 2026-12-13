@@ -1,5 +1,5 @@
-import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shuffle, shufflePath, sim} from '../../../../../relations.js';
-import {articlePreviewBody, routeExcerpt, sourceURL as url} from '../../../../../articles.js';
+import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shuffle, shufflePath, sim} from '../../data/relations.js';
+import {articlePreviewBody, routeExcerpt, sourceURL as url} from '../../data/articles.js';
 
 const discoveryCss=`
   .discovery{box-sizing:border-box;width:100%;margin:0 auto;padding:18px var(--vv-padding) 26px;background:var(--vv-paper);color:var(--vv-ink)}

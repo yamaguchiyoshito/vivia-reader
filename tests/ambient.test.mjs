@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AMBIENT_SPEC as spec,atmosphericState,createAmbientClock,paintAtmosphere} from '../ambient.js';
+import {AMBIENT_SPEC as spec,atmosphericState,createAmbientClock,paintAtmosphere} from '../apps/reader/src/runtime/animation/ambient.js';
 
 test('clock uses visible active time only and preserves elapsed time on pause',()=>{
  const clock=createAmbientClock();
