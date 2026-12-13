@@ -1,4 +1,4 @@
-# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph / Dividual Engine
+# PIE — Evidence Foundation / Private Store / Source Adapters / Interest Graph / Dividual Engine / Temporal Engine
 
 [Implementation specification](../docs/observatory/implementation-spec.md)
 
@@ -9,13 +9,14 @@ M2: ローカルの暗号化ストア（AES-256-GCM、単一writer、アトミ�
 M3: 全8ソースインスタンスに対応する取得・インポートAdapter。範囲は後述。
 M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮説の検証・保存。
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
+M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -323,10 +324,42 @@ PrivateStore.readDividualGraph()は親グラフ変更後に古い結果の読み
 原文位置、参照の実在性、多対多の所属、未所属集合を保存時に検証する。
 CLIは件数のみを標準出力する。個人の内容や推定を公開Git/CIに格納しない。
 
+## M6: Temporal Engine
+
+```sh
+node pie/core/build-temporal.mjs --store-dir "$HOME/.local/share/pie"
+```
+
+事前にsync、build-graph、build-dividualsを実行する。日付は資料の公開日または作成日。
+取得日を活動日として扱わず、日付不明の根拠は別に集計する。
+同一support unitに複数の日付がある場合は最初の原資料日を用いる。
+直接の本人発言・本人帰属と判断できる根拠に限定して時間的反復を集計する。
+
+- seed: 直近90日内に1独立単位のみ。
+- exploring_candidate: 直近に根拠が存在するが、active_candidateの条件未満。
+- active_candidate: 直近90日内に3独立単位以上、2日以上。
+- unknown_coverage: 直近の根拠がなく、十分な取得範囲が確認できない。
+- dormant_candidate: 直近90日間の関連情報の完全性が明示的に検証された場合のみ。
+
+現行Adapterは完全な履歴窓を保証しないため、通常dormant_candidateには遷移しない。
+90日以上の観測間隔の後に新しい根拠が現れた場合はrenewed_evidence_after_gapと記録し、
+その間に休眠していたとは断定しない。引退、本人による確定、明示的な熟成状態は
+M7の本人による訂正イベントと接続するまで自動生成しない。
+
+現在の関心・問い・探究方法・分人仮説をスナップショット化し、前回との差分として
+候補の追加、出力されなくなった候補、支持根拠・ラベル・状態の変化、
+関係候補の追加・非出力を保存する。非出力は引退・消滅ではない。
+観測日時が増加する履歴をハッシュチェーンで管理し、同一観測時点の再実行は
+同一内容の場合だけ冪等とする。
+
+保存先はtemporal-history.enc.json。既存のAES-256-GCM暗号化、排他、アトミック更新を
+再利用する。親グラフ・分人グラフとEvidence corpusのハッシュを照合する。
+過去の時間プロファイルは保存済みスナップショットから参照可能。
+以前のグラフ生成規則・親グラフ全体を版ごとに復元する機能は未実装。
+公開CIには合成テストとコードだけを使用する。
+
 ## 次の開発
 
-実環境の初回同期・復元確認、未知の関心・文脈を抽出する意味解析の接続、
-Temporal Profile、Feedback、Observatoryとの統合。現行M5はルールベースの候補生成と
-根拠付き提案の取り込みであり、分人の無教師発見、確定、履歴管理は未実装。
-公開CIには非公開データも秘密鍵も渡さない。公開リポジトリのguardは限定的な
-パス・認証情報パターン検査であり、包括的なDLPではない。
+本人の実データでのローカルE2E、意味解析の自動実行、本人による確定・訂正イベント、
+観測結果のレビューUI、Observatoryとの統合。
+プライバシーguardは限定的なパス・認証情報パターン検査であり、包括的なDLPではない。
