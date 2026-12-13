@@ -101,6 +101,20 @@
         "docs/",
         "AGENTS.md"
       ]
+    },
+    {
+      "id": "REN-BENCH",
+      "path": "docs/engineering/benchmark-runbook.md",
+      "status": "active",
+      "kind": "runbook",
+      "dependsOn": [
+        "REN-PERF",
+        "REN-BASE"
+      ],
+      "scope": [
+        "tools/benchmark/",
+        ".github/workflows/performance-baseline.yml"
+      ]
     }
   ]
 }
