@@ -3,10 +3,10 @@ import {createWalk,distance} from './model/walk.js?v=vds0150-landscape5';
 import {articleProjection} from './model/visibility.js?v=vds0150-landscape5';
 import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5';
 import {clamp,projectPoint} from './model/geometry.js?v=vds0150-landscape5';
-import {makeSurface,node,control,drawSky,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04c1';
+import {makeSurface,node,control,drawSky,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04d2a';
 const DEG=180/Math.PI;
-export function mount(panel,world,signal){
- const ui=makeSurface(panel,'wandering',world,signal);
+export function mount(panel,world,signal,lifecycle){
+ const ui=makeSurface(panel,'wandering',world,signal,lifecycle);
  ui.stage.setAttribute('aria-label','散策：上下で歩く、左右で見回す。近くの小径は任意で選択できます');
  let walk=createWalk(world,Math.floor(Math.random()*0xffffffff)),buttons=new Map(),pointer=null;
  const renderer=makeLandscapeRenderer();let lastWorld=null,lastKey='',frameCount=0,lastPose='',lastMotion=-Infinity;

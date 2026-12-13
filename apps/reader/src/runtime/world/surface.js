@@ -10,7 +10,7 @@ export function control(label,icon,action){
  b.addEventListener('click',action);return b;
 }
 export function setIcon(b,label,icon){b.setAttribute('aria-label',label);b.title=label;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[icon]+'</svg>'}
-export function makeSurface(panel,mode,world,signal){
+export function makeSurface(panel,mode,world,signal,lifecycle){
  const stage=node('div','world-stage'),canvas=node('canvas'),words=node('div','world-words'),controls=node('div','world-controls'),bottom=node('div','world-bottom'),help=node('p','world-sr');
  stage.dataset.mode=mode;stage.tabIndex=0;stage.setAttribute('role','region');
  stage.setAttribute('aria-label',({wandering:'散策：上下矢印または前後ボタンで進む',shoreline:'波際：言葉が現れる水辺',bottle:'投瓶：漂流する瓶を受け取る'})[mode]);
@@ -23,16 +23,28 @@ export function makeSurface(panel,mode,world,signal){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),clock=createAmbientClock();
  let W=1,H=1,raf=0,visible=false,paused=false,render=()=>{},onStop=()=>{},onResume=()=>{},onStatic=()=>{},prior=null,onClose=null,abortRead=null,readingSerial=0,started=false,fullscreen=null;
  function dimensions(){const r=stage.getBoundingClientRect();if(r.width<1||r.height<1)return false;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2);const pw=Math.round(W*d),ph=Math.round(H*d);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}ctx.setTransform(d,0,0,d,0,0);return true}
- function drawable(){return !signal.aborted&&!panel.hidden&&!document.hidden&&visible}
+ function drawable(){return !signal.aborted&&lifecycle?.active!==false&&!panel.hidden&&!document.hidden&&visible}
  function running(){return drawable()&&!paused&&!reduce.matches&&!dialog.open}
- function paint(now=performance.now()){if(signal.aborted||panel.hidden||document.hidden||!dimensions())return;render({ctx,W,H,t:clock.seconds,now,staticMode:paused||reduce.matches})}
+ function paint(now=performance.now()){if(signal.aborted||lifecycle?.active===false||panel.hidden||document.hidden||!dimensions())return;render({ctx,W,H,t:clock.seconds,now,staticMode:paused||reduce.matches})}
  function frame(now){raf=0;if(!running()){clock.pause();onStop();return}clock.tick(now);paint(now);raf=requestAnimationFrame(frame)}
- function sync(){if(!started)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())void fullscreen.toggle();if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=requestAnimationFrame(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
- const io=new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;sync()});
- const ro=new ResizeObserver(()=>{if(!started||panel.hidden||!visible)return;paint()});
- const mo=new MutationObserver(sync);
- io.observe(stage);ro.observe(stage);mo.observe(panel,{attributes:true,attributeFilter:['hidden']});
- document.addEventListener('visibilitychange',sync,{signal});reduce.addEventListener('change',sync,{signal});
+ function sync(){if(!started||signal.aborted||lifecycle?.active===false)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())void fullscreen.toggle();if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=requestAnimationFrame(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
+ // For standalone legacy mounts retain the old hidden-panel observation contract.
+ const onActivate=lifecycle?.onActivate??(start=>start(signal));
+ function observeSurface(activeSignal){
+  const io=new IntersectionObserver(es=>{if(activeSignal.aborted)return;visible=es.at(-1).isIntersecting;sync()});
+  const ro=new ResizeObserver(()=>{if(activeSignal.aborted||!started||panel.hidden||!visible)return;paint()});
+  const mo=lifecycle?null:new MutationObserver(sync);
+  io.observe(stage);ro.observe(stage);mo?.observe(panel,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',sync,{signal:activeSignal});
+  reduce.addEventListener('change',sync,{signal:activeSignal});
+  activeSignal.addEventListener('abort',()=>{
+   visible=false;io.disconnect();ro.disconnect();mo?.disconnect();
+   if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();onStop();clearReading();
+   if(dialog.open)dialog.close();
+   if(fullscreen?.isExpanded()&&!signal.aborted)void fullscreen.toggle();
+  },{once:true});
+  sync();
+ }
  const pause=control('一時停止','pause',()=>{paused=!paused;setIcon(pause,paused?'再開':'一時停止',paused?'play':'pause');pause.setAttribute('aria-pressed',String(paused));sync()});pause.setAttribute('aria-pressed','false');
  if(mode!=='wandering')controls.append(pause);
  function showDialog(trigger){if(dialog.open)return;prior=trigger??document.activeElement;dialog.showModal();sync()}
@@ -50,7 +62,7 @@ export function makeSurface(panel,mode,world,signal){
   dialog.replaceChildren(h,box,close);showDialog(trigger);close.focus();
  }
  dialog.addEventListener('close',()=>{clearReading();const done=onClose;onClose=null;done?.();const focus=prior;prior=null;if(!panel.hidden){if(focus?.isConnected&&!focus.hidden&&!focus.disabled)focus.focus({preventScroll:true});else stage.focus({preventScroll:true})}sync()},{signal});
- signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);clock.pause();clearReading();io.disconnect();ro.disconnect();mo.disconnect();if(dialog.open)dialog.close()},{once:true});
+ signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);clock.pause();clearReading();if(dialog.open)dialog.close()},{once:true});
  function start(opts){
   render=opts.render;onStop=opts.onStop??onStop;onResume=opts.onResume??onResume;onStatic=opts.onStatic??onStatic;
   const full=node('button','world-control world-fullscreen');full.type='button';controls.append(full);
@@ -58,7 +70,7 @@ export function makeSurface(panel,mode,world,signal){
    onChange:()=>{if(!panel.hidden){paint();sync()}},onError:()=>{announce.textContent='全画面表示を切り替えられませんでした。'}});
   // A nested article dialog owns Escape; do not let the outer viewport dialog close with it.
   expanded.addEventListener('cancel',e=>{if(dialog.open)e.preventDefault()},{signal});
-  started=true;if(reduce.matches)onStatic();paint();sync()
+  started=true;if(reduce.matches)onStatic();paint();onActivate(observeSurface)
  }
  return {stage,canvas,words,controls,bottom,dialog,article,list,start,paint,sync,clock,get staticMode(){return paused||reduce.matches},get reduced(){return reduce.matches},get active(){return running()},get width(){return W},get height(){return H}};
 }

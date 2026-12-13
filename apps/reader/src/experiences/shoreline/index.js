@@ -4,11 +4,11 @@ import {createShore} from './model/shore.js?v=vds0200-memory1';
 import {projectShore} from './model/geometry.js?v=vds0200-memory1';
 import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1';
 import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1';
-import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04c1';
+import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04d2a';
 import {clamp} from '../../runtime/world/encounter.js';
 import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';
-export function mount(panel,world,signal){
- const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
+export function mount(panel,world,signal,lifecycle){
+ const ui=makeSurface(panel,'shoreline',world,signal,lifecycle),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
  ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');
  const limit=()=>ui.width<S.mobileBreakpoint?S.mobileMaxArticles:S.desktopMaxArticles;
  const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ波際に言葉は現れていません。'));

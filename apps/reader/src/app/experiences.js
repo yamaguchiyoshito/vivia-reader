@@ -30,7 +30,7 @@ const seeds=plan(seedSources,async(ctx,signal)=>{
 });
 // The observe module owns the independently refreshed analytics reads.
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
-const mountScene=(m,panel,data,{signal})=>m.mount(panel,data,signal);
+const mountScene=(m,panel,data,{signal,lifecycle})=>m.mount(panel,data,signal,lifecycle);
 const normalError='記事を読み込めませんでした。';
 function experience(id,label,load,data,mount,options={}){
   return freeze({id,label,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
@@ -51,13 +51,13 @@ export const EXPERIENCES=freeze([
   },{title:'最大路線図'}),
   experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04c1'),landscape,
     (m,panel,data,{signal})=>m.mountMap(panel,data,signal)),
-  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04c1'),world,mountScene,
+  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04d2a'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04c1'),landscape,
-    (m,panel,data,{signal})=>m.mountRain(panel,data.pages,signal)),
-  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04c1'),seeds,
-    (m,panel,data,{signal})=>m.mountRipple(panel,data,signal),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04c1'),world,mountScene),
+  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04d2a'),landscape,
+    (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
+  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04d2a'),seeds,
+    (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04d2a'),world,mountScene),
   experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020-r04c1'),shelf,
     (m,panel,data,{signal})=>m.mountShelf(panel,data,signal)),
   experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04c1'),relations,mountScene),
