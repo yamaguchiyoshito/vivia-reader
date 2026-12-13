@@ -35,10 +35,11 @@ try{
    const form=page.locator('.review-form').first();await form.locator('select').selectOption('accept');await form.locator('input[type=checkbox]').check();await form.getByRole('button',{name:'判断を保存'}).click();
    await page.getByText('本人の判断を暗号化履歴に保存しました。').waitFor();
    await page.locator('#review .review-controls select').selectOption('accepted_by_self');
-   await page.getByText('本人承認',{exact:true}).first().waitFor();
+   await page.locator('#review .review-claim .tag').filter({hasText:/^本人承認$/}).first().waitFor();
+   assert.equal(await page.locator('#review .review-claim').count(),1);
   }
   await page.locator('#snapshot').selectOption({index:1});
-  await page.getByText(/閲覧専用/).first().waitFor();
+  await page.locator('#status').filter({hasText:'過去の時点・履歴（閲覧専用）'}).waitFor();
   assert.equal(await page.locator('.review-form').count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   await page.close();

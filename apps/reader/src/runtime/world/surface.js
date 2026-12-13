@@ -1,4 +1,4 @@
-import {frameScheduler} from '../animation/frames.js?v=r04e1';
+import {frameScheduler} from '../animation/frames.js?v=r04e2a';
 import {createAmbientClock,atmosphericState} from '../animation/ambient.js';
 import {readPage,routeExcerpt,sourceURL} from '../../data/articles.js?v=r04c1';
 import {clamp} from './encounter.js';

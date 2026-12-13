@@ -95,7 +95,7 @@ try{
       await page.evaluate(()=>location.hash='observe');
       await ready(page,entry('observe'));
       release();
-      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04e1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04e2a');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
       assert.equal(await page.locator('#map').evaluate(p=>p.childElementCount),0,'Canceled mount attached hidden UI');
       await page.evaluate(()=>location.hash='map');
       await ready(page,entry('map'));
@@ -239,11 +239,17 @@ try{
       await page.goto(base+'/#shoreline');await ready(page,entry('shoreline'));
       // Import once, then poll a synchronous counter predicate. An async predicate
       // can be treated as truthy before the counter has reached the required value.
-      await page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');window.__readerFrameStats=()=>frameScheduler.stats()});
+      await page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');window.__readerFrameStats=()=>frameScheduler.stats()});
       const readStats=()=>page.evaluate(()=>window.__readerFrameStats());
       const waitForFrames=owner=>page.waitForFunction(id=>(window.__readerFrameStats().owners[id]?.executed??0)>2,owner,{timeout:30000});
       await waitForFrames('shoreline');
       const first=await readStats();assert.ok(first.nativeRequests>0);assert.ok(first.owners.shoreline.executed>2);
+      await page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');window.__frameProbe=frameScheduler.startMeasurement({owner:'shoreline',capacity:32})});
+      await page.waitForFunction(n=>window.__readerFrameStats().owners.shoreline.executed>=n,first.owners.shoreline.executed+4);
+      const measured=await page.evaluate(()=>window.__frameProbe.stop());
+      assert.ok(measured.frameCount>0);assert.ok(measured.samples.every(s=>s.callbackMs>=0&&s.callbacks>=1));
+      assert.ok(measured.samples.length<=32);
+      console.log('READER_FRAME_PROFILE '+JSON.stringify({owner:measured.owner,frames:measured.frameCount,callbacks:measured.callbackCount,droppedSamples:measured.droppedSamples}));
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       const stopped=await readStats();
       await page.waitForTimeout(200);
