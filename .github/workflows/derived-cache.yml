@@ -1,0 +1,30 @@
+name: Derived output cache checks
+on:
+  pull_request:
+    paths:
+      - 'tools/build/**'
+      - 'scripts/build-fragments.mjs'
+      - 'scripts/build-seeds.mjs'
+      - 'scripts/seed-compiler.mjs'
+      - 'packages/knowledge/**'
+      - 'config/public-site-layout.json'
+      - '.github/workflows/derived-cache.yml'
+      - '.github/workflows/observe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test independent keys, corruption fallback and byte equivalence
+        run: node --test tools/build/derived-cache.test.mjs
+      - name: Exercise exact cache plan
+        run: node tools/build/derived-plan.mjs

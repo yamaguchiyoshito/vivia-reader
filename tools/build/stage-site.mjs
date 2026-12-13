@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSy
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { relocateImports } from './relocate-imports.mjs';
+import { planDerived, runDerived } from './derived-cache.mjs';
 
 const safePath = path => typeof path === 'string' && path.length > 0 &&
   !isAbsolute(path) && !path.includes('\\') && path.split('/').every(p => p && p !== '.' && p !== '..');
@@ -47,7 +48,7 @@ export function publicFiles(root, layout) {
   return [...entries].map(([source, target]) => ({source, target})).sort((a,b)=>a.target<b.target?-1:a.target>b.target?1:0);
 }
 
-export function stageSite(destination, sourceRoot = process.cwd()) {
+export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=process.env.VIVIA_DERIVED_CACHE_DIR??null} = {}) {
   const root = realpathSync(sourceRoot), out = resolve(destination), rel = relative(root, out);
   if (!rel || ['assets','data','analytics','editorial','pie','publication'].some(p => rel === p || rel.startsWith(p+sep))) {
     throw Error('Unsafe output directory');
@@ -74,14 +75,11 @@ export function stageSite(destination, sourceRoot = process.cwd()) {
       } else copyFileSync(join(root,source),to);
     }
     mkdirSync(join(temp,'analytics'),{recursive:true});
-    // Derive from staged public inputs; untracked working-tree bodies cannot affect the artifact.
-    for (const [script,args] of [
-      ['scripts/build-fragments.mjs',[join(temp,'data'),join(temp,'data/fragments.json')]],
-      ['scripts/build-seeds.mjs',[join(temp,'data'),state,join(temp,'data/seeds.json')]]
-    ]) execFileSync(process.execPath,[join(root,script),...args],{cwd:root,stdio:'inherit'});
+    // Fingerprint source inputs; only the staged public inputs are used for generation.
+    const tasks=runDerived(root,join(temp,'data'),planDerived(root,entries),{cacheRoot});
     for (const name of layout.generated) if (!lstatSync(join(temp,name)).isFile()) throw Error('Missing generated file: '+name);
     renameSync(temp,out);
-    return {copied:entries.length,generated:layout.generated.length};
+    return {copied:entries.length,generated:layout.generated.length,tasks};
   } finally { rmSync(temp,{recursive:true,force:true}); }
 }
 

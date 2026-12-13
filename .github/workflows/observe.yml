@@ -41,7 +41,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Plan independent derivations
+        id: derived
+        run: node tools/build/derived-plan.mjs
+      - name: Restore public fragment cache
+        id: fragments-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vivia-derived/fragments.json
+          key: vivia-fragments-v1-${{ steps.derived.outputs.fragments_key }}
+      - name: Restore public seed cache
+        id: seeds-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vivia-derived/seeds.json
+          key: vivia-seeds-v1-${{ steps.derived.outputs.seeds_key }}
       - name: Stage static site and validate fresh observation data
+        env:
+          VIVIA_DERIVED_CACHE_DIR: ${{ runner.temp }}/vivia-derived
         run: |
           node tools/build/stage-site.mjs _site
           node tools/build/validate-observations.mjs _site
@@ -64,7 +83,7 @@ jobs:
       - name: Validate models and JavaScript syntax
         if: steps.verification.outputs.reuse != 'true'
         run: |
-          node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs
+          node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs tools/build/derived-cache.test.mjs
           node tools/build/check-public-sources.mjs
       - name: Browser smoke test (published files)
         if: steps.verification.outputs.reuse != 'true'
@@ -83,6 +102,20 @@ jobs:
         with:
           path: ${{ runner.temp }}/vivia-validation/receipt.json
           key: vivia-main-validation-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Save verified public fragment output
+        if: github.ref == 'refs/heads/main' && steps.fragments-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vivia-derived/fragments.json
+          key: vivia-fragments-v1-${{ steps.derived.outputs.fragments_key }}
+      - name: Save verified public seed output
+        if: github.ref == 'refs/heads/main' && steps.seeds-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vivia-derived/seeds.json
+          key: vivia-seeds-v1-${{ steps.derived.outputs.seeds_key }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
