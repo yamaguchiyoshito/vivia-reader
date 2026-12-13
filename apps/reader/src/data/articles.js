@@ -1,11 +1,9 @@
+import {readerData} from './resources.js?v=r04c1';
 const el=tag=>document.createElement(tag);
 export const sourceURL=title=>'https://scrapbox.io/vivia/'+encodeURIComponent(title.replace(/ /g,'_'));
 
 export async function readPage(id,signal){
-  const response=await fetch(new URL('./data/'+id+'.json',import.meta.url),{signal});
-  if(!response.ok)throw Error('記事を読み込めませんでした。');
-  const page=await response.json();
-  return {...page,lines:page.lines.map(text=>({text}))};
+  return readerData.readArticle(id,signal);
 }
 
 export function routeExcerpt(lines,maxChars=180,maxLines=3,separator=' '){

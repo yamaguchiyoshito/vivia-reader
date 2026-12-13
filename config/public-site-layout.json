@@ -9,6 +9,7 @@
     "apps/reader/src/data/articles.js": "articles.js",
     "apps/reader/src/data/passages.js": "passages.js",
     "apps/reader/src/data/relations.js": "relations.js",
+    "apps/reader/src/data/resources.js": "reader-resources.js",
     "apps/reader/src/experiences/discovery/index.js": "discovery.js",
     "apps/reader/src/experiences/islands/index.js": "islands.js",
     "apps/reader/src/experiences/map/index.js": "map.js",
@@ -506,6 +507,10 @@
       {
         "sourceSpecifier": "./experiences.js?v=r04b1",
         "publishedSpecifier": "./experience-registry.js?v=r04b1"
+      },
+      {
+        "sourceSpecifier": "../data/resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -586,6 +591,12 @@
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020",
         "publishedSpecifier": "./rail.js?v=vds020"
+      }
+    ],
+    "apps/reader/src/data/articles.js": [
+      {
+        "sourceSpecifier": "./resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
       }
     ]
   }

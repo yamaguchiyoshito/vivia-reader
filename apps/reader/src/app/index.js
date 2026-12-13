@@ -1,27 +1,12 @@
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/articles.js';
 
+import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
 import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r04b1';
 
 const panels = new Map();
 const loads = new Map();
-const requests = new Map();
-
-function snapshot(name) {
-  if (!requests.has(name)) {
-    const url=new URL('./data/' + name + '.json',import.meta.url);
-    if(name==='fragments')url.searchParams.set('v','vds080-recovery1');
-    if(name==='seeds'||name==='seeds-fallback')url.searchParams.set('v','vds0140');
-    const request = fetch(url,['fragments','seeds','seeds-fallback'].includes(name)?{cache:'no-cache'}:undefined).then(response => {
-      if (!response.ok) throw Error(name+'.json: HTTP '+response.status);
-      return response.json();
-    }).catch(error => { requests.delete(name); throw error; });
-    requests.set(name, request);
-  }
-  return requests.get(name);
-}
-
-const context={snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
+const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
 
 function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
