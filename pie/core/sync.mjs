@@ -39,15 +39,18 @@ export function configure(config,{root}={}){
  registry(entries.map(x=>x.source));
  return entries;
 }
-export async function runLocal(dir,key,{now=()=>new Date().toISOString()}={}){
+export async function runLocal(dir,key,{now=()=>new Date().toISOString(),provider=null,excludeProvider=null}={}){
  const root=privateDirectory(dir);
  const entries=configure(JSON.parse(readSecure(join(root,'sources.json'))),{root});
+ const enabled=entries.filter(e=>e.source.enabled),providers=new Set(enabled.map(e=>e.source.provider));
+ if(provider!==null&&excludeProvider!==null||[provider,excludeProvider].some(p=>p!==null&&!providers.has(p)))throw Error('Invalid sync provider selection');
+ const selected=enabled.filter(e=>(provider===null||e.source.provider===provider)&&(excludeProvider===null||e.source.provider!==excludeProvider));
+ if((provider!==null||excludeProvider!==null)&&!selected.length)throw Error('No selected sources');
  const store=new PrivateStore(root,key);
  try{
-  for(const e of entries)store.assertSource(e.source.source_id,e.fingerprint);
+  for(const e of selected)store.assertSource(e.source.source_id,e.fingerprint);
   const results=[];
-  for(const {source,adapter,fingerprint} of entries){
-   if(!source.enabled)continue;
+  for(const {source,adapter,fingerprint} of selected){
    const result=await ingest({source,adapter,store,cursor:store.cursor(source.source_id),now:now()});
    store.commit({...result,coverage:adapter.coverage??null,source_fingerprint:fingerprint});
    // Return counts and status only; do not print content, titles, URLs, credentials or source IDs.
@@ -58,10 +61,10 @@ export async function runLocal(dir,key,{now=()=>new Date().toISOString()}={}){
 }
 async function main(){
  const args=process.argv.slice(2);
- if(args.length!==2||args[0]!=='--store-dir')throw Error('Usage: node pie/core/sync.mjs --store-dir /path/to/private-directory');
+ if(![2,4].includes(args.length)||args[0]!=='--store-dir'||args.length===4&&!['--provider','--exclude-provider'].includes(args[2]))throw Error('Usage: node pie/core/sync.mjs --store-dir /private/path [--provider NAME | --exclude-provider NAME]');
  const key=keyFromHex(process.env.PIE_STORE_KEY_HEX);
  try{
-  const result=await runLocal(args[1],key);
+  const result=await runLocal(args[1],key,{provider:args[2]==='--provider'?args[3]:null,excludeProvider:args[2]==='--exclude-provider'?args[3]:null});
   console.log(JSON.stringify(result,null,2));
   if(result.some(r=>r.status!=='complete'))process.exitCode=2;
  }finally{key.fill(0)}

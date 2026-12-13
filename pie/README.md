@@ -13,14 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
-M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5: 形成史の個別主張・改訂単位の本人レビュー、訂正・棄却・再確認の暗号化履歴。M8.6以降のバックフィル・UIは計画段階。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2: 7次元の形成シグナル抽出、意味仮説のローカル入力契約、改訂単位の暗号化キャッシュ。M8.3: 形成シグナルの時点別再構成、目的分布変化、順・逆方向比較、暗号化履歴。M8.4: 時間方向の分人系譜候補、分岐・融合・転用・形成途上候補、暗号化履歴。M8.5: 形成史の個別主張・改訂単位の本人レビュー、訂正・棄却・再確認の暗号化履歴。M8.6: 時点単位の差分・バッチ再開、ソース選択、レビュー優先順位、合成ベンチマーク。M8.7のUIは計画段階。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -547,3 +547,28 @@ node pie/core/formation-review-local.mjs --store-dir "$HOME/.local/share/pie" --
 Decision is accept / revise / hold / reject. For non-revise decisions set correction to null; revise requires a self-reported alternative statement, with optional interval (valid_time=null if no interval). All fields are explicit; no inference may submit feedback. The local operator is responsible for authenticating that input is actually the person's decision; actor is a local declaration, not independent identity authentication. An acceptance applies only to the exact claim revision, not to future evidence or other claims. Rejections and holds of an unchanged revision stay out of the default queue. A changed assertion or support set creates a new revision and requires revalidation unless that exact revision has already been reviewed. A late review of an old revision cannot replace an exact current-revision decision. Missing claims retain past decisions but are not treated as extinct. Prior interpretations can be projected by event ID; corrected recollections remain self-reports, not rewritten Evidence or automatically proven facts.
 
 The encrypted formation-review.enc.json ledger is separate from M7 profile review and the M8.1 formation event ledger. The identity-continuity decision is separate from lineage-relation decisions; no ID is merged and no genealogy edge is rewritten automatically. Reviewable claims are derived from the retrospective reconstruction and genealogy, with references to exact signals; known-at-cutoff views are not separately reviewed in this milestone. Review records and local view files are never exported to public CI or Pages. Historical batch application remains possible after new Evidence makes the current parents stale. No real personal reviews have been executed by this implementation.
+
+
+## M8.6 Historical Backfill
+
+Acquisition can run independently by configured provider:
+
+```sh
+node pie/core/sync.mjs --store-dir "$HOME/.local/share/pie" --exclude-provider notion
+node pie/core/sync.mjs --store-dir "$HOME/.local/share/pie" --provider notion
+```
+
+Only selected enabled sources are synced; unselected coverage/cursors remain unchanged. This is provider-level isolation, not a new adapter delta or Notion page cursor. Existing adapters still have their documented scope and limits. For large Notion selections configure manageable explicit page batches; do not claim full history from a partial result.
+
+Build formation signals once for the committed input revision. Then repeatedly execute the following local command until its output stage is complete. Do not regenerate signals between batches unless committed Evidence/configuration changes.
+
+```sh
+node pie/core/build-formation-signals.mjs --store-dir "$HOME/.local/share/pie"
+node pie/core/build-formation-backfill.mjs --store-dir "$HOME/.local/share/pie"
+```
+
+Optional formation-backfill.json (0600): {"batchSize":8,"withDividuals":false,"reviewLimit":20}. Existing formation-reconstruction.json provides cutoff/policy settings. Each invocation computes at most batchSize missing prefix tasks (1–241); completed tasks are stored in formation-checkpoint.enc.json under AES-GCM and the existing writer lock. A task is one source cutoff and clock mode. The dependency digest includes the whole ordered visible Evidence revision set (including records without signals), content and grouping-relevant metadata, lexical signal IDs, person, rules, source registry, policy and algorithm version. Cache keys are independent of a later retrospective knowledge timestamp only when visible input is unchanged. Late additions, revisions, duplicate bridges, scope or policy changes replan affected tasks; equal keys are reused. Changing the automatic cutoff grid can remove/add tasks. Pending work never publishes a partial reconstruction. A finished checkpoint produces the same profile as full reconstruction, then idempotently builds genealogy and prepares the review batch. A crash between stages can be retried. Historical snapshots remain intact. CLI logs only counts; no new plaintext view.
+
+Review preparation retains all claims; the bounded priority queue selects changed previously reviewed claims before unreviewed ones, then kind-based impact and capped support count. It never auto-submits or hides claims from the full review projection. Use the explicit M8.5 view to inspect priorities (default 20; API reviewLimit configurable). The batch CLI's reviewLimit controls its summary, not persisted decisions.
+
+Synthetic benchmark: node tools/pie/benchmark-formation.mjs --records 1000 (larger opt-in up to 30000). It measures full/initial checkpoint/incremental/finalization paths and asserts deep equality to full reconstruction. There is no fixed speed assertion. Prefix batches bound the number of expensive prefix evaluations, not elapsed time, memory, signal extraction or genealogy cost. Each invocation still validates the corpus, computes task fingerprints and rewrites an encrypted checkpoint; finalization and genealogy/review are currently whole-stage operations. Real-data source coverage, runtime and memory have not been measured by this change.

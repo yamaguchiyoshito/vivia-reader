@@ -47,7 +47,7 @@ export function prepareFormationReconstruction({snapshot,evidence,sources}){
  });
  return {personRef:snapshot.person_ref,rows,bySegments,catalog,all,sm};
 }
-function chooseCutoffs(prepared,asOf,cutoffs){
+export function chooseCutoffs(prepared,asOf,cutoffs){
  if(cutoffs!==null){
   if(!Array.isArray(cutoffs)||!cutoffs.length||cutoffs.length>120||cutoffs.some(x=>!iso(x)||x>asOf)||new Set(cutoffs).size!==cutoffs.length)throw Error('Invalid reconstruction cutoffs');
   return [...cutoffs].sort();
@@ -143,13 +143,13 @@ function eventProposals(prefix,prepared){
  }
  return out;
 }
-export function buildFormationReconstruction({snapshot,evidence,sources,dividual=null,coverage=[],cutoffs=null,policy:inputPolicy={}}){
+export function buildFormationReconstruction({snapshot,evidence,sources,dividual=null,coverage=[],cutoffs=null,policy:inputPolicy={}},{resolvePrefix=reconstructPrefix}={}){
  const prepared=prepareFormationReconstruction({snapshot,evidence,sources}),policy=formationPolicy(inputPolicy);
  const times=chooseCutoffs(prepared,snapshot.as_of,cutoffs);
- const prefixes=times.map(t=>({source_cutoff:t,retrospective:reconstructPrefix(prepared,t,snapshot.as_of,'retrospective',policy),known_at_cutoff:reconstructPrefix(prepared,t,snapshot.as_of,'known_at_cutoff',policy)}));
+ const prefixes=times.map(t=>({source_cutoff:t,retrospective:resolvePrefix(prepared,t,snapshot.as_of,'retrospective',policy),known_at_cutoff:resolvePrefix(prepared,t,snapshot.as_of,'known_at_cutoff',policy)}));
  // Backward search always uses the current source cutoff, even if an explicit
  // historical grid ended earlier; never feed its results into prefix analysis.
- const current=times.at(-1)===snapshot.as_of?prefixes.at(-1).retrospective:reconstructPrefix(prepared,snapshot.as_of,snapshot.as_of,'retrospective',policy);
+ const current=times.at(-1)===snapshot.as_of?prefixes.at(-1).retrospective:resolvePrefix(prepared,snapshot.as_of,snapshot.as_of,'retrospective',policy);
  const targets=currentTargets(dividual,prepared,snapshot.as_of),backward=backwardSearch(prepared,targets,snapshot.as_of);
  if(!Array.isArray(coverage)||coverage.some(c=>!c||typeof c.source_id!=='string'||!prepared.sm.get(c.source_id)?.enabled))throw Error('Invalid reconstruction coverage');
  const catalog=[...prepared.catalog.values()].sort((a,b)=>a.signal_id.localeCompare(b.signal_id));
