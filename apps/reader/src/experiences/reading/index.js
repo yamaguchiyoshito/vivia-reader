@@ -61,7 +61,7 @@ function readArticle(detail, routeExcerpt, seed, preferredText) {
   return {title:detail.title,quote,before:[...rows.slice(0,row),lead].filter(Boolean),after:[tail,...rows.slice(last+1)].filter(Boolean)};
 }
 
-export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,resume}) {
+export async function mountReader(body,pages,{signal,lifecycle,readPage,routeExcerpt,url,resume}) {
     const deck=pages.slice();
     for(let i=deck.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
@@ -71,13 +71,15 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,r
     const opening=requested>=0 ? requested : deck.findIndex(p=>p.title==='Dance for Two');
     if(opening>0)[deck[0],deck[opening]]=[deck[opening],deck[0]];
     const cache=new Map(), pending=new Map(), skipped=new Set(), seed=String(Math.random());
-    async function read(i) {
+    async function read(i,workSignal) {
+      workSignal.throwIfAborted();
       if (skipped.has(i)) return null;
       if (cache.has(i)) return cache.get(i);
-      if (!pending.has(i)) {
+      if (pending.get(i)?.signal!==workSignal) {
+        const record={signal:workSignal};
         const task=(async()=>{
-          const detail=await readPage(deck[i].id,signal);
-          signal.throwIfAborted();
+          const detail=await readPage(deck[i].id,workSignal);
+          workSignal.throwIfAborted();
           const prior=resume?.id===deck[i].id ? resume.passage : null;
           const articleSeed=prior?.seed || seed;
           const article=readArticle(detail,routeExcerpt,articleSeed,prior?.text);
@@ -86,27 +88,27 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,r
           article.position=i;cache.set(i,article);
           if (cache.size>12) cache.delete(cache.keys().next().value);
           return article;
-        })().finally(()=>pending.delete(i));
-        pending.set(i,task);
+        })().finally(()=>{if(pending.get(i)===record)pending.delete(i)});
+        record.task=task;pending.set(i,record);
       }
-      return pending.get(i);
+      return pending.get(i).task;
     }
-    async function seek(start,step,limit) {
+    async function seek(start,step,limit,workSignal=signal) {
       for (let count=0;count<limit;count++) {
-        signal.throwIfAborted();
+        workSignal.throwIfAborted();
         const i=((start+step*count)%deck.length+deck.length)%deck.length;
-        const article=await read(i);
+        const article=await read(i,workSignal);
         if (article) return article;
       }
       return null;
     }
-    async function randomArticle(current) {
+    async function randomArticle(current,workSignal=signal) {
       const choices=deck.map((_,i)=>i).filter(i=>i!==current.position&&!skipped.has(i));
       while(choices.length){
-        signal.throwIfAborted();
+        workSignal.throwIfAborted();
         const j=Math.floor(Math.random()*choices.length);
         const i=choices[j];choices[j]=choices[choices.length-1];choices.pop();
-        const article=await read(i);
+        const article=await read(i,workSignal);
         if(article)return article;
       }
       return null;
@@ -118,11 +120,11 @@ export async function mountReader(body,pages,{signal,readPage,routeExcerpt,url,r
     host.setAttribute('aria-label','試読の紙面');body.replaceChildren(host);
     const root=host.attachShadow({mode:'open'});
     root.innerHTML='<style>'+style+'</style>'+markup;
-    mount(root,first,signal,(center,dir)=>seek(center.position+dir,dir,deck.length-1),url,randomArticle);
+    mount(root,first,signal,(center,dir,workSignal)=>seek(center.position+dir,dir,deck.length-1,workSignal),url,randomArticle,lifecycle);
     if(resume?.id===first.id)root.querySelector('.sheet:not([inert]) .quote').click();
 }
 
-function mount(root,first,signal,findNeighbor,url,randomArticle){
+function mount(root,first,signal,findNeighbor,url,randomArticle,lifecycle){
 const el=id=>root.getElementById(id);
 const viewport=el('viewport'),track=el('track'),guide=el('guide');
 const desk=viewport.parentElement;
@@ -130,6 +132,8 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let center=first, neighbors=new Map(), generation=0, shuffling=false;
 let offset=0,gesture=null,settling=false,suppressUntil=0,wheelActive=false,wheelLocked=false,wheelTimer=0;
 const node=textNode;
+const activeSignal=()=>lifecycle?.activationSignal??signal;
+let refreshNeighbors=()=>{},cancelTransition=()=>{};
 function paragraphs(items){const cont=node('div','context');for(const item of items)cont.append(node('p','',item));return cont;}
 function makeSheet(article,active){
  const sheet=node('article','sheet');
@@ -176,16 +180,20 @@ function render(previous,fromDirection) {
    const retry=node('button','','再試行');retry.onclick=()=>{const dirs=[...failed];failed.clear();warning();dirs.forEach(dir=>prepare(dir));};box.append(retry);
  }
  async function prepare(dir,known) {
+   const workSignal=activeSignal();
+   if(workSignal.aborted||neighbors.has(dir))return;
    const button=el(dir===1?'next':'prev');button.disabled=true;
    if(dir===1)el('edge').disabled=true;
    try{
-     const article=known||await findNeighbor(center,dir);
-     if(token!==generation||signal.aborted||!article)return;
+     const article=known||await findNeighbor(center,dir,workSignal);
+     if(token!==generation||workSignal.aborted||signal.aborted||!article)return;
      neighbors.set(dir,article);
      track.children[dir+1].replaceWith(makeSheet(article,false));
      button.disabled=false;if(dir===1)el('edge').disabled=false;
-   }catch(err){if(token===generation&&!signal.aborted){failed.add(dir);warning();}}
+     if(failed.delete(dir))warning();
+   }catch(err){if(token===generation&&!signal.aborted&&!workSignal.aborted){failed.add(dir);warning();}}
  }
+ refreshNeighbors=()=>{for(const dir of [-1,1])if(!neighbors.has(dir))void prepare(dir)};
  prepare(-1,fromDirection===1?previous:null);prepare(1,fromDirection===-1?previous:null);
 }
 function finish(direction){
@@ -199,7 +207,7 @@ function finish(direction){
  let finished=false;
  function done(){
    if(finished||signal.aborted)return;
-   finished=true;clearTimeout(fallback);track.removeEventListener('transitionend',ended);
+   finished=true;clearTimeout(fallback);track.removeEventListener('transitionend',ended);cancelTransition=()=>{};
    track.style.transition='none';
    if(direction){
      const previous=center;center=neighbors.get(direction);render(previous,direction);
@@ -210,6 +218,10 @@ function finish(direction){
  }
  function ended(e){if(e.target===track&&e.propertyName==='transform')done();}
  const fallback=setTimeout(done,duration+45);
+ cancelTransition=()=>{
+   finished=true;clearTimeout(fallback);track.removeEventListener('transitionend',ended);
+   track.style.transition='none';place(0);settling=false;cancelTransition=()=>{};
+ };
  track.addEventListener('transitionend',ended);
  track.style.transition=duration?'transform '+duration+'ms cubic-bezier(.2,.75,.23,1)':'none';
  track.getBoundingClientRect();place(target);
@@ -217,27 +229,26 @@ function finish(direction){
 }
 function navigate(step){if(!gesture&&!wheelActive&&!guide.open)finish(step);}
 function sizeAnchor(){viewport.style.setProperty('--paper-height',viewport.clientHeight+'px');viewport.style.setProperty('--anchor',Math.round(viewport.clientHeight*.34)+'px');}
-const observer=new ResizeObserver(sizeAnchor);observer.observe(viewport);
- signal.addEventListener('abort',()=>{observer.disconnect();clearTimeout(wheelTimer);if(guide.open)guide.close();},{once:true});
 sizeAnchor();render();
 el('next').onclick=el('edge').onclick=()=>navigate(1);
 el('prev').onclick=()=>navigate(-1);
 el('shuffle').onclick=async()=>{
  if(shuffling||settling||gesture||wheelActive||guide.open||signal.aborted)return;
- const button=el('shuffle');
+ const button=el('shuffle'),workSignal=activeSignal();
+ if(workSignal.aborted)return;
  shuffling=true;button.disabled=true;button.setAttribute('aria-busy','true');
  el('notice').textContent='別の記事を探しています';
  
  try{
-   const article=await randomArticle(center);
-   if(signal.aborted)return;
+   const article=await randomArticle(center,workSignal);
+   if(signal.aborted||workSignal.aborted)return;
    if(!article){el('notice').textContent='別の記事がありません';el('issue').append(node('span','',' 別の記事がありません。'));return;}
    center=article;track.style.transition='none';render();
    el('notice').textContent='別の記事の一節を表示しました';
  }catch(err){
-   if(!signal.aborted){el('notice').textContent='記事の取得に失敗しました';el('issue').append(node('span','',' 記事の取得に失敗しました。もう一度お試しください。'));}
+   if(!signal.aborted&&!workSignal.aborted){el('notice').textContent='記事の取得に失敗しました';el('issue').append(node('span','',' 記事の取得に失敗しました。もう一度お試しください。'));}
  }finally{
-   shuffling=false;button.disabled=false;button.removeAttribute('aria-busy');
+   if(!workSignal.aborted){shuffling=false;button.disabled=false;button.removeAttribute('aria-busy')}
  }
 };
 el('help').onclick=()=>guide.showModal();
@@ -277,9 +288,24 @@ function endPointer(e,cancelled){
  const flick=Math.abs(offset)>28&&e.timeStamp-g.lastTime<90&&Math.sign(offset)===Math.sign(g.velocity)&&Math.abs(g.velocity)>.55;
  finish(!cancelled&&(sufficientlyFar||flick)?-Math.sign(offset):0);
 }
-window.addEventListener('pointermove',move,{passive:false,signal});
-window.addEventListener('pointerup',e=>endPointer(e,false),{signal});
-window.addEventListener('pointercancel',e=>endPointer(e,true),{signal});
+const onActivate=lifecycle?.onActivate??(start=>start(signal));
+let activated=false;
+onActivate(workSignal=>{
+  const observer=new ResizeObserver(()=>{if(!workSignal.aborted)sizeAnchor()});observer.observe(viewport);
+  window.addEventListener('pointermove',move,{passive:false,signal:workSignal});
+  window.addEventListener('pointerup',e=>endPointer(e,false),{signal:workSignal});
+  window.addEventListener('pointercancel',e=>endPointer(e,true),{signal:workSignal});
+  workSignal.addEventListener('abort',()=>{
+    observer.disconnect();clearTimeout(wheelTimer);wheelActive=wheelLocked=false;
+    const pointer=gesture?.id;gesture=null;desk.classList.remove('dragging');
+    if(pointer!=null&&desk.hasPointerCapture(pointer))desk.releasePointerCapture(pointer);
+    cancelTransition();track.style.transition='none';place(0);
+    shuffling=false;el('shuffle').disabled=false;el('shuffle').removeAttribute('aria-busy');
+    if(guide.open)guide.close();
+  },{once:true});
+  if(activated){sizeAnchor();refreshNeighbors()}
+  activated=true;
+});
 desk.addEventListener('lostpointercapture',e=>{if(e.target===desk)endPointer(e,true);},{signal});
 function wheelEnd(){
  clearTimeout(wheelTimer);

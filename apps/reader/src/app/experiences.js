@@ -36,21 +36,21 @@ function experience(id,label,load,data,mount,options={}){
   return freeze({id,label,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読',()=>import('../experiences/reading/index.js?v=vds020'),catalog,(m,panel,pages,ctx)=>{
-    const {signal,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
+  experience('shidoku','試読',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1'),catalog,(m,panel,pages,ctx)=>{
+    const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
-    return m.mountReader(panel,pages,{signal,readPage,routeExcerpt,url:sourceURL,resume});
+    return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04c1'),catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04d2b1'),catalog,(m,panel,pages,ctx)=>{
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
     panel.replaceChildren(host);
     return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
-      {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody});
+      {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle});
   },{title:'最大路線図'}),
-  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04c1'),landscape,
-    (m,panel,data,{signal})=>m.mountMap(panel,data,signal)),
+  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04d2b1'),landscape,
+    (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04d2a'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
   experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04d2a'),landscape,

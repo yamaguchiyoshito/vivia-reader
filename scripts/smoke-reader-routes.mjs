@@ -95,7 +95,7 @@ try{
       await page.evaluate(()=>location.hash='observe');
       await ready(page,entry('observe'));
       release();
-      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04c1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04d2b1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
       assert.equal(await page.locator('#map').evaluate(p=>p.childElementCount),0,'Canceled mount attached hidden UI');
       await page.evaluate(()=>location.hash='map');
       await ready(page,entry('map'));
@@ -155,6 +155,47 @@ try{
       const after=await sample();assert.ok(after.time>=before.time);
       assert.deepEqual(errors,[]);
       console.log('READER_AMBIENT_LIFECYCLE '+JSON.stringify({scenes:ids.length,activeObservers:2,suspendedObservers:0,hiddenFrames:0,hiddenTimeAdvance:0}));
+    }finally{await page.close()}
+  }
+  // Navigation-heavy views release observers and retain the mounted host/reader sheet.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        const tracked=[];
+        const Native=window.ResizeObserver;
+        window.ResizeObserver=class extends Native{
+          constructor(cb){super(cb);this.targets=new Set();tracked.push(this)}
+          observe(t,...args){this.targets.add(t);return super.observe(t,...args)}
+          unobserve(t){this.targets.delete(t);return super.unobserve(t)}
+          disconnect(){this.targets.clear();return super.disconnect()}
+        };
+        window.__navigationObservers=id=>tracked.filter(o=>[...o.targets].some(t=>{
+          for(let node=t;node;node=node.parentNode||node.host)if(node.id===id&&node.tagName==='SECTION')return true;
+          return false;
+        })).length;
+      });
+      await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
+      await page.locator('#shidoku .sheet:not([inert]) .quote').click();
+      const retained=await page.locator('#shidoku .sheet:not([inert])').evaluate(e=>{e.dataset.retainProbe='paper';return e.querySelector('.quote').textContent});
+      for(const id of ['shidoku','rail','map']){
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        assert.equal(await page.evaluate(id=>window.__navigationObservers(id),id),1,id+' active observer');
+        await page.locator('#'+id).evaluate(e=>e.firstElementChild.dataset.retainProbe='host');
+        await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+        assert.equal(await page.evaluate(id=>window.__navigationObservers(id),id),0,id+' suspended observer');
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        assert.equal(await page.evaluate(id=>window.__navigationObservers(id),id),1,id+' reactivated observer');
+        assert.equal(await page.locator('#'+id).evaluate(e=>e.firstElementChild.dataset.retainProbe),'host');
+        if(id==='shidoku'){
+          const sheet=page.locator('#shidoku .sheet:not([inert])');
+          assert.equal(await sheet.evaluate(e=>e.dataset.retainProbe),'paper');
+          assert.equal(await sheet.locator('.quote').getAttribute('aria-expanded'),'true');
+          assert.equal(await sheet.locator('.quote').textContent(),retained);
+        }
+      }
+      assert.deepEqual(errors,[]);
+      console.log('READER_NAVIGATION_LIFECYCLE '+JSON.stringify({scenes:3,activeResizeObservers:1,suspendedResizeObservers:0,retained:true,readerPassage:true}));
     }finally{await page.close()}
   }
   // Newly lazy entry modules must recover from an initial failed import.

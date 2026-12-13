@@ -58,3 +58,5 @@ Public JSON reads share the document-scoped `src/data/resources.js` cache. Artic
 The lifecycle manager retains mounted view state on tab switches and discards unfinished mounts. Do not attach DOM after a canceled asynchronous mount; check the lifetime signal after awaits. Activation scopes are renewed on reentry; legacy scene-specific visibility behavior remains until migrated in R04-D2.
 
 Ambient scenes register active-only observers and event listeners using `scope.onActivate(activeSignal => …)`. Setup is repeated on activation; abort must synchronously cancel frames and disconnect observers. Preserve model state and use mount lifetime for persistent DOM handlers. This contract currently covers rain, ripple, wandering and shoreline; the remaining views are not migrated yet.
+
+Map, rail and trial reading use activation-scoped resize observers and cancel pending navigation work on suspension. The map combines activation with nested-view lifetime; trial reading preserves the center sheet and retries missing neighbors on return. Do not remount solely to resume an observer or request.
