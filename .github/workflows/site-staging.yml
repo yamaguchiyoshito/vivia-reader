@@ -4,7 +4,11 @@ on:
     paths:
       - 'tools/build/**'
       - 'apps/reader/**'
-      - 'app.js'
+      - 'packages/knowledge/**'
+      - 'tests/**'
+      - 'scripts/build-fragments.mjs'
+      - 'scripts/build-seeds.mjs'
+      - 'scripts/seed-compiler.mjs'
       - 'config/public-site-layout.json'
       - '.github/workflows/site-staging.yml'
       - '.github/workflows/observe.yml'

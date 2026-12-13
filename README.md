@@ -37,18 +37,18 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 ## ローカル表示
 
-Node.js 22で公開資材を生成し、そのディレクトリを配信してください。ソースはExperience別に配置され、公開パスはビルドで維持するため、ルートの直接配信はサポートしません。
+Node.js 22で公開資材を生成し、そのディレクトリを配信してください。Readerソースは [apps/reader/](apps/reader/README.md)、共有の知識モデルは `packages/knowledge/` に配置され、公開パスはビルドで維持するため、ルートの直接配信はサポートしません。
 
 ```sh
 node tools/build/stage-site.mjs _site
 python3 -m http.server 8000 --directory _site
 ```
 
-ブラウザで `http://localhost:8000/` を開いてください。再生成時は既存の `_site` を別名に退避するか、新しい出力先を指定してください。ビルドは不要です。GitHub Pages は [Observe and publish vivia](.github/workflows/observe.yml) が main の資材から生成した `_site` を公開します。
+ブラウザで `http://localhost:8000/` を開いてください。再生成時は既存の `_site` を別名に退避するか、新しい出力先を指定してください。GitHub Pages は [Observe and publish vivia](.github/workflows/observe.yml) が main の資材から生成した `_site` を公開します。
 
 ## 波紋の一文データ
 
-公開ビルドでは `node scripts/build-fragments.mjs data _site/data/fragments.json` で保存済み本文・抜粋から一文索引を生成します。ローカルでreaderを配信する前には `node scripts/build-fragments.mjs` を実行してください（data/fragments.jsonを生成）。外部サービスへのアクセスは不要です。
+公開ビルドでは `node scripts/build-fragments.mjs data _site/data/fragments.json` で保存済み本文・抜粋から一文索引を生成します。ローカル配信時も `node tools/build/stage-site.mjs _site` が一文索引を生成します。外部サービスへのアクセスは不要です。
 
 散策・波際・投瓶も、右上の全画面表示アイコンで雨景・波紋と同様に表示を切り替えられます。Escまたは同じアイコンで解除し、散策位置・波の時間・余韻・瓶の状態は保持します。
 

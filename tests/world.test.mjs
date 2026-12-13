@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeWorld,seededRandom,sampleWalk,sampleBottle} from '../world-encounter.js';
+import {makeWorld,seededRandom,sampleWalk,sampleBottle} from '../apps/reader/src/runtime/world/encounter.js';
 import {createWalk,buildWalkingWorld,projectPoint,clipNear} from '../apps/reader/src/experiences/wandering/model/walk.js';
 import {WALK_SPEC} from '../apps/reader/src/experiences/wandering/design/tokens.js';
 import {createShore,shoreOpacity} from '../apps/reader/src/experiences/shoreline/model/shore.js';
 import {createBottle} from '../apps/reader/src/experiences/shoreline/legacy/bottle-model.js';
-import {WORLD_SPEC} from '../world-tokens.js';
+import {WORLD_SPEC} from '../apps/reader/src/runtime/world/tokens.js';
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url),'utf8'));
 const build=()=>makeWorld(read('shelf'),read('landscape'),read('connections'),read('catalog'));
 test('snapshot identity, references and metadata are retained',()=>{

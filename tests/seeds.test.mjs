@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
-import {SEED_SPEC as S,ageBand,classifySeed,createSeedSelector,loadSeedLibrary,validateSeedLibrary} from '../seed-model.js';
+import {SEED_SPEC as S,ageBand,classifySeed,createSeedSelector,loadSeedLibrary,validateSeedLibrary} from '../packages/knowledge/seeds/model.js';
 import {extractPage,extractExcerpt,deduplicate,compileLibrary,sha,POLICY_VERSION} from '../scripts/seed-compiler.mjs';
 import {buildBootstrap} from '../scripts/build-seeds.mjs';
 import {synchronize,listPages} from '../scripts/sync-scrapbox.mjs';
