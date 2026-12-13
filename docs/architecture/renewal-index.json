@@ -132,6 +132,20 @@
         "repository",
         "tools/benchmark/"
       ]
+    },
+    {
+      "id": "PIE-FORMATION",
+      "path": "docs/observatory/pie-formation-plan.md",
+      "status": "active",
+      "kind": "plan",
+      "dependsOn": [
+        "REN-ENG",
+        "REN-DOC"
+      ],
+      "scope": [
+        "pie/",
+        "tests/pie-formation.test.mjs"
+      ]
     }
   ]
 }

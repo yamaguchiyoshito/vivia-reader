@@ -532,6 +532,148 @@
         "model_version",
         "review_status"
       ]
+    },
+    "formation_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trajectory_ref": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$"
+        },
+        "dividual_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^div_[a-f0-9]{64}$"
+        },
+        "event_type": {
+          "enum": [
+            "EVIDENCE_OBSERVED",
+            "INTEREST_EMERGED",
+            "QUESTION_FORMED",
+            "INTEREST_RECURRED",
+            "OBJECTIVE_EMERGED",
+            "OBJECTIVE_ARTICULATED",
+            "OBJECTIVE_SHIFTED",
+            "METHOD_ESTABLISHED",
+            "CONTEXT_TRANSFERRED",
+            "RESOURCE_COMMITTED",
+            "ARTIFACT_CREATED",
+            "DIVIDUAL_FORMED",
+            "DIVIDUAL_DIVERGED",
+            "DIVIDUAL_MERGED",
+            "DIVIDUAL_REACTIVATED"
+          ]
+        },
+        "valid_time": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "precision": {
+              "enum": [
+                "day",
+                "range",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "enum": [
+                "source_metadata",
+                "explicit_text",
+                "inferred",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "precision",
+            "basis"
+          ]
+        },
+        "assertion_type": {
+          "enum": [
+            "observation",
+            "inference"
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_anchors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^ev_[a-f0-9]{64}$"
+              },
+              "segment_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end": {
+                "type": "number",
+                "minimum": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "evidence_id",
+              "segment_id",
+              "start",
+              "end",
+              "quote"
+            ]
+          }
+        },
+        "supersedes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^fe_[a-f0-9]{64}$"
+          }
+        }
+      },
+      "required": [
+        "trajectory_ref",
+        "dividual_ref",
+        "event_type",
+        "valid_time",
+        "assertion_type",
+        "explanation",
+        "evidence_anchors",
+        "supersedes"
+      ]
     }
   }
 }

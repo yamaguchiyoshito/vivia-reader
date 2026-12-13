@@ -2,6 +2,8 @@
 
 [Implementation specification](../docs/observatory/implementation-spec.md)
 
+[M8 formation implementation plan](../docs/observatory/pie-formation-plan.md)
+
 ## 実装範囲
 
 M1: 共通契約、帰属・改訂ID・重複判定・取得状態の管理。
@@ -11,13 +13,14 @@ M4: 根拠付き関心・問い・探究方法の候補グラフと意味的仮�
 M5: 明示的文脈と反復する表現・探究方法の組合せから分人仮説を生成する基盤。
 M6: 観測根拠の日付とソース網羅性に基づく時間プロファイル・履歴管理。
 M7: 本人承認・訂正・保留・棄却の追記型履歴と、観測状態から独立したレビュー済みプロファイル。
+M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追記型の暗号化台帳（APIのみ）。M8.2以降の抽出・形成推論・レビューは計画段階。
 実データの運用開始はローカル環境での設定と初回実行が必要。
 
 ## CI / synthetic tests
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、

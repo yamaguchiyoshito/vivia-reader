@@ -8,6 +8,8 @@ import {hash,canonical,segments,verifyAnchor} from './graph-evidence.mjs';
 import {appendTemporalProfile} from './temporal-engine.mjs';
 import {emptyReviewLedger,validateReviewLedger,assertReviewExtension,batchFromTemporal} from './review-engine.mjs';
 
+import {emptyFormationLedger,verifyFormationEvidence,appendFormationEvents} from './formation-ledger.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -189,6 +191,32 @@ export class PrivateStore{
   }
   if(canonical(old)===canonical(ledger))return false;
   atomicWrite(this.#dir,join(this.#dir,'review-ledger.enc.json'),seal(ledger,this.#key,Buffer.from('PIE review ledger v1')));
+  return true;
+ }
+ // Formation events refer only to committed Evidence, never volatile in-memory additions.
+ #committedFormationEvidence(){
+  if(!lstatOrNull(this.#file))return [];
+  return unseal(readSecure(this.#file),this.#key).records;
+ }
+ readFormationLedger(){
+  this.#check();const path=join(this.#dir,'formation-ledger.enc.json');
+  if(!lstatOrNull(path))return null;
+  const ledger=unseal(readSecure(path),this.#key,Buffer.from('PIE formation ledger v1'));
+  return verifyFormationEvidence(ledger,this.#committedFormationEvidence());
+ }
+ appendFormation({personRef,payloads,recordedAt,sources}){
+  this.#check();
+  const old=this.readFormationLedger()??emptyFormationLedger(personRef);
+  if(old.person_ref!==personRef)throw Error('Formation person scope mismatch');
+  const refs=[];
+  if(payloads.some(p=>p.dividual_ref!==null)){
+   const graph=this.readDividualGraph();
+   if(!graph||graph.person_ref!==personRef)throw Error('Formation dividual scope mismatch');
+   refs.push(...graph.dividuals.map(d=>d.dividual_id));
+  }
+  const next=appendFormationEvents({ledger:old,payloads,recordedAt,evidence:this.#committedFormationEvidence(),sources,dividualRefs:refs});
+  if(next===old)return false;
+  atomicWrite(this.#dir,join(this.#dir,'formation-ledger.enc.json'),seal(next,this.#key,Buffer.from('PIE formation ledger v1')));
   return true;
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
