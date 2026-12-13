@@ -22,6 +22,8 @@ import {emptyFormationReviewLedger,validateFormationReviewLedger,registerFormati
 import {advanceFormationCheckpoint,completeFormationCheckpoint,validateFormationCheckpoint} from './formation-backfill.mjs';
 import {prioritizeFormationReview} from './formation-review-priority.mjs';
 
+import {buildFormationTemporalLinks,emptyTemporalLinkHistory,validateTemporalLinkHistory,appendTemporalLinkHistory} from './formation-temporal-linking.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -360,6 +362,26 @@ export class PrivateStore{
   const history=this.readFormationHistory({allowStale:true}),next=appendFormationReconstruction(history,profile,recordedAt);
   if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-reconstruction.enc.json'),seal(next,this.#key,Buffer.from('PIE formation reconstruction v1')));
   return {...stats,reconstruction_inserted:next!==history};
+ }
+ readFormationLinkHistory({allowStale=false}={}){
+  this.#check();const path=join(this.#dir,'formation-links.enc.json');
+  if(!lstatOrNull(path))return emptyTemporalLinkHistory();
+  const history=validateTemporalLinkHistory(unseal(readSecure(path),this.#key,Buffer.from('PIE formation links v1')));
+  const p=history.snapshots.at(-1)?.profile;
+  if(p&&!allowStale){
+   const signals=this.readFormationSignals();
+   if(!signals||p.parent_signals_hash!==hash(canonical(signals)))throw Error('Stale formation links; rebuild first');
+  }
+  return history;
+ }
+ buildFormationLinks({sources,rules,proposals=null,cutoff,recordedAt}){
+  this.#check();
+  const signals=this.readFormationSignals();if(!signals)throw Error('Build formation signals first');
+  const profile=buildFormationTemporalLinks({snapshot:signals,evidence:this.#committedFormationEvidence(),sources,rules,proposals,cutoff});
+  const old=this.readFormationLinkHistory({allowStale:true}),next=appendTemporalLinkHistory(old,profile,recordedAt);
+  if(next!==old)atomicWrite(this.#dir,join(this.#dir,'formation-links.enc.json'),seal(next,this.#key,Buffer.from('PIE formation links v1')));
+  const links=profile.views.retrospective.links;
+  return {inserted:next!==old,snapshots:next.snapshots.length,scopes:profile.views.retrospective.scopes.length,links:links.length,distinct_unit_links:links.filter(e=>e.independence==='distinct_support_units').length,shared_or_unresolved_links:links.filter(e=>e.independence==='shared_or_unresolved_unit').length,known_at_cutoff_links:profile.views.known_at_cutoff.links.length,undated_records:profile.coverage.undated_records};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }

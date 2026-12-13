@@ -20,7 +20,7 @@ M8.1: 形成イベントの厳格な契約、根拠検証、二重時間、追�
 
 ```sh
 node pie/core/privacy-guard.mjs
-node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs tests/pie-formation-experience.test.mjs
+node --test tests/pie-evidence.test.mjs tests/pie-private-store.test.mjs tests/pie-source-adapters.test.mjs tests/pie-interest-graph.test.mjs tests/pie-dividual-engine.test.mjs tests/pie-temporal-engine.test.mjs tests/pie-profile-review.test.mjs tests/pie-formation.test.mjs tests/pie-formation-signals.test.mjs tests/pie-formation-reconstruction.test.mjs tests/pie-formation-genealogy.test.mjs tests/pie-formation-review.test.mjs tests/pie-formation-backfill.test.mjs tests/pie-formation-experience.test.mjs tests/pie-formation-links.test.mjs
 ```
 
 CIでは合成データだけを使う。実データ、本人のアカウント対応表、推定プロファイル、
@@ -587,3 +587,24 @@ Open the one-time process-local URL printed in the terminal. It contains a rando
 Choose an interpretation snapshot (recording time), a source cutoff and a clock mode. The interface displays a searchable/paginated interest list, formation milestones, objectives and distribution changes, contextual practice/formation candidates, directional lineage cards, and exact evidence anchors on demand. All are hypotheses. Unknown and incomplete coverage remains visible. Historical lineage only shows edges whose endpoints occur by the cutoff; branch/merge aggregates are shown at the final source cutoff only. Lists with preview caps disclose counts. The latest complete matching parent pair is shown; stale or historic snapshots are read-only for new reviews. The priority review view allows explicit accept/revise/hold/reject on exact current claim revisions with an acknowledgement checkbox; correction and dates are optional except a revise statement is required. The engine records the existing encrypted self-report overlay; no source data, IDs or AI claims are rewritten. The UI can prepare the current review batch explicitly. Historical review views show latest recorded decisions associated with the selected batch, not a replay of historical review event time. Existing CLI remains available for historical projection.
 
 Design: local exploratory/observational adoption of the Reader's VDS 0.2.0 interface tokens (fbf37d8eac2874da4be4bc2165b1e512725a2dbc), paper/sage palette, system fonts, 8px controls, 16px panels, 44px interaction targets; no shared runtime network dependencies. Browser smoke uses synthetic fixtures at 390/768/1440. Public staging allowlist remains unchanged. Real personal dataset UI, scale, and perceptual quality require local validation.
+
+
+## M9.5-A Semantic Temporal Linking
+
+After the current formation signal build, configure explicit semantic bridges in private formation-link-rules.json (0600). Synthetic example:
+
+```json
+{"schema_version":1,"scopes":[{"key":"garden","label":"Synthetic garden","bridges":[{"key":"purpose","kind":"purpose","from_key":"object:garden","to_key":"objective:create","max_gap_days":365,"rationale":"Locally proposed relation between topic and goal"}]}]}
+```
+
+Endpoints refer to existing axis:key signal keys. A bridge is an explicit semantic hypothesis, not a learned or verified equivalence. Supported relation kinds: purpose (object/question/value/context and objective), approach (object/question/context/objective and method), execution (method/objective/context and commitment), objective_evolution, method_continuity, context_transfer (last three require different keys on the same respective axis). The from/to direction refers to observed source-version order, not causal direction. Different source records and strictly different UTC source-version days are required; same-day cues remain unordered. Gap limits are per bridge. A bounded date-index search keeps all qualifying pairs within its limits and fails explicitly if too broad. Support units are recalculated using the whole visible prefix, including records without signals. A same or unresolved support unit may be retained as association but is not independent corroboration. Scope components are connected evidence hypotheses, not proof of execution, objective replacement, or formation.
+
+Optional private formation-link-proposals.json (0600): schema_version=1, producer={name,model_version,prompt_version}, proposed_at=UTC ISO, links=[{scope_key,kind,from_signal_ref,to_signal_ref,explanation}]. This accepts exact existing lexical or semantic signal IDs only, with compatible roles, dated independent-record endpoints available by proposal time. It never executes a model. Proposals appear only in the current retrospective view, not historical or known-at-cutoff replay. Both clock views use frozen current curated lexical rules, and historical visibility excludes future document versions. Unknown dates remain excluded from direction inference.
+
+```sh
+node pie/core/build-formation-links.mjs --store-dir "$HOME/.local/share/pie"
+# Explicitly request a private readable review draft with exact anchors:
+node pie/core/build-formation-links.mjs --store-dir "$HOME/.local/share/pie" --inspect
+```
+
+The first command stores formation-links.enc.json, a separate AES-GCM authenticated hash-chained history bound to the signal snapshot. It logs counts only. The optional inspect operation creates a content-addressed 0600 plaintext file in the private directory, not Git or Pages; protect/delete it according to local policy. API supports historical cutoffs. New input/config creates a new snapshot and identical replay is a no-op. Link and revision IDs separate endpoint identity from changed interpretation or grouping. Existing M8 formation gates, genealogy, review decisions and M7 profile remain unchanged; this release does not automatically apply links to formation candidates. Integration into the formation review overlay and Atlas, calibration on verified original conversation IDs, and learned semantic retrieval remain follow-ups. No private data or rules in public code/CI.
