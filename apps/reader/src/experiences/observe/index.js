@@ -1,17 +1,21 @@
-export async function mount(panel) {
+export async function mount(panel,signal) {
+  signal?.throwIfAborted();
   const root=document.createElement('div');
   root.style.cssText='padding:clamp(16px,4vw,42px);max-width:1000px;margin:auto;line-height:1.5;font-variant-numeric:tabular-nums';
   panel.replaceChildren(root);
   function el(tag,text,parent=root){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;}
   el('h1','観測 — vivia. 本体');
   el('p','Scrapboxの閲覧カウンターの増分。個人・流入元は識別しません。');
-  const response=await fetch('./analytics/latest.json',{cache:'no-store'});
+  const response=await fetch('./analytics/latest.json',{cache:'no-store',signal});
+  signal?.throwIfAborted();
   if(response.status===404){el('p','初回の観測データを収集中です。');return;}
   if(!response.ok)throw Error('snapshot');
   const latest=await response.json();
-  const h=await fetch('./analytics/history.json',{cache:'no-store'});
+  signal?.throwIfAborted();
+  const h=await fetch('./analytics/history.json',{cache:'no-store',signal});
   if(!h.ok)throw Error('history');
   const history=await h.json();
+  signal?.throwIfAborted();
   el('p','最終取得：'+new Date(latest.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' JST ／ '+Object.keys(latest.pages).length+' 記事');
   const controls=el('div',''); const select=el('select','',controls);select.setAttribute('aria-label','集計期間');
   for(const d of [7,30,90]){const o=el('option',d+'日間',select);o.value=d;}

@@ -81,6 +81,34 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
+  // A pending route must not attach UI after the user leaves it.
+  {
+    const {page,errors}=await createPage();
+    let release,requested;
+    const gate=new Promise(r=>{release=r}),started=new Promise(r=>{requested=r});
+    try{
+      await page.route('**/map.js*',async route=>{
+        requested();await gate;await route.continue().catch(()=>{});
+      });
+      await page.goto(base+'/#map',{waitUntil:'domcontentloaded'});
+      await started;
+      await page.evaluate(()=>location.hash='observe');
+      await ready(page,entry('observe'));
+      release();
+      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04c1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+      assert.equal(await page.locator('#map').evaluate(p=>p.childElementCount),0,'Canceled mount attached hidden UI');
+      await page.evaluate(()=>location.hash='map');
+      await ready(page,entry('map'));
+      const host=await page.locator('#map').evaluate(p=>{p.firstElementChild.dataset.lifecycleProbe='retained';return p.firstElementChild.dataset.lifecycleProbe});
+      await page.evaluate(()=>location.hash='observe');
+      await ready(page,entry('observe'));
+      await page.evaluate(()=>location.hash='map');
+      await ready(page,entry('map'));
+      assert.equal(await page.locator('#map').evaluate(p=>p.firstElementChild.dataset.lifecycleProbe),host);
+      assert.deepEqual(errors,[]);
+      console.log('READER_LIFECYCLE '+JSON.stringify({staleMount:false,retained:true,reopened:true}));
+    }finally{release();await page.close()}
+  }
   // Newly lazy entry modules must recover from an initial failed import.
   for(const id of ['shidoku','rail']){
     const {page}=await createPage();
