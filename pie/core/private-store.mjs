@@ -14,6 +14,8 @@ import {buildFormationSignals,validateFormationSignalSnapshot,formationCorpusHas
 
 import {buildFormationReconstruction,emptyFormationHistory,validateFormationHistory,appendFormationReconstruction} from './formation-reconstruction.mjs';
 
+import {buildFormationGenealogy,emptyGenealogyHistory,validateGenealogyHistory,appendGenealogyHistory} from './formation-genealogy.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -269,6 +271,28 @@ export class PrivateStore{
   const history=this.readFormationHistory({allowStale:true}),next=appendFormationReconstruction(history,profile,recordedAt);
   if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-reconstruction.enc.json'),seal(next,this.#key,Buffer.from('PIE formation reconstruction v1')));
   return {inserted:next!==history,snapshots:next.snapshots.length,prefixes:profile.prefixes.length,tracks:profile.current.tracks.length,formation_candidates:profile.current.tracks.flatMap(t=>t.formation_candidates).filter(c=>c.stage==='formation_candidate').length,backward_targets:profile.backward.length,reconciliation_candidates:profile.reconciliation.length,event_proposals:profile.event_proposals.length};
+ }
+ readFormationGenealogyHistory({allowStale=false}={}){
+  this.#check();const path=join(this.#dir,'formation-genealogy.enc.json');
+  if(!lstatOrNull(path))return emptyGenealogyHistory();
+  const history=validateGenealogyHistory(unseal(readSecure(path),this.#key,Buffer.from('PIE formation genealogy v1')));
+  const p=history.snapshots.at(-1)?.profile;
+  if(p&&!allowStale){
+   const parent=this.readFormationHistory().snapshots.at(-1);
+   if(!parent||p.parent_reconstruction_ref!==parent.snapshot_id)throw Error('Stale genealogy; rebuild first');
+  }
+  return history;
+ }
+ buildFormationGenealogy({sources,recordedAt}){
+  this.#check();
+  const reconstruction=this.readFormationHistory().snapshots.at(-1),signals=this.readFormationSignals();
+  if(!reconstruction||!signals)throw Error('Build formation reconstruction first');
+  if(typeof recordedAt!=='string'||recordedAt<reconstruction.recorded_at)throw Error('Genealogy record time predates reconstruction');
+  const profile=buildFormationGenealogy({reconstruction,signals,evidence:this.#committedFormationEvidence(),sources});
+  const history=this.readFormationGenealogyHistory({allowStale:true}),next=appendGenealogyHistory(history,profile,recordedAt);
+  if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-genealogy.enc.json'),seal(next,this.#key,Buffer.from('PIE formation genealogy v1')));
+  const view=profile.views.retrospective;
+  return {inserted:next!==history,snapshots:next.snapshots.length,identities:view.identities.length,nodes:view.nodes.length,edges:view.edges.length,branch_candidates:view.relation_groups.filter(g=>g.kind==='branch_candidate').length,merge_candidates:view.relation_groups.filter(g=>g.kind==='merge_candidate').length,unknown_ancestry:view.coverage.unknown_ancestry};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
