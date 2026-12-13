@@ -6,7 +6,7 @@ import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/se
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
 import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120';
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=1';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
@@ -363,7 +363,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  $('memory').onclick=()=>{refreshHistory();$('dialog').showModal();run()};
  $('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',run,{signal});
  $('clear').onclick=()=>{history.clear();refreshHistory()};
- const fullscreen=bindFullscreen({scene:$('scene'),root,expanded:$('expanded'),button:$('full'),signal,
+ const fullscreen=bindFullscreen({scene:$('scene'),root,expanded:$('expanded'),button:$('full'),signal,lifecycle,
   blocked:()=>$('dialog').open,
   onChange:()=>{if(lifecycle?.active!==false){fit();resize();run()}},
   onError:()=>{$('announce').textContent='画面を切り替えられませんでした。'}
@@ -385,7 +385,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   activeSignal.addEventListener('abort',()=>{
    visible=false;run();ro.disconnect();io.disconnect();
    if($('dialog').open)$('dialog').close();
-   if(fullscreen.isExpanded()&&!signal.aborted)void fullscreen.toggle();
+   if(fullscreen.isExpanded()&&!signal.aborted)fullscreen.close();
   },{once:true});
   fit();resize();if(lastReduced!==reduce.matches)motionChanged();
   ro.observe(pond);io.observe(pond);

@@ -60,7 +60,7 @@ function groupArrivals(pages){
   }
   return groups;
 }
-export function mountShelf(body,pages,signal){
+export function mountShelf(body,pages,signal,lifecycle){
     const groups=groupArrivals(pages);
     let selectedDay,selectedKey,updateSlip;
     const host=element('section','vivia-shoka');host.setAttribute('aria-label','書架');
@@ -138,9 +138,14 @@ export function mountShelf(body,pages,signal){
     function refresh(e){
       if(e.type==='storage' ? isPassageKey(e.key,selectedKey) : e.detail===selectedKey)updateSlip?.();
     }
-    window.addEventListener(passageChange,refresh,{signal});
-    window.addEventListener('storage',refresh,{signal});
     render();
+    const onActivate=lifecycle?.onActivate??(start=>start(signal));
+    onActivate(activeSignal=>{
+      // Reconcile writes that happened while this shelf was suspended.
+      updateSlip?.();
+      window.addEventListener(passageChange,refresh,{signal:activeSignal});
+      window.addEventListener('storage',refresh,{signal:activeSignal});
+    });
 }
 function coverArt(canvas,kind,color){
  canvas.width=320;canvas.height=190;const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.1;ctx.lineJoin='round';ctx.lineCap='round';

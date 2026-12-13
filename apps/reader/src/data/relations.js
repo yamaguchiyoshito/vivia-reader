@@ -39,9 +39,10 @@ export function relationModel(books, connections, catalog, illustrations) {
   }
   const fullText = new Set(catalog.map(page => page.id));
   const images = new Map(illustrations.filter(page => page.image).map(page => [page.id, page.image]));
-  async function readArticle(node) {
+  async function readArticle(node,signal) {
+    signal?.throwIfAborted();
     const page = byId.get(node.id);
-    if (fullText.has(page.id)) return readPage(page.id);
+    if (fullText.has(page.id)) return readPage(page.id,signal);
     return { title: page.title, image: images.get(page.id),
       lines: [{text: page.title}, {text: page.excerpt || ''}] };
   }
@@ -104,13 +105,14 @@ function articlePreviewCard(readPage){
   }
   return {card,title,render,clear:body.clear};
 }
-export function routeArticlePreview(wrapper,readPage,id='vivia-route-preview'){
-  const {card,title,render,clear}=articlePreviewCard(readPage);
+export function routeArticlePreview(wrapper,readPage,id='vivia-route-preview',lifecycle){
+  let request=null,enabled=true;
+  const {card,title,render,clear}=articlePreviewCard(node=>readPage(node,request?.signal));
   card.id=id;card.hidden=true;wrapper.append(card);
   let active=null,timer=0;
   function cancel(){clearTimeout(timer);timer=0;}
   function close(){
-    cancel();clear();
+    cancel();request?.abort();request=null;clear();
     active?.setAttribute('aria-expanded','false');active=null;card.hidden=true;
     if(card.parentElement!==wrapper)wrapper.append(card);
   }
@@ -126,19 +128,22 @@ export function routeArticlePreview(wrapper,readPage,id='vivia-route-preview'){
     card.style.left=Math.round(Math.max(margin,x))+'px';card.style.top=Math.round(y)+'px';
   }
   function show(trigger,node,host){
+    if(!enabled)return;
     cancel();
     if(active===trigger&&!card.hidden&&title.textContent===node.title)return;
-    close();active=trigger;host.append(card);
+    close();request=new AbortController();active=trigger;host.append(card);
     trigger.setAttribute('aria-expanded','true');card.hidden=false;render(node,position);
   }
   function deferClose(e){
+    if(!enabled)return;
     if(e.pointerType==='touch')return;
     const target=e.relatedTarget;
     if(target instanceof Node&&(card.contains(target)||active?.contains(target)))return;
     cancel();timer=setTimeout(close,170);
   }
   function hover(trigger,node,host=wrapper){
-    cancel();timer=setTimeout(()=>{if(trigger.isConnected&&trigger.getClientRects().length)show(trigger,node,host);},160);
+    if(!enabled)return;
+    cancel();timer=setTimeout(()=>{if(enabled&&trigger.isConnected&&trigger.getClientRects().length)show(trigger,node,host);},160);
   }
   function bind(trigger,node,host=wrapper){
     trigger.target='_blank';trigger.rel='noopener noreferrer';trigger.setAttribute('aria-controls',card.id);trigger.setAttribute('aria-expanded','false');
@@ -166,12 +171,19 @@ export function routeArticlePreview(wrapper,readPage,id='vivia-route-preview'){
     if(e.composedPath().includes(card))active.focus();
     close();
   }
-  document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape);
-  window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
-  return {bind,hover,leave:deferClose,close,dispose(){
-    close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape);
-    window.removeEventListener('resize',position);window.removeEventListener('scroll',position,true);
-  }};
+  const lifetime=new AbortController();
+  const onActivate=lifecycle?.onActivate??(start=>start(lifetime.signal));
+  onActivate(activationSignal=>{
+    const signal=AbortSignal.any([activationSignal,lifetime.signal]);
+    if(signal.aborted)return;
+    enabled=true;
+    document.addEventListener('pointerdown',outside,{capture:true,signal});
+    document.addEventListener('keydown',escape,{signal});
+    window.addEventListener('resize',position,{signal});
+    window.addEventListener('scroll',position,{capture:true,signal});
+    signal.addEventListener('abort',()=>{enabled=false;close()},{once:true});
+  });
+  return {bind,hover,leave:deferClose,close,dispose(){enabled=false;lifetime.abort();close()}};
 }
 
 export function iconButton(label,d,fn){

@@ -1,4 +1,4 @@
-import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shuffle, shufflePath, sim} from '../../data/relations.js?v=r04c1';
+import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shuffle, shufflePath, sim} from '../../data/relations.js?v=r04d2b2';
 import {articlePreviewBody, routeExcerpt, sourceURL as url} from '../../data/articles.js?v=r04c1';
 
 const discoveryCss=`
@@ -29,7 +29,7 @@ const discoveryCss=`
   .discovery-dialog::backdrop{background:#20332860}.discovery-dialog header strong{font:600 20px/1.5 var(--vv-serif)}.discovery-dialog input{width:100%;box-sizing:border-box;margin:12px 0 6px}.discovery-options{display:grid;max-height:44vh;overflow:auto}.discovery-options button{border:0;border-bottom:1px solid var(--vv-rule);text-align:left;padding:7px 3px;overflow-wrap:anywhere}
   @media(max-width:700px){.discovery{padding-top:12px}.discovery-grid{grid-template-columns:1fr;gap:12px}.discovery-page{min-height:clamp(260px,40svh,360px);padding:14px 14px 18px}.discovery h3{font-size:22px;margin:9px 0 6px}.discovery-copy{font-size:13px}.discovery-tools button{min-height:40px}.discovery-controls button{width:38px}}
 `;
-function discoveryView(model,saved,remember){
+function discoveryView(model,saved,remember,signal,lifecycle){
   const wrapper=el('section');wrapper.className='discovery';
   const pages=model.pages;
   const byId=new Map(pages.map(p=>[p.id,p]));
@@ -57,17 +57,21 @@ function discoveryView(model,saved,remember){
   const initial=byId.get(saved?.seed)||recent||pages[Math.floor(Math.random()*pages.length)];
   changeSeed(initial,initial.id===saved?.seed?saved:null);
   const grid=el('div');grid.className='discovery-grid';wrapper.append(grid);
-  const preview=routeArticlePreview(wrapper, model.readArticle, 'discovery-preview');
+  const preview=routeArticlePreview(wrapper, model.readArticle, 'discovery-preview',lifecycle);
   const articles=new Map();let disposed=false;
+  const activeSignal=()=>lifecycle?.activationSignal??signal;
   function readArticle(page){
-    if(!articles.has(page.id)){
-      const pending=model.readArticle(page).then(article=>{
-        if(!Array.isArray(article.lines))throw Error('本文の形式を確認してください。');
-        return article;
-      }).catch(error=>{articles.delete(page.id);throw error;});
-      articles.set(page.id,pending);
-    }
-    return articles.get(page.id);
+    const workSignal=activeSignal();
+    if(workSignal.aborted)return Promise.reject(workSignal.reason);
+    const previous=articles.get(page.id);
+    if(previous&&(previous.done||previous.signal===workSignal))return previous.promise;
+    const record={signal:workSignal,done:false};
+    record.promise=model.readArticle(page,workSignal).then(article=>{
+      workSignal.throwIfAborted();
+      if(!Array.isArray(article.lines))throw Error('本文の形式を確認してください。');
+      record.done=true;return article;
+    }).catch(error=>{if(articles.get(page.id)===record)articles.delete(page.id);throw error;});
+    articles.set(page.id,record);return record.promise;
   }
   function pageCard(label,extra){
     const box=el('article');box.className='discovery-page '+extra;
@@ -79,10 +83,13 @@ function discoveryView(model,saved,remember){
   }
   const left=pageCard('起点の記事','discovery-seed'),right=pageCard('比較する記事','discovery-peer');
   function display(card,page){
-    if(card.name.dataset.page!==page.id||!articles.has(page.id)){
+    const changed=card.name.dataset.page!==page.id;
+    if(changed){
       card.name.dataset.page=page.id;const link=el('a',page.title);link.href=url(page.title);preview.bind(link,page);
       card.name.replaceChildren(link);
-      card.body.render(page);
+    }
+    if(changed||card.needsRender||!articles.has(page.id)){
+      card.needsRender=false;card.body.render(page);
     }
     return readArticle(page).catch(()=>null);
   }
@@ -168,13 +175,25 @@ function discoveryView(model,saved,remember){
     counter.textContent=items.length?(at+1)+' / '+items.length:'0 / 0';prev.disabled=next.disabled=items.length<2;swap.disabled=pool.length<2;
     pivot.hidden=!peer;back.hidden=!past.length;save();
   }
-  draw();return {wrapper,dispose(){disposed=true;left.body.clear();right.body.clear();if(dialog.open)dialog.close();preview.dispose();}};
+  const onActivate=lifecycle?.onActivate??(start=>start(signal));
+  let activated=false;
+  onActivate(workSignal=>{
+    if(activated)draw();
+    activated=true;
+    workSignal.addEventListener('abort',()=>{
+      version++;preview.close();if(dialog.open)dialog.close();
+      for(const [id,record] of articles)if(!record.done)articles.delete(id);
+      // Invalidate stale body/image callbacks; completed article data stays cached.
+      for(const card of [left,right]){card.body.clear();card.needsRender=true}
+    },{once:true});
+  });
+  draw();return {wrapper,dispose(){disposed=true;version++;left.body.clear();right.body.clear();if(dialog.open)dialog.close();preview.dispose();}};
 }
 
-export function mount(panel, model, signal) {
+export function mount(panel, model, signal,lifecycle) {
   const {body,setSummary} = frame(panel, '発見', discoveryCss);
   setSummary('直接のリンクがない記事を、二つ並べて読む。');
-  const view = discoveryView(model, readState('discovery'), state => saveState('discovery', state));
+  const view = discoveryView(model, readState('discovery'), state => saveState('discovery', state),signal,lifecycle);
   body.append(view.wrapper);
   signal.addEventListener('abort', () => view.dispose(), {once:true});
 }

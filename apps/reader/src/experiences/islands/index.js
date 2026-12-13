@@ -1,4 +1,4 @@
-import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js?v=r04c1';
+import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js?v=r04d2b2';
 import {sourceURL as url} from '../../data/articles.js?v=r04c1';
 
 const curatedConnections = new Map([
@@ -44,7 +44,7 @@ const islandCss=`
 
 const recordPrefix = 'vivia-reader:island-link:';
 
-export function mount(panel, model, signal) {
+export function mount(panel, model, signal,lifecycle) {
   const {body, setSummary} = frame(panel, '浮島', islandCss + `
     .island-saved{margin-top:18px;padding-top:8px;border-top:1px solid var(--vv-rule)}
     .island-saved summary{cursor:pointer;font-size:14px}
@@ -69,7 +69,7 @@ export function mount(panel, model, signal) {
   let source, islands;
   const wrapper=el('div');wrapper.className='islands';
   const content=el('div');wrapper.append(content);body.append(wrapper);
-  const preview=routeArticlePreview(wrapper, model.readArticle, 'island-preview');
+  const preview=routeArticlePreview(wrapper, model.readArticle, 'island-preview',lifecycle);
   function remember(){saveState('islands', {source:source?.id,target:state.target});}
   function namedLink(page, host) {
     const link=el('a',page.title);
@@ -203,10 +203,15 @@ export function mount(panel, model, signal) {
     search.append(caption,input,results);targets.append(search);drawSaved();
   }
   draw();
-  window.addEventListener('storage', event => {
-    if(event.key===null || event.key.startsWith(recordPrefix)){
-      syncLinks();updateIslands();draw();
-    }
-  }, {signal});
+  const onActivate=lifecycle?.onActivate??(start=>start(signal));
+  onActivate(activeSignal=>{
+    const before=JSON.stringify([...local]);syncLinks();
+    if(before!==JSON.stringify([...local])){updateIslands();draw()}
+    window.addEventListener('storage',event=>{
+      if(event.key===null||event.key.startsWith(recordPrefix)){
+        syncLinks();updateIslands();draw();
+      }
+    },{signal:activeSignal});
+  });
   signal.addEventListener('abort',()=>preview.dispose(),{once:true});
 }
