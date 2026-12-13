@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LIMINAL_SPEC as L,SHORE_SPEC as S} from '../shoreline-tokens.js';
-import {coastBase,perspective,projectShore,unprojectShore,localDelay,createWaveClock,runupShape} from '../shoreline-geometry.js';
-import {createSurfaceFields,decayFor,foamVisibility} from '../shoreline-residue.js';
-import {surfacePigment} from '../shoreline-renderer.js';
-import {createShore,shoreOpacity} from '../shoreline-model.js';
+import {LIMINAL_SPEC as L,SHORE_SPEC as S} from '../apps/reader/src/experiences/shoreline/design/tokens.js';
+import {coastBase,perspective,projectShore,unprojectShore,localDelay,createWaveClock,runupShape} from '../apps/reader/src/experiences/shoreline/model/geometry.js';
+import {createSurfaceFields,decayFor,foamVisibility} from '../apps/reader/src/experiences/shoreline/model/residue.js';
+import {surfacePigment} from '../apps/reader/src/experiences/shoreline/rendering/renderer.js';
+import {createShore,shoreOpacity} from '../apps/reader/src/experiences/shoreline/model/shore.js';
 const pages=Array.from({length:64},(_,i)=>({id:String(i),title:'波際 '+i,excerpt:'原文 '+i}));
 const world={pages,byId:new Map(pages.map(p=>[p.id,p]))};
 test('100 seeds: asymmetric wave recurrence, continuity, perspective and exposure',()=>{

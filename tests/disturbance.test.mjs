@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DISTURBANCE_SPEC as S,createDisturbanceScheduler,disturbanceState,ringPerturbation,paintDisturbance} from '../disturbance.js';
+import {DISTURBANCE_SPEC as S,createDisturbanceScheduler,disturbanceState,ringPerturbation,paintDisturbance} from '../apps/reader/src/experiences/ripple/rendering/disturbance.js';
 
 function rng(seed=42){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 test('rare events have a quiet initial period, bounded duration, single occurrence and global quiet gap',()=>{

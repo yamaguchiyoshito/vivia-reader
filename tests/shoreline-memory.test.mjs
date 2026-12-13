@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MEMORY_SPEC as M,MEMORY_WAVES as D} from '../shoreline-memory-tokens.js';
-import {createWaveClock,pulseShape} from '../shoreline-waves.js';
-import {projectShore} from '../shoreline-geometry.js';
-import {createSurfaceFields} from '../shoreline-residue.js';
-import {surfacePigment} from '../shoreline-renderer.js';
+import {MEMORY_SPEC as M,MEMORY_WAVES as D} from '../apps/reader/src/experiences/shoreline/design/memory-tokens.js';
+import {createWaveClock,pulseShape} from '../apps/reader/src/experiences/shoreline/model/waves.js';
+import {projectShore} from '../apps/reader/src/experiences/shoreline/model/geometry.js';
+import {createSurfaceFields} from '../apps/reader/src/experiences/shoreline/model/residue.js';
+import {surfacePigment} from '../apps/reader/src/experiences/shoreline/rendering/renderer.js';
 const quantile=(values,q)=>{const a=[...values].sort((x,y)=>x-y),p=(a.length-1)*q,i=Math.floor(p);return a[i]+(a[Math.min(a.length-1,i+1)]-a[i])*(p-i)};
 test('signed retreat is smooth through maximum reach, peak retreat and recovery',()=>{
  const clock=createWaveClock(42);

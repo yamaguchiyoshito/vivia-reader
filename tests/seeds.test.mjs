@@ -6,7 +6,7 @@ import {SEED_SPEC as S,ageBand,classifySeed,createSeedSelector,loadSeedLibrary,v
 import {extractPage,extractExcerpt,deduplicate,compileLibrary,sha,POLICY_VERSION} from '../scripts/seed-compiler.mjs';
 import {buildBootstrap} from '../scripts/build-seeds.mjs';
 import {synchronize,listPages} from '../scripts/sync-scrapbox.mjs';
-import {buildGraph} from '../ripple-model.js';
+import {buildGraph} from '../apps/reader/src/experiences/ripple/model/graph.js';
 const A='000000000000000000000001',B='000000000000000000000002',C='000000000000000000000003',D='000000000000000000000004';
 const now=1797000000,day=86400;
 const meta=(id,title,age=1,updated=100)=>({id,title,created:now-age*day,updated,commitId:'c'+updated});

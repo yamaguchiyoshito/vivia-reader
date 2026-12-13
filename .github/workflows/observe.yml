@@ -44,17 +44,7 @@ jobs:
       - name: Validate ambient motion and JavaScript syntax
         run: |
           node --test tests/*.test.mjs
-          node --check fragments.js
-          node --check seed-model.js
-          node --check fullscreen.js
-          node --check disturbance.js
-          node --check peripheral.js
-          node --check pond-model.js
-          node --check ripple.js
-          node --check ripple-model.js
-          node --check rain.js
-          node --check app.js
-          for file in world-*.js wandering*.js shoreline*.js bottle*.js; do node --check "$file"; done
+          node tools/build/check-public-sources.mjs
       - name: Stage static site
         run: |
           node tools/build/stage-site.mjs _site

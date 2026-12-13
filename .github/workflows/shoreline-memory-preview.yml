@@ -19,7 +19,7 @@ jobs:
       - name: Model and syntax tests
         run: |
           node --test tests/*.test.mjs
-          for f in *.js; do node --check "$f"; done
+          node tools/build/check-public-sources.mjs
       - name: Stage candidate
         run: |
           node tools/build/stage-site.mjs _site

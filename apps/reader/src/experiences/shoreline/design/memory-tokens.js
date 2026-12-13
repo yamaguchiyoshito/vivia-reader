@@ -1,5 +1,5 @@
 // VDS 0.20.0 49f18d303b3a7f0833cfdf9b70f06397ca58abb6
-import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0200-memory1';
+import {DYNAMIC_SPEC as D} from './dynamic-tokens.js?v=vds0200-memory1';
 export const MEMORY_SPEC={
   "scope": "interface.contemplative.shoreline.littoral-memory",
   "extends": "motion.shorelineDynamic",

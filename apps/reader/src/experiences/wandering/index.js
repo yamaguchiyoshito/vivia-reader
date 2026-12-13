@@ -1,9 +1,9 @@
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape5';
-import {createWalk,distance} from './wandering-model.js?v=vds0150-landscape5';
-import {articleProjection} from './wandering-visibility.js?v=vds0150-landscape5';
-import {makeLandscapeRenderer} from './wandering-renderer.js?v=vds0150-landscape5';
-import {clamp,projectPoint} from './wandering-geometry.js?v=vds0150-landscape5';
-import {makeSurface,node,control,drawSky,updateWord} from './world-surface.js?v=vds090-full1';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './design/tokens.js?v=vds0150-landscape5';
+import {createWalk,distance} from './model/walk.js?v=vds0150-landscape5';
+import {articleProjection} from './model/visibility.js?v=vds0150-landscape5';
+import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5';
+import {clamp,projectPoint} from './model/geometry.js?v=vds0150-landscape5';
+import {makeSurface,node,control,drawSky,updateWord} from '../../../../../world-surface.js?v=vds090-full1';
 const DEG=180/Math.PI;
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'wandering',world,signal);

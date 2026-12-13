@@ -1,10 +1,10 @@
 // Landscape Continuity: the world, not the route diagram, is rendered.
-import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './wandering-tokens.js?v=vds0150-landscape5';
-import {angleDiff,clamp,mix,rad,distance,along,edgePoint,heightAt,projectPoint,projectCamera,cameraSpace,clipNear} from './wandering-geometry.js?v=vds0150-landscape5';
-import {buildLandscapeGeometry} from './wandering-terrain.js?v=vds0150-landscape5';
-import {validateLandscape} from './wandering-visibility.js?v=vds0150-landscape5';
-import {generateScenery} from './wandering-landscape.js?v=vds0150-landscape5';
-import {seededRandom,choose} from './world-encounter.js';
+import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from '../design/tokens.js?v=vds0150-landscape5';
+import {angleDiff,clamp,mix,rad,distance,along,edgePoint,heightAt,projectPoint,projectCamera,cameraSpace,clipNear} from './geometry.js?v=vds0150-landscape5';
+import {buildLandscapeGeometry} from './terrain.js?v=vds0150-landscape5';
+import {validateLandscape} from './visibility.js?v=vds0150-landscape5';
+import {generateScenery} from '../rendering/landscape.js?v=vds0150-landscape5';
+import {seededRandom,choose} from '../../../../../../world-encounter.js';
 export {angleDiff,distance,edgePoint,projectPoint,projectCamera,cameraSpace,clipNear};
 const TAU=2*Math.PI;
 function shuffled(items,rng){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

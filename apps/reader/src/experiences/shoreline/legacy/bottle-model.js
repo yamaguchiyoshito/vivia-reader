@@ -1,5 +1,5 @@
-import {WORLD_SPEC} from './world-tokens.js';
-import {between,clamp,sampleBottle,smooth} from './world-encounter.js';
+import {WORLD_SPEC} from '../../../../../../world-tokens.js';
+import {between,clamp,sampleBottle,smooth} from '../../../../../../world-encounter.js';
 const B=WORLD_SPEC.bottleArrival;
 export function createBottle(world,rng=Math.random){
  let id=null,phase='empty',start=0,duration=0,serial=0;const recent=[];

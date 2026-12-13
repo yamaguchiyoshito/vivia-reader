@@ -41,8 +41,8 @@ function loadRelations() {
 }
 
 const worldTabs = {
-  wandering: () => import('./wandering.js?v=vds0150-landscape5'),
-  shoreline: () => import('./shoreline.js?v=vds0200-memory1')
+  wandering: () => import('./apps/reader/src/experiences/wandering/index.js?v=vds0150-landscape5'),
+  shoreline: () => import('./apps/reader/src/experiences/shoreline/index.js?v=vds0200-memory1')
 };
 let worldModel;
 function loadWorld(){
@@ -78,7 +78,7 @@ async function mount(tab, panel, signal, resumeId) {
     return;
   }
   if (tab === 'ripple') {
-    const [module,seedModule]=await Promise.all([import('./ripple.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
+    const [module,seedModule]=await Promise.all([import('./apps/reader/src/experiences/ripple/index.js?v=vds0140'),import('./seed-model.js?v=vds0140')]);
     if(signal.aborted)return;
     const library=await seedModule.loadSeedLibrary(()=>snapshot('seeds'),()=>snapshot('seeds-fallback'),signal);
     if(!signal.aborted)module.mountRipple(panel,library,signal);

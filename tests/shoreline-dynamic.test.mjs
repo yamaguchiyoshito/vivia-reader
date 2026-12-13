@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MEMORY_WAVES as D} from '../shoreline-memory-tokens.js';
-import {createWaveClock,travelDistance,propagationSpeed,pulseShape} from '../shoreline-waves.js';
-import {projectShore} from '../shoreline-geometry.js';
-import {createShore} from '../shoreline-model.js';
-import {createShoreDrift} from '../shoreline-drift.js';
+import {MEMORY_WAVES as D} from '../apps/reader/src/experiences/shoreline/design/memory-tokens.js';
+import {createWaveClock,travelDistance,propagationSpeed,pulseShape} from '../apps/reader/src/experiences/shoreline/model/waves.js';
+import {projectShore} from '../apps/reader/src/experiences/shoreline/model/geometry.js';
+import {createShore} from '../apps/reader/src/experiences/shoreline/model/shore.js';
+import {createShoreDrift} from '../apps/reader/src/experiences/shoreline/model/drift.js';
 const pages=Array.from({length:90},(_,i)=>({id:String(i),title:'word '+i}));
 const world={pages,byId:new Map(pages.map(p=>[p.id,p])),oldIds:new Set(),visited:new Set(),last:null};
 test('100 seeds: dynamic swash has continuous boundaries, overlapping pulses, varied energy and independent parcel velocity',()=>{

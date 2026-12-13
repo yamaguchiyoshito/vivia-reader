@@ -1,12 +1,12 @@
-import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0200-memory1';
-import {MEMORY_WAVES as M} from './shoreline-memory-tokens.js?v=vds0200-memory1';
-import {createShore} from './shoreline-model.js?v=vds0200-memory1';
-import {projectShore} from './shoreline-geometry.js?v=vds0200-memory1';
-import {createSurfaceFields} from './shoreline-residue.js?v=vds0200-memory1';
-import {createShoreRenderer} from './shoreline-renderer.js?v=vds0200-memory1';
-import {makeSurface,node,control,updateWord} from './world-surface.js?v=vds090-full1';
-import {clamp} from './world-encounter.js';
-import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './shoreline-drift.js?v=vds0200-memory1';
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './design/tokens.js?v=vds0200-memory1';
+import {MEMORY_WAVES as M} from './design/memory-tokens.js?v=vds0200-memory1';
+import {createShore} from './model/shore.js?v=vds0200-memory1';
+import {projectShore} from './model/geometry.js?v=vds0200-memory1';
+import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1';
+import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1';
+import {makeSurface,node,control,updateWord} from '../../../../../world-surface.js?v=vds090-full1';
+import {clamp} from '../../../../../world-encounter.js';
+import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';
 export function mount(panel,world,signal){
  const ui=makeSurface(panel,'shoreline',world,signal),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
  ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');

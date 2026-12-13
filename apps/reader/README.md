@@ -1,6 +1,6 @@
 # Reader source layout
 
-The first mechanical migration places nine existing experience implementations under `src/experiences/<experience>/index.js`. Shell and shared runtime/model modules remain at the root until their own migration. No rendering or data semantics are changed.
+All twelve active Reader experiences now have their own source directories under `src/experiences/`. Shell and shared runtime/data/model modules remain at the root until their own migration. The three complex scenes separate model, rendering and design where those responsibilities already exist. No rendering or data semantics are intentionally changed.
 
 | Experience | Public module |
 |---|---|
@@ -13,7 +13,20 @@ The first mechanical migration places nine existing experience implementations u
 | trail | trail.js |
 | islands | islands.js |
 | discovery | discovery.js |
+| wandering | wandering.js |
+| shoreline | shoreline.js |
+| ripple | ripple.js |
 
 Source imports resolve against the source tree. `config/public-site-layout.json` retains existing flat public module URLs and explicitly declares transitional import relocations. `tools/build/relocate-imports.mjs` verifies that each declared source/public import resolves to the same module and preserves query strings; the deployment stage produces the previous bytes. This is a migration bridge, not a new permanent bundler. Update the mapping when moving another module. Do not edit generated output.
 
 Run `node tools/build/stage-site.mjs _site` from repository root. Serve `_site`, not the raw root. For mechanical-move PRs, the CI compares the entire artifact to the exact base checkout. Read [engineering rules](../../docs/engineering/engineering-rules.md) and [target architecture](../../docs/architecture/target-architecture.md).
+
+## Complex scene ownership
+
+- `wandering/model/`: walk state, terrain, geometry and visibility.
+- `wandering/rendering/`: landscape, ground and raster renderer; `wandering/design/`: tokens and CSS.
+- `shoreline/model/`: shore, wave, residue, geometry and drift; `shoreline/rendering/`: renderer; `shoreline/design/`: tokens and CSS.
+- `shoreline/legacy/`: retained bottle entry and model for compatibility; the active experience remains shoreline.
+- `ripple/model/`: graph and pond; `ripple/rendering/`: disturbance and peripheral rendering.
+
+Run `node tools/build/check-public-sources.mjs` to check every declared public JS source. Source imports and tests use source paths; browser tests and published output retain the existing flat public paths. The compatibility bridge also supports declared single-line re-exports.

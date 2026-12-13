@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {RIPPLE_SPEC,buildGraph,pathsFrom,planRipple,formatPath,pickPair} from '../ripple-model.js';
+import {RIPPLE_SPEC,buildGraph,pathsFrom,planRipple,formatPath,pickPair} from '../apps/reader/src/experiences/ripple/model/graph.js';
 const pages='ABCDEFX'.split('').map(id=>({id,title:id}));
 const graph=buildGraph(pages,{edges:{A:{C:[],D:[]},B:{C:[]},C:{E:[]},D:{A:[]},E:{F:[]},missing:{A:[]},X:{X:[]}}});
 test('directed links, missing targets and self links',()=>{

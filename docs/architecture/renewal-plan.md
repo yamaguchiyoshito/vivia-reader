@@ -19,7 +19,7 @@ Cognitive locality: reduce the irrelevant code humans and agents read, the irrel
 | R00-A | Pin static inventory and add repeatable audit | — | Inventory reproduced from baseline SHA | merged; CI passed |
 | R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | quick CI passed and merged (#15); full protocol pending |
 | R01 | Establish ownership, rules, index and target design | R00-A | Indexed docs, explicit proposed/observed status, quality gates | merged; CI passed |
-| R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | R02-A merged (#16); 144 public files matched; domain moves next |
+| R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | R02-A merged (#16); R02-B1 merged (#18); R02-B2 scene move under verification; shared modules next |
 | R03 | Separate scheduled observation, derive, validation, deployment; fingerprints and publisher coordination | R00-B, R01 | No full tests for unchanged validated code; last-good/overlap tests | planned |
 | R04 | Experience registry, lazy modules/CSS/data, lifecycle and bounded cache | R02, R00-B | All routes, navigation race, resource leak and request tests | planned |
 | R05 | Profile and optimize map, rail, ripple, wandering, shoreline | R04 | Per-scene benchmark and fixed-seed visual/semantic equivalence | planned |
