@@ -1,8 +1,10 @@
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.
 export function mountRain(container,pages,signal,lifecycle){
+ const frames=frameScheduler.client('rain',signal,()=>lifecycle?.active!==false);
  const box=document.createElement('section');box.className='ukei';box.setAttribute('aria-label','雨景');
  container.replaceChildren(box);
  const memo={};
@@ -286,11 +288,11 @@ function frame(now){
  // Ambient time is independent of the foreground speed and density.
  if(!reduce.matches){environmentClock.tick(now);drawAmbient()}
  else environmentClock.pause();
- raf=requestAnimationFrame(frame)
+ raf=frames.request(frame)
 }
 function run(){
- cancelAnimationFrame(raf);raf=previous=0;environmentClock.pause();
- if(canAnimate())raf=requestAnimationFrame(frame)
+ frames.cancel(raf);raf=previous=0;environmentClock.pause();
+ if(canAnimate())raf=frames.request(frame)
 }
 function playback(){
  const a=$('#toggle');a.title=stopped?'雨景を再生':'雨景を一時停止';a.setAttribute('aria-label',a.title);
@@ -397,7 +399,7 @@ function observeRain(activeSignal){
  ro.observe(scene);io.observe(scene);
 }
 signal.addEventListener('abort',()=>{
- cancelAnimationFrame(raf);environmentClock.pause();clearTimeout(photoTimer);
+ frames.cancel(raf);environmentClock.pause();clearTimeout(photoTimer);
  if(panel.open)panel.close();if(expanded.open)expanded.close();
  Object.assign(memo,{depth:focusDepth,stopped,density,speed,landscape,environmentSeconds:environmentClock.seconds,
     used:new Map(keys.map((k,i)=>[k,used[i]])),

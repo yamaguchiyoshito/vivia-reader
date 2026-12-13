@@ -1,3 +1,4 @@
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e1';
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050';
 import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030';
@@ -57,6 +58,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
 
 export function mountRipple(panel,index,signal,lifecycle){
+ const frames=frameScheduler.client('ripple',signal,()=>lifecycle?.active!==false);
  const graph=buildGraph(index.pages,index.connections);
  const selector=createSeedSelector(index,graph);
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
@@ -296,11 +298,11 @@ export function mountRipple(panel,index,signal,lifecycle){
   if(t>=nextAuto)auto();
   if(t>=T.hint)$('hint').classList.add('dismissed');
   events=events.filter(e=>t-e.born<ringLife);outside=disturbance.advance(clock.seconds);
-  background();drawDisturbances();ringDraw();updateWords();raf=requestAnimationFrame(frame);
+  background();drawDisturbances();ringDraw();updateWords();raf=frames.request(frame);
  }
  function run(){
-  if(raf)cancelAnimationFrame(raf);raf=0;last=null;clock.pause();
-  if(canRun())raf=requestAnimationFrame(frame);
+  if(raf)frames.cancel(raf);raf=0;last=null;clock.pause();
+  if(canRun())raf=frames.request(frame);
  }
  function fit(){
   const header=document.querySelector('.masthead');
@@ -390,7 +392,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   fit();resize();if(lastReduced!==reduce.matches)motionChanged();
   ro.observe(pond);io.observe(pond);
  }
- signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
+ signal.addEventListener('abort',()=>{if(raf)frames.cancel(raf);clock.pause();if($('dialog').open)$('dialog').close()},{once:true});
  fit();resize();pauseState(paused);onActivate(observePond);
  if(reduce.matches){const p=unprojectAt(W*.45,H*.47);impact(p.x,p.z)}
 }

@@ -95,7 +95,7 @@ try{
       await page.evaluate(()=>location.hash='observe');
       await ready(page,entry('observe'));
       release();
-      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04d2b1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+      await page.evaluate(async()=>{await import('./map.js?v=vds020-r04e1');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
       assert.equal(await page.locator('#map').evaluate(p=>p.childElementCount),0,'Canceled mount attached hidden UI');
       await page.evaluate(()=>location.hash='map');
       await ready(page,entry('map'));
@@ -229,6 +229,34 @@ try{
       assert.equal(await button.getAttribute('aria-pressed'),'false');
       assert.deepEqual(errors,[]);
       console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true}));
+    }finally{await page.close()}
+  }
+  // The versioned runtime is one document singleton, not one RAF queue per scene.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.goto(base+'/#shoreline');await ready(page,entry('shoreline'));
+      // Import once, then poll a synchronous counter predicate. An async predicate
+      // can be treated as truthy before the counter has reached the required value.
+      await page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e1');window.__readerFrameStats=()=>frameScheduler.stats()});
+      const readStats=()=>page.evaluate(()=>window.__readerFrameStats());
+      const waitForFrames=owner=>page.waitForFunction(id=>(window.__readerFrameStats().owners[id]?.executed??0)>2,owner,{timeout:30000});
+      await waitForFrames('shoreline');
+      const first=await readStats();assert.ok(first.nativeRequests>0);assert.ok(first.owners.shoreline.executed>2);
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      const stopped=await readStats();
+      await page.waitForTimeout(200);
+      const idle=await readStats();
+      assert.equal(idle.pending,0);assert.equal(idle.nativePending,false);
+      assert.equal(idle.nativeFrames,stopped.nativeFrames);
+      assert.equal(idle.owners.shoreline.executed,stopped.owners.shoreline.executed);
+      await page.evaluate(()=>location.hash='rain');await ready(page,entry('rain'));
+      await waitForFrames('rain');
+      const resumed=await readStats();
+      assert.ok(resumed.owners.rain.executed>2);assert.equal(resumed.owners.shoreline.executed,idle.owners.shoreline.executed);
+      assert.ok(resumed.pending<=1);assert.deepEqual(errors,[]);
+      console.log('READER_FRAME_SCHEDULER '+JSON.stringify({sharedOwners:Object.keys(resumed.owners),idlePending:idle.pending,idleNativePending:idle.nativePending,hiddenOwnerAdvance:0}));
     }finally{await page.close()}
   }
   // Newly lazy entry modules must recover from an initial failed import.
