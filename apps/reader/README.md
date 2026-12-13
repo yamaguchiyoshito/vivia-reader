@@ -62,3 +62,5 @@ Ambient scenes register active-only observers and event listeners using `scope.o
 Map, rail and trial reading use activation-scoped resize observers and cancel pending navigation work on suspension. The map combines activation with nested-view lifetime; trial reading preserves the center sheet and retries missing neighbors on return. Do not remount solely to resume an observer or request.
 
 Shared relation previews, storage reconciliation and fullscreen document listeners are activation-scoped. Close a transient preview or dialog when suspended; retain selection/history and completed article data. Local DOM handlers remain mount-scoped. External image loads already started by the browser are not guaranteed to abort.
+
+Use the shared `src/runtime/animation/frames.js` scheduler for one-shot JavaScript frame requests. Assign a stable owner and mount lifetime; cancel pending requests on deactivation. Scene clocks and quality policies remain local. Scheduler counters describe queue activity, not measured FPS or CPU savings.

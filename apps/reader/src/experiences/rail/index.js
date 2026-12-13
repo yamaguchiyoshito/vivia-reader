@@ -1,3 +1,4 @@
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e1';
 // vivia-rail-module v3
 const plan=[[36,11,14,"Intelligent UI",1641957984],[100,14,14,"比喩・類推",169281450],[101,17,12,"四つの演算",2747390349],[98,16,16,"空間間演算",1703782635],[136,18,16,"理論物理",912945523],[102,20,14,"空間選択",191192924],[32,23,14,"折り紙",4294000479],[33,25,12,"NASA",3934984041],[34,25,16,"川崎定理",3336202714],[97,16,18,"モデル化",4156075619],[96,13,18,"数学のモデル",1948058659],[137,21,18,"新しい知識",2115987254],[103,15,10,"空間間写像",2336911819],[104,17,10,"空間間合成",2887350139],[105,17,8,"セレンディピティ",1201981040],[41,7,14,"認識表現の可搬性",3481998000],[40,7,12,"形式変換",968915634],[39,9,12,"思考様式",3133042259],[37,11,10,"対話とFig",399258031],[156,13,12,"UIの作り手",4162404325],[38,11,17,"UIの設計",453912848],[149,9,16,"好奇心",2071843672],[119,4,14,"おかゆメモ",1670111631],[82,5,10,"認識の中継点",1281213845],[0,1,6,"惑星ソラリス",126410688],[86,1,8,"他者との対話",3222107730],[85,1,11,"時間的共在",1523258787],[84,0,9,"違う時間",2927387746],[80,3,8,"ヒカルの碁",3361473298],[77,5,6,"10年前の一文",1874304290],[81,3,10,"過去と未来",654633444],[71,5,4,"認識ストライド",1587597253],[83,7,8,"時を経て",3700281721],[69,3,4,"共同前進",590740167],[60,5,2,"前提の共有",2462285887],[72,7,4,"「あれ」",3943016640],[75,9,6,"遅延展開",1770165893],[68,1,4,"連帯と対話",2169154738],[70,3,2,"共同運動",3013507760],[59,7,0,"会話",3543581723],[53,7,2,"一瞬",1726431141],[73,9,2,"立つ位置",801359276],[76,7,6,"時間的拡張",2627441510],[219,5.9,5.1,"厨二病表現",2251812039],[74,9,4,"非対称性",3978001538],[58,5,0,"対話の往復",2674715273],[180,11,2,"主観",4248908127],[148,7,18,"上昇条件",131797694],[57,3,0,"一歩",4065203851],[181,13,2,"間主観性",2638676877],[147,5,18,"適応的制御",3986592182],[56,1,0,"けのび",936215630],[55,1,2,"フレンジー",3481505281],[146,2,18,"計算的セレンディピティ",1307268597],[17,17,6,"理解しやすさ",840432158],[16,15.5,4.5,"表現と認識",3224201889],[18,17,4,"認識の詩学",4057949958],[106,19,6,"メディア",1803732972],[15,13.8,4.5,"計算的詩学",1863451579],[19,17,2,"7つの操作",3601133529],[107,21,6,"パーソナライズ",3940144120],[14,12,4.5,"詩学",2086199516],[20,15,0,"認識の相転移",2152089381],[108,19,4,"推薦",2044384640],[109,21,4,"認識生成",2096014669],[13,10.3,6.2,"物語",1745645441],[21,12,0,"研究構想",3891152678],[110,21,2,"ジダン",2298993071],[111,23,0,"前提知識",1159963899],[114,23,2,"美しい数式",2475816123],[112,25,2,"美しさ",1588253020],[113,23,4,"美しいコード",686822476],[115,25,4,"目利き",1425438205],[116,25,6,"良さの発見",1252681234]];
 const palette=[[0,86,4],[85,86,4],[84,85,4],[84,86,4],[80,81,4],[80,82,4],[80,86,4],[77,80,4],[77,83,4],[81,82,4],[82,83,4],[71,72,5],[71,77,4],[41,82,4],[41,119,0],[69,71,5],[69,70,5],[60,71,5],[72,73,5],[72,75,5],[72,76,5],[72,219,5],[75,76,5],[75,83,4],[40,41,0],[36,37,0],[36,38,0],[36,39,0],[36,41,0],[36,100,0],[36,149,0],[36,156,0],[68,69,5],[59,60,5],[59,73,5],[53,72,5],[73,74,5],[73,180,5],[74,75,5],[39,40,0],[37,39,0],[37,156,0],[100,101,1],[58,59,5],[180,181,5],[98,100,2],[98,136,2],[101,102,1],[101,103,1],[101,104,1],[148,149,0],[57,58,5],[97,98,2],[136,137,2],[102,136,2],[104,105,1],[147,148,0],[56,57,5],[55,57,5],[96,97,2],[32,33,0],[32,34,0],[32,102,0],[146,147,0],[17,18,3],[17,106,3],[17,105,3],[16,17,3],[18,19,3],[106,107,3],[15,16,3],[19,20,3],[107,108,3],[107,109,3],[14,15,3],[20,21,3],[108,109,3],[109,110,3],[13,14,3],[110,111,3],[110,114,3],[111,112,3],[111,114,3],[112,113,3],[112,114,3],[112,115,3],[113,114,3],[115,116,3]];
@@ -228,6 +229,7 @@ const count=p[2].filter(r=>set.has(r[0])).length; if(count>best){template=p;best
 for(const j of ids)if(!fixed.has(j))all.get(j).point=null; const s=stationPlan(all,head,ids); Object.assign(bends,s.bends); for(const [j,x,y,t] of s.rows)names[j]=t; const name=head===template?.[1]?template[0]:names[head]; groups.push({name,head,first:head,ids:s.rows.map(r=>r[0]),nodes:s.rows,edges:s.edges,rank:template?presets.indexOf(template):999}); } groups.sort((a,b)=>b.ids.length-a.ids.length||a.rank-b.rank||sort(a.first,b.first)); const solo=groups.length; singles.sort(sort); if(singles.length)groups.push({name:'単独駅',head:singles[0],first:singles[0],ids:singles,edges:[]}); groups.forEach((g,k)=>{ for(const i of g.ids)belongs[i]=k; for(const e of g.edges){ if(k>0||g.rank>0)e[2]=6;
 edges.push(e);styles[e[0]]=styles[e[1]]=e[2]; } }); shadow.innerHTML=fullMarkup; const root=shadow.querySelector('#vv-fullnet'),$=s=>root.querySelector(s),board=$('.map'),canvas=$('canvas'),ctx=canvas.getContext('2d'),hits=$('.hits'),choose=$('.dest'),ways=$('.ways'),source=$('.source'); const baseId=groups[0].head; let shown=new Set(),limit=0,zoom=1,offset=[0,0],drag=null,moved=false,snapshot=null; const btn=(t,fn,par)=>{const b=document.createElement('button');b.type='button';b.className='cursor-interaction';b.textContent=t;b.onclick=fn;par.append(b);return b}; let group=-1,selected=baseId,hot=null,hoverBox=null,page=0,which=0,routes=[],W,H,dpr,cur,frame,moving=false;
 const C={},paths=()=>routes[which]||[];
+const frames=frameScheduler.client('rail',signal,()=>lifecycle?.active!==false);
 // Keep a few rendered bodies, including the selected station, for this visit only.
 const pane=$('footer'),content=$('.rail-content'),recent=new Map();
 let displayed,previewTimer,suspended=false;
@@ -355,7 +357,7 @@ function syncBoxes(a, fresh=false){
   if(add.childElementCount)hits.append(add);
 }
 function cancelPan(){
-  cancelAnimationFrame(panFrame);panFrame=0;queued=null;drag=null;
+  frames.cancel(panFrame);panFrame=0;queued=null;drag=null;
 }
 function pan(){
   panFrame=0;
@@ -375,10 +377,10 @@ function pan(){
 function inside([x,y],height){return x>=3&&y>=3&&x<=W-3&&y<=height-3}
 function movePlan(dx,dy){
   queued=[dx,dy].map((v,k)=>Math.max(bounds[k][0],Math.min(bounds[k][1],drag.off[k]+v)));
-  if(!panFrame)panFrame=requestAnimationFrame(pan);
+  if(!panFrame)panFrame=frames.request(pan);
 }
 function finishPan(){
-  if(queued){cancelAnimationFrame(panFrame);pan();}
+  if(queued){frames.cancel(panFrame);pan();}
   drag=null;
 }
 signal.addEventListener('abort',cancelPan,{once:true});
@@ -427,7 +429,7 @@ function obstacles(){
   };
 }
 function layout(animate=false){
-  cancelPan();cancelAnimationFrame(frame);
+  cancelPan();frames.cancel(frame);
   if(signal.aborted||suspended)return;
   W=board.clientWidth;if(!W)return;
   dpr=Math.min(3,devicePixelRatio||1);paletteColors();
@@ -438,8 +440,8 @@ const capture=()=>{const a=document.createElement('canvas');a.width=canvas.width
 // Crossfade context only. Stations and bends share a single affine interpolation.
 const start=performance.now(),common=prior.pts.map((p,i)=>p&&a.pts[i]?i:null).filter(i=>i!=null); const trackMap=new Map(prior.tracks.map(e=>[e.i+','+e.j,e])); const shared=a.tracks.filter(e=>trackMap.has(e.i+','+e.j)); if(!common.length){done();return} moving=true;
 function tick(t){ const f=Math.max(0,Math.min(1,(t-start)/480)),v=f*f*f*(10-15*f+6*f*f),mix=(x,y)=>x+(y-x)*v; if(f>=1){done();return} const interp=(x,y)=>x.map((u,k)=>mix(u,y[k])); const pts=[]; for(const i of common)pts[i]=interp(prior.pts[i],a.pts[i]); const tracks=shared.map(e=>{ const p=trackMap.get(e.i+','+e.j); return {...e,sw:mix(p.sw,e.sw),m:e.m?interp(p.m,e.m):null}; }); const h=mix(prior.height,a.height); snapshot={pts,tracks,boxes:[],titles:[],captions:[],rules:[],height:h,labels:[]}; resizeCanvas(h);paint(snapshot,true); if(f<.13||f>.87){ ctx.globalAlpha=f<.13?1-f/.13:(f-.87)/.13; const layer=f<.13?before:after;
-ctx.drawImage(layer,0,0,layer.width/dpr,layer.height/dpr);ctx.globalAlpha=1; } frame=requestAnimationFrame(tick)
-} frame=requestAnimationFrame(tick)
+ctx.drawImage(layer,0,0,layer.width/dpr,layer.height/dpr);ctx.globalAlpha=1; } frame=frames.request(tick)
+} frame=frames.request(tick)
 }
 function hit(e){ if(moving)return; const r=board.getBoundingClientRect(),x=e.clientX-r.x,y=e.clientY-r.y; const contains=([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h; const label=cur.labels.find(contains);if(label)return label.slice(4); const box=cur.boxes.find(contains);if(!box)return; const k=box[4];if(group>=0)return [k,box[5]]; let best=Infinity,j; for(const i of groups[k].ids){ const p=cur.pts[i],d=Math.hypot(p[0]-x,p[1]-y); if(d<best){best=d;j=i} } return [k,best<(k===0||k===solo?15:7)?j:undefined]
 } board.addEventListener('click',e=>{ if(e.detail===0)return; if(moved||moving){e.stopPropagation();return} const h=hit(e);if(h){e.stopPropagation();activate(...h)} },true); board.onpointermove=e=>{ if(e.pointerType==='touch')return; const h=hit(e);canvas.classList.toggle('cursor-interaction',Boolean(h)); if(h)hover(h[1]??groups[h[0]].first,h[0]);else hover(null)
@@ -481,7 +483,7 @@ onActivate(activeSignal=>{
   window.addEventListener('resize',checkSize,{signal:activeSignal});
   palette.addEventListener('change',()=>{dark=palette.matches;delete C.ink;layout()},{signal:activeSignal});
   activeSignal.addEventListener('abort',()=>{
-    suspended=true;resize.disconnect();cancelAnimationFrame(frame);frame=0;
+    suspended=true;resize.disconnect();frames.cancel(frame);frame=0;
     const pointer=drag?.id;cancelPan();
     if(pointer!=null&&board.hasPointerCapture(pointer))board.releasePointerCapture(pointer);
     clearTimeout(previewTimer);previewTimer=null;

@@ -1,3 +1,4 @@
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 
 // Island geometry and camera motion are shared with the original vivia. map.
@@ -168,6 +169,7 @@ font:15px/1.45 system-ui,sans-serif;padding:clamp(4px,1.6vw,12px);color:var(--in
 @media(max-width:600px){#coastzoom footer select{font-size:16px}header small[role=status]{order:2;flex-basis:100%}}
 `;
 function enhance(shadow,map,data,signal){
+const frames=frameScheduler.client('map',signal,()=>!suspended);
 const root=make('section');root.id='coastzoom';
 const labels=make('div','','labels'),canvas=make('canvas'),ctx=canvas.getContext('2d');
 if(!ctx)throw Error('地図を描画できません。');
@@ -660,9 +662,9 @@ function stepDrift(){
     if(m.p!==m.to)moving=true;
     reveal=Math.min(reveal,ramp(.84,1,m.to?m.p:1-m.p));
   }
-  if(moving&&!drift)drift=requestAnimationFrame(()=>{drift=0;paint()});
+  if(moving&&!drift)drift=frames.request(()=>{drift=0;paint()});
 }
-signal.addEventListener('abort',()=>cancelAnimationFrame(drift),{once:true});
+signal.addEventListener('abort',()=>frames.cancel(drift),{once:true});
 function paint(){
 if(!base||!W||signal.aborted||suspended)return;
 stepDrift();
@@ -786,7 +788,7 @@ remember({level,pair:level?pair.ident:'',bay:level===2?bay.title:''});
 }
 function travel(to,started=performance.now()){
 if(to<0||signal.aborted||suspended)return;
-cancelAnimationFrame(frame);
+frames.cancel(frame);
 const start=progress,t0=started,ms=Math.abs(to-start)*(Math.max(start,to)>1?670:940);
 level=to;heading();
 if(to<2)article.hidden=true;
@@ -803,9 +805,9 @@ if(t1>=1){stop();return}
 // Ease in a little earlier for the first descent; keep its duration and smooth endpoints.
 const u=start===0&&to===1?t1+.6*t1*Math.pow(1-t1,10):t1;
 progress=blend(start,to,u*u*u*(10+u*(-15+6*u)));
-paint();frame=requestAnimationFrame(tick);
+paint();frame=frames.request(tick);
 }
-frame=requestAnimationFrame(tick);
+frame=frames.request(tick);
 }
 function enter(o){
 if(frame||level!==0||!o||signal.aborted)return;
@@ -952,8 +954,8 @@ function activateView(activationSignal){
   window.addEventListener('resize',checkSize,{signal:activeSignal});
   palette.addEventListener('change',()=>{dark=palette.matches;colors={};layout()},{signal:activeSignal});
   activeSignal.addEventListener('abort',()=>{
-    suspended=true;resize.disconnect();cancelAnimationFrame(frame);frame=0;
-    cancelAnimationFrame(drift);drift=0;clearTimeout(hoverTimer);
+    suspended=true;resize.disconnect();frames.cancel(frame);frame=0;
+    frames.cancel(drift);drift=0;clearTimeout(hoverTimer);
   },{once:true});
 }
 return activateView;

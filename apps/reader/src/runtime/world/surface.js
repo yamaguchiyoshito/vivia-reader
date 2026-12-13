@@ -1,3 +1,4 @@
+import {frameScheduler} from '../animation/frames.js?v=r04e1';
 import {createAmbientClock,atmosphericState} from '../animation/ambient.js';
 import {readPage,routeExcerpt,sourceURL} from '../../data/articles.js?v=r04c1';
 import {clamp} from './encounter.js';
@@ -11,6 +12,7 @@ export function control(label,icon,action){
 }
 export function setIcon(b,label,icon){b.setAttribute('aria-label',label);b.title=label;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[icon]+'</svg>'}
 export function makeSurface(panel,mode,world,signal,lifecycle){
+ const frames=frameScheduler.client(mode,signal,()=>lifecycle?.active!==false);
  const stage=node('div','world-stage'),canvas=node('canvas'),words=node('div','world-words'),controls=node('div','world-controls'),bottom=node('div','world-bottom'),help=node('p','world-sr');
  stage.dataset.mode=mode;stage.tabIndex=0;stage.setAttribute('role','region');
  stage.setAttribute('aria-label',({wandering:'散策：上下矢印または前後ボタンで進む',shoreline:'波際：言葉が現れる水辺',bottle:'投瓶：漂流する瓶を受け取る'})[mode]);
@@ -26,8 +28,8 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
  function drawable(){return !signal.aborted&&lifecycle?.active!==false&&!panel.hidden&&!document.hidden&&visible}
  function running(){return drawable()&&!paused&&!reduce.matches&&!dialog.open}
  function paint(now=performance.now()){if(signal.aborted||lifecycle?.active===false||panel.hidden||document.hidden||!dimensions())return;render({ctx,W,H,t:clock.seconds,now,staticMode:paused||reduce.matches})}
- function frame(now){raf=0;if(!running()){clock.pause();onStop();return}clock.tick(now);paint(now);raf=requestAnimationFrame(frame)}
- function sync(){if(!started||signal.aborted||lifecycle?.active===false)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())fullscreen.close();if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=requestAnimationFrame(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
+ function frame(now){raf=0;if(!running()){clock.pause();onStop();return}clock.tick(now);paint(now);raf=frames.request(frame)}
+ function sync(){if(!started||signal.aborted||lifecycle?.active===false)return;if(panel.hidden&&dialog.open){dialog.close();return}if(panel.hidden&&fullscreen?.isExpanded())fullscreen.close();if(raf)frames.cancel(raf);raf=0;clock.pause();if(running()){onResume();paint();raf=frames.request(frame)}else{onStop();if(drawable()&&!dialog.open){if(reduce.matches||paused)onStatic();paint()}}}
  // For standalone legacy mounts retain the old hidden-panel observation contract.
  const onActivate=lifecycle?.onActivate??(start=>start(signal));
  function observeSurface(activeSignal){
@@ -39,7 +41,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
   reduce.addEventListener('change',sync,{signal:activeSignal});
   activeSignal.addEventListener('abort',()=>{
    visible=false;io.disconnect();ro.disconnect();mo?.disconnect();
-   if(raf)cancelAnimationFrame(raf);raf=0;clock.pause();onStop();clearReading();
+   if(raf)frames.cancel(raf);raf=0;clock.pause();onStop();clearReading();
    if(dialog.open)dialog.close();
    if(fullscreen?.isExpanded()&&!signal.aborted)fullscreen.close();
   },{once:true});
@@ -62,7 +64,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
   dialog.replaceChildren(h,box,close);showDialog(trigger);close.focus();
  }
  dialog.addEventListener('close',()=>{clearReading();const done=onClose;onClose=null;done?.();const focus=prior;prior=null;if(!panel.hidden){if(focus?.isConnected&&!focus.hidden&&!focus.disabled)focus.focus({preventScroll:true});else stage.focus({preventScroll:true})}sync()},{signal});
- signal.addEventListener('abort',()=>{if(raf)cancelAnimationFrame(raf);clock.pause();clearReading();if(dialog.open)dialog.close()},{once:true});
+ signal.addEventListener('abort',()=>{if(raf)frames.cancel(raf);clock.pause();clearReading();if(dialog.open)dialog.close()},{once:true});
  function start(opts){
   render=opts.render;onStop=opts.onStop??onStop;onResume=opts.onResume??onResume;onStatic=opts.onStatic??onStatic;
   const full=node('button','world-control world-fullscreen');full.type='button';controls.append(full);
