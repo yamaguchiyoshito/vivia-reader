@@ -14,3 +14,11 @@
 ## Exact analysis reuse
 
 `analysis-receipt.json` binds the source bytes, analyzer/runtime and the two output digests. Exact repeat preserves the last observed delta and skips analysis before candidate enumeration. The persist job checks its computation revision and refuses stale results. See [pipeline architecture](../docs/architecture/pipeline-architecture.md).
+
+## Exact candidate index (R06-A)
+
+Candidate enumeration now uses an inverted index of normalized feature → ordered article IDs. Only pairs with at least two distinct common features reach the existing scoring/ranking logic. IDF, cosine summation order, thresholds, graph distance, recency, dormant classifications, output limits and tie order are unchanged. All global document frequencies and connected components are still recomputed on a changed input; this is exact candidate pruning, not approximate nearest-neighbor retrieval or partial incremental analysis.
+
+For N articles, posting storage and per-row counters are O(N + total feature postings); enumeration work is proportional to the upper-triangular posting visits plus the qualifying candidates (and their per-row sort), instead of checking every pair's complete feature sets. Frequent terms or dense common features can still lead to quadratic time and the retained candidate result list can still be quadratic. No approximation or arbitrary term-frequency cutoff is introduced.
+
+The test-only frozen all-pairs analyzer is pinned to 3f249e29e27097024a2f654b5cbe7168dff046a7; differential tests compare complete output on the current public source and deterministic synthetic fixtures with normalized duplicate terms, ties, edges, deletions and time changes. Run `node tools/gardener/benchmark.mjs` for three alternating reference/candidate samples, including 10,000 sparse synthetic articles and a dense case. The existing analysis receipt includes the changed implementation bytes, so it invalidates automatically; no schema or source timestamp changes. [Benchmark source](../tools/gardener/benchmark.mjs).

@@ -1,0 +1,33 @@
+name: Gardener exact performance comparison
+on:
+  pull_request:
+    paths:
+      - 'scripts/knowledge-gardener.mjs'
+      - 'tests/knowledge-gardener.test.mjs'
+      - 'tests/fixtures/gardener-brute-force.mjs'
+      - 'tools/gardener/**'
+      - '.github/workflows/gardener-performance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact reference equivalence
+        run: node --test tests/knowledge-gardener.test.mjs
+      - name: Paired public and synthetic corpus measurements
+        run: node tools/gardener/benchmark.mjs "$RUNNER_TEMP/gardener-comparison.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gardener-comparison
+          path: ${{ runner.temp }}/gardener-comparison.json
+          retention-days: 30
