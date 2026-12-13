@@ -30,6 +30,7 @@ export class GitHubAdapter{
    const metadata={name:r.name,description:r.description??null,language:r.language??null,topics:Array.isArray(r.topics)?[...r.topics].sort():[],default_branch:r.default_branch??null,fork:r.fork===true,archived:r.archived===true,created_at:r.created_at??null,updated_at:r.updated_at??null};
    items.push({external_id:'repo:'+r.id,title:r.name,item_type:'repository_metadata',canonical_url:root,text:JSON.stringify(metadata),created_at:r.created_at??null,modified_at:r.updated_at??null,origin:'unknown'});
    if(!this.readmeRepos.has(r.name))continue;
+   if(typeof r.default_branch!=='string'||!r.default_branch.trim())throw Error('Missing default branch');
    const doc=await this.get('/repos/'+encodeURIComponent(this.owner)+'/'+encodeURIComponent(r.name)+'/readme',{allow404:true});
    if(doc===null){readmes.missing++;continue}
    if(doc.encoding!=='base64'||typeof doc.content!=='string'||!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(doc.sha??'')||typeof doc.path!=='string'||!doc.path||doc.path.split('/').some(p=>p==='.'||p==='..'||!p))throw Error('Unsupported README response');
@@ -39,7 +40,7 @@ export class GitHubAdapter{
    if(bytes.toString('base64')!==b64||bytes.length>512000)throw Error('Invalid README bytes');
    const body=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
    if(!body.trim())throw Error('Empty README');
-   items.push({external_id:'repo:'+r.id+':readme',title:r.name+' README',item_type:'repository_document',canonical_url:root+'/blob/'+encodeURIComponent(r.default_branch??'main')+'/'+doc.path.split('/').map(encodeURIComponent).join('/'),revision:doc.sha,text:body,origin:'unknown'});
+   items.push({external_id:'repo:'+r.id+':readme',title:r.name+' README',item_type:'repository_document',canonical_url:root+'/blob/'+encodeURIComponent(r.default_branch)+'/'+doc.path.split('/').map(encodeURIComponent).join('/'),revision:doc.sha,text:body,origin:'unknown'});
    readmes.found++;
   }
   readmes.not_listed=[...this.readmeRepos].filter(n=>!repos.some(r=>r.name===n)).length;
