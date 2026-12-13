@@ -1,8 +1,8 @@
 // Guard the PIE engineering subtree. This is a narrow allowlist, not a general DLP scanner.
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
-const files=execFileSync('git',['ls-files','-z','pie','tests/pie-evidence.test.mjs','.github/workflows/pie-foundation.yml'],{encoding:'utf8'}).split('\0').filter(Boolean);
-const allowed=/^(pie\/(?:core\/[a-z-]+\.mjs|adapters\/fixture\.mjs|schemas\/contracts\.schema\.json|README\.md)|tests\/pie-evidence\.test\.mjs|\.github\/workflows\/pie-foundation\.yml)$/;
+const files=execFileSync('git',['ls-files','-z','pie','tests/pie-evidence.test.mjs','tests/pie-private-store.test.mjs','.github/workflows/pie-foundation.yml'],{encoding:'utf8'}).split('\0').filter(Boolean);
+const allowed=/^(pie\/(?:core\/[a-z-]+\.mjs|adapters\/(?:fixture|github|cosense-snapshot)\.mjs|schemas\/contracts\.schema\.json|README\.md)|tests\/pie-(?:evidence|private-store)\.test\.mjs|\.github\/workflows\/pie-foundation\.yml)$/;
 const secretPatterns=[/gh[pousr]_[A-Za-z0-9]{30,}/,/github_pat_[A-Za-z0-9_]{30,}/,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/sk-[A-Za-z0-9_-]{30,}/];
 for(const path of files){
  if(!allowed.test(path))throw Error('Unreviewed PIE path: '+path);
