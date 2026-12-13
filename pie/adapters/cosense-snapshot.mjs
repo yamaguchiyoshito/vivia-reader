@@ -21,8 +21,9 @@ export class CosenseSnapshotAdapter{
    });
    if(excerpts.length)withSeeds++;
    const markers=[...new Set(excerpts.flatMap(s=>[...s.text.matchAll(/Observatory-ID:\s*(\d{4}-\d{2}-\d{2}-[GS]\d{2})/g)].map(m=>m[1])))];
+   // A marker identifies a generated segment, not authorship of the entire page.
    const body={title:p.title,tags:p.tags,terms:p.terms,links:p.links,excerpts,excludedReason:p.excludedReason??null};
-   items.push({external_id:'page:'+id,title:p.title,item_type:'cosense_seed_snapshot',canonical_url:'https://scrapbox.io/'+encodeURIComponent(this.project)+'/'+encodeURIComponent(p.title),revision:p.sourceHash,created_at:iso(p.created),modified_at:iso(p.updated),text:JSON.stringify(body),origin:markers.length?'observatory':'unknown',lineage_refs:markers.map(m=>'feedback:'+m)});
+   items.push({external_id:'page:'+id,title:p.title,item_type:'cosense_seed_snapshot',canonical_url:'https://scrapbox.io/'+encodeURIComponent(this.project)+'/'+encodeURIComponent(p.title),revision:p.sourceHash,created_at:iso(p.created),modified_at:iso(p.updated),text:JSON.stringify(body),origin:'unknown',lineage_refs:markers.map(m=>'feedback:'+m)});
   }
   // Completeness here means this local snapshot, not the live project or full body.
   this.coverage={scope:'eligible_pages_in_existing_seed_snapshot',source_as_of:iso(state.asOf),pages:items.length,pages_with_excerpts:withSeeds,full_bodies_included:false,live_project_verified:false,authorship_verified:false};
