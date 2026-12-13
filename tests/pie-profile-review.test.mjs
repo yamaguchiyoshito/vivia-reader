@@ -8,6 +8,10 @@ import {hash,canonical} from '../pie/core/graph-evidence.mjs';
 import {batchFromPilot,batchFromTemporal,emptyReviewLedger,registerReviewBatch,applyReview,projectReview,validateReviewLedger,assertReviewExtension} from '../pie/core/review-engine.mjs';
 import {PrivateStore} from '../pie/core/private-store.mjs';
 import {runLocalReview} from '../pie/core/review-local.mjs';
+import {runLocal} from '../pie/core/sync.mjs';
+import {buildLocalGraph} from '../pie/core/build-graph.mjs';
+import {buildLocalDividualGraph} from '../pie/core/build-dividuals.mjs';
+import {buildLocalTemporalProfile} from '../pie/core/build-temporal.mjs';
 const id=n=>'div_'+String(n).repeat(64),ev=n=>'ev_'+String(n).repeat(64);
 const report={schema_version:1,privacy:'private',review_batch:'fixture-pilot',observed_at:'2026-01-01T00:00:00Z',evidence:[{id:'a',evidence_id:ev(1)},{id:'b',evidence_id:ev(2)}],candidates:[{review_id:'D01',dividual_id:id(1),label:'合成候補A',status:'hypothesis',evidence_ids:['a'],current:'active_candidate',support_units:1},{review_id:'D02',dividual_id:id(2),label:'合成候補B',status:'hypothesis',evidence_ids:['b'],current:'unknown_coverage',support_units:1}],review_events:[]};
 const submission=(batch,submission_id,rows,reviewed_on='2026-01-01')=>({schema_version:1,batch_id:batch.batch_id,submission_id,reviewed_on,actor:'self',decisions:rows.map(([review_id,decision,display_label])=>({review_id,dividual_id:batch.candidates.find(c=>c.review_id===review_id).dividual_id,decision,...(display_label?{display_label}:{})}))});
@@ -84,4 +88,35 @@ test('encrypted local pilot import replays the explicit submission without trust
  }finally{store.close()}
  assert.ok(!readFileSync(join(dir,'review-ledger.enc.json'),'utf8').includes('承認済み候補'));
  assert.equal(JSON.parse(readFileSync(join(dir,a.view_file),'utf8')).projection.counts.confirmed,1);
+});
+
+test('local temporal prepare, accept, rebuild and carry forward without editing observation history',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'pie-review-temporal-fixture-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const k=randomBytes(32),write=(p,v)=>writeFileSync(join(dir,p),JSON.stringify(v),{mode:0o600});
+ const source={source_id:'fixture-chat',provider:'chatgpt',account_id:'fixture-account',person_id:'fixture-person',adapter_id:'chatgpt-export',scope:'restricted',enabled:true,capabilities:{delta:false,deletion:false}};
+ const days=['2026-01-01T00:00:00Z','2026-01-02T00:00:00Z','2026-01-03T00:00:00Z'];
+ const rows=days.map((d,i)=>({id:'c'+i,current_node:'u'+i,mapping:{root:{id:'root',parent:null,message:null},['u'+i]:{id:'u'+i,parent:'root',message:{id:'u'+i,author:{role:'user'},create_time:Date.parse(d)/1000,content:{content_type:'text',parts:['作品制作の場で構造比較を用いた。事例'+i]}}}}}));
+ write('conversations.json',rows);
+ write('sources.json',{schema_version:1,sources:[{source,options:{files:['conversations.json']}}]});
+ write('graph-rules.json',{schema_version:1,terms:[{key:'compare',node_type:'practice',label:'構造比較',aliases:['構造比較']}]});
+ write('dividual-rules.json',{schema_version:1,contexts:[{key:'making',label:'制作',dimension:'activity',aliases:['作品制作の場で']}],expressions:[]});
+ await runLocal(dir,k,{now:()=>days[2]});buildLocalGraph(dir,k,{asOf:days[2]});buildLocalDividualGraph(dir,k,{asOf:days[2]});
+ buildLocalTemporalProfile(dir,k,{asOf:days[2]});
+ const prepared=runLocalReview(dir,k,'--prepare'),view=JSON.parse(readFileSync(join(dir,prepared.view_file),'utf8'));
+ assert.equal(view.batch.candidates.length,1);
+ assert.equal(prepared.counts.unreviewed,1);
+ const b=view.batch,c=b.candidates[0];
+ write('review-decisions.json',submission(b,'local-approve',[[c.review_id,'accept','承認表示名']],'2026-01-03'));
+ const accepted=runLocalReview(dir,k,'--apply');assert.equal(accepted.counts.confirmed,1);
+ assert.deepEqual(runLocalReview(dir,k,'--apply'),accepted);
+ buildLocalTemporalProfile(dir,k,{asOf:'2026-06-01T00:00:00Z'});
+ const next=runLocalReview(dir,k,'--prepare'),v=JSON.parse(readFileSync(join(dir,next.view_file),'utf8'));
+ assert.equal(next.counts.confirmed,1);
+ assert.equal(v.projection.entries[0].activity_state,'unknown_coverage');
+ const store=new PrivateStore(dir,k);
+ try{
+  assert.equal(store.readReviewLedger().events.length,1);
+  const h=store.readTemporalHistory();assert.equal(h.snapshots.length,2);
+  assert.ok(h.snapshots.every(s=>s.profile.entities.every(e=>e.review_status==='hypothesis')));
+ }finally{store.close()}
 });
