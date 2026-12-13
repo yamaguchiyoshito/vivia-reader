@@ -77,3 +77,13 @@ test('relocation preserves module identity, query and untouched code bytes',()=>
   }};
   assert.equal(relocateImports("const load=()=>import('./"+source+"?v=1');",'app.js',dynamic),"const load=()=>import('./a.js?v=1');");
 });
+
+test('relocation supports a scene model re-export and preserves query and module identity',()=>{
+  const source='apps/reader/src/experiences/shoreline/model/geometry.js';
+  const target='apps/reader/src/experiences/shoreline/model/waves.js';
+  const spec='./waves.js?v=1';
+  const layout={files:{[source]:'shoreline-geometry.js',[target]:'shoreline-waves.js'},importRelocations:{
+    [source]:[{sourceSpecifier:spec,publishedSpecifier:'./shoreline-waves.js?v=1'}]
+  }};
+  assert.equal(relocateImports("export {createWaveClock} from '"+spec+"';",source,layout),"export {createWaveClock} from './shoreline-waves.js?v=1';");
+});
