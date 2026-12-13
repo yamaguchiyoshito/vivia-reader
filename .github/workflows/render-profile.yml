@@ -1,0 +1,47 @@
+name: Render hotspot profile
+on:
+  pull_request:
+    paths:
+      - 'tools/render-profile/**'
+      - '.github/workflows/render-profile.yml'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Longer repeated timing and CPU sampling
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check profiling script
+        run: node --check tools/render-profile/world.mjs
+      - name: Stage public artifact
+        run: node tools/build/stage-site.mjs "$RUNNER_TEMP/site"
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Profile ambient scenes
+        env:
+          FULL: ${{ inputs.full || false }}
+        run: |
+          flags=()
+          if [ "$FULL" = true ]; then flags+=(--full); fi
+          node tools/render-profile/world.mjs "$RUNNER_TEMP/site" "$RUNNER_TEMP/render-profile.json" "${flags[@]}"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: render-profile
+          path: ${{ runner.temp }}/render-profile.json
+          retention-days: 30
