@@ -1,0 +1,56 @@
+name: Observatory publication verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'publication/**'
+      - 'scripts/publication-manager.mjs'
+      - 'tests/publication-manager.test.mjs'
+      - '.github/workflows/publication-verification.yml'
+  schedule:
+    - cron: '41 11 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: publication-verification-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/publication-manager.test.mjs
+      - run: node scripts/publication-manager.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publication-ledger
+          path: publication/ledger.json
+          retention-days: 30
+  persist:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: publication-ledger
+          path: publication
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publication/ledger.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Verify Observatory publication state"
+            git push origin HEAD:main
+          fi
