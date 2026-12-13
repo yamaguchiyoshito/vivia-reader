@@ -23,7 +23,7 @@ jobs:
           node-version: '22'
       - name: Stage paired public revisions
         env:
-          BASE_SHA: 01b7182cfdd928612cd5be4c8e99a2459f466189
+          BASE_SHA: 94aea8403f7ce292f3b784347097893db4b7b37f
         run: |
           git worktree add --detach "$RUNNER_TEMP/before-source" "$BASE_SHA"
           (cd "$RUNNER_TEMP/before-source" && node tools/build/stage-site.mjs "$RUNNER_TEMP/before-site")
@@ -34,7 +34,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Compare exact stationary renderer
         env:
-          BASE_SHA: 01b7182cfdd928612cd5be4c8e99a2459f466189
+          BASE_SHA: 94aea8403f7ce292f3b784347097893db4b7b37f
         run: node tools/render-profile/terrain-depth-compare.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/after-site" "$RUNNER_TEMP/terrain-depth-comparison.json" "$BASE_SHA"
       - uses: actions/upload-artifact@v4
         if: success()

@@ -57,7 +57,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r04e2a'),world,mountScene),
+  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a1'),world,mountScene),
   experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),
