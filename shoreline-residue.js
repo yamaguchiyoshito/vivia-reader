@@ -1,17 +1,19 @@
 // Fixed-step, bounded surface-field approximation. No per-frame random particles.
-import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
-import {projectShore,projectedAreaScale} from './shoreline-geometry.js?v=vds0190-dynamic1';
+import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0200-memory1';
+import {projectShore,projectedAreaScale} from './shoreline-geometry.js?v=vds0200-memory1';
 import {clamp,mix,smooth,between,seededRandom} from './world-encounter.js';
-import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0190-dynamic1';
+import {MEMORY_WAVES as D} from './shoreline-memory-tokens.js?v=vds0200-memory1';
+const M=D.fields.film;
 const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=D.fields.normalRange;
 export const decayFor=(seconds,halfLife)=>Math.pow(.5,Math.max(0,seconds)/halfLife);
 export function foamVisibility(density,threshold=.085){
  return smooth((density-threshold)/.61)
 }
-export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desktopGrid[1]){
+export function createSurfaceFields(clock,seed,cols=D.fields.desktopGrid[0],rows=D.fields.desktopGrid[1]){
  if(cols<2||rows<2)throw Error('Invalid shoreline grid');
  const count=cols*rows,dt=1/F.updateHz,dn=(N[1]-N[0])/(rows-1),rng=seededRandom(seed^0x7f1c9),phase=Array.from({length:7},()=>rng()*TAU);
- let foam=new Float32Array(count),next=new Float32Array(count);
+ let foam=new Float32Array(count),next=new Float32Array(count),film=new Float32Array(count),nextFilm=new Float32Array(count);
+ const everWet=new Uint8Array(count),drainage=new Float32Array(cols),filmDryDecay=decayFor(dt,M.halfLifeSeconds[0]),filmWetDecay=decayFor(dt,M.halfLifeSeconds[1]);
  const wet=new Float32Array(count),depth=new Float32Array(count),pattern=new Float32Array(count),texture=new Float32Array(count);
  const front=new Float32Array(cols),velocity=new Float32Array(cols),along=new Float32Array(cols),breakage=new Float32Array(cols),height=new Float32Array(cols),foamDecay=new Float32Array(cols),residualDecay=new Float32Array(cols),wetDecay=new Float32Array(cols);
  for(let i=0;i<cols;i++){
@@ -35,7 +37,7 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
    const s=i/(cols-1),v=clock.sample(s,t);
    front[i]=v.front;velocity[i]=v.flow+(velocity[i]-v.flow)*Math.exp(-dt/D.fields.flowResponseSeconds);
    along[i]=F.advectionAlongMax*.27*Math.sin(s*TAU*.76+t*.16+phase[1])*(.35+.65*v.breaking);
-   breakage[i]=v.breaking;height[i]=v.height
+   breakage[i]=v.breaking;height[i]=v.height;drainage[i]=clamp(M.drainSpeed[0]+Math.max(0,-velocity[i])*M.flowCoupling,...M.drainSpeed)
   }
  }
  function sourceAt(k,d,b){
@@ -52,7 +54,7 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const k=j*cols+i,n=N[0]+j*dn,d=front[i]-n;
   depth[k]=Math.max(0,d);
-  wet[k]=d>=0?1:clamp(1-(n-front[i])/.045,0,1)*.62;
+  wet[k]=d>=0?1:clamp(1-(n-front[i])/.045,0,1)*.62;everWet[k]=d>=0?1:0;
   foam[k]=clamp(sourceAt(k,d,breakage[i])*1.48,0,1)
  }
  function spawnThrough(t){
@@ -79,12 +81,24 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
    const n=N[0]+j*dn;
    for(let i=0;i<cols;i++){
     const k=j*cols+i,d=front[i]-n,submerged=d>0;
-    depth[k]=Math.max(0,d);
-    const w=wet[k];wet[k]=submerged?Math.min(1,w+(1-w)*.16):w*wetDecay[i];
+    const previousDepth=depth[k],w=wet[k];depth[k]=Math.max(0,d);
+    if(submerged)everWet[k]=1;
+    // First-order conservative upwind transport toward the sea, with a local sink.
+    // No direct film generation on never-inundated ground. Rewetting merges into the main water.
+    let residual=0;
+    if(!submerged&&everWet[k]){
+     const cfl=clamp(drainage[i]*dt/dn,0,.95),up=j<rows-1?film[k+cols]:0;
+     residual=(film[k]*(1-cfl)+up*cfl)*mix(filmDryDecay,filmWetDecay,w);
+     if(previousDepth>0)residual=Math.max(residual,mix(...M.initialThickness,.36+.64*pattern[k]));
+     residual=clamp(residual,0,M.maxThickness)
+    }
+    nextFilm[k]=residual;
+    wet[k]=submerged?Math.min(1,w+(1-w)*.16):Math.max(w*wetDecay[i],smooth(residual/M.maxThickness)*.7);
     // Follow moving water only while submerged. Exposed foam is anchored.
+    const draining=!submerged&&residual>=M.visibleThreshold;
     const x=submerged?i-along[i]*dt*(cols-1):i;
-    const y=submerged?j-velocity[i]*dt/dn:j;
-    let adv=submerged?sampleFoam(x,y):foam[k];
+    const y=submerged?j-velocity[i]*dt/dn:draining?j+drainage[i]*M.foamMobility*dt/dn:j;
+    let adv=submerged||draining?sampleFoam(x,y):foam[k];
     const src=sourceAt(k,d,breakage[i]);
     if(adv>.00005||src>0){
      const left=foam[k-(i>0?1:0)],right=foam[k+(i<cols-1?1:0)],up=foam[k-(j>0?cols:0)],down=foam[k+(j<rows-1?cols:0)];
@@ -97,12 +111,16 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
     next[k]=clamp(adv,0,1)
    }
   }
-  [foam,next]=[next,foam];
+  [foam,next]=[next,foam];[film,nextFilm]=[nextFilm,film];
   for(let i=marks.length-1;i>=0;i--){
    const m=marks[i],age=t-m.born;if(age>=m.life){marks.splice(i,1);continue}if(age<0)continue;
    const col=Math.min(cols-1,Math.max(0,Math.round(m.s*(cols-1))));
    if(m.n<=front[col]-.002){m.anchored=false;m.s=clamp(m.s+along[col]*dt*.65,.005,.995);m.n+=velocity[col]*dt*.62}
-   else if(age>.3)m.anchored=true
+   else {
+    const j=clamp(Math.round((m.n-N[0])/dn),0,rows-1);
+    if(film[j*cols+col]>=M.visibleThreshold){m.anchored=false;m.n-=drainage[col]*M.foamMobility*dt}
+    else if(age>.3)m.anchored=true
+   }
   }
   // Bound visible and queued material marks, retaining the most recent ones.
   while(marks.length>D.fields.maxDetachedMarks)marks.shift();
@@ -119,10 +137,10 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
   })
  }
  function stats(){
-  let white=0,maxFoam=0,maxWet=0;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-   const k=j*cols+i,v=foam[k];maxFoam=Math.max(maxFoam,v);maxWet=Math.max(maxWet,wet[k]);
+  let white=0,maxFoam=0,maxWet=0,maxFilm=0,filmArea=0;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const k=j*cols+i,v=foam[k];maxFoam=Math.max(maxFoam,v);maxWet=Math.max(maxWet,wet[k]);maxFilm=Math.max(maxFilm,film[k]);if(film[k]>=M.visibleThreshold)filmArea++;
    if(foamVisibility(v)>=.6){const s=i/(cols-1),n=N[0]+j*dn,p=projectShore(s,n);if(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)white+=projectedAreaScale(s,n)*(N[1]-N[0])/count}
-  }return{whiteAreaRatio:white,maxFoam,maxWet,marks:marks.length,steps:step}
+  }return{whiteAreaRatio:white,maxFoam,maxWet,maxFilm,filmCellRatio:filmArea/count,marks:marks.length,steps:step}
  }
- return{cols,rows,nRange:N,front,velocity,along,breakage,height,depth,wet,texture,pattern,get foam(){return foam},get revision(){return revision},get time(){return step*dt},advance,visibleMarks,stats};
+ return{cols,rows,nRange:N,front,velocity,along,breakage,height,depth,wet,texture,pattern,get foam(){return foam},get film(){return film},everWet,drainage,get revision(){return revision},get time(){return step*dt},advance,visibleMarks,stats};
 }

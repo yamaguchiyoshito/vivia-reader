@@ -42,7 +42,7 @@ function loadRelations() {
 
 const worldTabs = {
   wandering: () => import('./wandering.js?v=vds0150-landscape5'),
-  shoreline: () => import('./shoreline.js?v=vds0190-dynamic1')
+  shoreline: () => import('./shoreline.js?v=vds0200-memory1')
 };
 let worldModel;
 function loadWorld(){

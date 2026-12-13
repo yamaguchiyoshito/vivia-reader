@@ -1,7 +1,7 @@
 import {seededRandom,between,clamp,sampleBottle,smooth} from './world-encounter.js';
-import {projectShore,projectLength,normalAtY,unprojectShore} from './shoreline-geometry.js?v=vds0190-dynamic1';
-import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0190-dynamic1';
-import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0190-dynamic1';
+import {projectShore,projectLength,normalAtY,unprojectShore} from './shoreline-geometry.js?v=vds0200-memory1';
+import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0200-memory1';
+import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0200-memory1';
 // VDS 0.19.0. The shared ground plane and physical size are unchanged.
 export const DRIFT={initial:[30,60],quiet:[90,210],travel:[35,80],dwell:[40,90],release:[2,4]};
 // One fixed scene dimension, projected with the same inverse depth as the sea.

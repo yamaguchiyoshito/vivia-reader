@@ -1,23 +1,26 @@
 // Selective realism: translucent shallow water, damp sand, coherent foam and a few individual bubbles.
-import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
-import {perspective,projectShore,unprojectShore,projectLength,visibleSpan} from './shoreline-geometry.js?v=vds0190-dynamic1';
-import {foamVisibility} from './shoreline-residue.js?v=vds0190-dynamic1';
+import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0200-memory1';
+import {perspective,projectShore,unprojectShore,projectLength,visibleSpan} from './shoreline-geometry.js?v=vds0200-memory1';
+import {foamVisibility} from './shoreline-residue.js?v=vds0200-memory1';
 import {clamp,mix,smooth} from './world-encounter.js';
-import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0190-dynamic1';
+import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0200-memory1';
 const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const C=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,rgb(v)]));
 const color=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
 const pack=(r,g,b)=>(0xff000000|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const css=(c,a)=>'rgba('+c.map(Math.round).join(',')+','+a+')';
-export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0]){
- const wet=smooth(w),film=smooth(d/.027),water=smooth((d-.006)/.145),deep=smooth((d-.11)/.23);
+export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],residualFilm=0){
+ const wet=smooth(w),film=smooth(d/.027),residual=smooth(residualFilm/.012)*(1-smooth(d/.006)),water=smooth((d-.006)/.145),deep=smooth((d-.11)/.23);
  // Damp sand remains visible through the thinnest water film.
  const shade=1.6*(texture-.5),alpha=foamVisibility(f,foamThreshold)*(.86+.10*smooth(f));
  const inside=smooth((f-.20)/.60),foamTone=.09+.07*(1-inside)+.055*(texture-.5);
  for(let k=0;k<3;k++){
   let sand=mix(C.drySand[k],C.wetSand[k],wet)+shade;
   let base=mix(sand,C.thinFilm[k],film*.44);
+  // Residual liquid is a reflective tint over wet sand, not another white boundary.
+  const sheen=mix(C.shallowWater[k],C.thinFilm[k],.24+.28*texture);
+  base=mix(base,sheen,residual*(.46+.23*texture));
   base=mix(base,C.shallowWater[k],water);
   base=mix(base,C.deepWater[k],deep);
   const white=mix(C.foam[k],C.foamShade[k],clamp(foamTone,.02,.23));
@@ -48,7 +51,7 @@ export function createShoreRenderer(){
   }
  }
  function raster(field){
-  const {cols,foam,wet,depth,texture}=field;
+  const {cols,foam,wet,depth,texture,film}=field;
   let threshold=.085,area=0;
   for(let pass=0;pass<5;pass++){
    area=0;for(let i=0;i<grid.length;i++)if(foamVisibility(foam[i],threshold)>.60)area+=weights[i];
@@ -56,7 +59,7 @@ export function createShoreRenderer(){
   }
   whiteArea=area;
   const out=[0,0,0];
-  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out);grid[i]=pack(...out)}
+  for(let i=0;i<grid.length;i++){surfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,out,film[i]);grid[i]=pack(...out)}
   const {index,u,v,fade,air}=map;
   for(let k=0;k<pixels.length;k++){
    const i=index[k],p=grid[i],q=grid[i+1],r=grid[i+cols],s=grid[i+cols+1],a=u[k],b=v[k],z=fade[k];
