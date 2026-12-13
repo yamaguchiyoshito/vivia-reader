@@ -17,3 +17,6 @@
 .shore-drift-bottle .bottle-water-film{opacity:var(--bottle-wet,0);pointer-events:none}
 
 .shore-drift-bottle .shore-bottle-film{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.shore-drift-bottle .bottle-water-film{opacity:0}
+
+/* The upper edge is the viewport boundary, not the source of a fade-in. */
+.world-stage[data-mode=shoreline]{overflow:hidden}

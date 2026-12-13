@@ -1,6 +1,6 @@
 // VDS-WLD-139/141: words are anchored by an exposure event; physical RNG is independent.
-import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0160-shore1';
-import {createWaveClock,projectShore} from './shoreline-geometry.js?v=vds0160-shore1';
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
+import {createWaveClock,projectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
 import {smooth,choose,seededRandom} from './world-encounter.js';
 export function shoreOpacity(age){
  if(age<0)return 0;

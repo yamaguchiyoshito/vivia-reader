@@ -1,20 +1,18 @@
 import {seededRandom,between,clamp,sampleBottle,smooth} from './world-encounter.js';
-import {projectShore,perspective,unprojectShore} from './shoreline-geometry.js?v=vds0160-shore1';
-// VDS 0.17.0 6f139c858bad69c529c87c709438a56a1bc0fd00
+import {projectShore,projectLength,normalAtY,unprojectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
+import {SPATIAL_SPEC as V} from './shoreline-spatial-tokens.js?v=vds0180-spatial1';
+// VDS 0.18.0 common depth projection. Existing timing and identity retained.
 export const DRIFT={initial:[30,60],quiet:[90,210],travel:[35,80],dwell:[40,90],release:[2,4]};
-// Size follows the existing perspective; give nearby bottles more visual presence.
-export function bottleLength(W,s,a){
- const q=smooth(clamp(a,0,1)),sizeBoost=1.18+.22*q;
- return (18+58*q)*sizeBoost*clamp(W/900,.72,1.2)*perspective(s)
-}
+// One fixed scene dimension, projected with the same inverse depth as the sea.
+export function bottleLength(W,H,s,n){return projectLength(W,H,s,n)}
 export function createShoreDrift(world,waves,seed){
  const rng=seededRandom(seed^0x726af1),content=seededRandom(seed^0x197fd),recent=[];
- let phase='quiet',due=between(DRIFT.initial,rng),last=0,id=null,s=.65,n=-.28,angle=62,travel=60,born=0,stranded=0,dwell=60,held=false,releaseStart=0,releaseDuration=3,serial=0;
+ let phase='quiet',due=between(DRIFT.initial,rng),last=0,id=null,s=.65,n=-.28,angle=62,travel=60,approachRate=.05,born=0,stranded=0,dwell=60,held=false,releaseStart=0,releaseDuration=3,serial=0;
  function spawn(t,instant=false){
   const a=sampleBottle(world,recent,content);if(!a){due=t+between(DRIFT.quiet,rng);return}
   id=a.id;recent.push(id);if(recent.length>Math.min(12,Math.max(1,world.pages.length-1)))recent.shift();
   serial++;s=.24+rng()*.47;travel=between(DRIFT.travel,rng);dwell=between(DRIFT.dwell,rng);born=t;
-  const f=waves.sample(s,t);n=instant?f.front+.009:f.front-.28;phase=instant?'stranded':'drifting';stranded=t;held=false
+  const f=waves.sample(s,t);n=instant?f.front+.009:normalAtY(s,V.entryCenterRatio);approachRate=Math.log((Math.max(0,-n)+V.drift.approachFloor)/V.drift.approachFloor)/travel;phase=instant?'stranded':'drifting';stranded=t;held=false
  }
  function finish(t){id=null;phase='quiet';held=false;due=t+between(DRIFT.quiet,rng)}
  function advance(t){
@@ -24,10 +22,10 @@ export function createShoreDrift(world,waves,seed){
    if(held||phase==='open'){if(phase==='stranded')stranded+=dt;continue;}
    const f=waves.sample(s,last);
    if(phase==='drifting'){
-    const depth=f.front-n,approach=.28/travel;
-    // Shoreward transport persists through the short oscillatory return flow.
+    const depth=f.front-n,approach=approachRate*(Math.max(0,-n)+V.drift.approachFloor);
+    // Offshore drift slows toward the shallows; waves couple strongly only near shore.
     s=clamp(s+Math.sin(last*.19+s*5)*.0015*dt,.16,.82);
-    n+=dt*(approach*(.52+.48*smooth(depth/.045))+f.velocity*.87);
+    n+=dt*(approach+f.velocity*.87*Math.exp(-Math.max(0,depth)/V.drift.waveCouplingDepth));
     if(n>=f.front-.001){n=f.front+.003;phase='stranded';stranded=last}
    }else if(phase==='stranded'){
     if(last-stranded>=dwell&&f.front>n+.006&&f.velocity>0){phase='releasing';releaseStart=last;releaseDuration=between(DRIFT.release,rng)}
@@ -39,7 +37,7 @@ export function createShoreDrift(world,waves,seed){
  }
  function receive(t,instant=false){if(phase==='quiet'&&instant)spawn(t,true);if(!id||!['drifting','stranded'].includes(phase))return null;phase='open';return world.byId.get(id)}
  function release(t,instant=false){if(!id)return;if(instant){finish(t);return}held=false;phase='releasing';releaseStart=t;releaseDuration=between(DRIFT.release,rng)}
- function pose(W,H,t){const p=projectShore(s,n,W,H),f=waves.sample(s,t),a=clamp(1-(f.front-n)/.28,0,1),length=bottleLength(W,s,a),depth=f.front-n,wet=smooth((depth+.004)/.025),bob=wet*Math.sin(t*1.7+s*9)*1.3;return{x:p.x,y:p.y+bob,length,wet,depth,angle:angle+wet*8*Math.sin(t*.7+s*5),opacity:phase==='releasing'?1-.7*clamp((t-releaseStart)/releaseDuration,0,1):1}}
+ function pose(W,H,t){const p=projectShore(s,n,W,H),f=waves.sample(s,t),length=bottleLength(W,H,s,n),depth=f.front-n,wet=smooth((depth+.004)/.025),bob=wet*Math.sin(t*1.7+s*9)*1.3*p.scale;return{x:p.x,y:p.y+bob,length,wet,depth,scale:p.scale,angle:angle+wet*8*Math.sin(t*.7+s*5),opacity:phase==='releasing'?1-.7*clamp((t-releaseStart)/releaseDuration,0,1):1}}
  return{advance,receive,release,pose,hold(v){held=v},get phase(){return phase},get serial(){return serial},get id(){return id},get s(){return s},get n(){return n}};
 }
 export const BOTTLE_SVG='<svg viewBox="-30 -60 60 120" aria-hidden="true"><defs><linearGradient id="shore-drift-glass"><stop stop-color="#709683" stop-opacity=".8"/><stop offset=".22" stop-color="#d4e3d0" stop-opacity=".85"/><stop offset=".55" stop-color="#e3e8d6" stop-opacity=".38"/><stop offset="1" stop-color="#83a590" stop-opacity=".8"/></linearGradient></defs><path d="M-8 -43H8V-26Q8 -19 18 -14Q23 -10 23 -2V39Q23 46 15 46H-15Q-23 46 -23 39V-2Q-23 -10 -18 -14Q-8 -19 -8 -26Z" fill="url(#shore-drift-glass)" stroke="#749783" stroke-width="1.1"/><rect x="-7" y="-51" width="14" height="12" rx="2" fill="#A89B7D"/><path d="M-12 -3Q0 -5 11 -3L11 34Q0 37 -12 34Z" fill="#EAE3C9" opacity=".88"/><path d="M-18 2V36M17 3V34M-16 40Q0 45 16 40" stroke="#F7F8EF" stroke-width="1.4" fill="none" opacity=".8"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19V39Q23 46 15 46H-15Q-23 46-23 39Z" fill="#AFC8B7" fill-opacity=".42"/><path class="bottle-water-film" d="M-23 19Q-5 15 23 19" fill="none" stroke="#F5F5ED" stroke-width="1.1" stroke-opacity=".65"/></svg>';
@@ -57,7 +55,7 @@ export function paintBottleForeground(canvas,W,H,p,field){
   const half=ly< -26?8:ly< -14?8+(ly+26)/12*10:23;
   if(ly< -43||ly>46||Math.abs(lx)>half)continue;
   const q=unprojectShore(p.x+dx,p.y+dy,W,H),i=Math.max(0,Math.min(cols-1,Math.round(q.s*(cols-1)))),j=Math.max(0,Math.min(rows-1,Math.round((q.n-nRange[0])/(nRange[1]-nRange[0])*(rows-1))));
-  const depth=front[i]-q.n,water=smooth((depth+.0015)/.018),lower=smooth((ly+9)/43),white=smooth((foam[j*cols+i]-.18)/.55)*water*lower;
+  const depth=front[i]-q.n,water=smooth((depth+.0015)/.018),lower=smooth((ly+9)/43),white=(q.n>=nRange[0]&&q.n<=nRange[1]?smooth((foam[j*cols+i]-.18)/.55):0)*water*lower;
   const alpha=water*lower*.25+white*.42;if(alpha<.005)continue;
   const k=(y*res+x)*4;image.data[k]=Math.round(177+72*white);image.data[k+1]=Math.round(202+46*white);image.data[k+2]=Math.round(186+52*white);image.data[k+3]=Math.round(alpha*255);
  }

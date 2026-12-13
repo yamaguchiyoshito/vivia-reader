@@ -155,3 +155,8 @@ Owner explicitly requested Pages publication. Revision 2 passed full candidate C
 ### Shoreline Drift — revision 4, bottle size
 
 Increase visible bottle length by a smooth factor of 1.18 at far distance to 1.40 at arrival (1.29 at midpoint), at the owner's request. Preserve trajectory, timing, perspective and article identity. The existing hit target (minimum 44 CSS px), foreground water mask, contact shadow and article exclusion rectangle all derive from the same enlarged pose length. This reader-specific tuning takes precedence over the initial size guidance in the VDS profile; no design-system release or other motif changes. Regression checks include the size curve at 390/768/1440 CSS px. Actual perceived size awaits user review.
+
+
+## Shoreline Spatial Coherence — v0.18.0 candidate
+
+The shore is a fixed rectified perspective ground plane. Z=1/(B(s)+.16)-1.25*n, X=(s-.5)/(B(s)+.16); x/W=.5+X/Z and y/H=-.16+1/Z. n is a camera-depth scene coordinate, not metres or an exact shoreline-normal coordinate. Existing shore base and nearshore field are retained; inverse mapping and a continuous offshore wave train use the common projection. Bottle starts fully above the viewport, and its constant scene length projects as min(.20W,.18H)/Z, independent of runup and elapsed time. Offshore transport is approximate and slows toward the shallows. Offscreen bottles are not focusable. User's earlier enlargement is superseded by a shared physical size calibration. No other motif is changed. Automated and human review remain distinct.

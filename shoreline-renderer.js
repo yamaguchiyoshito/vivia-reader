@@ -1,7 +1,7 @@
 // Selective realism: translucent shallow water, damp sand, coherent foam and a few individual bubbles.
-import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0160-shore1';
-import {coastBase,perspective,projectShore} from './shoreline-geometry.js?v=vds0160-shore1';
-import {foamVisibility} from './shoreline-residue.js?v=vds0160-shore1';
+import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0180-spatial1';
+import {coastBase,perspective,projectShore} from './shoreline-geometry.js?v=vds0180-spatial1';
+import {foamVisibility} from './shoreline-residue.js?v=vds0180-spatial1';
 import {clamp,mix,smooth} from './world-encounter.js';
 const TAU=Math.PI*2,P=L.palette,F=L.fields;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
