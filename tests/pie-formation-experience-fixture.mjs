@@ -30,3 +30,9 @@ export function addUnprocessedFixture(dir,key){
  const store=new PrivateStore(dir,key);
  try{store.put(rec('pending','2017-01-01','garden topic pending',later));store.commit({source_id:source.source_id,status:'partial',complete:false,cursor:null,count:1,inserted:1,observed_at:later})}finally{store.close()}
 }
+
+export function populateSemanticLinks(dir,key,recordedAt){
+ const store=new PrivateStore(dir,key);
+ const rules={schema_version:1,scopes:[{key:'garden',label:'合成の探究経路',bridges:[{key:'purpose',kind:'purpose',from_key:'object:garden',to_key:'objective:collect',max_gap_days:3650,rationale:'Synthetic association'},{key:'execution',kind:'execution',from_key:'method:compare',to_key:'commitment:build',max_gap_days:365,rationale:'Synthetic association'}]}]};
+ try{return store.buildFormationLinks({sources:[source],rules,recordedAt})}finally{store.close()}
+}

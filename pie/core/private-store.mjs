@@ -24,6 +24,8 @@ import {prioritizeFormationReview} from './formation-review-priority.mjs';
 
 import {buildFormationTemporalLinks,emptyTemporalLinkHistory,validateTemporalLinkHistory,appendTemporalLinkHistory} from './formation-temporal-linking.mjs';
 
+import {emptyLinkReviewLedger,validateLinkReviewLedger,applyLinkReview} from './formation-link-review.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -382,6 +384,19 @@ export class PrivateStore{
   if(next!==old)atomicWrite(this.#dir,join(this.#dir,'formation-links.enc.json'),seal(next,this.#key,Buffer.from('PIE formation links v1')));
   const links=profile.views.retrospective.links;
   return {inserted:next!==old,snapshots:next.snapshots.length,scopes:profile.views.retrospective.scopes.length,links:links.length,distinct_unit_links:links.filter(e=>e.independence==='distinct_support_units').length,shared_or_unresolved_links:links.filter(e=>e.independence==='shared_or_unresolved_unit').length,known_at_cutoff_links:profile.views.known_at_cutoff.links.length,undated_records:profile.coverage.undated_records};
+ }
+ readFormationLinkReviewLedger(){
+  this.#check();const path=join(this.#dir,'formation-link-review.enc.json');
+  if(!lstatOrNull(path))return emptyLinkReviewLedger();
+  return validateLinkReviewLedger(unseal(readSecure(path),this.#key,Buffer.from('PIE formation link review v1')),this.readFormationLinkHistory({allowStale:true}));
+ }
+ applyFormationLinkReview(submission,recordedAt){
+  this.#check();
+  // Require a fresh signal parent and a full latest link view for writes.
+  const history=this.readFormationLinkHistory(),old=this.readFormationLinkReviewLedger(),next=applyLinkReview(old,history,submission,recordedAt);
+  if(next===old)return {inserted:false};
+  atomicWrite(this.#dir,join(this.#dir,'formation-link-review.enc.json'),seal(next,this.#key,Buffer.from('PIE formation link review v1')));
+  return {inserted:true};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }

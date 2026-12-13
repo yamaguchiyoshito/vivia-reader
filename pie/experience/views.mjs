@@ -58,6 +58,7 @@ export function renderDetail(target,d,{openEvidence,moveEdges}){
   i.append(el('h3',edgeLabel(e.kind)),diagram,notice(e.shared.join(' / ')),evidenceButton(e.signal_refs,openEvidence));gene.append(i)}
  if(!d.genealogy.edges.total)gene.append(notice('この時点で表示可能な系譜関係は未観測。'));
  gene.append(pager(d.genealogy.edges,moveEdges));target.replaceChildren(head,time,obj,changes,proto,gene);
+ if(d.semantic_overlay){const overlay=section('本人採用済みの意味的接続');overlay.append(notice('現在の同一シグナル版における補助経路。形成条件・分人IDは変更しません。'),notice(d.semantic_overlay.components+' 経路 / '+d.semantic_overlay.accepted_links+' 接続 / '+d.semantic_overlay.distinct_unit_links+' 独立単位間 / '+d.semantic_overlay.shared_or_unresolved_links+' 共有・未解決単位間'));for(const r of d.semantic_overlay.items)overlay.append(linkCard(r));if(d.semantic_overlay.accepted_links>d.semantic_overlay.items.length)overlay.append(notice('先頭20件を表示。意味的接続タブで全件を確認できます。'));target.append(overlay)}
 }
 export function renderEvidence(target,result,move){
  const nodes=[];
@@ -114,4 +115,53 @@ export function renderReviews(target,r,{filter,setFilter,move,openEvidence,submi
  }
  if(!r.claims.total)s.append(notice('該当する主張はありません。'));
  s.append(pager(r.claims,move));target.replaceChildren(s);
+}
+
+
+const linkKind=x=>({purpose:'目的との関連',approach:'方法との関連',execution:'実践との関連',objective_evolution:'目的変容候補',method_continuity:'方法の継続候補',context_transfer:'文脈の転用候補'}[x]??x);
+function linkCard(r){
+ const i=el('article',null,'item semantic-link-card'),diagram=el('div',null,'edge-diagram');
+ for(const [j,n] of [r.from,r.to].entries()){
+  if(j)diagram.append(el('span','→','edge-arrow'));
+  const box=el('div',null,'edge-node');box.append(el('p',date(n.source_version_at),'date'),el('strong',n.label),notice(n.axis));diagram.append(box);
+ }
+ i.append(tag(statusLabel(r.status)),el('h3',linkKind(r.kind)),notice(r.scope_label+' / '+r.gap_days+' 日 / '+(r.independence==='distinct_support_units'?'独立単位間':'共有・未解決単位間（独立根拠ではない）')),diagram,notice(r.provenance.rationale));
+ const detail=el('details');detail.append(el('summary','両端の原文根拠'));
+ for(const n of [r.from,r.to])detail.append(el('h4',date(n.source_version_at)+' · '+n.label),el('blockquote',n.anchor.quote),notice(n.anchor.evidence_id+' / '+n.anchor.segment_id+' ['+n.anchor.start+'–'+n.anchor.end+']'));
+ i.append(detail);
+ const report=r.review_of_current_revision??r.latest_review;
+ if(report){i.append(notice('本人の判断：'+statusLabel(report.status)+' / '+date(report.reviewed_at)+(r.review_of_current_revision?'':'（以前の改訂）')));if(report.note)i.append(el('p',report.note));if(report.correction)i.append(el('blockquote',report.correction))}
+ return i;
+}
+function linkReviewForm(r,submit){
+ const form=el('form',null,'review-form semantic-review-form'),decision=el('select'),note=el('textarea'),correction=el('textarea'),consent=el('input'),save=el('button','接続の判断を保存');
+ for(const [v,t] of [['','判断を選択'],['accept','承認'],['revise','訂正'],['hold','保留'],['reject','棄却']]){const o=el('option',t);o.value=v;decision.append(o)}
+ decision.required=true;note.maxLength=4000;correction.maxLength=4000;consent.type='checkbox';consent.required=true;save.type='submit';
+ const correctionField=field('本人の訂正・異なる解釈',correction);correctionField.hidden=true;
+ decision.addEventListener('change',()=>{correctionField.hidden=decision.value!=='revise';correction.required=decision.value==='revise'});
+ const confirm=el('label','本人の明示的な判断として記録する');confirm.prepend(consent);
+ form.append(field('判断',decision),field('補足（任意）',note),correctionField,confirm,save);
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;save.disabled=true;
+  try{await submit({link_ref:r.link_ref,revision_ref:r.revision_ref,decision:decision.value,note:note.value.trim()||null,correction:decision.value==='revise'?correction.value.trim():null})}finally{save.disabled=false}
+ });
+ return form;
+}
+export function renderLinkReviews(target,catalog,r,{snapshot,mode,filter,scope,setSnapshot,setMode,setFilter,setScope,move,submit}){
+ const s=section('意味的接続の探索・本人レビュー');s.append(notice('資料間の関連を検証します。承認は関係の本人評価であり、因果や人格形成の確定ではありません。'));
+ if(!r){s.append(notice('接続履歴がありません。ローカルで build-formation-links.mjs を実行してください。'));target.replaceChildren(s);return}
+ const controls=el('div',null,'review-controls'),makeSelect=(name,values,current,change)=>{
+  const n=el('select');n.id=name;
+  for(const [v,t] of values){const o=el('option',t);o.value=v;n.append(o)}n.value=current;n.addEventListener('change',()=>change(n.value));return n;
+ };
+ controls.append(field('接続の保存時点',makeSelect('link-snapshot',catalog.snapshots.map(x=>[x.snapshot_ref,x.recorded_at.slice(0,19).replace('T',' ')+' UTC / 資料 '+date(x.source_cutoff)]),snapshot,setSnapshot)),field('時間軸',makeSelect('link-clock',[['retrospective','現在から見た接続'],['known_at_cutoff','当時取得済みの根拠のみ']],mode,setMode)),field('対象範囲',makeSelect('link-scope',[['','すべて'],...r.scopes.map(x=>[x.key,x.label])],scope??'',v=>setScope(v||null))),field('状態',makeSelect('link-filter',[['pending','要判断'],['all','すべて'],['accepted_by_self','本人承認'],['needs_revalidation','再確認'],['unreviewed','未レビュー'],['revision_requested','訂正あり'],['held','保留'],['rejected','棄却']],filter,setFilter)));
+ s.append(controls,notice((r.writable?'現在の接続改訂に判断を記録可能':'閲覧専用')+' / レビュー時点 '+(r.review_through==='latest'?'最新':r.review_through)+' / 今回未生成の既往判断 '+r.not_emitted_count+' 件'),notice(Object.entries(r.counts).map(([k,v])=>statusLabel(k)+' '+v+' 件').join(' / ')||'対象なし'));
+ const c=section('採用済みの接続経路');
+ c.append(notice('承認された接続だけを連結。独立根拠の件数や形成条件は変更しません。'));
+ for(const x of r.components.items)c.append(el('p',date(x.first_version_at)+' 〜 '+date(x.last_version_at)+' / '+x.link_refs.length+' 接続 / '+x.independent_units+' 根拠単位 / '+x.axes.join(' · ')));
+ if(!r.components.total)c.append(notice('採用済み経路はまだありません。'));
+ if(r.components.total>r.components.items.length)c.append(notice('先頭20 / '+r.components.total+' 経路を表示。'));s.append(c);
+ for(const row of r.rows.items){const i=linkCard(row);if(r.writable)i.append(linkReviewForm(row,submit));s.append(i)}
+ if(!r.rows.total)s.append(notice('該当する接続はありません。'));
+ s.append(pager(r.rows,move));target.replaceChildren(s);
 }
