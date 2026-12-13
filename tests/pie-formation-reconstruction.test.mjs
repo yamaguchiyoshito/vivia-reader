@@ -44,6 +44,8 @@ test('annotated timeline: emergence, recurring objectives, practice gate and obj
  assert.ok(last.change_candidates.some(c=>c.window_days===90&&c.divergence>0.9));
  assert.equal(x.prefixes[2].known_at_cutoff.tracks.length,0);
  assert.ok(x.event_proposals.some(e=>e.event_type==='DIVIDUAL_FORMED'&&e.assertion_type==='inference'&&e.valid_time.from===null));
+ const origin=x.event_proposals.find(e=>e.event_type==='INTEREST_EMERGED');
+ assert.deepEqual(origin.evidence_anchors.map(a=>a.evidence_id),[base[0].evidence_id]);
 });
 test('source cutoffs exclude future revisions, missing dates, semantic hindsight and future duplicate bridges',()=>{
  const initial=build(base);
@@ -67,7 +69,7 @@ test('current profile changes backward search, never the forward prefixes; disag
  assert.deepEqual(x.prefixes,forward.prefixes);
  assert.deepEqual(x.current,forward.current);
  assert.ok(x.backward[0].matches.some(m=>m.evidence_ref===base[0].evidence_id&&m.kind==='object_only_candidate'));
- assert.ok(x.reconciliation.some(r=>r.kind==='convergent_candidate'));
+ assert.ok(x.reconciliation.some(r=>r.kind==='convergent_candidate'&&r.convergent_candidate_refs.length===1));
  assert.ok(x.reconciliation.some(r=>r.kind==='partial_or_competing_hypothesis'));
  assert.throws(()=>build(base,{dividual:{...d,corpus_hash:'0'.repeat(64)}}));
 });

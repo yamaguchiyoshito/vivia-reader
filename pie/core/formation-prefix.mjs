@@ -23,7 +23,7 @@ function group(xs,fn){
 function uniqueSignals(xs){return [...new Map(xs.map(s=>[ref(s),s])).values()]}
 function support(rows){
  const byUnit=group(rows,r=>r.unit);
- const dates=[...byUnit.values()].map(rs=>Math.min(...rs.map(r=>r.at))).sort((a,b)=>a-b);
+ const dates=[...byUnit.values()].map(rs=>rs.reduce((min,r)=>Math.min(min,r.at),Infinity)).sort((a,b)=>a-b);
  return {units:byUnit.size,distinct_days:sorted(dates.map(t=>iso(t).slice(0,10))).length,first_version_at:dates.length?iso(dates[0]):null,last_independent_version_at:dates.length?iso(dates.at(-1)):null,span_days:dates.length?Math.floor((dates.at(-1)-dates[0])/DAY_MS):0,evidence_refs:sorted(rows.map(r=>r.evidence_ref)),signal_refs:sorted(rows.flatMap(r=>r.signals.map(ref)))};
 }
 function objectives(rows){

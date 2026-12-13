@@ -110,23 +110,26 @@ function reconcile(forward,backward){
   for(const object of objects){
    const hits=b.matches.filter(m=>m.matched_keys.includes(object)),f=forward.tracks.find(t=>t.object_key===object);
    const overlapping=f?sorted(hits.filter(h=>f.evidence_refs.includes(h.evidence_ref)).map(h=>h.evidence_ref)):[];
-   const strong=hits.some(h=>h.kind==='multi_axis_candidate'||h.kind==='seed_evidence'&&h.matched_keys.length>=2);
+   // A shared topic is not enough: convergence requires evidence matching the
+   // same context/method candidate, not a different practice on that topic.
    const candidates=f?.formation_candidates.filter(c=>c.stage==='formation_candidate')??[];
+   const convergent=candidates.filter(c=>hits.some(h=>c.evidence_refs.includes(h.evidence_ref)&&h.matched_keys.includes(c.context_key)&&h.matched_keys.includes(c.method_key)));
    if(f)matched.add(f.track_ref);
-   rows.push({dividual_ref:b.dividual_ref,object_key:object,forward_track_ref:f?.track_ref??null,forward_candidate_refs:candidates.map(c=>c.candidate_ref),kind:!f?'backward_only':overlapping.length&&strong&&candidates.length?'convergent_candidate':'partial_or_competing_hypothesis',shared_evidence_refs:overlapping,backward_evidence_refs:sorted(hits.map(h=>h.evidence_ref)),review_status:'hypothesis'});
+   rows.push({dividual_ref:b.dividual_ref,object_key:object,forward_track_ref:f?.track_ref??null,forward_candidate_refs:candidates.map(c=>c.candidate_ref),convergent_candidate_refs:convergent.map(c=>c.candidate_ref),kind:!f?'backward_only':convergent.length?'convergent_candidate':'partial_or_competing_hypothesis',shared_evidence_refs:overlapping,backward_evidence_refs:sorted(hits.map(h=>h.evidence_ref)),review_status:'hypothesis'});
   }
-  if(!objects.length)rows.push({dividual_ref:b.dividual_ref,object_key:null,forward_track_ref:null,forward_candidate_refs:[],kind:'backward_unresolved',shared_evidence_refs:[],backward_evidence_refs:sorted(b.matches.map(m=>m.evidence_ref)),review_status:'hypothesis'});
+  if(!objects.length)rows.push({dividual_ref:b.dividual_ref,object_key:null,forward_track_ref:null,forward_candidate_refs:[],convergent_candidate_refs:[],kind:'backward_unresolved',shared_evidence_refs:[],backward_evidence_refs:sorted(b.matches.map(m=>m.evidence_ref)),review_status:'hypothesis'});
  }
- for(const t of forward.tracks)if(!matched.has(t.track_ref))rows.push({dividual_ref:null,object_key:t.object_key,forward_track_ref:t.track_ref,forward_candidate_refs:t.formation_candidates.filter(c=>c.stage==='formation_candidate').map(c=>c.candidate_ref),kind:'forward_only',shared_evidence_refs:[],backward_evidence_refs:[],review_status:'hypothesis'});
+ for(const t of forward.tracks)if(!matched.has(t.track_ref))rows.push({dividual_ref:null,object_key:t.object_key,forward_track_ref:t.track_ref,forward_candidate_refs:t.formation_candidates.filter(c=>c.stage==='formation_candidate').map(c=>c.candidate_ref),convergent_candidate_refs:[],kind:'forward_only',shared_evidence_refs:[],backward_evidence_refs:[],review_status:'hypothesis'});
  return rows;
 }
 // The first evidence date is only an upper bound on a possible emergence.
 // Proposals are not automatically appended to the authoritative event ledger.
-function eventProposals(prefix,catalog){
+function eventProposals(prefix,prepared){
+ const catalog=prepared.catalog,dates=new Map(prepared.rows.map(r=>[r.record.evidence_id,r.at]));
  const out=[];
  for(const t of prefix.tracks){
   const add=(eventType,trajectory,refs,upper,explanation)=>{
-   const anchors=[...new Map(refs.map(id=>catalog.get(id)).filter(Boolean).map(s=>[canonical([s.anchor.evidence_id,s.anchor.segment_id,s.anchor.start,s.anchor.end]),s.anchor])).values()];
+   const anchors=[...new Map(refs.map(id=>catalog.get(id)).filter(s=>s&&dates.get(s.anchor.evidence_id)!==null&&dates.get(s.anchor.evidence_id)<=Date.parse(upper)).map(s=>[canonical([s.anchor.evidence_id,s.anchor.segment_id,s.anchor.start,s.anchor.end]),s.anchor])).values()];
    if(!anchors.length||!upper)return;
    // Large support sets remain inspectable on the track; do not truncate the
    // anchors of an event and silently imply the remaining set is sufficient.
@@ -136,7 +139,7 @@ function eventProposals(prefix,catalog){
   const objectRefs=t.signal_refs.filter(id=>catalog.get(id)?.axis==='object'&&catalog.get(id).key===t.object_key.slice(7));
   add('INTEREST_EMERGED',t.track_ref,objectRefs,t.first_version_at,'Earliest available object evidence; emergence date is not known.');
   for(const o of t.objectives)add('OBJECTIVE_EMERGED',t.track_ref,o.signal_refs,o.first_version_at,'Earliest available objective signal for this object; not a confirmed intention.');
-  for(const c of t.formation_candidates.filter(c=>c.stage==='formation_candidate'))add('DIVIDUAL_FORMED',c.candidate_ref,c.signal_refs,c.last_independent_version_at,'Context-bound formation gate met by available independent evidence; candidate only.');
+  for(const c of t.formation_candidates.filter(c=>c.stage==='formation_candidate'))add('DIVIDUAL_FORMED',c.candidate_ref,c.signal_refs,prefix.source_cutoff,'Context-bound formation gate met by available independent evidence; candidate only.');
  }
  return out;
 }
@@ -150,7 +153,7 @@ export function buildFormationReconstruction({snapshot,evidence,sources,dividual
  const targets=currentTargets(dividual,prepared,snapshot.as_of),backward=backwardSearch(prepared,targets,snapshot.as_of);
  if(!Array.isArray(coverage)||coverage.some(c=>!c||typeof c.source_id!=='string'||!prepared.sm.get(c.source_id)?.enabled))throw Error('Invalid reconstruction coverage');
  const catalog=[...prepared.catalog.values()].sort((a,b)=>a.signal_id.localeCompare(b.signal_id));
- return {schema_version:1,engine_version:RECONSTRUCTION_VERSION,privacy:'private',scope:'formation_hypotheses_not_actual_mental_states',person_ref:prepared.personRef,as_of:snapshot.as_of,parent_signals_hash:digest(snapshot),parent_dividual_hash:dividual===null?null:digest(dividual),policy,coverage:{sources:structuredClone(coverage),undated_records:prepared.rows.filter(x=>x.at===null).length,future_version_records:prepared.rows.filter(x=>x.at!==null&&x.at>Date.parse(snapshot.as_of)).length,absence_inference_allowed:false},prefixes,current,backward,reconciliation:reconcile(current,backward),signal_catalog:catalog,event_proposals:eventProposals(current,prepared.catalog)};
+ return {schema_version:1,engine_version:RECONSTRUCTION_VERSION,privacy:'private',scope:'formation_hypotheses_not_actual_mental_states',person_ref:prepared.personRef,as_of:snapshot.as_of,parent_signals_hash:digest(snapshot),parent_dividual_hash:dividual===null?null:digest(dividual),policy,coverage:{sources:structuredClone(coverage),undated_records:prepared.rows.filter(x=>x.at===null).length,future_version_records:prepared.rows.filter(x=>x.at!==null&&x.at>Date.parse(snapshot.as_of)).length,absence_inference_allowed:false},prefixes,current,backward,reconciliation:reconcile(current,backward),signal_catalog:catalog,event_proposals:eventProposals(current,prepared)};
 }
 export function emptyFormationHistory(){return {schema_version:1,engine_version:RECONSTRUCTION_VERSION,privacy:'private',snapshots:[]}}
 export function validateFormationHistory(history){
