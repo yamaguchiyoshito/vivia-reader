@@ -84,6 +84,7 @@ jobs:
         run: |
           node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs tools/build/derived-cache.test.mjs
           node tools/build/check-public-sources.mjs
+          node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test (published files)
         if: steps.verification.outputs.reuse != 'true'
         run: |
@@ -91,6 +92,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/smoke-ripple.mjs _site
           node scripts/smoke-world.mjs _site
+          node scripts/smoke-reader-routes.mjs _site
       - name: Record verified inputs
         if: steps.verification.outputs.reuse != 'true'
         run: node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" . _site

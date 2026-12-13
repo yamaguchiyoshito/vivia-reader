@@ -4,6 +4,7 @@
   "files": {
     ".nojekyll": ".nojekyll",
     "apps/reader/index.html": "index.html",
+    "apps/reader/src/app/experiences.js": "experience-registry.js",
     "apps/reader/src/app/index.js": "app.js",
     "apps/reader/src/data/articles.js": "articles.js",
     "apps/reader/src/data/passages.js": "passages.js",
@@ -511,6 +512,30 @@
         "publishedSpecifier": "./passages.js"
       },
       {
+        "sourceSpecifier": "./experiences.js?v=r04a1",
+        "publishedSpecifier": "./experience-registry.js?v=r04a1"
+      }
+    ],
+    "apps/reader/src/runtime/world/surface.js": [
+      {
+        "sourceSpecifier": "../animation/ambient.js",
+        "publishedSpecifier": "./ambient.js"
+      },
+      {
+        "sourceSpecifier": "../../data/articles.js",
+        "publishedSpecifier": "./articles.js"
+      },
+      {
+        "sourceSpecifier": "./encounter.js",
+        "publishedSpecifier": "./world-encounter.js"
+      },
+      {
+        "sourceSpecifier": "../fullscreen/index.js?v=1",
+        "publishedSpecifier": "./fullscreen.js?v=1"
+      }
+    ],
+    "apps/reader/src/app/experiences.js": [
+      {
         "sourceSpecifier": "../experiences/trail/index.js?v=vds020",
         "publishedSpecifier": "./trail.js?v=vds020"
       },
@@ -561,24 +586,6 @@
       {
         "sourceSpecifier": "../experiences/rain/index.js?v=vds030",
         "publishedSpecifier": "./rain.js?v=vds030"
-      }
-    ],
-    "apps/reader/src/runtime/world/surface.js": [
-      {
-        "sourceSpecifier": "../animation/ambient.js",
-        "publishedSpecifier": "./ambient.js"
-      },
-      {
-        "sourceSpecifier": "../../data/articles.js",
-        "publishedSpecifier": "./articles.js"
-      },
-      {
-        "sourceSpecifier": "./encounter.js",
-        "publishedSpecifier": "./world-encounter.js"
-      },
-      {
-        "sourceSpecifier": "../fullscreen/index.js?v=1",
-        "publishedSpecifier": "./fullscreen.js?v=1"
       }
     ]
   }

@@ -1,0 +1,83 @@
+// Canonical experience registry. Safe to import from Node: browser work starts at mount.
+const freeze=Object.freeze;
+const plan=(sources,load)=>freeze({sources:freeze(sources),load});
+const single=name=>plan([name],ctx=>ctx.snapshot(name));
+function composed(id,names,loadModule,compose){
+  return plan(names,ctx=>ctx.memo(id,()=>Promise.all([loadModule(),...names.map(name=>ctx.snapshot(name))])
+    .then(([module,...data])=>compose(module,...data))));
+}
+const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
+const relations=composed('relations',['shelf','connections','catalog','landscape'],
+  ()=>import('../data/relations.js'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
+const world=composed('world',['shelf','landscape','connections','catalog'],
+  ()=>import('../runtime/world/encounter.js'),(m,...data)=>m.makeWorld(...data));
+const seedSources=['seeds','seeds-fallback'];
+const seeds=plan(seedSources,async(ctx,signal)=>{
+  const m=await import('../../../../packages/knowledge/seeds/model.js?v=vds0140');
+  if(signal.aborted)return;
+  return m.loadSeedLibrary(()=>ctx.snapshot(seedSources[0]),()=>ctx.snapshot(seedSources[1]),signal);
+});
+// The observe module owns the independently refreshed analytics reads.
+const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
+const mountScene=(m,panel,data,{signal})=>m.mount(panel,data,signal);
+const normalError='記事を読み込めませんでした。';
+function experience(id,label,load,data,mount,options={}){
+  return freeze({id,label,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
+}
+export const EXPERIENCES=freeze([
+  experience('shidoku','試読',ctx=>ctx.eager.reading,catalog,(m,panel,pages,ctx)=>{
+    const {signal,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
+    const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
+    return m.mountReader(panel,pages,{signal,readPage,routeExcerpt,url:sourceURL,resume});
+  }),
+  experience('rail','路線',ctx=>ctx.eager.rail,catalog,(m,panel,pages,ctx)=>{
+    const host=panel.ownerDocument.createElement('div');
+    host.id='vivia-project-rail';
+    const shadow=host.attachShadow({mode:'open'});
+    panel.replaceChildren(host);
+    return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
+      {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody});
+  },{title:'最大路線図'}),
+  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020'),landscape,
+    (m,panel,data,{signal})=>m.mountMap(panel,data,signal)),
+  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5'),world,mountScene,
+    {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
+  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030'),landscape,
+    (m,panel,data,{signal})=>m.mountRain(panel,data.pages,signal)),
+  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140'),seeds,
+    (m,panel,data,{signal})=>m.mountRipple(panel,data,signal),{retry:'reload',errorDetails:true}),
+  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1'),world,mountScene),
+  experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020'),shelf,
+    (m,panel,data,{signal})=>m.mountShelf(panel,data,signal)),
+  experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020'),relations,mountScene),
+  experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020'),relations,mountScene),
+  experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020'),relations,mountScene),
+  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020'),observation,
+    (m,panel)=>m.mount(panel))
+]);
+const byId=new Map(EXPERIENCES.map(entry=>[entry.id,entry]));
+export const DEFAULT_EXPERIENCE=EXPERIENCES[0].id;
+
+export function resolveRoute(hash){
+  const requested=hash.startsWith('#')?hash.slice(1):hash;
+  const alias=requested==='bottle'?'shoreline':null;
+  const resumeId=/^shidoku\/([a-f0-9]{24})$/.exec(requested)?.[1];
+  return {entry:byId.get(alias??requested)??byId.get(DEFAULT_EXPERIENCE),resumeId,alias};
+}
+
+export function createModelMemo(){
+  const models=new Map();
+  return (id,load)=>{
+    if(!models.has(id)){
+      const pending=Promise.resolve().then(load).catch(error=>{models.delete(id);throw error});
+      models.set(id,pending);
+    }
+    return models.get(id);
+  };
+}
+export async function mountExperience(entry,panel,signal,resumeId,context){
+  if(signal.aborted)return;
+  const [module,data]=await Promise.all([entry.load(context),entry.data.load(context,signal)]);
+  if(signal.aborted)return;
+  return entry.mount(module,panel,data,{...context,signal,resumeId});
+}
