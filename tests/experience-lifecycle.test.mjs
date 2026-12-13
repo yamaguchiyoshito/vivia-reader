@@ -47,6 +47,9 @@ test('explicit direct resume replaces old reader, duplicate route does not',asyn
   await manager.select(entry('a'),a,'article');
   await manager.select(entry('a'),a,'article');
   assert.equal(jobs.length,3);assert.equal(jobs[0].scope.signal.aborted,true);assert.equal(jobs[2].resumeId,'article');assert.equal(a.clears,1);
+  await manager.select(entry('a'),a);
+  await manager.select(entry('a'),a,'article');
+  assert.equal(jobs.length,4);assert.equal(jobs[2].scope.signal.aborted,true);assert.equal(jobs[3].resumeId,'article');
 });
 
 test('current failure discards the instance and permits retry',async()=>{

@@ -35,7 +35,11 @@ export function createExperienceLifecycle({mount,onError}){
   function select(entry,panel,resumeId){
     const id=entry.id;
     // Duplicate hash events and normal navigation within a selected instance are no-ops.
-    if(current?.id===id&&(!resumeId||current.resumeId===resumeId))return current.pending;
+    if(current?.id===id&&(!resumeId||current.resumeId===resumeId)){
+      // Leaving the direct passage hash makes a later direct passage request fresh again.
+      current.resumeId=resumeId;
+      return current.pending;
+    }
     if(current){
       if(current.state==='mounting')discard(current);
       else suspend(current);
