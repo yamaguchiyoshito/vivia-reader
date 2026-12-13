@@ -57,7 +57,8 @@
     "apps/reader/src/styles/interface.css": "vds-interface.css",
     "apps/reader/src/styles/world.css": "world.css",
     "packages/knowledge/fragments/index.js": "fragments.js",
-    "packages/knowledge/seeds/model.js": "seed-model.js"
+    "packages/knowledge/seeds/model.js": "seed-model.js",
+    "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js"
   },
   "trees": [
     {
@@ -505,12 +506,16 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r04c1",
-        "publishedSpecifier": "./experience-registry.js?v=r04c1"
+        "sourceSpecifier": "./experiences.js?v=r04d1",
+        "publishedSpecifier": "./experience-registry.js?v=r04d1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
         "publishedSpecifier": "./reader-resources.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./lifecycle.js?v=r04d1",
+        "publishedSpecifier": "./experience-lifecycle.js?v=r04d1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -561,8 +566,8 @@
         "publishedSpecifier": "./world-encounter.js"
       },
       {
-        "sourceSpecifier": "../experiences/observe/index.js?v=vds020",
-        "publishedSpecifier": "./observe.js?v=vds020"
+        "sourceSpecifier": "../experiences/observe/index.js?v=vds020-r04d1",
+        "publishedSpecifier": "./observe.js?v=vds020-r04d1"
       },
       {
         "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04c1",

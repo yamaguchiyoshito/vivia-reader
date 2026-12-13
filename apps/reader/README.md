@@ -36,7 +36,8 @@ Run `node tools/build/check-public-sources.mjs` to check every declared public J
 | Path | Responsibility |
 |---|---|
 | `index.html` | HTML entry for the staged public artifact; URLs in markup target the public layout. |
-| `src/app/index.js` | Navigation, experience mounting and data snapshot dispatch. |
+| `src/app/index.js` | Navigation, error UI and experience dispatch. |
+| `src/app/lifecycle.js` | Selected instance, mount/activation abort scopes, suspend, dispose and stale-completion protection. |
 | `src/runtime/animation/ambient.js` | Shared ambient clock and atmospheric rendering. |
 | `src/runtime/fullscreen/index.js` | Fullscreen controls and fallback. |
 | `src/runtime/world/` | Shared world model, surfaces and tokens. |
@@ -53,3 +54,5 @@ The canonical entry is `src/app/experiences.js` (route, title, label, loader, da
 All registered experience loaders are dynamic imports. Keep the shell free of static imports of experience implementations. The published route smoke test checks that cold navigation fetches only the selected entrypoint; keep module-error recovery distinct from data-error retry.
 
 Public JSON reads share the document-scoped `src/data/resources.js` cache. Article bodies are isolated per consumer and LRU bounded; shared snapshots are read-only. Do not bypass this layer for stored article or knowledge snapshot reads. Live analytics retain their no-store policy. Resource cache limits are encoded JSON bytes, not a total-heap guarantee.
+
+The lifecycle manager retains mounted view state on tab switches and discards unfinished mounts. Do not attach DOM after a canceled asynchronous mount; check the lifetime signal after awaits. Activation scopes are renewed on reentry; legacy scene-specific visibility behavior remains until migrated in R04-D2.
