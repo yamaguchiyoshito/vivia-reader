@@ -64,7 +64,7 @@ test('unknown metadata stays weak; no fabricated activity date from observation 
 });
 test('semantic proposal validates literal anchors and distinct transfer contexts/units',()=>{
  const a=make('github','repo:1:readme','自己組織化の理論を構造比較で検討した。',{item_type:'repository_document'});
- const b=make('sizu','post:2','構造比較を創作の設計に利用した。');
+ const b=make('sizu-a','post:2','構造比較を創作の設計に利用した。');
  const proposal={schema_version:1,producer:'fixture-review',nodes:[{key:'creation',node_type:'interest',label:'創作の設計',anchors:[fullAnchor(b)]}],relations:[{subject_ref:'practice:comparison',predicate:'transfers_to',object_ref:'interest:creation',anchors:[fullAnchor(a),fullAnchor(b)],explanation:'理論的な方法を制作へ移すという仮説',context_before:'理論研究',context_after:'作品制作',mechanism:'構造を比較する手続きを再利用した可能性'}]};
  const g=graph([a,b],{proposals:proposal});
  const r=g.relations.find(x=>x.predicate==='transfers_to');assert.ok(r);
