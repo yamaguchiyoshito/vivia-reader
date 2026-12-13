@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compile,classify,knownAliases,nextEntry,isVivia} from '../publication/extension/policy.mjs';
+const raw={id:'2026-12-13-G01',decision:'accepted',mode:'create',title:'道跡',body:'本文',figure:'https://raw.githubusercontent.com/yamaguchiyoshito/vivia-reader/d890758a20cf497b2201caca46b686d21077d450/assets/observatory/2026-12-13/G01.svg'};
+const parse=(...entries)=>compile({schemaVersion:1,entries});
+const e=parse(raw)[0];
+const page=lines=>({title:e.title,lines:[e.title,...lines].map(text=>({text}))});
+test('approved payload and exact marker',()=>{assert.equal(classify(e,null),'READY');assert.equal(classify(e,page(e.body.split('\n'))),'VERIFIED');assert.equal(classify(e,page([e.marker])),'CONFLICT');assert.equal(classify(e,page(['本文'])),'POSSIBLE_PRIOR');assert.equal(classify(e,page(['別の本文'])),'TITLE_EXISTS')});
+test('reject unauthorized decisions and invalid image paths',()=>{assert.throws(()=>parse({...raw,decision:'held'}));assert.throws(()=>parse({...raw,figure:raw.figure.replace('G01.svg','G03.svg')}));assert.throws(()=>parse(raw,raw));assert.throws(()=>parse({...raw,body:'Observatory-ID: forged'}))});
+test('legacy renamed page held; append requires existing target',()=>{assert.ok(knownAliases['2026-12-13-S01']);assert.equal(nextEntry([{id:'2026-12-13-S01'}],{}),null);assert.equal(classify({...e,mode:'append'},null),'MISSING_TARGET')});
+test('restrict eligible tabs',()=>{assert.ok(isVivia('https://scrapbox.io/vivia/'));assert.ok(!isVivia('https://scrapbox.io/vivia2/'));assert.ok(!isVivia('https://scrapbox.io/vivia/x?body=abc'))});
