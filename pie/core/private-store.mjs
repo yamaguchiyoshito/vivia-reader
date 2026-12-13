@@ -12,6 +12,8 @@ import {emptyFormationLedger,verifyFormationEvidence,appendFormationEvents} from
 
 import {buildFormationSignals,validateFormationSignalSnapshot,formationCorpusHash} from './formation-signals.mjs';
 
+import {buildFormationReconstruction,emptyFormationHistory,validateFormationHistory,appendFormationReconstruction} from './formation-reconstruction.mjs';
+
 const aad=Buffer.from('PIE private store v1');
 export function privateDirectory(path){
  const absolute=resolve(path);
@@ -236,6 +238,37 @@ export class PrivateStore{
   if(!snapshot.coverage.eligible_records)throw Error('No eligible formation evidence');
   if(canonical(previous)!==canonical(snapshot))atomicWrite(this.#dir,join(this.#dir,'formation-signals.enc.json'),seal(snapshot,this.#key,Buffer.from('PIE formation signals v1')));
   return stats;
+ }
+ readFormationHistory({allowStale=false}={}){
+  this.#check();const path=join(this.#dir,'formation-reconstruction.enc.json');
+  if(!lstatOrNull(path))return emptyFormationHistory();
+  const history=validateFormationHistory(unseal(readSecure(path),this.#key,Buffer.from('PIE formation reconstruction v1')));
+  const p=history.snapshots.at(-1)?.profile;
+  if(p&&!allowStale){
+   const signals=this.readFormationSignals();
+   if(!signals||p.parent_signals_hash!==hash(canonical(signals)))throw Error('Stale formation reconstruction; rebuild first');
+   if(p.parent_dividual_hash!==null){
+    const d=this.readDividualGraph();
+    if(!d||p.parent_dividual_hash!==hash(canonical(d)))throw Error('Stale formation target graph; rebuild first');
+   }
+  }
+  return history;
+ }
+ buildFormationReconstruction({sources,recordedAt,withDividuals=false,cutoffs=null,policy={}}){
+  this.#check();
+  if(typeof withDividuals!=='boolean')throw Error('Invalid reconstruction target setting');
+  const signals=this.readFormationSignals();
+  if(!signals)throw Error('Build formation signals first');
+  const dividual=withDividuals?this.readDividualGraph():null;
+  if(withDividuals&&!dividual)throw Error('Build dividual graph first');
+  const coverage=sources.filter(s=>s.enabled).map(s=>{
+   const c=this.coverage(s.source_id);
+   return {source_id:s.source_id,status:c?.status??'not_synced',last_success_at:c?.last_success_at??null,coverage:c?.coverage??null};
+  });
+  const profile=buildFormationReconstruction({snapshot:signals,evidence:this.#committedFormationEvidence(),sources,dividual,coverage,cutoffs,policy});
+  const history=this.readFormationHistory({allowStale:true}),next=appendFormationReconstruction(history,profile,recordedAt);
+  if(next!==history)atomicWrite(this.#dir,join(this.#dir,'formation-reconstruction.enc.json'),seal(next,this.#key,Buffer.from('PIE formation reconstruction v1')));
+  return {inserted:next!==history,snapshots:next.snapshots.length,prefixes:profile.prefixes.length,tracks:profile.current.tracks.length,formation_candidates:profile.current.tracks.flatMap(t=>t.formation_candidates).filter(c=>c.stage==='formation_candidate').length,backward_targets:profile.backward.length,reconciliation_candidates:profile.reconciliation.length,event_proposals:profile.event_proposals.length};
  }
  close(){if(!this.#closed){this.#closed=true;this.#key.fill(0);unlinkSync(this.#lock)}}
 }
