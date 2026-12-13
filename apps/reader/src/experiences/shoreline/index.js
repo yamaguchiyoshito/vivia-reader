@@ -3,7 +3,7 @@ import {MEMORY_WAVES as M} from './design/memory-tokens.js?v=vds0200-memory1';
 import {createShore} from './model/shore.js?v=vds0200-memory1';
 import {projectShore} from './model/geometry.js?v=vds0200-memory1';
 import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1-r05a1';
-import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a1';
+import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a2';
 import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a';
 import {clamp} from '../../runtime/world/encounter.js';
 import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';

@@ -14,3 +14,13 @@ PR #38の計測（run 49070323526）ではdesktop波際のRAFコールバックp
     node tools/shoreline/compare-hotloops.mjs /tmp/shoreline-hotloops.json
 
 CPUカーネル比較は同じプロセスで交互実行、実寸グリッド、60固定ステップ×3反復。数値と出力ダイジェストの一致が必須。実ブラウザ全体のフレーム時間や画面提示FPSへの効果は別途同一環境で比較する。現在はCI計測前。変更を戻す場合はこのPRをrevertする。
+
+## R05-A2: packed raster fast paths
+
+The previous A1 CI measured 18.38→17.13ms desktop and 13.15→12.23ms mobile median kernel time with exact field and RGBA equality. A2 keeps the field implementation unchanged and specializes only the packed raster:
+
+- Zero foam alpha and conservative saturated depth (d >= .35): the final color rounds to the original integer deep-water palette. No unrounded pigment API changes. Zero depth, zero wetness, zero foam alpha and zero residual-film blend: exact dry-sand shade.
+- Equal four corner pixels with no projected fade: exact constant bilinear result.
+- Offshore fog target depends only on the row. Preserve the previous Float32-rounded air value using Math.fround, then keep the same interpolated Number values in Float64 row arrays instead of computing three color mixes per offshore pixel.
+
+This is not approximate color quantization or a lower resolution. Other cells and fades follow the existing arithmetic. Differential tests cover boundary conditions, randomized bounded inputs and production grid sizes with fixed seeds, elapsed time and resize. The old original-reference gates remain. A separate frozen A1 renderer isolates the incremental improvement; benchmark both implementations with the same current field via `node tools/shoreline/compare-hotloops.mjs /tmp/shoreline-a2.json --a1`. CPU benchmark excludes browser presentation, vector canvas operations and compositor. Merge only with byte equality, all browser gates and a measured net benefit.
