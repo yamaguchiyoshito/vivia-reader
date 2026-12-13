@@ -16,9 +16,9 @@ Cognitive locality: reduce the irrelevant code humans and agents read, the irrel
 
 | ID | Scope | Depends on | Exit evidence | Status |
 |---|---|---|---|---|
-| R00-A | Pin static inventory and add repeatable audit | — | Inventory reproduced from baseline SHA | implemented in foundation PR; CI pending |
-| R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | planned |
-| R01 | Establish ownership, rules, index and target design | R00-A | Indexed docs, explicit proposed/observed status, quality gates | foundation PR |
+| R00-A | Pin static inventory and add repeatable audit | — | Inventory reproduced from baseline SHA | merged; CI passed |
+| R00-B | Browser baseline (all routes; detailed scenes, load, frames, memory); job timing/API counters; synthetic data benchmarks | R00-A | Raw JSON, scenario/environment, commit and samples | quick/full harness added; execution evidence pending |
+| R01 | Establish ownership, rules, index and target design | R00-A | Indexed docs, explicit proposed/observed status, quality gates | merged; CI passed |
 | R02 | Mechanical moves by domain; preserve public paths; centralized site staging | R00-B, R01 | Identical public route/data contracts; unit/E2E/visual checks | planned |
 | R03 | Separate scheduled observation, derive, validation, deployment; fingerprints and publisher coordination | R00-B, R01 | No full tests for unchanged validated code; last-good/overlap tests | planned |
 | R04 | Experience registry, lazy modules/CSS/data, lifecycle and bounded cache | R02, R00-B | All routes, navigation race, resource leak and request tests | planned |
@@ -42,3 +42,5 @@ Mechanical moves retain history, keep old public data/asset paths until consumer
 - [Performance rules](../engineering/performance-rules.md)
 - [Documentation rules](../engineering/documentation-rules.md)
 - [Machine-readable index](renewal-index.json)
+
+- [Benchmark runbook](../engineering/benchmark-runbook.md)

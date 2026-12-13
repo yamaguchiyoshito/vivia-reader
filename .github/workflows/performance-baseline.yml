@@ -1,0 +1,64 @@
+name: Performance baseline
+on:
+  pull_request:
+    paths:
+      - 'tools/benchmark/**'
+      - 'config/performance-budgets.json'
+      - '.github/workflows/performance-baseline.yml'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Full measurement protocol (longer)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test measurement utilities and current models
+        run: |
+          node --test tools/architecture/foundation.test.mjs tools/benchmark/benchmark.test.mjs tests/*.test.mjs
+          node pie/core/privacy-guard.mjs
+      - name: Stage public site
+        run: node tools/benchmark/stage.mjs "$RUNNER_TEMP/benchmark-site"
+      - name: Install pinned browser tool
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Measure browser
+        env:
+          FULL: ${{ inputs.full || false }}
+        run: |
+          flags=()
+          if [ "$FULL" = true ]; then flags+=(--full); fi
+          node tools/benchmark/browser.mjs "$RUNNER_TEMP/benchmark-site" "$RUNNER_TEMP/benchmark-results/browser.json" "${flags[@]}"
+      - name: Measure synthetic knowledge processing
+        env:
+          FULL: ${{ inputs.full || false }}
+        run: |
+          flags=()
+          if [ "$FULL" = true ]; then flags+=(--full); fi
+          node tools/benchmark/knowledge.mjs "$RUNNER_TEMP/benchmark-results/knowledge.json" "${flags[@]}"
+      - name: Collect scheduled-run timings
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/benchmark/workflow-timing.mjs "$RUNNER_TEMP/benchmark-results/workflow-timing.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-baseline
+          path: ${{ runner.temp }}/benchmark-results/
+          if-no-files-found: warn
+          retention-days: 30
