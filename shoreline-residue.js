@@ -1,6 +1,6 @@
 // Fixed-step, bounded surface-field approximation. No per-frame random particles.
 import {LIMINAL_SPEC as L} from './shoreline-tokens.js?v=vds0190-dynamic1';
-import {localDelay,projectedAreaScale} from './shoreline-geometry.js?v=vds0190-dynamic1';
+import {projectShore,projectedAreaScale} from './shoreline-geometry.js?v=vds0190-dynamic1';
 import {clamp,mix,smooth,between,seededRandom} from './world-encounter.js';
 import {DYNAMIC_SPEC as D} from './shoreline-dynamic-tokens.js?v=vds0190-dynamic1';
 const F=L.fields, C=L.comfort, TAU=2*Math.PI, N=D.fields.normalRange;
@@ -121,7 +121,7 @@ export function createSurfaceFields(clock,seed,cols=F.desktopGrid[0],rows=F.desk
  function stats(){
   let white=0,maxFoam=0,maxWet=0;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const k=j*cols+i,v=foam[k];maxFoam=Math.max(maxFoam,v);maxWet=Math.max(maxWet,wet[k]);
-   if(foamVisibility(v)>=.6)white+=projectedAreaScale(i/(cols-1),N[0]+j*dn)*(N[1]-N[0])/count
+   if(foamVisibility(v)>=.6){const s=i/(cols-1),n=N[0]+j*dn,p=projectShore(s,n);if(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)white+=projectedAreaScale(s,n)*(N[1]-N[0])/count}
   }return{whiteAreaRatio:white,maxFoam,maxWet,marks:marks.length,steps:step}
  }
  return{cols,rows,nRange:N,front,velocity,along,breakage,height,depth,wet,texture,pattern,get foam(){return foam},get revision(){return revision},get time(){return step*dt},advance,visibleMarks,stats};

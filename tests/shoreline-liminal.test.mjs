@@ -13,14 +13,14 @@ test('100 seeds: asymmetric wave recurrence, continuity, perspective and exposur
   const a=createWaveClock(seed),b=createWaveClock(seed),events=a.eventsThrough(130);
   assert.deepEqual(events,b.eventsThrough(130));
   for(const event of events){
-   assert.ok(event.period>=16&&event.period<=24);assert.ok(event.peak<event.end-event.peak);
-   assert.ok(event.amplitude>=.03&&event.amplitude<=.06);
+   assert.ok(event.period>=4.8&&event.period<=8.2);assert.ok(event.rise<event.fall);
+   assert.ok(event.amplitude>=.02&&event.amplitude<=.10);
    for(const s of [.08,.30,.56,.82,.94]){
-    const boundary=event.start+event.period+localDelay(s);
+    const boundary=event.start+event.period+localDelay(s,event);
     const x=a.sample(s,boundary-.00001),y=a.sample(s,boundary+.00001);
     assert.ok(Math.abs(x.front-y.front)<1e-5);
-    const peak=event.start+event.period*event.peak+localDelay(s),p=a.sample(s,peak);
-    assert.ok(p.runup>=0&&p.runup<=.06+1e-9);
+    const peak=event.start+event.period*event.peak+localDelay(s,event),p=a.sample(s,peak);
+    assert.ok(p.runup>=0&&p.runup<=.155+1e-9);
     const e=a.exposure(event,s,.61);
     if(e){
      exposures++;
@@ -85,7 +85,7 @@ test('natural words originate at exposed places, retain anchors and independent 
   assert.deepEqual(m.waves.sample(.3,t),control.waves.sample(.3,t));
   assert.ok(m.words.length<=4&&m.history.size<=42);
   for(const w of m.words){
-   if(!w.manual){const e=m.waves.waves[w.waveId];assert.ok(e);const peak=e.start+e.period*e.peak+localDelay(w.s);
+   if(!w.manual){const e=m.waves.waves[w.waveId];assert.ok(e);const peak=m.waves.arrival(e,w.s)+e.rise;
     assert.ok(m.waves.sample(w.s,peak).front>=w.n+L.encounter.exposureThreshold-1e-7);
     assert.ok(m.waves.sample(w.s,w.born).front<=w.n-L.encounter.exposureThreshold+1e-6);
    }

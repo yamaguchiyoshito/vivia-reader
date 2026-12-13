@@ -75,7 +75,7 @@ export function createShoreRenderer(){
   // Every visible offshore crest belongs to the same arrival event that will drive the swash.
   const samples=64,events=clock.offshoreEvents(t);
   for(const event of events){
-   const center=clock.crest(event,.5,t);if(!center)continue;
+   const candidates=[0,.25,.5,.75,1].map(s=>clock.crest(event,s,t)).filter(Boolean),center=candidates.sort((a,b)=>b.alpha-a.alpha)[0];if(!center)continue;
    const [left,right]=visibleSpan(center.n-.20),scale=perspective(.5,center.n);
    if(center.alpha<.005)continue;
    const segments=[];
