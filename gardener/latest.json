@@ -1,0 +1,2028 @@
+{
+  "schemaVersion": 1,
+  "sourceAsOf": 1797153089,
+  "source": "editorial/seed-state.json",
+  "scope": "eligible public source pages; lexical proxy, not semantic proof",
+  "metrics": {
+    "articles": 790,
+    "directedEdges": 251,
+    "isolated": 538,
+    "components": 579,
+    "largestComponent": 79,
+    "unresolvedReferences": 72
+  },
+  "delta": {
+    "baseline": true,
+    "previousAsOf": null,
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "edgesAdded": [],
+    "edgesRemoved": []
+  },
+  "candidates": {
+    "connection": [
+      {
+        "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e247d0acb8db98ee7a216",
+            "title": "分人形成史のビュー",
+            "updated": 1797137931
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.732,
+        "structuralBand": "disconnected",
+        "score": 0.826
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b1cd5c08ce5cdbd9d98c37e",
+            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
+            "updated": 1797051858
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.48,
+        "structuralBand": "disconnected",
+        "score": 0.662
+      },
+      {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.468,
+        "structuralBand": "disconnected",
+        "score": 0.654
+      },
+      {
+        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          },
+          {
+            "id": "6b15976b7c0420721012e49a",
+            "title": "KIKI 今日の少女たちの願いと心",
+            "updated": 1796577146
+          }
+        ],
+        "sharedTerms": [
+          "マンガ",
+          "人々",
+          "原作",
+          "少女",
+          "主人公",
+          "今日",
+          "映画",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.457,
+        "structuralBand": "disconnected",
+        "score": 0.647
+      },
+      {
+        "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17f06e16c009642991d9a6",
+            "title": "エルゴード仮説",
+            "updated": 1796730995
+          },
+          {
+            "id": "6b17f1ca3901b96e4711c452",
+            "title": "主観確率（Subjective Probability）",
+            "updated": 1796731349
+          }
+        ],
+        "sharedTerms": [
+          "エル",
+          "ゴー",
+          "仮説"
+        ],
+        "lexicalSimilarity": 0.452,
+        "structuralBand": "disconnected",
+        "score": 0.644
+      },
+      {
+        "id": "[\"6b135ee57240c60e889cacba\",\"6b17e98e5102386692f5f558\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b135ee57240c60e889cacba",
+            "title": "ハルダウンには今日も何も見えない",
+            "updated": 1796452468
+          },
+          {
+            "id": "6b17e98e5102386692f5f558",
+            "title": "ハルダウンにはなにも見えない。静かな夕方だ",
+            "updated": 1796729245
+          }
+        ],
+        "sharedTerms": [
+          "ダウン",
+          "ハル",
+          "神様のボート",
+          "見え"
+        ],
+        "lexicalSimilarity": 0.701,
+        "structuralBand": "two-hop",
+        "score": 0.643
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.451,
+        "structuralBand": "disconnected",
+        "score": 0.643
+      },
+      {
+        "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ead461dcd81a7ca4cb7c",
+            "title": "行動の話になると因果の物語っぽくなる",
+            "updated": 1796729575
+          },
+          {
+            "id": "6b17eb8525292a813ff2a36e",
+            "title": "因果の物語と外界記述",
+            "updated": 1796767054
+          }
+        ],
+        "sharedTerms": [
+          "因果",
+          "物語",
+          "行動"
+        ],
+        "lexicalSimilarity": 0.426,
+        "structuralBand": "disconnected",
+        "score": 0.627
+      },
+      {
+        "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e239b73890a10cdcd66e3",
+            "title": "分人の形成ライフサイクル",
+            "updated": 1797137958
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.373,
+        "structuralBand": "disconnected",
+        "score": 0.593
+      },
+      {
+        "id": "[\"6b0c19f3a1c49fc12ab11220\",\"6b1bbb49dab8bd9601368172\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0c19f3a1c49fc12ab11220",
+            "title": "No time to argue but 燃ゆる炎",
+            "updated": 1796428735
+          },
+          {
+            "id": "6b1bbb49dab8bd9601368172",
+            "title": "T2D2（Time to Double Density）",
+            "updated": 1796979531
+          }
+        ],
+        "sharedTerms": [
+          "time",
+          "to"
+        ],
+        "lexicalSimilarity": 0.358,
+        "structuralBand": "disconnected",
+        "score": 0.583
+      },
+      {
+        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b1566ad2d95850e6dd0ad15\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b154c28c1e2aaaf3991c18c",
+            "title": "思考を持続させるための資本調達",
+            "updated": 1796557879
+          },
+          {
+            "id": "6b1566ad2d95850e6dd0ad15",
+            "title": "協働ってこうやるんだという体験を得ている",
+            "updated": 1796564738
+          }
+        ],
+        "sharedTerms": [
+          "実装",
+          "思考",
+          "獲得",
+          "考え",
+          "ai",
+          "価値",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.346,
+        "structuralBand": "disconnected",
+        "score": 0.575
+      },
+      {
+        "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.338,
+        "structuralBand": "disconnected",
+        "score": 0.569
+      },
+      {
+        "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b126217d649eaab88cf02d9",
+            "title": "分子生物学",
+            "updated": 1796366884
+          },
+          {
+            "id": "6b1cac308140123dd3814624",
+            "title": "「遺伝子」は設計図じゃない",
+            "updated": 1797041218
+          }
+        ],
+        "sharedTerms": [
+          "遺伝子",
+          "設計"
+        ],
+        "lexicalSimilarity": 0.334,
+        "structuralBand": "disconnected",
+        "score": 0.567
+      },
+      {
+        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db388bd1b18dfa1e8795\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b19d8cf9995bf85bd198de7",
+            "title": "価値提供順序の最適化",
+            "updated": 1796856024
+          },
+          {
+            "id": "6b19db388bd1b18dfa1e8795",
+            "title": "チャンジャをアイスボックスに入れない",
+            "updated": 1797044560
+          }
+        ],
+        "sharedTerms": [
+          "後続",
+          "最適化",
+          "ジャ",
+          "チャン",
+          "提供",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.327,
+        "structuralBand": "disconnected",
+        "score": 0.562
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17f104a9d745dd7537dbdf\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17f104a9d745dd7537dbdf",
+            "title": "階層的秩序のモデル",
+            "updated": 1796731202
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.325,
+        "structuralBand": "disconnected",
+        "score": 0.561
+      },
+      {
+        "id": "[\"6b17eb44461baaada223a086\",\"6b180177bdfba1fedc4aa8a3\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17eb44461baaada223a086",
+            "title": "相転移の前後で変化するのは要素の性質ではなく、要素の集合状態の秩序です",
+            "updated": 1796729677
+          },
+          {
+            "id": "6b180177bdfba1fedc4aa8a3",
+            "title": "同じ情報を持つことと、同じ構造を持つことは異なる",
+            "updated": 1796766950
+          }
+        ],
+        "sharedTerms": [
+          "性質",
+          "要素",
+          "変化",
+          "状態"
+        ],
+        "lexicalSimilarity": 0.322,
+        "structuralBand": "disconnected",
+        "score": 0.559
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b180177bdfba1fedc4aa8a3\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b180177bdfba1fedc4aa8a3",
+            "title": "同じ情報を持つことと、同じ構造を持つことは異なる",
+            "updated": 1796766950
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態"
+        ],
+        "lexicalSimilarity": 0.319,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b1594a670de47b6af80e165\",\"6b15957cbe9e29bd44ad34db\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1594a670de47b6af80e165",
+            "title": "「もののけ姫」企画書",
+            "updated": 1796576532
+          },
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          }
+        ],
+        "sharedTerms": [
+          "少女",
+          "少年",
+          "主人公",
+          "時代",
+          "映画",
+          "作品"
+        ],
+        "lexicalSimilarity": 0.318,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db47d291f8ad59829028\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b19d8cf9995bf85bd198de7",
+            "title": "価値提供順序の最適化",
+            "updated": 1796856024
+          },
+          {
+            "id": "6b19db47d291f8ad59829028",
+            "title": "チャンジャ",
+            "updated": 1796973418
+          }
+        ],
+        "sharedTerms": [
+          "早く",
+          "ジャ",
+          "チャン",
+          "提供",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.318,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7ec92d037ac3273f1612",
+            "title": "膨大な前提を共有しないとその先のことを話せない",
+            "updated": 1795915549
+          },
+          {
+            "id": "6b0b96efc84637a8c03d2caa",
+            "title": "前提を共有するための会話を必要としない人との対話",
+            "updated": 1796971593
+          }
+        ],
+        "sharedTerms": [
+          "会話",
+          "前提",
+          "共有",
+          "対話",
+          "思考",
+          "構造"
+        ],
+        "lexicalSimilarity": 0.315,
+        "structuralBand": "disconnected",
+        "score": 0.554
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b15af4ac11c0055f189fdd4\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b15af4ac11c0055f189fdd4",
+            "title": "Pars pro toto, totum pro parte",
+            "updated": 1796583251
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.31,
+        "structuralBand": "disconnected",
+        "score": 0.552
+      },
+      {
+        "id": "[\"6b1e24eebc0ea3a17c9d8f68\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e24eebc0ea3a17c9d8f68",
+            "title": "双方向の時系列解析",
+            "updated": 1797137914
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.308,
+        "structuralBand": "disconnected",
+        "score": 0.55
+      },
+      {
+        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ef9ec7e435bc67493bb7",
+            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
+            "updated": 1796730794
+          },
+          {
+            "id": "6b1cd45a9de0628faf4b2f66",
+            "title": "一番大切な約束は、言葉では交わさない",
+            "updated": 1797051509
+          }
+        ],
+        "sharedTerms": [
+          "大切",
+          "言葉"
+        ],
+        "lexicalSimilarity": 0.305,
+        "structuralBand": "disconnected",
+        "score": 0.548
+      },
+      {
+        "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b77fd6c8cc48e8fb400a7",
+            "title": "The Engine of Scientific Discovery",
+            "updated": 1795913793
+          },
+          {
+            "id": "6b1e56e45dc42884ad9975aa",
+            "title": "French Kicks - The Trial Of The Century",
+            "updated": 1797150443
+          }
+        ],
+        "sharedTerms": [
+          "of",
+          "the"
+        ],
+        "lexicalSimilarity": 0.291,
+        "structuralBand": "disconnected",
+        "score": 0.539
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b1e26dbd1fc15cf1a75485e",
+            "title": "２種類の過去を再構成する",
+            "updated": 1797138160
+          }
+        ],
+        "sharedTerms": [
+          "構成",
+          "過去"
+        ],
+        "lexicalSimilarity": 0.277,
+        "structuralBand": "disconnected",
+        "score": 0.53
+      },
+      {
+        "id": "[\"6b1313a6cee035bb70b82896\",\"6b15480a246a7ec537630ed2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1313a6cee035bb70b82896",
+            "title": "記号の歴史",
+            "updated": 1796412465
+          },
+          {
+            "id": "6b15480a246a7ec537630ed2",
+            "title": "分類学の歴史",
+            "updated": 1796556873
+          }
+        ],
+        "sharedTerms": [
+          "現代",
+          "体系",
+          "歴史",
+          "対象",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.276,
+        "structuralBand": "disconnected",
+        "score": 0.53
+      },
+      {
+        "id": "[\"6b17efe32b74a31949b22861\",\"6b17f002859c6f416c23c39d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17efe32b74a31949b22861",
+            "title": "エントロピーはそのミクロな状態に記録されているビットの数に比例する",
+            "updated": 1796730878
+          },
+          {
+            "id": "6b17f002859c6f416c23c39d",
+            "title": "エネルギーが物理系に何かをさせ、情報が物理系に何をする指示する",
+            "updated": 1796730924
+          }
+        ],
+        "sharedTerms": [
+          "エントロピー",
+          "原子",
+          "記述",
+          "エネルギー",
+          "運動"
+        ],
+        "lexicalSimilarity": 0.274,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e247d0acb8db98ee7a216\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e239b73890a10cdcd66e3",
+            "title": "分人の形成ライフサイクル",
+            "updated": 1797137958
+          },
+          {
+            "id": "6b1e247d0acb8db98ee7a216",
+            "title": "分人形成史のビュー",
+            "updated": 1797137931
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.273,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b11409e6c32a8582385e3e2",
+            "title": "三大財閥",
+            "updated": 1796292824
+          },
+          {
+            "id": "6b11423c75cab2099f3c96fd",
+            "title": "企業集団",
+            "updated": 1796424603
+          }
+        ],
+        "sharedTerms": [
+          "産業",
+          "金融",
+          "取引",
+          "企業",
+          "経済",
+          "資本",
+          "関係"
+        ],
+        "lexicalSimilarity": 0.424,
+        "structuralBand": "disconnected",
+        "score": 0.526
+      },
+      {
+        "id": "[\"6b134e0f8178f5ab57ac2840\",\"6b18e65d3a7ad324d14d9042\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b134e0f8178f5ab57ac2840",
+            "title": "過去の自分を救いたい",
+            "updated": 1796427285
+          },
+          {
+            "id": "6b18e65d3a7ad324d14d9042",
+            "title": "『森は知っている』",
+            "updated": 1796849720
+          }
+        ],
+        "sharedTerms": [
+          "過去",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.271,
+        "structuralBand": "disconnected",
+        "score": 0.526
+      },
+      {
+        "id": "[\"6b156f7760ecf4f40d13e361\",\"6b1e24b9b00e34d68c7a1146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b156f7760ecf4f40d13e361",
+            "title": "人工知能のための環境を整える作業",
+            "updated": 1796566921
+          },
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          }
+        ],
+        "sharedTerms": [
+          "人工",
+          "知能"
+        ],
+        "lexicalSimilarity": 0.268,
+        "structuralBand": "disconnected",
+        "score": 0.525
+      },
+      {
+        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7da8004d177a4e7a8caa",
+            "title": "認識表現の可搬性",
+            "updated": 1795992895
+          },
+          {
+            "id": "6b1cd22248c1d2eb364dfdc7",
+            "title": "社会は、表現のためにあくまで利用するものだから",
+            "updated": 1797050929
+          }
+        ],
+        "sharedTerms": [
+          "利用",
+          "表現"
+        ],
+        "lexicalSimilarity": 0.266,
+        "structuralBand": "disconnected",
+        "score": 0.523
+      },
+      {
+        "id": "[\"6b13ab0dd202523b7047b2dc\",\"6b155124f5679408fe9e7ba9\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b13ab0dd202523b7047b2dc",
+            "title": "down is the new up/下降こそ新たな上昇",
+            "updated": 1796451127
+          },
+          {
+            "id": "6b155124f5679408fe9e7ba9",
+            "title": "A MAN FROM THE NEW TOWN",
+            "updated": 1796559162
+          }
+        ],
+        "sharedTerms": [
+          "new",
+          "the"
+        ],
+        "lexicalSimilarity": 0.264,
+        "structuralBand": "disconnected",
+        "score": 0.522
+      },
+      {
+        "id": "[\"6b1528f9046e0f625494d971\",\"6b1d5993140b85f12651bcae\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1528f9046e0f625494d971",
+            "title": "侘び寂びの歴史",
+            "updated": 1796551274
+          },
+          {
+            "id": "6b1d5993140b85f12651bcae",
+            "title": "知識構造の時間発展",
+            "updated": 1797085647
+          }
+        ],
+        "sharedTerms": [
+          "発展",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.259,
+        "structuralBand": "disconnected",
+        "score": 0.519
+      },
+      {
+        "id": "[\"6b1566ad2d95850e6dd0ad15\",\"6b1b9e5ccfb80bc543738d4c\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1566ad2d95850e6dd0ad15",
+            "title": "協働ってこうやるんだという体験を得ている",
+            "updated": 1796564738
+          },
+          {
+            "id": "6b1b9e5ccfb80bc543738d4c",
+            "title": "認知資源を奪うもの",
+            "updated": 1796972169
+          }
+        ],
+        "sharedTerms": [
+          "資源",
+          "思考",
+          "獲得",
+          "考え",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.259,
+        "structuralBand": "disconnected",
+        "score": 0.518
+      },
+      {
+        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b0b6e55e83fb22965f2b405\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b6a88e58bda03033b8cf0",
+            "title": "時間体験の設計パターン",
+            "updated": 1795911180
+          },
+          {
+            "id": "6b0b6e55e83fb22965f2b405",
+            "title": "時間体験設計（Temporal Experience Design）",
+            "updated": 1795911268
+          }
+        ],
+        "sharedTerms": [
+          "進行",
+          "体験",
+          "ユーザー",
+          "過去",
+          "設計",
+          "異なる",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.411,
+        "structuralBand": "disconnected",
+        "score": 0.517
+      },
+      {
+        "id": "[\"6b0b7f1f19cf0335442ab1d5\",\"6b1566ad2d95850e6dd0ad15\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7f1f19cf0335442ab1d5",
+            "title": "AIとの対話体験",
+            "updated": 1795915574
+          },
+          {
+            "id": "6b1566ad2d95850e6dd0ad15",
+            "title": "協働ってこうやるんだという体験を得ている",
+            "updated": 1796564738
+          }
+        ],
+        "sharedTerms": [
+          "体験",
+          "ai"
+        ],
+        "lexicalSimilarity": 0.257,
+        "structuralBand": "disconnected",
+        "score": 0.517
+      },
+      {
+        "id": "[\"6b153ce96dae4979fe5e2055\",\"6b154a64699010eadd97ae53\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b153ce96dae4979fe5e2055",
+            "title": "因果を折り畳む",
+            "updated": 1796554059
+          },
+          {
+            "id": "6b154a64699010eadd97ae53",
+            "title": "接続されるまでの時間",
+            "updated": 1796557425
+          }
+        ],
+        "sharedTerms": [
+          "扱う",
+          "探索",
+          "重要",
+          "ui",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.255,
+        "structuralBand": "disconnected",
+        "score": 0.516
+      },
+      {
+        "id": "[\"6b1b9c5dd2e90ad390e8f37e\",\"6b1baa4ee13c57bdcda184b4\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1b9c5dd2e90ad390e8f37e",
+            "title": "認知上の責任を委譲する",
+            "updated": 1796971640
+          },
+          {
+            "id": "6b1baa4ee13c57bdcda184b4",
+            "title": "展望記憶（Prospective Memory）",
+            "updated": 1796975266
+          }
+        ],
+        "sharedTerms": [
+          "委譲",
+          "責任",
+          "作業"
+        ],
+        "lexicalSimilarity": 0.254,
+        "structuralBand": "disconnected",
+        "score": 0.515
+      },
+      {
+        "id": "[\"6b156e3844ee7e18ef0a0cf6\",\"6b158798f35635d14b777658\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b156e3844ee7e18ef0a0cf6",
+            "title": "穏やかに不幸",
+            "updated": 1796566612
+          },
+          {
+            "id": "6b158798f35635d14b777658",
+            "title": "ネガティヴとバッドの違い",
+            "updated": 1796573087
+          }
+        ],
+        "sharedTerms": [
+          "穏やか",
+          "不幸",
+          "愛する",
+          "に対する"
+        ],
+        "lexicalSimilarity": 0.252,
+        "structuralBand": "disconnected",
+        "score": 0.514
+      }
+    ],
+    "rediscovery": [],
+    "bridge": [
+      {
+        "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e247d0acb8db98ee7a216",
+            "title": "分人形成史のビュー",
+            "updated": 1797137931
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.732,
+        "structuralBand": "disconnected",
+        "score": 0.826
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b1cd5c08ce5cdbd9d98c37e",
+            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
+            "updated": 1797051858
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.48,
+        "structuralBand": "disconnected",
+        "score": 0.662
+      },
+      {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.468,
+        "structuralBand": "disconnected",
+        "score": 0.654
+      },
+      {
+        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          },
+          {
+            "id": "6b15976b7c0420721012e49a",
+            "title": "KIKI 今日の少女たちの願いと心",
+            "updated": 1796577146
+          }
+        ],
+        "sharedTerms": [
+          "マンガ",
+          "人々",
+          "原作",
+          "少女",
+          "主人公",
+          "今日",
+          "映画",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.457,
+        "structuralBand": "disconnected",
+        "score": 0.647
+      },
+      {
+        "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17f06e16c009642991d9a6",
+            "title": "エルゴード仮説",
+            "updated": 1796730995
+          },
+          {
+            "id": "6b17f1ca3901b96e4711c452",
+            "title": "主観確率（Subjective Probability）",
+            "updated": 1796731349
+          }
+        ],
+        "sharedTerms": [
+          "エル",
+          "ゴー",
+          "仮説"
+        ],
+        "lexicalSimilarity": 0.452,
+        "structuralBand": "disconnected",
+        "score": 0.644
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.451,
+        "structuralBand": "disconnected",
+        "score": 0.643
+      },
+      {
+        "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ead461dcd81a7ca4cb7c",
+            "title": "行動の話になると因果の物語っぽくなる",
+            "updated": 1796729575
+          },
+          {
+            "id": "6b17eb8525292a813ff2a36e",
+            "title": "因果の物語と外界記述",
+            "updated": 1796767054
+          }
+        ],
+        "sharedTerms": [
+          "因果",
+          "物語",
+          "行動"
+        ],
+        "lexicalSimilarity": 0.426,
+        "structuralBand": "disconnected",
+        "score": 0.627
+      },
+      {
+        "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e239b73890a10cdcd66e3",
+            "title": "分人の形成ライフサイクル",
+            "updated": 1797137958
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.373,
+        "structuralBand": "disconnected",
+        "score": 0.593
+      },
+      {
+        "id": "[\"6b0c19f3a1c49fc12ab11220\",\"6b1bbb49dab8bd9601368172\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0c19f3a1c49fc12ab11220",
+            "title": "No time to argue but 燃ゆる炎",
+            "updated": 1796428735
+          },
+          {
+            "id": "6b1bbb49dab8bd9601368172",
+            "title": "T2D2（Time to Double Density）",
+            "updated": 1796979531
+          }
+        ],
+        "sharedTerms": [
+          "time",
+          "to"
+        ],
+        "lexicalSimilarity": 0.358,
+        "structuralBand": "disconnected",
+        "score": 0.583
+      },
+      {
+        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b1566ad2d95850e6dd0ad15\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b154c28c1e2aaaf3991c18c",
+            "title": "思考を持続させるための資本調達",
+            "updated": 1796557879
+          },
+          {
+            "id": "6b1566ad2d95850e6dd0ad15",
+            "title": "協働ってこうやるんだという体験を得ている",
+            "updated": 1796564738
+          }
+        ],
+        "sharedTerms": [
+          "実装",
+          "思考",
+          "獲得",
+          "考え",
+          "ai",
+          "価値",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.346,
+        "structuralBand": "disconnected",
+        "score": 0.575
+      },
+      {
+        "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.338,
+        "structuralBand": "disconnected",
+        "score": 0.569
+      },
+      {
+        "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b126217d649eaab88cf02d9",
+            "title": "分子生物学",
+            "updated": 1796366884
+          },
+          {
+            "id": "6b1cac308140123dd3814624",
+            "title": "「遺伝子」は設計図じゃない",
+            "updated": 1797041218
+          }
+        ],
+        "sharedTerms": [
+          "遺伝子",
+          "設計"
+        ],
+        "lexicalSimilarity": 0.334,
+        "structuralBand": "disconnected",
+        "score": 0.567
+      },
+      {
+        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db388bd1b18dfa1e8795\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b19d8cf9995bf85bd198de7",
+            "title": "価値提供順序の最適化",
+            "updated": 1796856024
+          },
+          {
+            "id": "6b19db388bd1b18dfa1e8795",
+            "title": "チャンジャをアイスボックスに入れない",
+            "updated": 1797044560
+          }
+        ],
+        "sharedTerms": [
+          "後続",
+          "最適化",
+          "ジャ",
+          "チャン",
+          "提供",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.327,
+        "structuralBand": "disconnected",
+        "score": 0.562
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17f104a9d745dd7537dbdf\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17f104a9d745dd7537dbdf",
+            "title": "階層的秩序のモデル",
+            "updated": 1796731202
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.325,
+        "structuralBand": "disconnected",
+        "score": 0.561
+      },
+      {
+        "id": "[\"6b17eb44461baaada223a086\",\"6b180177bdfba1fedc4aa8a3\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17eb44461baaada223a086",
+            "title": "相転移の前後で変化するのは要素の性質ではなく、要素の集合状態の秩序です",
+            "updated": 1796729677
+          },
+          {
+            "id": "6b180177bdfba1fedc4aa8a3",
+            "title": "同じ情報を持つことと、同じ構造を持つことは異なる",
+            "updated": 1796766950
+          }
+        ],
+        "sharedTerms": [
+          "性質",
+          "要素",
+          "変化",
+          "状態"
+        ],
+        "lexicalSimilarity": 0.322,
+        "structuralBand": "disconnected",
+        "score": 0.559
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b180177bdfba1fedc4aa8a3\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b180177bdfba1fedc4aa8a3",
+            "title": "同じ情報を持つことと、同じ構造を持つことは異なる",
+            "updated": 1796766950
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態"
+        ],
+        "lexicalSimilarity": 0.319,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b1594a670de47b6af80e165\",\"6b15957cbe9e29bd44ad34db\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1594a670de47b6af80e165",
+            "title": "「もののけ姫」企画書",
+            "updated": 1796576532
+          },
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          }
+        ],
+        "sharedTerms": [
+          "少女",
+          "少年",
+          "主人公",
+          "時代",
+          "映画",
+          "作品"
+        ],
+        "lexicalSimilarity": 0.318,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db47d291f8ad59829028\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b19d8cf9995bf85bd198de7",
+            "title": "価値提供順序の最適化",
+            "updated": 1796856024
+          },
+          {
+            "id": "6b19db47d291f8ad59829028",
+            "title": "チャンジャ",
+            "updated": 1796973418
+          }
+        ],
+        "sharedTerms": [
+          "早く",
+          "ジャ",
+          "チャン",
+          "提供",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.318,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7ec92d037ac3273f1612",
+            "title": "膨大な前提を共有しないとその先のことを話せない",
+            "updated": 1795915549
+          },
+          {
+            "id": "6b0b96efc84637a8c03d2caa",
+            "title": "前提を共有するための会話を必要としない人との対話",
+            "updated": 1796971593
+          }
+        ],
+        "sharedTerms": [
+          "会話",
+          "前提",
+          "共有",
+          "対話",
+          "思考",
+          "構造"
+        ],
+        "lexicalSimilarity": 0.315,
+        "structuralBand": "disconnected",
+        "score": 0.554
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b15af4ac11c0055f189fdd4\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b15af4ac11c0055f189fdd4",
+            "title": "Pars pro toto, totum pro parte",
+            "updated": 1796583251
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.31,
+        "structuralBand": "disconnected",
+        "score": 0.552
+      },
+      {
+        "id": "[\"6b1e24eebc0ea3a17c9d8f68\",\"6b1e2550cd89296fb2ac111b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e24eebc0ea3a17c9d8f68",
+            "title": "双方向の時系列解析",
+            "updated": 1797137914
+          },
+          {
+            "id": "6b1e2550cd89296fb2ac111b",
+            "title": "分人の形成史",
+            "updated": 1797137901
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.308,
+        "structuralBand": "disconnected",
+        "score": 0.55
+      },
+      {
+        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ef9ec7e435bc67493bb7",
+            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
+            "updated": 1796730794
+          },
+          {
+            "id": "6b1cd45a9de0628faf4b2f66",
+            "title": "一番大切な約束は、言葉では交わさない",
+            "updated": 1797051509
+          }
+        ],
+        "sharedTerms": [
+          "大切",
+          "言葉"
+        ],
+        "lexicalSimilarity": 0.305,
+        "structuralBand": "disconnected",
+        "score": 0.548
+      },
+      {
+        "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b77fd6c8cc48e8fb400a7",
+            "title": "The Engine of Scientific Discovery",
+            "updated": 1795913793
+          },
+          {
+            "id": "6b1e56e45dc42884ad9975aa",
+            "title": "French Kicks - The Trial Of The Century",
+            "updated": 1797150443
+          }
+        ],
+        "sharedTerms": [
+          "of",
+          "the"
+        ],
+        "lexicalSimilarity": 0.291,
+        "structuralBand": "disconnected",
+        "score": 0.539
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b1e26dbd1fc15cf1a75485e",
+            "title": "２種類の過去を再構成する",
+            "updated": 1797138160
+          }
+        ],
+        "sharedTerms": [
+          "構成",
+          "過去"
+        ],
+        "lexicalSimilarity": 0.277,
+        "structuralBand": "disconnected",
+        "score": 0.53
+      },
+      {
+        "id": "[\"6b1313a6cee035bb70b82896\",\"6b15480a246a7ec537630ed2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1313a6cee035bb70b82896",
+            "title": "記号の歴史",
+            "updated": 1796412465
+          },
+          {
+            "id": "6b15480a246a7ec537630ed2",
+            "title": "分類学の歴史",
+            "updated": 1796556873
+          }
+        ],
+        "sharedTerms": [
+          "現代",
+          "体系",
+          "歴史",
+          "対象",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.276,
+        "structuralBand": "disconnected",
+        "score": 0.53
+      },
+      {
+        "id": "[\"6b17efe32b74a31949b22861\",\"6b17f002859c6f416c23c39d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17efe32b74a31949b22861",
+            "title": "エントロピーはそのミクロな状態に記録されているビットの数に比例する",
+            "updated": 1796730878
+          },
+          {
+            "id": "6b17f002859c6f416c23c39d",
+            "title": "エネルギーが物理系に何かをさせ、情報が物理系に何をする指示する",
+            "updated": 1796730924
+          }
+        ],
+        "sharedTerms": [
+          "エントロピー",
+          "原子",
+          "記述",
+          "エネルギー",
+          "運動"
+        ],
+        "lexicalSimilarity": 0.274,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e247d0acb8db98ee7a216\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e239b73890a10cdcd66e3",
+            "title": "分人の形成ライフサイクル",
+            "updated": 1797137958
+          },
+          {
+            "id": "6b1e247d0acb8db98ee7a216",
+            "title": "分人形成史のビュー",
+            "updated": 1797137931
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.273,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b11409e6c32a8582385e3e2",
+            "title": "三大財閥",
+            "updated": 1796292824
+          },
+          {
+            "id": "6b11423c75cab2099f3c96fd",
+            "title": "企業集団",
+            "updated": 1796424603
+          }
+        ],
+        "sharedTerms": [
+          "産業",
+          "金融",
+          "取引",
+          "企業",
+          "経済",
+          "資本",
+          "関係"
+        ],
+        "lexicalSimilarity": 0.424,
+        "structuralBand": "disconnected",
+        "score": 0.526
+      },
+      {
+        "id": "[\"6b134e0f8178f5ab57ac2840\",\"6b18e65d3a7ad324d14d9042\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b134e0f8178f5ab57ac2840",
+            "title": "過去の自分を救いたい",
+            "updated": 1796427285
+          },
+          {
+            "id": "6b18e65d3a7ad324d14d9042",
+            "title": "『森は知っている』",
+            "updated": 1796849720
+          }
+        ],
+        "sharedTerms": [
+          "過去",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.271,
+        "structuralBand": "disconnected",
+        "score": 0.526
+      },
+      {
+        "id": "[\"6b156f7760ecf4f40d13e361\",\"6b1e24b9b00e34d68c7a1146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b156f7760ecf4f40d13e361",
+            "title": "人工知能のための環境を整える作業",
+            "updated": 1796566921
+          },
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          }
+        ],
+        "sharedTerms": [
+          "人工",
+          "知能"
+        ],
+        "lexicalSimilarity": 0.268,
+        "structuralBand": "disconnected",
+        "score": 0.525
+      }
+    ]
+  },
+  "unresolvedReferences": [
+    {
+      "source": "6b0b679a4f32113719270fc8",
+      "title": "純粋持続"
+    },
+    {
+      "source": "6b0b6f0687b8e762cadb9bcc",
+      "title": "イベントを生成できる世界モデル"
+    },
+    {
+      "source": "6b0b7140c3ed7af843c98b09",
+      "title": "認識そのものの構成原理を、メディアを通じて操作可能にする"
+    },
+    {
+      "source": "6b0ba7516260d9d0bc49c369",
+      "title": "認識の時間差共鳴"
+    },
+    {
+      "source": "6b0bb643fe0a4d43b949b0ab",
+      "title": "抽象と具体の多重往復"
+    },
+    {
+      "source": "6b0bb643fe0a4d43b949b0ab",
+      "title": "空間間合成の深度"
+    },
+    {
+      "source": "6b0bc723691297327b18c8d3",
+      "title": "知覚の凝縮説"
+    },
+    {
+      "source": "6b0c25912ade4230fda12539",
+      "title": "セレンディピティ・エンジニアリング"
+    },
+    {
+      "source": "6b0c25912ade4230fda12539",
+      "title": "認識的迂回"
+    },
+    {
+      "source": "6b0c27808072b04884bd2000",
+      "title": "逆問題"
+    },
+    {
+      "source": "6b0c27808072b04884bd2000",
+      "title": "順問題"
+    },
+    {
+      "source": "6b0c295f8668c4482a8ce2d9",
+      "title": "ReCUモデル"
+    },
+    {
+      "source": "6b0c2ab00b472bffbdb609cc",
+      "title": "Computational Serendipity"
+    },
+    {
+      "source": "6b11312f91a176cde6660ead",
+      "title": "鼓舞💪"
+    },
+    {
+      "source": "6b114db78739cb792d8d626a",
+      "title": "情報の増幅構造"
+    },
+    {
+      "source": "6b116198c63c9d6fcf17c7fa",
+      "title": "文章は一次元配列"
+    },
+    {
+      "source": "6b125e942e3977036519d0b0",
+      "title": "情報が流れにくい方向の抵抗を取り除く"
+    },
+    {
+      "source": "6b126cd972675006fbae5689",
+      "title": "意図を超えたものを受け入れる力"
+    },
+    {
+      "source": "6b126cd972675006fbae5689",
+      "title": "本当の芸術というのは、音楽にしたって映画にしたって文章にしたって、ドアが開かぬままにあなたに会いに行ける魔法だって。あなたがそれに触れた時、やっぱりあなた自身がドアを開けるしかないんだな。"
+    },
+    {
+      "source": "6b126cd972675006fbae5689",
+      "title": "自分の制御を超えた出来事を発見し、それを壊さずに作品の中に残せる人"
+    },
+    {
+      "source": "6b12747edfca0888e090c05d",
+      "title": "\\Delta C\\mid U,K"
+    },
+    {
+      "source": "6b14dcb688ff7226a17dc9a9",
+      "title": "地図上の距離と道跡上の距離の非対称性"
+    },
+    {
+      "source": "6b15333736b39ecc0ab2d143",
+      "title": "事件には終わりがあっても、事件を経験した人間の時間には、必ずしも終わりがない"
+    },
+    {
+      "source": "6b156c2ecdf6bd685a02be58",
+      "title": "不幸を必要としない創作"
+    },
+    {
+      "source": "6b156e3844ee7e18ef0a0cf6",
+      "title": "不幸を必要としない創作"
+    },
+    {
+      "source": "6b158656d99a263cbb4542a8",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b1588922e6336340e5dfdeb",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158919397b6753d5bc2510",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b15894906f69babaec0de65",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b15895ebe88c539b71262d5",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b1589a277cce4b014bbacfd",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158a13df982021405afb4f",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158a415491fa5821fb9733",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158bc05055c5f3b9f79741",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158bf74b5adbd289324d0b",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b158d4e310a0d67539f03bc",
+      "title": "ある地点から見た死"
+    },
+    {
+      "source": "6b15914d1358f3d76edf7602",
+      "title": "あとがき"
+    },
+    {
+      "source": "6b15967da60ee6f4920ca74d",
+      "title": "人工知能とはさかさまの科学"
+    },
+    {
+      "source": "6b15967da60ee6f4920ca74d",
+      "title": "原理と現象が逆転"
+    },
+    {
+      "source": "6b17e1d98c587a497b8ed720",
+      "title": "ChatGPT"
+    },
+    {
+      "source": "6b17e1d98c587a497b8ed720",
+      "title": "UI"
+    },
+    {
+      "source": "6b17e1d98c587a497b8ed720",
+      "title": "vivia"
+    },
+    {
+      "source": "6b17e9f1567aeeb6121fa552",
+      "title": "氷菓"
+    },
+    {
+      "source": "6b17ea5b115e01737815372a",
+      "title": "教団X"
+    },
+    {
+      "source": "6b17ea8fd620d93127dd40bc",
+      "title": "きみの言い訳は最高の芸術"
+    },
+    {
+      "source": "6b17eb0b20656c6e5fa38294",
+      "title": "果てしなき渇き"
+    },
+    {
+      "source": "6b17eb8525292a813ff2a36e",
+      "title": "物語とは、高次元の構造の一次元的な射影"
+    },
+    {
+      "source": "6b17ebd83e765bf1e847b9f2",
+      "title": "砂漠の流刑地"
+    },
+    {
+      "source": "6b17fefc8a3c3ad4c606d8f9",
+      "title": "ABC"
+    },
+    {
+      "source": "6b19db388bd1b18dfa1e8795",
+      "title": "タスクの管理そのものが新たなタスクになる"
+    },
+    {
+      "source": "6b1b9cce782f0d9b31be78a0",
+      "title": "ネガティブ・プリファレンス・マッチング"
+    },
+    {
+      "source": "6b1b9fba9700bb9d6cb574b1",
+      "title": "感情労働"
+    },
+    {
+      "source": "6b1b9fba9700bb9d6cb574b1",
+      "title": "関係性の非対称性"
+    },
+    {
+      "source": "6b1ba118733910a19c3ea449",
+      "title": "依頼を断ることにもコストが発生する"
+    },
+    {
+      "source": "6b1ba118733910a19c3ea449",
+      "title": "生産性とは、観測可能なコストだけを減らすことではなく、系全体で消費される資源に対する価値を増大させること"
+    },
+    {
+      "source": "6b1ba1da42bbf8e7b9b64515",
+      "title": "善意は無限に供給される資源ではない"
+    },
+    {
+      "source": "6b1ba548f2a5b2f1b99948eb",
+      "title": "チャンジャを早く出すことと、チャンジャばかり出すことは違う"
+    },
+    {
+      "source": "6b1baa4ee13c57bdcda184b4",
+      "title": "認知的オフローディング"
+    },
+    {
+      "source": "6b1bb7250395fc51a335d61c",
+      "title": "昨日ぜんぜん勉強してない"
+    },
+    {
+      "source": "6b1bb9f3ec91e91250f7876e",
+      "title": "ベタで大事"
+    },
+    {
+      "source": "6b1bc0f2e8b29953150844e1",
+      "title": "富野ネーミングセンスのような慣用句"
+    },
+    {
+      "source": "6b1bc2d40e9a873beea55a51",
+      "title": "ベタで大事"
+    },
+    {
+      "source": "6b1bc329ec69dba5bc3386c0",
+      "title": "矛盾の速度"
+    },
+    {
+      "source": "6b1cae0cdc74c5bacfc545d4",
+      "title": "あるある"
+    },
+    {
+      "source": "6b1cb8e38d888dfb66a1576b",
+      "title": "I(E;S)-\\beta I(S;T)\\right"
+    },
+    {
+      "source": "6b1de1149d8303bed46baa53",
+      "title": "行動誘発型の知識メディア"
+    },
+    {
+      "source": "6b1e239b73890a10cdcd66e3",
+      "title": "分人"
+    },
+    {
+      "source": "6b1e2453223051bca581a8a7",
+      "title": "分人"
+    },
+    {
+      "source": "6b1e247d0acb8db98ee7a216",
+      "title": "分人"
+    },
+    {
+      "source": "6b1e24b9b00e34d68c7a1146",
+      "title": "分人"
+    },
+    {
+      "source": "6b1e24eebc0ea3a17c9d8f68",
+      "title": "分人"
+    },
+    {
+      "source": "6b1e2550cd89296fb2ac111b",
+      "title": "分人"
+    }
+  ]
+}
