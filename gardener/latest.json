@@ -1,23 +1,60 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797153089,
+  "sourceAsOf": 1797240900,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 790,
-    "directedEdges": 251,
-    "isolated": 538,
-    "components": 579,
+    "articles": 814,
+    "directedEdges": 253,
+    "isolated": 560,
+    "components": 601,
     "largestComponent": 79,
-    "unresolvedReferences": 72
+    "unresolvedReferences": 73
   },
   "delta": {
-    "baseline": true,
-    "previousAsOf": null,
-    "added": [],
+    "baseline": false,
+    "previousAsOf": 1797153089,
+    "added": [
+      "6b1e6b84ad98ba29444da121",
+      "6b1e6c32264ab4abb088fce2",
+      "6b1e6cdf96a4531d44e631b6",
+      "6b1e6ee47e121173eb9a484d",
+      "6b1e6f338548d60f12b2636b",
+      "6b1e70780d52f93073f827ad",
+      "6b1e72d063d2ce7f9aad77ea",
+      "6b1e73deedbd7b0a0ef91121",
+      "6b1e751dff1c194b459afc1f",
+      "6b1e768aedbd7b0a0ef911d2",
+      "6b1e7963167fea31fac512d4",
+      "6b1e7b33a08a4e69daf1b311",
+      "6b1e80159024f1a4e91dc03a",
+      "6b1e80d7167fea31fac5148e",
+      "6b1e8489dc94c56184412bf2",
+      "6b1e865162980ec9221d1d16",
+      "6b1f143cf23776f5a8a50bee",
+      "6b1f1476e89661277bec3032",
+      "6b1f17679ddc971111fddbdd",
+      "6b1f18a1d8ebd9c3aa7e8430",
+      "6b1f1a1f9b5a4302e7b3637c",
+      "6b1f1a5f8387bb94a6650c87",
+      "6b1f31271e049a79620ec4f1",
+      "6b1f3414d6018ed0b09a530d"
+    ],
     "removed": [],
-    "changed": [],
-    "edgesAdded": [],
+    "changed": [
+      "6b1556b3efec5a8d00df0b8e",
+      "6b1c55a21a5c5c1523b95ffe"
+    ],
+    "edgesAdded": [
+      [
+        "6b1f1476e89661277bec3032",
+        "6b158b2b06f69babaec0df66"
+      ],
+      [
+        "6b1f1476e89661277bec3032",
+        "6b1f143cf23776f5a8a50bee"
+      ]
+    ],
     "edgesRemoved": []
   },
   "candidates": {
@@ -69,58 +106,6 @@
         "score": 0.662
       },
       {
-        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b158919397b6753d5bc2510",
-            "title": "end spring",
-            "updated": 1796573496
-          },
-          {
-            "id": "6b15894906f69babaec0de65",
-            "title": "END展～死から問うあなたの人生の物語～",
-            "updated": 1796573589
-          }
-        ],
-        "sharedTerms": [
-          "end",
-          "ある地点から見た死"
-        ],
-        "lexicalSimilarity": 0.468,
-        "structuralBand": "disconnected",
-        "score": 0.654
-      },
-      {
-        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b15957cbe9e29bd44ad34db",
-            "title": "「耳をすませば」企画書",
-            "updated": 1796576652
-          },
-          {
-            "id": "6b15976b7c0420721012e49a",
-            "title": "KIKI 今日の少女たちの願いと心",
-            "updated": 1796577146
-          }
-        ],
-        "sharedTerms": [
-          "マンガ",
-          "人々",
-          "原作",
-          "少女",
-          "主人公",
-          "今日",
-          "映画",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.457,
-        "structuralBand": "disconnected",
-        "score": 0.647
-      },
-      {
         "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
         "type": "connection",
         "articles": [
@@ -139,6 +124,29 @@
           "エル",
           "ゴー",
           "仮説"
+        ],
+        "lexicalSimilarity": 0.453,
+        "structuralBand": "disconnected",
+        "score": 0.645
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
         ],
         "lexicalSimilarity": 0.452,
         "structuralBand": "disconnected",
@@ -170,29 +178,6 @@
         "score": 0.643
       },
       {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b17edda196300b422a88934",
-            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-            "updated": 1796730337
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.451,
-        "structuralBand": "disconnected",
-        "score": 0.643
-      },
-      {
         "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
         "type": "connection",
         "articles": [
@@ -212,9 +197,9 @@
           "物語",
           "行動"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.428,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.628
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -235,7 +220,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.373,
+        "lexicalSimilarity": 0.374,
         "structuralBand": "disconnected",
         "score": 0.593
       },
@@ -258,37 +243,9 @@
           "time",
           "to"
         ],
-        "lexicalSimilarity": 0.358,
+        "lexicalSimilarity": 0.359,
         "structuralBand": "disconnected",
         "score": 0.583
-      },
-      {
-        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b1566ad2d95850e6dd0ad15\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b154c28c1e2aaaf3991c18c",
-            "title": "思考を持続させるための資本調達",
-            "updated": 1796557879
-          },
-          {
-            "id": "6b1566ad2d95850e6dd0ad15",
-            "title": "協働ってこうやるんだという体験を得ている",
-            "updated": 1796564738
-          }
-        ],
-        "sharedTerms": [
-          "実装",
-          "思考",
-          "獲得",
-          "考え",
-          "ai",
-          "価値",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.346,
-        "structuralBand": "disconnected",
-        "score": 0.575
       },
       {
         "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -309,9 +266,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.338,
+        "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.569
+        "score": 0.57
       },
       {
         "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
@@ -361,7 +318,7 @@
         ],
         "lexicalSimilarity": 0.327,
         "structuralBand": "disconnected",
-        "score": 0.562
+        "score": 0.563
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17f104a9d745dd7537dbdf\"]",
@@ -382,9 +339,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.325,
+        "lexicalSimilarity": 0.326,
         "structuralBand": "disconnected",
-        "score": 0.561
+        "score": 0.562
       },
       {
         "id": "[\"6b17eb44461baaada223a086\",\"6b180177bdfba1fedc4aa8a3\"]",
@@ -432,34 +389,7 @@
         ],
         "lexicalSimilarity": 0.319,
         "structuralBand": "disconnected",
-        "score": 0.557
-      },
-      {
-        "id": "[\"6b1594a670de47b6af80e165\",\"6b15957cbe9e29bd44ad34db\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1594a670de47b6af80e165",
-            "title": "「もののけ姫」企画書",
-            "updated": 1796576532
-          },
-          {
-            "id": "6b15957cbe9e29bd44ad34db",
-            "title": "「耳をすませば」企画書",
-            "updated": 1796576652
-          }
-        ],
-        "sharedTerms": [
-          "少女",
-          "少年",
-          "主人公",
-          "時代",
-          "映画",
-          "作品"
-        ],
-        "lexicalSimilarity": 0.318,
-        "structuralBand": "disconnected",
-        "score": 0.557
+        "score": 0.558
       },
       {
         "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db47d291f8ad59829028\"]",
@@ -483,9 +413,32 @@
           "提供",
           "価値"
         ],
-        "lexicalSimilarity": 0.318,
+        "lexicalSimilarity": 0.319,
         "structuralBand": "disconnected",
         "score": 0.557
+      },
+      {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.556
       },
       {
         "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
@@ -512,30 +465,7 @@
         ],
         "lexicalSimilarity": 0.315,
         "structuralBand": "disconnected",
-        "score": 0.554
-      },
-      {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b15af4ac11c0055f189fdd4\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b15af4ac11c0055f189fdd4",
-            "title": "Pars pro toto, totum pro parte",
-            "updated": 1796583251
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.31,
-        "structuralBand": "disconnected",
-        "score": 0.552
+        "score": 0.555
       },
       {
         "id": "[\"6b1e24eebc0ea3a17c9d8f68\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -556,9 +486,38 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.308,
+        "lexicalSimilarity": 0.309,
         "structuralBand": "disconnected",
-        "score": 0.55
+        "score": 0.551
+      },
+      {
+        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          },
+          {
+            "id": "6b15976b7c0420721012e49a",
+            "title": "KIKI 今日の少女たちの願いと心",
+            "updated": 1796577146
+          }
+        ],
+        "sharedTerms": [
+          "マンガ",
+          "人々",
+          "原作",
+          "少女",
+          "主人公",
+          "今日",
+          "映画",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.457,
+        "structuralBand": "disconnected",
+        "score": 0.547
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
@@ -579,9 +538,34 @@
           "大切",
           "言葉"
         ],
-        "lexicalSimilarity": 0.305,
+        "lexicalSimilarity": 0.304,
         "structuralBand": "disconnected",
-        "score": 0.548
+        "score": 0.547
+      },
+      {
+        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b14ef55d4b2444a03be49d6",
+            "title": "気づきを誘発するUI",
+            "updated": 1796547476
+          },
+          {
+            "id": "6b1e768aedbd7b0a0ef911d2",
+            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
+            "updated": 1797158541
+          }
+        ],
+        "sharedTerms": [
+          "生み出す",
+          "獲得",
+          "新しい",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
       },
       {
         "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
@@ -602,9 +586,9 @@
           "of",
           "the"
         ],
-        "lexicalSimilarity": 0.291,
+        "lexicalSimilarity": 0.288,
         "structuralBand": "disconnected",
-        "score": 0.539
+        "score": 0.537
       },
       {
         "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
@@ -625,33 +609,7 @@
           "構成",
           "過去"
         ],
-        "lexicalSimilarity": 0.277,
-        "structuralBand": "disconnected",
-        "score": 0.53
-      },
-      {
-        "id": "[\"6b1313a6cee035bb70b82896\",\"6b15480a246a7ec537630ed2\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1313a6cee035bb70b82896",
-            "title": "記号の歴史",
-            "updated": 1796412465
-          },
-          {
-            "id": "6b15480a246a7ec537630ed2",
-            "title": "分類学の歴史",
-            "updated": 1796556873
-          }
-        ],
-        "sharedTerms": [
-          "現代",
-          "体系",
-          "歴史",
-          "対象",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.276,
+        "lexicalSimilarity": 0.278,
         "structuralBand": "disconnected",
         "score": 0.53
       },
@@ -677,9 +635,9 @@
           "エネルギー",
           "運動"
         ],
-        "lexicalSimilarity": 0.274,
+        "lexicalSimilarity": 0.275,
         "structuralBand": "disconnected",
-        "score": 0.528
+        "score": 0.529
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e247d0acb8db98ee7a216\"]",
@@ -700,7 +658,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.273,
+        "lexicalSimilarity": 0.274,
         "structuralBand": "disconnected",
         "score": 0.528
       },
@@ -774,7 +732,7 @@
           "人工",
           "知能"
         ],
-        "lexicalSimilarity": 0.268,
+        "lexicalSimilarity": 0.269,
         "structuralBand": "disconnected",
         "score": 0.525
       },
@@ -802,29 +760,6 @@
         "score": 0.523
       },
       {
-        "id": "[\"6b13ab0dd202523b7047b2dc\",\"6b155124f5679408fe9e7ba9\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b13ab0dd202523b7047b2dc",
-            "title": "down is the new up/下降こそ新たな上昇",
-            "updated": 1796451127
-          },
-          {
-            "id": "6b155124f5679408fe9e7ba9",
-            "title": "A MAN FROM THE NEW TOWN",
-            "updated": 1796559162
-          }
-        ],
-        "sharedTerms": [
-          "new",
-          "the"
-        ],
-        "lexicalSimilarity": 0.264,
-        "structuralBand": "disconnected",
-        "score": 0.522
-      },
-      {
         "id": "[\"6b1528f9046e0f625494d971\",\"6b1d5993140b85f12651bcae\"]",
         "type": "connection",
         "articles": [
@@ -846,32 +781,6 @@
         "lexicalSimilarity": 0.259,
         "structuralBand": "disconnected",
         "score": 0.519
-      },
-      {
-        "id": "[\"6b1566ad2d95850e6dd0ad15\",\"6b1b9e5ccfb80bc543738d4c\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1566ad2d95850e6dd0ad15",
-            "title": "協働ってこうやるんだという体験を得ている",
-            "updated": 1796564738
-          },
-          {
-            "id": "6b1b9e5ccfb80bc543738d4c",
-            "title": "認知資源を奪うもの",
-            "updated": 1796972169
-          }
-        ],
-        "sharedTerms": [
-          "資源",
-          "思考",
-          "獲得",
-          "考え",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.259,
-        "structuralBand": "disconnected",
-        "score": 0.518
       },
       {
         "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b0b6e55e83fb22965f2b405\"]",
@@ -902,53 +811,30 @@
         "score": 0.517
       },
       {
-        "id": "[\"6b0b7f1f19cf0335442ab1d5\",\"6b1566ad2d95850e6dd0ad15\"]",
+        "id": "[\"6b1566ad2d95850e6dd0ad15\",\"6b1b9e5ccfb80bc543738d4c\"]",
         "type": "connection",
         "articles": [
-          {
-            "id": "6b0b7f1f19cf0335442ab1d5",
-            "title": "AIとの対話体験",
-            "updated": 1795915574
-          },
           {
             "id": "6b1566ad2d95850e6dd0ad15",
             "title": "協働ってこうやるんだという体験を得ている",
             "updated": 1796564738
+          },
+          {
+            "id": "6b1b9e5ccfb80bc543738d4c",
+            "title": "認知資源を奪うもの",
+            "updated": 1796972169
           }
         ],
         "sharedTerms": [
-          "体験",
-          "ai"
+          "資源",
+          "思考",
+          "獲得",
+          "考え",
+          "自分"
         ],
         "lexicalSimilarity": 0.257,
         "structuralBand": "disconnected",
         "score": 0.517
-      },
-      {
-        "id": "[\"6b153ce96dae4979fe5e2055\",\"6b154a64699010eadd97ae53\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b153ce96dae4979fe5e2055",
-            "title": "因果を折り畳む",
-            "updated": 1796554059
-          },
-          {
-            "id": "6b154a64699010eadd97ae53",
-            "title": "接続されるまでの時間",
-            "updated": 1796557425
-          }
-        ],
-        "sharedTerms": [
-          "扱う",
-          "探索",
-          "重要",
-          "ui",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.255,
-        "structuralBand": "disconnected",
-        "score": 0.516
       },
       {
         "id": "[\"6b1b9c5dd2e90ad390e8f37e\",\"6b1baa4ee13c57bdcda184b4\"]",
@@ -975,29 +861,177 @@
         "score": 0.515
       },
       {
-        "id": "[\"6b156e3844ee7e18ef0a0cf6\",\"6b158798f35635d14b777658\"]",
+        "id": "[\"6b0bb289ded3aec9c1c9a34f\",\"6b0bb2df0f3ec8f1ef40cf6f\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b156e3844ee7e18ef0a0cf6",
-            "title": "穏やかに不幸",
-            "updated": 1796566612
+            "id": "6b0bb289ded3aec9c1c9a34f",
+            "title": "認識の空間間演算",
+            "updated": 1795928893
           },
           {
-            "id": "6b158798f35635d14b777658",
-            "title": "ネガティヴとバッドの違い",
-            "updated": 1796573087
+            "id": "6b0bb2df0f3ec8f1ef40cf6f",
+            "title": "認識空間とは何か",
+            "updated": 1795928832
           }
         ],
         "sharedTerms": [
-          "穏やか",
-          "不幸",
-          "愛する",
-          "に対する"
+          "移送",
+          "結果",
+          "演算",
+          "実行",
+          "空間",
+          "異なる",
+          "認識"
         ],
-        "lexicalSimilarity": 0.252,
+        "lexicalSimilarity": 0.404,
         "structuralBand": "disconnected",
-        "score": 0.514
+        "score": 0.513
+      },
+      {
+        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b1cbad87b030a10f670ff61\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b19d8cf9995bf85bd198de7",
+            "title": "価値提供順序の最適化",
+            "updated": 1796856024
+          },
+          {
+            "id": "6b1cbad87b030a10f670ff61",
+            "title": "チャンジャにも仕込みがある",
+            "updated": 1797044988
+          }
+        ],
+        "sharedTerms": [
+          "生産",
+          "ジャ",
+          "チャン",
+          "提供",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.248,
+        "structuralBand": "disconnected",
+        "score": 0.511
+      },
+      {
+        "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e24b9b00e34d68c7a1146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1e247d0acb8db98ee7a216",
+            "title": "分人形成史のビュー",
+            "updated": 1797137931
+          },
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          }
+        ],
+        "sharedTerms": [
+          "分人",
+          "形成"
+        ],
+        "lexicalSimilarity": 0.248,
+        "structuralBand": "disconnected",
+        "score": 0.511
+      },
+      {
+        "id": "[\"6b1cd23368165e83e02b0239\",\"6b1e6f338548d60f12b2636b\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1cd23368165e83e02b0239",
+            "title": "永遠の生成の遊び",
+            "updated": 1797050945
+          },
+          {
+            "id": "6b1e6f338548d60f12b2636b",
+            "title": "和訳解説:What Death Leaves Behind",
+            "updated": 1797156686
+          }
+        ],
+        "sharedTerms": [
+          "永遠",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.245,
+        "structuralBand": "disconnected",
+        "score": 0.509
+      },
+      {
+        "id": "[\"6b0b746ab88d19f641651c9b\",\"6b17fd81bb558c9beb50e7c3\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b746ab88d19f641651c9b",
+            "title": "可聴的反実仮想歴史学",
+            "updated": 1795912878
+          },
+          {
+            "id": "6b17fd81bb558c9beb50e7c3",
+            "title": "余事象（ある事象に対して、それが起こらない事象のこと）",
+            "updated": 1796734355
+          }
+        ],
+        "sharedTerms": [
+          "実現",
+          "条件",
+          "成立",
+          "対象",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.242,
+        "structuralBand": "disconnected",
+        "score": 0.507
+      },
+      {
+        "id": "[\"6b17eb8525292a813ff2a36e\",\"6b1cad322edc83733c75ff50\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17eb8525292a813ff2a36e",
+            "title": "因果の物語と外界記述",
+            "updated": 1796767054
+          },
+          {
+            "id": "6b1cad322edc83733c75ff50",
+            "title": "知能とはちっぽけな生物が持つ偏見",
+            "updated": 1797041460
+          }
+        ],
+        "sharedTerms": [
+          "生物",
+          "持つ"
+        ],
+        "lexicalSimilarity": 0.242,
+        "structuralBand": "disconnected",
+        "score": 0.507
+      },
+      {
+        "id": "[\"6b153c266f97ffad3ad9529c\",\"6b1d5993140b85f12651bcae\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b153c266f97ffad3ad9529c",
+            "title": "魔法とは",
+            "updated": 1796553803
+          },
+          {
+            "id": "6b1d5993140b85f12651bcae",
+            "title": "知識構造の時間発展",
+            "updated": 1797085647
+          }
+        ],
+        "sharedTerms": [
+          "知識",
+          "構造",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.24,
+        "structuralBand": "disconnected",
+        "score": 0.506
       }
     ],
     "rediscovery": [],
@@ -1049,58 +1083,6 @@
         "score": 0.662
       },
       {
-        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b158919397b6753d5bc2510",
-            "title": "end spring",
-            "updated": 1796573496
-          },
-          {
-            "id": "6b15894906f69babaec0de65",
-            "title": "END展～死から問うあなたの人生の物語～",
-            "updated": 1796573589
-          }
-        ],
-        "sharedTerms": [
-          "end",
-          "ある地点から見た死"
-        ],
-        "lexicalSimilarity": 0.468,
-        "structuralBand": "disconnected",
-        "score": 0.654
-      },
-      {
-        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b15957cbe9e29bd44ad34db",
-            "title": "「耳をすませば」企画書",
-            "updated": 1796576652
-          },
-          {
-            "id": "6b15976b7c0420721012e49a",
-            "title": "KIKI 今日の少女たちの願いと心",
-            "updated": 1796577146
-          }
-        ],
-        "sharedTerms": [
-          "マンガ",
-          "人々",
-          "原作",
-          "少女",
-          "主人公",
-          "今日",
-          "映画",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.457,
-        "structuralBand": "disconnected",
-        "score": 0.647
-      },
-      {
         "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
         "type": "connection",
         "articles": [
@@ -1120,9 +1102,9 @@
           "ゴー",
           "仮説"
         ],
-        "lexicalSimilarity": 0.452,
+        "lexicalSimilarity": 0.453,
         "structuralBand": "disconnected",
-        "score": 0.644
+        "score": 0.645
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
@@ -1143,9 +1125,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.451,
+        "lexicalSimilarity": 0.452,
         "structuralBand": "disconnected",
-        "score": 0.643
+        "score": 0.644
       },
       {
         "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
@@ -1167,9 +1149,9 @@
           "物語",
           "行動"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.428,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.628
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1190,7 +1172,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.373,
+        "lexicalSimilarity": 0.374,
         "structuralBand": "disconnected",
         "score": 0.593
       },
@@ -1213,37 +1195,9 @@
           "time",
           "to"
         ],
-        "lexicalSimilarity": 0.358,
+        "lexicalSimilarity": 0.359,
         "structuralBand": "disconnected",
         "score": 0.583
-      },
-      {
-        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b1566ad2d95850e6dd0ad15\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b154c28c1e2aaaf3991c18c",
-            "title": "思考を持続させるための資本調達",
-            "updated": 1796557879
-          },
-          {
-            "id": "6b1566ad2d95850e6dd0ad15",
-            "title": "協働ってこうやるんだという体験を得ている",
-            "updated": 1796564738
-          }
-        ],
-        "sharedTerms": [
-          "実装",
-          "思考",
-          "獲得",
-          "考え",
-          "ai",
-          "価値",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.346,
-        "structuralBand": "disconnected",
-        "score": 0.575
       },
       {
         "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1264,9 +1218,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.338,
+        "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.569
+        "score": 0.57
       },
       {
         "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
@@ -1316,7 +1270,7 @@
         ],
         "lexicalSimilarity": 0.327,
         "structuralBand": "disconnected",
-        "score": 0.562
+        "score": 0.563
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17f104a9d745dd7537dbdf\"]",
@@ -1337,9 +1291,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.325,
+        "lexicalSimilarity": 0.326,
         "structuralBand": "disconnected",
-        "score": 0.561
+        "score": 0.562
       },
       {
         "id": "[\"6b17eb44461baaada223a086\",\"6b180177bdfba1fedc4aa8a3\"]",
@@ -1387,34 +1341,7 @@
         ],
         "lexicalSimilarity": 0.319,
         "structuralBand": "disconnected",
-        "score": 0.557
-      },
-      {
-        "id": "[\"6b1594a670de47b6af80e165\",\"6b15957cbe9e29bd44ad34db\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1594a670de47b6af80e165",
-            "title": "「もののけ姫」企画書",
-            "updated": 1796576532
-          },
-          {
-            "id": "6b15957cbe9e29bd44ad34db",
-            "title": "「耳をすませば」企画書",
-            "updated": 1796576652
-          }
-        ],
-        "sharedTerms": [
-          "少女",
-          "少年",
-          "主人公",
-          "時代",
-          "映画",
-          "作品"
-        ],
-        "lexicalSimilarity": 0.318,
-        "structuralBand": "disconnected",
-        "score": 0.557
+        "score": 0.558
       },
       {
         "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db47d291f8ad59829028\"]",
@@ -1438,9 +1365,32 @@
           "提供",
           "価値"
         ],
-        "lexicalSimilarity": 0.318,
+        "lexicalSimilarity": 0.319,
         "structuralBand": "disconnected",
         "score": 0.557
+      },
+      {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.556
       },
       {
         "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
@@ -1467,30 +1417,7 @@
         ],
         "lexicalSimilarity": 0.315,
         "structuralBand": "disconnected",
-        "score": 0.554
-      },
-      {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b15af4ac11c0055f189fdd4\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b15af4ac11c0055f189fdd4",
-            "title": "Pars pro toto, totum pro parte",
-            "updated": 1796583251
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.31,
-        "structuralBand": "disconnected",
-        "score": 0.552
+        "score": 0.555
       },
       {
         "id": "[\"6b1e24eebc0ea3a17c9d8f68\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1511,9 +1438,38 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.308,
+        "lexicalSimilarity": 0.309,
         "structuralBand": "disconnected",
-        "score": 0.55
+        "score": 0.551
+      },
+      {
+        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b15957cbe9e29bd44ad34db",
+            "title": "「耳をすませば」企画書",
+            "updated": 1796576652
+          },
+          {
+            "id": "6b15976b7c0420721012e49a",
+            "title": "KIKI 今日の少女たちの願いと心",
+            "updated": 1796577146
+          }
+        ],
+        "sharedTerms": [
+          "マンガ",
+          "人々",
+          "原作",
+          "少女",
+          "主人公",
+          "今日",
+          "映画",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.457,
+        "structuralBand": "disconnected",
+        "score": 0.547
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
@@ -1534,9 +1490,34 @@
           "大切",
           "言葉"
         ],
-        "lexicalSimilarity": 0.305,
+        "lexicalSimilarity": 0.304,
         "structuralBand": "disconnected",
-        "score": 0.548
+        "score": 0.547
+      },
+      {
+        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b14ef55d4b2444a03be49d6",
+            "title": "気づきを誘発するUI",
+            "updated": 1796547476
+          },
+          {
+            "id": "6b1e768aedbd7b0a0ef911d2",
+            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
+            "updated": 1797158541
+          }
+        ],
+        "sharedTerms": [
+          "生み出す",
+          "獲得",
+          "新しい",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
       },
       {
         "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
@@ -1557,9 +1538,9 @@
           "of",
           "the"
         ],
-        "lexicalSimilarity": 0.291,
+        "lexicalSimilarity": 0.288,
         "structuralBand": "disconnected",
-        "score": 0.539
+        "score": 0.537
       },
       {
         "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
@@ -1580,33 +1561,7 @@
           "構成",
           "過去"
         ],
-        "lexicalSimilarity": 0.277,
-        "structuralBand": "disconnected",
-        "score": 0.53
-      },
-      {
-        "id": "[\"6b1313a6cee035bb70b82896\",\"6b15480a246a7ec537630ed2\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1313a6cee035bb70b82896",
-            "title": "記号の歴史",
-            "updated": 1796412465
-          },
-          {
-            "id": "6b15480a246a7ec537630ed2",
-            "title": "分類学の歴史",
-            "updated": 1796556873
-          }
-        ],
-        "sharedTerms": [
-          "現代",
-          "体系",
-          "歴史",
-          "対象",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.276,
+        "lexicalSimilarity": 0.278,
         "structuralBand": "disconnected",
         "score": 0.53
       },
@@ -1632,9 +1587,9 @@
           "エネルギー",
           "運動"
         ],
-        "lexicalSimilarity": 0.274,
+        "lexicalSimilarity": 0.275,
         "structuralBand": "disconnected",
-        "score": 0.528
+        "score": 0.529
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e247d0acb8db98ee7a216\"]",
@@ -1655,7 +1610,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.273,
+        "lexicalSimilarity": 0.274,
         "structuralBand": "disconnected",
         "score": 0.528
       },
@@ -1729,9 +1684,83 @@
           "人工",
           "知能"
         ],
-        "lexicalSimilarity": 0.268,
+        "lexicalSimilarity": 0.269,
         "structuralBand": "disconnected",
         "score": 0.525
+      },
+      {
+        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7da8004d177a4e7a8caa",
+            "title": "認識表現の可搬性",
+            "updated": 1795992895
+          },
+          {
+            "id": "6b1cd22248c1d2eb364dfdc7",
+            "title": "社会は、表現のためにあくまで利用するものだから",
+            "updated": 1797050929
+          }
+        ],
+        "sharedTerms": [
+          "利用",
+          "表現"
+        ],
+        "lexicalSimilarity": 0.266,
+        "structuralBand": "disconnected",
+        "score": 0.523
+      },
+      {
+        "id": "[\"6b1528f9046e0f625494d971\",\"6b1d5993140b85f12651bcae\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1528f9046e0f625494d971",
+            "title": "侘び寂びの歴史",
+            "updated": 1796551274
+          },
+          {
+            "id": "6b1d5993140b85f12651bcae",
+            "title": "知識構造の時間発展",
+            "updated": 1797085647
+          }
+        ],
+        "sharedTerms": [
+          "発展",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.259,
+        "structuralBand": "disconnected",
+        "score": 0.519
+      },
+      {
+        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b0b6e55e83fb22965f2b405\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b6a88e58bda03033b8cf0",
+            "title": "時間体験の設計パターン",
+            "updated": 1795911180
+          },
+          {
+            "id": "6b0b6e55e83fb22965f2b405",
+            "title": "時間体験設計（Temporal Experience Design）",
+            "updated": 1795911268
+          }
+        ],
+        "sharedTerms": [
+          "進行",
+          "体験",
+          "ユーザー",
+          "過去",
+          "設計",
+          "異なる",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.411,
+        "structuralBand": "disconnected",
+        "score": 0.517
       }
     ]
   },
@@ -2023,6 +2052,10 @@
     {
       "source": "6b1e2550cd89296fb2ac111b",
       "title": "分人"
+    },
+    {
+      "source": "6b1e70780d52f93073f827ad",
+      "title": "ミト"
     }
   ]
 }
