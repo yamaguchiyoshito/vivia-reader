@@ -103,6 +103,7 @@ export const MATERIAL_SPEC = {
   "semantic": "non-instrumental"
 };
 const S=PERIPHERAL_SPEC,G=S.geometry,M=MATERIAL_SPEC,C=M.palette;
+const NIGHT={branch:'#4D6450',leaf:'#617C60',leafLight:'#7F9676',grass:'#526E56',grassLight:'#708B6A',stone:'#4B6253',stoneLight:'#718873',stoneShade:'#354C3D',reflection:'#354C3D'};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -132,7 +133,8 @@ function clip(p,x,y,w,h,fn){
 }
 // Four broad horizontal washes. The radial gradient reaches zero BEFORE the
 // inner edge; clipping is only a safety boundary, not a visible seam.
-export function paintPeripheralWater(p,W,H,tone=.5){
+export function paintPeripheralWater(p,W,H,tone=.5,dark=false){
+ const C=dark?NIGHT:M.palette;
  if(!(W>0&&H>0))return;
  const {edge:e}=peripheralInsets(W),a=S.reflection.alpha+S.reflection.variation*(clamp(tone,0,1)-.5)*2;
  function reflection(x,y,rx,ry,opacity){
@@ -176,7 +178,7 @@ function ribbon(p,curve,rootWidth,tipWidth,color,alpha){
  for(let i=1;i<points.length;i++)p.lineTo(...points[i]);
  p.closePath();p.fill();
 }
-function branch(p,e,H,response){
+function branch(p,e,H,response,C){
  const m=S.branch,h=Math.min(e*1.75,H*.35),y0=H*.022,scale=clamp(e/90,.68,1.55);
  const at=(x,y)=>[e*(x+response.branch*M.response.branch.maxTipBendRatio*Math.max(0,y)**2),y0+h*y];
  const main=[[-.24,-.13],[.27,.18],[.38,.59],[.72,.95]];
@@ -209,7 +211,7 @@ function branch(p,e,H,response){
  }
  leaf(point(main,1),.96,.97,index);
 }
-function grass(p,e,H,response){
+function grass(p,e,H,response,C){
  const m=S.grass,base=Math.min(e*1.36,H*.25),scale=clamp(e/90,.68,1.5);
  const shape=[[-.04,1.0,.21,.70],[.13,.78,.44,.92],[.27,.93,.27,.56],[.46,.48,.36,.46],[.07,.55,-.10,.40],[.58,.33,.24,.24]];
  const bend=Math.tan(M.response.grass.maxBendDeg*Math.PI/180)*response.grass;
@@ -221,7 +223,7 @@ function grass(p,e,H,response){
   ribbon(p,u=>bezier(curve,u),width,M.taper.tipWidthPx*.7*scale,i%3===1?C.grassLight:C.grass,m.alpha*(i%3===1?.88:1));
  }
 }
-function stone(p,W,e,H){
+function stone(p,W,e,H,C){
  const m=S.stone,h=Math.min(e*.73,H*.14),y=H*m.centerY,scale=clamp(e/90,.68,1.5);
  const at=(x,z)=>[W-e+e*x,y+h*z];
  const move=(x,z)=>p.moveTo(...at(x,z)),line=(x,z)=>p.lineTo(...at(x,z));
@@ -241,9 +243,10 @@ function stone(p,W,e,H){
  strokePath(p,m.stroke,.13,.65*scale,()=>{move(.04,.47);q(.45,.76,1.1,.62)});
 }
 // The caller owns clearing. Stone is not passed wind or time.
-export function paintPeripheralForeground(p,W,H,state){
+export function paintPeripheralForeground(p,W,H,state,dark=false){
+ const C=dark?NIGHT:M.palette;
  if(!(W>0&&H>0))return;
  const {edge:e}=peripheralInsets(W),response=materialResponse(state);
- clip(p,0,0,e,H,()=>{branch(p,e,H,response);grass(p,e,H,response)});
- clip(p,W-e,0,e,H,()=>stone(p,W,e,H));
+ clip(p,0,0,e,H,()=>{branch(p,e,H,response,C);grass(p,e,H,response,C)});
+ clip(p,W-e,0,e,H,()=>stone(p,W,e,H,C));
 }

@@ -69,16 +69,6 @@ dialog{border-radius:var(--vds-interface-radius-floating,24px)}
 .picker button{min-height:44px;border-radius:var(--vds-interface-radius-tab,999px);border-color:var(--muted)}
 @media(max-width:700px){header{padding:4px 8px}.row{gap:4px}nav button{min-width:44px;max-width:none}}
 @media(max-width:440px){header{display:grid;grid-template-columns:1fr 1fr;gap:4px}header>.row:last-child{justify-self:end}nav{grid-row:2;grid-column:1/-1;justify-content:center}nav button{flex:1;max-width:80px}#preview{font-size:16px}}
-</style><dialog id="expanded" aria-label="雨景"></dialog><div class="wrap">
-<header><div class="row"><button class="action icon" id="toggle"></button><button class="action icon" id="shuffle" title="記事を入れ替える" aria-label="記事を入れ替える"><i data-i="shuffle"></i></button></div>
-<nav aria-label="ピントを合わせる距離"><button aria-pressed="true">全景</button><button aria-pressed="false">前景</button><button aria-pressed="false">中景</button><button aria-pressed="false">背景</button></nav>
-<div class="row"><button id="settings" title="雨の設定" aria-label="雨の設定" class="action icon"><i data-i="settings"></i></button><button id="full" class="action icon"><i></i></button></div>
-</header>
-<main aria-label="降ってくる記事名"><canvas id="view" aria-hidden="true"></canvas><canvas id="atmosphere" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div id="drops"></div><div id="preview" hidden></div></main>
-<div id="announce" class="sr" role="status"></div>
-<dialog id="panel" aria-labelledby="pTitle"><div class="sheet"><div class="row between sheetHeader"><h2 id="pTitle">雨の設定</h2><button autofocus class="action icon" id="close" aria-label="閉じる"><i data-i="x"></i></button></div><div id="content" class="sheet"></div></div></dialog>
-</div>
-
 :host-context([data-appearance=dark]){--ink:var(--vv-ink);--green:var(--vv-action);--muted:var(--vv-muted);--sage:var(--vv-sage);--rule:var(--vv-rule);--paper:var(--vv-paper);color-scheme:dark}
 :host-context([data-appearance=dark]) main{background:#192822}
 :host-context([data-appearance=dark]) nav button{color:var(--vv-muted)}
@@ -93,6 +83,25 @@ dialog{border-radius:var(--vds-interface-radius-floating,24px)}
 :host-context([data-appearance=dark]) #preview{background:var(--vv-paper);border-color:var(--vv-rule);color:var(--vv-ink)}
 :host-context([data-appearance=dark]) button:focus-visible,
 :host-context([data-appearance=dark]) a:focus-visible{outline-color:var(--vv-focus)}
+
+ 
+:host-context([data-appearance=dark]) #toggle,
+:host-context([data-appearance=dark]) .picker button[aria-pressed=true]{color:var(--vv-on-active);background:var(--vv-action)}
+:host-context([data-appearance=dark]) #toggle:hover,
+:host-context([data-appearance=dark]) .button:hover{background:var(--vv-muted)}
+:host-context([data-appearance=dark]) nav button[aria-pressed=true]{color:var(--vv-ink);background:var(--vv-sage)}
+:host-context([data-appearance=dark]) .action[aria-expanded=true]{background:var(--vv-sage)}
+:host-context([data-appearance=dark]) .drop:focus-visible span{outline-color:var(--vv-focus)}
+
+</style><dialog id="expanded" aria-label="雨景"></dialog><div class="wrap">
+<header><div class="row"><button class="action icon" id="toggle"></button><button class="action icon" id="shuffle" title="記事を入れ替える" aria-label="記事を入れ替える"><i data-i="shuffle"></i></button></div>
+<nav aria-label="ピントを合わせる距離"><button aria-pressed="true">全景</button><button aria-pressed="false">前景</button><button aria-pressed="false">中景</button><button aria-pressed="false">背景</button></nav>
+<div class="row"><button id="settings" title="雨の設定" aria-label="雨の設定" class="action icon"><i data-i="settings"></i></button><button id="full" class="action icon"><i></i></button></div>
+</header>
+<main aria-label="降ってくる記事名"><canvas id="view" aria-hidden="true"></canvas><canvas id="atmosphere" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div id="drops"></div><div id="preview" hidden></div></main>
+<div id="announce" class="sr" role="status"></div>
+<dialog id="panel" aria-labelledby="pTitle"><div class="sheet"><div class="row between sheetHeader"><h2 id="pTitle">雨の設定</h2><button autofocus class="action icon" id="close" aria-label="閉じる"><i data-i="x"></i></button></div><div id="content" class="sheet"></div></div></dialog>
+</div>
 
 `;
  const articles=pages.map(p=>p.title), keys=pages.map(p=>p.id||p.title),index=new Map(keys.map((k,i)=>[k,i]));

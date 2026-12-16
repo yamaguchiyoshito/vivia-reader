@@ -416,7 +416,7 @@ button:disabled{opacity:.4;cursor:default}
   --sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);
   color:var(--ink);
 }
-.reader{height:clamp(340px,calc(100dvh - 148px),860px);grid-template-rows:minmax(0,1fr) auto auto;background:var(--paper)}
+.reader{height:clamp(340px,calc(100dvh - var(--vv-viewport-offset,148px)),860px);grid-template-rows:minmax(0,1fr) auto auto;background:var(--paper)}
 .desk{background:var(--paper)}
 .sheet{border-right:0}
 .viewport{inset:0 12px 0 0}
@@ -442,7 +442,7 @@ dialog{border-radius:var(--vds-interface-radius-panel,16px);border:0;padding:24p
 dialog h2{font:500 20px/1.4 var(--sans)}
 dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px);border-color:var(--muted)}
 @media(max-width:620px){
-  .reader{height:clamp(340px,calc(100dvh - 140px),720px)}
+  .reader{height:clamp(340px,calc(100dvh - var(--vv-viewport-offset,170px)),720px)}
   .page{width:calc(100% - 56px)}
   .quote{font-size:var(--vds-interface-profiles-contemplative-mobilePassage,18px)}
   .context{font-size:var(--vds-interface-profiles-contemplative-mobileBody,16px)}

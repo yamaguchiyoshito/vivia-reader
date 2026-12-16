@@ -36,7 +36,7 @@ function experience(id,label,environment,load,data,mount,options={}){
   return freeze({id,label,environment,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal1'),catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2'),catalog,(m,panel,pages,ctx)=>{
     const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
@@ -53,9 +53,9 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal1'),landscape,
+  experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal1'),seeds,
+  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,

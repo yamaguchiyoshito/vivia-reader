@@ -2,7 +2,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
@@ -35,6 +35,10 @@ function applyAppearance(){
   storePreference();
   if(previous!==resolved)window.dispatchEvent(new Event('vivia-appearance-change'));
 }
+function measureMasthead(){
+  root.style.setProperty('--vv-viewport-offset',Math.ceil(document.querySelector('.masthead').getBoundingClientRect().height+24)+'px');
+}
+window.addEventListener('resize',measureMasthead);
 function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
   const tab=entry.id;
@@ -60,6 +64,7 @@ function show() {
   const a=activeLink.getBoundingClientRect(), n=strip.getBoundingClientRect();
   if(a.left<n.left)strip.scrollLeft-=n.left-a.left+4;
   else if(a.right>n.right)strip.scrollLeft+=a.right-n.right+4;
+  measureMasthead();
   document.title=entry.title+' | vivia.';
   lifecycle.select(entry,panels.get(tab),resumeId);
 }

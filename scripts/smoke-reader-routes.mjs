@@ -108,11 +108,13 @@ try{
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
+      assert.ok(await page.locator('#shidoku .reader').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),'Reader foot fits viewport');
       await page.screenshot({path:'review-diurnal/night-reading-'+width+'.png'});
       await page.goBack();await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       await page.locator('#link-map').click();await ready(page,entry('map'));
       await page.screenshot({path:'review-diurnal/day-map-'+width+'.png'});
       await choose('night');await ready(page,entry('rain'));
+      assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
       await page.locator('#appearance-choice').selectOption('light');
       assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,5);
@@ -123,6 +125,7 @@ try{
       await choose('night');await ready(page,entry('ripple'));
       for(const id of ['wandering','shoreline']){
         await page.locator('#link-'+id).click();await ready(page,entry(id));
+        assert.ok(await page.locator('#'+id+' .world-stage').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),'World controls fit viewport');
         await page.screenshot({path:'review-diurnal/night-'+id+'-'+width+'.png'});
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');

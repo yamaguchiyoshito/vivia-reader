@@ -6,7 +6,7 @@ import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
-import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120';
+import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120-diurnal2';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 
 const styles=`
@@ -126,7 +126,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   glow(.24,.06,.24,.24,'rgba(68,102,79,.10)');glow(.08,.27,.20,.53,'rgba(66,99,84,.08)');
   glow(.88,.20,.26,.31,'rgba(83,120,104,.07)');glow(.51,.81,.62,.40,dark?'rgba(141,165,142,.07)':'rgba(244,249,232,.15)');
   for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?(dark?'rgba(185,200,174,.025)':'rgba(255,255,240,.045)'):'rgba(75,110,88,.035)');
-  paintPeripheralWater(p,W,H,phase);
+  paintPeripheralWater(p,W,H,phase,dark);
  }
  // Physical layer: project actual circles on the water plane, not ellipses attached to text.
  function drawDisturbances(force=false){
@@ -134,7 +134,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   if(force||outside||wasOutside){
    const state=reduce.matches?null:outside;
    paintDisturbance(disturbanceWaterCtx,disturbanceAirCtx,W,H,state,{stillGrass:false,drawGrass:false});
-   paintPeripheralForeground(disturbanceAirCtx,W,H,state);
+   paintPeripheralForeground(disturbanceAirCtx,W,H,state,darkAppearance());
   }
   wasOutside=!!outside;
  }
