@@ -135,6 +135,20 @@ ChatGPTは候補の本文・文脈を確認し、次を評価する。
 
 機械的スコアは候補の優先順位付けに限定し、意味的な正しさの代替にしない。
 
+### 4.4 ループ観測（実装済み・定期実行は未配線）
+
+知識構造の中で、前提をたどると出発点へ戻る箇所を観測する。リンク（参照）と、タイトルの包含（特化）という2種類の「依存」を重ねたグラフで有向閉路を列挙し、リンクだけで閉じる循環参照（reference）と、別の層を経由しないと閉じない閉路（tangled）を区別する。
+
+| 項目 | 現状 |
+|---|---|
+| 実装 | `scripts/knowledge-loops.mjs`、`tests/knowledge-loops.test.mjs` |
+| 入力 | `editorial/seed-state.json`（公開由来データのみ） |
+| 出力 | `loops.json`（もつれ単位 `knots`、閉路 `loops`、構造指標） |
+| 定期実行・永続化 | 未配線。Gardenerの既存出力とreceiptには影響しない |
+| 意味評価 | 未実装。候補種別としてFeedbackへ載せる処理は無い |
+
+閉路は欠陥ではなく、4.1の方針どおり修復対象にしない。機械的な検出は構造上の代理であり、階層を越える自己言及であるかどうかは本文と文脈の解釈で判断する。出力形式と層の定義は [gardener/README.md](../../gardener/README.md) を正とする。
+
 ## 5. Knowledge Resonance — 外部世界と内部知識の共鳴
 
 ![Fig.03 Knowledge Resonance](./figures/03-knowledge-resonance.svg)
