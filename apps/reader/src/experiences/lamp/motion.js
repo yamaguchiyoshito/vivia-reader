@@ -1,7 +1,8 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sampleRoom} from './model.js?v=lamp2';
-// Idle windows do not need continuous RAF. Use one next-event wake and shared frames during edges.
-export function mountLampClock(scene,world,memory,signal,policy,paint){
+import {sampleRoom} from './model.js?v=lamp3';
+import {sampleLightscape,AMBIENT_INTERVAL} from './lightscape.js?v=lamp3';
+// One wake for all lights; the city cadence is capped at 18 Hz, article edges retain shared RAF.
+export function mountLampClock(scene,world,lightscape,memory,signal,policy,paint){
   const reduced=matchMedia('(prefers-reduced-motion:reduce)'),frames=frameScheduler.client('lamp',signal);
   let visible=false,started=null,wake=null,frame=0,rendered=0,states=null;
   const allowed=()=>!signal.aborted&&visible&&!document.hidden&&!reduced.matches&&policy.state.enabled&&!policy.state.settingsOpen;
@@ -12,17 +13,19 @@ export function mountLampClock(scene,world,memory,signal,policy,paint){
   }
   function render(){
     const t=time();states=new Map(world.rooms.map(r=>[r.id,sampleRoom(r,t)]));
-    paint(states,scene.clientWidth,scene.clientHeight);
+    const ambient=sampleLightscape(lightscape,t,world.buildings);
+    paint(states,scene.clientWidth,scene.clientHeight,ambient);
+    scene.dataset.lampAmbientSample=ambient.beacons.map(b=>Math.round(b.level*100)).join(',')+'|'+ambient.traffic.map(p=>p.visible?Math.round(p.x*10)+':'+Math.round(p.z*10):'-').join(',');
     scene.dataset.lampTime=String(Math.round(t));scene.dataset.lampFrame=String(++rendered);
     scene.dataset.lampMoving=String(allowed());scene.dataset.lampTransition=String([...states.values()].some(s=>s.transitioning));
-    return {t,states};
+    return {t,states,ambient};
   }
   function run(){
     cancel();if(signal.aborted)return;
-    const {t,states}=render();if(!allowed())return;
+    const {t,states,ambient}=render();if(!allowed())return;
     if([...states.values()].some(s=>s.transitioning)){frame=frames.request(run);return}
-    const next=Math.min(...[...states.values()].map(s=>s.nextEventMs));
-    wake=setTimeout(run,Math.max(1,Math.ceil(next-t)));
+    const next=Math.min(ambient.nextEventMs,...[...states.values()].map(s=>s.nextEventMs),ambient.moving?t+AMBIENT_INTERVAL:Infinity);
+    wake=setTimeout(()=>{wake=null;if(allowed())frame=frames.request(run)},Math.max(1,Math.ceil(next-t)));
   }
   function sync(){
     if(signal.aborted)return;

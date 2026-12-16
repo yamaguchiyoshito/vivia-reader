@@ -1,9 +1,10 @@
-import {createCity,hitTargets,windowRect,viewBounds} from './model.js?v=lamp2';
-import {createLampRenderer} from './renderer.js?v=lamp2';
-import {mountLampClock} from './motion.js?v=lamp2';
+import {createCity,hitTargets,windowRect,viewBounds} from './model.js?v=lamp3';
+import {createLampRenderer} from './renderer.js?v=lamp3';
+import {mountLampClock} from './motion.js?v=lamp3';
+import {createLightscape} from './lightscape.js?v=lamp3';
 
 // A document retains the same rooms and article mapping. No storage or transmission.
-const memory={seed:Math.floor(Math.random()*2**32),activeMs:0,world:null};
+const memory={seed:Math.floor(Math.random()*2**32),activeMs:0,world:null,lightscape:null};
 function element(parent,tag,cls){
   const e=parent.ownerDocument.createElement(tag);e.className=cls;parent.append(e);return e;
 }
@@ -15,8 +16,9 @@ export function mountLamp(panel,pages,ctx){
     const controls=element(scene,'div','lamp-windows');
     const title=element(scene,'a','lamp-title');title.id='lamp-source-title';title.hidden=true;
     memory.world??=createCity(memory.seed,pages);
-    const world=memory.world,renderer=createLampRenderer(canvas,world);
-    const buttons=new Map();let selected=null,focused=null,states=null,width=0,height=0;
+    const world=memory.world;memory.lightscape??=createLightscape(world);
+    const lightscape=memory.lightscape,renderer=createLampRenderer(canvas,world,lightscape);
+    const buttons=new Map();let selected=null,focused=null,states=null,width=0,height=0,lastLitSignature='';
     for(const room of world.rooms){
       if(!room.article)continue;
       const button=element(controls,'button','lamp-window');
@@ -68,9 +70,16 @@ export function mountLamp(panel,pages,ctx){
       if(event.key==='Escape'&&selected!==null){event.preventDefault();const b=buttons.get(selected);if(b&&!b.hidden)b.focus({preventScroll:true});setSelected(null)}
     },{signal:active});
     scene.dataset.lampPool=String(buttons.size);scene.dataset.lampHeld='';
-    mountLampClock(scene,world,memory,active,lampMotion,(next,w,h)=>{
-      states=next;width=w;height=h;renderer.draw(w,h,next);updateControls();
-      scene.dataset.lampLit=String([...states.values()].filter(s=>s.lit).length);
+    scene.dataset.lampBeaconCount=String(lightscape.beacons.length);
+    scene.dataset.lampOfficeCount=String(lightscape.office.length);
+    scene.dataset.lampBackgroundRooms=String(lightscape.residential.length);
+    scene.dataset.lampTrafficCount=String(lightscape.traffic.length);
+    scene.dataset.lampStreetLights=String(lightscape.streetLights.length);
+    mountLampClock(scene,world,lightscape,memory,active,lampMotion,(next,w,h,ambient)=>{
+      const signature=[...next.entries()].filter(([,s])=>s.lit).map(([id])=>id).join(',');
+      const changed=signature!==lastLitSignature||width!==w||height!==h;
+      states=next;width=w;height=h;lastLitSignature=signature;renderer.draw(w,h,next,ambient);
+      if(changed){updateControls();scene.dataset.lampLit=String([...states.values()].filter(s=>s.lit).length)}
     });
     if(!buttons.size){const status=element(scene,'p','lamp-status');status.setAttribute('role','status');status.textContent='公開記事が見つかりませんでした。'}
     document.fonts?.ready.then(()=>{if(!active.aborted)positionTitle()});

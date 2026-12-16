@@ -293,9 +293,17 @@ try{
       await page.goto(base+'/#lamp');await ready(page,entry('lamp'));
       const scene=page.locator('#lamp .lamp-scene'),summary=page.locator('#appearance-settings summary');
       await page.waitForFunction(()=>document.querySelector('.lamp-scene')?.dataset.lampMoving==='true');
-      await page.waitForTimeout(180);await summary.click();
+      assert.equal(await scene.getAttribute('data-lamp-beacon-count'),'13');
+      assert.equal(await scene.getAttribute('data-lamp-office-count'),'13');
+      assert.equal(await scene.getAttribute('data-lamp-background-rooms'),'21');
+      assert.equal(await scene.getAttribute('data-lamp-traffic-count'),'6');
+      const initialAmbient=await scene.getAttribute('data-lamp-ambient-sample');
+      await page.waitForFunction(before=>document.querySelector('.lamp-scene')?.dataset.lampAmbientSample!==before,initialAmbient,{timeout:6000});
+      await page.screenshot({path:'review-diurnal/lamp-lightscape-moving.png'});
+      await summary.click();
       const paused=await scene.getAttribute('data-lamp-time');assert.ok(Number(paused)>0);
-      await page.waitForTimeout(180);assert.equal(await scene.getAttribute('data-lamp-time'),paused);
+      const pausedAmbient=await scene.getAttribute('data-lamp-ambient-sample');
+      await page.waitForTimeout(180);assert.equal(await scene.getAttribute('data-lamp-time'),paused);assert.equal(await scene.getAttribute('data-lamp-ambient-sample'),pausedAmbient);
       await page.locator('#lamp-motion-choice').uncheck();await summary.click();
       await scene.locator('.lamp-window:visible').first().click();assert.ok(await scene.locator('.lamp-title').isVisible());
       assert.equal(await scene.getAttribute('data-lamp-time'),paused);
@@ -308,7 +316,7 @@ try{
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       const stopped=await owner();assert.equal(stopped.pending,0);await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
       assert.deepEqual(errors,[]);
-      console.log('READER_LAMP_MOTION '+JSON.stringify({paused:true,reducedMotion:true,hiddenFrames:0}));
+      console.log('READER_LAMP_MOTION '+JSON.stringify({paused:true,reducedMotion:true,hiddenFrames:0,ambientMoves:true,ambientPaused:true,beacons:13,office:13,cars:6}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.
