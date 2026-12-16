@@ -9,3 +9,5 @@ READY は投稿可能候補（編集権限は未確認）、MISSING_TARGET は�
 次の段階では本人のログイン済みブラウザを使う書き込みアダプターを接続する。投稿直前の再照合、単一実行、タイムアウト後の再取得、既存本文の保持を必須とする。cookieやSIDをリポジトリ・Actionsログ・チャットへ保存しない。現在は認証済み投稿アダプター未実装。手動転記済み候補は自動再投稿せず確認する。
 
 台帳の永続化では照合に使用したコミットを固定し、承認済み入力・既存台帳・実装の競合があれば古い照合結果をmainへ保存しない。公開Cosenseへの書き込みは追加しない。
+
+ループ評価から採用された記事は、`node scripts/loop-feedback.mjs --store-dir <リポジトリ外> register <Feedback ID> <manuscript.json> publication/approved.json` で追加できる。採用中のIDと本人の原稿だけを受け付け、`compile` と同じ検証を通す。判断履歴はここに保存しない。詳細は [gardener/README.md](../gardener/README.md)。
