@@ -212,3 +212,11 @@ Adopts [VDS PR #3 revision 2](https://github.com/yamaguchiyoshito/vivia-design-s
 - CPU midpoint sample 12 steps along eye-to-word ray, integrating the shared extinction function. T≥.48 for 1.5 active seconds makes eligible; T≤.36 for 2 seconds makes ineligible; hysteresis in between. Project using the fixed perspective; reserve physical DOM bounds and source title area, 16/8px entry/exit inset, nonoverlap and maximum three words including held/focused words. Zero visible is normal, not a prompt.
 - Unadorned serif native word button, 21/19px near, 17/16px middle, 16px far (rem equivalents); 1.95 leading; ≤360/280px desktop/mobile. Ink #F1EEE5, title #B9C8AE, focus #C6AC73, 44px targets. Only explicit activation holds the screen position and opens the authentic title link below (24/16px gap). Esc/repeat release, focus protects a word, no new context. Trial reading is the only outgoing semantic route. No extra controls within the field.
 - Shared frame owner synchronizes the medium and projection; same world time freezes on existing policy conditions. Static/reduced/pause snapshots use a readable word if the pool is not empty; when necessary bypass density only, retaining identity and source. No new fetch, rendering scheduler or storage. On leaving, abort and dispose the activation pool and latches; page-memory world seed/time and previous offered IDs persist only within the document. Physical realism and long-dwell perceptual quality are subject to user review.
+
+## 灯窓 — Situated Window (candidate)
+
+都市の夜。観察者は自室の暗い窓辺（地上8.6m、3階の床上1.6m）に静止し、向かいの建物（主棟20.5m）を見る。歩行、カメラ移動、ズーム、視差操作、人物描写を排除する。近景の自室窓枠・窓台、中景の外壁・窓の凹部、遠景の建物の厚みと屋根線で視点を固定する。人工光は部屋ごとに独立し、街路灯と外壁の微光は一定。外壁は低彩度の炭色、室内光は暖色系（室内灯と机上灯）、視界外へのブルーム・全画面の明滅・呼吸する光を禁止。Canvasの投影・局所グラデーションは光学の近似であり、測定ベースの物理再現ではない。
+
+30室の時間は各々独立。点灯4–12分、消灯12–28分（各一様分布、初期の経過時間のみ定常更新過程からサンプリング）。点灯180ms・消灯160msの単発なease-in-out。点灯期の25%では天井灯／机上灯が0.8–2.5秒重なって交代する。初期画面で中央視線に少なくとも一つ既知記事の灯りが存在するよう初期標本を条件付ける。時間はアクティブな観察時間。非表示・外観設定表示・動き停止・reduced-motionで停止し、再開時は経過を飛ばさない。光の変化がない時間には連続描画を行わない。
+
+公開記事のIDとタイトルを初回に各窓へ割り当て、室内の状態とは独立に保持する。読めるのはユーザーが灯った窓を選んだときのタイトルだけ。選択は点灯を延長しない。灯りが消えても選択中のタイトルは残り、再選択・Escapeで解除する。タイトルのリンクは既存の試読ルート。取得・保存・自動選択・画面内の追加ボタン・閲覧カウンタを設けない。窓には44px以上のキーボード対応ターゲットと明確なfocus-visibleを与える。日中8・夜8のタブ。都市／自然全体の切替は別の設計課題とする。

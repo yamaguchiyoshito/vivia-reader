@@ -69,7 +69,12 @@
     "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
     "apps/reader/src/experiences/fog/fog.css": "fog.css",
     "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
-    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js"
+    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js",
+    "apps/reader/src/experiences/lamp/index.js": "lamp.js",
+    "apps/reader/src/experiences/lamp/model.js": "lamp-model.js",
+    "apps/reader/src/experiences/lamp/renderer.js": "lamp-renderer.js",
+    "apps/reader/src/experiences/lamp/motion.js": "lamp-motion.js",
+    "apps/reader/src/experiences/lamp/lamp.css": "lamp.css"
   },
   "trees": [
     {
@@ -533,8 +538,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -635,6 +640,10 @@
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
         "publishedSpecifier": "./fog.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "../experiences/lamp/index.js?v=lamp1",
+        "publishedSpecifier": "./lamp.js?v=lamp1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -687,6 +696,36 @@
       {
         "sourceSpecifier": "./volume-model.js?v=situated2",
         "publishedSpecifier": "./fog-volume-model.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/lamp/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=lamp1",
+        "publishedSpecifier": "./lamp-model.js?v=lamp1"
+      },
+      {
+        "sourceSpecifier": "./renderer.js?v=lamp1",
+        "publishedSpecifier": "./lamp-renderer.js?v=lamp1"
+      },
+      {
+        "sourceSpecifier": "./motion.js?v=lamp1",
+        "publishedSpecifier": "./lamp-motion.js?v=lamp1"
+      }
+    ],
+    "apps/reader/src/experiences/lamp/renderer.js": [
+      {
+        "sourceSpecifier": "./model.js?v=lamp1",
+        "publishedSpecifier": "./lamp-model.js?v=lamp1"
+      }
+    ],
+    "apps/reader/src/experiences/lamp/motion.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=lamp1",
+        "publishedSpecifier": "./lamp-model.js?v=lamp1"
       }
     ]
   }
