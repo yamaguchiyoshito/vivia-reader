@@ -148,7 +148,7 @@ ChatGPTは候補の本文・文脈を確認し、次を評価する。
 | 意味評価 | `scripts/loop-evaluation.mjs`、`tests/loop-evaluation.test.mjs`。モデルは実行しない。評価者向けの根拠パケットを生成し、提案を種子文のアンカーと本文ハッシュで検証する。階層シフトの周回和と反転の偶奇はコードが計算する |
 | 根拠パケット | `gardener/loop-brief.json`。ループ観測の直後に生成し、同じwriterで永続化する。公開済みの種子文の抜粋のみ |
 | 評価の実行 | ChatGPT定期実行用のプロンプトを `gardener/loop-evaluation-prompt.md` に置く。定期実行側の設定と、提案JSONの検証は本人の手動操作 |
-| 評価の保存 | 提案と評価結果はリポジトリに保存しない。候補種別としてFeedbackへ載せる処理は無い |
+| 評価の保存とFeedback | `scripts/loop-feedback.mjs`、`tests/loop-feedback.test.mjs`。受理した評価と本人の判断（採用・保留・既知・棄却）を、リポジトリ外のローカル台帳に追記する。採用時にFeedback IDを採番し、本人の原稿だけを既存の検証を通して `publication/approved.json` へ登録する。記事本文とFigは自動生成しない |
 
 閉路は欠陥ではなく、4.1の方針どおり修復対象にしない。機械的な検出は構造上の代理であり、階層を越える自己言及であるかどうかは本文と文脈の解釈で判断する。受理した意味評価も仮説であり、本人の評価や公開の承認に変換しない。出力形式と層の定義は [gardener/README.md](../../gardener/README.md) を正とする。
 
@@ -317,7 +317,7 @@ Chrome拡張機能はChromeの稼働中に5分間隔でキューを確認する�
 
 - SVGのブラウザ上の実画素描画・全端末での表示確認
 - Chrome拡張機能の長時間連続稼働・Service Worker再起動を含むE2E試験
-- ChatGPTのKnowledge Feedbackから `approved.json` への自動登録
+- ChatGPTのKnowledge Feedbackから `approved.json` への自動登録（ループ評価に限り、本人の判断と原稿を前提にした手動コマンドでの登録を実装済み。4.4参照）
 - Chrome内の完了状態とGitHub Publication Ledgerの双方向同期
 - S01のようなタイトル変更・既存記事別名の一般化された重複検出
 - 複数端末間の排他制御

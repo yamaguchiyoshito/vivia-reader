@@ -9,6 +9,8 @@ on:
       - 'tests/knowledge-loops.test.mjs'
       - 'scripts/loop-evaluation.mjs'
       - 'tests/loop-evaluation.test.mjs'
+      - 'scripts/loop-feedback.mjs'
+      - 'tests/loop-feedback.test.mjs'
       - 'tools/persistence/**'
       - '.github/workflows/knowledge-gardener.yml'
   schedule:
@@ -38,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/knowledge-gardener.test.mjs tests/knowledge-loops.test.mjs tests/loop-evaluation.test.mjs
+      - run: node --test tests/knowledge-gardener.test.mjs tests/knowledge-loops.test.mjs tests/loop-evaluation.test.mjs tests/loop-feedback.test.mjs
       - id: gardener
         run: node scripts/knowledge-gardener.mjs editorial/seed-state.json gardener
       - id: loops

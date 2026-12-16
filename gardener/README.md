@@ -74,6 +74,32 @@ Knowledge Gardenerのワークフローが本体の直後に実行し、`gardene
 
 実行: `node --test tests/loop-evaluation.test.mjs`、`node scripts/loop-evaluation.mjs brief editorial/seed-state.json gardener`、`node scripts/loop-evaluation.mjs validate editorial/seed-state.json <proposals.json> [<evaluated.json>]`。
 
-briefはKnowledge Gardenerのワークフローがループ観測の直後に生成し、`loops.json` と同じ規則（バイト一致なら再利用、mainの定期・手動実行のみコミット）で `gardener` writerが永続化する。中身は `editorial/seed-state.json` に既にある公開の種子文の抜粋であり、新しい情報は含まない。提案ファイルと評価結果はリポジトリに保存しない。
+briefはKnowledge Gardenerのワークフローがループ観測の直後に生成し、`loops.json` と同じ規則（バイト一致なら再利用、mainの定期・手動実行のみコミット）で `gardener` writerが永続化する。中身は `editorial/seed-state.json` に既にある公開の種子文の抜粋であり、新しい情報は含まない。提案ファイルと評価結果はリポジトリに保存しない。保存先は下記のローカル台帳。
 
 評価の実行はChatGPTの定期実行に委ねる。貼り付けるプロンプトは [loop-evaluation-prompt.md](./loop-evaluation-prompt.md)。出力された提案JSONは本人が `validate` で検証する。定期実行側の設定はリポジトリ外であり、この文書は設定済みであることを示さない。
+
+## Loop feedback (local ledger)
+
+`scripts/loop-feedback.mjs` は、受理した評価と本人の判断を、リポジトリの外の専用ディレクトリに保存する。評価と判断の履歴は個人の評価履歴であり、公開リポジトリ・Pages・CI・ログに置かない。Gitの作業ツリー内のディレクトリは、何も作成せずに拒否する。保存ファイルは `loop-feedback.json`（0600、平文）で、ディレクトリのアクセス制限は本人が管理する。CIは合成データだけを使う。
+
+```sh
+mkdir -m 700 "$HOME/.local/share/vivia-loops"
+STORE="--store-dir $HOME/.local/share/vivia-loops"
+node scripts/loop-feedback.mjs $STORE record editorial/seed-state.json <proposals.json>
+node scripts/loop-feedback.mjs $STORE list editorial/seed-state.json
+node scripts/loop-feedback.mjs $STORE decide editorial/seed-state.json publication/approved.json <評価ID> <accepted|held|known|rejected> [メモ]
+node scripts/loop-feedback.mjs $STORE packet <Feedback ID> [packet.json]
+node scripts/loop-feedback.mjs $STORE register <Feedback ID> <manuscript.json> publication/approved.json
+```
+
+| 段階 | 規則 |
+|---|---|
+| `record` | 提案を `validate` と同じ検証に通し、受理した評価だけを記録する。同じ評価の再記録は何も変えない |
+| `list` | 各評価の最新の判断を示す。判断のない評価は `unevaluated` のままで、棄却として扱わない。`current=false` は評価後に閉路か構成記事が変わったことを示す |
+| `decide` | 採用=`accepted`、保留=`held`、既知=`known`、棄却=`rejected`。判断は追記のみで、最新が有効。`accepted` は現行の評価にしか付けられず、その日（JST）の `YYYY-MM-DD-GNN` のうち、台帳と `approved.json` のどちらでも未使用の最小番号を採番する。採用を取り下げてもIDは再利用しない |
+| `packet` | 採用中の評価について、記事を書くための入力（構成記事、各ステップの判定と引用、可能になる操作、Figの置き場所）を出力する。判断履歴は含めない |
+| `register` | 本人が用意した原稿 `{mode,title,body,figure}` を `approved.json` の末尾に追加する。採用中のFeedback IDであること、未登録であること、Publication Managerの `compile` を通ること、FigのパスがそのIDのものであることを確かめる。既存エントリは変更しない |
+
+`register` は作業ツリーの `publication/approved.json` を書き換えるだけで、Cosenseへは書き込まない。公開は、その変更をmainへ入れた後の既存のPublication Pipeline（照合・READY判定・ログイン済みブラウザでの投稿・保存確認）に従う。記事本文とFigは自動生成しない。
+
+実行: `node --test tests/loop-feedback.test.mjs`。
