@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 export const outputs=Object.freeze({
   observe:Object.freeze(['analytics/latest.json','analytics/history.json']),
   seeds:Object.freeze(['editorial/seed-state.json']),
-  gardener:Object.freeze(['gardener/snapshot.json','gardener/latest.json','gardener/analysis-receipt.json']),
+  gardener:Object.freeze(['gardener/snapshot.json','gardener/latest.json','gardener/analysis-receipt.json','gardener/loops.json','gardener/loop-brief.json']),
   publication:Object.freeze(['publication/ledger.json'])
 });
 const messages={observe:'Record vivia views',seeds:'Sync public Scrapbox seed snapshot',
