@@ -28,6 +28,7 @@ jobs:
       base: ${{ steps.base.outputs.sha }}
       decision: ${{ steps.gardener.outputs.decision }}
       loops: ${{ steps.loops.outputs.decision }}
+      brief: ${{ steps.brief.outputs.decision }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,8 +43,10 @@ jobs:
         run: node scripts/knowledge-gardener.mjs editorial/seed-state.json gardener
       - id: loops
         run: node scripts/knowledge-loops.mjs editorial/seed-state.json gardener
+      - id: brief
+        run: node scripts/loop-evaluation.mjs brief editorial/seed-state.json gardener
       - uses: actions/upload-artifact@v4
-        if: steps.gardener.outputs.decision == 'analyze' || steps.loops.outputs.decision == 'analyze'
+        if: steps.gardener.outputs.decision == 'analyze' || steps.loops.outputs.decision == 'analyze' || steps.brief.outputs.decision == 'analyze'
         with:
           name: knowledge-gardener
           path: |
@@ -51,10 +54,11 @@ jobs:
             gardener/latest.json
             gardener/analysis-receipt.json
             gardener/loops.json
+            gardener/loop-brief.json
           if-no-files-found: error
           retention-days: 30
   persist:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (needs.analyze.outputs.decision == 'analyze' || needs.analyze.outputs.loops == 'analyze')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (needs.analyze.outputs.decision == 'analyze' || needs.analyze.outputs.loops == 'analyze' || needs.analyze.outputs.brief == 'analyze')
     needs: analyze
     runs-on: ubuntu-24.04
     permissions:

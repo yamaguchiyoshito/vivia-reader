@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildBrief,evaluateLoops} from '../scripts/loop-evaluation.mjs';
-import {readFileSync} from 'node:fs';
+import {buildBrief,evaluateLoops,runBrief} from '../scripts/loop-evaluation.mjs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 const now=1800000000;
 const seed=(articleId,n,text,kind='unclassified',sourceHash='h-'+articleId)=>({id:'seed-'+articleId+n,articleId,text,kind,sourceHash});
 const page=(id,title,links,seeds,sourceHash='h-'+id)=>({id,title,links,created:now,sourceHash,seeds});
@@ -105,4 +107,21 @@ test('current public source: the brief covers every reported loop and an empty p
  }
  const r=evaluateLoops(source,{schema_version:1,producer:{...producer},proposed_at:'2026-12-16T00:00:00Z',evaluations:[]});
  assert.deepEqual(r.metrics,{submitted:0,accepted:0,rejected:0,levelCrossing:0,inverting:0,feedback:0});
+});
+
+test('brief is written once; identical bytes are reused, a changed page body rewrites it',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'vivia-brief-')),input=join(dir,'input.json'),out=join(dir,'out'),file=join(out,'loop-brief.json');
+ try{
+  writeFileSync(input,JSON.stringify(triangle()));
+  const first=runBrief(input,out);
+  assert.deepEqual([first.decision,first.loops,first.totalLoops],['analyze',1,1]);
+  const bytes=readFileSync(file);
+  assert.deepEqual(JSON.parse(bytes),buildBrief(triangle()));
+  assert.equal(runBrief(input,out).decision,'reuse');
+  assert.ok(readFileSync(file).equals(bytes));
+  const edited=triangle();edited.pages.b.sourceHash='changed';
+  writeFileSync(input,JSON.stringify(edited));
+  assert.equal(runBrief(input,out).decision,'analyze');
+  assert.notEqual(JSON.parse(readFileSync(file)).loops[0].binding,JSON.parse(bytes).loops[0].binding);
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });

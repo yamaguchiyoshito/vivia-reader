@@ -2,7 +2,7 @@
 // Structural proxy only: a loop here is a directed cycle of "depends on"
 // relations, not a verified semantic strange loop.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 export const REFERENCE='reference';
@@ -149,21 +149,24 @@ export function findLoops(state,{maxLength=8,maxLoops=5000,limit=40,minTitleLeng
 const readOptional=path=>{try{return readFileSync(path)}catch(e){if(e.code==='ENOENT')return null;throw e}};
 
 /**
- * Writes loops.json only when its bytes would change. The output is a pure
- * function of the source and this implementation, so byte equality is the
- * reuse decision; no receipt is kept.
- * @returns {{decision:'analyze'|'reuse',sourceAsOf:number,metrics:object}}
+ * Atomically writes a derived JSON output only when its bytes would change.
+ * For outputs that are a pure function of the source and the implementation,
+ * byte equality is the reuse decision; no receipt is kept.
+ * @returns {'analyze'|'reuse'}
  */
+export function writeDerived(path,value){
+ const bytes=Buffer.from(JSON.stringify(value,null,2)+'\n');
+ if(readOptional(path)?.equals(bytes))return 'reuse';
+ mkdirSync(dirname(path),{recursive:true});
+ writeFileSync(path+'.tmp',bytes);
+ renameSync(path+'.tmp',path);
+ return 'analyze';
+}
+
+/** @returns {{decision:'analyze'|'reuse',sourceAsOf:number,metrics:object}} */
 export function runLoops(input,output){
  const result=findLoops(JSON.parse(readFileSync(input)));
- const path=output+'/loops.json',bytes=Buffer.from(JSON.stringify(result,null,2)+'\n');
- const decision=readOptional(path)?.equals(bytes)?'reuse':'analyze';
- if(decision==='analyze'){
-  mkdirSync(output,{recursive:true});
-  writeFileSync(path+'.tmp',bytes);
-  renameSync(path+'.tmp',path);
- }
- return {decision,sourceAsOf:result.sourceAsOf,metrics:result.metrics};
+ return {decision:writeDerived(output+'/loops.json',result),sourceAsOf:result.sourceAsOf,metrics:result.metrics};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [input='editorial/seed-state.json',output='gardener']=process.argv.slice(2);

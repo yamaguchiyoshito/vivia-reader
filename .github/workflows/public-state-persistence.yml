@@ -44,3 +44,7 @@ jobs:
           node scripts/knowledge-loops.mjs editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/loops-second.log"
           grep -F '"decision":"analyze"' "$RUNNER_TEMP/loops-first.log"
           grep -F '"decision":"reuse"' "$RUNNER_TEMP/loops-second.log"
+          node scripts/loop-evaluation.mjs brief editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/brief-first.log"
+          node scripts/loop-evaluation.mjs brief editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/brief-second.log"
+          grep -F '"decision":"analyze"' "$RUNNER_TEMP/brief-first.log"
+          grep -F '"decision":"reuse"' "$RUNNER_TEMP/brief-second.log"

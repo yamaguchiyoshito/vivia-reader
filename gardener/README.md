@@ -50,7 +50,7 @@ Knowledge Gardenerのワークフローが本体の直後に実行し、`gardene
 
 `scripts/loop-evaluation.mjs` はモデルを実行しない。外部の評価者（定期実行のChatGPT等）に渡す根拠パケットを作り、返ってきた提案を現在の公開ソースに照合する。受理した評価はすべて仮説であり、本人の評価（採用・保留・既知・棄却）でも公開の承認でもない。
 
-- `brief`: 各閉路の記事・ステップ・種子文（記事ごと最大12文。他の構成記事のタイトルを含む文、句法分類のある文、原文順の順）と `binding` を出力する。`binding` は閉路の形と構成記事の本文ハッシュに結び付く。
+- `brief`: `gardener/loop-brief.json`。上位40閉路の記事・ステップ・種子文（記事ごと最大12文。他の構成記事のタイトルを含む文、句法分類のある文、原文順の順）と `binding` を出力する。`binding` は閉路の形と構成記事の本文ハッシュに結び付く。
 - `validate`: 提案ファイルを検証し、受理した評価と、理由付きの却下一覧を出力する。
 
 提案ファイルの契約:
@@ -72,4 +72,6 @@ Knowledge Gardenerのワークフローが本体の直後に実行し、`gardene
 
 根拠は種子文だけであり、本文全体の読解ではない。種子文のない記事を含むステップは `lateral` にしかできない。
 
-実行: `node --test tests/loop-evaluation.test.mjs`、`node scripts/loop-evaluation.mjs brief editorial/seed-state.json <brief.json>`、`node scripts/loop-evaluation.mjs validate editorial/seed-state.json <proposals.json> [<evaluated.json>]`。briefと評価結果はリポジトリに保存せず、定期実行にも配線していない。
+実行: `node --test tests/loop-evaluation.test.mjs`、`node scripts/loop-evaluation.mjs brief editorial/seed-state.json gardener`、`node scripts/loop-evaluation.mjs validate editorial/seed-state.json <proposals.json> [<evaluated.json>]`。
+
+briefはKnowledge Gardenerのワークフローがループ観測の直後に生成し、`loops.json` と同じ規則（バイト一致なら再利用、mainの定期・手動実行のみコミット）で `gardener` writerが永続化する。中身は `editorial/seed-state.json` に既にある公開の種子文の抜粋であり、新しい情報は含まない。提案ファイルと評価結果はリポジトリに保存せず、評価の実行は配線していない。

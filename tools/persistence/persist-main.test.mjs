@@ -51,7 +51,8 @@ test('gardener publishes loop observation alone or with its analysis, never over
     assert.throws(()=>persistMain('gardener',base,{cwd:a}),/Stale public state/);
     assert.equal(git(remote,'show','main:gardener/loops.json'),'original');
   });
-  assert.equal(allowableChanges('observe',['gardener/loops.json']),true);
+  assert.equal(allowableChanges('observe',['gardener/loops.json','gardener/loop-brief.json']),true);
+  assert.equal(allowableChanges('gardener',['gardener/loop-brief.json']),false);
   assert.equal(allowableChanges('gardener',['gardener/loops.json']),false);
 });
 test('unchanged output fast-forwards only independent changes and does not create a commit',()=>fixture(({a,remote,base,git,advance})=>{

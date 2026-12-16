@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {findLoops} from './knowledge-loops.mjs';
+import {findLoops,writeDerived} from './knowledge-loops.mjs';
 
 export const SHIFTS=Object.freeze({up:1,lateral:0,down:-1});
 const TEXT_LIMIT=300,MIN_QUOTE=4;
@@ -173,15 +173,25 @@ export function evaluateLoops(state,proposals){
  };
 }
 
-const usage='Usage: loop-evaluation.mjs brief <seed-state.json> <output.json> | validate <seed-state.json> <proposals.json> [output.json]';
+/** Writes loop-brief.json into the output directory unless its bytes are unchanged. */
+export function runBrief(input,output){
+ const brief=buildBrief(JSON.parse(readFileSync(input)));
+ return {decision:writeDerived(output+'/loop-brief.json',brief),sourceAsOf:brief.sourceAsOf,loops:brief.loops.length,totalLoops:brief.totalLoops};
+}
+
+const usage='Usage: loop-evaluation.mjs brief <seed-state.json> <output directory> | validate <seed-state.json> <proposals.json> [output.json]';
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const [command,input,second,third]=process.argv.slice(2);
  try{
   if(!input||!second||!['brief','validate'].includes(command))throw Error(usage);
-  const state=JSON.parse(readFileSync(input));
-  const result=command==='brief'?buildBrief(state):evaluateLoops(state,JSON.parse(readFileSync(second)));
-  const output=command==='brief'?second:third;
-  if(output)writeFileSync(output,JSON.stringify(result,null,2)+'\n');
-  console.log('LOOP_EVALUATION '+JSON.stringify(command==='brief'?{command,loops:result.loops.length,totalLoops:result.totalLoops}:{command,metrics:result.metrics,rejected:result.rejected}));
+  if(command==='brief'){
+   const result=runBrief(input,second);
+   if(process.env.GITHUB_OUTPUT)writeFileSync(process.env.GITHUB_OUTPUT,'decision='+result.decision+'\n',{flag:'a'});
+   console.log('LOOP_BRIEF_TASK '+JSON.stringify(result));
+  }else{
+   const result=evaluateLoops(JSON.parse(readFileSync(input)),JSON.parse(readFileSync(second)));
+   if(third)writeFileSync(third,JSON.stringify(result,null,2)+'\n');
+   console.log('LOOP_EVALUATION '+JSON.stringify({metrics:result.metrics,rejected:result.rejected}));
+  }
  }catch(e){console.error('LOOP_EVALUATION refused: '+e.message);process.exitCode=1}
 }
