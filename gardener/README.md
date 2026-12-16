@@ -74,4 +74,6 @@ Knowledge Gardenerのワークフローが本体の直後に実行し、`gardene
 
 実行: `node --test tests/loop-evaluation.test.mjs`、`node scripts/loop-evaluation.mjs brief editorial/seed-state.json gardener`、`node scripts/loop-evaluation.mjs validate editorial/seed-state.json <proposals.json> [<evaluated.json>]`。
 
-briefはKnowledge Gardenerのワークフローがループ観測の直後に生成し、`loops.json` と同じ規則（バイト一致なら再利用、mainの定期・手動実行のみコミット）で `gardener` writerが永続化する。中身は `editorial/seed-state.json` に既にある公開の種子文の抜粋であり、新しい情報は含まない。提案ファイルと評価結果はリポジトリに保存せず、評価の実行は配線していない。
+briefはKnowledge Gardenerのワークフローがループ観測の直後に生成し、`loops.json` と同じ規則（バイト一致なら再利用、mainの定期・手動実行のみコミット）で `gardener` writerが永続化する。中身は `editorial/seed-state.json` に既にある公開の種子文の抜粋であり、新しい情報は含まない。提案ファイルと評価結果はリポジトリに保存しない。
+
+評価の実行はChatGPTの定期実行に委ねる。貼り付けるプロンプトは [loop-evaluation-prompt.md](./loop-evaluation-prompt.md)。出力された提案JSONは本人が `validate` で検証する。定期実行側の設定はリポジトリ外であり、この文書は設定済みであることを示さない。
