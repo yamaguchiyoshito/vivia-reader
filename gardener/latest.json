@@ -1,234 +1,31 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797413594,
+  "sourceAsOf": 1797457411,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 937,
+    "articles": 944,
     "directedEdges": 295,
-    "isolated": 641,
-    "components": 684,
+    "isolated": 648,
+    "components": 691,
     "largestComponent": 86,
     "unresolvedReferences": 118
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797348682,
+    "previousAsOf": 1797413594,
     "added": [
-      "6b216871996ea1d30aa8134e",
-      "6b2169e90b110eaba459d7ce",
-      "6b216d57a05f5ad0a6db05a7",
-      "6b216d809cffb967b85ebee3",
-      "6b216f6102c5acc93de79c88",
-      "6b21719f75e6d3308ab329ba",
-      "6b2172f906bdb7c37affd46a",
-      "6b2173f978bbb8bd25acc32d",
-      "6b21751dd44e58caae05e597",
-      "6b2175eb0f16e3b3db457531",
-      "6b21768b06bdb7c37affd5d3",
-      "6b2177e2898530910bb71c86",
-      "6b2178d494b3bc3029fbaf1a",
-      "6b2178e7b303074f4889fff5",
-      "6b21799e5908e8d9a4f2c8b1",
-      "6b217be4e8d2bb11d61bca47",
-      "6b217c91f3f47b8ac7e1a764",
-      "6b217d1288011fa3a946cc16",
-      "6b217e351c79f76923e25fa2",
-      "6b217e3b29e07c318096adf6",
-      "6b217fd2a54168f0b01dbf52",
-      "6b2183c00e771edad07f17e3",
-      "6b218442142d8683655b566c",
-      "6b21849367c52fd3721e475d",
-      "6b2186487e4d86977c5ff221",
-      "6b21c758e8d2bb11d61be3ed",
-      "6b21c80a47e7a757b440cb49",
-      "6b21c90222eb43e6b8460353",
-      "6b21c94a998dc82460f59e7b",
-      "6b21ca0b29f037c45b3ef7e2",
-      "6b21cb58ad9c3d16b7b85041",
-      "6b21cba729f037c45b3ef83a",
-      "6b21cc90330b0ab0c9ab401f",
-      "6b21cdd529e07c318096c3a4",
-      "6b21cf98398d7dd0d1260cfd",
-      "6b21d0a7998dc82460f5a118",
-      "6b21d3c9142d8683655b6c8d",
-      "6b21d51d2174d8132bea88e7",
-      "6b21e377d709cb82481588cb",
-      "6b21e53db40e2c08b39d6e0c",
-      "6b21e648898530910bb747d1",
-      "6b21e668aabb144543e8b7bc",
-      "6b21f996d3354ad60110af2d",
-      "6b21f9ee1d15b312b8f99657",
-      "6b21fadd820f33f1bcaed44c",
-      "6b21fbfc06bdb7c37a0012ee",
-      "6b21fd1f549c67e216c2e462",
-      "6b21fe2a4d63fbdd58853b2c",
-      "6b220a247b2b33ba7b0fd667",
-      "6b220c463f14657fa8f556d8",
-      "6b220c83197a3df4d56b6121",
-      "6b220d7855592a24a272a2cd",
-      "6b220ebf7491f54508d0b0a4",
-      "6b220f035c6f67a9e74154ad",
-      "6b220f99c6bf6ffd136bfaa1",
-      "6b22132081f7a9591323a65a"
+      "6b227fa11e3b078761f13d0a",
+      "6b22805a1eca1b1fbd63c844",
+      "6b22854e74ea6064b91de6e5",
+      "6b2286fe9f951852bd5f06d7",
+      "6b228801e4a2babe8bb5f72b",
+      "6b22897d4cd626af67232505",
+      "6b228a261062f9f6b0f10442"
     ],
     "removed": [],
-    "changed": [
-      "6b156ee7780e334e2dcf0d90",
-      "6b1590c97c0420721012e349",
-      "6b19db47d291f8ad59829028",
-      "6b1bb26630ba33c660eaadd0"
-    ],
-    "edgesAdded": [
-      [
-        "6b216871996ea1d30aa8134e",
-        "6b20006f26b9b26c45e67928"
-      ],
-      [
-        "6b2169e90b110eaba459d7ce",
-        "6b216871996ea1d30aa8134e"
-      ],
-      [
-        "6b2172f906bdb7c37affd46a",
-        "6b1e768aedbd7b0a0ef911d2"
-      ],
-      [
-        "6b2172f906bdb7c37affd46a",
-        "6b2148c20f16e3b3db45665b"
-      ],
-      [
-        "6b2172f906bdb7c37affd46a",
-        "6b214a544ec981397b620f56"
-      ],
-      [
-        "6b2172f906bdb7c37affd46a",
-        "6b214a92fdc863b36bec838d"
-      ],
-      [
-        "6b2173f978bbb8bd25acc32d",
-        "6b1e768aedbd7b0a0ef911d2"
-      ],
-      [
-        "6b2173f978bbb8bd25acc32d",
-        "6b1fdf4a1aff4fb6ead118db"
-      ],
-      [
-        "6b2173f978bbb8bd25acc32d",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b21768b06bdb7c37affd5d3",
-        "6b20041d2f4889c92d833062"
-      ],
-      [
-        "6b21768b06bdb7c37affd5d3",
-        "6b213da30f16e3b3db45623f"
-      ],
-      [
-        "6b21768b06bdb7c37affd5d3",
-        "6b2177e2898530910bb71c86"
-      ],
-      [
-        "6b2178e7b303074f4889fff5",
-        "6b21799e5908e8d9a4f2c8b1"
-      ],
-      [
-        "6b21799e5908e8d9a4f2c8b1",
-        "6b0ba8206c8cc48e8fb40eb2"
-      ],
-      [
-        "6b217be4e8d2bb11d61bca47",
-        "6b1ff28d1c3b59534296f8e6"
-      ],
-      [
-        "6b217be4e8d2bb11d61bca47",
-        "6b2173f978bbb8bd25acc32d"
-      ],
-      [
-        "6b217e351c79f76923e25fa2",
-        "6b0bb08cd7468e7c8574059c"
-      ],
-      [
-        "6b217e351c79f76923e25fa2",
-        "6b15480a246a7ec537630ed2"
-      ],
-      [
-        "6b217e351c79f76923e25fa2",
-        "6b214c7388011fa3a946ba8d"
-      ],
-      [
-        "6b217fd2a54168f0b01dbf52",
-        "6b0bb88a49e762fe7a5d3836"
-      ],
-      [
-        "6b217fd2a54168f0b01dbf52",
-        "6b0bbad056f2532fd3db42ca"
-      ],
-      [
-        "6b217fd2a54168f0b01dbf52",
-        "6b1e239b73890a10cdcd66e3"
-      ],
-      [
-        "6b217fd2a54168f0b01dbf52",
-        "6b1e583104c3e6d76708b6d8"
-      ],
-      [
-        "6b2183c00e771edad07f17e3",
-        "6b19d7056c10a534ad079800"
-      ],
-      [
-        "6b2183c00e771edad07f17e3",
-        "6b1cbb66e7f4cd04aa5028e4"
-      ],
-      [
-        "6b2183c00e771edad07f17e3",
-        "6b217be4e8d2bb11d61bca47"
-      ],
-      [
-        "6b218442142d8683655b566c",
-        "6b156c2ecdf6bd685a02be58"
-      ],
-      [
-        "6b218442142d8683655b566c",
-        "6b1ca87e3986921ad9c2672f"
-      ],
-      [
-        "6b218442142d8683655b566c",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b21849367c52fd3721e475d",
-        "6b1bc16b4dfb90aed7d17a5c"
-      ],
-      [
-        "6b21849367c52fd3721e475d",
-        "6b21751dd44e58caae05e597"
-      ],
-      [
-        "6b2186487e4d86977c5ff221",
-        "6b1bc16b4dfb90aed7d17a5c"
-      ],
-      [
-        "6b2186487e4d86977c5ff221",
-        "6b1fdf4a1aff4fb6ead118db"
-      ],
-      [
-        "6b2186487e4d86977c5ff221",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b2186487e4d86977c5ff221",
-        "6b21719f75e6d3308ab329ba"
-      ],
-      [
-        "6b220f035c6f67a9e74154ad",
-        "6b19ca58f11ba36c32f291c8"
-      ],
-      [
-        "6b220f99c6bf6ffd136bfaa1",
-        "6b19ca58f11ba36c32f291c8"
-      ]
-    ],
+    "changed": [],
+    "edgesAdded": [],
     "edgesRemoved": []
   },
   "candidates": {
@@ -371,15 +168,15 @@
         "sharedTerms": [
           "流体",
           "秩序",
-          "エネルギー",
           "運動",
+          "エネルギー",
           "研究",
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.377,
+        "lexicalSimilarity": 0.376,
         "structuralBand": "disconnected",
-        "score": 0.595
+        "score": 0.594
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -471,7 +268,7 @@
         ],
         "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.57
+        "score": 0.571
       },
       {
         "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
@@ -492,7 +289,7 @@
           "遺伝子",
           "設計"
         ],
-        "lexicalSimilarity": 0.335,
+        "lexicalSimilarity": 0.336,
         "structuralBand": "disconnected",
         "score": 0.568
       },
@@ -515,7 +312,7 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.334,
+        "lexicalSimilarity": 0.333,
         "structuralBand": "disconnected",
         "score": 0.567
       },
@@ -542,9 +339,9 @@
           "チャン",
           "価値"
         ],
-        "lexicalSimilarity": 0.33,
+        "lexicalSimilarity": 0.334,
         "structuralBand": "disconnected",
-        "score": 0.565
+        "score": 0.567
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -588,9 +385,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.308,
+        "lexicalSimilarity": 0.309,
         "structuralBand": "disconnected",
-        "score": 0.55
+        "score": 0.551
       },
       {
         "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
@@ -617,7 +414,7 @@
         ],
         "lexicalSimilarity": 0.307,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.55
       },
       {
         "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
@@ -694,6 +491,29 @@
           "存在",
           "認識"
         ],
+        "lexicalSimilarity": 0.3,
+        "structuralBand": "disconnected",
+        "score": 0.545
+      },
+      {
+        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ef9ec7e435bc67493bb7",
+            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
+            "updated": 1796730794
+          },
+          {
+            "id": "6b1cd45a9de0628faf4b2f66",
+            "title": "一番大切な約束は、言葉では交わさない",
+            "updated": 1797051509
+          }
+        ],
+        "sharedTerms": [
+          "大切",
+          "言葉"
+        ],
         "lexicalSimilarity": 0.299,
         "structuralBand": "disconnected",
         "score": 0.545
@@ -724,29 +544,6 @@
         "score": 0.544
       },
       {
-        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b17ef9ec7e435bc67493bb7",
-            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
-            "updated": 1796730794
-          },
-          {
-            "id": "6b1cd45a9de0628faf4b2f66",
-            "title": "一番大切な約束は、言葉では交わさない",
-            "updated": 1797051509
-          }
-        ],
-        "sharedTerms": [
-          "大切",
-          "言葉"
-        ],
-        "lexicalSimilarity": 0.299,
-        "structuralBand": "disconnected",
-        "score": 0.544
-      },
-      {
         "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
         "type": "connection",
         "articles": [
@@ -766,7 +563,7 @@
           "エル",
           "仮説"
         ],
-        "lexicalSimilarity": 0.447,
+        "lexicalSimilarity": 0.448,
         "structuralBand": "disconnected",
         "score": 0.541
       },
@@ -789,9 +586,9 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.294,
+        "lexicalSimilarity": 0.293,
         "structuralBand": "disconnected",
-        "score": 0.541
+        "score": 0.54
       },
       {
         "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
@@ -915,6 +712,30 @@
         "score": 0.533
       },
       {
+        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0c337fc374c77b86ffde18",
+            "title": "読書の評価関数",
+            "updated": 1795961737
+          },
+          {
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "評価",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.278,
+        "structuralBand": "disconnected",
+        "score": 0.531
+      },
+      {
         "id": "[\"6b200b343dafea59aab8cdd7\",\"6b20107ae6ee9ee3c2b17cd7\"]",
         "type": "connection",
         "articles": [
@@ -942,30 +763,6 @@
         "score": 0.531
       },
       {
-        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0c337fc374c77b86ffde18",
-            "title": "読書の評価関数",
-            "updated": 1795961737
-          },
-          {
-            "id": "6b1fe5c026b9b26c45e671da",
-            "title": "目的関数の内生的生成",
-            "updated": 1797252565
-          }
-        ],
-        "sharedTerms": [
-          "関数",
-          "評価",
-          "価値"
-        ],
-        "lexicalSimilarity": 0.278,
-        "structuralBand": "disconnected",
-        "score": 0.53
-      },
-      {
         "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
         "type": "connection",
         "articles": [
@@ -987,29 +784,6 @@
         "lexicalSimilarity": 0.275,
         "structuralBand": "disconnected",
         "score": 0.529
-      },
-      {
-        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b7da8004d177a4e7a8caa",
-            "title": "認識表現の可搬性",
-            "updated": 1795992895
-          },
-          {
-            "id": "6b1cd22248c1d2eb364dfdc7",
-            "title": "社会は、表現のためにあくまで利用するものだから",
-            "updated": 1797050929
-          }
-        ],
-        "sharedTerms": [
-          "利用",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.272,
-        "structuralBand": "disconnected",
-        "score": 0.527
       },
       {
         "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
@@ -1035,7 +809,30 @@
           "資本",
           "関係"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.427,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7da8004d177a4e7a8caa",
+            "title": "認識表現の可搬性",
+            "updated": 1795992895
+          },
+          {
+            "id": "6b1cd22248c1d2eb364dfdc7",
+            "title": "社会は、表現のためにあくまで利用するものだから",
+            "updated": 1797050929
+          }
+        ],
+        "sharedTerms": [
+          "利用",
+          "表現"
+        ],
+        "lexicalSimilarity": 0.272,
         "structuralBand": "disconnected",
         "score": 0.527
       },
@@ -1163,29 +960,6 @@
         "score": 0.524
       },
       {
-        "id": "[\"6b134e0f8178f5ab57ac2840\",\"6b18e65d3a7ad324d14d9042\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b134e0f8178f5ab57ac2840",
-            "title": "過去の自分を救いたい",
-            "updated": 1796427285
-          },
-          {
-            "id": "6b18e65d3a7ad324d14d9042",
-            "title": "『森は知っている』",
-            "updated": 1796849720
-          }
-        ],
-        "sharedTerms": [
-          "過去",
-          "自分"
-        ],
-        "lexicalSimilarity": 0.268,
-        "structuralBand": "disconnected",
-        "score": 0.524
-      },
-      {
         "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b0b6e55e83fb22965f2b405\"]",
         "type": "connection",
         "articles": [
@@ -1209,7 +983,33 @@
           "異なる",
           "時間"
         ],
-        "lexicalSimilarity": 0.417,
+        "lexicalSimilarity": 0.418,
+        "structuralBand": "disconnected",
+        "score": 0.522
+      },
+      {
+        "id": "[\"6b1538c59ae244ce7f50a9e3\",\"6b214a92fdc863b36bec838d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1538c59ae244ce7f50a9e3",
+            "title": "UI探索",
+            "updated": 1796553155
+          },
+          {
+            "id": "6b214a92fdc863b36bec838d",
+            "title": "認識的行為（Epistemic Action）",
+            "updated": 1797343946
+          }
+        ],
+        "sharedTerms": [
+          "回転",
+          "ui",
+          "行為",
+          "研究",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.263,
         "structuralBand": "disconnected",
         "score": 0.521
       }
@@ -1354,15 +1154,15 @@
         "sharedTerms": [
           "流体",
           "秩序",
-          "エネルギー",
           "運動",
+          "エネルギー",
           "研究",
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.377,
+        "lexicalSimilarity": 0.376,
         "structuralBand": "disconnected",
-        "score": 0.595
+        "score": 0.594
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1454,7 +1254,7 @@
         ],
         "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.57
+        "score": 0.571
       },
       {
         "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
@@ -1475,7 +1275,7 @@
           "遺伝子",
           "設計"
         ],
-        "lexicalSimilarity": 0.335,
+        "lexicalSimilarity": 0.336,
         "structuralBand": "disconnected",
         "score": 0.568
       },
@@ -1498,7 +1298,7 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.334,
+        "lexicalSimilarity": 0.333,
         "structuralBand": "disconnected",
         "score": 0.567
       },
@@ -1525,9 +1325,9 @@
           "チャン",
           "価値"
         ],
-        "lexicalSimilarity": 0.33,
+        "lexicalSimilarity": 0.334,
         "structuralBand": "disconnected",
-        "score": 0.565
+        "score": 0.567
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -1571,9 +1371,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.308,
+        "lexicalSimilarity": 0.309,
         "structuralBand": "disconnected",
-        "score": 0.55
+        "score": 0.551
       },
       {
         "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
@@ -1600,7 +1400,7 @@
         ],
         "lexicalSimilarity": 0.307,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.55
       },
       {
         "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
@@ -1677,7 +1477,7 @@
           "存在",
           "認識"
         ],
-        "lexicalSimilarity": 0.299,
+        "lexicalSimilarity": 0.3,
         "structuralBand": "disconnected",
         "score": 0.545
       },
@@ -1702,7 +1502,7 @@
         ],
         "lexicalSimilarity": 0.299,
         "structuralBand": "disconnected",
-        "score": 0.544
+        "score": 0.545
       },
       {
         "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
@@ -1724,7 +1524,7 @@
           "エル",
           "仮説"
         ],
-        "lexicalSimilarity": 0.447,
+        "lexicalSimilarity": 0.448,
         "structuralBand": "disconnected",
         "score": 0.541
       },
@@ -1747,9 +1547,9 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.294,
+        "lexicalSimilarity": 0.293,
         "structuralBand": "disconnected",
-        "score": 0.541
+        "score": 0.54
       },
       {
         "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
@@ -1873,6 +1673,30 @@
         "score": 0.533
       },
       {
+        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0c337fc374c77b86ffde18",
+            "title": "読書の評価関数",
+            "updated": 1795961737
+          },
+          {
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "評価",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.278,
+        "structuralBand": "disconnected",
+        "score": 0.531
+      },
+      {
         "id": "[\"6b200b343dafea59aab8cdd7\",\"6b20107ae6ee9ee3c2b17cd7\"]",
         "type": "connection",
         "articles": [
@@ -1898,30 +1722,6 @@
         "lexicalSimilarity": 0.278,
         "structuralBand": "disconnected",
         "score": 0.531
-      },
-      {
-        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0c337fc374c77b86ffde18",
-            "title": "読書の評価関数",
-            "updated": 1795961737
-          },
-          {
-            "id": "6b1fe5c026b9b26c45e671da",
-            "title": "目的関数の内生的生成",
-            "updated": 1797252565
-          }
-        ],
-        "sharedTerms": [
-          "関数",
-          "評価",
-          "価値"
-        ],
-        "lexicalSimilarity": 0.278,
-        "structuralBand": "disconnected",
-        "score": 0.53
       },
       {
         "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",

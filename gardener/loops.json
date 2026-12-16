@@ -1,0 +1,2242 @@
+{
+  "schemaVersion": 1,
+  "sourceAsOf": 1797457411,
+  "source": "editorial/seed-state.json",
+  "scope": "eligible public source pages; structural proxy, not semantic proof",
+  "parameters": {
+    "maxLength": 8,
+    "maxLoops": 5000,
+    "limit": 40,
+    "minTitleLength": 2
+  },
+  "metrics": {
+    "articles": 944,
+    "layerEdges": {
+      "reference": 295,
+      "specialization": 32
+    },
+    "knots": 16,
+    "knottedArticles": 52,
+    "largestKnot": 6,
+    "loops": 38,
+    "referenceLoops": 29,
+    "tangledLoops": 9,
+    "enumerationTruncated": false,
+    "lengthLimited": false
+  },
+  "knots": [
+    {
+      "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7bfe538d0270596bee45\",\"6b0b7cab130712298e7522bb\",\"6b0b7d09682dc93a4a558c3d\",\"6b0b7da8004d177a4e7a8caa\"]",
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "created": 1795914532
+        },
+        {
+          "id": "6b0b7baec95a1420c746c375",
+          "title": "対話のスピードでFigが作成される",
+          "created": 1795914681
+        },
+        {
+          "id": "6b0b7bfe538d0270596bee45",
+          "title": "Intelligent UIのアーキテクチャ",
+          "created": 1795914751
+        },
+        {
+          "id": "6b0b7cab130712298e7522bb",
+          "title": "人間の思考様式そのものが変わる",
+          "created": 1795914938
+        },
+        {
+          "id": "6b0b7d09682dc93a4a558c3d",
+          "title": "表現形式間の変換の例",
+          "created": 1795915110
+        },
+        {
+          "id": "6b0b7da8004d177a4e7a8caa",
+          "title": "認識表現の可搬性",
+          "created": 1795915188
+        }
+      ],
+      "loops": 3
+    },
+    {
+      "id": "[\"6b0b966f7db035fc21b41dae\",\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\",\"6b0ba7038fee7b425e6820d7\"]",
+      "articles": [
+        {
+          "id": "6b0b966f7db035fc21b41dae",
+          "title": "キャッチの確認を省略した会話",
+          "created": 1795921532
+        },
+        {
+          "id": "6b0ba5731a8de0b5276f92a5",
+          "title": "「あれ」の認識含有量",
+          "created": 1795925420
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "created": 1795925510
+        },
+        {
+          "id": "6b0ba688374ef59d921d2360",
+          "title": "認識ストライドの非対称性",
+          "created": 1795925642
+        },
+        {
+          "id": "6b0ba6b4a2d346d796ec20d2",
+          "title": "認識の遅延展開",
+          "created": 1795925696
+        },
+        {
+          "id": "6b0ba7038fee7b425e6820d7",
+          "title": "認識ストライドの時間的拡張",
+          "created": 1795925770
+        }
+      ],
+      "loops": 3
+    },
+    {
+      "id": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "articles": [
+        {
+          "id": "6b0bbbba992465ea6b0c78f3",
+          "title": "ジダンのボレーに匹敵する美しさ",
+          "created": 1795931068
+        },
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "created": 1795931140
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "created": 1795931297
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "loops": 7
+    },
+    {
+      "id": "[\"6b0b6fdf130712298e752056\",\"6b0b70fb1a8de0b5276f8595\",\"6b0b7140c3ed7af843c98b09\",\"6b0b718daf7592bf5c17d177\"]",
+      "articles": [
+        {
+          "id": "6b0b6fdf130712298e752056",
+          "title": "計算的詩学",
+          "created": 1795911650
+        },
+        {
+          "id": "6b0b70fb1a8de0b5276f8595",
+          "title": "表現が認識を変化させ、変化した認識が次の表現の構成原理を変化させる",
+          "created": 1795911934
+        },
+        {
+          "id": "6b0b7140c3ed7af843c98b09",
+          "title": "理解しやすさを最大化することと、セレンディピティを最大化することは、必ずしも一致しない",
+          "created": 1795912003
+        },
+        {
+          "id": "6b0b718daf7592bf5c17d177",
+          "title": "認識の計算的詩学",
+          "created": 1795912080
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "loops": 10
+    },
+    {
+      "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
+      "articles": [
+        {
+          "id": "6b0b99d42d037ac3273f1cef",
+          "title": "ユーザー理解資本",
+          "created": 1795922390
+        },
+        {
+          "id": "6b0ba246e57e8405b501a57d",
+          "title": "ユーザー理解資本を持ったチームを解体していけない",
+          "created": 1795924553
+        },
+        {
+          "id": "6b0ba2bf84393f753c25800a",
+          "title": "チーム解体による不可視の資本減損",
+          "created": 1795924673
+        }
+      ],
+      "loops": 2
+    },
+    {
+      "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
+      "articles": [
+        {
+          "id": "6b0ba8206c8cc48e8fb40eb2",
+          "title": "ずっとヒカルの碁の話をしてる",
+          "created": 1795926082
+        },
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "created": 1795926140
+        },
+        {
+          "id": "6b0ba8fb0f93b92c6654b2ff",
+          "title": "人間は認識の中継点である",
+          "created": 1795926269
+        }
+      ],
+      "loops": 2
+    },
+    {
+      "id": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
+      "articles": [
+        {
+          "id": "6b0baae51dd301b9dc3ff581",
+          "title": "違う時間のなかにいる",
+          "created": 1795926758
+        },
+        {
+          "id": "6b0bab6126b2e8c9f60a05bd",
+          "title": "時間的共在",
+          "created": 1795926884
+        },
+        {
+          "id": "6b0baba3e82831f30a283259",
+          "title": "時間認識が異なる他者との対話",
+          "created": 1795926949
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b0bc653712fef20e925e748\",\"6b0bc723691297327b18c8d3\",\"6b0bc7c756f2532fd3db4626\"]",
+      "articles": [
+        {
+          "id": "6b0bc653712fef20e925e748",
+          "title": "質感だけが手応えとして残り、時間としての記憶が消えて失われていく",
+          "created": 1795933780
+        },
+        {
+          "id": "6b0bc723691297327b18c8d3",
+          "title": "記憶の凝縮説",
+          "created": 1795933990
+        },
+        {
+          "id": "6b0bc7c756f2532fd3db4626",
+          "title": "記憶の凝縮説とクオリアの生成",
+          "created": 1795934153
+        }
+      ],
+      "loops": 2
+    },
+    {
+      "id": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
+      "articles": [
+        {
+          "id": "6b1bb64289862f0fc4be1ca6",
+          "title": "必要になってからつくっても遅い",
+          "created": 1796978297
+        },
+        {
+          "id": "6b1cbad87b030a10f670ff61",
+          "title": "チャンジャにも仕込みがある",
+          "created": 1797044954
+        },
+        {
+          "id": "6b1cbb66e7f4cd04aa5028e4",
+          "title": "未来の仕事をチャンジャに変換し続けている人",
+          "created": 1797045102
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
+      "articles": [
+        {
+          "id": "6b0b7516af7592bf5c17d1f6",
+          "title": "反実仮想的な音楽史の生成",
+          "created": 1795912983
+        },
+        {
+          "id": "6b10a2adc55109316928eb48",
+          "title": "反実仮想音楽史の解説",
+          "created": 1796252398
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
+      "articles": [
+        {
+          "id": "6b0bc34d7c7e5fef3994604c",
+          "title": "Bクイック攻撃",
+          "created": 1795933006
+        },
+        {
+          "id": "6b0bc4810ecd30289fbd117e",
+          "title": "Bクイック攻撃現象",
+          "created": 1795933315
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
+      "articles": [
+        {
+          "id": "6b0bc56f0c9e9447c081a2cb",
+          "title": "エポニム",
+          "created": 1795933570
+        },
+        {
+          "id": "6b0bc5c3f1990fee5d614a60",
+          "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
+          "created": 1795933658
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
+      "articles": [
+        {
+          "id": "6b13599fa1335ebc8d8fcbcc",
+          "title": "wikipedia伝記文学",
+          "created": 1796430242
+        },
+        {
+          "id": "6b1bbdbc40d3e527f4a073d8",
+          "title": "wikipedia伝記文学ライター",
+          "created": 1796980191
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
+      "articles": [
+        {
+          "id": "6b136d2f305e188070873cdc",
+          "title": "Dance for Two",
+          "created": 1796435263
+        },
+        {
+          "id": "6b136dd0e42d4b220efe2692",
+          "title": "あらゆる行為について、もう一人の踊り手は誰なのか",
+          "created": 1796435427
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
+      "articles": [
+        {
+          "id": "6b15a567b7784ad35ec7c3f3",
+          "title": "二人で作り上げた“浜崎あゆみ”は、 マサにも、あゆにも、手に負えない モンスターになってしまったね",
+          "created": 1796580712
+        },
+        {
+          "id": "6b15a587c973fdc8a3db7fa7",
+          "title": "アテンションエコノミー文学",
+          "created": 1796580744
+        }
+      ],
+      "loops": 1
+    }
+  ],
+  "loops": [
+    {
+      "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 0,
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "created": 1795914532
+        },
+        {
+          "id": "6b0b7bfe538d0270596bee45",
+          "title": "Intelligent UIのアーキテクチャ",
+          "created": 1795914751
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7bfe538d0270596bee45",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7bfe538d0270596bee45",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 11,
+      "articles": [
+        {
+          "id": "6b0bc34d7c7e5fef3994604c",
+          "title": "Bクイック攻撃",
+          "created": 1795933006
+        },
+        {
+          "id": "6b0bc4810ecd30289fbd117e",
+          "title": "Bクイック攻撃現象",
+          "created": 1795933315
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bc34d7c7e5fef3994604c",
+          "to": "6b0bc4810ecd30289fbd117e",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bc4810ecd30289fbd117e",
+          "to": "6b0bc34d7c7e5fef3994604c",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 12,
+      "articles": [
+        {
+          "id": "6b0bc56f0c9e9447c081a2cb",
+          "title": "エポニム",
+          "created": 1795933570
+        },
+        {
+          "id": "6b0bc5c3f1990fee5d614a60",
+          "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
+          "created": 1795933658
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bc56f0c9e9447c081a2cb",
+          "to": "6b0bc5c3f1990fee5d614a60",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bc5c3f1990fee5d614a60",
+          "to": "6b0bc56f0c9e9447c081a2cb",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bc723691297327b18c8d3\",\"6b0bc7c756f2532fd3db4626\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 8,
+      "articles": [
+        {
+          "id": "6b0bc723691297327b18c8d3",
+          "title": "記憶の凝縮説",
+          "created": 1795933990
+        },
+        {
+          "id": "6b0bc7c756f2532fd3db4626",
+          "title": "記憶の凝縮説とクオリアの生成",
+          "created": 1795934153
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bc723691297327b18c8d3",
+          "to": "6b0bc7c756f2532fd3db4626",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bc7c756f2532fd3db4626",
+          "to": "6b0bc723691297327b18c8d3",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 13,
+      "articles": [
+        {
+          "id": "6b13599fa1335ebc8d8fcbcc",
+          "title": "wikipedia伝記文学",
+          "created": 1796430242
+        },
+        {
+          "id": "6b1bbdbc40d3e527f4a073d8",
+          "title": "wikipedia伝記文学ライター",
+          "created": 1796980191
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b13599fa1335ebc8d8fcbcc",
+          "to": "6b1bbdbc40d3e527f4a073d8",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1bbdbc40d3e527f4a073d8",
+          "to": "6b13599fa1335ebc8d8fcbcc",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
+      "kind": "tangled",
+      "length": 3,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0b6fdf130712298e752056\",\"6b0b70fb1a8de0b5276f8595\",\"6b0b7140c3ed7af843c98b09\",\"6b0b718daf7592bf5c17d177\"]",
+      "kind": "tangled",
+      "length": 4,
+      "knot": 3,
+      "articles": [
+        {
+          "id": "6b0b6fdf130712298e752056",
+          "title": "計算的詩学",
+          "created": 1795911650
+        },
+        {
+          "id": "6b0b70fb1a8de0b5276f8595",
+          "title": "表現が認識を変化させ、変化した認識が次の表現の構成原理を変化させる",
+          "created": 1795911934
+        },
+        {
+          "id": "6b0b7140c3ed7af843c98b09",
+          "title": "理解しやすさを最大化することと、セレンディピティを最大化することは、必ずしも一致しない",
+          "created": 1795912003
+        },
+        {
+          "id": "6b0b718daf7592bf5c17d177",
+          "title": "認識の計算的詩学",
+          "created": 1795912080
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b6fdf130712298e752056",
+          "to": "6b0b70fb1a8de0b5276f8595",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b70fb1a8de0b5276f8595",
+          "to": "6b0b7140c3ed7af843c98b09",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7140c3ed7af843c98b09",
+          "to": "6b0b718daf7592bf5c17d177",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b718daf7592bf5c17d177",
+          "to": "6b0b6fdf130712298e752056",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 3
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "kind": "tangled",
+      "length": 4,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 3
+    },
+    {
+      "id": "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 10,
+      "articles": [
+        {
+          "id": "6b0b7516af7592bf5c17d1f6",
+          "title": "反実仮想的な音楽史の生成",
+          "created": 1795912983
+        },
+        {
+          "id": "6b10a2adc55109316928eb48",
+          "title": "反実仮想音楽史の解説",
+          "created": 1796252398
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b7516af7592bf5c17d1f6",
+          "to": "6b10a2adc55109316928eb48",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b10a2adc55109316928eb48",
+          "to": "6b0b7516af7592bf5c17d1f6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0b966f7db035fc21b41dae\",\"6b0ba5e8004d177a4e7a96f7\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 1,
+      "articles": [
+        {
+          "id": "6b0b966f7db035fc21b41dae",
+          "title": "キャッチの確認を省略した会話",
+          "created": 1795921532
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "created": 1795925510
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b966f7db035fc21b41dae",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0b966f7db035fc21b41dae",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b0b99d42d037ac3273f1cef",
+          "title": "ユーザー理解資本",
+          "created": 1795922390
+        },
+        {
+          "id": "6b0ba246e57e8405b501a57d",
+          "title": "ユーザー理解資本を持ったチームを解体していけない",
+          "created": 1795924553
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b99d42d037ac3273f1cef",
+          "to": "6b0ba246e57e8405b501a57d",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba246e57e8405b501a57d",
+          "to": "6b0b99d42d037ac3273f1cef",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "created": 1795926140
+        },
+        {
+          "id": "6b0ba8fb0f93b92c6654b2ff",
+          "title": "人間は認識の中継点である",
+          "created": 1795926269
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0ba86d2a69b9014a2954ec",
+          "to": "6b0ba8fb0f93b92c6654b2ff",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba8fb0f93b92c6654b2ff",
+          "to": "6b0ba86d2a69b9014a2954ec",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "created": 1795931297
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0bc653712fef20e925e748\",\"6b0bc723691297327b18c8d3\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 8,
+      "articles": [
+        {
+          "id": "6b0bc653712fef20e925e748",
+          "title": "質感だけが手応えとして残り、時間としての記憶が消えて失われていく",
+          "created": 1795933780
+        },
+        {
+          "id": "6b0bc723691297327b18c8d3",
+          "title": "記憶の凝縮説",
+          "created": 1795933990
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bc653712fef20e925e748",
+          "to": "6b0bc723691297327b18c8d3",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bc723691297327b18c8d3",
+          "to": "6b0bc653712fef20e925e748",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 14,
+      "articles": [
+        {
+          "id": "6b136d2f305e188070873cdc",
+          "title": "Dance for Two",
+          "created": 1796435263
+        },
+        {
+          "id": "6b136dd0e42d4b220efe2692",
+          "title": "あらゆる行為について、もう一人の踊り手は誰なのか",
+          "created": 1796435427
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b136d2f305e188070873cdc",
+          "to": "6b136dd0e42d4b220efe2692",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b136dd0e42d4b220efe2692",
+          "to": "6b136d2f305e188070873cdc",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 15,
+      "articles": [
+        {
+          "id": "6b15a567b7784ad35ec7c3f3",
+          "title": "二人で作り上げた“浜崎あゆみ”は、 マサにも、あゆにも、手に負えない モンスターになってしまったね",
+          "created": 1796580712
+        },
+        {
+          "id": "6b15a587c973fdc8a3db7fa7",
+          "title": "アテンションエコノミー文学",
+          "created": 1796580744
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b15a567b7784ad35ec7c3f3",
+          "to": "6b15a587c973fdc8a3db7fa7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b15a587c973fdc8a3db7fa7",
+          "to": "6b15a567b7784ad35ec7c3f3",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 0,
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "created": 1795914532
+        },
+        {
+          "id": "6b0b7baec95a1420c746c375",
+          "title": "対話のスピードでFigが作成される",
+          "created": 1795914681
+        },
+        {
+          "id": "6b0b7cab130712298e7522bb",
+          "title": "人間の思考様式そのものが変わる",
+          "created": 1795914938
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7baec95a1420c746c375",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7baec95a1420c746c375",
+          "to": "6b0b7cab130712298e7522bb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7cab130712298e7522bb",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b0b99d42d037ac3273f1cef",
+          "title": "ユーザー理解資本",
+          "created": 1795922390
+        },
+        {
+          "id": "6b0ba246e57e8405b501a57d",
+          "title": "ユーザー理解資本を持ったチームを解体していけない",
+          "created": 1795924553
+        },
+        {
+          "id": "6b0ba2bf84393f753c25800a",
+          "title": "チーム解体による不可視の資本減損",
+          "created": 1795924673
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b99d42d037ac3273f1cef",
+          "to": "6b0ba246e57e8405b501a57d",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba246e57e8405b501a57d",
+          "to": "6b0ba2bf84393f753c25800a",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba2bf84393f753c25800a",
+          "to": "6b0b99d42d037ac3273f1cef",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "6b0ba8206c8cc48e8fb40eb2",
+          "title": "ずっとヒカルの碁の話をしてる",
+          "created": 1795926082
+        },
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "created": 1795926140
+        },
+        {
+          "id": "6b0ba8fb0f93b92c6654b2ff",
+          "title": "人間は認識の中継点である",
+          "created": 1795926269
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0ba8206c8cc48e8fb40eb2",
+          "to": "6b0ba86d2a69b9014a2954ec",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba86d2a69b9014a2954ec",
+          "to": "6b0ba8fb0f93b92c6654b2ff",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba8fb0f93b92c6654b2ff",
+          "to": "6b0ba8206c8cc48e8fb40eb2",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 7,
+      "articles": [
+        {
+          "id": "6b0baae51dd301b9dc3ff581",
+          "title": "違う時間のなかにいる",
+          "created": 1795926758
+        },
+        {
+          "id": "6b0bab6126b2e8c9f60a05bd",
+          "title": "時間的共在",
+          "created": 1795926884
+        },
+        {
+          "id": "6b0baba3e82831f30a283259",
+          "title": "時間認識が異なる他者との対話",
+          "created": 1795926949
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0baae51dd301b9dc3ff581",
+          "to": "6b0bab6126b2e8c9f60a05bd",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bab6126b2e8c9f60a05bd",
+          "to": "6b0baba3e82831f30a283259",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0baba3e82831f30a283259",
+          "to": "6b0baae51dd301b9dc3ff581",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "created": 1795931140
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "created": 1795931297
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 9,
+      "articles": [
+        {
+          "id": "6b1bb64289862f0fc4be1ca6",
+          "title": "必要になってからつくっても遅い",
+          "created": 1796978297
+        },
+        {
+          "id": "6b1cbad87b030a10f670ff61",
+          "title": "チャンジャにも仕込みがある",
+          "created": 1797044954
+        },
+        {
+          "id": "6b1cbb66e7f4cd04aa5028e4",
+          "title": "未来の仕事をチャンジャに変換し続けている人",
+          "created": 1797045102
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b1bb64289862f0fc4be1ca6",
+          "to": "6b1cbad87b030a10f670ff61",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1cbad87b030a10f670ff61",
+          "to": "6b1cbb66e7f4cd04aa5028e4",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1cbb66e7f4cd04aa5028e4",
+          "to": "6b1bb64289862f0fc4be1ca6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\"]",
+      "kind": "reference",
+      "length": 4,
+      "knot": 1,
+      "articles": [
+        {
+          "id": "6b0ba5731a8de0b5276f92a5",
+          "title": "「あれ」の認識含有量",
+          "created": 1795925420
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "created": 1795925510
+        },
+        {
+          "id": "6b0ba688374ef59d921d2360",
+          "title": "認識ストライドの非対称性",
+          "created": 1795925642
+        },
+        {
+          "id": "6b0ba6b4a2d346d796ec20d2",
+          "title": "認識の遅延展開",
+          "created": 1795925696
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0ba5731a8de0b5276f92a5",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0ba688374ef59d921d2360",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba688374ef59d921d2360",
+          "to": "6b0ba6b4a2d346d796ec20d2",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba6b4a2d346d796ec20d2",
+          "to": "6b0ba5731a8de0b5276f92a5",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 3
+    },
+    {
+      "id": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 4,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbbba992465ea6b0c78f3",
+          "title": "ジダンのボレーに匹敵する美しさ",
+          "created": 1795931068
+        },
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "created": 1795931140
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbbba992465ea6b0c78f3",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbbba992465ea6b0c78f3",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 3
+    },
+    {
+      "id": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 4,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "created": 1795931140
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "created": 1795931297
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 3
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
+      "kind": "reference",
+      "length": 4,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "kind": "reference",
+      "length": 4,
+      "knot": 4,
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "created": 1796855830
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "created": 1796856648
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "created": 1796856639
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "created": 1796973249
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\",\"6b0b7d09682dc93a4a558c3d\",\"6b0b7da8004d177a4e7a8caa\"]",
+      "kind": "reference",
+      "length": 5,
+      "knot": 0,
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "created": 1795914532
+        },
+        {
+          "id": "6b0b7baec95a1420c746c375",
+          "title": "対話のスピードでFigが作成される",
+          "created": 1795914681
+        },
+        {
+          "id": "6b0b7cab130712298e7522bb",
+          "title": "人間の思考様式そのものが変わる",
+          "created": 1795914938
+        },
+        {
+          "id": "6b0b7d09682dc93a4a558c3d",
+          "title": "表現形式間の変換の例",
+          "created": 1795915110
+        },
+        {
+          "id": "6b0b7da8004d177a4e7a8caa",
+          "title": "認識表現の可搬性",
+          "created": 1795915188
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7baec95a1420c746c375",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7baec95a1420c746c375",
+          "to": "6b0b7cab130712298e7522bb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7cab130712298e7522bb",
+          "to": "6b0b7d09682dc93a4a558c3d",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7d09682dc93a4a558c3d",
+          "to": "6b0b7da8004d177a4e7a8caa",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b7da8004d177a4e7a8caa",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 4
+    },
+    {
+      "id": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\",\"6b0ba7038fee7b425e6820d7\"]",
+      "kind": "reference",
+      "length": 5,
+      "knot": 1,
+      "articles": [
+        {
+          "id": "6b0ba5731a8de0b5276f92a5",
+          "title": "「あれ」の認識含有量",
+          "created": 1795925420
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "created": 1795925510
+        },
+        {
+          "id": "6b0ba688374ef59d921d2360",
+          "title": "認識ストライドの非対称性",
+          "created": 1795925642
+        },
+        {
+          "id": "6b0ba6b4a2d346d796ec20d2",
+          "title": "認識の遅延展開",
+          "created": 1795925696
+        },
+        {
+          "id": "6b0ba7038fee7b425e6820d7",
+          "title": "認識ストライドの時間的拡張",
+          "created": 1795925770
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0ba5731a8de0b5276f92a5",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0ba688374ef59d921d2360",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba688374ef59d921d2360",
+          "to": "6b0ba6b4a2d346d796ec20d2",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba6b4a2d346d796ec20d2",
+          "to": "6b0ba7038fee7b425e6820d7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba7038fee7b425e6820d7",
+          "to": "6b0ba5731a8de0b5276f92a5",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 4
+    },
+    {
+      "id": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "kind": "reference",
+      "length": 5,
+      "knot": 2,
+      "articles": [
+        {
+          "id": "6b0bbbba992465ea6b0c78f3",
+          "title": "ジダンのボレーに匹敵する美しさ",
+          "created": 1795931068
+        },
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "created": 1795931140
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "created": 1795931219
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "created": 1795931297
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "created": 1795931430
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0bbbba992465ea6b0c78f3",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbbba992465ea6b0c78f3",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 4
+    }
+  ]
+}

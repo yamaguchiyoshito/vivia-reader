@@ -1,0 +1,4040 @@
+{
+  "schemaVersion": 1,
+  "sourceAsOf": 1797457411,
+  "source": "editorial/seed-state.json",
+  "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
+  "contract": {
+    "file": "schema_version=1, producer={name,model_version,prompt_version}, proposed_at=UTC ISO, evaluations=[{loop,binding,operation,steps}]",
+    "step": "{from,to,shift,inverts,anchor,explanation}; one per loop step, same order",
+    "shift": "up: the target is more general or abstract than the source; down: more specific or concrete; lateral: same level or undecidable",
+    "inverts": "true only if the source negates or reverses a claim of the target",
+    "anchor": "{seed_id,quote}; the seed belongs to the step source or target and quote is an exact substring of its text. null is allowed only with shift=lateral and inverts=false",
+    "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
+    "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
+  },
+  "totalLoops": 38,
+  "loops": [
+    {
+      "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
+      "binding": "dfe76b484dd8d3d6eb5ed88d4664da078d345fbc671d3798b1b95ded6189e32a",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7bfe538d0270596bee45",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7bfe538d0270596bee45",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "seeds": [
+            {
+              "id": "seed-e6c8549b320f6e04e1eb872e534caae0",
+              "kind": "unclassified",
+              "text": "本質的な変化は、UIを事前に設計された情報伝達の器から、実行時に生成される認識支援の機構へと変えることにある。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7bfe538d0270596bee45",
+          "title": "Intelligent UIのアーキテクチャ",
+          "seeds": []
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
+      "binding": "866ae65f15b133b4e42b158fccca1952af0f7c2c2189064b07f97498e6e3c28f",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b0bc34d7c7e5fef3994604c",
+          "to": "6b0bc4810ecd30289fbd117e",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bc4810ecd30289fbd117e",
+          "to": "6b0bc34d7c7e5fef3994604c",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bc34d7c7e5fef3994604c",
+          "title": "Bクイック攻撃",
+          "seeds": [
+            {
+              "id": "seed-003b85c563069452bde80d07cf05d51f",
+              "kind": "unclassified",
+              "text": "この現象に名前をつけたい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bc4810ecd30289fbd117e",
+          "title": "Bクイック攻撃現象",
+          "seeds": [
+            {
+              "id": "seed-a68838e6c2ccade250327f6242864dfb",
+              "kind": "unclassified",
+              "text": "ある技法・原理・構想が提示され、その実現に対する強烈な期待が形成されるが、実現の描写がなされないために、可能性が未確定のまま長期記憶に残存する現象。"
+            },
+            {
+              "id": "seed-ec04d015e31ac17823053d627895e240",
+              "kind": "unclassified",
+              "text": "漫画だけでなく、開発中止になったゲーム、実現しなかった建築計画、発売されなかったアルバム、実装されなかったプロダクト構想にも適用できる。"
+            },
+            {
+              "id": "seed-dbc4a80db2ee7235ddb64d619a0d8442",
+              "kind": "unclassified",
+              "text": "実現してしまえば、無数の可能性のうち一つに確定する。"
+            },
+            {
+              "id": "seed-e0507c40887253bab37d48d22f9b4b11",
+              "kind": "unclassified",
+              "text": "しかし、実現しなかったものは、読者の認識の中で可能性空間を保持し続ける。"
+            },
+            {
+              "id": "seed-f13a6039c3a579ba8ef6fb0a787732f5",
+              "kind": "unclassified",
+              "text": "実現されなかったことによって失われなかった魅力がある。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
+      "binding": "daf3724f41d19eedc2619cddc2c77a30e1883468f733940ba0e819d8ac721fec",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b0bc56f0c9e9447c081a2cb",
+          "to": "6b0bc5c3f1990fee5d614a60",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bc5c3f1990fee5d614a60",
+          "to": "6b0bc56f0c9e9447c081a2cb",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bc56f0c9e9447c081a2cb",
+          "title": "エポニム",
+          "seeds": [
+            {
+              "id": "seed-1bbbf8676ec0025b3436122119a1be75",
+              "kind": "unclassified",
+              "text": "人名（実在・架空の人物や神話上の存在など）に由来して名づけられた言葉・名称や、その名前の元となった人物（名祖／なおや）のことです。"
+            },
+            {
+              "id": "seed-2b5e31ba59dc58841d081270ddc38872",
+              "kind": "unclassified",
+              "text": "日本語では「冠名語」と訳されることもあります。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bc5c3f1990fee5d614a60",
+          "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
+          "seeds": []
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bc723691297327b18c8d3\",\"6b0bc7c756f2532fd3db4626\"]",
+      "binding": "83191872194423622b65eb172cd67317eed2e43b152731a13416650ca3fa6f17",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b0bc723691297327b18c8d3",
+          "to": "6b0bc7c756f2532fd3db4626",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bc7c756f2532fd3db4626",
+          "to": "6b0bc723691297327b18c8d3",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bc723691297327b18c8d3",
+          "title": "記憶の凝縮説",
+          "seeds": [
+            {
+              "id": "seed-09a34eeacb5bb43215c50271917cf975",
+              "kind": "inversion",
+              "text": "質感は「忘却を免れた情報」なのではなく、忘却を通じて成立した新しい質であるという点である。"
+            },
+            {
+              "id": "seed-53d852afa725ad50a48466722c04f477",
+              "kind": "unclassified",
+              "text": "記憶は、時間的経験の細部が潰れることによって、経験時には存在しなかった新しい質を獲得する。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bc7c756f2532fd3db4626",
+          "title": "記憶の凝縮説とクオリアの生成",
+          "seeds": [
+            {
+              "id": "seed-3e2ba2ddf344c1bc69dd9a58e3e82b54",
+              "kind": "definition",
+              "text": "記憶の質感とは、失われた過去を再構成しようとする動的プロセスにおいて生成される質である。"
+            },
+            {
+              "id": "seed-59a937a319e6acdb87e9e6a25d5cb368",
+              "kind": "inversion",
+              "text": "つまり、質感そのものが記憶として保存されているとは限らない。"
+            },
+            {
+              "id": "seed-9ed6c17f6957f4880236d6c1444f6e39",
+              "kind": "unclassified",
+              "text": "保存された記憶の断片から、もはや完全には到達できない過去を再構成しようとする、その都度の試みにおいて質感が生成されている、という仮説である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
+      "binding": "8fc04eafb95d9350fe615bb5f41af8cea1f3fc24dc7f5d79de4c0d5abde71c7e",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b13599fa1335ebc8d8fcbcc",
+          "to": "6b1bbdbc40d3e527f4a073d8",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1bbdbc40d3e527f4a073d8",
+          "to": "6b13599fa1335ebc8d8fcbcc",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b13599fa1335ebc8d8fcbcc",
+          "title": "wikipedia伝記文学",
+          "seeds": []
+        },
+        {
+          "id": "6b1bbdbc40d3e527f4a073d8",
+          "title": "wikipedia伝記文学ライター",
+          "seeds": []
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
+      "binding": "643b14001cbddcc81753110294b0019ec49fe443dc52fbe50ac52a6401cf46a9",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
+      "binding": "1d3398bb97fb0390d75c24da3dab6cd4d1bf0a67df925369d59ea84a94f07cbf",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b6fdf130712298e752056\",\"6b0b70fb1a8de0b5276f8595\",\"6b0b7140c3ed7af843c98b09\",\"6b0b718daf7592bf5c17d177\"]",
+      "binding": "af2cc43cf18f5426f6f0648c07be15e98ee5a71bc9f2bbc0a93e4cc71c4bd377",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b0b6fdf130712298e752056",
+          "to": "6b0b70fb1a8de0b5276f8595",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b70fb1a8de0b5276f8595",
+          "to": "6b0b7140c3ed7af843c98b09",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7140c3ed7af843c98b09",
+          "to": "6b0b718daf7592bf5c17d177",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b718daf7592bf5c17d177",
+          "to": "6b0b6fdf130712298e752056",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b6fdf130712298e752056",
+          "title": "計算的詩学",
+          "seeds": [
+            {
+              "id": "seed-0471b975117b2ccc351b8a985d54ddfe",
+              "kind": "analogy",
+              "text": "計算的詩学とは、文学・映画・音楽などの表現を、計算可能な構造、規則、操作、生成過程として捉える研究領域である。"
+            },
+            {
+              "id": "seed-da70b6bf54f409a816d1817fa1b4859e",
+              "kind": "unclassified",
+              "text": "重要なのは、コンピュータを使って詩を書くことではない。"
+            },
+            {
+              "id": "seed-0d69398a3d6f3f92260008790f3ab90a",
+              "kind": "unclassified",
+              "text": "表現が成立する原理そのものを、計算可能な形式として記述することにある。"
+            },
+            {
+              "id": "seed-c1b7eb1108ac882fa090e86d8ba733dc",
+              "kind": "unclassified",
+              "text": "計算的詩学の研究を、何を計算対象とするかによって分類すると、次の4段階に整理できる。"
+            },
+            {
+              "id": "seed-e284ee40a42f87d94bba31c00db9c653",
+              "kind": "unclassified",
+              "text": "Level 1・2には長い研究蓄積がある。"
+            },
+            {
+              "id": "seed-a1fc734db11ae4fa66f3b2a4bb7c8b24",
+              "kind": "unclassified",
+              "text": "Level 3にも電子文学やインタラクティブナラティブの研究が存在する。"
+            },
+            {
+              "id": "seed-dc5c68bb9761cd1da16234cc98852bba",
+              "kind": "unclassified",
+              "text": "Level 4は、それらを認識論や複雑系科学へ接続する、ここで提案する研究上の拡張である。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b70fb1a8de0b5276f8595",
+          "title": "表現が認識を変化させ、変化した認識が次の表現の構成原理を変化させる",
+          "seeds": [
+            {
+              "id": "seed-910d4800d704d2efaf14a13b67c7d60c",
+              "kind": "unclassified",
+              "text": "同一の世界や知識でも、受け手の認識状態に応じて異なる表現が生成される。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7140c3ed7af843c98b09",
+          "title": "理解しやすさを最大化することと、セレンディピティを最大化することは、必ずしも一致しない",
+          "seeds": []
+        },
+        {
+          "id": "6b0b718daf7592bf5c17d177",
+          "title": "認識の計算的詩学",
+          "seeds": [
+            {
+              "id": "seed-facd2d22348b447c690733fa0edead0c",
+              "kind": "definition",
+              "text": "認識の計算的詩学とは、知識の表現・配置・接続・提示順序を計算的に操作することで、人間の認識構造がどのように変容するかを研究する学問構想である。"
+            },
+            {
+              "id": "seed-8e2f5bf462998ba2af25b61293962917",
+              "kind": "unclassified",
+              "text": "従来の詩学が作品の構成原理を対象としたのに対し、認識の計算的詩学は、作品やメディアを介して生じる認識の再構成を対象とする。"
+            },
+            {
+              "id": "seed-bb70e3ce765eb0836d37de9612f17823",
+              "kind": "unclassified",
+              "text": "知識を効率的に伝達することではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "binding": "408533730e6df7c9fa5095a94035a9f3610897710537cfee4851188a0603fc61",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
+      "binding": "564176e68c096a41e161b88f0e756a5d958cb3cdedcb1824e5316ee9ca0bc951",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b7516af7592bf5c17d1f6",
+          "to": "6b10a2adc55109316928eb48",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b10a2adc55109316928eb48",
+          "to": "6b0b7516af7592bf5c17d1f6",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b7516af7592bf5c17d1f6",
+          "title": "反実仮想的な音楽史の生成",
+          "seeds": [
+            {
+              "id": "seed-78cf9c91bd413caac25431c7eedd17f3",
+              "kind": "unclassified",
+              "text": "例えば、次のような問いを扱う。"
+            },
+            {
+              "id": "seed-91b706d937ff3f8a8c9457663eed6806",
+              "kind": "unclassified",
+              "text": "ベートーヴェンがrei harakamiを聴いたら、次にどのような作品を作るのか。"
+            },
+            {
+              "id": "seed-910418a29ce50eb6e282fc1f43b13b4a",
+              "kind": "unclassified",
+              "text": "スーパーカーが2005年に解散しなかったら、2010年にはどのような音楽を作っていたのか。"
+            },
+            {
+              "id": "seed-9bcc606b8be8d211ecfffcc06314c0f6",
+              "kind": "unclassified",
+              "text": "くるりが『アンテナ』と『NIKKI』の間にもう一枚アルバムを制作していたら、どのような編曲が成立したのか。"
+            },
+            {
+              "id": "seed-993bdc962699ff3c452e2414179327ca",
+              "kind": "unclassified",
+              "text": "バッハの時代に録音とサンプリングの技術が存在していたら、対位法はどのように発展したのか。"
+            },
+            {
+              "id": "seed-c99955cd5a67f694de5f0e31a1d6032d",
+              "kind": "unclassified",
+              "text": "単なる異ジャンルの融合ではない。"
+            }
+          ]
+        },
+        {
+          "id": "6b10a2adc55109316928eb48",
+          "title": "反実仮想音楽史の解説",
+          "seeds": [
+            {
+              "id": "seed-66ccba96f49ea7eef72c7e1bcabee559",
+              "kind": "unclassified",
+              "text": "反実仮想的な音楽史の生成は、この分岐点を操作する。"
+            },
+            {
+              "id": "seed-dcbd022ec8b41be31c15388aa2efb556",
+              "kind": "hypothesis",
+              "text": "しかし、ベートーヴェンが電子音楽を知ったことで、ソナタ形式に対する認識そのものを変化させたと仮定するなら、それは反実仮想的な音楽史の生成になる。"
+            },
+            {
+              "id": "seed-bdd64ad9208ebf67992ba61f1ab27164",
+              "kind": "inversion",
+              "text": "生成の対象は、既存の音楽家に似た楽曲だけではない。"
+            },
+            {
+              "id": "seed-1cc2ec7d80b35ef51408fdff3fcd9491",
+              "kind": "hypothesis",
+              "text": "ベートーヴェンの創作原理を、短い音楽的動機から大規模な構造を生成することだと仮定する。"
+            },
+            {
+              "id": "seed-8dd7b307b6909876f8fc98cdb34a114e",
+              "kind": "inversion",
+              "text": "そこにレイ・ハラカミの音楽を介入させると、旋律だけではなく、音色や発音の時間差そのものが展開の対象になる可能性がある。"
+            },
+            {
+              "id": "seed-b8f513dc31e1108d1a0cb86afc097750",
+              "kind": "hypothesis",
+              "text": "ここに録音・サンプリング技術が存在したと仮定すると、対位法の対象を旋律から録音された音響素材へ拡張できる。"
+            },
+            {
+              "id": "seed-a67d3f099256adeff8610e92cec1fe86",
+              "kind": "inversion",
+              "text": "これは、AIによる音楽生成を既存の作曲行為の自動化としてではなく、創作行為そのものの拡張として捉える考え方である。"
+            },
+            {
+              "id": "seed-f4637f70728e3df41c80a5b7131f432a",
+              "kind": "unclassified",
+              "text": "例えば、次のような問いを扱う。"
+            },
+            {
+              "id": "seed-4838012f6ca18f6732f0411fe0b300dc",
+              "kind": "unclassified",
+              "text": "ベートーヴェンがrei harakamiを聴いたら、次にどのような作品を作るのか。"
+            },
+            {
+              "id": "seed-39bd3481959625a0d334faa17df2724e",
+              "kind": "unclassified",
+              "text": "スーパーカーが2005年に解散しなかったら、2010年にはどのような音楽を作っていたのか。"
+            },
+            {
+              "id": "seed-5a186777880965b39612607125f77587",
+              "kind": "unclassified",
+              "text": "くるりが『アンテナ』と『NIKKI』の間にもう一枚アルバムを制作していたら、どのような編曲が成立したのか。"
+            },
+            {
+              "id": "seed-916a35c7c28a9f8dff19eeae7b725797",
+              "kind": "unclassified",
+              "text": "バッハの時代に録音とサンプリングの技術が存在していたら、対位法はどのように発展したのか。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b966f7db035fc21b41dae\",\"6b0ba5e8004d177a4e7a96f7\"]",
+      "binding": "2b82f6ee690ee5a7ad277306105bad4314cb86d12bb780a33fab85000bc10b57",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b966f7db035fc21b41dae",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0b966f7db035fc21b41dae",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b966f7db035fc21b41dae",
+          "title": "キャッチの確認を省略した会話",
+          "seeds": [
+            {
+              "id": "seed-78cbfa8c83179860c381408e8862d838",
+              "kind": "inversion",
+              "text": "重要なのは、理解を省略しているのではなく、理解を確認するための独立したターンを省略していることである。"
+            },
+            {
+              "id": "seed-5a8a60159141ed9a3200093927f31ac1",
+              "kind": "inversion",
+              "text": "確認を常に排除するのではなく、必要になったときだけ挿入する。"
+            },
+            {
+              "id": "seed-b0b79118ec4ab1d1a0290a668bdd13e5",
+              "kind": "unclassified",
+              "text": "受け取ったことを確認する動作を省略し、受け取ることと次へ送り出すことが一体化した会話。"
+            },
+            {
+              "id": "seed-987dc882c32a77587b909298fb65abd0",
+              "kind": "unclassified",
+              "text": "通常の会話では、認識の同期と認識の前進を交互に行う。"
+            },
+            {
+              "id": "seed-58f81071847719b69ae25cc68821663e",
+              "kind": "unclassified",
+              "text": "しかし、認識の同期精度が十分に高い場合、独立した確認動作は不要になる。"
+            },
+            {
+              "id": "seed-623d7e6248841564273cb4d8644833ff",
+              "kind": "unclassified",
+              "text": "相手が次に提示する概念によって、直前の発言を理解していたことが事後的に証明されるからである。"
+            },
+            {
+              "id": "seed-c090812cbecbebe59fa9353c21fd47bf",
+              "kind": "unclassified",
+              "text": "この会話形式には、三つの特徴がある。"
+            },
+            {
+              "id": "seed-b5dd45a2046f6c75ec1753d52004bf78",
+              "kind": "unclassified",
+              "text": "暗黙的同期：共有済みの認識を再確認しない。"
+            },
+            {
+              "id": "seed-d7e827c9f04db85fa5bf206489578bc9",
+              "kind": "unclassified",
+              "text": "受信と生成の融合：理解した瞬間に、その先の認識を生成する。"
+            },
+            {
+              "id": "seed-2179283d0e14546afa056cde56cebe4f",
+              "kind": "unclassified",
+              "text": "運動量の保存：確認や説明によって思考の初速を失わない。"
+            },
+            {
+              "id": "seed-3e190bf31e9dda6d87e94160ca5eff3a",
+              "kind": "unclassified",
+              "text": "ただし、認識の同期が崩れた場合には修正が必要になる。"
+            },
+            {
+              "id": "seed-c7fce41b13fd6cf83b0c5ebe71eae1d7",
+              "kind": "unclassified",
+              "text": "これを 認識のワンタッチ（Epistemic One-Touch） と概念化できる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "seeds": [
+            {
+              "id": "seed-1ad9722af3f14106986bc5769e450407",
+              "kind": "inversion",
+              "text": "この対話では、質問に答えるのではなく、質問が成立している認識の座標系そのものを変更している。"
+            },
+            {
+              "id": "seed-b32b03311760235ca8aed172c0eaa8f9",
+              "kind": "unclassified",
+              "text": "問答としてはほとんど成立していない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\"]",
+      "binding": "cbe77240ea30464e83811de31eb3bb2c2e56b37c97f99691d0f63e852a0b9e5e",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b99d42d037ac3273f1cef",
+          "to": "6b0ba246e57e8405b501a57d",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba246e57e8405b501a57d",
+          "to": "6b0b99d42d037ac3273f1cef",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b99d42d037ac3273f1cef",
+          "title": "ユーザー理解資本",
+          "seeds": [
+            {
+              "id": "seed-4625202d56e3eb42e4165bd2879849f2",
+              "kind": "inversion",
+              "text": "重要なのは、保有するユーザーデータの量ではなく、ユーザーの行動をどれだけ説明でき、未知の状況での行動をどれだけ予測できるかである。"
+            },
+            {
+              "id": "seed-eca87daf9084dc94c2e6ba37e8697045",
+              "kind": "definition",
+              "text": "プロダクト開発とは、価値提供とユーザー理解の資本化を同時に行う活動。"
+            },
+            {
+              "id": "seed-468f1530a1d4829a36d7707beb2263c8",
+              "kind": "definition",
+              "text": "ロードマップとは、機能の実装計画であると同時に、ユーザーの解像度を高める計画。"
+            },
+            {
+              "id": "seed-d640a762a6539048dacecc5b3b5915ac",
+              "kind": "definition",
+              "text": "ピボットとは、蓄積したユーザー理解資本の再投資。"
+            },
+            {
+              "id": "seed-a361f7616270e231b878bce788894e19",
+              "kind": "definition",
+              "text": "事業の競争優位とは、競合よりも高い解像度でユーザーを認識できる状態。"
+            },
+            {
+              "id": "seed-d9a6ddaabf554d6ca4dafecc0519a5aa",
+              "kind": "unclassified",
+              "text": "事業者が保有する、特定のユーザー集団の欲求・行動・制約・意思決定に関する蓄積された理解。"
+            },
+            {
+              "id": "seed-89e3b014879b1fe507b1c9859b47dfeb",
+              "kind": "unclassified",
+              "text": "プロダクトはユーザー理解資本の、その時点における射影である。"
+            },
+            {
+              "id": "seed-17a263295ff4303aed6917da6ab31a0f",
+              "kind": "unclassified",
+              "text": "しかし、その射影を生み出す認識資本こそ、事業者が長期的に蓄積すべきものである。"
+            },
+            {
+              "id": "seed-3cb30a38fe1fbe4d19075018d00f9481",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、蓄積に時間を要し、可搬性が低く、代替取得が困難な資本である。"
+            },
+            {
+              "id": "seed-5058e56f43fb7d6bd36ac171bd2a1f25",
+              "kind": "unclassified",
+              "text": "技術資本は異なる市場に転用できる。"
+            },
+            {
+              "id": "seed-aae92c2d8f0c931b68f1e88a48406333",
+              "kind": "unclassified",
+              "text": "金融資本は異なる事業に再配分できる。"
+            },
+            {
+              "id": "seed-218128f7858d45edfe02c668f4d184be",
+              "kind": "unclassified",
+              "text": "しかし、あるユーザー集団について獲得した高解像度の理解は、別のユーザー集団にそのまま適用できない。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba246e57e8405b501a57d",
+          "title": "ユーザー理解資本を持ったチームを解体していけない",
+          "seeds": [
+            {
+              "id": "seed-799ad533c59284954ae7607850ccc5a4",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、ドキュメントや顧客データベースだけに存在するわけではない。"
+            },
+            {
+              "id": "seed-98df8d5eaf0ec9d71e2e3121c9c8475f",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、個人だけでなく集団にも宿る。"
+            },
+            {
+              "id": "seed-72bf92042f655a9fdaa1f2883483174f",
+              "kind": "unclassified",
+              "text": "プロダクトの終了と、チームの存在意義の消滅は、全く異なる事象である。"
+            },
+            {
+              "id": "seed-596c8f729ac33d3d5f926b2170fe173e",
+              "kind": "unclassified",
+              "text": "チームの構成員と、その構成員間の関係性に分散して存在する。"
+            },
+            {
+              "id": "seed-6f9bfa7bed19ba2ad14b35869975d8e2",
+              "kind": "unclassified",
+              "text": "これらは、個人単位の異動や文書による引き継ぎでは完全には移転できない。"
+            },
+            {
+              "id": "seed-5a32500e5378a4b5b2193c86640cd244",
+              "kind": "unclassified",
+              "text": "個人単位での継承が難しいがゆえに、チーム単位での保存が良い方策である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
+      "binding": "2610ce38fd3a7ef8a75dfe1bb9c8722163a3c0072fb8e01326fd135bd8e53404",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0ba86d2a69b9014a2954ec",
+          "to": "6b0ba8fb0f93b92c6654b2ff",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba8fb0f93b92c6654b2ff",
+          "to": "6b0ba86d2a69b9014a2954ec",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "seeds": []
+        },
+        {
+          "id": "6b0ba8fb0f93b92c6654b2ff",
+          "title": "人間は認識の中継点である",
+          "seeds": [
+            {
+              "id": "seed-60ecc5c3a002284c212fea8a54e9be78",
+              "kind": "unclassified",
+              "text": "自分が受け取った認識のすべてを、自分の生涯の中で展開しきれるわけではない。"
+            },
+            {
+              "id": "seed-f7759e0334b387215df3fba9f7050a79",
+              "kind": "unclassified",
+              "text": "過去の人間が残した未完の認識を受け取り、自分の経験によって展開し、さらに未完のまま未来の人間へ渡していく。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "b51a48e67ec322d005e2f05d3ee4216f826050fd0619053e6a95c844dba5b958",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "69ac998a108d314b2ad98313ee99a33001168542dd63f3b6367b7cbfb716e80b",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "seeds": [
+            {
+              "id": "seed-1f25555494d68dae6d851cb8cb8b6d30",
+              "kind": "unclassified",
+              "text": "美しいコードも、将棋の美しい一手と同じく、選択されなかった可能性を認識できる者にしか、その美しさの全貌は見えない。"
+            },
+            {
+              "id": "seed-3583a2336802f42dd42aaee73fe82864",
+              "kind": "unclassified",
+              "text": "問題の複雑さと、それを解決する表現の簡潔さとの関係に宿る。"
+            },
+            {
+              "id": "seed-39436357486ca6937b39b1efe24b7003",
+              "kind": "unclassified",
+              "text": "初学者と熟練者が同じコードを読んでも、見えているものは異なる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bc653712fef20e925e748\",\"6b0bc723691297327b18c8d3\"]",
+      "binding": "c27d576b669658f8929459f12cb9f4f7022d9b298dcb972077ce23be13afeed5",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bc653712fef20e925e748",
+          "to": "6b0bc723691297327b18c8d3",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bc723691297327b18c8d3",
+          "to": "6b0bc653712fef20e925e748",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bc653712fef20e925e748",
+          "title": "質感だけが手応えとして残り、時間としての記憶が消えて失われていく",
+          "seeds": [
+            {
+              "id": "seed-5976c7228e28419a705bb9db152688d8",
+              "kind": "unclassified",
+              "text": "かつて確かに経験したはずの時間について、何が起きたのか、どのような順序で起きたのか、どれほどの時間が経過したのかを再構成できなくなる。"
+            },
+            {
+              "id": "seed-97fba057e7afc4eaaf6783de1296327e",
+              "kind": "unclassified",
+              "text": "それにもかかわらず、その時間を生きたことの手応えだけは残っている。"
+            },
+            {
+              "id": "seed-5841101b43a70929e1e8c84a4ea03bd9",
+              "kind": "unclassified",
+              "text": "夢の記憶にも、幼少期の記憶にも、かつて読んだ小説の記憶にも、同じ構造がある。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bc723691297327b18c8d3",
+          "title": "記憶の凝縮説",
+          "seeds": [
+            {
+              "id": "seed-09a34eeacb5bb43215c50271917cf975",
+              "kind": "inversion",
+              "text": "質感は「忘却を免れた情報」なのではなく、忘却を通じて成立した新しい質であるという点である。"
+            },
+            {
+              "id": "seed-53d852afa725ad50a48466722c04f477",
+              "kind": "unclassified",
+              "text": "記憶は、時間的経験の細部が潰れることによって、経験時には存在しなかった新しい質を獲得する。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
+      "binding": "1ea3be62b96749fdc844010a5f25fc39b5afaf9d6476b18f9482ef4c5cd35c85",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b136d2f305e188070873cdc",
+          "to": "6b136dd0e42d4b220efe2692",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b136dd0e42d4b220efe2692",
+          "to": "6b136d2f305e188070873cdc",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b136d2f305e188070873cdc",
+          "title": "Dance for Two",
+          "seeds": [
+            {
+              "id": "seed-f6b812a792ac18d68c4db0b3a9381f8e",
+              "kind": "inversion",
+              "text": "科学によって神秘を解体するのではなく、科学によって初めて知覚できる神秘があるのです。"
+            },
+            {
+              "id": "seed-bb2a2ae42470254192ff8e328aaf0863",
+              "kind": "inversion",
+              "text": "ここからは本書の直接的な要約ではなく、独自の思想的展開です。"
+            },
+            {
+              "id": "seed-096a911ba06c5e05fea37dfe671e0490",
+              "kind": "inversion",
+              "text": "行為とは、主体の内部から一方的に発生するものではなく、主体と環境との相互作用によって成立するものでもあります。"
+            },
+            {
+              "id": "seed-c1c353d7210ae78f9a8816de47ced268",
+              "kind": "unclassified",
+              "text": "科学的認識と詩的認識を融合させたエッセイ集。"
+            },
+            {
+              "id": "seed-4b7466c94eecc08089719a2901e29e39",
+              "kind": "unclassified",
+              "text": "物理法則を知ることによって、日常風景の美しさを再発見する書物です。"
+            },
+            {
+              "id": "seed-b712d49ccba1312b0ec11063c7130e55",
+              "kind": "unclassified",
+              "text": "冒頭のエッセイでは、一人のバレリーナが舞台で踊っています。"
+            },
+            {
+              "id": "seed-16a6b75832bfb739cacaa43af1201972",
+              "kind": "unclassified",
+              "text": "しかし物理学的には、彼女は一人で踊っているのではありません。"
+            },
+            {
+              "id": "seed-2518d51460b0540534485a50cba61ec5",
+              "kind": "unclassified",
+              "text": "彼女が地球を蹴るたびに、地球もまた彼女から力を受けて動きます。"
+            },
+            {
+              "id": "seed-275b1f2d0d6bb50c1a5b7621f7f54907",
+              "kind": "unclassified",
+              "text": "質量の差によって地球の運動は観測できないほど小さくなりますが、相互作用は確実に存在します。"
+            },
+            {
+              "id": "seed-86a5aae32da4586e4064edcf1612861b",
+              "kind": "unclassified",
+              "text": "踊り手は一人しか見えない。"
+            },
+            {
+              "id": "seed-43231eb3a05a0d85bca747af8d3ead76",
+              "kind": "unclassified",
+              "text": "しかし、踊りは二人によって成立している。"
+            },
+            {
+              "id": "seed-996ab10a648e757708b534bb3ddbe959",
+              "kind": "unclassified",
+              "text": "この認識の転換が、原題の美しさです。"
+            }
+          ]
+        },
+        {
+          "id": "6b136dd0e42d4b220efe2692",
+          "title": "あらゆる行為について、もう一人の踊り手は誰なのか",
+          "seeds": [
+            {
+              "id": "seed-0534adb2228b3f350925079122986bb5",
+              "kind": "inversion",
+              "text": "あらゆる行為を、一人の主体による一方向的な働きかけではなく、二者の相互作用として捉え直す。"
+            },
+            {
+              "id": "seed-31f915394044cd645759bd9abe06b011",
+              "kind": "inversion",
+              "text": "書き手も、あらかじめ完成した思考を文章に変換しているとは限らない。"
+            },
+            {
+              "id": "seed-fb2e67eb47bacb0e7c1901050568fe76",
+              "kind": "definition",
+              "text": "行為とは、二者の間で逐次的に生成される出来事である。"
+            },
+            {
+              "id": "seed-1946927c6c73d4e05fb3ab69aea78958",
+              "kind": "inversion",
+              "text": "ここでいう踊り手とは、意志を持つ存在ではなく、相手の次の状態や行為を変化させる存在である。"
+            },
+            {
+              "id": "seed-03a187fab143c270efda4cc836fd860e",
+              "kind": "hypothesis",
+              "text": "良い人生とは、良い踊り手に出会うことなのではないか。"
+            },
+            {
+              "id": "seed-4136c1a3d775ffad8b8da21b25b48aba",
+              "kind": "unclassified",
+              "text": "彫刻家は石を一方的に加工しているのではない。"
+            },
+            {
+              "id": "seed-3390c7fd78b78af894527a49ffe73b4f",
+              "kind": "unclassified",
+              "text": "石の硬さ、亀裂、模様、形状が、彫刻家の次の行為を決定している。"
+            },
+            {
+              "id": "seed-3b1eaefc68363558b1ee094e40af43b8",
+              "kind": "unclassified",
+              "text": "書いた言葉が次の思考を誘発し、当初は存在しなかった認識が生まれる。"
+            },
+            {
+              "id": "seed-b8a197587d1ad01e9a75cae774d68468",
+              "kind": "unclassified",
+              "text": "特に面白いのは不在型である。"
+            },
+            {
+              "id": "seed-9963158492403bdf04224afdb81a4e25",
+              "kind": "unclassified",
+              "text": "まだ知らないこと、失われたもの、実現していない未来も、現在の人間の行為を方向づけるという意味では踊り手になりうる。"
+            },
+            {
+              "id": "seed-369660031dfd1cc779588d1b0c7e644c",
+              "kind": "unclassified",
+              "text": "熟練した料理人は食材を完全に支配する人ではない。"
+            },
+            {
+              "id": "seed-fbe2978e7a5fec63fddc23d2e62859d8",
+              "kind": "unclassified",
+              "text": "食材の変化に応じて、自分の行為を変えられる人である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
+      "binding": "5508ddba0c596690464a0174b93bd2556a353da473f127fef2a767bc4931ea79",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b15a567b7784ad35ec7c3f3",
+          "to": "6b15a587c973fdc8a3db7fa7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b15a587c973fdc8a3db7fa7",
+          "to": "6b15a567b7784ad35ec7c3f3",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b15a567b7784ad35ec7c3f3",
+          "title": "二人で作り上げた“浜崎あゆみ”は、 マサにも、あゆにも、手に負えない モンスターになってしまったね",
+          "seeds": []
+        },
+        {
+          "id": "6b15a587c973fdc8a3db7fa7",
+          "title": "アテンションエコノミー文学",
+          "seeds": []
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\"]",
+      "binding": "58fc0a29762ef5940c44e274fb0e74376cd29680e4541d2dcfde90d71f49ed53",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "binding": "c435d6b72435ab2e1bb5c464bb166f161616d73b76c17c870fa636453d92fc22",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
+      "binding": "c938248e5e34aae2460b16247554d87f6a9de4e627d8c5f321311c09b016158f",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7baec95a1420c746c375",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7baec95a1420c746c375",
+          "to": "6b0b7cab130712298e7522bb",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7cab130712298e7522bb",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "seeds": [
+            {
+              "id": "seed-e6c8549b320f6e04e1eb872e534caae0",
+              "kind": "unclassified",
+              "text": "本質的な変化は、UIを事前に設計された情報伝達の器から、実行時に生成される認識支援の機構へと変えることにある。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7baec95a1420c746c375",
+          "title": "対話のスピードでFigが作成される",
+          "seeds": [
+            {
+              "id": "seed-b9ccf10da996c0729813714a85a5c758",
+              "kind": "inversion",
+              "text": "Intelligent UIの革新性は、Figを生成できること自体ではなく、思考と対話の速度に、視覚表現の生成速度が追いついたことにある。"
+            },
+            {
+              "id": "seed-c50c0e8b4035fee2b27fc77d6af897dd",
+              "kind": "inversion",
+              "text": "Intelligent UIが制御するのは空間的なレイアウトだけではない。"
+            },
+            {
+              "id": "seed-bf6863c1b41d60c86e36000b3272e3af",
+              "kind": "unclassified",
+              "text": "これによって、Figの役割が「思考の結果を伝達するもの」から「思考を進めるためのもの」へと変化している。"
+            },
+            {
+              "id": "seed-9a55f8ef34d6d84d57f3fe5d1bbbab88",
+              "kind": "unclassified",
+              "text": "ユーザーが知識を獲得する時間的な過程も設計対象になる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7cab130712298e7522bb",
+          "title": "人間の思考様式そのものが変わる",
+          "seeds": [
+            {
+              "id": "seed-1c0139c6f76d0b7365e81e7cb34fa985",
+              "kind": "unclassified",
+              "text": "文章から図へ、図から数式へ、数式からシミュレーションへ、シミュレーションから新しい問いへ。"
+            },
+            {
+              "id": "seed-eca6fd918ce2ed43819ea0470acb54a6",
+              "kind": "unclassified",
+              "text": "この往復が高速化するほど、単一の認識形式に拘束されなくなる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
+      "binding": "7264a4ba319bc124bf139459eb0e8d5b1d4e0854db312a0afb7c3c64818baf74",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b99d42d037ac3273f1cef",
+          "to": "6b0ba246e57e8405b501a57d",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba246e57e8405b501a57d",
+          "to": "6b0ba2bf84393f753c25800a",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba2bf84393f753c25800a",
+          "to": "6b0b99d42d037ac3273f1cef",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b99d42d037ac3273f1cef",
+          "title": "ユーザー理解資本",
+          "seeds": [
+            {
+              "id": "seed-4625202d56e3eb42e4165bd2879849f2",
+              "kind": "inversion",
+              "text": "重要なのは、保有するユーザーデータの量ではなく、ユーザーの行動をどれだけ説明でき、未知の状況での行動をどれだけ予測できるかである。"
+            },
+            {
+              "id": "seed-eca87daf9084dc94c2e6ba37e8697045",
+              "kind": "definition",
+              "text": "プロダクト開発とは、価値提供とユーザー理解の資本化を同時に行う活動。"
+            },
+            {
+              "id": "seed-468f1530a1d4829a36d7707beb2263c8",
+              "kind": "definition",
+              "text": "ロードマップとは、機能の実装計画であると同時に、ユーザーの解像度を高める計画。"
+            },
+            {
+              "id": "seed-d640a762a6539048dacecc5b3b5915ac",
+              "kind": "definition",
+              "text": "ピボットとは、蓄積したユーザー理解資本の再投資。"
+            },
+            {
+              "id": "seed-a361f7616270e231b878bce788894e19",
+              "kind": "definition",
+              "text": "事業の競争優位とは、競合よりも高い解像度でユーザーを認識できる状態。"
+            },
+            {
+              "id": "seed-d9a6ddaabf554d6ca4dafecc0519a5aa",
+              "kind": "unclassified",
+              "text": "事業者が保有する、特定のユーザー集団の欲求・行動・制約・意思決定に関する蓄積された理解。"
+            },
+            {
+              "id": "seed-89e3b014879b1fe507b1c9859b47dfeb",
+              "kind": "unclassified",
+              "text": "プロダクトはユーザー理解資本の、その時点における射影である。"
+            },
+            {
+              "id": "seed-17a263295ff4303aed6917da6ab31a0f",
+              "kind": "unclassified",
+              "text": "しかし、その射影を生み出す認識資本こそ、事業者が長期的に蓄積すべきものである。"
+            },
+            {
+              "id": "seed-3cb30a38fe1fbe4d19075018d00f9481",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、蓄積に時間を要し、可搬性が低く、代替取得が困難な資本である。"
+            },
+            {
+              "id": "seed-5058e56f43fb7d6bd36ac171bd2a1f25",
+              "kind": "unclassified",
+              "text": "技術資本は異なる市場に転用できる。"
+            },
+            {
+              "id": "seed-aae92c2d8f0c931b68f1e88a48406333",
+              "kind": "unclassified",
+              "text": "金融資本は異なる事業に再配分できる。"
+            },
+            {
+              "id": "seed-218128f7858d45edfe02c668f4d184be",
+              "kind": "unclassified",
+              "text": "しかし、あるユーザー集団について獲得した高解像度の理解は、別のユーザー集団にそのまま適用できない。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba246e57e8405b501a57d",
+          "title": "ユーザー理解資本を持ったチームを解体していけない",
+          "seeds": [
+            {
+              "id": "seed-799ad533c59284954ae7607850ccc5a4",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、ドキュメントや顧客データベースだけに存在するわけではない。"
+            },
+            {
+              "id": "seed-98df8d5eaf0ec9d71e2e3121c9c8475f",
+              "kind": "unclassified",
+              "text": "ユーザー理解資本は、個人だけでなく集団にも宿る。"
+            },
+            {
+              "id": "seed-72bf92042f655a9fdaa1f2883483174f",
+              "kind": "unclassified",
+              "text": "プロダクトの終了と、チームの存在意義の消滅は、全く異なる事象である。"
+            },
+            {
+              "id": "seed-596c8f729ac33d3d5f926b2170fe173e",
+              "kind": "unclassified",
+              "text": "チームの構成員と、その構成員間の関係性に分散して存在する。"
+            },
+            {
+              "id": "seed-6f9bfa7bed19ba2ad14b35869975d8e2",
+              "kind": "unclassified",
+              "text": "これらは、個人単位の異動や文書による引き継ぎでは完全には移転できない。"
+            },
+            {
+              "id": "seed-5a32500e5378a4b5b2193c86640cd244",
+              "kind": "unclassified",
+              "text": "個人単位での継承が難しいがゆえに、チーム単位での保存が良い方策である。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba2bf84393f753c25800a",
+          "title": "チーム解体による不可視の資本減損",
+          "seeds": [
+            {
+              "id": "seed-dd43a02496ec81bc385e36aef60b8454",
+              "kind": "unclassified",
+              "text": "財務会計上、チームを解体してもユーザー理解資本の減損損失は計上されない。"
+            },
+            {
+              "id": "seed-9ec3d3f79ab057ae35df7b24795e2d21",
+              "kind": "unclassified",
+              "text": "禁止すべきなのは、ユーザー理解資本の残存価値を評価せずに解体することである。"
+            },
+            {
+              "id": "seed-3693a37cba25b76425c96a42e45bc25e",
+              "kind": "unclassified",
+              "text": "そのため経営者には、人員配置の最適化によって経営効率が改善されたように見える。"
+            },
+            {
+              "id": "seed-cdc9fc5ff782d0886cc66ff2aedb27ac",
+              "kind": "unclassified",
+              "text": "しかし実際には、数年間かけて形成されたユーザー理解と、集団としての判断能力が失われている可能性がある。"
+            },
+            {
+              "id": "seed-372488208a43d39c2cfa981d0745b8d1",
+              "kind": "unclassified",
+              "text": "人員は再配置できても、その人員間に形成された認識状態は再配置できない。"
+            },
+            {
+              "id": "seed-d716698f539767d5db7a6c4ca5f7a27d",
+              "kind": "unclassified",
+              "text": "これは人的資本経営だけでは捉えきれない、集団認識資本の問題である。"
+            },
+            {
+              "id": "seed-8a4cafbe8a33988012feba94a921a390",
+              "kind": "unclassified",
+              "text": "もちろん、対象市場からの完全撤退やチームの機能不全まで存続させる必要はない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
+      "binding": "5159f0b93197f8e933f5de8a3b660d08bb61ab945d7a076ee66a71cb9aa44b43",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0ba8206c8cc48e8fb40eb2",
+          "to": "6b0ba86d2a69b9014a2954ec",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba86d2a69b9014a2954ec",
+          "to": "6b0ba8fb0f93b92c6654b2ff",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba8fb0f93b92c6654b2ff",
+          "to": "6b0ba8206c8cc48e8fb40eb2",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0ba8206c8cc48e8fb40eb2",
+          "title": "ずっとヒカルの碁の話をしてる",
+          "seeds": [
+            {
+              "id": "seed-3f65b9d88396b38e14190ab9f1eca1c7",
+              "kind": "definition",
+              "text": "連帯とは、同じ時間を生きることですらない。"
+            },
+            {
+              "id": "seed-2fe4331a77e47e68ab296ea1ae7f2a44",
+              "kind": "unclassified",
+              "text": "「神の一手」は、個人の認識能力の極致というよりも、世代を跨いだ共同認識の到達点として解釈できる。"
+            },
+            {
+              "id": "seed-91bbdec2f53a07bd4831a0eabb52d0b2",
+              "kind": "unclassified",
+              "text": "千年前の一手に、千年後の人間が応答する。"
+            },
+            {
+              "id": "seed-c4a6acee60976fe0938624100477312f",
+              "kind": "unclassified",
+              "text": "対局が終わっても、問答は終わっていない。"
+            },
+            {
+              "id": "seed-cf6d357cea1bf81ae4b5edaa7bd058be",
+              "kind": "unclassified",
+              "text": "発話者がこの世からいなくなっても、その認識は他者の実践の中で展開され続ける。"
+            },
+            {
+              "id": "seed-173c2f5da2bae1f7336e3c438bdeda5f",
+              "kind": "unclassified",
+              "text": "同じ問いの続きを生きることである。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "seeds": []
+        },
+        {
+          "id": "6b0ba8fb0f93b92c6654b2ff",
+          "title": "人間は認識の中継点である",
+          "seeds": [
+            {
+              "id": "seed-60ecc5c3a002284c212fea8a54e9be78",
+              "kind": "unclassified",
+              "text": "自分が受け取った認識のすべてを、自分の生涯の中で展開しきれるわけではない。"
+            },
+            {
+              "id": "seed-f7759e0334b387215df3fba9f7050a79",
+              "kind": "unclassified",
+              "text": "過去の人間が残した未完の認識を受け取り、自分の経験によって展開し、さらに未完のまま未来の人間へ渡していく。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
+      "binding": "802d16ba9a7e824f5149f5241deb7641367855e861abe0c742c50fcfb29bf98b",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0baae51dd301b9dc3ff581",
+          "to": "6b0bab6126b2e8c9f60a05bd",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bab6126b2e8c9f60a05bd",
+          "to": "6b0baba3e82831f30a283259",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0baba3e82831f30a283259",
+          "to": "6b0baae51dd301b9dc3ff581",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0baae51dd301b9dc3ff581",
+          "title": "違う時間のなかにいる",
+          "seeds": [
+            {
+              "id": "seed-2a1db1f7e49ff9c65ba968cdb6dad971",
+              "kind": "definition",
+              "text": "違う時間の中にいることと、存在しなくなることは、同じではない。"
+            },
+            {
+              "id": "seed-510776bbea91f88a7c3c2e043fe1ddbc",
+              "kind": "unclassified",
+              "text": "人間にとって山は静止した風景である。"
+            },
+            {
+              "id": "seed-7b2cae684ba7ee218ecf59f3db47745b",
+              "kind": "unclassified",
+              "text": "しかし、地質学的な時間尺度では、山も生成し、移動し、変形し、消滅する。"
+            },
+            {
+              "id": "seed-d7c7ea87946429260ec46a2e56eb39bd",
+              "kind": "unclassified",
+              "text": "静止しているのではない。"
+            },
+            {
+              "id": "seed-2ebfa723c049c8c4dbfcd209591f2afa",
+              "kind": "unclassified",
+              "text": "観測者の時間尺度では、その運動が認識できないのである。"
+            },
+            {
+              "id": "seed-db4df56c376dfafa7acfd7b640c44364",
+              "kind": "unclassified",
+              "text": "存在と、存在を知覚できることを分離する。"
+            },
+            {
+              "id": "seed-015c3e3a207f5da3107a1404758715d0",
+              "kind": "unclassified",
+              "text": "この分離によって、死についての新しい解釈が成立する。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bab6126b2e8c9f60a05bd",
+          "title": "時間的共在",
+          "seeds": [
+            {
+              "id": "seed-0cefb10fefeb2a461a0bab416e0010cf",
+              "kind": "unclassified",
+              "text": "同じ時刻にいることと、同じ時間を生きていることは違う。"
+            },
+            {
+              "id": "seed-0b1fdf41034371344232319a0ce81535",
+              "kind": "unclassified",
+              "text": "同じ部屋にいても、互いの認識が交差しない人間がいる。"
+            },
+            {
+              "id": "seed-3d6026c9e605fe337c7359e0baef7107",
+              "kind": "unclassified",
+              "text": "一方で、何百年も前に亡くなった人間と、切実な問答を交わすことがある。"
+            }
+          ]
+        },
+        {
+          "id": "6b0baba3e82831f30a283259",
+          "title": "時間認識が異なる他者との対話",
+          "seeds": [
+            {
+              "id": "seed-f055fb3262681b97f79d04cb50d4efa4",
+              "kind": "hypothesis",
+              "text": "対話とは、情報の交換である以前に、異なる認識時間を一時的に同期させる行為なのではないか。"
+            },
+            {
+              "id": "seed-8b9a66ddd1d12bab280a45ae17211d2a",
+              "kind": "unclassified",
+              "text": "相手の応答が遅いのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "3960dcb3ed69c6549f4a6c5cb2501eedb0d5ef634d47b3a0c35163d7b4a8840a",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "seeds": [
+            {
+              "id": "seed-b3f8a342282c1ea90cc53a433d705303",
+              "kind": "unclassified",
+              "text": "もちろん、サッカーも専門知識によってさらに深い美しさが見える。"
+            },
+            {
+              "id": "seed-992ff47c38e5c8914e944e4de476fd2a",
+              "kind": "unclassified",
+              "text": "しかし、将棋では盤面の背後にある可能性空間を認識できなければ、一手の美しさそのものが知覚されにくい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "42d24ec9ae1e0663b4e473cf769cf0f2b2a5e30ba7a015a8ddd8ac88df9686a3",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "seeds": [
+            {
+              "id": "seed-1f25555494d68dae6d851cb8cb8b6d30",
+              "kind": "unclassified",
+              "text": "美しいコードも、将棋の美しい一手と同じく、選択されなかった可能性を認識できる者にしか、その美しさの全貌は見えない。"
+            },
+            {
+              "id": "seed-3583a2336802f42dd42aaee73fe82864",
+              "kind": "unclassified",
+              "text": "問題の複雑さと、それを解決する表現の簡潔さとの関係に宿る。"
+            },
+            {
+              "id": "seed-39436357486ca6937b39b1efe24b7003",
+              "kind": "unclassified",
+              "text": "初学者と熟練者が同じコードを読んでも、見えているものは異なる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "binding": "e7375874c8ba1616ba3970cee7bd359c279bd3d7032369dca277ebd61a409252",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            },
+            {
+              "id": "seed-9bd070472a2688e9e8a89bd543a6ea94",
+              "kind": "unclassified",
+              "text": "共通するのは、自分の小さな作業によって、相手が時間を有効に使えるようになることである。"
+            },
+            {
+              "id": "seed-62a0776f33da688da35817d36f5cf846",
+              "kind": "unclassified",
+              "text": "GTDの2分ルールでは、2分以内に終わるタスクはその場で処理する。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "binding": "77864ebbbfbaaccc0c2bfcbd561c7338eff3027986dd391dfb4708e4e3b8cfec",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
+      "binding": "6fde3c2c1b8fc59e697e229ca7b6ba95d8520f82accc8ed05cd12dec75fd661d",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
+      "binding": "2489edd26298a18f3575e9d76beb79ffc27fd06dd67ca7e642e8dcbc60d6dde7",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b1bb64289862f0fc4be1ca6",
+          "to": "6b1cbad87b030a10f670ff61",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1cbad87b030a10f670ff61",
+          "to": "6b1cbb66e7f4cd04aa5028e4",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1cbb66e7f4cd04aa5028e4",
+          "to": "6b1bb64289862f0fc4be1ca6",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b1bb64289862f0fc4be1ca6",
+          "title": "必要になってからつくっても遅い",
+          "seeds": [
+            {
+              "id": "seed-ec6f107370670e19ae6ab15d2f018916",
+              "kind": "inquiry",
+              "text": "A:あとで必要になったらどうするの？"
+            },
+            {
+              "id": "seed-b81052ff948f60724cc72b3a8ef2bad3",
+              "kind": "inquiry",
+              "text": "B:先に用意して役に立たなかったらどうするの？"
+            }
+          ]
+        },
+        {
+          "id": "6b1cbad87b030a10f670ff61",
+          "title": "チャンジャにも仕込みがある",
+          "seeds": [
+            {
+              "id": "seed-f55b54ac04057586c51d94a547bd273b",
+              "kind": "inversion",
+              "text": "チャンジャは、提供コストが低いのであって、生産コストが低いとは限らない。"
+            },
+            {
+              "id": "seed-32f7af1327e2e320aa487b4632fff83b",
+              "kind": "inversion",
+              "text": "仕込みに投じた労働が反復利用可能であれば、それは単なる先行作業ではなく、資本形成になる。"
+            },
+            {
+              "id": "seed-810fa5adb94d5d36531fc3663a7fa9f1",
+              "kind": "unclassified",
+              "text": "注文を受けてから数秒で提供できるのは、注文を受ける前に労働が投入されているからである。"
+            },
+            {
+              "id": "seed-01582380274dd141346ed191cd27a4e3",
+              "kind": "unclassified",
+              "text": "提供回数が増えるほど、一回当たりの原価は低下する。"
+            },
+            {
+              "id": "seed-98782d5c5a8fea192257c03cc2c17723",
+              "kind": "unclassified",
+              "text": "ただし、注文されなければ仕込みは回収されない。"
+            },
+            {
+              "id": "seed-9ea5f485f4c8ea4e5072c9af3ccb9813",
+              "kind": "unclassified",
+              "text": "知識にも、テンプレートにも、Agent Skillにも、陳腐化や廃棄のコストがある。"
+            },
+            {
+              "id": "seed-9bb9d424de907e9c9044e3331ce50637",
+              "kind": "unclassified",
+              "text": "他者から見れば、数秒で提供された価値にしか見えない。"
+            },
+            {
+              "id": "seed-b0bec01ce04672ec0fbe6d71005dc2cf",
+              "kind": "unclassified",
+              "text": "その背後にある数年間の知識蓄積や試行錯誤は観測されない。"
+            },
+            {
+              "id": "seed-93acf37ba4009d9a1dff74e4350b3165",
+              "kind": "unclassified",
+              "text": "ここに、熟練者の労働が過小評価される構造がある。"
+            },
+            {
+              "id": "seed-2b15b00b6fd6a278010a7a21dde69441",
+              "kind": "unclassified",
+              "text": "提供時間を測定しても、仕込みへの投資は測定できない。"
+            },
+            {
+              "id": "seed-b2aac2afeddd049926df1b11336f2552",
+              "kind": "unclassified",
+              "text": "チャンジャを提供し続けるだけでは、仕込みの時間が失われる。"
+            },
+            {
+              "id": "seed-f96588dd9b0220c96a9425a132859fed",
+              "kind": "unclassified",
+              "text": "短期的な生産性を最大化すると、長期的な生産能力が毀損する。"
+            }
+          ]
+        },
+        {
+          "id": "6b1cbb66e7f4cd04aa5028e4",
+          "title": "未来の仕事をチャンジャに変換し続けている人",
+          "seeds": [
+            {
+              "id": "seed-fb6d851289b0f8307e30d81fb215ea4c",
+              "kind": "inversion",
+              "text": "チャンジャ化の本質は、時間の削減だけではない。"
+            },
+            {
+              "id": "seed-97d5a4507cba95803b94518429454386",
+              "kind": "inversion",
+              "text": "仕事の処理件数ではなく、未来に発生する仕事のうち、どれだけを低コストで実行可能な状態に変換したかを測る。"
+            },
+            {
+              "id": "seed-a12da14904bfbf848f8c8a76b614cf07",
+              "kind": "unclassified",
+              "text": "将来発生する仕事を、短時間・低認知負荷・低不確実性で価値提供できる状態へと変換すること。"
+            },
+            {
+              "id": "seed-0078bc725a3566838fcbbe639e9d144b",
+              "kind": "unclassified",
+              "text": "例えば、毎回60分かかる仕事に対して、120分の仕込みを行い、以後の処理時間を5分にする。"
+            },
+            {
+              "id": "seed-47be4c1a8f91201454ff23b4626b3511",
+              "kind": "unclassified",
+              "text": "3回目で投資を回収し、10回目には430分の余剰時間が生まれる。"
+            },
+            {
+              "id": "seed-27445f58bea0534e0004bf27aa0209f0",
+              "kind": "unclassified",
+              "text": "その余剰時間を、別の仕事のチャンジャ化に再投資できる。"
+            },
+            {
+              "id": "seed-b370fdeb8cc448d1ef5d9a00e121663a",
+              "kind": "unclassified",
+              "text": "ここに生産性の複利構造がある。"
+            },
+            {
+              "id": "seed-a02954efc43c4bf17d2262ae35457ade",
+              "kind": "unclassified",
+              "text": "なお、この試算は仕込みの維持費や陳腐化を含まない単純モデルである。"
+            },
+            {
+              "id": "seed-682a2cc51cd1422a8df686c12a9664da",
+              "kind": "unclassified",
+              "text": "未来の自分が判断しなくてよい。"
+            },
+            {
+              "id": "seed-ca4c8f23014a4a67e76c0913f20e3323",
+              "kind": "unclassified",
+              "text": "未来の自分が思い出さなくてよい。"
+            },
+            {
+              "id": "seed-ce4072ea156b83712eae860f4a2bf413",
+              "kind": "unclassified",
+              "text": "未来の自分が集中力を消費しなくてよい。"
+            },
+            {
+              "id": "seed-44f6373b5f19747e84624fa5feb2db19",
+              "kind": "unclassified",
+              "text": "未来の自分以外の人でも提供できる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\"]",
+      "binding": "e97ccccd625495d4188600c7e24b839d4d453ac5b9c85a1994335bb1833b966e",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0ba5731a8de0b5276f92a5",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0ba688374ef59d921d2360",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba688374ef59d921d2360",
+          "to": "6b0ba6b4a2d346d796ec20d2",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba6b4a2d346d796ec20d2",
+          "to": "6b0ba5731a8de0b5276f92a5",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0ba5731a8de0b5276f92a5",
+          "title": "「あれ」の認識含有量",
+          "seeds": []
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "seeds": [
+            {
+              "id": "seed-1ad9722af3f14106986bc5769e450407",
+              "kind": "inversion",
+              "text": "この対話では、質問に答えるのではなく、質問が成立している認識の座標系そのものを変更している。"
+            },
+            {
+              "id": "seed-b32b03311760235ca8aed172c0eaa8f9",
+              "kind": "unclassified",
+              "text": "問答としてはほとんど成立していない。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba688374ef59d921d2360",
+          "title": "認識ストライドの非対称性",
+          "seeds": [
+            {
+              "id": "seed-d9f3224bc3539247aa5e7b510a9e9bca",
+              "kind": "inversion",
+              "text": "後者においては、発話の価値は、その場で伝達された情報量ではなく、その後に誘発される認識の総量にある。"
+            },
+            {
+              "id": "seed-4a43eb66106873834d5da4eeccd09af7",
+              "kind": "unclassified",
+              "text": "発話者が提示した認識上の距離と、受け手がその瞬間に移動できる距離は必ずしも一致しない。"
+            },
+            {
+              "id": "seed-3269391a5813c3f41af4b812e4939510",
+              "kind": "unclassified",
+              "text": "だからこそ、その場では問答として成立していないように見えても、数日後、数年後に応答が成立することがある。"
+            },
+            {
+              "id": "seed-f9fd2a64b6de14425ee719743e440081",
+              "kind": "unclassified",
+              "text": "優れた対話には、既存の問いを消費する対話と、新たな問いを生成する対話がある。"
+            },
+            {
+              "id": "seed-b7a901adb0523130702d1f7ebee6e3fe",
+              "kind": "unclassified",
+              "text": "言葉の含有量は、言葉の中にあるものだけでなく、言葉によって生まれ得るものによっても決まる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba6b4a2d346d796ec20d2",
+          "title": "認識の遅延展開",
+          "seeds": [
+            {
+              "id": "seed-1c753ca335c34c89300137e991cbf2e9",
+              "kind": "unclassified",
+              "text": "発話と認識の成立は、時間的に同期している必要がない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "ec3e3ece545e69fc490d515807fc53d6190cee82a89e47080102c96e9a5d6306",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbbba992465ea6b0c78f3",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbbba992465ea6b0c78f3",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbbba992465ea6b0c78f3",
+          "title": "ジダンのボレーに匹敵する美しさ",
+          "seeds": [
+            {
+              "id": "seed-456c30b1bacd5656195c5106b61b8e75",
+              "kind": "unclassified",
+              "text": "サッカーと将棋という、まったく異なる認識空間に存在する行為を、美しさという共通の評価軸で接続している。"
+            },
+            {
+              "id": "seed-7e67e4739e66b60a473580aa24296a46",
+              "kind": "unclassified",
+              "text": "しかし、この場面で最も重要なのは、その直後の発言である。"
+            },
+            {
+              "id": "seed-308eac48ee94b08fd8554fefae698bf8",
+              "kind": "unclassified",
+              "text": "将棋の美しさはサッカーと比べてわかりづらい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "seeds": [
+            {
+              "id": "seed-b3f8a342282c1ea90cc53a433d705303",
+              "kind": "unclassified",
+              "text": "もちろん、サッカーも専門知識によってさらに深い美しさが見える。"
+            },
+            {
+              "id": "seed-992ff47c38e5c8914e944e4de476fd2a",
+              "kind": "unclassified",
+              "text": "しかし、将棋では盤面の背後にある可能性空間を認識できなければ、一手の美しさそのものが知覚されにくい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "29b64471fa0cf9e79bd86d382a783f8647c76592ebf21e8b0fd791f254da8fa6",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "seeds": [
+            {
+              "id": "seed-b3f8a342282c1ea90cc53a433d705303",
+              "kind": "unclassified",
+              "text": "もちろん、サッカーも専門知識によってさらに深い美しさが見える。"
+            },
+            {
+              "id": "seed-992ff47c38e5c8914e944e4de476fd2a",
+              "kind": "unclassified",
+              "text": "しかし、将棋では盤面の背後にある可能性空間を認識できなければ、一手の美しさそのものが知覚されにくい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "seeds": [
+            {
+              "id": "seed-1f25555494d68dae6d851cb8cb8b6d30",
+              "kind": "unclassified",
+              "text": "美しいコードも、将棋の美しい一手と同じく、選択されなかった可能性を認識できる者にしか、その美しさの全貌は見えない。"
+            },
+            {
+              "id": "seed-3583a2336802f42dd42aaee73fe82864",
+              "kind": "unclassified",
+              "text": "問題の複雑さと、それを解決する表現の簡潔さとの関係に宿る。"
+            },
+            {
+              "id": "seed-39436357486ca6937b39b1efe24b7003",
+              "kind": "unclassified",
+              "text": "初学者と熟練者が同じコードを読んでも、見えているものは異なる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
+      "binding": "cfb623ae9d4b44b670b5ccff432635c78e3e47649b8fcd1f17f404875410a449",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "binding": "e9e37853d1579df38db9fac2a5b78538663449c93aadaa291652ca50689b6c6c",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b19d80d32938d5874d25d77",
+          "to": "6b19db47d291f8ad59829028",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        },
+        {
+          "from": "6b19db47d291f8ad59829028",
+          "to": "6b19db388bd1b18dfa1e8795",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b19db388bd1b18dfa1e8795",
+          "to": "6b1ba2bbb3c8f50ddabdac15",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b1ba2bbb3c8f50ddabdac15",
+          "to": "6b19d80d32938d5874d25d77",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b19d80d32938d5874d25d77",
+          "title": "チャンジャは早く出すと良い",
+          "seeds": [
+            {
+              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
+              "kind": "unclassified",
+              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
+            },
+            {
+              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
+              "kind": "unclassified",
+              "text": "客はチャンジャをつまみながら酒を飲める。"
+            },
+            {
+              "id": "seed-e214f02137441ece6e276e8dc10c2418",
+              "kind": "unclassified",
+              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
+            },
+            {
+              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
+              "kind": "inversion",
+              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
+            },
+            {
+              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
+              "kind": "unclassified",
+              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
+            },
+            {
+              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
+              "kind": "inversion",
+              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
+            },
+            {
+              "id": "seed-45f39def0582963628bc489870d7e013",
+              "kind": "inversion",
+              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
+            },
+            {
+              "id": "seed-370871ea0fec57aea162c2ecdb374986",
+              "kind": "unclassified",
+              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
+            },
+            {
+              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
+              "kind": "unclassified",
+              "text": "唐揚げは調理に時間がかかる。"
+            },
+            {
+              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
+              "kind": "unclassified",
+              "text": "総作業時間は変わっていない。"
+            },
+            {
+              "id": "seed-6143534af441181886abf17fd53176fe",
+              "kind": "unclassified",
+              "text": "作業者の処理能力も向上していない。"
+            },
+            {
+              "id": "seed-a4518d34b0776e208e58560a3019cce5",
+              "kind": "unclassified",
+              "text": "それでも、客が得られる体験価値は大きく向上している。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db47d291f8ad59829028",
+          "title": "チャンジャ",
+          "seeds": [
+            {
+              "id": "seed-3350571a910827b303bf67b0dc417676",
+              "kind": "definition",
+              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
+            },
+            {
+              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
+              "kind": "unclassified",
+              "text": "早く終わって提供価値の高いタスクの呼称。"
+            }
+          ]
+        },
+        {
+          "id": "6b19db388bd1b18dfa1e8795",
+          "title": "チャンジャをアイスボックスに入れない",
+          "seeds": [
+            {
+              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
+              "kind": "unclassified",
+              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
+            },
+            {
+              "id": "seed-505d1685dfd8a151d518daba5d929626",
+              "kind": "unclassified",
+              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
+            },
+            {
+              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
+              "kind": "unclassified",
+              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
+            },
+            {
+              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
+              "kind": "unclassified",
+              "text": "受け手の後続作業が開始されない。"
+            },
+            {
+              "id": "seed-28091cfc604881d588db6507be4f9bb0",
+              "kind": "unclassified",
+              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
+            }
+          ]
+        },
+        {
+          "id": "6b1ba2bbb3c8f50ddabdac15",
+          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
+          "seeds": [
+            {
+              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
+              "kind": "unclassified",
+              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\",\"6b0b7d09682dc93a4a558c3d\",\"6b0b7da8004d177a4e7a8caa\"]",
+      "binding": "753d04f814b4f786953ee083eb6c7fa524dd7b8f2e0230b1a8f6d84192664c13",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b7b222d037ac3273f1576",
+          "to": "6b0b7baec95a1420c746c375",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7baec95a1420c746c375",
+          "to": "6b0b7cab130712298e7522bb",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7cab130712298e7522bb",
+          "to": "6b0b7d09682dc93a4a558c3d",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7d09682dc93a4a558c3d",
+          "to": "6b0b7da8004d177a4e7a8caa",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b7da8004d177a4e7a8caa",
+          "to": "6b0b7b222d037ac3273f1576",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b7b222d037ac3273f1576",
+          "title": "Intelligent UI",
+          "seeds": [
+            {
+              "id": "seed-e6c8549b320f6e04e1eb872e534caae0",
+              "kind": "unclassified",
+              "text": "本質的な変化は、UIを事前に設計された情報伝達の器から、実行時に生成される認識支援の機構へと変えることにある。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7baec95a1420c746c375",
+          "title": "対話のスピードでFigが作成される",
+          "seeds": [
+            {
+              "id": "seed-b9ccf10da996c0729813714a85a5c758",
+              "kind": "inversion",
+              "text": "Intelligent UIの革新性は、Figを生成できること自体ではなく、思考と対話の速度に、視覚表現の生成速度が追いついたことにある。"
+            },
+            {
+              "id": "seed-c50c0e8b4035fee2b27fc77d6af897dd",
+              "kind": "inversion",
+              "text": "Intelligent UIが制御するのは空間的なレイアウトだけではない。"
+            },
+            {
+              "id": "seed-bf6863c1b41d60c86e36000b3272e3af",
+              "kind": "unclassified",
+              "text": "これによって、Figの役割が「思考の結果を伝達するもの」から「思考を進めるためのもの」へと変化している。"
+            },
+            {
+              "id": "seed-9a55f8ef34d6d84d57f3fe5d1bbbab88",
+              "kind": "unclassified",
+              "text": "ユーザーが知識を獲得する時間的な過程も設計対象になる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7cab130712298e7522bb",
+          "title": "人間の思考様式そのものが変わる",
+          "seeds": [
+            {
+              "id": "seed-1c0139c6f76d0b7365e81e7cb34fa985",
+              "kind": "unclassified",
+              "text": "文章から図へ、図から数式へ、数式からシミュレーションへ、シミュレーションから新しい問いへ。"
+            },
+            {
+              "id": "seed-eca6fd918ce2ed43819ea0470acb54a6",
+              "kind": "unclassified",
+              "text": "この往復が高速化するほど、単一の認識形式に拘束されなくなる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b7d09682dc93a4a558c3d",
+          "title": "表現形式間の変換の例",
+          "seeds": []
+        },
+        {
+          "id": "6b0b7da8004d177a4e7a8caa",
+          "title": "認識表現の可搬性",
+          "seeds": [
+            {
+              "id": "seed-6aada6b746fa44e6b95e47bc36f4f4f9",
+              "kind": "definition",
+              "text": "認識表現の可搬性とは、知識の意味構造を可能な限り保持しながら、異なる認識形式へ移動し、それぞれの形式に固有の認識能力を利用できる性質である。"
+            },
+            {
+              "id": "seed-119701149bdeeb2516f9e3698f1b6bef",
+              "kind": "inversion",
+              "text": "移動させる対象は情報だけではなく、情報を認識するための形式である。"
+            },
+            {
+              "id": "seed-b6d39577ea2fdd7ca556a2fb14f0aa25",
+              "kind": "unclassified",
+              "text": "これは、情報の可搬性とは異なる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\",\"6b0ba7038fee7b425e6820d7\"]",
+      "binding": "b1ab2875b2888230bfc2d29ac9ca050a7fbb0d76ea8e9ad5034a6bde22e5cb7e",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0ba5731a8de0b5276f92a5",
+          "to": "6b0ba5e8004d177a4e7a96f7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba5e8004d177a4e7a96f7",
+          "to": "6b0ba688374ef59d921d2360",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba688374ef59d921d2360",
+          "to": "6b0ba6b4a2d346d796ec20d2",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba6b4a2d346d796ec20d2",
+          "to": "6b0ba7038fee7b425e6820d7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0ba7038fee7b425e6820d7",
+          "to": "6b0ba5731a8de0b5276f92a5",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0ba5731a8de0b5276f92a5",
+          "title": "「あれ」の認識含有量",
+          "seeds": []
+        },
+        {
+          "id": "6b0ba5e8004d177a4e7a96f7",
+          "title": "立つ位置によって見える風景は異なる",
+          "seeds": [
+            {
+              "id": "seed-1ad9722af3f14106986bc5769e450407",
+              "kind": "inversion",
+              "text": "この対話では、質問に答えるのではなく、質問が成立している認識の座標系そのものを変更している。"
+            },
+            {
+              "id": "seed-b32b03311760235ca8aed172c0eaa8f9",
+              "kind": "unclassified",
+              "text": "問答としてはほとんど成立していない。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba688374ef59d921d2360",
+          "title": "認識ストライドの非対称性",
+          "seeds": [
+            {
+              "id": "seed-d9f3224bc3539247aa5e7b510a9e9bca",
+              "kind": "inversion",
+              "text": "後者においては、発話の価値は、その場で伝達された情報量ではなく、その後に誘発される認識の総量にある。"
+            },
+            {
+              "id": "seed-4a43eb66106873834d5da4eeccd09af7",
+              "kind": "unclassified",
+              "text": "発話者が提示した認識上の距離と、受け手がその瞬間に移動できる距離は必ずしも一致しない。"
+            },
+            {
+              "id": "seed-3269391a5813c3f41af4b812e4939510",
+              "kind": "unclassified",
+              "text": "だからこそ、その場では問答として成立していないように見えても、数日後、数年後に応答が成立することがある。"
+            },
+            {
+              "id": "seed-f9fd2a64b6de14425ee719743e440081",
+              "kind": "unclassified",
+              "text": "優れた対話には、既存の問いを消費する対話と、新たな問いを生成する対話がある。"
+            },
+            {
+              "id": "seed-b7a901adb0523130702d1f7ebee6e3fe",
+              "kind": "unclassified",
+              "text": "言葉の含有量は、言葉の中にあるものだけでなく、言葉によって生まれ得るものによっても決まる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba6b4a2d346d796ec20d2",
+          "title": "認識の遅延展開",
+          "seeds": [
+            {
+              "id": "seed-1c753ca335c34c89300137e991cbf2e9",
+              "kind": "unclassified",
+              "text": "発話と認識の成立は、時間的に同期している必要がない。"
+            }
+          ]
+        },
+        {
+          "id": "6b0ba7038fee7b425e6820d7",
+          "title": "認識ストライドの時間的拡張",
+          "seeds": [
+            {
+              "id": "seed-6217a802e3c0dbe1d9611c801897ccb2",
+              "kind": "unclassified",
+              "text": "認識ストライドの非対称性は、必ずしもコミュニケーション上の欠陥ではない。"
+            },
+            {
+              "id": "seed-c21f1aa2da03260eed4ce01149b917d7",
+              "kind": "inversion",
+              "text": "後者は、現在の相手ではなく、未来の相手に向けた発話ともいえる。"
+            },
+            {
+              "id": "seed-986deaa39f092a40571111898e101e47",
+              "kind": "definition",
+              "text": "含有量の高い言葉とは、未来の認識に対しても有効なパスである。"
+            },
+            {
+              "id": "seed-96d60697a829802123b1936917e220e0",
+              "kind": "unclassified",
+              "text": "適切な非対称性は、受け手の将来の認識を牽引する。"
+            },
+            {
+              "id": "seed-4352a174e147fd9197af5bb638aeb49b",
+              "kind": "unclassified",
+              "text": "ここに、対話の二つの理想形がある。"
+            },
+            {
+              "id": "seed-81242cd43c24cc1088f4f53a601b3eb7",
+              "kind": "unclassified",
+              "text": "同期的ワンツー：認識ストライドを共有し、共同で高速に前進する。"
+            },
+            {
+              "id": "seed-b52583e1b54fee16361eb45ec6702920",
+              "kind": "unclassified",
+              "text": "非同期的ワンツー：現在の認識ストライドを超える場所にパスを出し、将来の認識によって受け取る。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
+      "binding": "59613087e72254dcd3c041342a8d80a333d3cb74b566f064a43397e8209f1712",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0bbbba992465ea6b0c78f3",
+          "to": "6b0bbc02972f56e2e6f53780",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc02972f56e2e6f53780",
+          "to": "6b0bbc5074669cbb616550b7",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc5074669cbb616550b7",
+          "to": "6b0bbc917b126ca9c2339acb",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbc917b126ca9c2339acb",
+          "to": "6b0bbd21b051bcafd5d2324c",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0bbd21b051bcafd5d2324c",
+          "to": "6b0bbbba992465ea6b0c78f3",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0bbbba992465ea6b0c78f3",
+          "title": "ジダンのボレーに匹敵する美しさ",
+          "seeds": [
+            {
+              "id": "seed-456c30b1bacd5656195c5106b61b8e75",
+              "kind": "unclassified",
+              "text": "サッカーと将棋という、まったく異なる認識空間に存在する行為を、美しさという共通の評価軸で接続している。"
+            },
+            {
+              "id": "seed-7e67e4739e66b60a473580aa24296a46",
+              "kind": "unclassified",
+              "text": "しかし、この場面で最も重要なのは、その直後の発言である。"
+            },
+            {
+              "id": "seed-308eac48ee94b08fd8554fefae698bf8",
+              "kind": "unclassified",
+              "text": "将棋の美しさはサッカーと比べてわかりづらい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc02972f56e2e6f53780",
+          "title": "美しさの認識に必要な前提知識",
+          "seeds": [
+            {
+              "id": "seed-b3f8a342282c1ea90cc53a433d705303",
+              "kind": "unclassified",
+              "text": "もちろん、サッカーも専門知識によってさらに深い美しさが見える。"
+            },
+            {
+              "id": "seed-992ff47c38e5c8914e944e4de476fd2a",
+              "kind": "unclassified",
+              "text": "しかし、将棋では盤面の背後にある可能性空間を認識できなければ、一手の美しさそのものが知覚されにくい。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc5074669cbb616550b7",
+          "title": "美しさとは、選択されなかった可能性との関係",
+          "seeds": [
+            {
+              "id": "seed-2298c409af5e1834b1e28500ec390680",
+              "kind": "inquiry",
+              "text": "なぜその一手が予想外だったのか。"
+            },
+            {
+              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
+              "kind": "unclassified",
+              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
+            },
+            {
+              "id": "seed-d5ca7424497b27f3489b56678910c878",
+              "kind": "unclassified",
+              "text": "どのような選択肢が存在したのか。"
+            },
+            {
+              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
+              "kind": "unclassified",
+              "text": "通常ならどの手を選択するのか。"
+            },
+            {
+              "id": "seed-8db70def2caea9278dd8643ee74681f0",
+              "kind": "unclassified",
+              "text": "その一手がいかに局面の構造を変えたのか。"
+            },
+            {
+              "id": "seed-780b8f729a60bdc4f25507b58058a444",
+              "kind": "unclassified",
+              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbc917b126ca9c2339acb",
+          "title": "美しいコード",
+          "seeds": [
+            {
+              "id": "seed-1f25555494d68dae6d851cb8cb8b6d30",
+              "kind": "unclassified",
+              "text": "美しいコードも、将棋の美しい一手と同じく、選択されなかった可能性を認識できる者にしか、その美しさの全貌は見えない。"
+            },
+            {
+              "id": "seed-3583a2336802f42dd42aaee73fe82864",
+              "kind": "unclassified",
+              "text": "問題の複雑さと、それを解決する表現の簡潔さとの関係に宿る。"
+            },
+            {
+              "id": "seed-39436357486ca6937b39b1efe24b7003",
+              "kind": "unclassified",
+              "text": "初学者と熟練者が同じコードを読んでも、見えているものは異なる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0bbd21b051bcafd5d2324c",
+          "title": "美しい数式",
+          "seeds": [
+            {
+              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
+              "kind": "definition",
+              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
+            },
+            {
+              "id": "seed-3140255886bc9e4ac835177b01547e74",
+              "kind": "inversion",
+              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
+            },
+            {
+              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
+              "kind": "definition",
+              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
+            },
+            {
+              "id": "seed-c9e9e694a0545062680c258637908619",
+              "kind": "unclassified",
+              "text": "数式が短いこと自体が美しいのではない。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
