@@ -1,6 +1,6 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030';
+import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.
 export function mountRain(container,pages,signal,lifecycle){
@@ -69,6 +69,30 @@ dialog{border-radius:var(--vds-interface-radius-floating,24px)}
 .picker button{min-height:44px;border-radius:var(--vds-interface-radius-tab,999px);border-color:var(--muted)}
 @media(max-width:700px){header{padding:4px 8px}.row{gap:4px}nav button{min-width:44px;max-width:none}}
 @media(max-width:440px){header{display:grid;grid-template-columns:1fr 1fr;gap:4px}header>.row:last-child{justify-self:end}nav{grid-row:2;grid-column:1/-1;justify-content:center}nav button{flex:1;max-width:80px}#preview{font-size:16px}}
+:host-context([data-appearance=dark]){--ink:var(--vv-ink);--green:var(--vv-action);--muted:var(--vv-muted);--sage:var(--vv-sage);--rule:var(--vv-rule);--paper:var(--vv-paper);color-scheme:dark}
+:host-context([data-appearance=dark]) main{background:#192822}
+:host-context([data-appearance=dark]) nav button{color:var(--vv-muted)}
+:host-context([data-appearance=dark]) .action.icon,
+:host-context([data-appearance=dark]) .action:hover,
+:host-context([data-appearance=dark]) nav button:hover{background:var(--vv-sage)}
+:host-context([data-appearance=dark]) .button{color:var(--vv-on-active);background:var(--vv-action)}
+:host-context([data-appearance=dark]) .drop,
+:host-context([data-appearance=dark]) .lane .drop,
+:host-context([data-appearance=dark]) #drops .sharp .drop{color:var(--vv-ink);text-shadow:0 0 4px #101C16,0 1px 3px #101C16}
+:host-context([data-appearance=dark]) #drops .over .drop{color:var(--vv-ink);background:var(--vv-paper)}
+:host-context([data-appearance=dark]) #preview{background:var(--vv-paper);border-color:var(--vv-rule);color:var(--vv-ink)}
+:host-context([data-appearance=dark]) button:focus-visible,
+:host-context([data-appearance=dark]) a:focus-visible{outline-color:var(--vv-focus)}
+
+ 
+:host-context([data-appearance=dark]) #toggle,
+:host-context([data-appearance=dark]) .picker button[aria-pressed=true]{color:var(--vv-on-active);background:var(--vv-action)}
+:host-context([data-appearance=dark]) #toggle:hover,
+:host-context([data-appearance=dark]) .button:hover{background:var(--vv-muted)}
+:host-context([data-appearance=dark]) nav button[aria-pressed=true]{color:var(--vv-ink);background:var(--vv-sage)}
+:host-context([data-appearance=dark]) .action[aria-expanded=true]{background:var(--vv-sage)}
+:host-context([data-appearance=dark]) .drop:focus-visible span{outline-color:var(--vv-focus)}
+
 </style><dialog id="expanded" aria-label="雨景"></dialog><div class="wrap">
 <header><div class="row"><button class="action icon" id="toggle"></button><button class="action icon" id="shuffle" title="記事を入れ替える" aria-label="記事を入れ替える"><i data-i="shuffle"></i></button></div>
 <nav aria-label="ピントを合わせる距離"><button aria-pressed="true">全景</button><button aria-pressed="false">前景</button><button aria-pressed="false">中景</button><button aria-pressed="false">背景</button></nav>
@@ -77,7 +101,9 @@ dialog{border-radius:var(--vds-interface-radius-floating,24px)}
 <main aria-label="降ってくる記事名"><canvas id="view" aria-hidden="true"></canvas><canvas id="atmosphere" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div id="drops"></div><div id="preview" hidden></div></main>
 <div id="announce" class="sr" role="status"></div>
 <dialog id="panel" aria-labelledby="pTitle"><div class="sheet"><div class="row between sheetHeader"><h2 id="pTitle">雨の設定</h2><button autofocus class="action icon" id="close" aria-label="閉じる"><i data-i="x"></i></button></div><div id="content" class="sheet"></div></div></dialog>
-</div>`;
+</div>
+
+`;
  const articles=pages.map(p=>p.title), keys=pages.map(p=>p.id||p.title),index=new Map(keys.map((k,i)=>[k,i]));
 
  const url=id=>sourceURL(articles[id]);
@@ -100,15 +126,18 @@ function initCanvas(id){
  c.width=W*s;c.height=H*s;const p=c.getContext('2d');p.scale(s,s);return p;
 }
 // Fixed terrain and reflection textures are drawn once per resize or landscape selection.
+const darkAppearance=()=>document.documentElement.dataset.appearance==='dark';
+let paintedDark;
 function drawScene(){
+ const dark=darkAppearance();paintedDark=dark;
  const p=initCanvas('#view'),rnd=seed(AMBIENT_SPEC.terrainSeed),lake=AMBIENT_SPEC.horizonRatio*H;
  function grad(y,end,colors){let g=p.createLinearGradient(0,y,0,end);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
- p.fillStyle=grad(0,H,['#fafbf8','#f3f7f3','#dce9e7']);p.fillRect(0,0,W,H);
+ p.fillStyle=grad(0,H,(dark?['#192822','#263D30','#354C3D']:['#fafbf8','#f3f7f3','#dce9e7']));p.fillRect(0,0,W,H);
  if(!landscape){
   const raw=Array.from({length:2048},rnd);
   function noise(t){let i=Math.floor(t),d=t-i;d=d*d*(3-2*d);return raw[i%2048]*(1-d)+raw[(i+1)%2048]*d-.5}
   for(let k=0;k<7;k++){
-   const palette=['#deebe7','#d6e5e1','#cddee0','#bcd3ce','#afc9c4','#96b6b3','#769e97'];
+   const palette=dark?['#3B5545','#354C3D','#304638','#2A4034','#263D30','#20332A','#192822']:['#deebe7','#d6e5e1','#cddee0','#bcd3ce','#afc9c4','#96b6b3','#769e97'];
    let profile=[];
    for(let x=0;x<=W;x++){
     const dx=x/W;
@@ -119,7 +148,7 @@ function drawScene(){
       .456+k*.041+side*.37+n*.069)*H;
     profile.push(Math.min(lake,y));
    }
-   const shade=palette[k];p.fillStyle=grad(Math.min(...profile),lake+1,[shade,shade+'bb','#e3edeb']);
+   const shade=palette[k];p.fillStyle=grad(Math.min(...profile),lake+1,[shade,shade+'bb',dark?'#243A30':'#e3edeb']);
    p.beginPath();p.moveTo(0,lake);for(let x=0;x<=W;x++)p.lineTo(x,profile[x]);p.lineTo(W,lake);p.fill();
    for(let x=0;x<W;x++){
     let y=profile[x];if(y>lake-2)continue;
@@ -128,13 +157,13 @@ function drawScene(){
     p.beginPath();p.moveTo(x-z*.17,y+1);p.lineTo(x,y-z);p.lineTo(x+z*.17,y+1);p.fill();
     p.globalAlpha=.18;
     for(let a=0;a<12;a++){
-     const v=rnd()**2;p.fillStyle=rnd()<.6?shade:'#fff';p.fillRect(x,y+v*(lake-y),.7,1+rnd()*4)
+     const v=rnd()**2;p.fillStyle=rnd()<.6?shade:dark?'#6C8A74':'#fff';p.fillRect(x,y+v*(lake-y),.7,1+rnd()*4)
     }
    }
    p.globalAlpha=1;
   }
  }
- p.fillStyle=grad(lake,H,landscape?['#ebf1ed','#edf3f0']:['#f1f5ef','#dce9e5','#cddee0']);p.fillRect(0,lake,W,H-lake);
+ p.fillStyle=grad(lake,H,dark?(landscape?['#263D30','#192822']:['#354C3D','#263D30','#192822']):(landscape?['#ebf1ed','#edf3f0']:['#f1f5ef','#dce9e5','#cddee0']));p.fillRect(0,lake,W,H-lake);
  // Broken reflections on the surface.
  if(!landscape){
   const ratio=p.canvas.width/W;
@@ -145,7 +174,7 @@ function drawScene(){
   p.globalAlpha=1;
  }
  for(let i=0;i<W;i++){
-  let t=rnd()**1.9;p.fillStyle=rnd()<.65?'#ffffff69':'#5f978919';p.fillRect(rnd()*W,lake+t*(H-lake),4+rnd()*64,.45+t*.63);
+  let t=rnd()**1.9;p.fillStyle=rnd()<.65?(dark?'#B9C8AE28':'#ffffff69'):(dark?'#8DA58E19':'#5f978919');p.fillRect(rnd()*W,lake+t*(H-lake),4+rnd()*64,.45+t*.63);
  }
  let tile=document.createElement('canvas');tile.width=tile.height=200;let q=tile.getContext('2d'),buf=q.createImageData(200,200);
  for(let i=0;i<buf.data.length;i+=4){buf.data[i]=buf.data[i+1]=buf.data[i+2]=rnd()<.5?0:255;buf.data[i+3]=rnd()*8}
@@ -155,7 +184,7 @@ function drawScene(){
 function drawAmbient(force=false){
  const seconds=environmentClock.seconds;
  if(!atmosphereContext||(!force&&(seconds-lastAtmosphere)*1000<AMBIENT_SPEC.updateIntervalMs))return;
- paintAtmosphere(atmosphereContext,W,H,seconds);lastAtmosphere=seconds;
+ paintAtmosphere(atmosphereContext,W,H,seconds,darkAppearance());lastAtmosphere=seconds;
 }
 let threads=[],waves=[];
 function resetWater(){
@@ -169,7 +198,7 @@ function water(dt){
   t.y+=dt*t.v/t.limit;
   if(t.y>=1){t.y%=1;if(Math.random()<.12)waves.push({x:t.x,y:t.limit,age:0,dur:random(2.5,4.2),marked:false});t.x=random(0,W)}
   const y=t.y*t.limit;
-  p.fillStyle='rgba(56,107,104,'+t.a+')';p.fillRect(t.x,y-t.len,.72,t.len);p.fillRect(t.x,y,1.08,2)
+  p.fillStyle=(darkAppearance()?'rgba(141,165,142,':'rgba(56,107,104,')+t.a+')';p.fillRect(t.x,y-t.len,.72,t.len);p.fillRect(t.x,y,1.08,2)
  }
  for(let i=waves.length-1;i>=0;i--){
   const m=waves[i];m.age+=dt;let t=m.age/m.dur;if(t>=1){waves.splice(i,1);continue}
@@ -179,7 +208,7 @@ function water(dt){
    const rad=size*Math.pow(life,.58);
    for(let b=0;b<2;b++){
     p.lineWidth=(m.marked?1.3:1.05);p.globalAlpha=(1-t)**1.35*(b?.89:m.marked?.74:.48);
-    p.strokeStyle=b?'white':'#426e65';p.beginPath();p.ellipse(m.x,m.y+b*1.35,rad,rad*depth,0,0,2*Math.PI);p.stroke()
+    p.strokeStyle=darkAppearance()?(b?'#B9C8AE':'#718B73'):(b?'white':'#426e65');p.beginPath();p.ellipse(m.x,m.y+b*1.35,rad,rad*depth,0,0,2*Math.PI);p.stroke()
    }
   }
   p.globalAlpha=1
@@ -380,6 +409,8 @@ function resize(){
 const fit=()=>box.style.setProperty('--offset',Math.max(0,Math.round(box.getBoundingClientRect().top+window.scrollY+16))+'px');
 const onActivate=lifecycle?.onActivate??(start=>start(signal));
 function observeRain(activeSignal){
+ const recolor=()=>{if(W&&H&&paintedDark!==darkAppearance()){drawScene();if(ctx)water(0)}};
+ window.addEventListener('vivia-appearance-change',recolor,{signal:activeSignal});recolor();
  const ro=new ResizeObserver(()=>{if(!activeSignal.aborted)resize()});
  const io=new IntersectionObserver(entries=>{
   if(activeSignal.aborted)return;

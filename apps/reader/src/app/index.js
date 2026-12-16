@@ -2,33 +2,86 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError } from './experiences.js?v=r05a2-r04e2b';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
 const panels = new Map();
 const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
 
+const root=document.documentElement;
+const preferenceKey='vivia-reader:environment';
+function readPreference(){
+  try{return JSON.parse(localStorage.getItem(preferenceKey))??{}}catch{return {}}
+}
+const stored=readPreference();
+let environment=normalizeEnvironment(stored.environment);
+let appearance=normalizeAppearance(stored.appearance);
+const last={day:null,night:null};
+const controls=[...document.querySelectorAll('[data-environment-choice]')];
+const appearanceControl=document.getElementById('appearance-choice');
+function storePreference(){
+  try{localStorage.setItem(preferenceKey,JSON.stringify({environment,appearance}))}catch{}
+}
+function applyAppearance(){
+  const resolved=appearanceFor(environment,appearance);
+  const previous=root.dataset.appearance;
+  root.dataset.environment=environment;
+  root.dataset.appearance=resolved;
+  document.querySelector('.wordmark img').src=resolved==='dark'?'./assets/logo-icon-ivory.svg':'./assets/logo-icon-light.svg';
+  document.querySelector('meta[name="theme-color"]').content=resolved==='dark'?'#101C16':'#E9EEE3';
+  for(const button of controls)button.setAttribute('aria-pressed',String(button.dataset.environmentChoice===environment));
+  appearanceControl.value=appearance;
+  storePreference();
+  if(previous!==resolved)window.dispatchEvent(new Event('vivia-appearance-change'));
+}
+function measureMasthead(){
+  root.style.setProperty('--vv-viewport-offset',Math.ceil(document.querySelector('.masthead').getBoundingClientRect().height+24)+'px');
+}
+window.addEventListener('resize',measureMasthead);
 function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
   const tab=entry.id;
-  if(alias)history.replaceState(null,'',location.pathname+location.search+'#'+alias);
-  for(const {id:name} of EXPERIENCES){
-    const panel = document.getElementById(name);
-    panels.set(name, panel);
-    panel.hidden = name !== tab;
-    const link = document.getElementById('link-' + name);
-    if (name === tab) link.setAttribute('aria-current', 'page');
+  environment=environmentFor(entry,history.state?.viviaEnvironment??environment);
+  if(entry.environment!=='shared')last[environment]=tab;
+  if(alias||history.state?.viviaEnvironment!==environment){
+    history.replaceState({...history.state,viviaEnvironment:environment},'',alias?'#'+alias:location.href);
+  }
+  applyAppearance();
+  const previousFocus=document.activeElement;
+  for(const {id:name,environment:scope} of EXPERIENCES){
+    const panel=document.getElementById(name);
+    panels.set(name,panel);
+    panel.hidden=name!==tab;
+    const link=document.getElementById('link-'+name);
+    link.hidden=scope!=='shared'&&scope!==environment;
+    if(name===tab)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  const activeLink = document.getElementById('link-' + tab);
-  const strip = activeLink.parentElement;
-  const a = activeLink.getBoundingClientRect(), n = strip.getBoundingClientRect();
-  if (a.left < n.left) strip.scrollLeft -= n.left-a.left+4;
-  else if (a.right > n.right) strip.scrollLeft += a.right-n.right+4;
-  document.title = entry.title + ' | vivia.';
+  const activeLink=document.getElementById('link-'+tab);
+  if(previousFocus?.matches?.('.tabs a[hidden]'))activeLink.focus({preventScroll:true});
+  const strip=activeLink.parentElement;
+  const a=activeLink.getBoundingClientRect(), n=strip.getBoundingClientRect();
+  if(a.left<n.left)strip.scrollLeft-=n.left-a.left+4;
+  else if(a.right>n.right)strip.scrollLeft+=a.right-n.right+4;
+  measureMasthead();
+  document.title=entry.title+' | vivia.';
   lifecycle.select(entry,panels.get(tab),resumeId);
 }
+function changeEnvironment(target){
+  target=normalizeEnvironment(target);
+  if(target===environment)return;
+  const {entry}=resolveRoute(location.hash);
+  const next=switchDestination(entry,target,last);
+  environment=target;
+  history.pushState({viviaEnvironment:target},'',next===entry.id?location.href:'#'+next);
+  show();
+}
+for(const button of controls)button.addEventListener('click',()=>changeEnvironment(button.dataset.environmentChoice));
+appearanceControl.addEventListener('change',()=>{
+  appearance=normalizeAppearance(appearanceControl.value);
+  applyAppearance();
+});
 
 function statusFor(panel,message){
   const status=document.createElement('p');
@@ -81,4 +134,5 @@ document.addEventListener('click', event => {
   } catch {}
 });
 window.addEventListener('hashchange', show);
+window.addEventListener('popstate', show);
 show();

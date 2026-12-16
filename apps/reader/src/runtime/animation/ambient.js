@@ -101,9 +101,10 @@ function rgba(c,a){return 'rgba('+c.map(Math.round).join(',')+','+a+')'}
 function mix(a,b,t){return a.map((v,i)=>lerp(v,b[i],t))}
 // An independent atmosphere canvas overlays the original fixed terrain and its textures.
 // No per-frame terrain generation, no changes to rain simulation or DOM interaction.
-export function paintAtmosphere(p,W,H,seconds){
+export function paintAtmosphere(p,W,H,seconds,dark=false){
   const m=atmosphericState(seconds),lake=H*AMBIENT_SPEC.horizonRatio;
-  const tone=mix(rgb(AMBIENT_SPEC.skyTone.warm),rgb(AMBIENT_SPEC.skyTone.cool),m.tone);
+  const tone=mix(rgb(dark?'#354C3D':AMBIENT_SPEC.skyTone.warm),rgb(dark?'#263D30':AMBIENT_SPEC.skyTone.cool),m.tone);
+  const light=dark?[185,200,174]:[255,253,234],mist=dark?[70,90,75]:[239,245,239],reflection=dark?[141,165,142]:[255,253,237];
   p.clearRect(0,0,W,H);
   const sky=p.createLinearGradient(0,0,0,lake);
   sky.addColorStop(0,rgba(tone,.64));
@@ -111,14 +112,14 @@ export function paintAtmosphere(p,W,H,seconds){
   sky.addColorStop(1,rgba(tone,0));
   p.fillStyle=sky;p.fillRect(0,0,W,lake);
   const glow=p.createRadialGradient(W*m.x,H*.48,0,W*m.x,H*.48,Math.max(W,H)*.56);
-  glow.addColorStop(0,rgba([255,253,234],m.light));
-  glow.addColorStop(1,rgba([255,253,234],0));
+  glow.addColorStop(0,rgba(light,m.light));
+  glow.addColorStop(1,rgba(light,0));
   p.fillStyle=glow;p.fillRect(0,0,W,lake);
   const haze=p.createLinearGradient(0,H*.36,0,lake);
-  haze.addColorStop(0,rgba([239,245,239],0));
-  haze.addColorStop(.46,rgba([239,245,239],m.fog));
-  haze.addColorStop(.82,rgba([239,245,239],m.fog*.65));
-  haze.addColorStop(1,rgba([239,245,239],0));
+  haze.addColorStop(0,rgba(mist,0));
+  haze.addColorStop(.46,rgba(mist,m.fog));
+  haze.addColorStop(.82,rgba(mist,m.fog*.65));
+  haze.addColorStop(1,rgba(mist,0));
   p.fillStyle=haze;p.fillRect(0,H*.36,W,lake-H*.36);
   const water=p.createLinearGradient(0,lake,0,H);
   water.addColorStop(0,rgba(tone,.30));
@@ -127,8 +128,8 @@ export function paintAtmosphere(p,W,H,seconds){
   p.save();
   p.beginPath();p.rect(0,lake,W,H-lake);p.clip();
   const reflected=p.createRadialGradient(W*m.x,lake+H*.035,0,W*m.x,lake+H*.035,Math.max(W*.28,H*.13));
-  reflected.addColorStop(0,rgba([255,253,237],m.reflect));
-  reflected.addColorStop(1,rgba([255,253,237],0));
+  reflected.addColorStop(0,rgba(reflection,m.reflect));
+  reflected.addColorStop(1,rgba(reflection,0));
   p.fillStyle=reflected;p.fillRect(0,lake,W,H-lake);p.restore();
   return m;
 }

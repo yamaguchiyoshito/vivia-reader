@@ -181,3 +181,14 @@ Owner explicitly requested Pages publication on 2026-12-13 JST. Candidate fc7285
 ### Littoral Memory — public rollout
 
 Owner explicitly requested Pages publication. Candidate 9626525313d1a189bfc422b8c03d7ce1bdc36e86 passed model/syntax, browser regression and 120/600-second renderer timestack capture in workflow 49048619682. Natural drift capture was still running at integration; the completed-step logs and artifact review were not available at that decision. Do not infer that every aesthetic calibration target was met from the functional test success. Candidate runtime unchanged. Preserve existing Observatory and other motifs. Publish through the mandatory existing Pages validation workflow. Human perceptual quality, physical-device timing and fit to measured coastal data remain unverified.
+
+## Diurnal Environment — design-system PR #2 (candidate)
+
+Proposal source: [Diurnal Environment / Day–Night design rules](https://github.com/yamaguchiyoshito/vivia-design-system/pull/2), revision `b795264387646f5929701ff121af83244b48d61b`. Do not identify this candidate with an already released VDS version.
+
+- Day: 試読、路線、地図、書架、道筋、浮島、発見、観測. Night: 試読、散策、雨景、波紋、波際. All twelve existing route IDs remain addressable.
+- The environment controls affordances and the initial illumination. Appearance (auto/light/dark) is independent; changing it does not change the tab or article. Day defaults to light and night to dark.
+- Shared reading is a bridge; the same mounted article remains. An incompatible experience is suspended and the last visited exclusive destination of the target environment is restored (defaults: 地図 / 雨景). Direct exclusive hashes set their appropriate environment. History restores the environment for shared routes.
+- Palette is inherited by CSS surfaces and used in material-specific canvas rendering: dark field `#101C16`, paper `#192822`, raised `#263D30`, ink `#F1EEE5`, muted `#B9C8AE`, focus `#C6AC73`. Existing light roles, serif/sans roles, source links, actions and geometry remain. No blanket filter, inversion or text transition.
+- This is the first candidate for navigation and illumination. Do not introduce unimplemented future motifs, association inference, automatic time/location sensing or new storage of article contents. The existing models and explicit provenance remain authoritative.
+- Review: dedicated branch-only static artifact and desktop/mobile screenshots via `diurnal-preview.yml`. No Pages deployment.

@@ -1,7 +1,7 @@
 // Browser contract against the exact published layout, without external network.
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,mkdirSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
@@ -63,7 +63,11 @@ try{
       assert.match(article,/^[a-f0-9]{24}$/);assert.ok(existsSync(resolve(root,'data',article+'.json')));
       const saved=await page.evaluate(id=>JSON.parse(localStorage.getItem('vivia-reader:passage:'+id)),article);
       assert.ok(saved?.text&&saved.seed);
-      for(const e of EXPERIENCES.slice(1)){await page.locator('#link-'+e.id).click();await ready(page,e)}
+      for(const e of EXPERIENCES.slice(1)){
+        const link=page.locator('#link-'+e.id);
+        if(await link.isVisible())await link.click();else await page.evaluate(id=>location.hash=id,e.id);
+        await ready(page,e)
+      }
       await page.evaluate(()=>location.hash='bottle');await ready(page,entry('shoreline'));await page.waitForURL(/#shoreline$/);
       await page.evaluate(()=>location.hash='shidoku');await ready(page,entry('shidoku'));
       const beforeCount=requests.filter(p=>p==='/data/'+article+'.json').length;
@@ -79,6 +83,54 @@ try{
       await page.evaluate(()=>location.hash='unknown');await ready(page,entry('shidoku'));
       assert.deepEqual(errors,[]);
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
+    }finally{await page.close()}
+  }
+  // Diurnal switch contract, including retained Reader instance and history.
+  for(const width of [390,1440]){
+    const {page,errors}=await createPage(width);
+    try{
+      const env=()=>page.locator('html').getAttribute('data-environment');
+      const appearance=()=>page.locator('html').getAttribute('data-appearance');
+      const tabs=()=>page.locator('.tabs a:not([hidden])').evaluateAll(xs=>xs.map(x=>x.id.slice(5)));
+      const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
+      await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
+      assert.equal(await env(),'day');assert.equal(await appearance(),'light');
+      assert.equal((await tabs()).length,8);
+      const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
+      await quote.click();
+      const text=await quote.innerText();
+      await page.evaluate(()=>{window.__dayNightReader=document.querySelector('#shidoku').firstElementChild});
+      mkdirSync('review-diurnal',{recursive:true});
+      await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
+      await choose('night');
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
+      assert.equal((await tabs()).length,5);
+      assert.equal(await quote.innerText(),text);
+      assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
+      assert.equal(await quote.getAttribute('aria-expanded'),'true');
+      assert.ok(await page.locator('#shidoku .reader').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),'Reader foot fits viewport');
+      await page.screenshot({path:'review-diurnal/night-reading-'+width+'.png'});
+      await page.goBack();await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
+      await page.locator('#link-map').click();await ready(page,entry('map'));
+      await page.screenshot({path:'review-diurnal/day-map-'+width+'.png'});
+      await choose('night');await ready(page,entry('rain'));
+      assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
+      await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
+      await page.locator('#appearance-choice').selectOption('light');
+      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,5);
+      await page.locator('#appearance-choice').selectOption('auto');
+      await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
+      await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
+      await choose('day');await ready(page,entry('map'));
+      await choose('night');await ready(page,entry('ripple'));
+      for(const id of ['wandering','shoreline']){
+        await page.locator('#link-'+id).click();await ready(page,entry(id));
+        assert.ok(await page.locator('#'+id+' .world-stage').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),'World controls fit viewport');
+        await page.screenshot({path:'review-diurnal/night-'+id+'-'+width+'.png'});
+      }
+      await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
+      assert.deepEqual(errors,[]);
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:5,retained:true,override:true,history:true}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

@@ -1,5 +1,5 @@
 /* Modes of Encounter / VDS 0.9.0. Isolated from other reader tabs. */
-.world-stage{position:relative;width:100%;height:clamp(420px,calc(100dvh - 172px),850px);min-width:0;overflow:hidden;border-radius:var(--vds-interface-radius-panel,16px);isolation:isolate;background:#DCE4D4;color:#263D30;outline-offset:-3px}
+.world-stage{position:relative;width:100%;height:clamp(420px,calc(100dvh - var(--vv-viewport-offset,172px)),850px);min-width:0;overflow:hidden;border-radius:var(--vds-interface-radius-panel,16px);isolation:isolate;background:#DCE4D4;color:#263D30;outline-offset:-3px}
 .world-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .world-words{position:absolute;inset:0;pointer-events:none}
 .world-stage button:disabled,.world-dialog button:disabled{opacity:.45;cursor:default}
@@ -28,7 +28,7 @@
 .world-dialog .world-list button{border:0;border-bottom:1px solid #84988955;background:none;text-align:left;white-space:normal;font:400 17px/1.6 var(--vv-serif,serif);padding:8px 0}
 .world-dialog .world-note{font:13px/1.65 var(--vv-sans,system-ui);color:#46614C}
 .world-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:540px){.world-stage{height:clamp(390px,calc(100dvh - 146px),740px)}.world-word{max-width:44%}.world-dialog p{font-size:16px}.world-controls{top:8px;right:8px}.world-bottom{bottom:10px}}
+@media(max-width:540px){.world-stage{height:clamp(390px,calc(100dvh - var(--vv-viewport-offset,180px)),740px)}.world-word{max-width:44%}.world-dialog p{font-size:16px}.world-controls{top:8px;right:8px}.world-bottom{bottom:10px}}
 @media(prefers-reduced-motion:reduce){.world-stage *, .world-dialog *{transition:none!important;animation:none!important}}
 
 @media(prefers-reduced-motion:no-preference){.world-dialog[data-mode=bottle][open]{animation:world-paper-open 750ms cubic-bezier(.2,.7,.25,1) both}@keyframes world-paper-open{from{transform:translateY(9px) scale(.98)}to{transform:translateY(0) scale(1)}}}
@@ -41,3 +41,30 @@
 .world-scene.big,.world-scene:fullscreen{box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;background:#DCE4D4;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
 .world-scene.big .world-stage,.world-scene:fullscreen .world-stage{height:100%;min-height:0;max-height:none;border-radius:0}
 .world-fullscreen{padding:0;width:44px;height:44px}
+
+/* Night material and controls; article text stays opaque and readable. */
+html[data-appearance=dark] .world-stage,
+html[data-appearance=dark] .world-expanded,
+html[data-appearance=dark] .world-expanded::backdrop,
+html[data-appearance=dark] .world-scene.big,
+html[data-appearance=dark] .world-scene:fullscreen{background:var(--vv-bg);color:var(--vv-ink)}
+html[data-appearance=dark] .world-stage button,
+html[data-appearance=dark] .world-dialog button,
+html[data-appearance=dark] .world-dialog a{color:var(--vv-ink)}
+html[data-appearance=dark] .world-stage .world-control,
+html[data-appearance=dark] .world-stage .walk-options-menu,
+html[data-appearance=dark] .world-stage .walk-detour,
+html[data-appearance=dark] .world-dialog{background:var(--vv-paper);color:var(--vv-ink);border-color:var(--vv-control)}
+html[data-appearance=dark] .world-stage .world-word{color:var(--vv-ink)!important;background:var(--vv-paper);text-shadow:none}
+html[data-appearance=dark] .world-stage .world-control:hover,
+html[data-appearance=dark] .world-stage .world-word:hover,
+html[data-appearance=dark] .world-stage .world-word:focus-visible,
+html[data-appearance=dark] .world-stage .walk-detour[aria-pressed=true]{background:var(--vv-sage)}
+html[data-appearance=dark] .world-dialog .world-note{color:var(--vv-muted)}
+html[data-appearance=dark] .world-stage button:focus-visible,
+html[data-appearance=dark] .world-dialog :focus-visible{outline-color:var(--vv-focus)}
+html[data-appearance=dark] .world-dialog::backdrop{background:#101C16B3}
+
+html[data-appearance=dark] .world-stage[data-mode=wandering] .walk-travel .world-control{background:var(--vv-paper);color:var(--vv-ink)}
+html[data-appearance=dark] .world-stage[data-mode=wandering] .walk-travel .world-control:hover,
+html[data-appearance=dark] .world-stage[data-mode=wandering] .walk-options-menu button:hover{background:var(--vv-sage)}

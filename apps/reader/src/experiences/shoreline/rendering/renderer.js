@@ -6,11 +6,13 @@ import {clamp,mix,smooth} from '../../../runtime/world/encounter.js';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const C=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,rgb(v)]));
+const DAY_COLORS=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,rgb(v)]));
+const NIGHT_PALETTE={deepWater:'#20352C',shallowWater:'#304A3D',thinFilm:'#526454',wetSand:'#495342',drySand:'#5C6250',foam:'#D8E0D0',foamShade:'#9BAD98',waterLine:'#8DA58E',stone:'#667B68',grass:'#536E58',ink:'#F1EEE5'};
+const NIGHT_COLORS=Object.fromEntries(Object.entries(NIGHT_PALETTE).map(([k,v])=>[k,rgb(v)]));
 const color=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
 const pack=(r,g,b)=>(0xff000000|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const css=(c,a)=>'rgba('+c.map(Math.round).join(',')+','+a+')';
-export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],residualFilm=0){
+export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],residualFilm=0,C=DAY_COLORS){
  const wet=smooth(w),film=smooth(d/.027),residual=smooth((residualFilm-.0004)/.006)*(1-smooth(d/.006)),water=smooth((d-.006)/.145),deep=smooth((d-.11)/.23);
  // Damp sand remains visible through the thinnest water film.
  const shade=1.6*(texture-.5),alpha=foamVisibility(f,foamThreshold)*(.86+.10*smooth(f));
@@ -36,24 +38,25 @@ export function surfacePigment(d,w,f,texture=0.5,foamThreshold=.085,out=[0,0,0],
 // mix(a,b,1) is far below half a channel). At zero depth, wetness and residual
 // film weight, all blends are zero and the exact original sand shading remains.
 // A conservative depth bound avoids floating-point ambiguity at saturation.
-const packedDeep=pack(C.deepWater[0],C.deepWater[1],C.deepWater[2]);
-export function packedSurfacePigment(d,w,f,texture,threshold,residualFilm,out){
+const packedDeep=pack(...DAY_COLORS.deepWater),packedNightDeep=pack(...NIGHT_COLORS.deepWater);
+export function packedSurfacePigment(d,w,f,texture,threshold,residualFilm,out,C=DAY_COLORS){
  if(f<=threshold){
-  if(d>=.35)return packedDeep;
+  if(d>=.35)return C===NIGHT_COLORS?packedNightDeep:packedDeep;
   if(d===0&&w===0&&residualFilm<=.0004){
    const shade=1.6*(texture-.5);
    return pack(C.drySand[0]+shade,C.drySand[1]+shade,C.drySand[2]+shade)
   }
  }
- surfacePigment(d,w,f,texture,threshold,out,residualFilm);
+ surfacePigment(d,w,f,texture,threshold,out,residualFilm,C);
  return pack(out[0],out[1],out[2])
 }
 export function createShoreRenderer(){
+ let C=DAY_COLORS,palette=P;
  let off=null,offCtx=null,image=null,pixels=null,grid=null,rw=0,rh=0,lastField=null,lastRevision=-1,lastSize='',whiteArea=0,map=null,weights=null;
  const result={render,get whiteAreaRatio(){return whiteArea},get resolution(){return[rw,rh]}};
  function setup(W,H,field){
   const w=field.cols,h=Math.min(540,Math.max(160,Math.round(w*H/W)));
-  const size=w+'x'+h;
+  const size=w+'x'+h+(C===NIGHT_COLORS?':night':'');
   if(size===lastSize&&grid?.length===field.cols*field.rows)return;
   rw=w;rh=h;lastSize=size;off=document.createElement('canvas');off.width=rw;off.height=rh;offCtx=off.getContext('2d',{alpha:false});
   image=offCtx.createImageData(rw,rh);pixels=new Uint32Array(image.data.buffer);grid=new Uint32Array(field.cols*field.rows);lastRevision=-1;
@@ -65,7 +68,7 @@ export function createShoreRenderer(){
    // The old per-pixel air weight was stored as Float32. Round once exactly
    // as before, then retain the original Number color interpolation per row.
    const h=Math.fround(smooth((.44-(y/(rh-1)+.16))/.30))*.28;
-   map.fogR[y]=mix(C.deepWater[0],190,h);map.fogG[y]=mix(C.deepWater[1],207,h);map.fogB[y]=mix(C.deepWater[2],196,h);
+   map.fogR[y]=mix(C.deepWater[0],C===NIGHT_COLORS?38:190,h);map.fogG[y]=mix(C.deepWater[1],C===NIGHT_COLORS?61:207,h);map.fogB[y]=mix(C.deepWater[2],C===NIGHT_COLORS?48:196,h);
    for(let x=0;x<rw;x++){
    const q=unprojectShore(x,y,rw-1,rh-1),k=y*rw+x;
    const sx=clamp(q.s,0,1)*(cols-1),fy=(q.n-n0)/(n1-n0)*(rows-1),sy=clamp(fy,0,rows-1),i=Math.min(cols-2,Math.floor(sx)),j=Math.min(rows-2,Math.floor(sy));
@@ -84,7 +87,7 @@ export function createShoreRenderer(){
   }
   whiteArea=area;
   const out=[0,0,0];
-  for(let i=0;i<grid.length;i++)grid[i]=packedSurfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,film[i],out);
+  for(let i=0;i<grid.length;i++)grid[i]=packedSurfacePigment(depth[i],wet[i],foam[i],texture[i],threshold,film[i],out,C);
   const {index,u,v,fade,fogR,fogG,fogB}=map;
   for(let y=0,k=0;y<rh;y++){
    const fr=fogR[y],fg=fogG[y],fb=fogB[y],end=k+rw;
@@ -164,7 +167,7 @@ export function createShoreRenderer(){
   const a=unprojectShore(.895,.875),p=projectShore(a.s,a.n,W,H),scale=projectLength(W,H,a.s,a.n,.01),sx=p.x,sy=p.y;
   ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
   ctx.fillStyle='rgba(96,108,91,.10)';ctx.beginPath();ctx.ellipse(0,4,15,4,0,0,TAU);ctx.fill();
-  ctx.fillStyle=P.stone;ctx.beginPath();ctx.moveTo(-13,1);ctx.quadraticCurveTo(-14,-6,-5,-9);ctx.quadraticCurveTo(6,-11,13,-2);ctx.quadraticCurveTo(11,4,-3,5);ctx.quadraticCurveTo(-10,5,-13,1);ctx.fill();
+  ctx.fillStyle=palette.stone;ctx.beginPath();ctx.moveTo(-13,1);ctx.quadraticCurveTo(-14,-6,-5,-9);ctx.quadraticCurveTo(6,-11,13,-2);ctx.quadraticCurveTo(11,4,-3,5);ctx.quadraticCurveTo(-10,5,-13,1);ctx.fill();
   ctx.fillStyle='rgba(241,238,226,.35)';ctx.beginPath();ctx.moveTo(-11,-4);ctx.quadraticCurveTo(-3,-11,6,-6);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(164,180,163,.57)';ctx.beginPath();ctx.ellipse(19,11,4.2,2.0,-.16,0,TAU);ctx.fill();ctx.restore();
   const g=unprojectShore(.982,1.01),gp=projectShore(g.s,g.n,W,H),gs=projectLength(W,H,g.s,g.n,.01);
@@ -173,7 +176,8 @@ export function createShoreRenderer(){
    ctx.beginPath();ctx.moveTo(root,0);ctx.quadraticCurveTo(root+dx*.15,dy*.52,dx,dy);ctx.quadraticCurveTo(root+dx*.31,dy*.48,root+1.4,0);ctx.closePath();ctx.fill()
   }ctx.restore()
  }
- function render(ctx,W,H,t,clock,field){
+ function render(ctx,W,H,t,clock,field,dark=false){
+  C=dark?NIGHT_COLORS:DAY_COLORS;palette=dark?NIGHT_PALETTE:P;
   field.advance(t);setup(W,H,field);
   if(lastField!==field||lastRevision!==field.revision){raster(field);lastField=field;lastRevision=field.revision}
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(off,0,0,W,H);

@@ -1,5 +1,5 @@
 import {frameScheduler} from '../animation/frames.js?v=r04e2a';
-import {createAmbientClock,atmosphericState} from '../animation/ambient.js';
+import {createAmbientClock,atmosphericState} from '../animation/ambient.js?v=diurnal1';
 import {readPage,routeExcerpt,sourceURL} from '../../data/articles.js?v=r04c1';
 import {clamp} from './encounter.js';
 import {bindFullscreen} from '../fullscreen/index.js?v=r04d2b2';
@@ -38,6 +38,7 @@ export function makeSurface(panel,mode,world,signal,lifecycle){
   const mo=lifecycle?null:new MutationObserver(sync);
   io.observe(stage);ro.observe(stage);mo?.observe(panel,{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('visibilitychange',sync,{signal:activeSignal});
+  window.addEventListener('vivia-appearance-change',()=>paint(),{signal:activeSignal});
   reduce.addEventListener('change',sync,{signal:activeSignal});
   activeSignal.addEventListener('abort',()=>{
    visible=false;io.disconnect();ro.disconnect();mo?.disconnect();

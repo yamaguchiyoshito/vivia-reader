@@ -46,8 +46,8 @@ export async function mount(panel,signal) {
       el('h2',title,report);const max=Math.max(1,...items.map(x=>x[1]));
       for(const [label,value,display] of items){
         const row=el('div','',report);row.style.cssText='display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 48px;gap:12px;align-items:center;margin:8px 0;overflow-wrap:anywhere';
-        el('span',label,row);const track=el('div','',row);track.style.cssText='background:#e3e7dd;height:8px;border-radius:999px;overflow:hidden';
-        const bar=el('div','',track);bar.style.cssText='background:#537960;height:100%;border-radius:999px;width:'+100*value/max+'%';
+        el('span',label,row);const track=el('div','',row);track.style.cssText='background:var(--vv-sage);height:8px;border-radius:999px;overflow:hidden';
+        const bar=el('div','',track);bar.style.cssText='background:var(--vv-control);height:100%;border-radius:999px;width:'+100*value/max+'%';
         el('span',display??String(value),row);
       }
     }
