@@ -218,7 +218,7 @@ try{
       const scene=page.locator('#fog .fog-scene'),canvas=scene.locator('canvas'),fragment=scene.locator('.fog-fragment');
       await fragment.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#fog canvas')?.dataset.fogMode);
       const mode=await canvas.getAttribute('data-fog-mode');
-      assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer');
+      assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer: '+await canvas.getAttribute('data-fog-reason'));
       await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
       const summary=page.locator('#appearance-settings summary');
       await summary.click();await page.waitForTimeout(100);
@@ -235,6 +235,23 @@ try{
       const stopped=await owner();assert.equal(stopped.pending,0);await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
       assert.deepEqual(errors,[]);
       console.log('READER_FOG_MOTION '+JSON.stringify({mode,pausedTimeFrozen:true,reducedMotion:true,hiddenFrames:0}));
+    }finally{await page.close()}
+  }
+  // Explicitly exercise the non-WebGL branch, independently of CI GPU capabilities.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment'),canvas=scene.locator('canvas');
+      await fragment.waitFor({state:'visible'});assert.equal(await canvas.getAttribute('data-fog-mode'),'static');
+      await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'context');
+      assert.equal(await canvas.getAttribute('data-fog-time'),'0');
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

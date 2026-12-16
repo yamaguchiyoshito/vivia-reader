@@ -13,7 +13,7 @@ function measure(scene,article,encounter){
     const element=node(box,key==='fragment'?'button':key==='title'?'a':'p',key==='fragment'?'fog-fragment':key==='title'?'fog-title':'fog-context-text',encounter[key]);
     return element.getBoundingClientRect().height;
   });box.remove();
-  const [A,F,D,T]=heights,H=Math.max(240,innerHeight-document.querySelector('.masthead').getBoundingClientRect().height-24);
+  const [A,F,D,T]=heights,H=Math.max(240,innerHeight-document.querySelector('.masthead').getBoundingClientRect().height);
   const y=Math.max(H/2,P+A+G+F/2),top=y-F/2,bottom=y+F/2;
   scene.style.height=Math.ceil(Math.max(H,bottom+G+D+24+T+P))+'px';
   for(const [cls,position] of [['.fog-before',top-G-A],['.fog-fragment',top],['.fog-after',bottom+G],['.fog-title',bottom+G+D+24]])

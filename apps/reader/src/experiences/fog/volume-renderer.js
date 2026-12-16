@@ -18,7 +18,8 @@ float density(vec3 p){
   vec3 warp=vec3(1.5,.2,1.5)*(2.*vec3(noiseAt(uv+vec3(a*.1,0.,b*.13)),noiseAt(uv+vec3(.37,a*.07,b*.11)),noiseAt(uv+vec3(b*.09,.63,a*.08)))-1.);
   vec3 q=(p-wind*time+warp)/vec3(192.,32.,192.);
   float n=.72*noiseAt(q)+.22*noiseAt(q*2.)+.06*noiseAt(q*4.);
-  return .06*exp((1.6-max(p.y,0.))/3.2)*mix(.55,1.45,n);
+  n=n*n*(3.-2.*n);n=n*n*(3.-2.*n);
+  return .06*exp((1.6-max(p.y,0.))/3.2)*mix(.18,1.82,n);
 }
 vec3 toSrgb(vec3 v){return mix(12.92*v,1.055*pow(max(v,0.),vec3(1./2.4))-.055,step(vec3(.0031308),v));}
 void main(){
@@ -31,7 +32,7 @@ void main(){
     if(i>=steps)break;
     vec3 p=vec3(0.,1.6,0.)+d*(float(i)+.5)*ds;
     float sigma=density(p),a=exp(-sigma*ds);
-    vec3 S=.98*(.035+.65*exp(-sigma*3.2/moon.y)*phase)*tint;
+    vec3 S=.98*(.035+.35*exp(-sigma*3.2/moon.y)*phase)*tint;
     C+=T*S*(1.-a);T*=a;if(T<.01)break;
   }
   C+=T*mix(ground,sky,smoothstep(-.035,.035,d.y));
@@ -77,19 +78,20 @@ function cpu(canvas,volume){
 }
 export function createVolumeRenderer(initial,seed,onStatic=()=>{}){
   const volume=createNoiseVolume(seed);
-  let canvas=initial,backend,mode='webgl2',disposed=false;
-  function fallback(){
+  let canvas=initial,backend,mode='webgl2',disposed=false,last='';
+  function fallback(reason='performance'){
     if(mode==='static'||disposed)return;
     backend?.dispose();const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
-    mode='static';backend=cpu(canvas,volume);canvas.dataset.fogMode=mode;onStatic();
+    mode='static';last='';backend=cpu(canvas,volume);canvas.dataset.fogMode=mode;canvas.dataset.fogReason=reason;onStatic();
   }
-  try{backend=gpu(canvas,volume)}catch{fallback()}
+  try{backend=gpu(canvas,volume)}catch(error){fallback(error.message)}
   canvas.dataset.fogMode=mode;
-  initial.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback()});
+  initial.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback('context lost')});
   return {get canvas(){return canvas},get mode(){return mode},fallback,
     draw(t,w,h,level){
       if(disposed||!w||!h)return;
       const [a,b]=mode==='static'?renderSize(w,h,{scale:1,budget:160**2},160):renderSize(w,h,level);
+      const key=[t,a,b,level.name,w/h].join(':');if(key===last)return;last=key;
       if(canvas.width!==a)canvas.width=a;if(canvas.height!==b)canvas.height=b;
       backend.paint(t,a,b,level,w/h);
       canvas.dataset.fogMode=mode;canvas.dataset.fogQuality=mode==='static'?'static':level.name;

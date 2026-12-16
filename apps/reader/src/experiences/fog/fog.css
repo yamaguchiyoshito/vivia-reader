@@ -1,10 +1,11 @@
 /* Situated Fog — an atmospheric field and one readable, unadorned fragment. */
+body:has(#fog:not([hidden])) main{max-width:none;margin:0;padding:0}
 #fog{background:transparent;border-radius:0}
-.fog-scene{--fog-ink:#F1EEE5;--fog-muted:#B9C8AE;--fog-focus:#C6AC73;position:relative;isolation:isolate;min-height:max(240px,calc(100dvh - var(--vv-viewport-offset,135px)));background:#101C16;color:var(--fog-ink);overflow:hidden;container-type:inline-size}
+.fog-scene{--fog-ink:#F1EEE5;--fog-muted:#B9C8AE;--fog-focus:#C6AC73;position:relative;isolation:isolate;min-height:max(240px,calc(100dvh - var(--vv-viewport-offset,135px) + 24px));background:#101C16;color:var(--fog-ink);overflow:hidden;container-type:inline-size}
 .fog-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fog-article{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:min(600px,calc(100% - 64px));text-align:center}
 .fog-fragment,.fog-context-text,.fog-title{position:absolute;left:0;width:100%;margin:0;padding:0;overflow-wrap:anywhere;text-align:center;font:400 17px/1.95 var(--vv-serif);color:var(--fog-muted)}
-.fog-fragment{min-height:44px;border:0;border-radius:0;background:none;color:var(--fog-ink);font-size:20px;cursor:pointer;display:block}
+.fog-fragment{min-height:44px;border:0;border-radius:0;background:none;color:var(--fog-ink);font-size:20px;text-wrap:balance;cursor:pointer;display:block}
 .fog-fragment:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .fog-title{display:block;min-height:44px;text-decoration:underline;text-underline-offset:5px}
 .fog-scene :focus-visible{outline:2px solid var(--fog-focus);outline-offset:3px}
@@ -19,3 +20,6 @@
   .fog-fragment{font-size:18px}
   .fog-context-text,.fog-title{font-size:16px}
 }
+
+/* At the shell boundary only: blend the field into the night surface, never around text. */
+[data-appearance=dark] .fog-canvas{mask-image:linear-gradient(to bottom,transparent,#000 56px)}
