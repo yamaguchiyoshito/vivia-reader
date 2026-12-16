@@ -25,7 +25,7 @@ The test-only frozen all-pairs analyzer is pinned to 3f249e29e27097024a2f654b5cb
 
 ## Loop observation (P0)
 
-`scripts/knowledge-loops.mjs` は同じ `editorial/seed-state.json` から、依存の向きを持つ2層の和グラフ上の有向閉路を列挙する。Gardener本体の `snapshot.json`・`latest.json`・`analysis-receipt.json` は読み書きしない。
+`scripts/knowledge-loops.mjs` は同じ `editorial/seed-state.json` から、依存の向きを持つ2層の和グラフ上の有向閉路を列挙する。Gardener本体の `snapshot.json`・`latest.json`・`analysis-receipt.json` は読み書きしない。`loops.json` に前回との差分は含めない。
 
 | 層 | 辺 A→B の条件 | 意味の代理 |
 |---|---|---|
@@ -42,4 +42,6 @@ The test-only frozen all-pairs analyzer is pinned to 3f249e29e27097024a2f654b5cb
 
 特化層は記事数×一意タイトル数の部分文字列判定であり、記事数に対して二次。
 
-実行: `node --test tests/knowledge-loops.test.mjs`、`node scripts/knowledge-loops.mjs editorial/seed-state.json <出力ディレクトリ>`。定期実行と `gardener/loops.json` の永続化は未配線。
+実行: `node --test tests/knowledge-loops.test.mjs`、`node scripts/knowledge-loops.mjs editorial/seed-state.json gardener`。
+
+Knowledge Gardenerのワークフローが本体の直後に実行し、`gardener/loops.json` を同じ `gardener` writerの出力として永続化する。出力は入力と実装だけで決まるためreceiptは持たず、既存ファイルとバイト一致なら `decision=reuse` で書き込まない。本体とループ観測のどちらかが `analyze` のときだけartifact生成と永続化を行う。コミットはmainの定期・手動実行のみ。

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {findLoops,runLoops,REFERENCE,SPECIALIZATION} from '../scripts/knowledge-loops.mjs';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 const now=1800000000;
@@ -99,12 +99,22 @@ test('current public source: every reported step is a real typed edge inside its
  assert.deepEqual(findLoops(source),r);
 });
 
-test('CLI entry writes loops.json atomically into the output directory',()=>{
- const dir=mkdtempSync(join(tmpdir(),'vivia-loops-'));
+test('run writes loops.json once; identical bytes are reused, any difference is rewritten',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'vivia-loops-')),input=join(dir,'input.json'),out=join(dir,'out'),file=join(out,'loops.json');
  try{
-  const summary=runLoops(new URL('../editorial/seed-state.json',import.meta.url),dir);
-  const written=JSON.parse(readFileSync(join(dir,'loops.json')));
-  assert.deepEqual(written.metrics,summary.metrics);
-  assert.equal(written.schemaVersion,1);
+  const pages=[page('a','時間',['時間の設計']),page('b','時間の設計')];
+  writeFileSync(input,JSON.stringify(state(pages)));
+  const first=runLoops(input,out);
+  assert.equal(first.decision,'analyze');
+  const bytes=readFileSync(file);
+  assert.deepEqual(JSON.parse(bytes).metrics,first.metrics);
+  assert.equal(runLoops(input,out).decision,'reuse');
+  assert.ok(readFileSync(file).equals(bytes));
+  writeFileSync(file,'damaged');
+  assert.equal(runLoops(input,out).decision,'analyze');
+  assert.ok(readFileSync(file).equals(bytes));
+  writeFileSync(input,JSON.stringify(state(pages,now+1)));
+  assert.equal(runLoops(input,out).decision,'analyze');
+  assert.equal(JSON.parse(readFileSync(file)).sourceAsOf,now+1);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });

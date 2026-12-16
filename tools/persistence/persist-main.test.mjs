@@ -38,6 +38,22 @@ test('same output or changed upstream/implementation rejects stale publication',
     });
   }
 });
+test('gardener publishes loop observation alone or with its analysis, never over a changed seed snapshot',()=>{
+  fixture(({a,remote,base,git,write,advance})=>{
+    advance('analytics/latest.json','new observations');write(a,'gardener/loops.json','new loops');
+    assert.equal(persistMain('gardener',base,{cwd:a}).status,'published');
+    assert.equal(git(remote,'show','main:gardener/loops.json'),'new loops');
+    assert.equal(git(remote,'show','main:gardener/latest.json'),'original');
+    assert.equal(git(remote,'show','--name-only','--format=','main'),'gardener/loops.json');
+  });
+  fixture(({a,remote,base,git,write,advance})=>{
+    advance('editorial/seed-state.json','new seeds');write(a,'gardener/loops.json','stale loops');
+    assert.throws(()=>persistMain('gardener',base,{cwd:a}),/Stale public state/);
+    assert.equal(git(remote,'show','main:gardener/loops.json'),'original');
+  });
+  assert.equal(allowableChanges('observe',['gardener/loops.json']),true);
+  assert.equal(allowableChanges('gardener',['gardener/loops.json']),false);
+});
 test('unchanged output fast-forwards only independent changes and does not create a commit',()=>fixture(({a,remote,base,git,advance})=>{
   advance('publication/ledger.json','new ledger');const tip=git(remote,'rev-parse','main');
   assert.equal(persistMain('observe',base,{cwd:a}).status,'unchanged');

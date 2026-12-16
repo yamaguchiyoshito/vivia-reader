@@ -7,6 +7,8 @@ on:
       - 'scripts/knowledge-gardener.mjs'
       - 'tests/seeds.test.mjs'
       - 'tests/knowledge-gardener.test.mjs'
+      - 'scripts/knowledge-loops.mjs'
+      - 'tests/knowledge-loops.test.mjs'
       - '.github/workflows/observe.yml'
       - '.github/workflows/sync-scrapbox.yml'
       - '.github/workflows/knowledge-gardener.yml'
@@ -29,10 +31,14 @@ jobs:
       - name: Test optimistic writes with isolated local Git remotes
         run: node --test tools/persistence/persist-main.test.mjs
       - name: Test synchronization and analysis
-        run: node --test tests/seeds.test.mjs tests/knowledge-gardener.test.mjs tests/publication-manager.test.mjs
+        run: node --test tests/seeds.test.mjs tests/knowledge-gardener.test.mjs tests/knowledge-loops.test.mjs tests/publication-manager.test.mjs
       - name: Test exact repeat against current public seed snapshot
         run: |
           node scripts/knowledge-gardener.mjs editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/first.log"
           node scripts/knowledge-gardener.mjs editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/second.log"
           grep -F '"decision":"analyze"' "$RUNNER_TEMP/first.log"
           grep -F '"decision":"reuse"' "$RUNNER_TEMP/second.log"
+          node scripts/knowledge-loops.mjs editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/loops-first.log"
+          node scripts/knowledge-loops.mjs editorial/seed-state.json "$RUNNER_TEMP/gardener" | tee "$RUNNER_TEMP/loops-second.log"
+          grep -F '"decision":"analyze"' "$RUNNER_TEMP/loops-first.log"
+          grep -F '"decision":"reuse"' "$RUNNER_TEMP/loops-second.log"
