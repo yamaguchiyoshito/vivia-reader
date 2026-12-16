@@ -153,7 +153,7 @@ try{
       await page.getByRole('button',{name:'余白に星を置く'}).click();
       assert.equal(await field.locator('.sky-lines line').count(),3);
       assert.ok(await field.locator('.sky-hollow').isVisible());
-      await page.getByRole('button',{name:'第三の星を選ぶ'}).click();
+      await page.getByRole('button',{name:/^第三の星を選ぶ/}).click();
       assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),3);
       await page.waitForFunction(()=>!document.querySelector('#sky .sky-excerpt').textContent.includes('読み込み中'));
       assert.equal(await storage(),before,'Sky must not persist its selection or lines');

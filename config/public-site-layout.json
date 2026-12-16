@@ -526,8 +526,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -622,8 +622,8 @@
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/sky/index.js?v=sky1",
-        "publishedSpecifier": "./sky.js?v=sky1"
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky2",
+        "publishedSpecifier": "./sky.js?v=sky2"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -634,8 +634,8 @@
     ],
     "apps/reader/src/experiences/sky/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=sky1",
-        "publishedSpecifier": "./sky-model.js?v=sky1"
+        "sourceSpecifier": "./model.js?v=sky2",
+        "publishedSpecifier": "./sky-model.js?v=sky2"
       }
     ]
   }

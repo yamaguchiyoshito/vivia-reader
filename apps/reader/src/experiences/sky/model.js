@@ -43,3 +43,12 @@ export function starPosition(index,compact,jitterX=0,jitterY=0){
   const cols=compact?4:6,rows=compact?6:4;
   return {x:((index%cols+.5+jitterX)/cols)*100,y:((Math.floor(index/cols)+.5+jitterY)/rows)*100};
 }
+
+// Randomize occupancy as well as local offsets so the field has no empty reserved row.
+export function skySlots(random=Math.random){
+  const slots=Array.from({length:24},(_,i)=>i);
+  for(let i=slots.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];
+  }
+  return slots;
+}

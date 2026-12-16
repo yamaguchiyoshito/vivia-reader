@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleSky,thirdStar,createConstellation,starPosition} from '../apps/reader/src/experiences/sky/model.js';
+import {sampleSky,thirdStar,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
 const page=(n,title,links=[])=>({id:n.toString(16).padStart(24,'0'),title,links});
 const a=page(1,'A',['C']),b=page(2,'B'),c=page(3,'C',['B']),d=page(4,'D',['A']),e=page(5,'E');
 test('sky samples only distinct routable articles without changing the catalog',()=>{
@@ -31,4 +31,10 @@ test('responsive sky has 24 distinct bounded cells including reserved hollow sta
     assert.equal(new Set(points.map(p=>JSON.stringify(p))).size,24);
     assert.ok(points.every(p=>p.x>0&&p.x<100&&p.y>0&&p.y<100));
   }
+});
+
+test('random occupancy includes every cell exactly once',()=>{
+  const slots=skySlots(()=>.5);
+  assert.deepEqual([...slots].sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i));
+  assert.notDeepEqual(slots,Array.from({length:24},(_,i)=>i));
 });

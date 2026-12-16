@@ -6,7 +6,7 @@
 .sky-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--sky-muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sky-action:hover{color:var(--sky-ink);background:#263D30}
 .sky-scene :focus-visible{outline:2px solid var(--sky-candidate);outline-offset:2px}
-.sky-field{position:relative;isolation:isolate;height:clamp(336px,calc(100dvh - var(--vv-viewport-offset,135px) - 195px),680px);overflow:hidden;background:radial-gradient(ellipse at 26% 25%,#1c302a 0%,#101c16 53%,#0d1915 100%)}
+.sky-field{position:relative;isolation:isolate;height:clamp(336px,calc(100dvh - var(--vv-viewport-offset,135px) - 195px),680px);overflow:hidden;background:radial-gradient(ellipse at 28% 19%,#20332b 0%,#15271e 34%,#101c16 63%,#0d1915 100%)}
 .sky-dust,.sky-stars,.sky-lines{position:absolute;inset:0;width:100%;height:100%}
 .sky-dust,.sky-lines{pointer-events:none}
 .sky-speck{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#F1EEE5}

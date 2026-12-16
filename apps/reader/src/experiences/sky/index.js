@@ -1,4 +1,4 @@
-import {sampleSky,thirdStar,createConstellation,starPosition,MAX_ARTICLE_STARS} from './model.js?v=sky1';
+import {sampleSky,thirdStar,createConstellation,starPosition,skySlots,MAX_ARTICLE_STARS} from './model.js?v=sky2';
 
 const svgNS='http://www.w3.org/2000/svg';
 const candidateReason=['偶然に出会う星・関係は未確定','片方と既存リンクがある星','両方と既存リンクがある星'];
@@ -46,36 +46,38 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
     hollowButton.hidden=true;
     const hollowText=append(right,'p','sky-hollow-text','まだ名前のない認識');hollowText.hidden=true;
     const constellation=createConstellation();
-    let stars=[],candidate=null,hollowEndpoints=null,bodyRequest=null;
+    let slots=skySlots(),stars=[],candidate=null,hollowEndpoints=null,bodyRequest=null;
     const positions=new Map();
     let compact=false;
 
     // Decoration is not data. It is never interactive or a measure of article quality.
-    for(let i=0;i<190;i++){
+    for(let i=0;i<250;i++){
       const speck=append(dust,'span','sky-speck');
-      speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(0.11+Math.random()*.38)+';--s:'+(0.6+Math.random()*1.4)+'px';
+      speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(0.09+Math.random()*.34)+';--s:'+(0.6+Math.random()*1.4)+'px';
     }
     function addStar(page){
       const element=append(starLayer,'button','sky-star');element.type='button';
       element.setAttribute('aria-label',page.title);element.setAttribute('aria-pressed','false');element.dataset.starId=page.id;
-      element.style.setProperty('--point',String(2.5+Math.random()*2)+'px');
-      element.style.setProperty('--glimmer',String(.69+Math.random()*.31));
+      element.style.setProperty('--point',String(3.4+Math.random()*2)+'px');
+      element.style.setProperty('--glimmer',String(.82+Math.random()*.18));
       append(element,'span','sky-dot').setAttribute('aria-hidden','true');
       const label=append(element,'span','sky-star-label',page.title);label.setAttribute('aria-hidden','true');
       element.addEventListener('click',()=>select(page.id));
-      const star={page,element,jx:(Math.random()-.5)*.32,jy:(Math.random()-.5)*.25};
+      const star={page,element,jx:Math.random()-.5,jy:Math.random()-.5};
       stars.push(star);return star;
     }
     function layout(){
       compact=field.clientWidth<610;
       positions.clear();
+      const cellWidth=field.clientWidth/(compact?4:6),cellHeight=field.clientHeight/(compact?6:4);
+      const jitter=size=>Math.min(.86,Math.max(0,1-52/Math.max(1,size)));
       stars.forEach((star,i)=>{
-        const p=starPosition(i,compact,star.jx,star.jy);
+        const p=starPosition(slots[i],compact,star.jx*jitter(cellWidth),star.jy*jitter(cellHeight));
         positions.set(star.page.id,p);
         star.element.style.left=p.x+'%';star.element.style.top=p.y+'%';
         star.element.classList.toggle('label-left',p.x>65);
       });
-      const p=starPosition(23,compact);
+      const p=starPosition(slots[23],compact);
       hollow.style.left=p.x+'%';hollow.style.top=p.y+'%';positions.set('hollow',p);
       draw();
     }
@@ -93,12 +95,12 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
     }
     function reset(){
       bodyRequest?.abort();bodyRequest=null;constellation.clear();candidate=null;hollowEndpoints=null;
-      detailTitle.textContent=pages.length?'気になる星を選ぶ':'表示できる星がありません。';
+      detailTitle.textContent=pages.length?'星に触れると、記事の一節が現れます。':'表示できる星がありません。';
       excerpt.textContent='';read.hidden=true;candidateButton.hidden=true;hollowButton.hidden=true;
       candidateText.textContent='';draw();
     }
     function newSky(){
-      reset();starLayer.replaceChildren();stars=[];sampleSky(pages).forEach(addStar);layout();
+      reset();starLayer.replaceChildren();stars=[];slots=skySlots();sampleSky(pages).forEach(addStar);layout();
     }
     function propose(){
       if(!constellation.previous)return;
@@ -108,6 +110,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
       candidate=thirdStar(pool,a,b,constellation.selected);
       if(candidate&&!stars.some(s=>s.page.id===candidate.page.id))addStar(candidate.page);
       candidateButton.hidden=!candidate;
+      if(candidate)candidateButton.setAttribute('aria-label','第三の星を選ぶ：'+candidate.page.title);
       candidateText.textContent=candidate?candidateReason[candidate.evidence]+'：'+candidate.page.title:'';
       hollowButton.hidden=false;layout();
     }
