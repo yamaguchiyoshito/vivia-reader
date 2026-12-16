@@ -125,3 +125,15 @@ test('brief is written once; identical bytes are reused, a changed page body rew
   assert.notEqual(JSON.parse(readFileSync(file)).loops[0].binding,JSON.parse(bytes).loops[0].binding);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
+
+test('the scheduled-run prompt shows a proposal the validator accepts by shape',()=>{
+ const prompt=readFileSync(new URL('../gardener/loop-evaluation-prompt.md',import.meta.url),'utf8');
+ const version=prompt.match(/^- prompt_version: `([^`]+)`$/m)[1];
+ const example=JSON.parse(prompt.match(/```json\n([\s\S]*?)\n```/)[1]);
+ assert.equal(example.producer.prompt_version,version);
+ example.proposed_at='2026-12-16T12:00:00Z';
+ // Placeholders name no real loop: the shape is accepted, the claim is not.
+ const r=evaluateLoops(triangle(),example);
+ assert.deepEqual(r.rejected,[{loop:example.evaluations[0].loop,reason:'unknown loop'}]);
+ assert.ok(prompt.includes('raw.githubusercontent.com/yamaguchiyoshito/vivia-reader/main/gardener/loop-brief.json'));
+});
