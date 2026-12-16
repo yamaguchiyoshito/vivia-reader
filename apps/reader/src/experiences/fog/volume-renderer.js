@@ -1,4 +1,4 @@
-import {FOG,MOON,WIND,linear,srgb,createNoiseVolume,cameraRay,integrateRay,renderSize} from './volume-model.js?v=situated1';
+import {FOG,MOON,WIND,linear,srgb,createNoiseVolume,cameraRay,integrateRay,renderSize} from './volume-model.js?v=situated2';
 const vec=v=>'vec3('+v.map(x=>Number(x).toFixed(8)).join(',')+')';
 const vertex=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -87,7 +87,7 @@ export function createVolumeRenderer(initial,seed,onStatic=()=>{}){
   try{backend=gpu(canvas,volume)}catch(error){fallback(error.message)}
   canvas.dataset.fogMode=mode;
   initial.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback('context lost')});
-  return {get canvas(){return canvas},get mode(){return mode},fallback,
+  return {get volume(){return volume},get canvas(){return canvas},get mode(){return mode},fallback,
     draw(t,w,h,level){
       if(disposed||!w||!h)return;
       const [a,b]=mode==='static'?renderSize(w,h,{scale:1,budget:160**2},160):renderSize(w,h,level);

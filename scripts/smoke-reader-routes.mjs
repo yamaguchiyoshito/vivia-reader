@@ -176,23 +176,23 @@ try{
       console.log('READER_SKY '+JSON.stringify({width,keyboard:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
     }finally{await page.close()}
   }
-  // Situated Fog: a single fragment; one semantic toggle, no geometry shift or saved state.
+  // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.
   for(const width of [320,390,768,1440]){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
-      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment'),title=scene.locator('.fog-title');
+      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),title=scene.locator('.fog-title:visible').first();
       await fragment.waitFor({state:'visible'});
-      assert.equal(await scene.locator('button:visible').count(),1);
-      assert.equal(await title.textContent(),'');assert.equal(await scene.locator('.fog-before').textContent(),'');
-      assert.equal(await scene.locator('.fog-after').textContent(),'');
+      assert.ok(await scene.locator('button:visible').count()>=1&&await scene.locator('button:visible').count()<=3);
+      assert.ok(Number(await scene.getAttribute('data-fog-pool'))<=6);
+      assert.equal(await title.count(),0);assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
       const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
       const before=await storage(),rect=await fragment.boundingBox(),stage=await scene.boundingBox();
       await page.screenshot({path:'review-diurnal/fog-fragment-'+width+'.png'});
       await fragment.focus();await page.keyboard.press('Enter');
       assert.equal(await fragment.getAttribute('aria-expanded'),'true');
-      assert.equal(await scene.getAttribute('data-fog-phase'),'context');
-      assert.ok(await scene.locator('.fog-before').textContent());assert.ok(await scene.locator('.fog-after').textContent());
+      assert.equal(await scene.getAttribute('data-fog-phase'),'held');
+      assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
       assert.equal(await fragment.evaluate(el=>document.activeElement===el),true);
       assert.deepEqual(await fragment.boundingBox(),rect);assert.deepEqual(await scene.boundingBox(),stage);
       assert.ok(await scene.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -201,13 +201,13 @@ try{
       assert.equal(await storage(),before,'Fog must not persist disclosure state');
       await page.screenshot({path:'review-diurnal/fog-context-'+width+'.png',fullPage:true});
       await page.keyboard.press('Space');assert.equal(await fragment.getAttribute('aria-expanded'),'false');
-      assert.equal(await title.textContent(),'');assert.deepEqual(await fragment.boundingBox(),rect);
+      assert.equal(await title.count(),0);assert.deepEqual(await fragment.boundingBox(),rect);
       await fragment.click();await title.click();await ready(page,entry('shidoku'));
       assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),articleTitle);
       await page.locator('#link-fog').click();await ready(page,entry('fog'));await fragment.waitFor({state:'visible'});
       assert.equal(await fragment.getAttribute('aria-expanded'),'false');
       assert.deepEqual(errors,[]);
-      console.log('READER_FOG '+JSON.stringify({width,keyboard:true,oneToggle:true,geometryStable:true,trialReading:true,persistence:false,resetOnExit:true}));
+      console.log('READER_FOG '+JSON.stringify({width,keyboard:true,boundedPool:true,titleOnly:true,geometryStable:true,trialReading:true,persistence:false,resetOnExit:true}));
     }finally{await page.close()}
   }
   {
@@ -215,8 +215,8 @@ try{
     try{
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
-      const scene=page.locator('#fog .fog-scene'),canvas=scene.locator('canvas'),fragment=scene.locator('.fog-fragment');
-      await fragment.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('#fog canvas')?.dataset.fogMode);
+      const scene=page.locator('#fog .fog-scene'),canvas=scene.locator('canvas'),fragment=scene.locator('.fog-fragment:visible').first();
+      await page.waitForFunction(()=>document.querySelector('#fog canvas')?.dataset.fogMode);
       const mode=await canvas.getAttribute('data-fog-mode');
       assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer: '+await canvas.getAttribute('data-fog-reason'));
       await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
@@ -225,7 +225,7 @@ try{
       const paused=await canvas.getAttribute('data-fog-time');
       await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
       await page.locator('#fog-motion-choice').uncheck();await summary.click();
-      await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'context');
+      await fragment.waitFor({state:'visible'});await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
       assert.equal(await canvas.getAttribute('data-fog-time'),paused);
       await summary.click();await page.locator('#fog-motion-choice').check();await summary.click();
       await page.waitForFunction(n=>Number(document.querySelector('#fog canvas').dataset.fogTime)>n,Number(paused));
@@ -246,9 +246,9 @@ try{
         HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
       });
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
-      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment'),canvas=scene.locator('canvas');
+      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),canvas=scene.locator('canvas');
       await fragment.waitFor({state:'visible'});assert.equal(await canvas.getAttribute('data-fog-mode'),'static');
-      await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'context');
+      await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
       assert.equal(await canvas.getAttribute('data-fog-time'),'0');
       assert.deepEqual(errors,[]);
       console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));

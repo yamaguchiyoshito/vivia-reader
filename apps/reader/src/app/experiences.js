@@ -60,7 +60,7 @@ export const EXPERIENCES=freeze([
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky2'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
-  experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated1'),catalog,
+  experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),

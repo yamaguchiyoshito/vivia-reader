@@ -1,25 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extractFogPassage,loadFogEncounter,FOG_REQUEST_LIMIT} from '../apps/reader/src/experiences/fog/model.js';
+import {extractFogFragment,loadFogPool,FOG_REQUEST_LIMIT} from '../apps/reader/src/experiences/fog/model.js';
 import {FOG,createNoiseVolume,sampleVolume,cameraRay,rayDistance,phaseHG,densityAt,integrateRay,luminance,linear,renderSize} from '../apps/reader/src/experiences/fog/volume-model.js';
 const makePage=(n,lines)=>({id:n.toString(16).padStart(24,'0'),title:'記事'+n,lines:['記事'+n,...lines].map(text=>({text}))});
 const excerpt=lines=>lines[1].text.trim();
 const phrases=['この言葉が生まれる条件を考えます。','同じ言葉でも異なる文脈では異なる認識が形成されます。','その後に別の解釈を見いだすことができます。'];
-test('fog extracts only contiguous source sentences and requires both contexts',()=>{
-  assert.deepEqual(extractFogPassage(makePage(1,phrases),excerpt,()=>.1),{before:phrases[0],fragment:phrases[1],after:phrases[2]});
-  assert.equal(extractFogPassage(makePage(1,phrases.slice(0,2)),excerpt),null);
-  for(const separator of ['table:test','FIG.1 Figure',''])assert.equal(extractFogPassage(makePage(1,[phrases[0],separator,phrases[1],phrases[2]]),excerpt),null);
+test('fog extracts a complete short original sentence with normalized span, without surrounding context',()=>{
+  assert.deepEqual(extractFogFragment(makePage(1,[phrases[0]]),excerpt,()=>0),{fragment:phrases[0],sourceSpan:{lineIndex:1,start:0,end:phrases[0].length}});
+  assert.equal(extractFogFragment(makePage(1,['table:test',' '+phrases[0],'FIG.1 Figure','#tag','[link to page]']),excerpt),null);
+  assert.equal(extractFogFragment(makePage(1,['短い。']),excerpt),null);
+  const p=extractFogFragment(makePage(1,[phrases[0]+phrases[1]]),excerpt,()=>.99);
+  assert.equal(p.fragment,phrases[1]);assert.equal(p.sourceSpan.start,phrases[0].length);
 });
-test('single encounter, bounded by twenty requests and four in flight; first eligible only',async()=>{
+test('pool of unique articles, capped at twenty requests and four in flight, partial and abort',async()=>{
   const pages=Array.from({length:40},(_,i)=>makePage(i+1,phrases));
   let count=0,inflight=0,peak=0;
   const opts={signal:new AbortController().signal,random:()=>.5,excluded:new Set([pages[0].id]),routeExcerpt:excerpt};
-  const encounter=await loadFogEncounter(pages,{...opts,readPage:async id=>{count++;inflight++;peak=Math.max(peak,inflight);await Promise.resolve();inflight--;return pages.find(p=>p.id===id)}});
-  assert.ok(encounter.id!==pages[0].id);assert.equal(count,4);assert.equal(peak,4);
-  count=0;assert.equal(await loadFogEncounter(pages,{...opts,readPage:async()=>{count++;return {lines:[]}}}),null);assert.equal(count,FOG_REQUEST_LIMIT);
-  await assert.rejects(loadFogEncounter(pages,{...opts,readPage:async()=>{throw Error('network')}}));
+  const pool=await loadFogPool([...pages,pages[1]],{...opts,readPage:async id=>{count++;inflight++;peak=Math.max(peak,inflight);await Promise.resolve();inflight--;return pages.find(p=>p.id===id)}});
+  assert.equal(pool.length,6);assert.equal(new Set(pool.map(p=>p.id)).size,6);assert.ok(pool.every(p=>p.id!==pages[0].id));assert.equal(count,8);assert.equal(peak,4);
+  count=0;assert.deepEqual(await loadFogPool(pages,{...opts,readPage:async()=>{count++;return {lines:[]}}}),[]);assert.equal(count,FOG_REQUEST_LIMIT);
+  assert.equal((await loadFogPool(pages,{...opts,readPage:async()=>++count===21?pages[1]:Promise.reject(Error('network'))})).length,1);
+  await assert.rejects(loadFogPool(pages,{...opts,readPage:async()=>{throw Error('network')}}));
   const controller=new AbortController();controller.abort();
-  await assert.rejects(loadFogEncounter(pages,{...opts,signal:controller.signal,readPage:async()=>{throw Error('not reached')}}),{name:'AbortError'});
+  await assert.rejects(loadFogPool(pages,{...opts,signal:controller.signal,readPage:async()=>{throw Error('not reached')}}),{name:'AbortError'});
 });
 const volume=createNoiseVolume(42);
 test('seeded periodic 64³ volume is deterministic and interpolates through boundaries',()=>{
