@@ -73,3 +73,13 @@ main>section[hidden]{display:none}
 }
 
 [data-appearance=dark] #vivia-project-topic-map{--vv-paper:#192822;--vv-rule:#465A4B;--vv-subtle:#B9C8AE;--vv-accent:#B9C8AE;--vv-field:#101C16}
+
+/* Shell controls: ambient motion is not an instrument inside the fog field. */
+.appearance-settings{position:relative;color:var(--vv-muted);font:400 13px/1.5 var(--vv-sans)}
+.appearance-settings summary{display:flex;align-items:center;min-height:44px;padding:0 8px;cursor:pointer;list-style:none}
+.appearance-settings summary::-webkit-details-marker{display:none}
+.appearance-settings summary::after{content:"";width:6px;height:6px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 0 4px 7px}
+.appearance-menu{position:absolute;right:0;top:100%;z-index:5;min-width:205px;padding:12px;background:var(--vv-paper);border:1px solid var(--vv-control);border-radius:8px;color:var(--vv-ink);box-shadow:0 8px 20px #0002}
+#fog-motion-setting{display:flex;min-height:44px;align-items:center;gap:8px;cursor:pointer}
+#fog-motion-setting[hidden]{display:none}
+#fog-motion-choice{width:18px;height:18px;accent-color:var(--vv-action)}

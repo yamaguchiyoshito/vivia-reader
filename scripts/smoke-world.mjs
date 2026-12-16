@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
+import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
 const root=resolve(process.argv[2]??'_site');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
@@ -117,7 +118,7 @@ try{
    await page.locator('#shoreline .world-dialog').getByRole('button',{name:'海へ戻す'}).click();
    await page.locator('#link-wandering').click();
    assert.equal(await place(),initial);
-   assert.equal(await page.locator('nav.tabs a').count(),12);
+   assert.equal(await page.locator('nav.tabs a').count(),EXPERIENCES.length);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(errors,[]);
    console.log('World browser smoke PASS',width);

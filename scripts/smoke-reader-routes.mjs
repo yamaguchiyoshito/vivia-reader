@@ -41,10 +41,10 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   for(const e of EXPERIENCES){
     const {page,errors,requests}=await createPage();
     try{await page.goto(base+'/#'+e.id,{waitUntil:'domcontentloaded'});await ready(page,e);assert.deepEqual(errors,[],e.id);assertSelectedOnly(requests,e.id);}
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,5);
+      assert.equal((await tabs()).length,7);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -116,9 +116,11 @@ try{
       await choose('night');await ready(page,entry('rain'));
       assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
+      await page.locator('#appearance-settings summary').click();
       await page.locator('#appearance-choice').selectOption('light');
-      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,5);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,7);
       await page.locator('#appearance-choice').selectOption('auto');
+      await page.locator('#appearance-settings summary').click();
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
       await choose('day');await ready(page,entry('map'));
@@ -130,7 +132,126 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:5,retained:true,override:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,override:true,history:true}));
+    }finally{await page.close()}
+  }
+  // Sky is a temporary recognition state, never a saved constellation.
+  for(const width of [390,1440]){
+    const {page,errors,requests}=await createPage(width);
+    try{
+      await page.goto(base+'/#sky');await ready(page,entry('sky'));
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      const field=page.locator('#sky .sky-field'),stars=field.locator('.sky-star');
+      assert.ok(await stars.count()>=3);
+      const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
+      const before=await storage();
+      await page.screenshot({path:'review-diurnal/sky-initial-'+width+'.png'});
+      // Keyboard and pointer share exactly the same selection action.
+      await stars.nth(0).focus();await page.keyboard.press('Enter');
+      await stars.nth(1).click();
+      assert.equal(await field.locator('.sky-lines line').count(),1);
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),2);
+      assert.ok(await page.locator('#sky .sky-candidate-text').textContent());
+      await page.getByRole('button',{name:'余白に星を置く'}).click();
+      assert.equal(await field.locator('.sky-lines line').count(),3);
+      assert.ok(await field.locator('.sky-hollow').isVisible());
+      await page.getByRole('button',{name:/^第三の星を選ぶ/}).click();
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),3);
+      await page.waitForFunction(()=>!document.querySelector('#sky .sky-excerpt').textContent.includes('読み込み中'));
+      assert.equal(await storage(),before,'Sky must not persist its selection or lines');
+      await page.screenshot({path:'review-diurnal/sky-connected-'+width+'.png'});
+      const read=page.locator('#sky .sky-read');
+      const href=await read.getAttribute('href'),title=await page.locator('#sky .sky-title').textContent();
+      assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
+      await read.click();await ready(page,entry('shidoku'));
+      assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),title);
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      await page.locator('#link-sky').click();await ready(page,entry('sky'));
+      assert.equal(await page.locator('#sky .sky-lines line').count(),0);
+      assert.equal(await page.locator('#sky .sky-star[aria-pressed=true]').count(),0);
+      await page.locator('#link-sky').click();
+      await page.locator('[data-environment-choice=day]').click();await ready(page,entry('map'));
+      assert.equal(await page.locator('#link-sky').isVisible(),false);
+      assert.deepEqual(errors,[]);
+      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
+    }finally{await page.close()}
+  }
+  // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.
+  for(const width of [320,390,768,1440]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),title=scene.locator('.fog-title:visible').first();
+      await fragment.waitFor({state:'visible'});
+      assert.ok(await scene.locator('button:visible').count()>=1&&await scene.locator('button:visible').count()<=3);
+      assert.ok(Number(await scene.getAttribute('data-fog-pool'))<=6);
+      assert.equal(await title.count(),0);assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
+      const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
+      const before=await storage(),rect=await fragment.boundingBox(),stage=await scene.boundingBox();
+      await page.screenshot({path:'review-diurnal/fog-fragment-'+width+'.png'});
+      await fragment.focus();await page.keyboard.press('Enter');
+      assert.equal(await fragment.getAttribute('aria-expanded'),'true');
+      assert.equal(await scene.getAttribute('data-fog-phase'),'held');
+      assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
+      assert.equal(await fragment.evaluate(el=>document.activeElement===el),true);
+      assert.deepEqual(await fragment.boundingBox(),rect);assert.deepEqual(await scene.boundingBox(),stage);
+      assert.ok(await scene.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      const articleTitle=await title.textContent(),href=await title.getAttribute('href');
+      assert.ok(articleTitle);assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
+      assert.equal(await storage(),before,'Fog must not persist disclosure state');
+      await page.screenshot({path:'review-diurnal/fog-context-'+width+'.png',fullPage:true});
+      await page.keyboard.press('Space');assert.equal(await fragment.getAttribute('aria-expanded'),'false');
+      assert.equal(await title.count(),0);assert.deepEqual(await fragment.boundingBox(),rect);
+      await fragment.click();await title.click();await ready(page,entry('shidoku'));
+      assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),articleTitle);
+      await page.locator('#link-fog').click();await ready(page,entry('fog'));await fragment.waitFor({state:'visible'});
+      assert.equal(await fragment.getAttribute('aria-expanded'),'false');
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG '+JSON.stringify({width,keyboard:true,boundedPool:true,titleOnly:true,geometryStable:true,trialReading:true,persistence:false,resetOnExit:true}));
+    }finally{await page.close()}
+  }
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      const scene=page.locator('#fog .fog-scene'),canvas=scene.locator('canvas'),fragment=scene.locator('.fog-fragment:visible').first();
+      await page.waitForFunction(()=>document.querySelector('#fog canvas')?.dataset.fogMode);
+      const mode=await canvas.getAttribute('data-fog-mode');
+      assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer: '+await canvas.getAttribute('data-fog-reason'));
+      await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
+      const summary=page.locator('#appearance-settings summary');
+      await summary.click();await page.waitForTimeout(100);
+      const paused=await canvas.getAttribute('data-fog-time');
+      await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
+      await page.locator('#fog-motion-choice').uncheck();await summary.click();
+      await fragment.waitFor({state:'visible'});await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
+      assert.equal(await canvas.getAttribute('data-fog-time'),paused);
+      await summary.click();await page.locator('#fog-motion-choice').check();await summary.click();
+      await page.waitForFunction(n=>Number(document.querySelector('#fog canvas').dataset.fogTime)>n,Number(paused));
+      const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
+      await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal((await owner()).pending,0);
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      const stopped=await owner();assert.equal(stopped.pending,0);await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG_MOTION '+JSON.stringify({mode,pausedTimeFrozen:true,reducedMotion:true,hiddenFrames:0}));
+    }finally{await page.close()}
+  }
+  // Explicitly exercise the non-WebGL branch, independently of CI GPU capabilities.
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),canvas=scene.locator('canvas');
+      await fragment.waitFor({state:'visible'});assert.equal(await canvas.getAttribute('data-fog-mode'),'static');
+      await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
+      assert.equal(await canvas.getAttribute('data-fog-time'),'0');
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

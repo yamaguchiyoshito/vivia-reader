@@ -186,9 +186,29 @@ Owner explicitly requested Pages publication. Candidate 9626525313d1a189bfc422b8
 
 Proposal source: [Diurnal Environment / Day–Night design rules](https://github.com/yamaguchiyoshito/vivia-design-system/pull/2), revision `b795264387646f5929701ff121af83244b48d61b`. Do not identify this candidate with an already released VDS version.
 
-- Day: 試読、路線、地図、書架、道筋、浮島、発見、観測. Night: 試読、散策、雨景、波紋、波際. All twelve existing route IDs remain addressable.
+- Day: 試読、路線、地図、書架、道筋、浮島、発見、観測. Night: 試読、散策、雨景、波紋、波際、星空、霧. All twelve prior route IDs remain addressable; 星空 and 霧 add #sky and #fog.
 - The environment controls affordances and the initial illumination. Appearance (auto/light/dark) is independent; changing it does not change the tab or article. Day defaults to light and night to dark.
 - Shared reading is a bridge; the same mounted article remains. An incompatible experience is suspended and the last visited exclusive destination of the target environment is restored (defaults: 地図 / 雨景). Direct exclusive hashes set their appropriate environment. History restores the environment for shared routes.
 - Palette is inherited by CSS surfaces and used in material-specific canvas rendering: dark field `#101C16`, paper `#192822`, raised `#263D30`, ink `#F1EEE5`, muted `#B9C8AE`, focus `#C6AC73`. Existing light roles, serif/sans roles, source links, actions and geometry remain. No blanket filter, inversion or text transition.
-- This is the first candidate for navigation and illumination. Do not introduce unimplemented future motifs, association inference, automatic time/location sensing or new storage of article contents. The existing models and explicit provenance remain authoritative.
+- This is the first candidate for navigation and illumination. Do not introduce unimplemented future motifs or unverified association inference, automatic time/location sensing or new storage of article contents. The existing models and explicit provenance remain authoritative.
 - Review: dedicated branch-only static artifact and desktop/mobile screenshots via `diurnal-preview.yml`. No Pages deployment.
+
+
+## 星空 — temporary recognition (candidate)
+
+- Night-exclusive `#sky`. The aim is not to produce knowledge records, but to change the observer's reading of existing knowledge. The field uses the night material even under an explicit light interface preference.
+- Use the public trial-reading catalog; 18 article stars per sampled sky, up to 23 when other articles emerge. Decorative dust is non-interactive; random position, initial size and light are not measures of similarity, popularity or value. Reveal titles on focus/hover/current selection. Use 44 px targets and native keyboard-operable buttons.
+- Sequential selections alone create fine dashed gold lines, an observer's provisional interpretation. No links are silently asserted by proximity. The third star is a real article candidate: both endpoint links first, one endpoint link second, chance otherwise. Explicitly distinguish these cases; no AI-generated interpretation.
+- The reserved hollow star signifies a not-yet-articulated recognition; set it only by user action after two article selections. No naming, editing, completion, sharing, or save. Reset, changing sky, leaving the tab or reloading erases the constellation. Trial-reading links use the existing direct article route.
+- Fixed scene (no forced animation or adaptation delay). Dark field #101C16, material #192822, ink #F1EEE5, muted #B9C8AE, candidate #C6AC73. Reduced motion needs no alternate content; responsive grid changes only positions. Existing environment and appearance rules are unchanged.
+
+
+## 霧 — Situated Fog / revision 2 (candidate)
+
+Adopts [VDS PR #3 revision 2](https://github.com/yamaguchiyoshito/vivia-design-system/blob/22b1a112d39eec5fbc509c90be97a5cc999d6047/docs/situated-fog-implementation.md), not a released token profile.
+
+- The user stands at a fixed virtual eye C=(0,1.6,0), looking horizontally through the existing 45° vertical-FOV night volume. No walking, pan, zoom, camera bob or automatic viewpoint change. Moon azimuth −25°, elevation 30°, relative direct illumination .35; preserve the existing 64³ R8 noise volume, calibrated-display luminance cap .075 and advected single-scattering approximation.
+- Up to six existing public articles, one authentic normalized 8–40 codepoint fragment each with source span. Obtain at most 20 bodies in batches of four. No generation, adjacent passages, timed replacement, or persist. Independent seed-based world anchors: two slots each at 6–12, 14–24 and 28–42 virtual metres, two narrower yaw slots, heights .9–2.5. Seeded nonperiodic smoothstep drift between 90–160s time knots, amplitudes .65/.18/.40m. Same seed and clock as background; input never changes physical pose or density.
+- CPU midpoint sample 12 steps along eye-to-word ray, integrating the shared extinction function. T≥.48 for 1.5 active seconds makes eligible; T≤.36 for 2 seconds makes ineligible; hysteresis in between. Project using the fixed perspective; reserve physical DOM bounds and source title area, 16/8px entry/exit inset, nonoverlap and maximum three words including held/focused words. Zero visible is normal, not a prompt.
+- Unadorned serif native word button, 21/19px near, 17/16px middle, 16px far (rem equivalents); 1.95 leading; ≤360/280px desktop/mobile. Ink #F1EEE5, title #B9C8AE, focus #C6AC73, 44px targets. Only explicit activation holds the screen position and opens the authentic title link below (24/16px gap). Esc/repeat release, focus protects a word, no new context. Trial reading is the only outgoing semantic route. No extra controls within the field.
+- Shared frame owner synchronizes the medium and projection; same world time freezes on existing policy conditions. Static/reduced/pause snapshots use a readable word if the pool is not empty; when necessary bypass density only, retaining identity and source. No new fetch, rendering scheduler or storage. On leaving, abort and dispose the activation pool and latches; page-memory world seed/time and previous offered IDs persist only within the document. Physical realism and long-dwell perceptual quality are subject to user review.

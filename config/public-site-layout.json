@@ -59,7 +59,17 @@
     "packages/knowledge/fragments/index.js": "fragments.js",
     "packages/knowledge/seeds/model.js": "seed-model.js",
     "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js",
-    "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js"
+    "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
+    "apps/reader/src/experiences/sky/index.js": "sky.js",
+    "apps/reader/src/experiences/sky/model.js": "sky-model.js",
+    "apps/reader/src/experiences/sky/sky.css": "sky.css",
+    "apps/reader/src/experiences/fog/index.js": "fog.js",
+    "apps/reader/src/experiences/fog/model.js": "fog-model.js",
+    "apps/reader/src/experiences/fog/entity-field.js": "fog-entity-field.js",
+    "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
+    "apps/reader/src/experiences/fog/fog.css": "fog.css",
+    "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
+    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js"
   },
   "trees": [
     {
@@ -523,8 +533,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -617,12 +627,66 @@
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1",
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
+      },
+      {
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky2",
+        "publishedSpecifier": "./sky.js?v=sky2"
+      },
+      {
+        "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
+        "publishedSpecifier": "./fog.js?v=situated2"
       }
     ],
     "apps/reader/src/data/articles.js": [
       {
         "sourceSpecifier": "./resources.js?v=r04c1",
         "publishedSpecifier": "./reader-resources.js?v=r04c1"
+      }
+    ],
+    "apps/reader/src/experiences/sky/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=sky2",
+        "publishedSpecifier": "./sky-model.js?v=sky2"
+      }
+    ],
+    "apps/reader/src/experiences/fog/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=situated2",
+        "publishedSpecifier": "./fog-model.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "./entity-field.js?v=situated2",
+        "publishedSpecifier": "./fog-entity-field.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "./motion.js?v=situated2",
+        "publishedSpecifier": "./fog-motion.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/fog/entity-field.js": [
+      {
+        "sourceSpecifier": "./volume-model.js?v=situated2",
+        "publishedSpecifier": "./fog-volume-model.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/fog/motion.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./volume-model.js?v=situated2",
+        "publishedSpecifier": "./fog-volume-model.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "./volume-renderer.js?v=situated2",
+        "publishedSpecifier": "./fog-volume-renderer.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/fog/volume-renderer.js": [
+      {
+        "sourceSpecifier": "./volume-model.js?v=situated2",
+        "publishedSpecifier": "./fog-volume-model.js?v=situated2"
       }
     ]
   }
