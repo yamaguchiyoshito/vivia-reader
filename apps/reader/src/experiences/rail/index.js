@@ -187,22 +187,22 @@ padding: 12px 0; border-bottom: 1px solid var(--rule);
 }
 @media(pointer:coarse) { :host #vv-fullnet .rail-tools button { min-height: 44px; } }
 /* vivia. white rail */
-:host(#vivia-project-rail) { color-scheme: only light; }
+:host(#vivia-project-rail) { color-scheme: inherit; }
 :host #vv-fullnet {
-color-scheme: only light;
---paper: var(--vivia-ui-white, #fff);
---ink: var(--vivia-ui-ink, #263d30);
---muted: var(--vivia-ui-muted, #46614c);
---deep: var(--vivia-ui-active, #354c3d);
---wash: var(--vivia-ui-bg, #e9eee3);
---rule: color-mix(in srgb, var(--vivia-ui-line, #849889) 45%, white);
+color-scheme: inherit;
+--paper:var(--vv-paper);
+--ink:var(--vv-ink);
+--muted:var(--vv-muted);
+--deep:var(--vv-action);
+--wash:var(--vv-bg);
+--rule:var(--vv-rule);
 }
 :host #vv-fullnet .back[aria-pressed=true] { text-decoration: underline; text-underline-offset: .35em; }
 #vv-fullnet{ --paper:light-dark(#fcfbf7,#202724);--ink:light-dark(#1d332c,#f2f6ed);--muted:light-dark(#53665e,#c3d0ca);--rule:light-dark(#d7ddd4,#46594e);--deep:light-dark(#255c44,#b0dfc1); --wash:light-dark(#e8f2e9,#2f463b);--single:light-dark(#7a7063,#d8c9af); --c0:light-dark(#315e91,#95beff);--c1:light-dark(#0b815e,#5dd5a4);--c2:light-dark(#cc5325,#ff9d61);--c3:light-dark(#9061a7,#d0a0ed);--c4:light-dark(#068593,#57cdcf);--c5:light-dark(#b34b69,#f893ae);--c6:light-dark(#357e77,#72c9b2); padding:clamp(4px,1vw,10px);font:14px/1.5 system-ui,sans-serif;color:var(--ink); } #vv-fullnet *{box-sizing:border-box}
 #vv-fullnet section{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:9px clamp(8px,2vw,16px) 12px} #vv-fullnet header,#vv-fullnet .focus,#vv-fullnet .ways{display:flex;align-items:center;gap:5px;flex-wrap:wrap} #vv-fullnet header{border-bottom:1px solid var(--rule);padding-bottom:7px;gap:4px 9px} #vv-fullnet h2{margin:0 3px 0 0;font:600 22px/1.5 "Yu Mincho",serif;color:var(--ink)} #vv-fullnet button,#vv-fullnet select{font:inherit;color:var(--ink);background:transparent;border:0;padding:6px 9px;min-height:38px} #vv-fullnet button:disabled{opacity:.45}
 #vv-fullnet select{width:178px;margin-left:auto;max-width:100%;text-overflow:ellipsis;color:var(--ink);background:var(--paper)} #vv-fullnet .back{color:var(--deep);border-radius:5px} #vv-fullnet .back[aria-pressed=true]{color:var(--paper);background:var(--deep)} #vv-fullnet .ways button[aria-pressed=true]{color:var(--deep);font-weight:600;text-decoration:underline;text-underline-offset:4px} #vv-fullnet .focus{padding:8px 1px 0;min-height:46px} #vv-fullnet .ways{margin-left:auto;gap:2px} #vv-fullnet .ways button{font-size:13px;padding:4px 7px} #vv-fullnet .total,#vv-fullnet small,#vv-fullnet .ways span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 #vv-fullnet .map{position:relative;isolation:isolate} #vv-fullnet canvas{display:block;width:100%;height:100%} #vv-fullnet .hits button{position:absolute;min-height:0;padding:0;border-radius:5px} #vv-fullnet footer{border-top:1px solid var(--rule);padding:10px 1px 0;min-height:84px;overflow-wrap:anywhere} #vv-fullnet small{display:inline-block;margin-right:9px} #vv-fullnet footer a{color:var(--ink);font:600 16px/1.45 "Yu Mincho",serif;text-decoration:underline;text-underline-offset:3px} #vv-fullnet p{margin:4px 0 0;color:var(--muted);display:block} #vv-fullnet [hidden]{display:none}
-@media(max-width:550px){#vv-fullnet select{font-size:16px;min-width:120px;width:auto;flex:1}#vv-fullnet .total{margin-left:auto}#vv-fullnet .ways{justify-content:flex-end}} @media(max-width:435px){#vv-fullnet select{flex-basis:100%;min-width:0}} @media(pointer:coarse){#vv-fullnet header button,#vv-fullnet select,#vv-fullnet .ways button{min-height:44px}} :host{display:block;margin:auto;width:min(1184px,calc(100vw - 24px),100%);color-scheme:light dark} #vv-fullnet{padding:0} #vv-fullnet h2,#vv-fullnet footer a{font-family:var(--vv-serif,serif)} #vv-fullnet .map{overflow:hidden} #vv-fullnet .cursor-interaction,#vv-fullnet button{cursor:pointer} #vv-fullnet button:disabled{cursor:default}
+@media(max-width:550px){#vv-fullnet select{font-size:16px;min-width:120px;width:auto;flex:1}#vv-fullnet .total{margin-left:auto}#vv-fullnet .ways{justify-content:flex-end}} @media(max-width:435px){#vv-fullnet select{flex-basis:100%;min-width:0}} @media(pointer:coarse){#vv-fullnet header button,#vv-fullnet select,#vv-fullnet .ways button{min-height:44px}} :host{display:block;margin:auto;width:min(1184px,calc(100vw - 24px),100%);color-scheme:inherit} #vv-fullnet{padding:0} #vv-fullnet h2,#vv-fullnet footer a{font-family:var(--vv-serif,serif)} #vv-fullnet .map{overflow:hidden} #vv-fullnet .cursor-interaction,#vv-fullnet button{cursor:pointer} #vv-fullnet button:disabled{cursor:default}
 #vv-fullnet header{gap:4px 6px} #vv-fullnet button:hover:not(.hits button):not([aria-pressed=true]):not(:disabled),#vv-fullnet select:hover{background:var(--wash)} #vv-fullnet .selectors{display:flex;align-items:center;min-width:0;flex:1 1 240px;justify-content:flex-end;gap:4px} #vv-fullnet .selectors select{flex:1 1 80px;min-width:0;max-width:238px;margin:0} #vv-fullnet nav button{padding-inline:8px;border-radius:5px} #vv-fullnet nav button[aria-pressed=true]{background:var(--deep);color:var(--paper)} #vv-fullnet .body{display:grid;grid-template-columns:minmax(0,1fr)} #vv-fullnet .focus{padding:0;min-height:44px;gap:2px} #vv-fullnet .zoom button{width:44px;font-size:18px}
 #vv-fullnet .drag{color:var(--muted);font-size:13px} #vv-fullnet footer{align-self:start;background:var(--paper)} #vv-fullnet footer a{display:block} #vv-fullnet nav:empty{display:none} @media(max-width:800px){#vv-fullnet .selectors{flex-basis:100%}#vv-fullnet .selectors select{max-width:none}} @media(max-width:450px){#vv-fullnet nav button{padding-inline:5px;font-size:13px}#vv-fullnet header{gap:3px}#vv-fullnet .back{padding-inline:5px}} @media(min-width:1010px){ #vv-fullnet .body{grid-template-columns:minmax(0,1fr) 232px;gap:18px}
 #vv-fullnet footer{align-self:stretch;position:static;padding:24px 0 12px 18px;border:0;border-left:1px solid var(--rule)} #vv-fullnet footer a{margin-top:7px} }
@@ -468,20 +468,20 @@ const move=board.onpointermove; board.onpointermove=e=>{ if(drag?.id===e.pointer
   if(e.key==='Escape'){if(zoom>1)zoomTo(1);else show(0,groups[0].first);}
 };
 show(0,baseId,false);
-const palette=matchMedia('(prefers-color-scheme:dark)');
+const palette={get matches(){return document.documentElement.dataset.appearance==='dark'}};
 let dark=palette.matches;
 const onActivate=lifecycle?.onActivate??(start=>start(signal));
 onActivate(activeSignal=>{
   const returning=suspended;suspended=false;
   function checkSize(){if(!activeSignal.aborted&&board.clientWidth&&board.clientWidth!==W){resetScale();zoomUI();layout()}}
   if(returning){
-    if(dark!==palette.matches){dark=palette.matches;delete C.ink}
+    if(dark!==palette.matches){dark=palette.matches;for(const k of Object.keys(C))delete C[k]}
     if(board.clientWidth&&board.clientWidth!==W){resetScale();zoomUI()}
     layout();footer();
   }
   const resize=new ResizeObserver(checkSize);resize.observe(board);
   window.addEventListener('resize',checkSize,{signal:activeSignal});
-  palette.addEventListener('change',()=>{dark=palette.matches;delete C.ink;layout()},{signal:activeSignal});
+  window.addEventListener('vivia-appearance-change',()=>{dark=palette.matches;for(const k of Object.keys(C))delete C[k];layout()},{signal:activeSignal});
   activeSignal.addEventListener('abort',()=>{
     suspended=true;resize.disconnect();frames.cancel(frame);frame=0;
     const pointer=drag?.id;cancelPan();

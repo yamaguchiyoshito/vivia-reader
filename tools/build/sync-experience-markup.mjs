@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { EXPERIENCES,DEFAULT_EXPERIENCE } from '../../apps/reader/src/app/experiences.js';
 const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 export function renderExperienceMarkup(html){
-  const nav=EXPERIENCES.map(({id,label})=>'      <a href="#'+id+'" id="link-'+id+'"'+(id===DEFAULT_EXPERIENCE?' aria-current="page"':'')+' aria-controls="'+id+'">'+escape(label)+'</a>').join('\n');
+  const nav=EXPERIENCES.map(({id,label,environment})=>'      <a href="#'+id+'" id="link-'+id+'"'+(id===DEFAULT_EXPERIENCE?' aria-current="page"':'')+' data-environment="'+environment+'"'+(environment==='night'?' hidden':'')+' aria-controls="'+id+'">'+escape(label)+'</a>').join('\n');
   const panels=EXPERIENCES.map(({id})=>'  <section id="'+id+'" aria-labelledby="link-'+id+'"'+(id===DEFAULT_EXPERIENCE?'':' hidden')+'></section>').join('\n');
   const navPattern=/(<nav class="tabs" aria-label="知識の探索方法">\r?\n)[\s\S]*?(\r?\n    <\/nav>)/;
   const panelPattern=/(<main>\r?\n)[\s\S]*?(\r?\n  <noscript>)/;

@@ -32,16 +32,16 @@ const seeds=plan(seedSources,async(ctx,signal)=>{
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
 const mountScene=(m,panel,data,{signal,lifecycle})=>m.mount(panel,data,signal,lifecycle);
 const normalError='記事を読み込めませんでした。';
-function experience(id,label,load,data,mount,options={}){
-  return freeze({id,label,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
+function experience(id,label,environment,load,data,mount,options={}){
+  return freeze({id,label,environment,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1'),catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal1'),catalog,(m,panel,pages,ctx)=>{
     const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線',()=>import('../experiences/rail/index.js?v=vds020-r04e2a'),catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1'),catalog,(m,panel,pages,ctx)=>{
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
@@ -49,25 +49,42 @@ export const EXPERIENCES=freeze([
     return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle});
   },{title:'最大路線図'}),
-  experience('map','地図',()=>import('../experiences/map/index.js?v=vds020-r04e2a'),landscape,
+  experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('wandering','散策',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b'),world,mountScene,
+  experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景',()=>import('../experiences/rain/index.js?v=vds030-r04e2a'),landscape,
+  experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a'),seeds,
+  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2'),world,mountScene),
-  experience('shoka','書架',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2'),shelf,
+  experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
+  experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
-  experience('trail','道筋',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),
-  experience('islands','浮島',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2'),relations,mountScene),
-  experience('discovery','発見',()=>import('../experiences/discovery/index.js?v=vds020-r04d2b2'),relations,mountScene),
-  experience('observe','観測',()=>import('../experiences/observe/index.js?v=vds020-r04d1'),observation,
+  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),
+  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1'),relations,mountScene),
+  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=vds020-r04d2b2-diurnal1'),relations,mountScene),
+  experience('observe','観測','day',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);
 const byId=new Map(EXPERIENCES.map(entry=>[entry.id,entry]));
 export const DEFAULT_EXPERIENCE=EXPERIENCES[0].id;
+
+export const ENVIRONMENT_DEFAULTS=freeze({day:'map',night:'rain'});
+export function normalizeEnvironment(value){return value==='night'?'night':'day'}
+export function normalizeAppearance(value){return value==='light'||value==='dark'?value:'auto'}
+export function appearanceFor(environment,preference){return normalizeAppearance(preference)==='auto'?(environment==='night'?'dark':'light'):preference}
+export function environmentFor(entry,preferred){
+  return entry.environment==='shared'?normalizeEnvironment(preferred):entry.environment;
+}
+export function experiencesFor(environment){
+  return EXPERIENCES.filter(e=>e.environment==='shared'||e.environment===normalizeEnvironment(environment));
+}
+export function switchDestination(entry,target,last={}){
+  const mode=normalizeEnvironment(target);
+  if(entry.environment==='shared'||entry.environment===mode)return entry.id;
+  const remembered=byId.get(last[mode]);
+  return remembered?.environment===mode?remembered.id:ENVIRONMENT_DEFAULTS[mode];
+}
 
 export function resolveRoute(hash){
   const requested=hash.startsWith('#')?hash.slice(1):hash;

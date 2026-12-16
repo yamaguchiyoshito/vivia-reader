@@ -3,8 +3,8 @@ import {MEMORY_WAVES as M} from './design/memory-tokens.js?v=vds0200-memory1';
 import {createShore} from './model/shore.js?v=vds0200-memory1';
 import {projectShore} from './model/geometry.js?v=vds0200-memory1';
 import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1-r05a1';
-import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a2';
-import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a';
+import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1';
+import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1';
 import {clamp} from '../../runtime/world/encounter.js';
 import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';
 export function mount(panel,world,signal,lifecycle){
@@ -29,7 +29,7 @@ export function mount(panel,world,signal,lifecycle){
   if(!field){const [cols,rows]=W<S.mobileBreakpoint?M.fields.mobileGrid:M.fields.desktopGrid;field=createSurfaceFields(model.waves,model.seed,cols,rows)}
   if(!staticMode)model.tick(t,limit());
   reveal.hidden=!staticMode;
-  renderer.render(ctx,W,H,t,model.waves,field);
+  renderer.render(ctx,W,H,t,model.waves,field,document.documentElement.dataset.appearance==='dark');
   if(!staticMode)drift.advance(t);staticReceive.hidden=!staticMode;
   const p=drift.pose(W,H,t),radius=p.length*.52,intersects=p.y+radius>0&&p.y-radius<H&&p.x+radius>0&&p.x-radius<W;
   const shown=['drifting','stranded','releasing'].includes(drift.phase)&&intersects,available=['drifting','stranded'].includes(drift.phase)&&shown;

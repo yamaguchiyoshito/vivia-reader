@@ -66,3 +66,21 @@ test('module errors require a fresh document while data failures retain existing
   assert.equal(retryFor(get('wandering'),dataError),'replace');
   assert.equal(retryFor(get('ripple'),dataError),'reload');
 });
+
+test('diurnal navigation is a partition with shared reading and independent appearance',async()=>{
+  const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
+  assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','shoka','trail','islands','discovery','observe']);
+  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','shoreline']);
+  assert.equal(environmentFor(get('shoreline'),'day'),'night');
+  assert.equal(environmentFor(get('map'),'night'),'day');
+  assert.equal(environmentFor(get('shidoku'),'night'),'night');
+  assert.equal(switchDestination(get('shidoku'),'night'),'shidoku');
+  assert.equal(switchDestination(get('map'),'night'),'rain');
+  assert.equal(switchDestination(get('rain'),'day'),'map');
+  assert.equal(switchDestination(get('map'),'night',{night:'ripple'}),'ripple');
+  assert.equal(switchDestination(get('map'),'night',{night:'observe'}),'rain');
+  assert.equal(appearanceFor('night','auto'),'dark');
+  assert.equal(appearanceFor('day','auto'),'light');
+  assert.equal(appearanceFor('day','dark'),'dark');
+  assert.equal(appearanceFor('night','light'),'light');
+});

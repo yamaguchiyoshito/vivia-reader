@@ -41,3 +41,26 @@
 .world-scene.big,.world-scene:fullscreen{box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;background:#DCE4D4;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
 .world-scene.big .world-stage,.world-scene:fullscreen .world-stage{height:100%;min-height:0;max-height:none;border-radius:0}
 .world-fullscreen{padding:0;width:44px;height:44px}
+
+/* Night material and controls; article text stays opaque and readable. */
+html[data-appearance=dark] .world-stage,
+html[data-appearance=dark] .world-expanded,
+html[data-appearance=dark] .world-expanded::backdrop,
+html[data-appearance=dark] .world-scene.big,
+html[data-appearance=dark] .world-scene:fullscreen{background:var(--vv-bg);color:var(--vv-ink)}
+html[data-appearance=dark] .world-stage button,
+html[data-appearance=dark] .world-dialog button,
+html[data-appearance=dark] .world-dialog a{color:var(--vv-ink)}
+html[data-appearance=dark] .world-stage .world-control,
+html[data-appearance=dark] .world-stage .walk-options-menu,
+html[data-appearance=dark] .world-stage .walk-detour,
+html[data-appearance=dark] .world-dialog{background:var(--vv-paper);color:var(--vv-ink);border-color:var(--vv-control)}
+html[data-appearance=dark] .world-stage .world-word{color:var(--vv-ink)!important;background:var(--vv-paper);text-shadow:none}
+html[data-appearance=dark] .world-stage .world-control:hover,
+html[data-appearance=dark] .world-stage .world-word:hover,
+html[data-appearance=dark] .world-stage .world-word:focus-visible,
+html[data-appearance=dark] .world-stage .walk-detour[aria-pressed=true]{background:var(--vv-sage)}
+html[data-appearance=dark] .world-dialog .world-note{color:var(--vv-muted)}
+html[data-appearance=dark] .world-stage button:focus-visible,
+html[data-appearance=dark] .world-dialog :focus-visible{outline-color:var(--vv-focus)}
+html[data-appearance=dark] .world-dialog::backdrop{background:#101C16B3}

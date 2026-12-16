@@ -452,4 +452,15 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
   .foot .help{position:static;font-size:12px;padding:0;min-width:0}
   .nav{gap:4px}.nav button{padding-inline:10px}
 }
+
+
+/* Shared reading surface: no remount or position change when illumination changes. */
+:host{--paper:var(--vv-paper);--ink:var(--vv-ink);--green:var(--vv-action);--muted:var(--vv-muted);--line:var(--vv-rule);color-scheme:inherit}
+.mast{background:var(--vv-raised)}
+.counter{color:var(--vv-muted)}.counter .sep{color:var(--vv-control)}
+.nav button{background:var(--vv-sage);color:var(--vv-ink)}
+.nav button:not(:disabled):hover{background:var(--vv-action);color:var(--vv-on-active)}
+.edge::after{background:linear-gradient(to right,var(--vv-rule),var(--vv-sage) 3px,var(--vv-paper))}
+:focus-visible{outline-color:var(--vv-focus)}
+
 `;

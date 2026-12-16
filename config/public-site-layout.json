@@ -125,8 +125,8 @@
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030",
-        "publishedSpecifier": "./ambient.js?v=vds030"
+        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030-diurnal1",
+        "publishedSpecifier": "./ambient.js?v=vds030-diurnal1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
@@ -177,16 +177,16 @@
         "publishedSpecifier": "./wandering-visibility.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0150-landscape5-r04e2b",
-        "publishedSpecifier": "./wandering-renderer.js?v=vds0150-landscape5-r04e2b"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0150-landscape5-r04e2b-diurnal1",
+        "publishedSpecifier": "./wandering-renderer.js?v=vds0150-landscape5-r04e2b-diurnal1"
       },
       {
         "sourceSpecifier": "./model/geometry.js?v=vds0150-landscape5",
         "publishedSpecifier": "./wandering-geometry.js?v=vds0150-landscape5"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a-diurnal1"
       }
     ],
     "apps/reader/src/experiences/wandering/model/walk.js": [
@@ -317,12 +317,12 @@
         "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1-r05a1"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2",
-        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1",
+        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2-diurnal1"
       },
       {
-        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a"
+        "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a-diurnal1"
       },
       {
         "sourceSpecifier": "../../runtime/world/encounter.js",
@@ -453,8 +453,8 @@
         "publishedSpecifier": "./world-tokens.js"
       },
       {
-        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1-r04e2a",
-        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a"
+        "sourceSpecifier": "../../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1",
+        "publishedSpecifier": "./world-surface.js?v=vds090-full1-r04e2a-diurnal1"
       },
       {
         "sourceSpecifier": "../../../runtime/world/encounter.js",
@@ -481,8 +481,8 @@
         "publishedSpecifier": "./pond-model.js?v=vds050"
       },
       {
-        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030",
-        "publishedSpecifier": "./ambient.js?v=vds030"
+        "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030-diurnal1",
+        "publishedSpecifier": "./ambient.js?v=vds030-diurnal1"
       },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
@@ -523,8 +523,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -537,8 +537,8 @@
     ],
     "apps/reader/src/runtime/world/surface.js": [
       {
-        "sourceSpecifier": "../animation/ambient.js",
-        "publishedSpecifier": "./ambient.js"
+        "sourceSpecifier": "../animation/ambient.js?v=diurnal1",
+        "publishedSpecifier": "./ambient.js?v=diurnal1"
       },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
@@ -563,60 +563,60 @@
         "publishedSpecifier": "./trail.js?v=vds020-r04d2b2"
       },
       {
-        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2",
-        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2"
+        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1",
+        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/discovery/index.js?v=vds020-r04d2b2",
-        "publishedSpecifier": "./discovery.js?v=vds020-r04d2b2"
+        "sourceSpecifier": "../experiences/discovery/index.js?v=vds020-r04d2b2-diurnal1",
+        "publishedSpecifier": "./discovery.js?v=vds020-r04d2b2-diurnal1"
       },
       {
         "sourceSpecifier": "../data/relations.js?v=r04d2b2",
         "publishedSpecifier": "./relations.js?v=r04d2b2"
       },
       {
-        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b",
-        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2b"
+        "sourceSpecifier": "../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1",
+        "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2b-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2-diurnal1"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
         "publishedSpecifier": "./world-encounter.js"
       },
       {
-        "sourceSpecifier": "../experiences/observe/index.js?v=vds020-r04d1",
-        "publishedSpecifier": "./observe.js?v=vds020-r04d1"
+        "sourceSpecifier": "../experiences/observe/index.js?v=vds020-r04d1-diurnal1",
+        "publishedSpecifier": "./observe.js?v=vds020-r04d1-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2",
-        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2"
+        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1",
+        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a",
-        "publishedSpecifier": "./map.js?v=vds020-r04e2a"
+        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1",
+        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a",
-        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a"
+        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal1",
+        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a-diurnal1"
       },
       {
         "sourceSpecifier": "../../../../packages/knowledge/seeds/model.js?v=vds0140",
         "publishedSpecifier": "./seed-model.js?v=vds0140"
       },
       {
-        "sourceSpecifier": "../experiences/rain/index.js?v=vds030-r04e2a",
-        "publishedSpecifier": "./rain.js?v=vds030-r04e2a"
+        "sourceSpecifier": "../experiences/rain/index.js?v=vds030-r04e2a-diurnal1",
+        "publishedSpecifier": "./rain.js?v=vds030-r04e2a-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1",
-        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1"
+        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal1",
+        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
       }
     ],
     "apps/reader/src/data/articles.js": [

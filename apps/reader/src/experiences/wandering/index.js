@@ -1,9 +1,9 @@
 import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './design/tokens.js?v=vds0150-landscape5';
 import {createWalk,distance} from './model/walk.js?v=vds0150-landscape5';
 import {articleProjection} from './model/visibility.js?v=vds0150-landscape5';
-import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5-r04e2b';
+import {makeLandscapeRenderer} from './rendering/renderer.js?v=vds0150-landscape5-r04e2b-diurnal1';
 import {clamp,projectPoint} from './model/geometry.js?v=vds0150-landscape5';
-import {makeSurface,node,control,drawSky,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a';
+import {makeSurface,node,control,drawSky,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1';
 const DEG=180/Math.PI;
 export function mount(panel,world,signal,lifecycle){
  const ui=makeSurface(panel,'wandering',world,signal,lifecycle);
@@ -63,11 +63,12 @@ export function mount(panel,world,signal,lifecycle){
   else if(lastPose!==pose){lastMotion=now;lastPose=pose;}
   // Keep motion quality for a short settling window, avoiding resize thrash between wheel events.
   const moving=!ui.reduced&&now-lastMotion<160;
-  const key=[W,H,ui.canvas.width,ui.canvas.height,pose,moving?'moving':'still',ui.reduced?0:Math.floor(t*4)/4,walk.pending,options.open,walk.location.edgeId,walk.location.progress].join(':');
+  const dark=document.documentElement.dataset.appearance==='dark';
+  const key=[dark,W,H,ui.canvas.width,ui.canvas.height,pose,moving?'moving':'still',ui.reduced?0:Math.floor(t*4)/4,walk.pending,options.open,walk.location.edgeId,walk.location.progress].join(':');
   // The canvas already contains the still scene; avoid raster + LOS/DOM work on idle frames.
   if(lastWorld===walk.space&&lastKey===key)return;
   lastWorld=walk.space;lastKey=key;
-  renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced,moving);
+  renderer.render(ctx,W,H,cam,walk.space,t,ui.reduced,moving,dark);
   const skyH=H*S.horizonRatio;
   const limit=W<S.mobileBreakpoint?S.mobileMaxArticles:S.desktopMaxArticles,keys=new Set(),bounds=[];
   // A distant presence has no text or accessible article identity until the observer approaches.
@@ -75,7 +76,7 @@ export function mount(panel,world,signal,lifecycle){
   for(const {a,d,p,anchor} of visible){
    if(d>S.articleRevealDistance){
     if(!articleProjection(W,H,cam,walk.space,anchor))continue;
-    const size=clamp(p.scale*.10,2.5,7);ctx.globalAlpha=clamp((S.articleNoticeDistance-d)/7,.12,.44);ctx.fillStyle='#668C7C';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.6,size,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;continue
+    const size=clamp(p.scale*.10,2.5,7);ctx.globalAlpha=clamp((S.articleNoticeDistance-d)/7,.12,.44);ctx.fillStyle=dark?'#8DA58E':'#668C7C';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.6,size,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;continue
    }
    if(keys.size>=limit)continue;
    const article=world.byId.get(a.id);if(!article)continue;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-environment="day" data-appearance="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,29 +8,40 @@
 <title>vivia. 閲覧版</title>
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./vds-interface.css?v=020">
-<link rel="stylesheet" href="./style.css?v=vds020">
-<link rel="stylesheet" href="./world.css?v=vds090-full1">
+<link rel="stylesheet" href="./style.css?v=vds020-diurnal1">
+<link rel="stylesheet" href="./world.css?v=vds090-full1-diurnal1">
 <link rel="stylesheet" href="./shoreline.css?v=vds0200-memory1">
 <link rel="stylesheet" href="./wandering.css?v=vds0150-landscape5">
-<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b"></script>
+<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal1"></script>
 </head>
 <body data-system="interface">
 <header class="masthead">
   <div class="bar">
     <a class="wordmark" href="#shidoku" aria-label="vivia. 試読"><img src="./assets/logo-icon-light.svg" alt="" width="36" height="36"><span>vivia.</span></a>
+    <div class="environment-tools">
+      <div class="environment-switch" role="group" aria-label="探索環境">
+        <button type="button" data-environment-choice="day" aria-pressed="true">昼</button>
+        <button type="button" data-environment-choice="night" aria-pressed="false">夜</button>
+      </div>
+      <label class="appearance-label"><span>外観</span><select id="appearance-choice">
+        <option value="auto">環境に合わせる</option>
+        <option value="light">明色</option>
+        <option value="dark">暗色</option>
+      </select></label>
+    </div>
     <nav class="tabs" aria-label="知識の探索方法">
-      <a href="#shidoku" id="link-shidoku" aria-current="page" aria-controls="shidoku">試読</a>
-      <a href="#rail" id="link-rail" aria-controls="rail">路線</a>
-      <a href="#map" id="link-map" aria-controls="map">地図</a>
-      <a href="#wandering" id="link-wandering" aria-controls="wandering">散策</a>
-      <a href="#rain" id="link-rain" aria-controls="rain">雨景</a>
-      <a href="#ripple" id="link-ripple" aria-controls="ripple">波紋</a>
-      <a href="#shoreline" id="link-shoreline" aria-controls="shoreline">波際</a>
-      <a href="#shoka" id="link-shoka" aria-controls="shoka">書架</a>
-      <a href="#trail" id="link-trail" aria-controls="trail">道筋</a>
-      <a href="#islands" id="link-islands" aria-controls="islands">浮島</a>
-      <a href="#discovery" id="link-discovery" aria-controls="discovery">発見</a>
-      <a href="#observe" id="link-observe" aria-controls="observe">観測</a>
+      <a href="#shidoku" id="link-shidoku" aria-current="page" data-environment="shared" aria-controls="shidoku">試読</a>
+      <a href="#rail" id="link-rail" data-environment="day" aria-controls="rail">路線</a>
+      <a href="#map" id="link-map" data-environment="day" aria-controls="map">地図</a>
+      <a href="#wandering" id="link-wandering" data-environment="night" hidden aria-controls="wandering">散策</a>
+      <a href="#rain" id="link-rain" data-environment="night" hidden aria-controls="rain">雨景</a>
+      <a href="#ripple" id="link-ripple" data-environment="night" hidden aria-controls="ripple">波紋</a>
+      <a href="#shoreline" id="link-shoreline" data-environment="night" hidden aria-controls="shoreline">波際</a>
+      <a href="#shoka" id="link-shoka" data-environment="day" aria-controls="shoka">書架</a>
+      <a href="#trail" id="link-trail" data-environment="day" aria-controls="trail">道筋</a>
+      <a href="#islands" id="link-islands" data-environment="day" aria-controls="islands">浮島</a>
+      <a href="#discovery" id="link-discovery" data-environment="day" aria-controls="discovery">発見</a>
+      <a href="#observe" id="link-observe" data-environment="day" aria-controls="observe">観測</a>
     </nav>
     <a class="original" href="https://scrapbox.io/vivia/" target="_blank" rel="noopener noreferrer">vivia. 本体 <span aria-hidden="true">↗</span></a>
   </div>

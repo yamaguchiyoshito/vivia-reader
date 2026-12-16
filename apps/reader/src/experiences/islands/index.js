@@ -36,7 +36,7 @@ const islandCss=`
   .island-targets>h3{padding-bottom:8px}.island-option{padding:12px;border-top:1px solid var(--vv-rule)}.island-option.selected{border-left:3px solid var(--vv-accent);background:var(--vv-field)}
   .island-option h4{font-size:18px}.island-option p,.island-targets>p{margin:10px 0;font-size:14px}.island-option header button{font-size:12px;flex-shrink:0}
   .island-line{background:var(--vv-paper);padding:9px 12px;border:1px solid var(--vv-rule);border-radius:var(--vds-interface-radius-input,8px)}.island-line strong{display:block}
-  .islands .island-commit{margin-top:10px;background:#295c45;color:#fff;border-color:#295c45;font-weight:600}
+  .islands .island-commit{margin-top:10px;background:var(--vv-action);color:var(--vv-on-active);border-color:var(--vv-action);font-weight:600}
   .island-search{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:6px 12px;border-top:1px solid var(--vv-rule);padding-top:12px}.island-search input{min-width:0}
   .island-results{grid-column:1/-1;display:grid;gap:2px}.island-results button{text-align:left}.island-message{color:var(--vv-accent);margin:0 0 12px}
   @media(max-width:700px){.island-grid{grid-template-columns:1fr}.island-seed{display:grid;grid-template-columns:minmax(0,1fr) 88px}.island-map{grid-area:1/2;height:100%;min-height:82px}.island-contours{inset:16% 0}.island-source{grid-area:1/1;padding:9px}.island-source h3,.islands h4{font-size:17px}.island-pager{grid-column:1/-1}.island-pager button,.island-option button,.island-results button{min-height:40px}.island-commit{width:100%}.island-targets>h3{font-size:19px}.island-option{padding:9px}.island-option p{font-size:13px}}

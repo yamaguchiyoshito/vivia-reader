@@ -1,7 +1,7 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
 import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050';
-import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030';
+import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
@@ -54,6 +54,21 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:min(340px,calc(78% - 14px));padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+:host-context([data-appearance=dark]){--paper:var(--vv-paper);--bg:var(--vv-bg);--ink:var(--vv-ink);--muted:var(--vv-muted);color-scheme:dark}
+:host-context([data-appearance=dark]) .pond,
+:host-context([data-appearance=dark]) #expanded,
+:host-context([data-appearance=dark]) #expanded::backdrop,
+:host-context([data-appearance=dark]) #scene.big{background:var(--vv-bg)}
+:host-context([data-appearance=dark]) .word:hover,
+:host-context([data-appearance=dark]) .word:focus-visible,
+:host-context([data-appearance=dark]) .word.pinned{color:var(--vv-ink);background:var(--vv-paper);text-decoration-color:var(--vv-focus)}
+:host-context([data-appearance=dark]) .icon,
+:host-context([data-appearance=dark]) .near{background:var(--vv-paper);color:var(--vv-ink)}
+:host-context([data-appearance=dark]) .trace button:hover{background:var(--vv-sage)}
+:host-context([data-appearance=dark]) :focus-visible{outline-color:var(--vv-focus)}
+
 `;
 const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
 
@@ -69,6 +84,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  const disturbanceWaterCtx=disturbanceWater.getContext('2d'),disturbanceAirCtx=disturbanceAir.getContext('2d');
  if(!waterCtx||!ringCtx||!disturbanceWaterCtx||!disturbanceAirCtx)throw Error('Canvas unavailable');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
+ const darkAppearance=()=>document.documentElement.dataset.appearance==='dark';
  const F=fragmentSpec.display,FT=fragmentSpec.timingSeconds;
  const clock=createAmbientClock(),ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
  const history=new Map(),recent=[],recentArticles=[],recentKinds=[];
@@ -102,13 +118,14 @@ export function mountRipple(panel,index,signal,lifecycle){
   const now=clock.seconds;if(!W||!H||(!force&&(now-lastBg)*1000<E.updateMs))return;
   lastBg=now;const p=waterCtx,phase=noise(now/E.toneSeconds+3,7),light=noise(now/E.lightSeconds+2,9);
   const grad=p.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,color(E.topWarm,E.topCool,phase));grad.addColorStop(.46,color(E.midWarm,E.midCool,phase));grad.addColorStop(1,color(E.bottomWarm,E.bottomCool,phase));
+  const dark=darkAppearance();
+  grad.addColorStop(0,color(dark?'#263D30':E.topWarm,dark?'#203329':E.topCool,phase));grad.addColorStop(.46,color(dark?'#203329':E.midWarm,dark?'#192822':E.midCool,phase));grad.addColorStop(1,color(dark?'#192822':E.bottomWarm,dark?'#101C16':E.bottomCool,phase));
   p.fillStyle=grad;p.fillRect(0,0,W,H);
   function glow(x,y,rx,ry,c){p.save();p.translate(x*W,y*H);p.scale(rx*W,ry*H);const g=p.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,255,255,0)');p.fillStyle=g;p.fillRect(-1,-1,2,2);p.restore()}
-  glow(.63+light*.08,.10,.57,.46,'rgba(255,253,234,.30)');
+  glow(.63+light*.08,.10,.57,.46,dark?'rgba(185,200,174,.10)':'rgba(255,253,234,.30)');
   glow(.24,.06,.24,.24,'rgba(68,102,79,.10)');glow(.08,.27,.20,.53,'rgba(66,99,84,.08)');
-  glow(.88,.20,.26,.31,'rgba(83,120,104,.07)');glow(.51,.81,.62,.40,'rgba(244,249,232,.15)');
-  for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?'rgba(255,255,240,.045)':'rgba(75,110,88,.035)');
+  glow(.88,.20,.26,.31,'rgba(83,120,104,.07)');glow(.51,.81,.62,.40,dark?'rgba(141,165,142,.07)':'rgba(244,249,232,.15)');
+  for(let i=0;i<7;i++)glow(hash(i+42),.05+i*.143,.17+hash(i+83)*.46,.012+hash(i+103)*.025,i%2?(dark?'rgba(185,200,174,.025)':'rgba(255,255,240,.045)'):'rgba(75,110,88,.035)');
   paintPeripheralWater(p,W,H,phase);
  }
  // Physical layer: project actual circles on the water plane, not ellipses attached to text.
@@ -129,7 +146,7 @@ export function mountRipple(panel,index,signal,lifecycle){
     const a=age-i*T.ringDelay;if(a<0||a>T.ringDuration)continue;
     const rad=R.initialRadius+a*R.radiusPerSecond,fade=(1-smooth((a-1)/T.ringDuration))*smooth(a/.5);
     p.lineWidth=clamp(R.widthBase+(e.z-.3)*R.widthDepthSlope,R.widthMin,R.widthMax);
-    p.strokeStyle='rgba(66,111,93,'+(R.alpha*fade*(1-i*.13))+')';
+    p.strokeStyle=(darkAppearance()?'rgba(185,200,174,':'rgba(66,111,93,')+(R.alpha*fade*(1-i*.13))+')';
     p.beginPath();let started=false;
     for(let k=0;k<=100;k++){
      const angle=k/100*Math.PI*2,z=e.z+rad*Math.sin(angle);
@@ -141,7 +158,7 @@ export function mountRipple(panel,index,signal,lifecycle){
     p.stroke();
    }
    if(age<2.2){
-    const s=projectAt(e.x,e.z);p.fillStyle='rgba(66,111,93,'+(.45*(1-smooth(age/2.2)))+')';
+    const s=projectAt(e.x,e.z);p.fillStyle=(darkAppearance()?'rgba(185,200,174,':'rgba(66,111,93,')+(.45*(1-smooth(age/2.2)))+')';
     p.beginPath();p.arc(s.x,s.y,1.5,0,Math.PI*2);p.fill();
    }
   }
@@ -380,6 +397,8 @@ export function mountRipple(panel,index,signal,lifecycle){
  }
  const onActivate=lifecycle?.onActivate??(start=>start(signal));
  function observePond(activeSignal){
+  const recolor=()=>{background(true);drawDisturbances(true);ringDraw()};
+  window.addEventListener('vivia-appearance-change',recolor,{signal:activeSignal});recolor();
   const ro=new ResizeObserver(()=>{if(!activeSignal.aborted){fit();resize()}});
   const io=new IntersectionObserver(es=>{if(activeSignal.aborted)return;visible=es.at(-1).isIntersecting;run()});
   document.addEventListener('visibilitychange',run,{signal:activeSignal});

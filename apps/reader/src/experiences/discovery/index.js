@@ -7,7 +7,7 @@ const discoveryCss=`
   .discovery-page{--accent:var(--vv-accent);display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:clamp(350px,calc(100svh - 310px),680px);padding:20px 22px 22px;border:1px solid var(--vv-rule);border-top:3px solid var(--accent);border-radius:var(--vds-interface-radius-panel,16px);background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 8%,var(--vv-paper)),var(--vv-paper) 78%);overflow-wrap:anywhere}
   .discovery-media:empty{display:none}.discovery-media{margin-top:12px}
   .discovery-media img{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(150px,24svh,250px);object-fit:contain;border-radius:3px}
-  .discovery-peer{--accent:color-mix(in srgb,#ab7934 75%,var(--vv-ink))}
+  .discovery-peer{--accent:var(--vv-candidate)}
   .discovery-tools,.discovery-controls,.discovery-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .discovery-controls{gap:4px}.discovery-tools small{font:600 12px/1.5 var(--vv-sans);color:var(--accent)}
   .discovery-controls output{color:var(--vv-subtle);font:12px/1.5 var(--vv-sans);font-variant-numeric:tabular-nums;margin-right:4px}

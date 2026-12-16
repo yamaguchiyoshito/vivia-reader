@@ -4,7 +4,8 @@ import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './lan
 import {buildGroundMaterial} from './ground.js?v=vds0150-landscape5';
 const pack=(r,g,b)=>((255<<24)|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const fog=d=>smooth((d-L.visibility.pathFogStart)/(L.visibility.pathFogEnd-L.visibility.pathFogStart));
-const worldColor=(color,d,light=1)=>{const a=fog(d);return pack(mix(color[0]*light,P.fog[0],a),mix(color[1]*light,P.fog[1],a),mix(color[2]*light,P.fog[2],a))};
+const NIGHT_SKY={...P,sky:[25,40,34],fog:[38,61,48],farHill:[48,70,56],groundShade:[29,46,37]};
+const worldColor=(color,d,light=1,palette=P)=>{const a=fog(d);return pack(mix(color[0]*light,palette.fog[0],a),mix(color[1]*light,palette.fog[1],a),mix(color[2]*light,palette.fog[2],a))};
 // Shared software depth buffer. Inverse camera-depth is affine across a projected triangle.
 export function rasterTriangle(buffer,depth,W,H,a,b,c,color){
  const area=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);if(Math.abs(area)<1e-7)return;
@@ -23,7 +24,7 @@ export function rasterTriangle(buffer,depth,W,H,a,b,c,color){
  }
 }
 // Use fixed world-space pigment and precomputed atmospheric coefficients.
-function sky(buffer,W,H,cam,world,light){
+function sky(buffer,W,H,cam,world,light,P){
  const horizon=H*S.horizonRatio,f=focal(W,H),far=colorMix(P.farHill,P.fog,.28),mid=colorMix(P.farHill,P.groundShade,.28);
  const rows=new Uint32Array(H),farRow=new Uint32Array(H),midRow=new Uint32Array(H);
  for(let y=0;y<H;y++){
@@ -46,7 +47,7 @@ function sky(buffer,W,H,cam,world,light){
   }
  }
 }
-function paintGround(buf,depth,W,H,cam,ground,light,quality){
+function paintGround(buf,depth,W,H,cam,ground,light,quality,P){
  const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),f=focal(W,H),{maskN:n,maskCell:cell,min,baked}=ground;
  const colX=new Float32Array(W),colZ=new Float32Array(W),mul=new Float32Array(256),fr=new Float32Array(256),fg=new Float32Array(256),fb=new Float32Array(256);
  const limit=L.visibility.pathFogEnd;
@@ -92,11 +93,12 @@ export function makeLandscapeRenderer(){
    frame={canvas,context,image,buf:new Uint32Array(image.data.buffer),depth:new Float32Array(W*H)};targets.set(id,frame);if(targets.size>5)targets.delete(targets.keys().next().value)}
   target=frame.canvas;ctx2=frame.context;img=frame.image;buf=frame.buf;depth=frame.depth;cache=null;
  }
- function render(ctx,w,h,cam,world,t,staticMode=false,moving=false){
+ function render(ctx,w,h,cam,world,t,staticMode=false,moving=false,dark=false){
+  const palette=dark?NIGHT_SKY:P;
   const started=performance.now();setup(w,h,moving&&!staticMode);if(worldRef!==world){worldRef=world;ground=buildGroundMaterial(world);tiles=terrainTiles(world.terrain);cache=null;terrainKey=null;terrainDepth=null}
-  const time=staticMode?0:Math.floor(t*4)/4,poseKey=[W,H,cam.x,cam.y,cam.z,cam.yaw].join(':'),key=poseKey+':'+time;
+  const time=staticMode?0:Math.floor(t*4)/4,poseKey=[W,H,cam.x,cam.y,cam.z,cam.yaw].join(':'),key=poseKey+':'+time+':'+dark;
   if(cache!==key){
-   cache=key;details=[];const light=.975+.023*Math.sin(time*Math.PI*2/510+world.phase),wind=windAt(time,world.seed);sky(buf,W,H,cam,world,light);
+   cache=key;details=[];const light=(.975+.023*Math.sin(time*Math.PI*2/510+world.phase))*(dark?.31:1),wind=windAt(time,world.seed);sky(buf,W,H,cam,world,dark?1:light,palette);
    const cos=Math.cos(cam.yaw),sin=Math.sin(cam.yaw),f=focal(W,H),horizon=H*S.horizonRatio;
    const transform=p=>{const x=p.x-cam.x,z=p.z-cam.z;return{x:x*cos-z*sin,y:p.y-cam.y,z:x*sin+z*cos}};
    const project=p=>p.screen??(p.screen={x:W/2+f*p.x/p.z,y:horizon-f*p.y/p.z,depth:p.z});
@@ -104,7 +106,7 @@ export function makeLandscapeRenderer(){
     if((a.z<S.nearPlane&&b.z<S.nearPlane&&c.z<S.nearPlane)||(a.z>S.visibleDepth&&b.z>S.visibleDepth&&c.z>S.visibleDepth))return;
     const t=W/(2*f);
     if((a.x < -a.z*t-1&&b.x < -b.z*t-1&&c.x < -c.z*t-1)||(a.x>a.z*t+1&&b.x>b.z*t+1&&c.x>c.z*t+1))return;
-    const shade=color===null?null:worldColor(color,(a.z+b.z+c.z)/3,light);
+    const shade=color===null?null:worldColor(color,(a.z+b.z+c.z)/3,light,palette);
     if(a.z>=S.nearPlane&&b.z>=S.nearPlane&&c.z>=S.nearPlane&&a.z<=S.visibleDepth&&b.z<=S.visibleDepth&&c.z<=S.visibleDepth){
      rasterTriangle(buf,depth,W,H,project(a),project(b),project(c),shade);return;
     }
@@ -149,7 +151,7 @@ export function makeLandscapeRenderer(){
    }
    // Shade the actual terrain surface by inverse projection. The road mask is a
    // union of connected strips on that surface, so junctions have no depth conflicts.
-   paintGround(buf,depth,W,H,cam,ground,light,quality);
+   paintGround(buf,depth,W,H,cam,ground,light,quality,palette);
    for(const m of world.opaqueMeshes){
     const b=m.bounds,center={x:(b.minX+b.maxX)/2,z:(b.minZ+b.maxZ)/2};
     if(distance(cam,center)>reach+5)continue;
@@ -182,7 +184,7 @@ export function makeLandscapeRenderer(){
    detailProjected.push({ps,depth:center.depth,color:tr.color})
   }
   detailProjected.sort((a,b)=>b.depth-a.depth);
-  for(const {ps,depth:d,color} of detailProjected){const a=fog(d),c=colorMix(color,P.fog,a);ctx.fillStyle='rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')';ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);ctx.lineTo(ps[1].x,ps[1].y);ctx.lineTo(ps[2].x,ps[2].y);ctx.closePath();ctx.fill()}
+  for(const {ps,depth:d,color} of detailProjected){const a=fog(d),c=colorMix(dark?color.map(v=>v*.31):color,palette.fog,a);ctx.fillStyle='rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')';ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);ctx.lineTo(ps[1].x,ps[1].y);ctx.lineTo(ps[2].x,ps[2].y);ctx.closePath();ctx.fill()}
   lastRenderMs=performance.now()-started;
  }
  function visible(w,h,p,tolerance=.025){
