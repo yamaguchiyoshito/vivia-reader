@@ -58,6 +58,8 @@ export const EXPERIENCES=freeze([
   experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
+  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky1'),catalog,
+    (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),

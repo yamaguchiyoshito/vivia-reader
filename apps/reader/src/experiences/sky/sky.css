@@ -1,0 +1,34 @@
+/* 星空: night material stays dark even when the surrounding interface is light. */
+.sky-scene{--sky-field:#101C16;--sky-paper:#192822;--sky-ink:#F1EEE5;--sky-muted:#B9C8AE;--sky-candidate:#C6AC73;--sky-rule:#465A4B;color:var(--sky-ink);background:var(--sky-field);border:1px solid var(--sky-rule);border-radius:var(--vds-interface-radius-panel);overflow:hidden}
+.sky-header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 18px;background:var(--sky-paper)}
+.sky-hint{font-size:13px;color:var(--sky-muted);margin:0}
+.sky-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sky-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--sky-muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sky-action:hover{color:var(--sky-ink);background:#263D30}
+.sky-scene :focus-visible{outline:2px solid var(--sky-candidate);outline-offset:2px}
+.sky-field{position:relative;isolation:isolate;height:clamp(336px,calc(100dvh - var(--vv-viewport-offset,135px) - 195px),680px);overflow:hidden;background:radial-gradient(ellipse at 26% 25%,#1c302a 0%,#101c16 53%,#0d1915 100%)}
+.sky-dust,.sky-stars,.sky-lines{position:absolute;inset:0;width:100%;height:100%}
+.sky-dust,.sky-lines{pointer-events:none}
+.sky-speck{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#F1EEE5}
+.sky-lines line{stroke:#C6AC73;stroke-opacity:.68;stroke-width:1;stroke-dasharray:3 6;stroke-linecap:round}
+.sky-star{position:absolute;display:grid;place-items:center;width:44px;height:44px;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--sky-ink)}
+.sky-dot{width:var(--point);height:var(--point);border-radius:50%;background:var(--sky-ink);opacity:var(--glimmer);box-shadow:0 0 7px rgba(241,238,229,.42)}
+.sky-star[aria-pressed=true] .sky-dot{width:6px;height:6px;opacity:1;box-shadow:0 0 0 7px #b9c8ae19,0 0 12px #F1EEE5}
+.sky-star.sky-current .sky-dot{box-shadow:0 0 0 6px #c6ac7333,0 0 0 7px #C6AC73,0 0 14px #F1EEE5}
+.sky-candidate .sky-dot{box-shadow:0 0 0 5px #c6ac7333,0 0 0 6px #C6AC73;opacity:1}
+.sky-star-label{position:absolute;z-index:2;left:34px;top:-8px;max-width:clamp(100px,22vw,260px);width:max-content;overflow-wrap:anywhere;text-align:left;padding:4px 7px;background:#192822ef;border-radius:4px;font:400 12px/1.5 var(--vv-serif);visibility:hidden;pointer-events:none}
+.sky-star.label-left .sky-star-label{left:auto;right:34px}
+.sky-star:hover,.sky-star:focus-visible,.sky-star.sky-current{z-index:2}
+.sky-star:hover .sky-dot,.sky-star:focus-visible .sky-dot{outline:1px solid var(--sky-muted);outline-offset:5px}
+@media(hover:hover){.sky-star:hover .sky-star-label{visibility:visible}}
+.sky-star:focus-visible .sky-star-label,.sky-star.sky-current .sky-star-label{visibility:visible}
+.sky-hollow{position:absolute;width:10px;height:10px;border:1px solid var(--sky-candidate);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.sky-dock{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:14px 20px;background:var(--sky-paper);min-height:136px}
+.sky-detail,.sky-next{min-width:0}
+.sky-title{font:400 18px/1.5 var(--vv-serif);margin:0 0 5px;overflow-wrap:anywhere}
+.sky-excerpt,.sky-candidate-text,.sky-hollow-text{font-size:13px;line-height:1.6;color:var(--sky-muted);margin:0;overflow-wrap:anywhere}
+.sky-candidate-text,.sky-hollow-text{color:var(--sky-candidate)}
+.sky-read{padding-left:0}
+.sky-scene [hidden]{display:none!important}
+@media(max-width:680px){.sky-header{padding:6px 9px}.sky-hint{font-size:11px;max-width:150px}.sky-tools{gap:0}.sky-action{font-size:12px;padding-inline:8px}.sky-field{height:clamp(348px,calc(100dvh - var(--vv-viewport-offset,185px) - 180px),530px)}.sky-dock{grid-template-columns:1fr;gap:0;padding:12px;min-height:112px}.sky-title{font-size:16px}.sky-next:empty{display:none}.sky-star-label{max-width:110px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.sky-scene *{scroll-behavior:auto}}

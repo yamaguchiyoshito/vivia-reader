@@ -1,7 +1,7 @@
 name: Diurnal environment preview
 on:
   push:
-    branches: ['diurnal-environment-preview-20261216']
+    branches: ['diurnal-environment-preview-20261216', 'sky-experience-preview-20261216']
   workflow_dispatch:
 permissions:
   contents: read

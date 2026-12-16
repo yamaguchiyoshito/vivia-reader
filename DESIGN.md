@@ -186,9 +186,18 @@ Owner explicitly requested Pages publication. Candidate 9626525313d1a189bfc422b8
 
 Proposal source: [Diurnal Environment / Day–Night design rules](https://github.com/yamaguchiyoshito/vivia-design-system/pull/2), revision `b795264387646f5929701ff121af83244b48d61b`. Do not identify this candidate with an already released VDS version.
 
-- Day: 試読、路線、地図、書架、道筋、浮島、発見、観測. Night: 試読、散策、雨景、波紋、波際. All twelve existing route IDs remain addressable.
+- Day: 試読、路線、地図、書架、道筋、浮島、発見、観測. Night: 試読、散策、雨景、波紋、波際、星空. All twelve prior route IDs remain addressable; 星空 adds #sky.
 - The environment controls affordances and the initial illumination. Appearance (auto/light/dark) is independent; changing it does not change the tab or article. Day defaults to light and night to dark.
 - Shared reading is a bridge; the same mounted article remains. An incompatible experience is suspended and the last visited exclusive destination of the target environment is restored (defaults: 地図 / 雨景). Direct exclusive hashes set their appropriate environment. History restores the environment for shared routes.
 - Palette is inherited by CSS surfaces and used in material-specific canvas rendering: dark field `#101C16`, paper `#192822`, raised `#263D30`, ink `#F1EEE5`, muted `#B9C8AE`, focus `#C6AC73`. Existing light roles, serif/sans roles, source links, actions and geometry remain. No blanket filter, inversion or text transition.
-- This is the first candidate for navigation and illumination. Do not introduce unimplemented future motifs, association inference, automatic time/location sensing or new storage of article contents. The existing models and explicit provenance remain authoritative.
+- This is the first candidate for navigation and illumination. Do not introduce unimplemented future motifs or unverified association inference, automatic time/location sensing or new storage of article contents. The existing models and explicit provenance remain authoritative.
 - Review: dedicated branch-only static artifact and desktop/mobile screenshots via `diurnal-preview.yml`. No Pages deployment.
+
+
+## 星空 — temporary recognition (candidate)
+
+- Night-exclusive `#sky`. The aim is not to produce knowledge records, but to change the observer's reading of existing knowledge. The field uses the night material even under an explicit light interface preference.
+- Use the public trial-reading catalog; 18 article stars per sampled sky, up to 23 when other articles emerge. Decorative dust is non-interactive; random position, initial size and light are not measures of similarity, popularity or value. Reveal titles on focus/hover/current selection. Use 44 px targets and native keyboard-operable buttons.
+- Sequential selections alone create fine dashed gold lines, an observer's provisional interpretation. No links are silently asserted by proximity. The third star is a real article candidate: both endpoint links first, one endpoint link second, chance otherwise. Explicitly distinguish these cases; no AI-generated interpretation.
+- The reserved hollow star signifies a not-yet-articulated recognition; set it only by user action after two article selections. No naming, editing, completion, sharing, or save. Reset, changing sky, leaving the tab or reloading erases the constellation. Trial-reading links use the existing direct article route.
+- Fixed scene (no forced animation or adaptation delay). Dark field #101C16, material #192822, ink #F1EEE5, muted #B9C8AE, candidate #C6AC73. Reduced motion needs no alternate content; responsive grid changes only positions. Existing environment and appearance rules are unchanged.

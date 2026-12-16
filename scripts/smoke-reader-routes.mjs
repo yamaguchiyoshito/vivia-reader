@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,5);
+      assert.equal((await tabs()).length,6);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -117,7 +117,7 @@ try{
       assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
       await page.locator('#appearance-choice').selectOption('light');
-      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,5);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,6);
       await page.locator('#appearance-choice').selectOption('auto');
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -130,7 +130,48 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:5,retained:true,override:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:6,retained:true,override:true,history:true}));
+    }finally{await page.close()}
+  }
+  // Sky is a temporary recognition state, never a saved constellation.
+  for(const width of [390,1440]){
+    const {page,errors,requests}=await createPage(width);
+    try{
+      await page.goto(base+'/#sky');await ready(page,entry('sky'));
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      const field=page.locator('#sky .sky-field'),stars=field.locator('.sky-star');
+      assert.ok(await stars.count()>=3);
+      const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
+      const before=await storage();
+      await page.screenshot({path:'review-diurnal/sky-initial-'+width+'.png'});
+      // Keyboard and pointer share exactly the same selection action.
+      await stars.nth(0).focus();await page.keyboard.press('Enter');
+      await stars.nth(1).click();
+      assert.equal(await field.locator('.sky-lines line').count(),1);
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),2);
+      assert.ok(await page.locator('#sky .sky-candidate-text').textContent());
+      await page.getByRole('button',{name:'余白に星を置く'}).click();
+      assert.equal(await field.locator('.sky-lines line').count(),3);
+      assert.ok(await field.locator('.sky-hollow').isVisible());
+      await page.getByRole('button',{name:'第三の星を選ぶ'}).click();
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),3);
+      await page.waitForFunction(()=>!document.querySelector('#sky .sky-excerpt').textContent.includes('読み込み中'));
+      assert.equal(await storage(),before,'Sky must not persist its selection or lines');
+      await page.screenshot({path:'review-diurnal/sky-connected-'+width+'.png'});
+      const read=page.locator('#sky .sky-read');
+      const href=await read.getAttribute('href'),title=await page.locator('#sky .sky-title').textContent();
+      assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
+      await read.click();await ready(page,entry('shidoku'));
+      assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),title);
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      await page.locator('#link-sky').click();await ready(page,entry('sky'));
+      assert.equal(await page.locator('#sky .sky-lines line').count(),0);
+      assert.equal(await page.locator('#sky .sky-star[aria-pressed=true]').count(),0);
+      await page.locator('#link-sky').click();
+      await page.locator('[data-environment-choice=day]').click();await ready(page,entry('map'));
+      assert.equal(await page.locator('#link-sky').isVisible(),false);
+      assert.deepEqual(errors,[]);
+      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

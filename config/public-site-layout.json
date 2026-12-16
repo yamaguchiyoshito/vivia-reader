@@ -59,7 +59,10 @@
     "packages/knowledge/fragments/index.js": "fragments.js",
     "packages/knowledge/seeds/model.js": "seed-model.js",
     "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js",
-    "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js"
+    "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
+    "apps/reader/src/experiences/sky/index.js": "sky.js",
+    "apps/reader/src/experiences/sky/model.js": "sky-model.js",
+    "apps/reader/src/experiences/sky/sky.css": "sky.css"
   },
   "trees": [
     {
@@ -523,8 +526,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -617,12 +620,22 @@
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1",
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
+      },
+      {
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky1",
+        "publishedSpecifier": "./sky.js?v=sky1"
       }
     ],
     "apps/reader/src/data/articles.js": [
       {
         "sourceSpecifier": "./resources.js?v=r04c1",
         "publishedSpecifier": "./reader-resources.js?v=r04c1"
+      }
+    ],
+    "apps/reader/src/experiences/sky/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=sky1",
+        "publishedSpecifier": "./sky-model.js?v=sky1"
       }
     ]
   }

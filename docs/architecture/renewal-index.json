@@ -146,6 +146,19 @@
         "pie/",
         "tests/pie-formation.test.mjs"
       ]
+    },
+    {
+      "id": "READER-DESIGN",
+      "path": "DESIGN.md",
+      "status": "active",
+      "kind": "rule",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "REN-DOC"
+      ],
+      "scope": [
+        "apps/reader/"
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e9eee3">
-<meta name="description" content="vivia. の記事を、一節、路線図、島の地図、散策、雨景、波紋、波際、投瓶、書架、道筋、浮島、発見から読む。">
+<meta name="description" content="vivia. の記事を、一節、路線図、島の地図、散策、雨景、波紋、波際、星空、書架、道筋、浮島、発見から読む。">
 <title>vivia. 閲覧版</title>
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./vds-interface.css?v=020">
@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="./world.css?v=vds090-full1-diurnal2">
 <link rel="stylesheet" href="./shoreline.css?v=vds0200-memory1">
 <link rel="stylesheet" href="./wandering.css?v=vds0150-landscape5">
-<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2"></script>
+<link rel="stylesheet" href="./sky.css?v=sky1">
+<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2-sky1"></script>
 </head>
 <body data-system="interface">
 <header class="masthead">
@@ -37,6 +38,7 @@
       <a href="#rain" id="link-rain" data-environment="night" hidden aria-controls="rain">雨景</a>
       <a href="#ripple" id="link-ripple" data-environment="night" hidden aria-controls="ripple">波紋</a>
       <a href="#shoreline" id="link-shoreline" data-environment="night" hidden aria-controls="shoreline">波際</a>
+      <a href="#sky" id="link-sky" data-environment="night" hidden aria-controls="sky">星空</a>
       <a href="#shoka" id="link-shoka" data-environment="day" aria-controls="shoka">書架</a>
       <a href="#trail" id="link-trail" data-environment="day" aria-controls="trail">道筋</a>
       <a href="#islands" id="link-islands" data-environment="day" aria-controls="islands">浮島</a>
@@ -54,6 +56,7 @@
   <section id="rain" aria-labelledby="link-rain" hidden></section>
   <section id="ripple" aria-labelledby="link-ripple" hidden></section>
   <section id="shoreline" aria-labelledby="link-shoreline" hidden></section>
+  <section id="sky" aria-labelledby="link-sky" hidden></section>
   <section id="shoka" aria-labelledby="link-shoka" hidden></section>
   <section id="trail" aria-labelledby="link-trail" hidden></section>
   <section id="islands" aria-labelledby="link-islands" hidden></section>
