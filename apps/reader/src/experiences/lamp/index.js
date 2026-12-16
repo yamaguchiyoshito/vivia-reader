@@ -1,6 +1,6 @@
-import {createCity,hitTargets,windowRect,viewBounds} from './model.js?v=lamp1';
-import {createLampRenderer} from './renderer.js?v=lamp1';
-import {mountLampClock} from './motion.js?v=lamp1';
+import {createCity,hitTargets,windowRect,viewBounds} from './model.js?v=lamp2';
+import {createLampRenderer} from './renderer.js?v=lamp2';
+import {mountLampClock} from './motion.js?v=lamp2';
 
 // A document retains the same rooms and article mapping. No storage or transmission.
 const memory={seed:Math.floor(Math.random()*2**32),activeMs:0,world:null};

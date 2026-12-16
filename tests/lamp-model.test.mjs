@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCity, sampleRoom, initialPhase, hitTargets, viewBounds, LAMP} from '../apps/reader/src/experiences/lamp/model.js';
+import {createCity, sampleRoom, initialPhase, hitTargets, viewBounds, LAMP, windowRect, isObscured, skyline, facadeWindows} from '../apps/reader/src/experiences/lamp/model.js';
 const pages=Array.from({length:60},(_,i)=>({id:i.toString(16).padStart(24,'0'),title:'記事'+i}));
 test('30 independent fixed windows; identity is deterministic and viewport independent',()=>{
   const city=createCity(324,pages); assert.equal(city.rooms.length,LAMP.windows);
@@ -39,4 +39,18 @@ test('single rises and falls with local ceiling-to-desk overlap, no breathing',(
   assert.equal(at(121080).ceiling,.5);assert.equal(at(121160).ceiling,0);assert.equal(at(121160).desk,1);
   assert.equal(at(240000).desk,1);assert.equal(at(240080).desk,.5);assert.equal(at(240160).desk,0);
   assert.equal(at(240160).lit,false);assert.equal(at(240160).transitioning,false);
+});
+
+test('distant city has four architectural layers and small unobscured source windows',()=>{
+  const city=createCity(324,pages);
+  assert.equal(LAMP.eye,62);assert.equal(city.buildings.length,89);
+  assert.deepEqual([...new Set(city.buildings.map(b=>b.layer))],[0,1,2,3]);
+  assert.ok(city.buildings.every(b=>b.z>=180&&b.z<=1160));
+  assert.deepEqual(city.buildings,skyline());
+  assert.ok(city.buildings.reduce((n,b)=>n+facadeWindows(b).length,0)>20000);
+  assert.deepEqual(createCity(100,pages).rooms.map(r=>r.key),city.rooms.map(r=>r.key));
+  for(const room of city.rooms){
+    assert.ok(room.z>=240&&room.z<=620);assert.equal(isObscured(room,city.buildings),false);
+    const r=windowRect(room,1440,850);assert.ok(r.w>=2&&r.w<=11);assert.ok(r.h<=11);
+  }
 });

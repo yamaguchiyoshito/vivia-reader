@@ -538,8 +538,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -642,8 +642,8 @@
         "publishedSpecifier": "./fog.js?v=situated2"
       },
       {
-        "sourceSpecifier": "../experiences/lamp/index.js?v=lamp1",
-        "publishedSpecifier": "./lamp.js?v=lamp1"
+        "sourceSpecifier": "../experiences/lamp/index.js?v=lamp2",
+        "publishedSpecifier": "./lamp.js?v=lamp2"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -700,22 +700,22 @@
     ],
     "apps/reader/src/experiences/lamp/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=lamp1",
-        "publishedSpecifier": "./lamp-model.js?v=lamp1"
+        "sourceSpecifier": "./model.js?v=lamp2",
+        "publishedSpecifier": "./lamp-model.js?v=lamp2"
       },
       {
-        "sourceSpecifier": "./renderer.js?v=lamp1",
-        "publishedSpecifier": "./lamp-renderer.js?v=lamp1"
+        "sourceSpecifier": "./renderer.js?v=lamp2",
+        "publishedSpecifier": "./lamp-renderer.js?v=lamp2"
       },
       {
-        "sourceSpecifier": "./motion.js?v=lamp1",
-        "publishedSpecifier": "./lamp-motion.js?v=lamp1"
+        "sourceSpecifier": "./motion.js?v=lamp2",
+        "publishedSpecifier": "./lamp-motion.js?v=lamp2"
       }
     ],
     "apps/reader/src/experiences/lamp/renderer.js": [
       {
-        "sourceSpecifier": "./model.js?v=lamp1",
-        "publishedSpecifier": "./lamp-model.js?v=lamp1"
+        "sourceSpecifier": "./model.js?v=lamp2",
+        "publishedSpecifier": "./lamp-model.js?v=lamp2"
       }
     ],
     "apps/reader/src/experiences/lamp/motion.js": [
@@ -724,8 +724,8 @@
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
       {
-        "sourceSpecifier": "./model.js?v=lamp1",
-        "publishedSpecifier": "./lamp-model.js?v=lamp1"
+        "sourceSpecifier": "./model.js?v=lamp2",
+        "publishedSpecifier": "./lamp-model.js?v=lamp2"
       }
     ]
   }

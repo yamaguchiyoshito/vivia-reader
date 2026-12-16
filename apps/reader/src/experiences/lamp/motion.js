@@ -1,5 +1,5 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sampleRoom} from './model.js?v=lamp1';
+import {sampleRoom} from './model.js?v=lamp2';
 // Idle windows do not need continuous RAF. Use one next-event wake and shared frames during edges.
 export function mountLampClock(scene,world,memory,signal,policy,paint){
   const reduced=matchMedia('(prefers-reduced-motion:reduce)'),frames=frameScheduler.client('lamp',signal);
