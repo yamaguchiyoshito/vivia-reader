@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,6);
+      assert.equal((await tabs()).length,7);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -117,7 +117,7 @@ try{
       assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
       await page.locator('#appearance-choice').selectOption('light');
-      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,6);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,7);
       await page.locator('#appearance-choice').selectOption('auto');
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -130,7 +130,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:6,retained:true,override:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,override:true,history:true}));
     }finally{await page.close()}
   }
   // Sky is a temporary recognition state, never a saved constellation.
@@ -172,6 +172,79 @@ try{
       assert.equal(await page.locator('#link-sky').isVisible(),false);
       assert.deepEqual(errors,[]);
       console.log('READER_SKY '+JSON.stringify({width,keyboard:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
+    }finally{await page.close()}
+  }
+  // Fog reveals original context in either direction without persisting it.
+  for(const width of [390,1440]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      const scene=page.locator('#fog .fog-scene'),pockets=scene.locator('.fog-pocket');
+      await pockets.first().waitFor({state:'visible'});assert.ok(await pockets.count()>=3);
+      const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
+      const before=await storage(),fragment=await pockets.first().textContent();
+      await page.screenshot({path:'review-diurnal/fog-overview-'+width+'.png'});
+      await pockets.first().focus();await page.keyboard.press('Enter');
+      assert.equal(await scene.locator('.fog-fragment').textContent(),fragment);
+      assert.equal(await scene.getAttribute('data-fog-phase'),'focus');
+      assert.equal(await scene.locator('.fog-title').textContent(),'');
+      assert.equal(await scene.locator('.fog-before .fog-context-text').textContent(),'');
+      assert.equal(await scene.locator('.fog-after .fog-context-text').textContent(),'');
+      await page.screenshot({path:'review-diurnal/fog-focus-'+width+'.png'});
+      // Reveal AFTER first, then BEFORE; retreat only the last disclosure.
+      await scene.getByRole('button',{name:'後の文脈へ'}).click();
+      assert.ok(await scene.locator('.fog-after .fog-context-text').textContent());
+      assert.equal(await scene.locator('.fog-before .fog-context-text').textContent(),'');
+      await scene.getByRole('button',{name:'前の文脈へ'}).click();
+      assert.equal(await scene.getAttribute('data-fog-phase'),'outline');
+      await page.screenshot({path:'review-diurnal/fog-context-'+width+'.png'});
+      await scene.getByRole('button',{name:'離れる'}).click();
+      assert.equal(await scene.locator('.fog-before .fog-context-text').textContent(),'');
+      assert.ok(await scene.locator('.fog-after .fog-context-text').textContent());
+      await scene.getByRole('button',{name:'霧を晴らす'}).click();
+      assert.equal(await scene.getAttribute('data-fog-phase'),'clear');
+      const title=await scene.locator('.fog-title').textContent(),href=await scene.locator('.fog-read').getAttribute('href');
+      assert.ok(title);assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
+      assert.match(await scene.getByRole('link',{name:'元の記事'}).getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+      assert.equal(await storage(),before,'Fog must not persist its disclosure state');
+      assert.ok(await scene.locator('.fog-field').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await page.screenshot({path:'review-diurnal/fog-clear-'+width+'.png'});
+      await scene.locator('.fog-read').click();await ready(page,entry('shidoku'));
+      assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),title);
+      await page.locator('#link-fog').click();await ready(page,entry('fog'));await pockets.first().waitFor({state:'visible'});
+      assert.equal(await scene.getAttribute('data-fog-phase'),'overview');
+      // Direct clear from a fresh focus must not require either context step.
+      await pockets.first().click();await scene.getByRole('button',{name:'霧を晴らす'}).click();
+      assert.equal(await scene.getAttribute('data-fog-phase'),'clear');
+      await scene.getByRole('button',{name:'別の霧'}).click();await pockets.first().waitFor({state:'visible'});
+      assert.equal(await scene.getAttribute('data-fog-phase'),'overview');
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG '+JSON.stringify({width,keyboard:true,directionalContext:true,retreat:true,immediateClear:true,trialReading:true,persistence:false,resetOnExit:true}));
+    }finally{await page.close()}
+  }
+  // Ambient fog has an activation-scoped visible clock and shared frame client.
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.goto(base+'/#fog');await ready(page,entry('fog'));
+      const scene=page.locator('#fog .fog-scene'),canvas=scene.locator('canvas'),pocket=scene.locator('.fog-pocket').first();
+      await pocket.waitFor({state:'visible'});
+      await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
+      await pocket.click();await scene.getByRole('button',{name:'前の文脈へ'}).click();await scene.getByRole('button',{name:'離れる'}).click();
+      assert.equal(await scene.getAttribute('data-fog-phase'),'focus','No animation-completion gate');
+      await scene.getByRole('button',{name:'霧の動きを止める'}).click();
+      const paused=await canvas.getAttribute('data-fog-time');
+      await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
+      await scene.getByRole('button',{name:'霧を動かす'}).click();
+      await page.waitForFunction(n=>Number(document.querySelector('#fog canvas').dataset.fogTime)>n,Number(paused));
+      const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      const stopped=await owner();assert.equal(stopped.pending,0);
+      await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
+      assert.deepEqual(errors,[]);
+      console.log('READER_FOG_MOTION '+JSON.stringify({interruptible:true,pausedTimeFrozen:true,hiddenFrames:0}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

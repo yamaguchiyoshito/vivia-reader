@@ -62,7 +62,11 @@
     "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
     "apps/reader/src/experiences/sky/index.js": "sky.js",
     "apps/reader/src/experiences/sky/model.js": "sky-model.js",
-    "apps/reader/src/experiences/sky/sky.css": "sky.css"
+    "apps/reader/src/experiences/sky/sky.css": "sky.css",
+    "apps/reader/src/experiences/fog/index.js": "fog.js",
+    "apps/reader/src/experiences/fog/model.js": "fog-model.js",
+    "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
+    "apps/reader/src/experiences/fog/fog.css": "fog.css"
   },
   "trees": [
     {
@@ -526,8 +530,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-fog1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-fog1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -624,6 +628,10 @@
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky2",
         "publishedSpecifier": "./sky.js?v=sky2"
+      },
+      {
+        "sourceSpecifier": "../experiences/fog/index.js?v=fog1",
+        "publishedSpecifier": "./fog.js?v=fog1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -636,6 +644,22 @@
       {
         "sourceSpecifier": "./model.js?v=sky2",
         "publishedSpecifier": "./sky-model.js?v=sky2"
+      }
+    ],
+    "apps/reader/src/experiences/fog/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=fog1",
+        "publishedSpecifier": "./fog-model.js?v=fog1"
+      },
+      {
+        "sourceSpecifier": "./motion.js?v=fog1",
+        "publishedSpecifier": "./fog-motion.js?v=fog1"
+      }
+    ],
+    "apps/reader/src/experiences/fog/motion.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ]
   }
