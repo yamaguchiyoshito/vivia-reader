@@ -8,13 +8,13 @@
 <title>vivia. 閲覧版</title>
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./vds-interface.css?v=020">
-<link rel="stylesheet" href="./style.css?v=vds020-diurnal1">
+<link rel="stylesheet" href="./style.css?v=vds020-diurnal1-situated1">
 <link rel="stylesheet" href="./world.css?v=vds090-full1-diurnal2">
 <link rel="stylesheet" href="./shoreline.css?v=vds0200-memory1">
 <link rel="stylesheet" href="./wandering.css?v=vds0150-landscape5">
 <link rel="stylesheet" href="./sky.css?v=sky2">
-<link rel="stylesheet" href="./fog.css?v=fog1">
-<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2-sky2-fog1"></script>
+<link rel="stylesheet" href="./fog.css?v=situated1">
+<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2-sky2-situated1"></script>
 </head>
 <body data-system="interface">
 <header class="masthead">
@@ -25,11 +25,11 @@
         <button type="button" data-environment-choice="day" aria-pressed="true">昼</button>
         <button type="button" data-environment-choice="night" aria-pressed="false">夜</button>
       </div>
-      <label class="appearance-label"><span>外観</span><select id="appearance-choice">
+      <details id="appearance-settings" class="appearance-settings"><summary>外観</summary><div class="appearance-menu"><label class="appearance-label"><span>配色</span><select id="appearance-choice">
         <option value="auto">環境に合わせる</option>
         <option value="light">明色</option>
         <option value="dark">暗色</option>
-      </select></label>
+      </select></label><label id="fog-motion-setting" hidden><input id="fog-motion-choice" type="checkbox" checked>霧の動き</label></div></details>
     </div>
     <nav class="tabs" aria-label="知識の探索方法">
       <a href="#shidoku" id="link-shidoku" aria-current="page" data-environment="shared" aria-controls="shidoku">試読</a>

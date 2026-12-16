@@ -66,7 +66,9 @@
     "apps/reader/src/experiences/fog/index.js": "fog.js",
     "apps/reader/src/experiences/fog/model.js": "fog-model.js",
     "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
-    "apps/reader/src/experiences/fog/fog.css": "fog.css"
+    "apps/reader/src/experiences/fog/fog.css": "fog.css",
+    "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
+    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js"
   },
   "trees": [
     {
@@ -530,8 +532,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-fog1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-fog1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -630,8 +632,8 @@
         "publishedSpecifier": "./sky.js?v=sky2"
       },
       {
-        "sourceSpecifier": "../experiences/fog/index.js?v=fog1",
-        "publishedSpecifier": "./fog.js?v=fog1"
+        "sourceSpecifier": "../experiences/fog/index.js?v=situated1",
+        "publishedSpecifier": "./fog.js?v=situated1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -648,18 +650,32 @@
     ],
     "apps/reader/src/experiences/fog/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=fog1",
-        "publishedSpecifier": "./fog-model.js?v=fog1"
+        "sourceSpecifier": "./model.js?v=situated1",
+        "publishedSpecifier": "./fog-model.js?v=situated1"
       },
       {
-        "sourceSpecifier": "./motion.js?v=fog1",
-        "publishedSpecifier": "./fog-motion.js?v=fog1"
+        "sourceSpecifier": "./motion.js?v=situated1",
+        "publishedSpecifier": "./fog-motion.js?v=situated1"
       }
     ],
     "apps/reader/src/experiences/fog/motion.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./volume-model.js?v=situated1",
+        "publishedSpecifier": "./fog-volume-model.js?v=situated1"
+      },
+      {
+        "sourceSpecifier": "./volume-renderer.js?v=situated1",
+        "publishedSpecifier": "./fog-volume-renderer.js?v=situated1"
+      }
+    ],
+    "apps/reader/src/experiences/fog/volume-renderer.js": [
+      {
+        "sourceSpecifier": "./volume-model.js?v=situated1",
+        "publishedSpecifier": "./fog-volume-model.js?v=situated1"
       }
     ]
   }
