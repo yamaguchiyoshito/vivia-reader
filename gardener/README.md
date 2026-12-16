@@ -38,10 +38,38 @@ The test-only frozen all-pairs analyzer is pinned to 3f249e29e27097024a2f654b5cb
 - 順位は tangled 優先、次に短い順、次にID順。出力は上位40件、総数は `metrics` に残す。列挙上限（5000件・長さ8）に達した場合は `enumerationTruncated`・`lengthLimited` が true になる。
 - 同名タイトルが複数ある場合はどの層でも解決しない。
 
-これは構造上の代理であり、階層を越える自己言及（ストレンジループ）であることの意味的な証明ではない。階層シフトの向きと反転の検出は、リンク行の文脈がSeedから取れる辺が少ないため未実装。
+これは構造上の代理であり、階層を越える自己言及（ストレンジループ）であることの意味的な証明ではない。階層シフトの向きと反転は決定論的には検出せず、下記の意味評価の提案から受け取る。
 
 特化層は記事数×一意タイトル数の部分文字列判定であり、記事数に対して二次。
 
 実行: `node --test tests/knowledge-loops.test.mjs`、`node scripts/knowledge-loops.mjs editorial/seed-state.json gardener`。
 
 Knowledge Gardenerのワークフローが本体の直後に実行し、`gardener/loops.json` を同じ `gardener` writerの出力として永続化する。出力は入力と実装だけで決まるためreceiptは持たず、既存ファイルとバイト一致なら `decision=reuse` で書き込まない。本体とループ観測のどちらかが `analyze` のときだけartifact生成と永続化を行う。コミットはmainの定期・手動実行のみ。
+
+## Loop semantic evaluation
+
+`scripts/loop-evaluation.mjs` はモデルを実行しない。外部の評価者（定期実行のChatGPT等）に渡す根拠パケットを作り、返ってきた提案を現在の公開ソースに照合する。受理した評価はすべて仮説であり、本人の評価（採用・保留・既知・棄却）でも公開の承認でもない。
+
+- `brief`: 各閉路の記事・ステップ・種子文（記事ごと最大12文。他の構成記事のタイトルを含む文、句法分類のある文、原文順の順）と `binding` を出力する。`binding` は閉路の形と構成記事の本文ハッシュに結び付く。
+- `validate`: 提案ファイルを検証し、受理した評価と、理由付きの却下一覧を出力する。
+
+提案ファイルの契約:
+
+| 項目 | 内容 |
+|---|---|
+| ファイル | `schema_version=1`、`producer={name,model_version,prompt_version}`、`proposed_at`（UTC ISO）、`evaluations` |
+| 評価 | `loop`、`binding`、`operation`（その閉路をたどると説明・生成・移植・問い直しできること）、`steps` |
+| ステップ | 閉路のステップと同じ順。`from`、`to`、`shift`（`up`: 参照先の方が一般・抽象、`down`: 具体、`lateral`: 同水準または判断不能）、`inverts`（参照元が参照先の主張を否定・反転する）、`anchor`、`explanation` |
+| アンカー | `{seed_id,quote}`。種子はそのステップの両端の記事のいずれかに属し、現在の本文ハッシュと一致し、`quote` は種子文の部分文字列（4文字以上）。`null` は `shift=lateral` かつ `inverts=false` のときだけ |
+
+契約に従わないファイルは全体を拒否する。未知の閉路、古い `binding`、根拠と一致しないアンカーは評価単位で却下し、理由を残す。余分なキー（判定・採否など）は受け付けない。
+
+受理した評価からコードが次を計算する。
+
+- `levelCirculation`: 一周の `shift` の和（up=+1、down=−1）。0でなければ、各ステップの階層判断を単一の階層で説明できない（`level-crossing`）。
+- `inversions`: 反転ステップ数。奇数なら一周すると主張が否定されて戻る（`inverting`）。
+- どちらでもなければ `feedback`。
+
+根拠は種子文だけであり、本文全体の読解ではない。種子文のない記事を含むステップは `lateral` にしかできない。
+
+実行: `node --test tests/loop-evaluation.test.mjs`、`node scripts/loop-evaluation.mjs brief editorial/seed-state.json <brief.json>`、`node scripts/loop-evaluation.mjs validate editorial/seed-state.json <proposals.json> [<evaluated.json>]`。briefと評価結果はリポジトリに保存せず、定期実行にも配線していない。
