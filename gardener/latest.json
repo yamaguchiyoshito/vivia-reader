@@ -1,31 +1,72 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797457411,
+  "sourceAsOf": 1797472205,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 944,
-    "directedEdges": 295,
-    "isolated": 648,
-    "components": 691,
+    "articles": 949,
+    "directedEdges": 305,
+    "isolated": 644,
+    "components": 687,
     "largestComponent": 86,
-    "unresolvedReferences": 118
+    "unresolvedReferences": 126
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797413594,
+    "previousAsOf": 1797457411,
     "added": [
-      "6b227fa11e3b078761f13d0a",
-      "6b22805a1eca1b1fbd63c844",
-      "6b22854e74ea6064b91de6e5",
-      "6b2286fe9f951852bd5f06d7",
-      "6b228801e4a2babe8bb5f72b",
-      "6b22897d4cd626af67232505",
-      "6b228a261062f9f6b0f10442"
+      "6b23125c27402d93d18bf7a2",
+      "6b23152fca91ba7f7c047b6f",
+      "6b2315e27626cc33876add7b",
+      "6b23165a7a6089bcb193c409",
+      "6b231ad8f42cd81ddf774d20"
     ],
     "removed": [],
-    "changed": [],
-    "edgesAdded": [],
+    "changed": [
+      "6b22805a1eca1b1fbd63c844"
+    ],
+    "edgesAdded": [
+      [
+        "6b23125c27402d93d18bf7a2",
+        "6b217be4e8d2bb11d61bca47"
+      ],
+      [
+        "6b23125c27402d93d18bf7a2",
+        "6b227fa11e3b078761f13d0a"
+      ],
+      [
+        "6b23125c27402d93d18bf7a2",
+        "6b22805a1eca1b1fbd63c844"
+      ],
+      [
+        "6b2315e27626cc33876add7b",
+        "6b10d91c3926ebc252727779"
+      ],
+      [
+        "6b2315e27626cc33876add7b",
+        "6b1538c59ae244ce7f50a9e3"
+      ],
+      [
+        "6b2315e27626cc33876add7b",
+        "6b214a92fdc863b36bec838d"
+      ],
+      [
+        "6b2315e27626cc33876add7b",
+        "6b2172f906bdb7c37affd46a"
+      ],
+      [
+        "6b23165a7a6089bcb193c409",
+        "6b17fefc8a3c3ad4c606d8f9"
+      ],
+      [
+        "6b23165a7a6089bcb193c409",
+        "6b1cad0995722818c72d7f65"
+      ],
+      [
+        "6b23165a7a6089bcb193c409",
+        "6b1cb8041d4d8673dc868775"
+      ]
+    ],
     "edgesRemoved": []
   },
   "candidates": {
@@ -146,9 +187,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.42,
+        "lexicalSimilarity": 0.419,
         "structuralBand": "disconnected",
-        "score": 0.623
+        "score": 0.622
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -197,7 +238,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.372,
+        "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
         "score": 0.592
       },
@@ -312,7 +353,7 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.333,
+        "lexicalSimilarity": 0.334,
         "structuralBand": "disconnected",
         "score": 0.567
       },
@@ -443,7 +484,7 @@
         ],
         "lexicalSimilarity": 0.459,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.548
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
@@ -464,36 +505,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.455,
+        "lexicalSimilarity": 0.457,
         "structuralBand": "disconnected",
-        "score": 0.546
-      },
-      {
-        "id": "[\"6b1538c59ae244ce7f50a9e3\",\"6b2186487e4d86977c5ff221\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1538c59ae244ce7f50a9e3",
-            "title": "UI探索",
-            "updated": 1796553155
-          },
-          {
-            "id": "6b2186487e4d86977c5ff221",
-            "title": "探索空間そのものの内生的生成",
-            "updated": 1797359257
-          }
-        ],
-        "sharedTerms": [
-          "目的",
-          "探索",
-          "行為",
-          "空間",
-          "存在",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.3,
-        "structuralBand": "disconnected",
-        "score": 0.545
+        "score": 0.547
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
@@ -514,7 +528,7 @@
           "大切",
           "言葉"
         ],
-        "lexicalSimilarity": 0.299,
+        "lexicalSimilarity": 0.3,
         "structuralBand": "disconnected",
         "score": 0.545
       },
@@ -588,31 +602,7 @@
         ],
         "lexicalSimilarity": 0.293,
         "structuralBand": "disconnected",
-        "score": 0.54
-      },
-      {
-        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1de16c660269ddebf0278c",
-            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
-            "updated": 1797120393
-          },
-          {
-            "id": "6b214a544ec981397b620f56",
-            "title": "規則が環境に移動する",
-            "updated": 1797343863
-          }
-        ],
-        "sharedTerms": [
-          "場所",
-          "処理",
-          "移動"
-        ],
-        "lexicalSimilarity": 0.291,
-        "structuralBand": "disconnected",
-        "score": 0.539
+        "score": 0.541
       },
       {
         "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
@@ -634,6 +624,30 @@
           "獲得",
           "新しい",
           "認識"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
+      },
+      {
+        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1de16c660269ddebf0278c",
+            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
+            "updated": 1797120393
+          },
+          {
+            "id": "6b214a544ec981397b620f56",
+            "title": "規則が環境に移動する",
+            "updated": 1797343863
+          }
+        ],
+        "sharedTerms": [
+          "場所",
+          "処理",
+          "移動"
         ],
         "lexicalSimilarity": 0.289,
         "structuralBand": "disconnected",
@@ -707,7 +721,7 @@
           "価値",
           "認識"
         ],
-        "lexicalSimilarity": 0.281,
+        "lexicalSimilarity": 0.282,
         "structuralBand": "disconnected",
         "score": 0.533
       },
@@ -763,29 +777,6 @@
         "score": 0.531
       },
       {
-        "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b77fd6c8cc48e8fb400a7",
-            "title": "The Engine of Scientific Discovery",
-            "updated": 1795913793
-          },
-          {
-            "id": "6b1e56e45dc42884ad9975aa",
-            "title": "French Kicks - The Trial Of The Century",
-            "updated": 1797150443
-          }
-        ],
-        "sharedTerms": [
-          "of",
-          "the"
-        ],
-        "lexicalSimilarity": 0.275,
-        "structuralBand": "disconnected",
-        "score": 0.529
-      },
-      {
         "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
         "type": "connection",
         "articles": [
@@ -814,29 +805,6 @@
         "score": 0.528
       },
       {
-        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b7da8004d177a4e7a8caa",
-            "title": "認識表現の可搬性",
-            "updated": 1795992895
-          },
-          {
-            "id": "6b1cd22248c1d2eb364dfdc7",
-            "title": "社会は、表現のためにあくまで利用するものだから",
-            "updated": 1797050929
-          }
-        ],
-        "sharedTerms": [
-          "利用",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.272,
-        "structuralBand": "disconnected",
-        "score": 0.527
-      },
-      {
         "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
         "type": "connection",
         "articles": [
@@ -856,7 +824,30 @@
           "物語",
           "行動"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.428,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b7da8004d177a4e7a8caa",
+            "title": "認識表現の可搬性",
+            "updated": 1795992895
+          },
+          {
+            "id": "6b1cd22248c1d2eb364dfdc7",
+            "title": "社会は、表現のためにあくまで利用するものだから",
+            "updated": 1797050929
+          }
+        ],
+        "sharedTerms": [
+          "利用",
+          "表現"
+        ],
+        "lexicalSimilarity": 0.273,
         "structuralBand": "disconnected",
         "score": 0.527
       },
@@ -955,9 +946,32 @@
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.268,
+        "lexicalSimilarity": 0.269,
         "structuralBand": "disconnected",
-        "score": 0.524
+        "score": 0.525
+      },
+      {
+        "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b77fd6c8cc48e8fb400a7",
+            "title": "The Engine of Scientific Discovery",
+            "updated": 1795913793
+          },
+          {
+            "id": "6b1e56e45dc42884ad9975aa",
+            "title": "French Kicks - The Trial Of The Century",
+            "updated": 1797150443
+          }
+        ],
+        "sharedTerms": [
+          "of",
+          "the"
+        ],
+        "lexicalSimilarity": 0.266,
+        "structuralBand": "disconnected",
+        "score": 0.523
       },
       {
         "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b0b6e55e83fb22965f2b405\"]",
@@ -980,38 +994,58 @@
           "ユーザー",
           "設計",
           "過去",
-          "異なる",
-          "時間"
+          "時間",
+          "異なる"
         ],
-        "lexicalSimilarity": 0.418,
+        "lexicalSimilarity": 0.417,
         "structuralBand": "disconnected",
-        "score": 0.522
+        "score": 0.521
       },
       {
-        "id": "[\"6b1538c59ae244ce7f50a9e3\",\"6b214a92fdc863b36bec838d\"]",
+        "id": "[\"6b1528f9046e0f625494d971\",\"6b1d5993140b85f12651bcae\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1538c59ae244ce7f50a9e3",
-            "title": "UI探索",
-            "updated": 1796553155
+            "id": "6b1528f9046e0f625494d971",
+            "title": "侘び寂びの歴史",
+            "updated": 1796551274
           },
           {
-            "id": "6b214a92fdc863b36bec838d",
-            "title": "認識的行為（Epistemic Action）",
-            "updated": 1797343946
+            "id": "6b1d5993140b85f12651bcae",
+            "title": "知識構造の時間発展",
+            "updated": 1797085647
           }
         ],
         "sharedTerms": [
-          "回転",
-          "ui",
-          "行為",
-          "研究",
-          "認識"
+          "発展",
+          "時間"
         ],
-        "lexicalSimilarity": 0.263,
+        "lexicalSimilarity": 0.262,
         "structuralBand": "disconnected",
-        "score": 0.521
+        "score": 0.52
+      },
+      {
+        "id": "[\"6b156f7760ecf4f40d13e361\",\"6b1e24b9b00e34d68c7a1146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b156f7760ecf4f40d13e361",
+            "title": "人工知能のための環境を整える作業",
+            "updated": 1796566921
+          },
+          {
+            "id": "6b1e24b9b00e34d68c7a1146",
+            "title": "分人形成史の抽出アルゴリズム",
+            "updated": 1797137923
+          }
+        ],
+        "sharedTerms": [
+          "人工",
+          "知能"
+        ],
+        "lexicalSimilarity": 0.26,
+        "structuralBand": "disconnected",
+        "score": 0.519
       }
     ],
     "rediscovery": [],
@@ -1132,9 +1166,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.42,
+        "lexicalSimilarity": 0.419,
         "structuralBand": "disconnected",
-        "score": 0.623
+        "score": 0.622
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -1183,7 +1217,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.372,
+        "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
         "score": 0.592
       },
@@ -1298,7 +1332,7 @@
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.333,
+        "lexicalSimilarity": 0.334,
         "structuralBand": "disconnected",
         "score": 0.567
       },
@@ -1429,7 +1463,7 @@
         ],
         "lexicalSimilarity": 0.459,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.548
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
@@ -1450,36 +1484,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.455,
+        "lexicalSimilarity": 0.457,
         "structuralBand": "disconnected",
-        "score": 0.546
-      },
-      {
-        "id": "[\"6b1538c59ae244ce7f50a9e3\",\"6b2186487e4d86977c5ff221\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1538c59ae244ce7f50a9e3",
-            "title": "UI探索",
-            "updated": 1796553155
-          },
-          {
-            "id": "6b2186487e4d86977c5ff221",
-            "title": "探索空間そのものの内生的生成",
-            "updated": 1797359257
-          }
-        ],
-        "sharedTerms": [
-          "目的",
-          "探索",
-          "行為",
-          "空間",
-          "存在",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.3,
-        "structuralBand": "disconnected",
-        "score": 0.545
+        "score": 0.547
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
@@ -1500,7 +1507,7 @@
           "大切",
           "言葉"
         ],
-        "lexicalSimilarity": 0.299,
+        "lexicalSimilarity": 0.3,
         "structuralBand": "disconnected",
         "score": 0.545
       },
@@ -1549,31 +1556,7 @@
         ],
         "lexicalSimilarity": 0.293,
         "structuralBand": "disconnected",
-        "score": 0.54
-      },
-      {
-        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1de16c660269ddebf0278c",
-            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
-            "updated": 1797120393
-          },
-          {
-            "id": "6b214a544ec981397b620f56",
-            "title": "規則が環境に移動する",
-            "updated": 1797343863
-          }
-        ],
-        "sharedTerms": [
-          "場所",
-          "処理",
-          "移動"
-        ],
-        "lexicalSimilarity": 0.291,
-        "structuralBand": "disconnected",
-        "score": 0.539
+        "score": 0.541
       },
       {
         "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
@@ -1595,6 +1578,30 @@
           "獲得",
           "新しい",
           "認識"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
+      },
+      {
+        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1de16c660269ddebf0278c",
+            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
+            "updated": 1797120393
+          },
+          {
+            "id": "6b214a544ec981397b620f56",
+            "title": "規則が環境に移動する",
+            "updated": 1797343863
+          }
+        ],
+        "sharedTerms": [
+          "場所",
+          "処理",
+          "移動"
         ],
         "lexicalSimilarity": 0.289,
         "structuralBand": "disconnected",
@@ -1668,7 +1675,7 @@
           "価値",
           "認識"
         ],
-        "lexicalSimilarity": 0.281,
+        "lexicalSimilarity": 0.282,
         "structuralBand": "disconnected",
         "score": 0.533
       },
@@ -1724,27 +1731,56 @@
         "score": 0.531
       },
       {
-        "id": "[\"6b0b77fd6c8cc48e8fb400a7\",\"6b1e56e45dc42884ad9975aa\"]",
+        "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0b77fd6c8cc48e8fb400a7",
-            "title": "The Engine of Scientific Discovery",
-            "updated": 1795913793
+            "id": "6b11409e6c32a8582385e3e2",
+            "title": "三大財閥",
+            "updated": 1796292824
           },
           {
-            "id": "6b1e56e45dc42884ad9975aa",
-            "title": "French Kicks - The Trial Of The Century",
-            "updated": 1797150443
+            "id": "6b11423c75cab2099f3c96fd",
+            "title": "企業集団",
+            "updated": 1796424603
           }
         ],
         "sharedTerms": [
-          "of",
-          "the"
+          "産業",
+          "金融",
+          "取引",
+          "企業",
+          "経済",
+          "資本",
+          "関係"
         ],
-        "lexicalSimilarity": 0.275,
+        "lexicalSimilarity": 0.427,
         "structuralBand": "disconnected",
-        "score": 0.529
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ead461dcd81a7ca4cb7c",
+            "title": "行動の話になると因果の物語っぽくなる",
+            "updated": 1796729575
+          },
+          {
+            "id": "6b17eb8525292a813ff2a36e",
+            "title": "因果の物語と外界記述",
+            "updated": 1796767054
+          }
+        ],
+        "sharedTerms": [
+          "因果",
+          "物語",
+          "行動"
+        ],
+        "lexicalSimilarity": 0.428,
+        "structuralBand": "disconnected",
+        "score": 0.528
       }
     ]
   },
