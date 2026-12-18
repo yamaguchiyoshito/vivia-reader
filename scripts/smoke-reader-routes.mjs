@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',lamp:'lamp.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,7);
+      assert.equal((await tabs()).length,8);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -118,7 +118,7 @@ try{
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
       await page.locator('#appearance-settings summary').click();
       await page.locator('#appearance-choice').selectOption('light');
-      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,7);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,8);
       await page.locator('#appearance-choice').selectOption('auto');
       await page.locator('#appearance-settings summary').click();
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
@@ -132,7 +132,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,override:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:8,retained:true,override:true,history:true}));
     }finally{await page.close()}
   }
   // Sky is a temporary recognition state, never a saved constellation.
@@ -252,6 +252,71 @@ try{
       assert.equal(await canvas.getAttribute('data-fog-time'),'0');
       assert.deepEqual(errors,[]);
       console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
+    }finally{await page.close()}
+  }
+  // Lamp: the city is stationary; only a lit room can reveal its source.
+  for(const width of [320,390,768,1440]){
+    const {page,errors,requests}=await createPage(width);
+    try{
+      await page.goto(base+'/#lamp');await ready(page,entry('lamp'));
+      const scene=page.locator('#lamp .lamp-scene'),lamp=scene.locator('.lamp-window:visible').first(),title=scene.locator('.lamp-title');
+      await lamp.waitFor({state:'visible'});
+      assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      assert.equal(await scene.getAttribute('data-lamp-pool'),'30');assert.equal(await title.isVisible(),false);
+      const storage=()=>page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
+      const original=await storage(),room=await lamp.getAttribute('data-room');
+      const bounds=await lamp.boundingBox();assert.ok(bounds.width>=44&&bounds.height>=44);
+      const time=await scene.getAttribute('data-lamp-time');
+      await page.screenshot({path:'review-diurnal/lamp-'+width+'.png'});
+      await lamp.focus();await page.keyboard.press('Enter');await title.waitFor({state:'visible'});
+      assert.equal(await scene.getAttribute('data-lamp-held'),room);
+      const href=await title.getAttribute('href'),name=await title.innerText();
+      assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);assert.ok(name.trim());
+      assert.equal(await scene.getAttribute('data-lamp-time'),time);assert.equal(await storage(),original);
+      assert.equal(requests.filter(p=>/^\/data\/[a-f0-9]{24}\.json$/.test(p)).length,0);
+      await page.screenshot({path:'review-diurnal/lamp-held-'+width+'.png'});
+      await page.keyboard.press('Escape');assert.equal(await title.isVisible(),false);
+      await page.locator('#link-rain').click();await ready(page,entry('rain'));
+      await page.locator('#link-lamp').click();await ready(page,entry('lamp'));
+      const same=scene.locator('.lamp-window[data-room="'+room+'"]');
+      await same.click();await title.waitFor({state:'visible'});
+      assert.equal(await title.getAttribute('href'),href);assert.equal(await title.innerText(),name);
+      await title.click();await ready(page,entry('shidoku'));await page.waitForURL('**/'+href);
+      assert.deepEqual(errors,[]);
+      console.log('READER_LAMP '+JSON.stringify({width,pool:30,source:true,minimumTarget:44,retainedMapping:true,storageUnchanged:true}));
+    }finally{await page.close()}
+  }
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.goto(base+'/#lamp');await ready(page,entry('lamp'));
+      const scene=page.locator('#lamp .lamp-scene'),summary=page.locator('#appearance-settings summary');
+      await page.waitForFunction(()=>document.querySelector('.lamp-scene')?.dataset.lampMoving==='true');
+      assert.equal(await scene.getAttribute('data-lamp-beacon-count'),'13');
+      assert.equal(await scene.getAttribute('data-lamp-office-count'),'13');
+      assert.equal(await scene.getAttribute('data-lamp-background-rooms'),'21');
+      assert.equal(await scene.getAttribute('data-lamp-traffic-count'),'6');
+      const initialAmbient=await scene.getAttribute('data-lamp-ambient-sample');
+      await page.waitForFunction(before=>document.querySelector('.lamp-scene')?.dataset.lampAmbientSample!==before,initialAmbient,{timeout:6000});
+      await page.screenshot({path:'review-diurnal/lamp-lightscape-moving.png'});
+      await summary.click();
+      const paused=await scene.getAttribute('data-lamp-time');assert.ok(Number(paused)>0);
+      const pausedAmbient=await scene.getAttribute('data-lamp-ambient-sample');
+      await page.waitForTimeout(180);assert.equal(await scene.getAttribute('data-lamp-time'),paused);assert.equal(await scene.getAttribute('data-lamp-ambient-sample'),pausedAmbient);
+      await page.locator('#lamp-motion-choice').uncheck();await summary.click();
+      await scene.locator('.lamp-window:visible').first().click();assert.ok(await scene.locator('.lamp-title').isVisible());
+      assert.equal(await scene.getAttribute('data-lamp-time'),paused);
+      await summary.click();await page.locator('#lamp-motion-choice').check();await summary.click();
+      await page.waitForFunction(()=>document.querySelector('.lamp-scene')?.dataset.lampMoving==='true');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(()=>document.querySelector('.lamp-scene')?.dataset.lampMoving==='false');
+      const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.lamp});
+      assert.equal((await owner()).pending,0);
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      const stopped=await owner();assert.equal(stopped.pending,0);await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
+      assert.deepEqual(errors,[]);
+      console.log('READER_LAMP_MOTION '+JSON.stringify({paused:true,reducedMotion:true,hiddenFrames:0,ambientMoves:true,ambientPaused:true,beacons:13,office:13,cars:6}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.

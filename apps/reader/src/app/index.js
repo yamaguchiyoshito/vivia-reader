@@ -2,7 +2,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2-lamp3';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
@@ -23,13 +23,20 @@ const appearanceControl=document.getElementById('appearance-choice');
 const appearanceSettings=document.getElementById('appearance-settings');
 const fogMotionSetting=document.getElementById('fog-motion-setting');
 const fogMotionChoice=document.getElementById('fog-motion-choice');
+const lampMotionSetting=document.getElementById('lamp-motion-setting');
+const lampMotionChoice=document.getElementById('lamp-motion-choice');
 const motionSubscribers=new Set();
 const notifyMotion=()=>{for(const fn of motionSubscribers)fn()};
 context.fogMotion={
   get state(){return {enabled:fogMotionChoice.checked,settingsOpen:appearanceSettings.open}},
   subscribe(fn){motionSubscribers.add(fn);return ()=>motionSubscribers.delete(fn)}
 };
+context.lampMotion={
+  get state(){return {enabled:lampMotionChoice.checked,settingsOpen:appearanceSettings.open}},
+  subscribe(fn){motionSubscribers.add(fn);return ()=>motionSubscribers.delete(fn)}
+};
 appearanceSettings.addEventListener('toggle',notifyMotion);
+lampMotionChoice.addEventListener('change',notifyMotion);
 fogMotionChoice.addEventListener('change',notifyMotion);
 appearanceSettings.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&appearanceSettings.open){appearanceSettings.open=false;appearanceSettings.querySelector('summary').focus();notifyMotion()}
@@ -62,6 +69,7 @@ function show() {
   const tab=entry.id;
   if(previousTab!==tab){appearanceSettings.open=false;notifyMotion();previousTab=tab}
   fogMotionSetting.hidden=tab!=='fog';
+  lampMotionSetting.hidden=tab!=='lamp';
   environment=environmentFor(entry,history.state?.viviaEnvironment??environment);
   if(entry.environment!=='shared')last[environment]=tab;
   if(alias||history.state?.viviaEnvironment!==environment){

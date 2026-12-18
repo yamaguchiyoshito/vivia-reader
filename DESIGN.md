@@ -212,3 +212,21 @@ Adopts [VDS PR #3 revision 2](https://github.com/yamaguchiyoshito/vivia-design-s
 - CPU midpoint sample 12 steps along eye-to-word ray, integrating the shared extinction function. T≥.48 for 1.5 active seconds makes eligible; T≤.36 for 2 seconds makes ineligible; hysteresis in between. Project using the fixed perspective; reserve physical DOM bounds and source title area, 16/8px entry/exit inset, nonoverlap and maximum three words including held/focused words. Zero visible is normal, not a prompt.
 - Unadorned serif native word button, 21/19px near, 17/16px middle, 16px far (rem equivalents); 1.95 leading; ≤360/280px desktop/mobile. Ink #F1EEE5, title #B9C8AE, focus #C6AC73, 44px targets. Only explicit activation holds the screen position and opens the authentic title link below (24/16px gap). Esc/repeat release, focus protects a word, no new context. Trial reading is the only outgoing semantic route. No extra controls within the field.
 - Shared frame owner synchronizes the medium and projection; same world time freezes on existing policy conditions. Static/reduced/pause snapshots use a readable word if the pool is not empty; when necessary bypass density only, retaining identity and source. No new fetch, rendering scheduler or storage. On leaving, abort and dispose the activation pool and latches; page-memory world seed/time and previous offered IDs persist only within the document. Physical realism and long-dwell perceptual quality are subject to user review.
+
+## 灯窓 — Situated Window (candidate)
+
+都市の夜。観察者は高層階の暗い自室の窓辺（視点地上62m、固定垂直画角42°）に静止し、約180m〜1.16km先の都市全体を見渡す。近距離の集合住宅3棟から、89棟の四層の都市スカイライン（遠方の高層ビル、奥の高層ビル、街区の中層ビル、低層の街並み）へ刷新する。路面、屋上設備、建物の側面、空気遠近法、手前の暗い窓台で高所からの眺望を成立させる。歩行、カメラ移動、ズーム、視差操作、人物描写を排除する。窓台以外は広い視野を遮らない。夕闇を湛えた低彩度の青灰〜炭色の建物、弱い街の光、暖色の独立室内光。室内光30室は約240〜620m先の遮蔽されていない窓から選び、1440×850のシーンで光の見かけ幅を約3〜10pxとする。薄暗い多数の背景窓は都市の文脈を表す非操作対象。強い暖色の灯りだけが記事に接続し、独立して点灯・消灯する。視界外へのブルーム・全画面の明滅・呼吸する光を禁止。Canvasの投影・局所勾配は光学の近似であり、測定ベースの物理再現ではない。
+
+30室の時間は各々独立。点灯4–12分、消灯12–28分（各一様分布、初期の経過時間のみ定常更新過程からサンプリング）。点灯180ms・消灯160msの単発なease-in-out。点灯期の25%では天井灯／机上灯が0.8–2.5秒重なって交代する。初期画面で中央視線に少なくとも一つ既知記事の灯りが存在するよう初期標本を条件付ける。時間はアクティブな観察時間。非表示・外観設定表示・動き停止・reduced-motionで停止し、再開時は経過を飛ばさない。光の変化がない時間には連続描画を行わない。
+
+公開記事のIDとタイトルを初回に各窓へ割り当て、室内の状態とは独立に保持する。読めるのはユーザーが灯った窓を選んだときのタイトルだけ。選択は点灯を延長しない。灯りが消えても選択中のタイトルは残り、再選択・Escapeで解除する。タイトルのリンクは既存の試読ルート。取得・保存・自動選択・画面内の追加ボタン・閲覧カウンタを設けない。見かけの窓の大きさを拡大せず、背後に44px以上の透明なキーボード対応ターゲットと明確なfocus-visibleを与える。ターゲットは建物に遮蔽された窓には配置せず、選択中／フォーカス中を優先して重複を排除する。日中8・夜8のタブ。都市／自然全体の切替は別の設計課題とする。
+
+
+### 灯窓 Revision 3 — 都市の光の質感と非同期の時間
+
+位置・固定視点・89棟4層・30室の記事接続は Revision 2 を維持する。住宅の暖色、オフィスの青白い光、ガラスの低輝度反射・コンクリートの色相差、窓単位とフロア単位の密度差、側面窓、屋上設備、弱い建築照明、空気遠近法による青灰の背景を追加する。窓台と自室側ガラスの反射は微弱に保つ。空・壁・街路・屋上のベースは静止し、光の変化のみが時間を示す。
+
+- 航空障害灯13基（定常4・非同期点滅9）。架空都市の演出値として周期2.6〜4.1秒、立上り130ms・点灯230ms・減衰230ms、赤色の1〜2px程度のコアと局所的な微弱なにじみ。高さ・遮蔽から配置し、マストと同じ三次元点を使用する。実在する航空標識の法令・配光の再現ではない。
+- オフィス13フロア（点灯12〜34分、消灯18〜48分、450msの光量遷移）。背景住宅21室（既存の独立室内灯時間モデル・低輝度）。記事30室と窓を共有しない。背景室・屋上・街路の光は操作や試読に接続しない。
+- 175基の街路灯は固定暖色光。道路上の6経路で自動車の白色／赤色の微小光が7.2〜11.4m/sで通過、一部は1.5〜2.6秒停止する。建物の占有領域を除外し、遮蔽される車の光は表示しない。空間の回転や移動操作を導入しない。
+- 1つの共通アクティブ時間を用い、既存の動き停止・reduced-motion・離脱・非表示・外観設定のポリシーを適用する。都市の描画は通常18Hz以下のサンプリングを基本とし、記事室の短い遷移は既存の共有RAFを利用する。光源の変化によってユーザーにクリックや反応を要求しない。建築背景の再計算はリサイズ時のみ。物理・光学は視覚演出の近似とする。
