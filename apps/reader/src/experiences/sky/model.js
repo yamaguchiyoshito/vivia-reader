@@ -60,3 +60,20 @@ export function skySlots(random=Math.random){
   }
   return slots;
 }
+
+// A repeatable stream for "tonight's sky": the same seed gives every observer the same field.
+export function seededRandom(seed){
+  let hash=2166136261;
+  for(const char of String(seed)){hash^=char.codePointAt(0);hash=Math.imul(hash,16777619)}
+  let state=hash>>>0;
+  return ()=>{
+    state=(state+0x6D2B79F5)|0;
+    let t=Math.imul(state^state>>>15,1|state);
+    t=(t+Math.imul(t^t>>>7,61|t))^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+// A night belongs to the date of its evening in Japan: it runs from noon to the next noon.
+export function skyNight(now=new Date()){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now.getTime()-12*3600*1000));
+}

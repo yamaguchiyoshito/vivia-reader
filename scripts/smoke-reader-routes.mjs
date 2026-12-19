@@ -156,32 +156,41 @@ try{
       assert.equal(await field.locator('.sky-lines line').count(),0,'Looking at a second star must not draw a line');
       assert.ok(await stars.nth(1).locator('.sky-star-label').isVisible(),'A touched star shows its title without hover');
       await page.getByRole('button',{name:'この星へ線をつなぐ'}).click();
-      assert.equal(await field.locator('.sky-lines line').count(),1);
+      assert.equal(await field.locator('.sky-lines line:not(.sky-fact)').count(),1);
       assert.equal(await stars.nth(1).evaluate(e=>e===document.activeElement),true);
       assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),2);
       assert.ok(await page.locator('#sky .sky-candidate-text').textContent());
       await page.getByRole('button',{name:'余白に星を置く'}).click();
-      assert.equal(await field.locator('.sky-lines line').count(),3);
+      assert.equal(await field.locator('.sky-lines line:not(.sky-fact)').count(),3);
       assert.ok(await field.locator('.sky-hollow').isVisible());
       await page.getByRole('button',{name:/^第三の星を選ぶ/}).click();
       assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),3);
       await page.waitForFunction(()=>!document.querySelector('#sky .sky-excerpt').textContent.includes('読み込み中'));
       assert.equal(await storage(),before,'Sky must not persist its selection or lines');
       await page.screenshot({path:'review-diurnal/sky-connected-'+width+'.png'});
+      assert.equal(await page.locator('#sky .sky-passages.sky-pair .sky-excerpt').count(),2,'A drawn line sets its two passages side by side');
+      assert.ok((await page.locator('#sky .sky-described').textContent()).startsWith('結んだ線：'));
+      assert.match(await page.locator('#sky .sky-caption').textContent(),/^今夜の空（\d+月\d+日）。/);
+      const drawnLines=await field.locator('.sky-lines line:not(.sky-fact)').count();
       const read=page.locator('#sky .sky-read');
       const href=await read.getAttribute('href'),title=await page.locator('#sky .sky-title').textContent();
       assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
       await read.click();await ready(page,entry('shidoku'));
       assert.equal(await page.locator('.sheet:not([inert]) .paper-title a').textContent(),title);
       assert.equal(await page.locator('html').getAttribute('data-environment'),'night');
+      // Leaving the tab keeps the constellation in this page's memory; only a reload erases it.
       await page.locator('#link-sky').click();await ready(page,entry('sky'));
+      assert.equal(await page.locator('#sky .sky-lines line:not(.sky-fact)').count(),drawnLines);
+      assert.equal(await page.locator('#sky .sky-star[aria-pressed=true]').count(),3);
+      assert.equal(await page.locator('#sky .sky-title').textContent(),title);
+      await page.reload();await ready(page,entry('sky'));
       assert.equal(await page.locator('#sky .sky-lines line').count(),0);
       assert.equal(await page.locator('#sky .sky-star[aria-pressed=true]').count(),0);
       await page.locator('#link-sky').click();
       await page.locator('[data-environment-choice=day]').click();await ready(page,entry('map'));
       assert.equal(await page.locator('#link-sky').isVisible(),false);
       assert.deepEqual(errors,[]);
-      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,lookBeforeConnect:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
+      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,lookBeforeConnect:true,manualLines:true,pairedPassages:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,keptInPage:true,erasedOnReload:true}));
     }finally{await page.close()}
   }
   // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.
