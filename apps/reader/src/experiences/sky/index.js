@@ -1,7 +1,13 @@
-import {sampleSky,thirdStar,createConstellation,starPosition,skySlots,MAX_ARTICLE_STARS} from './model.js?v=sky2';
+import {sampleSky,thirdStar,createConstellation,starPosition,skySlots,MAX_ARTICLE_STARS} from './model.js?v=sky3';
 
 const svgNS='http://www.w3.org/2000/svg';
-const candidateReason=['偶然に出会う星・関係は未確定','片方と既存リンクがある星','両方と既存リンクがある星'];
+const candidateReason=['偶然に出会う星・関係は未確定','既存リンクのある候補（片方）','既存リンクのある候補（両方）'];
+// The catalog link is stated with its direction; it is evidence, not an interpretation.
+const relationText=({endpoint,direction},candidate)=>direction==='both'
+  ?'「'+endpoint.title+'」と「'+candidate.title+'」が相互にリンク'
+  :direction==='forward'
+    ?'「'+endpoint.title+'」から「'+candidate.title+'」へ既存リンク'
+    :'「'+candidate.title+'」から「'+endpoint.title+'」へ既存リンク';
 const append=(parent,tag,className,text)=>{
   const element=parent.ownerDocument.createElement(tag);
   if(className)element.className=className;
@@ -22,7 +28,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
     active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
     const scene=panel.ownerDocument.createElement('div');scene.className='sky-scene';panel.replaceChildren(scene);
     const header=append(scene,'div','sky-header');
-    append(header,'p','sky-hint','星を選び、次の星へ線をつなぐ。');
+    append(header,'p','sky-hint','星に触れて一節を読み、もう一度触れて線をつなぐ。');
     const tools=append(header,'div','sky-tools');
     const field=append(scene,'div','sky-field');field.setAttribute('aria-label','星空');
     const dust=append(field,'div','sky-dust');dust.setAttribute('aria-hidden','true');
@@ -34,19 +40,25 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
     const dock=append(scene,'div','sky-dock');
     const detail=append(dock,'div','sky-detail');
     const detailTitle=append(detail,'p','sky-title','気になる星を選ぶ');
-    const excerpt=append(detail,'p','sky-excerpt','');
-    excerpt.setAttribute('aria-live','polite');
-    const read=append(detail,'a','sky-action sky-read','試読する');read.hidden=true;
+    const actions=append(detail,'div','sky-detail-actions');
+    // Looking at a star and drawing a line to it are separate acts.
+    const connectButton=button(actions,'',()=>peek&&connect(peek));connectButton.hidden=true;
+    const read=append(actions,'a','sky-action sky-read','試読する');read.hidden=true;
     const right=append(dock,'div','sky-next');
-    const candidateText=append(right,'p','sky-candidate-text','');
-    candidateText.setAttribute('role','status');
-    const candidateButton=button(right,'第三の星を選ぶ',()=>candidate&&select(candidate.page.id));
+    const candidateBox=append(right,'div','sky-candidate-note');candidateBox.setAttribute('role','status');
+    const candidateText=append(candidateBox,'p','sky-candidate-text','');
+    const candidateEvidence=append(candidateBox,'ul','sky-evidence');
+    const candidateButton=button(right,'第三の星を選ぶ',()=>candidate&&connect(candidate.page.id));
     candidateButton.hidden=true;
     const hollowButton=button(right,'余白に星を置く',()=>placeHollow());
     hollowButton.hidden=true;
     const hollowText=append(right,'p','sky-hollow-text','まだ名前のない認識');hollowText.hidden=true;
+    const excerpt=append(dock,'p','sky-excerpt','');
+    excerpt.setAttribute('aria-live','polite');
+    // Status wording is an instrument; only the article's own words are set as a passage.
+    const passage=(text,note=false)=>{excerpt.textContent=text;excerpt.classList.toggle('sky-note',note)};
     const constellation=createConstellation();
-    let slots=skySlots(),stars=[],candidate=null,hollowEndpoints=null,bodyRequest=null;
+    let slots=skySlots(),stars=[],candidate=null,hollowEndpoints=null,bodyRequest=null,peek=null;
     const positions=new Map();
     let compact=false;
 
@@ -62,7 +74,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
       element.style.setProperty('--glimmer',String(.82+Math.random()*.18));
       append(element,'span','sky-dot').setAttribute('aria-hidden','true');
       const label=append(element,'span','sky-star-label',page.title);label.setAttribute('aria-hidden','true');
-      element.addEventListener('click',()=>select(page.id));
+      element.addEventListener('click',()=>touch(page.id));
       const star={page,element,jx:Math.random()-.5,jy:Math.random()-.5};
       stars.push(star);return star;
     }
@@ -89,15 +101,18 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
         const id=star.page.id,isSelected=constellation.selected.has(id);
         star.element.setAttribute('aria-pressed',String(isSelected));
         star.element.classList.toggle('sky-current',id===constellation.current);
+        star.element.classList.toggle('sky-peek',id===peek);
         star.element.classList.toggle('sky-candidate',candidate?.page.id===id&&!isSelected);
       }
       hollow.hidden=!hollowEndpoints;hollowText.hidden=!hollowEndpoints;
+      connectButton.hidden=!peek||peek===constellation.current;
+      connectButton.textContent=constellation.current?'この星へ線をつなぐ':'この星から始める';
     }
     function reset(){
-      bodyRequest?.abort();bodyRequest=null;constellation.clear();candidate=null;hollowEndpoints=null;
+      bodyRequest?.abort();bodyRequest=null;constellation.clear();candidate=null;hollowEndpoints=null;peek=null;
       detailTitle.textContent=pages.length?'星に触れると、記事の一節が現れます。':'表示できる星がありません。';
-      excerpt.textContent='';read.hidden=true;candidateButton.hidden=true;hollowButton.hidden=true;
-      candidateText.textContent='';draw();
+      passage('');read.hidden=true;candidateButton.hidden=true;hollowButton.hidden=true;
+      candidateText.textContent='';candidateEvidence.replaceChildren();draw();
     }
     function newSky(){
       reset();starLayer.replaceChildren();stars=[];slots=skySlots();sampleSky(pages).forEach(addStar);layout();
@@ -112,25 +127,39 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
       candidateButton.hidden=!candidate;
       if(candidate)candidateButton.setAttribute('aria-label','第三の星を選ぶ：'+candidate.page.title);
       candidateText.textContent=candidate?candidateReason[candidate.evidence]+'：'+candidate.page.title:'';
+      candidateEvidence.replaceChildren();
+      for(const relation of candidate?.relations??[])append(candidateEvidence,'li','',relationText(relation,candidate.page));
       hollowButton.hidden=false;layout();
     }
     async function preview(page){
       bodyRequest?.abort();
       const request=new AbortController();bodyRequest=request;
       const work=AbortSignal.any([active,request.signal]);
-      detailTitle.textContent=page.title;excerpt.textContent='一節を読み込み中…';
+      detailTitle.textContent=page.title;passage('一節を読み込み中…',true);
       read.href='#shidoku/'+page.id;read.hidden=false;
       try{
         const body=await readPage(page.id,work);
-        if(!work.aborted)excerpt.textContent=routeExcerpt(body.lines,100,3)||'';
+        if(!work.aborted)passage(routeExcerpt(body.lines,100,3)||'');
       }catch{
-        if(!work.aborted)excerpt.textContent='一節を読み込めませんでした。';
+        if(!work.aborted)passage('一節を読み込めませんでした。',true);
       }
     }
-    function select(id){
+    // First touch only reveals the star; no line is drawn until the observer asks for one.
+    function look(id){
       const star=stars.find(s=>s.page.id===id);if(!star)return;
+      const changed=peek!==id;peek=id;draw();
+      if(changed)preview(star.page);
+    }
+    function connect(id){
+      if(!stars.some(s=>s.page.id===id))return;
+      const fromButton=connectButton.contains(panel.ownerDocument.activeElement);
       if(constellation.select(id))propose();
-      draw();preview(star.page);
+      look(id);draw();
+      // The button that was pressed is now hidden; keep focus on what it acted upon.
+      if(fromButton)stars.find(s=>s.page.id===id).element.focus();
+    }
+    function touch(id){
+      if(peek===id&&id!==constellation.current)connect(id);else look(id);
     }
     function placeHollow(){
       if(!constellation.previous)return;
