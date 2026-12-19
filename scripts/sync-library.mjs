@@ -42,7 +42,7 @@ export function appendHistory(history,entry){
 }
 
 async function fetchLines(p,get){
-  const {data:detail}=await get('/api/pages/'+PROJECT+'/'+encodeURIComponent(p.title));
+  const {data:detail}=await get('/api/pages/v2/'+PROJECT+'/'+encodeURIComponent(p.title));
   if(detail?.id!==p.id||detail.title!==p.title||detail.updated!==p.updated||!Array.isArray(detail.lines)||!detail.lines.length||
      detail.lines.some(line=>typeof line?.id!=='string'||typeof line.text!=='string'))throw Error('Changed or inconsistent source '+p.id);
   return detail.lines;

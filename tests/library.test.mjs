@@ -17,6 +17,7 @@ function corpus(){
   ]);
 }
 const links={[A]:['過去の認識','存在しない頁'],[B]:[],[C]:['時間の認識'],[S]:[]};
+const detailPrefix='/api/pages/v2/vivia/';
 function cosense(pages,{mutate}={}){
   const calls=[];let lists=0;
   const get=async path=>{
@@ -25,7 +26,8 @@ function cosense(pages,{mutate}={}){
     const entries=[...pages].map(([pid,p],i)=>({id:pid,title:p.title,created:1000+i,updated:p.updated,commitId:'c'+p.updated,descriptions:p.descriptions,linked:pid===A||pid===B?1:0}));
     if(path.startsWith('/api/pages/vivia?'))return {data:{count:entries.length,pages:entries}};
     if(path.startsWith('/api/pages/vivia/search/titles'))return {data:entries.map(e=>({id:e.id,title:e.title,links:links[e.id]??[]}))};
-    const title=decodeURIComponent(path.slice('/api/pages/vivia/'.length)),found=[...pages].find(([,p])=>p.title===title);
+    assert.ok(path.startsWith(detailPrefix),path);
+    const title=decodeURIComponent(path.slice(detailPrefix.length)),found=[...pages].find(([,p])=>p.title===title);
     const [pid,p]=found;
     return {data:{id:pid,title,updated:p.updated,lines:[title,...p.lines].map((text,i)=>({id:pid.slice(0,20)+String(i).padStart(4,'0'),text}))}};
   };
