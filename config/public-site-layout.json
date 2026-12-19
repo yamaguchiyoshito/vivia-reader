@@ -13,6 +13,7 @@
     "apps/reader/src/experiences/discovery/index.js": "discovery.js",
     "apps/reader/src/experiences/islands/index.js": "islands.js",
     "apps/reader/src/experiences/map/index.js": "map.js",
+    "apps/reader/src/experiences/map/history.js": "map-history.js",
     "apps/reader/src/experiences/observe/index.js": "observe.js",
     "apps/reader/src/experiences/rail/index.js": "rail.js",
     "apps/reader/src/experiences/rain/index.js": "rain.js",
@@ -69,7 +70,8 @@
     "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
     "apps/reader/src/experiences/fog/fog.css": "fog.css",
     "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
-    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js"
+    "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js",
+    "editorial/landscape-history.json": "data/landscape-history.json"
   },
   "trees": [
     {
@@ -117,6 +119,14 @@
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "../../data/resources.js?v=r04c1",
+        "publishedSpecifier": "./reader-resources.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./history.js?v=history1",
+        "publishedSpecifier": "./map-history.js?v=history1"
       }
     ],
     "apps/reader/src/experiences/shelf/index.js": [
@@ -605,8 +615,8 @@
         "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1",
-        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1"
+        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1",
+        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1"
       },
       {
         "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2",

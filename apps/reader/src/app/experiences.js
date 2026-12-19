@@ -49,7 +49,7 @@ export const EXPERIENCES=freeze([
     return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle});
   },{title:'最大路線図'}),
-  experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1'),landscape,
+  experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),

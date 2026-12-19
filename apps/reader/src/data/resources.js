@@ -74,6 +74,7 @@ export const DATA_LIMITS=Object.freeze({
 const snapshots=Object.freeze({
   catalog:{check:Array.isArray},shelf:{check:Array.isArray},
   landscape:{check:x=>object(x)&&Array.isArray(x.pages)},
+  'landscape-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
   connections:{check:object},
   fragments:{version:'vds080-recovery1',check:x=>object(x)&&object(x.entries)},
   seeds:{version:'vds0140',check:x=>object(x)&&Array.isArray(x.pages)&&Array.isArray(x.seeds)},

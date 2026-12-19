@@ -84,7 +84,7 @@ Invariants: `data/catalog.json` is never written, so the reviewed station set, i
 
 A run with no public change produces byte-identical files and no commit. The first run has no state and fetches every page that needs detail; later runs fetch only what changed. Persistence uses the `library` writer of `tools/persistence/persist-main.mjs`, which owns the five fixed paths above plus already tracked `data/<24 hex>.json` bodies. Observe is triggered by `workflow_run` after a successful library sync, stages the new data and runs full verification because the receipt fingerprint changes.
 
-The landscape history is recorded but not published: it is outside `config/public-site-layout.json`. A view of how the islands changed is separate design work.
+The landscape history is published as `data/landscape-history.json` and shown below the map (see DESIGN.md, 地図 — 島の変遷). It holds topic names and counts only.
 
 ### Observed dry run (2026-12-19)
 

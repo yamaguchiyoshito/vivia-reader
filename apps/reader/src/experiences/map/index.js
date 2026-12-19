@@ -1,5 +1,7 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {readerData} from '../../data/resources.js?v=r04c1';
+import {mountHistory} from './history.js?v=history1';
 
 // Island geometry and camera motion are shared with the original vivia. map.
 export function mountMap(panel,record,signal,lifecycle){
@@ -8,6 +10,8 @@ const host=elem('div');host.id='vivia-project-topic-map';panel.replaceChildren(h
 const root=host.attachShadow({mode:'open'}), css=elem('style'),header=elem('header');
 const info=elem('small',record.pages.length+'記事のうち '+record.mappedCount+'記事');
 header.append(elem('h2','地図'),info);root.append(css,header);
+// The record of how the islands changed is independent of the current view and survives its rebuilds.
+const history=elem('section');mountHistory(history,next=>readerData.snapshot('landscape-history',next),signal);
 const tags=record.tags.map(t=>({...t,ids:new Set(t.ids)}));
 const resolve=group=>group.map(i=>tags[i]);
 const base=record.groups.map(resolve),branches=record.branches.map(f=>f.map(resolve));
@@ -51,7 +55,7 @@ function display(before,restore){
   }
   const remember=update=>Object.assign(entry,update);
   const map=elem('div');map.hidden=true;
-  root.replaceChildren(css,header,map);
+  root.replaceChildren(css,header,map,history);
   activateView=coast(root,map,{groups,titles,ids,snapshot,base,family,origin,jump,remember,entry,
     depth:path.length-1,fresh:before!==undefined&&before!==family},controller.signal);
   if(activeSignal&&!activeSignal.aborted)activateView(activeSignal);

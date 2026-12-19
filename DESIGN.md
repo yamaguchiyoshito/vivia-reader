@@ -212,3 +212,18 @@ Adopts [VDS PR #3 revision 2](https://github.com/yamaguchiyoshito/vivia-design-s
 - CPU midpoint sample 12 steps along eye-to-word ray, integrating the shared extinction function. T≥.48 for 1.5 active seconds makes eligible; T≤.36 for 2 seconds makes ineligible; hysteresis in between. Project using the fixed perspective; reserve physical DOM bounds and source title area, 16/8px entry/exit inset, nonoverlap and maximum three words including held/focused words. Zero visible is normal, not a prompt.
 - Unadorned serif native word button, 21/19px near, 17/16px middle, 16px far (rem equivalents); 1.95 leading; ≤360/280px desktop/mobile. Ink #F1EEE5, title #B9C8AE, focus #C6AC73, 44px targets. Only explicit activation holds the screen position and opens the authentic title link below (24/16px gap). Esc/repeat release, focus protects a word, no new context. Trial reading is the only outgoing semantic route. No extra controls within the field.
 - Shared frame owner synchronizes the medium and projection; same world time freezes on existing policy conditions. Static/reduced/pause snapshots use a readable word if the pool is not empty; when necessary bypass density only, retaining identity and source. No new fetch, rendering scheduler or storage. On leaving, abort and dispose the activation pool and latches; page-memory world seed/time and previous offered IDs persist only within the document. Physical realism and long-dwell perceptual quality are subject to user review.
+
+## 地図 — 島の変遷 (candidate)
+
+Adoption basis: the Quiet Instruments rules at the top of this file (VDS 0.2.0 pin). The VDS repository was not consulted again for this change; no new token, colour or motion is introduced.
+
+A section below the map shows how the islands changed between recorded classifications (`editorial/landscape-history.json`, published as `data/landscape-history.json`). It belongs to the exploratory profile: sans labels and controls, tabular numerals for counts, 44px date controls, 16px panel context inherited from the map.
+
+- Form: one column per record, newest at the right, up to the latest 24. Each island is a block whose height is its article count on one scale for all records, with a 30px floor so the label stays readable; the floor means small islands are drawn taller than their count.
+- Bands join islands in adjacent records that contain the same topic. Thickness counts shared topics (4px each). Bands are ink at low opacity, not island colours.
+- Colour reuses the map's six island hues, assigned by island lineage traced back from the newest record, so an island keeps the hue it has on the map above. Islands with no successor are neutral. Run through a categorical palette validator, these six hues fail CVD separation and the normal-vision floor on both surfaces; they are therefore never the only cue. Every block carries the island name and count, and the selected record is repeated as a table.
+- Selecting a record lists topics that moved between islands, appeared or disappeared since the previous record, then every island with its topics and counts.
+- No animation. If the history cannot be loaded, the section says so and the map itself is unaffected. Other tabs do not request it.
+
+Observed at 390 and 1440px in light and dark appearance with the two records available on 2026-12-19: no page overflow, no console errors, keyboard selection works. Not reviewed: 768px, more than a few records, forced colours, a screen reader.
+
