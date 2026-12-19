@@ -1,0 +1,154 @@
+// Regenerate the public Reader library (shelf, connections, landscape and the
+// reviewed trial-reading article bodies) from the public Cosense project.
+// Read-only and anonymous: no credentials and no writes to Cosense. Page bodies
+// are fetched only for pages that changed and are stored only for the articles
+// already listed in data/catalog.json; the catalog itself is never rewritten.
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {dirname,join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {fetchJSON,listPages,listLinks} from './sync-scrapbox.mjs';
+import {buildShelf} from './build-shelf.mjs';
+import {buildConnections} from './build-connections.mjs';
+import {buildLandscape} from './build-landscape.mjs';
+
+export const STATE_VERSION=1,HISTORY_VERSION=1;
+const PROJECT='vivia',delay=ms=>new Promise(r=>setTimeout(r,ms));
+const articleId=/^[a-f0-9]{24}$/;
+const privateLine=/元のChatGPT会話|chatgpt\.com\/c\//i;
+const figure=/https:\/\/scrapbox\.io\/files\/[a-f0-9]+\.(?:png|jpe?g|webp|gif)\b/i;
+// The identity of one public page version. Unchanged versions reuse prior output.
+export const version=p=>[p.title,p.created,p.updated,p.commitId??null];
+const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+
+export function articleBody(title,lines){
+  const text=lines.map(line=>line.text).filter(line=>!privateLine.test(line));
+  return {title,lines:text,image:text.join(' ').match(figure)?.[0]??null};
+}
+
+// One row per island: its topics with article counts and the number of distinct articles.
+export function landscapeSummary(landscape,asOf){
+  return {asOf,pages:landscape.pages.length,mapped:landscape.mappedCount,
+    islands:landscape.groups.map(group=>({
+      articles:new Set(group.flatMap(i=>landscape.tags[i].ids)).size,
+      topics:group.map(i=>({name:landscape.tags[i].name,articles:landscape.tags[i].ids.length}))}))};
+}
+const structure=entry=>JSON.stringify([entry.pages,entry.mapped,entry.islands]);
+export function appendHistory(history,entry){
+  if(history?.schemaVersion!==HISTORY_VERSION||!Array.isArray(history.entries))throw Error('Invalid landscape history');
+  const last=history.entries.at(-1);
+  if(last&&structure(last)===structure(entry))return history;
+  if(last&&last.asOf>=entry.asOf)throw Error('Landscape history must advance in time');
+  return {...history,entries:[...history.entries,entry]};
+}
+
+async function fetchLines(p,get){
+  const {data:detail}=await get('/api/pages/v2/'+PROJECT+'/'+encodeURIComponent(p.title));
+  if(detail?.id!==p.id||detail.title!==p.title||detail.updated!==p.updated||!Array.isArray(detail.lines)||!detail.lines.length||
+     detail.lines.some(line=>typeof line?.id!=='string'||typeof line.text!=='string'))throw Error('Changed or inconsistent source '+p.id);
+  return detail.lines;
+}
+
+// previous: {state, shelf, connections, catalog, articles:{id:body}, history}
+export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000)}={}){
+  const list=await listPages(get,wait),links=await listLinks(get,wait),pages=[...list.values()];
+  const known=previous.state?.schemaVersion===STATE_VERSION?previous.state.pages:{};
+  const unchanged=id=>same(known[id],version(list.get(id)));
+  const draft=buildShelf(pages),index=[];
+  // Never publish a shelf whose link index disagrees with the page list.
+  for(const book of draft){
+    const relation=links.get(book.id);
+    if(!relation||relation.title!==book.title)throw Error('Title index/list mismatch '+book.id);
+    index.push(relation);
+  }
+  const priorShelf=new Map((previous.shelf??[]).map(book=>[book.id,book]));
+  const priorEdges=previous.connections?.edges??{};
+  const wanted=buildConnections(draft,index,pages,()=>[]).edges;
+  const reusableEdges=id=>unchanged(id)&&Object.hasOwn(priorEdges,id)&&Object.keys(wanted[id]).every(target=>
+    Object.hasOwn(priorEdges[id],target)&&known[target]?.[0]===list.get(target).title);
+  const needed=new Set(),articles={kept:0,refreshed:0,missing:0,renamed:0,titleLineMismatch:0},refresh=[];
+  for(const book of draft){
+    if(!book.excerpt&&!(unchanged(book.id)&&priorShelf.has(book.id)))needed.add(book.id);
+    if(wanted[book.id]&&!reusableEdges(book.id))needed.add(book.id);
+  }
+  for(const entry of previous.catalog){
+    const page=list.get(entry.id);
+    if(!page){articles.missing++;continue}
+    if(page.title!==entry.title){articles.renamed++;continue}
+    if(unchanged(entry.id)&&previous.articles[entry.id]){articles.kept++;continue}
+    needed.add(entry.id);refresh.push(entry.id);
+  }
+  // Sequential and throttled: no burst of hundreds of API requests.
+  const fetched=new Map();
+  for(const id of needed){fetched.set(id,await fetchLines(list.get(id),get));await wait(300)}
+  const final=await listPages(get,wait);
+  if(final.size!==list.size||[...list].some(([id,p])=>!final.has(id)||!same(version(final.get(id)),version(p))))throw Error('Public snapshot changed during collection; keeping prior version');
+
+  const openings=Object.fromEntries([...fetched].map(([id,lines])=>[id,lines.map(line=>line.text)]));
+  const shelf=buildShelf(pages,openings).map(book=>!book.excerpt&&!fetched.has(book.id)?{...book,excerpt:priorShelf.get(book.id).excerpt}:book);
+  const connections=buildConnections(shelf,index,pages,id=>fetched.get(id)??[]);
+  for(const id of Object.keys(connections.edges))if(!fetched.has(id))connections.edges[id]=Object.fromEntries(
+    Object.keys(connections.edges[id]).map(target=>[target,priorEdges[id][target]]));
+  const landscape=buildLandscape(pages);
+  const history=appendHistory(previous.history,landscapeSummary(landscape,now()));
+  // Cosense can report a title that differs from the first body line; keep the prior body then.
+  const bodies={};
+  for(const id of refresh){
+    const body=articleBody(list.get(id).title,fetched.get(id));
+    if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
+  }
+  const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
+  const result={state,shelf,connections,landscape,history,articles:bodies};
+  validateLibrary(result,previous.catalog);
+  const cited=Object.values(connections.edges).flatMap(Object.values);
+  return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
+    edges:cited.length,cited:cited.filter(Boolean).length,linked:connections.linked.length,
+    landscape:{pages:landscape.pages.length,mapped:landscape.mappedCount,topics:landscape.tags.length,islands:landscape.groups.length,
+      recorded:history!==previous.history},articles}};
+}
+
+export function validateLibrary({shelf,connections,landscape,articles},catalog){
+  const ids=new Set(shelf.map(book=>book.id));
+  if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
+  for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
+    if(!ids.has(from)||!ids.has(to)||from===to)throw Error('Connection outside the shelf '+from);
+    if(citation!==null&&!(Array.isArray(citation)&&citation.length===4&&citation.every(part=>typeof part==='string')))throw Error('Invalid citation '+from);
+  }
+  if(connections.linked.some(id=>!ids.has(id)))throw Error('Linked page outside the shelf');
+  const count=landscape.pages.length,tags=landscape.tags.length,used=landscape.groups.flat().sort((a,b)=>a-b);
+  if(!count||landscape.tags.some(tag=>!tag.ids.length||tag.ids.some(i=>!Number.isInteger(i)||i<0||i>=count))||
+     used.length!==tags||used.some((value,i)=>value!==i)||landscape.branches.length!==landscape.groups.length)throw Error('Invalid landscape');
+  const reviewed=new Set(catalog.map(entry=>entry.id));
+  for(const [id,body] of Object.entries(articles)){
+    if(!reviewed.has(id)||!body.lines.length||body.lines.some(line=>typeof line!=='string'))throw Error('Invalid article body '+id);
+  }
+}
+
+const read=path=>JSON.parse(readFileSync(path,'utf8'));
+export function readPrevious(root){
+  const optional=path=>existsSync(join(root,path))?read(join(root,path)):null;
+  const catalog=read(join(root,'data/catalog.json'));
+  return {state:optional('editorial/library-state.json'),shelf:optional('data/shelf.json'),connections:optional('data/connections.json'),
+    history:read(join(root,'editorial/landscape-history.json')),catalog,
+    articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
+}
+// Write every file to a temporary directory first, then rename into place.
+export function writeLibrary(root,{state,shelf,connections,landscape,history,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,
+    'editorial/library-state.json':state,'editorial/landscape-history.json':history,
+    ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
+  mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));
+  try{
+    const staged=Object.entries(files).map(([path,value],i)=>{
+      const bytes=JSON.stringify(value)+'\n',target=join(temp,String(i));
+      writeFileSync(target,bytes);if(readFileSync(target,'utf8')!==bytes)throw Error('Library write mismatch '+path);
+      return [target,join(root,path)];
+    });
+    for(const [from,to] of staged){mkdirSync(dirname(to),{recursive:true});renameSync(from,to)}
+  }finally{rmSync(temp,{recursive:true,force:true})}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  // Usage: node scripts/sync-library.mjs [repository-root] [output-root]
+  const root=resolve(process.argv[2]??'.'),result=await synchronizeLibrary(readPrevious(root));
+  writeLibrary(resolve(process.argv[3]??root),result);
+  console.log('Cosense library sync',JSON.stringify(result.stats));
+}

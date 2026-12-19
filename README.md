@@ -23,15 +23,17 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 三つの新規タブは書架・地図・接続・本文索引を記事IDで統合し、既存の固定スナップショットを共有する。状態はページ内メモリのみ。原文へのリンクを保ち、抜粋がない場合は明記する。新たな外部データ取得や追跡は追加しない。
 
-2026年12月9日取得の公開記事を使いました。路線は最大連結成分の74駅・88区間、試読用にはこの74件に『Dance for Two』を加えた75件のうち、一節を選べる69件を表示します。データは固定されています。
+書架・接続・地図と試読の本文は、公開プロジェクトから毎日再生成します（`scripts/sync-library.mjs`、仕様は [pipeline-architecture.md](docs/architecture/pipeline-architecture.md) の R03-C）。以下の件数は2026年12月9日の初回スナップショット時点のものです。
+
+路線は2026年12月9日時点の最大連結成分の74駅・88区間、試読用にはこの74件に『Dance for Two』を加えた75件のうち、一節を選べる69件を表示します。駅と区間（`data/catalog.json`）は固定で、本文だけが更新されます。
 
 記事のID、題名と路線内のリンクを `data/catalog.json` に、本文行と代表画像の参照先を記事ごとのJSONに収録しています。記事本文は同じサイトから読み、記事の画像は元の配信先を参照します。
 
-地図と雨景は同じ日の公開記事一覧から、設定ページなどを除いた545件を使います。`data/landscape.json` は両タブで共有する題名・抜粋・画像参照と、地図の話題別記事・島の分類を保持します。地図に載る記事は少なくとも一つの採用話題に該当した276件です。一つの記事が複数の島に属することがあります。公開記事一覧のJSONから `node scripts/build-landscape.mjs page-list.json data/landscape.json` で再生成できます。
+地図と雨景は公開記事一覧から、設定ページなどを除いた全件（初回545件）を使います。`data/landscape.json` は両タブで共有する題名・抜粋・画像参照と、地図の話題別記事・島の分類を保持します。地図に載る記事は少なくとも一つの採用話題に該当したもの（初回276件）で、話題と島の分類は再生成のたびに変わり得ます。島構成の変遷は `editorial/landscape-history.json` に記録します。一つの記事が複数の島に属することがあります。公開記事一覧のJSONから `node scripts/build-landscape.mjs page-list.json data/landscape.json` で再生成できます。
 
-書架は同日午後に取得した `created` を使い、入荷日の中では登録時刻の早い順に並べます。記事IDごとに一冊を収録し、登録日不明の本は専用の棚にまとめます。公開記事一覧から `node scripts/build-shelf.mjs pages.json data/shelf.json [openings.json]` で再生成できます。任意の補完ファイルは記事IDをキー、題名を除く本文行の配列を値とします。試読で開いた一節はそのブラウザに記録されます。
+書架は記事の `created` を使い、入荷日の中では登録時刻の早い順に並べます。記事IDごとに一冊を収録し、登録日不明の本は専用の棚にまとめます。公開記事一覧から `node scripts/build-shelf.mjs pages.json data/shelf.json [openings.json]` で再生成できます。任意の補完ファイルは記事IDをキー、題名を除く本文行の配列を値とします。試読で開いた一節はそのブラウザに記録されます。
 
-道筋・浮島・発見は書架と同じ546件を対象に、公開タイトル索引の内部リンクと公開記事一覧の被リンク情報を使います。`data/connections.json` には記事IDによる接続と、リンク元本文の該当行ID・前後の抜粋を格納しています。`node scripts/build-connections.mjs titles.json pages.json article-directory data/connections.json` で再生成できます。入力は `/api/pages/vivia/search/titles` の結果、作成日・被リンク数を含む記事一覧、記事IDをファイル名にした元記事JSONのディレクトリです。
+道筋・浮島・発見は書架と同じ記事（初回546件）を対象に、公開タイトル索引の内部リンクと公開記事一覧の被リンク情報を使います。`data/connections.json` には記事IDによる接続と、リンク元本文の該当行ID・前後の抜粋を格納しています。`node scripts/build-connections.mjs titles.json pages.json article-directory data/connections.json` で再生成できます。入力は `/api/pages/vivia/search/titles` の結果、作成日・被リンク数を含む記事一覧、記事IDをファイル名にした元記事JSONのディレクトリです。
 
 各タブの操作・描画は元のvivia.モジュールを移植し、データ取得と起動処理をこのサイトに合わせています。アイコンは [vivia Design System](https://github.com/yamaguchiyoshito/vivia-design-system) のブランド資産を使用しています。
 

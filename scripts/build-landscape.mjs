@@ -1,6 +1,8 @@
 // Build the static topic map from a Cosense page-list JSON (sorted by creation time).
 import {readFileSync,writeFileSync} from 'node:fs';
-import {routeExcerpt} from '../articles.js';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {routeExcerpt} from '../apps/reader/src/data/articles.js';
 
 function classify(pages) {
 const clean = s => s.replace(/https?:\/\/[^\s\]]+|\x60[^\x60]*\x60/ig,' ').replace(/_/g,' ');
@@ -142,9 +144,7 @@ function subdivide(model,idx){
   }
   return groups;
 }
-const [, , input, output] = process.argv;
-if (!input || !output) throw Error('Usage: node scripts/build-landscape.mjs page-list.json data/landscape.json');
-const {pages: source} = JSON.parse(readFileSync(input, 'utf8'));
+export function buildLandscape(source) {
 const pages = source.filter(p => p.title && !/^(ymgc|settings|new|custom-scripts)$|\.icon$/i.test(p.title));
 const model = classify(pages);
 const used = new Set(model.tags.flatMap(tag => [...tag.ids]));
@@ -161,10 +161,17 @@ for (const page of pages) {
   articles.push(article);
 }
 const tagIndexes = group => group.map(tag => model.tags.indexOf(tag));
-const result = {
+return {
   mappedCount: used.size, pages: articles,
   tags: model.tags.map(t => ({name:t.name,key:t.key,ids:[...t.ids]})),
   groups: model.groups.map(tagIndexes),
   branches: model.groups.map((_,i) => subdivide(model,i).map(tagIndexes)),
 };
-writeFileSync(output, JSON.stringify(result)+'\n');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const [, , input, output] = process.argv;
+  if (!input || !output) throw Error('Usage: node scripts/build-landscape.mjs page-list.json data/landscape.json');
+  const {pages: source} = JSON.parse(readFileSync(input, 'utf8'));
+  writeFileSync(output, JSON.stringify(buildLandscape(source))+'\n');
+}

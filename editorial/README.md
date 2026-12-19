@@ -13,3 +13,12 @@
 - API上のページ名と本文先頭行が一致しない場合（前後の空白を除く）は、そのページのみ候補から外し、件数を同期ログに記録する。本文の欠損・不正な形式や一覧の不一致は引き続き同期全体を失敗させる。
 
 同期処理内で種子ライブラリをコンパイル・検証してから状態をアトミックに保存する。Workflowで同じコンパイルを重複実行しない。公開ステージング時の独立した検証は継続する。Gitへの保存は計算元コミットを照合し、同一状態や実装の競合時には古い結果を破棄する。
+
+## 書架・接続・地図・試読本文の同期
+
+`scripts/sync-library.mjs` が同じ匿名の読み取りAPIから `data/shelf.json`、`data/connections.json`、`data/landscape.json` と、`data/catalog.json` に載っている記事の本文を毎日再生成する。仕様は [pipeline-architecture.md](../docs/architecture/pipeline-architecture.md) の R03-C。
+
+- library-state.json は変更検出用の派生キャッシュ。公開記事のID、題名、作成/更新日時、commitId のみを保持し、本文は持たない。
+- landscape-history.json は地図の島構成が変わるたびに1件追記する履歴。記事数と、島ごとの話題名・記事数のみを保持する。サイトには配布しない。最初の1件は 2026-12-09 の固定スナップショットから作成した。
+- `data/catalog.json`（路線の駅と区間）は自動では書き換えない。
+
