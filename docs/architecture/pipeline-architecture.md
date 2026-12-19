@@ -86,4 +86,12 @@ A run with no public change produces byte-identical files and no commit. The fir
 
 The landscape history is recorded but not published: it is outside `config/public-site-layout.json`. A view of how the islands changed is separate design work.
 
-Verified locally at the introducing commit: `node --test tests/library.test.mjs tools/persistence/persist-main.test.mjs`; a two-pass run against a synthetic 1007-page project derived from the public seed snapshot (second pass: no detail requests, identical output); staging and `node --test tests/*.test.mjs` on the regenerated data. Not verified: a run against the live Cosense API, the detail endpoint's `updated` agreeing with the list in production, and the first production run's duration.
+### Observed dry run (2026-12-19)
+
+One run of `scripts/sync-library.mjs` against the live public API from a development container, writing to a scratch directory (nothing was persisted): 1033 listed pages, 1030 shelf entries, 547 page-detail requests, 319 cited connections, 471 of 1030 pages mapped onto 36 topics in 7 islands, 75 article bodies; 3 min 14 s wall time. The unversioned page endpoint answers 404 for this project, so detail comes from `/api/pages/v2/`, as in the seed sync.
+
+Compared with the 2026-12-09 snapshot: all 546 earlier shelf entries are still present and 540 excerpts are identical; all 186 earlier connections are still present with identical citations and line ids; 71 of 75 article bodies are byte-identical and 4 differ.
+
+On a site staged from that output: `node --test tests/*.test.mjs` plus the staging tests passed, and `smoke-ripple.mjs` and `smoke-reader-routes.mjs` passed. `smoke-world.mjs` was not usable in that container: it fails on the unchanged data as well, with Playwright 1.63.0 instead of the pinned 1.51.1. Also verified with fixtures: `tests/library.test.mjs` and `tools/persistence/persist-main.test.mjs`.
+
+Not verified: the workflow itself on a GitHub runner, including the persisting push and the Observe run it triggers, and `smoke-world.mjs` on regenerated data.
