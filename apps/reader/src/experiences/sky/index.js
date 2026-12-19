@@ -1,4 +1,4 @@
-import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,MAX_ARTICLE_STARS} from './model.js?v=sky4';
+import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,MAX_ARTICLE_STARS} from './model.js?v=sky5';
 
 const svgNS='http://www.w3.org/2000/svg';
 const candidateReason=['偶然に出会う星・関係は未確定','既存リンクのある候補（片方）','既存リンクのある候補（両方）'];
@@ -27,11 +27,13 @@ function line(svg,a,b,className){
   el.setAttribute('vector-effect','non-scaling-stroke');svg.append(el);
 }
 
-export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
+export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL}){
   // The sky and its constellation live in this page's memory only: leaving the tab keeps them,
   // a reload or closing the page erases them. Nothing is stored or sent.
   let sky=null;
-  const excerpts=new Map();
+  const excerpts=new Map(),bodies=new Map();
+  // The saved text as it is, without the title line, for the observer to carry elsewhere.
+  const bodyText=body=>body.lines.slice(1).map(l=>l.text).join('\n').trim();
   window.addEventListener('pagehide',()=>{sky=null},signal?{signal}:undefined);
   function enlist(target,page){
     const random=target.random;
@@ -81,6 +83,11 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
     const drawn=append(right,'details','sky-drawn');drawn.hidden=true;
     append(drawn,'summary','sky-action','結んだ線を見る');
     const drawnList=append(drawn,'ol','sky-drawn-list');
+    // The Reader interprets nothing and sends nothing. On request it hands the observer the words to ask elsewhere.
+    const copyButton=button(right,'分析用プロンプトをコピー',()=>copyPrompt());copyButton.hidden=true;
+    const copyStatus=append(right,'p','sky-copy-status','');copyStatus.setAttribute('role','status');
+    const manual=append(right,'textarea','sky-prompt');manual.readOnly=true;manual.hidden=true;
+    manual.setAttribute('aria-label','分析用プロンプト');
     const reading=append(dock,'div','sky-reading');reading.setAttribute('aria-live','polite');
     const pairNote=append(reading,'p','sky-pair-note','');pairNote.hidden=true;
     const passages=append(reading,'div','sky-passages');
@@ -155,6 +162,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
       drawnList.replaceChildren();
       for(const [pair,fact] of rows){const item=append(drawnList,'li','',pair);if(fact)append(item,'span','sky-drawn-fact',fact)}
       drawn.hidden=!rows.length;if(!rows.length)drawn.open=false;
+      copyButton.hidden=!rows.length;copyStatus.textContent='';manual.hidden=true;
       described.textContent=rows.length?'結んだ線：'+rows.map(([pair,fact])=>pair+(fact?'（'+fact+'）':'')).join('、'):'';
       const looked=peek&&pageOf(peek);
       detailTitle.textContent=looked?looked.title:pages.length?'星に触れると、記事の一節が現れます。':'表示できる星がありません。';
@@ -186,7 +194,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
         const body=await readPage(page.id,work);
         if(work.aborted)return;
         const value=routeExcerpt(body.lines,100,3)||'';
-        excerpts.set(page.id,value);text.classList.remove('sky-note');text.textContent=value;
+        excerpts.set(page.id,value);bodies.set(page.id,bodyText(body));text.classList.remove('sky-note');text.textContent=value;
       }catch{
         if(work.aborted)return;
         note('一節を読み込めませんでした。');
@@ -212,6 +220,34 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt}){
         if(pair)append(cell,'p','sky-source',page.title);
         fill(page,cell,append(cell,'p','sky-excerpt'),work);
       }
+    }
+    function promptParts(){
+      const {constellation,hollowEndpoints}=sky,ids=[];
+      for(const id of [...constellation.lines.flat(),...(hollowEndpoints??[])])if(!ids.includes(id))ids.push(id);
+      return {ids,
+        lines:constellation.lines.map(([a,b])=>({from:pageOf(a).title,to:pageOf(b).title,direction:linkDirection(pageOf(a),pageOf(b))})),
+        hollow:(hollowEndpoints??[]).map(id=>pageOf(id).title)};
+    }
+    function composePrompt({ids,lines,hollow}){
+      return analysisPrompt({lines,hollow,articles:ids.map(id=>({title:pageOf(id).title,url:sourceURL(pageOf(id).title),text:bodies.get(id)}))});
+    }
+    async function copyPrompt(){
+      const parts=promptParts();if(!parts.lines.length)return;
+      const done=text=>{copyStatus.textContent='コピーしました（記事'+parts.ids.length+'本、約'+text.length+'字）。ChatGPTに貼り付けてください。';manual.hidden=true};
+      // If the clipboard is refused, the same words are shown for the observer to copy by hand.
+      const byHand=text=>{copyStatus.textContent='コピーできませんでした。下の文面を選択してコピーしてください。';manual.value=text;manual.hidden=false;manual.focus();manual.select()};
+      try{
+        // Bodies of connected stars are normally already read; writing at once keeps the user's gesture.
+        if(parts.ids.some(id=>!bodies.has(id))){
+          copyStatus.textContent='記事を読み込み中…';
+          await Promise.all(parts.ids.filter(id=>!bodies.has(id)).map(async id=>bodies.set(id,bodyText(await readPage(id,active)))));
+        }
+      }catch{
+        if(!active.aborted)copyStatus.textContent='記事を読み込めませんでした。もう一度お試しください。';
+        return;
+      }
+      const text=composePrompt(parts);
+      try{await navigator.clipboard.writeText(text);done(text)}catch{byHand(text)}
     }
     function reset(){
       sky.constellation.clear();sky.candidate=null;sky.hollowEndpoints=null;sky.peek=null;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleSky,thirdStar,linkDirection,seededRandom,skyNight,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
+import {sampleSky,thirdStar,linkDirection,seededRandom,skyNight,analysisPrompt,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
 const page=(n,title,links=[])=>({id:n.toString(16).padStart(24,'0'),title,links});
 const a=page(1,'A',['C']),b=page(2,'B'),c=page(3,'C',['B']),d=page(4,'D',['A']),e=page(5,'E');
 test('sky samples only distinct routable articles without changing the catalog',()=>{
@@ -63,4 +63,17 @@ test('a night keeps one date from noon to the next noon in Japan',()=>{
   assert.equal(skyNight(new Date('2026-12-19T15:30:00Z')),'2026-12-19'); // 00:30 JST on the 20th
   assert.equal(skyNight(new Date('2026-12-20T02:59:00Z')),'2026-12-19'); // 11:59 JST on the 20th
   assert.equal(skyNight(new Date('2026-12-20T03:00:00Z')),'2026-12-20');
+});
+
+test('analysis prompt keeps the observer\'s lines apart from catalog links',()=>{
+  const articles=[{title:'A',url:'https://example.test/A',text:'aの本文'},{title:'B',url:'https://example.test/B',text:'bの本文'},{title:'C',url:'https://example.test/C',text:'cの本文'}];
+  const prompt=analysisPrompt({articles,lines:[{from:'A',to:'B',direction:'forward'},{from:'B',to:'C',direction:null}],hollow:['B','C']});
+  assert.match(prompt,/1\. 記事1「A」 — 記事2「B」（既存リンク：前者から後者へ）/);
+  assert.match(prompt,/2\. 記事2「B」 — 記事3「C」（既存リンクなし）/);
+  assert.match(prompt,/3\. 記事2「B」 と 記事3「C」 のあいだに、まだ名前のない認識/);
+  assert.match(prompt,/線は私（観察者）が引いた暫定的な見立て/);
+  assert.match(prompt,/名前のない認識について/);
+  for(const a of articles){assert.ok(prompt.includes(a.url));assert.ok(prompt.includes('<本文>\n'+a.text+'\n</本文>'))}
+  const plain=analysisPrompt({articles:articles.slice(0,2),lines:[{from:'A',to:'B',direction:'both'}]});
+  assert.match(plain,/既存リンク：相互/);assert.doesNotMatch(plain,/名前のない認識/);
 });

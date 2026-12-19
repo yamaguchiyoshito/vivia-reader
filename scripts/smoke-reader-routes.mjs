@@ -172,6 +172,19 @@ try{
       assert.ok((await page.locator('#sky .sky-described').textContent()).startsWith('結んだ線：'));
       assert.match(await page.locator('#sky .sky-caption').textContent(),/^今夜の空（\d+月\d+日）。/);
       const drawnLines=await field.locator('.sky-lines line:not(.sky-fact)').count();
+      // The prompt is handed to the observer's clipboard on request; the Reader itself sends and stores nothing.
+      const stubClipboard=fails=>page.evaluate(fails=>{window.__copied=null;
+        Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(fails)throw Error('denied');window.__copied=text}}})},fails);
+      const copy=page.getByRole('button',{name:'分析用プロンプトをコピー'});
+      await stubClipboard(false);await copy.click();await page.waitForFunction(()=>window.__copied);
+      const prompt=await page.evaluate(()=>window.__copied);
+      assert.ok(prompt.includes('# 結んだ線')&&prompt.includes('https://scrapbox.io/vivia/')&&prompt.includes('<本文>'));
+      assert.ok(prompt.includes('「'+await page.locator('#sky .sky-title').textContent()+'」'));
+      assert.match(await page.locator('#sky .sky-copy-status').textContent(),/^コピーしました/);
+      await stubClipboard(true);await copy.click();
+      await page.locator('#sky .sky-prompt').waitFor({state:'visible'});
+      assert.equal(await page.locator('#sky .sky-prompt').inputValue(),prompt,'A refused clipboard still gives the same words');
+      assert.equal(await storage(),before,'Copying a prompt must not store anything');
       const read=page.locator('#sky .sky-read');
       const href=await read.getAttribute('href'),title=await page.locator('#sky .sky-title').textContent();
       assert.match(href,/^#shidoku\/[a-f0-9]{24}$/);
@@ -190,7 +203,7 @@ try{
       await page.locator('[data-environment-choice=day]').click();await ready(page,entry('map'));
       assert.equal(await page.locator('#link-sky').isVisible(),false);
       assert.deepEqual(errors,[]);
-      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,lookBeforeConnect:true,manualLines:true,pairedPassages:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,keptInPage:true,erasedOnReload:true}));
+      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,lookBeforeConnect:true,manualLines:true,pairedPassages:true,promptCopy:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,keptInPage:true,erasedOnReload:true}));
     }finally{await page.close()}
   }
   // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.

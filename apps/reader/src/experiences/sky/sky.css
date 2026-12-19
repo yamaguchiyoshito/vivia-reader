@@ -38,6 +38,8 @@
 .sky-drawn summary{display:inline-flex;list-style-position:inside}
 .sky-drawn-list{padding-left:20px}.sky-drawn-list li{margin-bottom:6px}
 .sky-drawn-fact{display:block}
+.sky-copy-status{font:400 13px/1.6 var(--vv-sans);color:var(--sky-muted);margin:0}
+.sky-prompt{display:block;width:100%;box-sizing:border-box;height:160px;margin-top:8px;padding:8px;border:1px solid var(--sky-muted);border-radius:8px;background:var(--sky-field);color:var(--sky-ink);font:400 13px/1.6 var(--vv-sans)}
 .sky-detail-actions{display:flex;flex-wrap:wrap;gap:0 16px}
 .sky-detail,.sky-next{min-width:0}
 .sky-title{font:400 18px/1.5 var(--vv-serif);margin:0 0 5px;overflow-wrap:anywhere}
