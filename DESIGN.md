@@ -238,3 +238,16 @@ A section below the map shows how the islands changed between recorded classific
 
 Observed at 390 and 1440px in light and dark appearance with the two records available on 2026-12-19: no page overflow, no console errors, keyboard selection works. Not reviewed: 768px, more than a few records, forced colours, a screen reader.
 
+## 路線 — 路線の変遷 (candidate)
+
+Adoption basis: the Quiet Instruments rules at the top of this file (VDS 0.2.0 pin) and the conventions of 地図 — 島の変遷. The VDS repository was not consulted again for this change; no new token, colour or motion is introduced.
+
+A section below the rail overview lists how the rail changed between recorded syncs (`editorial/railway-history.json`, published as `data/railway-history.json`). It is shown on the overview only and hidden inside a network, because it describes the whole rail.
+
+- Form: a chronology, newest first, up to the latest 24 records. No chart: the first records are too few for a trend, and the facts are names of sections and networks, which a list states exactly.
+- Each record gives its time in Japan time, stations, sections, networks and single stations in tabular numerals, the difference from the record before in muted text, and the largest network.
+- Changes are named, one per line because titles contain commas: sections opened and no longer present, networks joined, split, new and gone, and networks whose station count changed. More than 12 items of one kind are cut with a count of the rest.
+- A network is called by its busiest station. The overview above uses preset names for some networks, so a name can differ between the two; the largest network is "Intelligent UI" in both.
+- No controls, colour coding or animation. If the history cannot be loaded, the section says so and the rail is unaffected. Other tabs do not request it.
+
+Observed at 390 and 1440px in day appearance with the two records available on 2026-12-20: no element overflow, no page errors, no failed requests. Not reviewed: night/dark appearance, 768px, a long history, a record with many changes, forced colours, a screen reader.

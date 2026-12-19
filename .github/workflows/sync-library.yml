@@ -12,6 +12,7 @@ on:
       - 'scripts/build-shelf.mjs'
       - 'scripts/build-connections.mjs'
       - 'scripts/build-landscape.mjs'
+      - 'scripts/build-rail-history.mjs'
       - 'tests/library.test.mjs'
 permissions:
   contents: read

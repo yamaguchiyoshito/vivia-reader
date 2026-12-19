@@ -16,6 +16,7 @@
     "apps/reader/src/experiences/map/history.js": "map-history.js",
     "apps/reader/src/experiences/observe/index.js": "observe.js",
     "apps/reader/src/experiences/rail/index.js": "rail.js",
+    "apps/reader/src/experiences/rail/history.js": "rail-history.js",
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
     "apps/reader/src/experiences/ripple/index.js": "ripple.js",
@@ -71,7 +72,8 @@
     "apps/reader/src/experiences/fog/fog.css": "fog.css",
     "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
     "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js",
-    "editorial/landscape-history.json": "data/landscape-history.json"
+    "editorial/landscape-history.json": "data/landscape-history.json",
+    "editorial/railway-history.json": "data/railway-history.json"
   },
   "trees": [
     {
@@ -109,6 +111,10 @@
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./history.js?v=history1",
+        "publishedSpecifier": "./rail-history.js?v=history1"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
@@ -543,8 +549,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -635,8 +641,8 @@
         "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history1"
       },
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky5",
