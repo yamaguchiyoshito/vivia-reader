@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {synchronizeLibrary,appendHistory,landscapeSummary,articleBody,readPrevious,writeLibrary,validateLibrary,version} from '../scripts/sync-library.mjs';
+
+const id=n=>n.toString(16).padStart(24,'0'),A=id(1),B=id(2),C=id(3),D=id(4),S=id(5);
+const figure='https://scrapbox.io/files/0123456789abcdef01234567.png';
+// title, updated, body lines after the title, list descriptions
+function corpus(){
+  return new Map([
+    [A,{title:'時間の認識',updated:100,lines:['[過去の認識]は現在から組み立てられる。','['+figure+']','元のChatGPT会話 https://chatgpt.com/c/x'],descriptions:['時間の認識','[過去の認識]は現在から組み立てられる。']}],
+    [B,{title:'過去の認識',updated:100,lines:['時間の認識から続く。'],descriptions:[]}],
+    [C,{title:'世界の余白',updated:100,lines:['余白は #時間の認識 のための空間。'],descriptions:['世界の余白','余白は空間。']}],
+    [S,{title:'settings',updated:100,lines:['x'],descriptions:[]}]
+  ]);
+}
+const links={[A]:['過去の認識','存在しない頁'],[B]:[],[C]:['時間の認識'],[S]:[]};
+function cosense(pages,{mutate}={}){
+  const calls=[];let lists=0;
+  const get=async path=>{
+    calls.push(path);
+    if(path.startsWith('/api/pages/vivia?')&&++lists===2)mutate?.(pages);
+    const entries=[...pages].map(([pid,p],i)=>({id:pid,title:p.title,created:1000+i,updated:p.updated,commitId:'c'+p.updated,descriptions:p.descriptions,linked:pid===A||pid===B?1:0}));
+    if(path.startsWith('/api/pages/vivia?'))return {data:{count:entries.length,pages:entries}};
+    if(path.startsWith('/api/pages/vivia/search/titles'))return {data:entries.map(e=>({id:e.id,title:e.title,links:links[e.id]??[]}))};
+    const title=decodeURIComponent(path.slice('/api/pages/vivia/'.length)),found=[...pages].find(([,p])=>p.title===title);
+    const [pid,p]=found;
+    return {data:{id:pid,title,updated:p.updated,lines:[title,...p.lines].map((text,i)=>({id:pid.slice(0,20)+String(i).padStart(4,'0'),text}))}};
+  };
+  return {get,calls,details:()=>calls.filter(c=>!c.includes('?')&&!c.includes('/search/')).map(c=>decodeURIComponent(c.split('/').at(-1)))};
+}
+const empty=()=>({state:null,shelf:null,connections:null,history:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
+const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,history:result.history,articles:{...previous.articles,...result.articles}});
+const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now});
+
+test('first run builds shelf, cited connections, landscape history and reviewed article bodies',async()=>{
+  const api=cosense(corpus()),result=await synchronizeLibrary(empty(),options(api));
+  assert.deepEqual(result.shelf.map(b=>b.title),['時間の認識','過去の認識','世界の余白']);
+  // An empty list description falls back to the opening lines of the page.
+  assert.equal(result.shelf[0].excerpt,'過去の認識は現在から組み立てられる。');
+  assert.equal(result.shelf[1].excerpt,'時間の認識から続く。');
+  assert.deepEqual(Object.keys(result.connections.edges).sort(),[A,C]);
+  assert.deepEqual(result.connections.edges[A][B],[A.slice(0,20)+'0001','','過去の認識','は現在から組み立てられる。']);
+  assert.equal(result.connections.edges[C][A][2],'時間の認識');
+  assert.deepEqual(result.connections.linked,[A,B]);
+  assert.deepEqual(Object.keys(result.articles),[A]);
+  assert.deepEqual(result.articles[A],{title:'時間の認識',lines:['時間の認識','[過去の認識]は現在から組み立てられる。','['+figure+']'],image:figure});
+  assert.deepEqual(result.state.pages[A],['時間の認識',1000,100,'c100']);
+  assert.ok(!Object.hasOwn(result.state.pages,D)&&Object.hasOwn(result.state.pages,S));
+  assert.equal(result.history.entries.length,1);assert.equal(result.history.entries[0].asOf,2000);
+  assert.deepEqual(api.details().sort(),['世界の余白','時間の認識','過去の認識'].sort());
+  assert.equal(result.stats.articles.refreshed,1);
+});
+
+test('unchanged pages are not fetched again and keep byte-identical output',async()=>{
+  const pages=corpus(),first=await synchronizeLibrary(empty(),options(cosense(pages)));
+  const api=cosense(pages),second=await synchronizeLibrary(next(first,empty()),options(api,3000));
+  assert.deepEqual(api.details(),[]);
+  for(const key of ['state','shelf','connections','landscape','history'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
+  assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);
+});
+
+test('only changed sources, new link targets and new pages are fetched',async()=>{
+  const pages=corpus(),previous=next(await synchronizeLibrary(empty(),options(cosense(pages))),empty());
+  pages.get(C).updated=200;pages.get(C).lines=['余白は[過去の認識]にもある。'];links[C]=['過去の認識'];
+  pages.set(D,{title:'存在しない頁',updated:300,lines:['新しい頁。'],descriptions:['存在しない頁','新しい頁。']});
+  try{
+    const api=cosense(pages),result=await synchronizeLibrary(previous,options(api,3000));
+    // A is unchanged but its formerly unresolved link now has a target, so its lines are needed.
+    assert.deepEqual(api.details().sort(),['世界の余白','時間の認識'].sort());
+    assert.deepEqual(Object.keys(result.connections.edges[A]).sort(),[B,D]);
+    assert.equal(result.connections.edges[A][D],null);
+    assert.deepEqual(Object.keys(result.connections.edges[C]),[B]);
+    assert.equal(result.shelf.length,4);assert.equal(result.shelf.find(b=>b.id===B).excerpt,'時間の認識から続く。');
+    // The catalog article is fetched for its citations, but its unchanged body is kept.
+    assert.deepEqual(result.articles,{});assert.equal(result.stats.articles.kept,1);
+  }finally{links[C]=['時間の認識']}
+});
+
+test('deleted pages leave the shelf; renamed or missing catalog articles keep their prior body',async()=>{
+  const pages=corpus(),previous=next(await synchronizeLibrary(empty(),options(cosense(pages))),empty());
+  pages.delete(C);pages.get(A).title='時間の再認識';pages.get(A).updated=400;pages.get(A).descriptions=['時間の再認識','本文。'];
+  const result=await synchronizeLibrary(previous,options(cosense(pages),3000));
+  assert.deepEqual(result.shelf.map(b=>b.id),[A,B]);assert.ok(!Object.hasOwn(result.connections.edges,C));
+  assert.deepEqual(result.articles,{});assert.equal(result.stats.articles.renamed,1);
+  pages.delete(A);
+  const gone=await synchronizeLibrary(previous,options(cosense(pages),3000));
+  assert.equal(gone.stats.articles.missing,1);assert.deepEqual(gone.shelf.map(b=>b.id),[B]);
+});
+
+test('inconsistent or moving public snapshots are refused',async()=>{
+  const moving=cosense(corpus(),{mutate:pages=>{pages.get(B).updated=999}});
+  await assert.rejects(synchronizeLibrary(empty(),options(moving)),/snapshot changed during collection/);
+  const pages=corpus(),api=cosense(pages),stale=async path=>{
+    const response=await api.get(path);
+    if(!path.includes('?')&&!path.includes('/search/'))response.data.updated=1;
+    return response;
+  };
+  await assert.rejects(synchronizeLibrary(empty(),{...options(api),get:stale}),/Changed or inconsistent source/);
+  const none=async path=>path.includes('/search/')?{data:[]}:api.get(path);
+  await assert.rejects(synchronizeLibrary(empty(),{...options(api),get:none}),/Title index\/list mismatch/);
+  const vacant=async path=>path.includes('?')?{data:{count:0,pages:[]}}:api.get(path);
+  await assert.rejects(synchronizeLibrary(empty(),{...options(api),get:vacant}),/refusing deletion/);
+});
+
+test('landscape history records only structural change and never moves backwards',()=>{
+  const landscape={mappedCount:3,pages:[{},{},{},{}],tags:[{name:'時間',ids:[0,1]},{name:'余白',ids:[1,2]}],groups:[[0,1]],branches:[[[0,1]]]};
+  const entry=landscapeSummary(landscape,10);
+  assert.deepEqual(entry,{asOf:10,pages:4,mapped:3,islands:[{articles:3,topics:[{name:'時間',articles:2},{name:'余白',articles:2}]}]});
+  const history=appendHistory({schemaVersion:1,entries:[]},entry);
+  assert.equal(appendHistory(history,{...entry,asOf:20}),history);
+  assert.equal(appendHistory(history,{...entry,asOf:20,mapped:4}).entries.length,2);
+  assert.throws(()=>appendHistory(history,{...entry,asOf:10,mapped:4}),/advance in time/);
+  assert.throws(()=>appendHistory({entries:[]},entry),/Invalid landscape history/);
+});
+
+test('article bodies drop private conversation links; invalid output is refused before writing',()=>{
+  assert.deepEqual(articleBody('t',[{text:'t'},{text:'元のChatGPT会話'},{text:'a'}]),{title:'t',lines:['t','a'],image:null});
+  assert.deepEqual(version({title:'t',created:1,updated:2}),['t',1,2,null]);
+  const valid={shelf:[{id:A,title:'a',excerpt:''}],connections:{edges:{},linked:[]},landscape:{pages:[{}],tags:[],groups:[],branches:[]},articles:{}};
+  validateLibrary(valid,[]);
+  assert.throws(()=>validateLibrary({...valid,shelf:[]},[]),/Invalid shelf/);
+  assert.throws(()=>validateLibrary({...valid,connections:{edges:{[A]:{[B]:null}},linked:[]}},[]),/outside the shelf/);
+  assert.throws(()=>validateLibrary({...valid,landscape:{pages:[{}],tags:[{ids:[5]}],groups:[[0]],branches:[[]]}},[]),/Invalid landscape/);
+  assert.throws(()=>validateLibrary({...valid,articles:{[A]:{title:'a',lines:['a']}}},[]),/Invalid article body/);
+});
+
+test('files round-trip through the repository layout',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'vivia-library-'));
+  try{
+    mkdirSync(join(root,'data'));mkdirSync(join(root,'editorial'));
+    writeFileSync(join(root,'data/catalog.json'),JSON.stringify(empty().catalog));
+    writeFileSync(join(root,'editorial/landscape-history.json'),JSON.stringify({schemaVersion:1,entries:[]}));
+    const pages=corpus(),first=await synchronizeLibrary(readPrevious(root),options(cosense(pages)));
+    writeLibrary(root,first);
+    assert.equal(readFileSync(join(root,'data/shelf.json'),'utf8'),JSON.stringify(first.shelf)+'\n');
+    const api=cosense(pages),second=await synchronizeLibrary(readPrevious(root),options(api,3000));
+    assert.deepEqual(api.details(),[]);assert.equal(JSON.stringify(second.shelf),JSON.stringify(first.shelf));
+  }finally{rmSync(root,{recursive:true,force:true})}
+});

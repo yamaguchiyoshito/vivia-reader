@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { persistMain,allowableChanges,outputs } from './persist-main.mjs';
+import { persistMain,allowableChanges,outputs,owns } from './persist-main.mjs';
 
 function fixture(fn){
   const root=realpathSync(mkdtempSync(join(tmpdir(),'vivia-persist-')));
@@ -67,3 +67,35 @@ test('unrelated local tracked edits and mismatched computation bases are refused
   assert.equal(allowableChanges('observe',['editorial/seed-state.json']),true);
   assert.equal(allowableChanges('publication',['publication/approved.json']),false);
 }));
+test('library writer publishes its snapshot and tracked article bodies, and stays independent of other writers',()=>{
+  const article='data/0123456789abcdef01234567.json';
+  // The article body is tracked before the computation starts.
+  const tracked=fn=>fixture(context=>{
+    const {a,git,advance}=context;advance(article,'original body');git(a,'pull','--ff-only','origin','main');
+    fn({...context,base:git(a,'rev-parse','HEAD')});
+  });
+  tracked(({a,remote,base,git,write,advance})=>{
+    advance('analytics/latest.json','new observations');
+    write(a,'data/shelf.json','new shelf');write(a,article,'new body');
+    assert.equal(persistMain('library',base,{cwd:a}).status,'published');
+    assert.equal(git(remote,'show','main:data/shelf.json'),'new shelf');
+    assert.equal(git(remote,'show','main:'+article),'new body');
+    assert.equal(git(remote,'show','main:analytics/latest.json'),'new observations');
+    assert.equal(git(remote,'show','--name-only','--format=','main'),[article,'data/shelf.json'].join('\n'));
+  });
+  tracked(({a,remote,base,git,write,advance})=>{
+    advance(article,'newer remote body');write(a,article,'stale body');
+    assert.throws(()=>persistMain('library',base,{cwd:a}),/Stale public state/);
+    assert.equal(git(remote,'show','main:'+article),'newer remote body');
+  });
+  tracked(({a,base,write})=>{
+    write(a,'script.mjs','rewritten');
+    assert.throws(()=>persistMain('library',base,{cwd:a}),/Unexpected tracked/);
+  });
+  assert.equal(owns('library',article),true);assert.equal(owns('observe',article),false);
+  assert.equal(owns('library','data/catalog.json'),false);
+  assert.equal(allowableChanges('observe',['data/shelf.json',article]),true);
+  assert.equal(allowableChanges('library',['data/landscape.json']),false);
+  assert.equal(allowableChanges('library',[article]),false);
+  assert.equal(allowableChanges('library',['editorial/seed-state.json','analytics/history.json']),true);
+});

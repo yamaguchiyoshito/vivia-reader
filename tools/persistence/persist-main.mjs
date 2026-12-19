@@ -8,18 +8,22 @@ export const outputs=Object.freeze({
   observe:Object.freeze(['analytics/latest.json','analytics/history.json']),
   seeds:Object.freeze(['editorial/seed-state.json']),
   gardener:Object.freeze(['gardener/snapshot.json','gardener/latest.json','gardener/analysis-receipt.json','gardener/loops.json','gardener/loop-brief.json']),
-  publication:Object.freeze(['publication/ledger.json'])
+  publication:Object.freeze(['publication/ledger.json']),
+  library:Object.freeze(['data/shelf.json','data/connections.json','data/landscape.json','editorial/library-state.json','editorial/landscape-history.json'])
 });
+// The library writer also refreshes the bodies of already tracked trial-reading articles.
+const articleBody=/^data\/[a-f0-9]{24}\.json$/;
+export const owns=(task,path)=>outputs[task].includes(path)||(task==='library'&&articleBody.test(path));
 const messages={observe:'Record vivia views',seeds:'Sync public Scrapbox seed snapshot',
-  gardener:'Record knowledge structure observation',publication:'Verify Observatory publication state'};
+  gardener:'Record knowledge structure observation',publication:'Verify Observatory publication state',
+  library:'Sync public Cosense library snapshot'};
 const list=s=>s.split('\0').filter(Boolean);
 const sha=s=>typeof s==='string'&&/^[0-9a-f]{40}$/.test(s);
 
 export function allowableChanges(task,paths){
   if(!Object.hasOwn(outputs,task))throw Error('Unknown public writer');
-  const independent=new Set(Object.entries(outputs).filter(([name])=>name!==task).flatMap(([,paths])=>paths));
-  if(task==='gardener')independent.delete('editorial/seed-state.json');
-  return paths.every(p=>independent.has(p));
+  const others=Object.keys(outputs).filter(name=>name!==task);
+  return paths.every(p=>!(task==='gardener'&&p==='editorial/seed-state.json')&&others.some(name=>owns(name,p)));
 }
 
 export function persistMain(task,base,{cwd=process.cwd()}={}){
@@ -29,7 +33,7 @@ export function persistMain(task,base,{cwd=process.cwd()}={}){
   const raw=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
   if(git(['rev-parse','HEAD'])!==base)throw Error('Checkout does not match computation base');
   const allowed=outputs[task],dirty=list(raw(['diff','--name-only','-z','HEAD','--']));
-  if(dirty.some(p=>!allowed.includes(p)))throw Error('Unexpected tracked changes in writer checkout');
+  if(dirty.some(p=>!owns(task,p)))throw Error('Unexpected tracked changes in writer checkout');
   for(const p of allowed){
     const full=join(root,p);
     if(!full.startsWith(root+sep)||realpathSync(full)!==full||!lstatSync(full).isFile())throw Error('Missing or unsafe writer output: '+p);
@@ -40,9 +44,9 @@ export function persistMain(task,base,{cwd=process.cwd()}={}){
   try{git(['merge-base','--is-ancestor',base,remote])}catch{throw Error('Main no longer descends from computation base')}
   const changed=list(raw(['diff','--no-renames','--name-only','-z',base,remote,'--']));
   if(!allowableChanges(task,changed))throw Error('Stale public state or implementation; recompute from current main');
-  git(['add','--',...allowed]);
+  git(['add','--',...new Set([...allowed,...dirty])]);
   const staged=list(raw(['diff','--cached','--name-only','-z','--']));
-  if(staged.some(p=>!allowed.includes(p)))throw Error('Unexpected staged changes');
+  if(staged.some(p=>!owns(task,p)))throw Error('Unexpected staged changes');
   if(!staged.length){
     if(remote!==base)git(['merge','--ff-only',remote]);
     return {task,status:'unchanged',base,main:remote};
