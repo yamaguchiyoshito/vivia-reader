@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
+import {sampleSky,thirdStar,linkDirection,seededRandom,skyNight,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
 const page=(n,title,links=[])=>({id:n.toString(16).padStart(24,'0'),title,links});
 const a=page(1,'A',['C']),b=page(2,'B'),c=page(3,'C',['B']),d=page(4,'D',['A']),e=page(5,'E');
 test('sky samples only distinct routable articles without changing the catalog',()=>{
@@ -48,4 +48,19 @@ test('random occupancy includes every cell exactly once',()=>{
   const slots=skySlots(()=>.5);
   assert.deepEqual([...slots].sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i));
   assert.notDeepEqual(slots,Array.from({length:24},(_,i)=>i));
+});
+
+test('the same night gives the same sky and another night a different one',()=>{
+  const pages=Array.from({length:40},(_,i)=>page(i+10,'P'+i));
+  const sky=seed=>{const random=seededRandom(seed);return {slots:skySlots(random),ids:sampleSky(pages,random).map(p=>p.id)}};
+  assert.deepEqual(sky('2026-12-19'),sky('2026-12-19'));
+  assert.notDeepEqual(sky('2026-12-19').ids,sky('2026-12-20').ids);
+  const random=seededRandom('x');
+  for(let i=0;i<1000;i++){const value=random();assert.ok(value>=0&&value<1)}
+});
+test('a night keeps one date from noon to the next noon in Japan',()=>{
+  assert.equal(skyNight(new Date('2026-12-19T03:00:00Z')),'2026-12-19'); // 12:00 JST
+  assert.equal(skyNight(new Date('2026-12-19T15:30:00Z')),'2026-12-19'); // 00:30 JST on the 20th
+  assert.equal(skyNight(new Date('2026-12-20T02:59:00Z')),'2026-12-19'); // 11:59 JST on the 20th
+  assert.equal(skyNight(new Date('2026-12-20T03:00:00Z')),'2026-12-20');
 });
