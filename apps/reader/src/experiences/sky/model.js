@@ -77,3 +77,28 @@ export function seededRandom(seed){
 export function skyNight(now=new Date()){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now.getTime()-12*3600*1000));
 }
+
+const promptDirection={forward:'前者から後者へ',backward:'後者から前者へ',both:'相互'};
+// The words the observer copies to ask another reader. The observer's lines stay provisional
+// and only catalog links are called links, so the distinction survives outside the sky.
+export function analysisPrompt({articles,lines,hollow=[]}){
+  const name=title=>'記事'+(articles.findIndex(a=>a.title===title)+1)+'「'+title+'」';
+  const drawn=lines.map(({from,to,direction})=>name(from)+' — '+name(to)+'（'+(direction?'既存リンク：'+promptDirection[direction]:'既存リンクなし')+'）');
+  if(hollow.length===2)drawn.push(name(hollow[0])+' と '+name(hollow[1])+' のあいだに、まだ名前のない認識を一つ置きました。');
+  const asks=[
+    '線ごとに、二つの記事の関係を分析してください。共通する前提、食い違いや緊張、一方が他方の読み方をどう変えるかを、本文の該当箇所を引用して述べてください。',
+    '「本文から直接言えること」「あなたの推論」「仮説」を分けて書いてください。',
+    '関係を見いだせない線は、無理につなげずに「見いだせない」と書いてください。',
+    '結んだ記事全体を通して浮かぶ主題や問いがあれば、仮説として挙げてください。',
+  ];
+  if(hollow.length===2)asks.push('名前のない認識について、それが何でありうるかを、根拠となる本文とともに仮説として三つまで挙げてください。');
+  asks.push('最後に、この星座に加えると見え方が変わりそうな観点を、問いの形で二つ挙げてください。');
+  const numbered=list=>list.map((text,i)=>(i+1)+'. '+text).join('\n');
+  return [
+    'あなたは、複数の文章のあいだの関係を読み解く読み手です。以下は、公開ノート「vivia」の記事のうち、私が星座のように線で結んだものです。',
+    '# 前提\n- 線は私（観察者）が引いた暫定的な見立てです。記事どうしに関係があることの根拠ではありません。\n- 「既存リンク」と書いたものだけが、記事に実際にあるリンクです。\n- 本文は保存済みの原文です。本文にないことを、本文にあるかのように書かないでください。',
+    '# 結んだ線\n'+numbered(drawn),
+    '# 依頼\n'+numbered(asks),
+    '# 記事\n'+articles.map((a,i)=>'## 記事'+(i+1)+'「'+a.title+'」\n出典：'+a.url+'\n<本文>\n'+a.text+'\n</本文>').join('\n\n'),
+  ].join('\n\n')+'\n';
+}
