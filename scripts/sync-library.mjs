@@ -10,6 +10,7 @@ import {fetchJSON,listPages,listLinks} from './sync-scrapbox.mjs';
 import {buildShelf} from './build-shelf.mjs';
 import {buildConnections} from './build-connections.mjs';
 import {buildLandscape} from './build-landscape.mjs';
+import {appendRailHistory,railSummary} from './build-rail-history.mjs';
 
 export const STATE_VERSION=1,HISTORY_VERSION=1;
 const PROJECT='vivia',delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -48,7 +49,7 @@ async function fetchLines(p,get){
   return detail.lines;
 }
 
-// previous: {state, shelf, connections, catalog, articles:{id:body}, history}
+// previous: {state, shelf, connections, rail, catalog, articles:{id:body}, history, railHistory}
 export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000)}={}){
   const list=await listPages(get,wait),links=await listLinks(get,wait),pages=[...list.values()];
   const known=previous.state?.schemaVersion===STATE_VERSION?previous.state.pages:{};
@@ -91,7 +92,9 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   const landscape=buildLandscape(pages);
   // Every shelf page with the titles it links to: the rail draws all of its networks from this.
   const rail=index.map(({id,title,links})=>({id,title,links:[...new Set(links)]}));
-  const history=appendHistory(previous.history,landscapeSummary(landscape,now()));
+  const at=now(),history=appendHistory(previous.history,landscapeSummary(landscape,at));
+  // The rail's change is described against the index published before this run.
+  const railHistory=appendRailHistory(previous.railHistory,railSummary(rail,at,previous.rail));
   // Cosense can report a title that differs from the first body line; keep the prior body then.
   const bodies={};
   for(const id of refresh){
@@ -99,14 +102,14 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
   }
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,rail,history,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
     edges:cited.length,cited:cited.filter(Boolean).length,linked:connections.linked.length,
     landscape:{pages:landscape.pages.length,mapped:landscape.mappedCount,topics:landscape.tags.length,islands:landscape.groups.length,
       recorded:history!==previous.history},
-    rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0)},articles}};
+    rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0),recorded:railHistory!==previous.railHistory},articles}};
 }
 
 export function validateLibrary({shelf,connections,landscape,rail,articles},catalog){
@@ -132,14 +135,14 @@ const read=path=>JSON.parse(readFileSync(path,'utf8'));
 export function readPrevious(root){
   const optional=path=>existsSync(join(root,path))?read(join(root,path)):null;
   const catalog=read(join(root,'data/catalog.json'));
-  return {state:optional('editorial/library-state.json'),shelf:optional('data/shelf.json'),connections:optional('data/connections.json'),
-    history:read(join(root,'editorial/landscape-history.json')),catalog,
+  return {state:optional('editorial/library-state.json'),shelf:optional('data/shelf.json'),connections:optional('data/connections.json'),rail:optional('data/railway.json'),
+    history:read(join(root,'editorial/landscape-history.json')),railHistory:read(join(root,'editorial/railway-history.json')),catalog,
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,rail,history,articles}){
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,history,railHistory,articles}){
   const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,
-    'editorial/library-state.json':state,'editorial/landscape-history.json':history,
+    'editorial/library-state.json':state,'editorial/landscape-history.json':history,'editorial/railway-history.json':railHistory,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));
   try{

@@ -33,8 +33,8 @@ function cosense(pages,{mutate}={}){
   };
   return {get,calls,details:()=>calls.filter(c=>!c.includes('?')&&!c.includes('/search/')).map(c=>decodeURIComponent(c.split('/').at(-1)))};
 }
-const empty=()=>({state:null,shelf:null,connections:null,history:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
-const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,history:result.history,articles:{...previous.articles,...result.articles}});
+const empty=()=>({state:null,shelf:null,connections:null,rail:null,history:{schemaVersion:1,entries:[]},railHistory:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
+const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
 const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now});
 
 test('first run builds shelf, cited connections, landscape history and reviewed article bodies',async()=>{
@@ -55,6 +55,8 @@ test('first run builds shelf, cited connections, landscape history and reviewed 
   assert.deepEqual(result.state.pages[A],['時間の認識',1000,100,'c100']);
   assert.ok(!Object.hasOwn(result.state.pages,D)&&Object.hasOwn(result.state.pages,S));
   assert.equal(result.history.entries.length,1);assert.equal(result.history.entries[0].asOf,2000);
+  // The first rail record has nothing to compare with.
+  assert.deepEqual(result.railHistory.entries,[{asOf:2000,stations:3,connected:3,sections:2,networks:[['時間の認識',3,2]],change:null}]);
   assert.deepEqual(api.details().sort(),['世界の余白','時間の認識','過去の認識'].sort());
   assert.equal(result.stats.articles.refreshed,1);
 });
@@ -63,8 +65,8 @@ test('unchanged pages are not fetched again and keep byte-identical output',asyn
   const pages=corpus(),first=await synchronizeLibrary(empty(),options(cosense(pages)));
   const api=cosense(pages),second=await synchronizeLibrary(next(first,empty()),options(api,3000));
   assert.deepEqual(api.details(),[]);
-  for(const key of ['state','shelf','connections','landscape','rail','history'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
-  assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);
+  for(const key of ['state','shelf','connections','landscape','rail','history','railHistory'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
+  assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);assert.equal(second.stats.rail.recorded,false);
 });
 
 test('only changed sources, new link targets and new pages are fetched',async()=>{
@@ -140,9 +142,11 @@ test('files round-trip through the repository layout',async()=>{
     mkdirSync(join(root,'data'));mkdirSync(join(root,'editorial'));
     writeFileSync(join(root,'data/catalog.json'),JSON.stringify(empty().catalog));
     writeFileSync(join(root,'editorial/landscape-history.json'),JSON.stringify({schemaVersion:1,entries:[]}));
+    writeFileSync(join(root,'editorial/railway-history.json'),JSON.stringify({schemaVersion:1,entries:[]}));
     const pages=corpus(),first=await synchronizeLibrary(readPrevious(root),options(cosense(pages)));
     writeLibrary(root,first);
     assert.equal(readFileSync(join(root,'data/shelf.json'),'utf8'),JSON.stringify(first.shelf)+'\n');
+    assert.equal(readFileSync(join(root,'editorial/railway-history.json'),'utf8'),JSON.stringify(first.railHistory)+'\n');
     const api=cosense(pages),second=await synchronizeLibrary(readPrevious(root),options(api,3000));
     assert.deepEqual(api.details(),[]);assert.equal(JSON.stringify(second.shelf),JSON.stringify(first.shelf));
   }finally{rmSync(root,{recursive:true,force:true})}
