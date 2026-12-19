@@ -1,0 +1,42 @@
+name: Sync Cosense library
+on:
+  schedule:
+    # 04:41 JST, ahead of the 06:23 JST seed sync so the two never query Cosense together.
+    - cron: '41 19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-library.yml'
+      - 'scripts/sync-library.mjs'
+      - 'scripts/build-shelf.mjs'
+      - 'scripts/build-connections.mjs'
+      - 'scripts/build-landscape.mjs'
+      - 'tests/library.test.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: vivia-library-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate incremental regeneration
+        run: node --test tests/library.test.mjs
+      - name: Fetch, regenerate and persist the validated public library
+        run: |
+          base="$(git rev-parse HEAD)"
+          node scripts/sync-library.mjs
+          node tools/persistence/persist-main.mjs library "$base"

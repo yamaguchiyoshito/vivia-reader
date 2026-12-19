@@ -6,7 +6,7 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
   workflow_run:
-    workflows: ['Sync Scrapbox seeds']
+    workflows: ['Sync Scrapbox seeds', 'Sync Cosense library']
     branches: [main]
     types: [completed]
 permissions:
