@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797554969,
+  "sourceAsOf": 1797677456,
   "pages": {
     "6b0b62ba87b8e762cadb97c7": {
       "title": "アンドレイ・タルコフスキー『惑星ソラリス』",
@@ -5001,6 +5001,156 @@
       "title": "お前はその才能を生かしきれてねえ",
       "updated": 1797550078,
       "hash": "981febfefa70bde51c0a5f23f2608d9fa7b3cb89cb547b5804f29bb756a14e62"
+    },
+    "6b24d0d9a3bc6b3248b38ff5": {
+      "title": "TAKA5I",
+      "updated": 1797574982,
+      "hash": "99fa6013121815e87f6839b5257ff23f6c8f1adc86678304af03009b503f578b"
+    },
+    "6b253f574258d6ae73604ed0": {
+      "title": "対象を失わず自由になる方法",
+      "updated": 1797603168,
+      "hash": "99dd2a5d9db1475cc76d82ac3fbe1af5faa2d5e6d4671c6303eaae7dd29362d9"
+    },
+    "6b253f9701c287d918b1a636": {
+      "title": "認識変容の可搬性",
+      "updated": 1797603240,
+      "hash": "f5c51642f64d0773ab58394ef1c6ded9142f82b6879be1faf57127b748fa4163"
+    },
+    "6b25400a1130013d2e1e2fd0": {
+      "title": "遅い変化を速めることと、遅い変化の成分を残さないことは異なる",
+      "updated": 1797603381,
+      "hash": "47ea740b0323c07e93abc5c8eb4a025b21988a69e17fe876a2308f07ae9dfef8"
+    },
+    "6b25406ea2d7d2e7d7484761": {
+      "title": "評価基準の上昇は、成長を得点から消し得る",
+      "updated": 1797603484,
+      "hash": "90c123119c54617c721b1bcddd2a4c6140a96c50889346c5fb272ea33a86003a"
+    },
+    "6b254c6cb0399d9b27088236": {
+      "title": "ノイズと神経積分解説",
+      "updated": 1797606670,
+      "hash": "4808d70c5ed78963e39480e0fafaeaa58da1ee29fe118308cc0c8eac1d6b6bf9"
+    },
+    "6b25e86f14e6640d6c5c2dd5": {
+      "title": "観測資本",
+      "updated": 1797646459,
+      "hash": "c9efeedb055afcbd2cd01f9a02f1a1c128cb81bb43f2a1cecb895604c6282bee"
+    },
+    "6b25e8adab7fed13138f5105": {
+      "title": "知識の獲得による観測可能領域の拡張",
+      "updated": 1797646530,
+      "hash": "f0906271c9782e28feba2c0f8254bae5d3c85ac61c4773728fb82770488b0be2"
+    },
+    "6b25e918988e957aef2bc76f": {
+      "title": "固定目的型と目的生成型の試作",
+      "updated": 1797646639,
+      "hash": "10b14423e81e183cf647bf5eebe409af078daa77027b3e3ee3531603e97e28a9"
+    },
+    "6b25f03fdf84f9e6d17fa9c1": {
+      "title": "I'm Not in Loveの和音",
+      "updated": 1797648496,
+      "hash": "ab7d627c3286563c2a9251ecd114f3ce3b4dd95a1b5e254d93280e99b4555fc9"
+    },
+    "6b260d89da33711a8d19af63": {
+      "title": "RAWで持つこと",
+      "updated": 1797656118,
+      "hash": "e935098ea29a3b8cb67bed32c61d485e3089fbff9aba2965f779988cdabbd4e4"
+    },
+    "6b2613b8da33711a8d19b146": {
+      "title": "詩的効果の関係依存性",
+      "updated": 1797657596,
+      "hash": "bbb44791d9c6b1944586e3c3881db0655779acfbd16ad9b56cda3fd0ceb780c1"
+    },
+    "6b261421c25fe479efcdcee6": {
+      "title": "状態を除去せずに意味を変える",
+      "updated": 1797657646,
+      "hash": "12625e8b6d97df2732c31604356d7caaa7ad85a4c19b24a805b9e2620b2a082e"
+    },
+    "6b26143b4bee3de90139b008": {
+      "title": "認識空間を開く表現",
+      "updated": 1797657672,
+      "hash": "4cbd3353c03a96aa68393838ced9fee72ba927e5de5eff5091f35c3b1e0bdd04"
+    },
+    "6b26144faaca1e31caedbd32": {
+      "title": "認識の開拓と再起動",
+      "updated": 1797657691,
+      "hash": "e4bd247d865cdd5140f4ad0a48e6f962afe8d3fef857dd29f8173bc81b5d7d07"
+    },
+    "6b261460ba7719154c986753": {
+      "title": "否定の背後にある肯定条件と皮肉の文脈依存性",
+      "updated": 1797657709,
+      "hash": "9a96bd3aba9b51a0df0e5a7a6d8ac552349b3d618efa0c93eade61ab19008091"
+    },
+    "6b26147560f493205abb3a07": {
+      "title": "表現による自己の生成",
+      "updated": 1797657729,
+      "hash": "f326b55fc34350e38ffcf1eec85831661363ca79644b507c716093e190e5a2a8"
+    },
+    "6b261488d40a5165a7534e0b": {
+      "title": "事実の忠実さと体験の忠実さ",
+      "updated": 1797657749,
+      "hash": "06d3d8f8124eb7598d8e82d619ceab692753e4af9a14a24f3f1df5f5e8756d3e"
+    },
+    "6b26149dbea0508bac5551fe": {
+      "title": "一次反応と二次的自己評価",
+      "updated": 1797657768,
+      "hash": "3ee01634167c054a87bbcb7d3d3dc1795ee5e08cf0e57412ce95c382fac5cb83"
+    },
+    "6b2622b6611aa2417c0bed41": {
+      "title": "現代詩の歴史解説",
+      "updated": 1797661429,
+      "hash": "2b28c0d13ffd20882647d31aa1eb4d1fa2f61024f58557184d6355d9d34f66d7"
+    },
+    "6b2623ae6bf60941adf59453": {
+      "title": "マリリン・モンローはプロパガンダである",
+      "updated": 1797661645,
+      "hash": "79a6af295c9347c365e11af80c1d5646f07257d106ccd012c143ab3a9c685be6"
+    },
+    "6b26268594f0b6638f912fa6": {
+      "title": "サーチエンジン・システムクラッシュ",
+      "updated": 1797662373,
+      "hash": "d4bd6cbff92d6489180b09ebf0669b06de7bdfad51e61c3ec2fd1df870b9de98"
+    },
+    "6b2626da28d9cdf5c41b3ddd": {
+      "title": "『自己組織への序』菅谷規矩雄",
+      "updated": 1797662461,
+      "hash": "f06f61cad94b4d608a153c893f0235d67ba41107e7b755146a4b13d552e1b928"
+    },
+    "6b262877215d15aaa2f8d6cb": {
+      "title": "迷宮が探索者の行為によって逐次生成される構造",
+      "updated": 1797662859,
+      "hash": "7d3909fa239e5f2ccd790b22b9410ada200be4420b2a53d6bf814df57ee6019d"
+    },
+    "6b26543e1e622bef1ec6cedf": {
+      "title": "Laundry Lighting",
+      "updated": 1797674134,
+      "hash": "722343c17f5b9c08d801c8a6eacf9ef34a580e4c1723e035ac5b6695a1ba901c"
+    },
+    "6b2657f1c62ddd7a7c8478e3": {
+      "title": "ザ・ばんど",
+      "updated": 1797675218,
+      "hash": "7d300da4cd5368b1b9cbc18033d16061478fc1ee08db663e7459ca09cae106da"
+    },
+    "6b265ab960b19f625a65d43e": {
+      "title": "サリーとドリス",
+      "updated": 1797675722,
+      "hash": "72dcac4685fe421dee0598dbac375169285322fe53a566e7048a4601783d4b34"
+    },
+    "6b265c34c10a6f1a236cbc48": {
+      "title": "さよなら最終兵器",
+      "updated": 1797676096,
+      "hash": "144775ee6be3a58dc9427823d0fa3f4592a7c92cc4595aa190942a568fbc92af"
+    },
+    "6b265c6dc35a2bea918d8d5f": {
+      "title": "星とワルツ",
+      "updated": 1797676148,
+      "hash": "f3d0a15df5dd8176d27d95329d5a6aae12206d31ac363c791def64d399e67251"
+    },
+    "6b265ff86de3746ffa12677c": {
+      "title": "緑のアーチ",
+      "updated": 1797677055,
+      "hash": "0a4a853bea3340003620ab01862435fbd1e42377b90a5371be6a98e3712820e5"
     }
   },
   "edges": [
@@ -5310,6 +5460,18 @@
     "[\"6b23165a7a6089bcb193c409\",\"6b1cad0995722818c72d7f65\"]",
     "[\"6b23165a7a6089bcb193c409\",\"6b1cb8041d4d8673dc868775\"]",
     "[\"6b23c87c65c0bd6109940b1d\",\"6b0ba801d65d57b2a1c4e54a\"]",
-    "[\"6b23cc0beec4a66e40b1cbf4\",\"6b23ca90c7851604ddf437de\"]"
+    "[\"6b23cc0beec4a66e40b1cbf4\",\"6b23ca90c7851604ddf437de\"]",
+    "[\"6b25400a1130013d2e1e2fd0\",\"6b217be4e8d2bb11d61bca47\"]",
+    "[\"6b25400a1130013d2e1e2fd0\",\"6b227fa11e3b078761f13d0a\"]",
+    "[\"6b25400a1130013d2e1e2fd0\",\"6b23125c27402d93d18bf7a2\"]",
+    "[\"6b25406ea2d7d2e7d7484761\",\"6b0bbf854b1526c01515c511\"]",
+    "[\"6b25406ea2d7d2e7d7484761\",\"6b2173f978bbb8bd25acc32d\"]",
+    "[\"6b25406ea2d7d2e7d7484761\",\"6b23c87c65c0bd6109940b1d\"]",
+    "[\"6b2613b8da33711a8d19b146\",\"6b253f9701c287d918b1a636\"]",
+    "[\"6b261421c25fe479efcdcee6\",\"6b253f574258d6ae73604ed0\"]",
+    "[\"6b26143b4bee3de90139b008\",\"6b253f9701c287d918b1a636\"]",
+    "[\"6b26144faaca1e31caedbd32\",\"6b253f9701c287d918b1a636\"]",
+    "[\"6b26147560f493205abb3a07\",\"6b1fe5c026b9b26c45e671da\"]",
+    "[\"6b261488d40a5165a7534e0b\",\"6b253f9701c287d918b1a636\"]"
   ]
 }

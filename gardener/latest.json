@@ -1,84 +1,101 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797554969,
+  "sourceAsOf": 1797677456,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1000,
-    "directedEdges": 307,
-    "isolated": 692,
-    "components": 736,
-    "largestComponent": 86,
-    "unresolvedReferences": 132
+    "articles": 1030,
+    "directedEdges": 319,
+    "isolated": 712,
+    "components": 756,
+    "largestComponent": 138,
+    "unresolvedReferences": 155
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797472205,
+    "previousAsOf": 1797554969,
     "added": [
-      "6b23c61f6807d95fe3f9f033",
-      "6b23c6cfb929be0d70444a46",
-      "6b23c73b8c352aaedd87fe33",
-      "6b23c78c9afc1f7560706f38",
-      "6b23c7f3e878e5e018c43deb",
-      "6b23c87c65c0bd6109940b1d",
-      "6b23c9277e2369c2169054c5",
-      "6b23c9d0c7851604ddf43796",
-      "6b23ca90c7851604ddf437de",
-      "6b23cc0beec4a66e40b1cbf4",
-      "6b23ccd3507936ca72f4df85",
-      "6b23cd8a4e12fea2f80a9649",
-      "6b23cf9884ee35ddcef70fc4",
-      "6b23d18fc3b74410864f0803",
-      "6b23d1dce06492e5575d1772",
-      "6b23d399b92008c9fe5e7ef3",
-      "6b23db458c352aaedd8804dc",
-      "6b23dcf222b9f33f8be7714b",
-      "6b23dd529afc1f756070784c",
-      "6b23debb533459e162ad275c",
-      "6b23df23533459e162ad2771",
-      "6b23e056e878e5e018c44c0f",
-      "6b23e204ddf65391ba6c1788",
-      "6b23e35a2eea009895d9e11e",
-      "6b23e430c7851604ddf43fa5",
-      "6b23e58c5f3ae61ace0e9973",
-      "6b23e705ec31b83b1ec3cec8",
-      "6b23e82b7ee5b3f3337d3ca0",
-      "6b23e900274bcf60c3f20451",
-      "6b23e980548bbba7a70e0f94",
-      "6b23eaba8277ba1bf1af82b0",
-      "6b23eb85a8661a78df6f09b4",
-      "6b23ecc4e91fcf856614a05b",
-      "6b23ed3b9cd14b4f09456219",
-      "6b23f229427616d56ed748c6",
-      "6b23f24b4efe9aea46001862",
-      "6b23f7995a6837706b90395c",
-      "6b23f9858f0a05c6ee5906b5",
-      "6b23fa6a68ade4e2364ccc7f",
-      "6b23fded467a05c6a012f9d0",
-      "6b23fe2a830fbcdc276c2556",
-      "6b2403846ac2b836cc075540",
-      "6b2404102eea009895d9eece",
-      "6b240476494dced44e649cfe",
-      "6b2404e18f0a05c6ee590b6f",
-      "6b24054376f8c4f0b9c26494",
-      "6b24066717bdc510beaad6f0",
-      "6b240eafb92008c9fe5e9bb2",
-      "6b241187e91fcf856614ad2f",
-      "6b245185ae89ee9375645bcd",
-      "6b246fd682191490652c50d6"
+      "6b24d0d9a3bc6b3248b38ff5",
+      "6b253f574258d6ae73604ed0",
+      "6b253f9701c287d918b1a636",
+      "6b25400a1130013d2e1e2fd0",
+      "6b25406ea2d7d2e7d7484761",
+      "6b254c6cb0399d9b27088236",
+      "6b25e86f14e6640d6c5c2dd5",
+      "6b25e8adab7fed13138f5105",
+      "6b25e918988e957aef2bc76f",
+      "6b25f03fdf84f9e6d17fa9c1",
+      "6b260d89da33711a8d19af63",
+      "6b2613b8da33711a8d19b146",
+      "6b261421c25fe479efcdcee6",
+      "6b26143b4bee3de90139b008",
+      "6b26144faaca1e31caedbd32",
+      "6b261460ba7719154c986753",
+      "6b26147560f493205abb3a07",
+      "6b261488d40a5165a7534e0b",
+      "6b26149dbea0508bac5551fe",
+      "6b2622b6611aa2417c0bed41",
+      "6b2623ae6bf60941adf59453",
+      "6b26268594f0b6638f912fa6",
+      "6b2626da28d9cdf5c41b3ddd",
+      "6b262877215d15aaa2f8d6cb",
+      "6b26543e1e622bef1ec6cedf",
+      "6b2657f1c62ddd7a7c8478e3",
+      "6b265ab960b19f625a65d43e",
+      "6b265c34c10a6f1a236cbc48",
+      "6b265c6dc35a2bea918d8d5f",
+      "6b265ff86de3746ffa12677c"
     ],
     "removed": [],
-    "changed": [
-      "6b1ffef29ad57440ef5e3f7e"
-    ],
+    "changed": [],
     "edgesAdded": [
       [
-        "6b23c87c65c0bd6109940b1d",
-        "6b0ba801d65d57b2a1c4e54a"
+        "6b25400a1130013d2e1e2fd0",
+        "6b217be4e8d2bb11d61bca47"
       ],
       [
-        "6b23cc0beec4a66e40b1cbf4",
-        "6b23ca90c7851604ddf437de"
+        "6b25400a1130013d2e1e2fd0",
+        "6b227fa11e3b078761f13d0a"
+      ],
+      [
+        "6b25400a1130013d2e1e2fd0",
+        "6b23125c27402d93d18bf7a2"
+      ],
+      [
+        "6b25406ea2d7d2e7d7484761",
+        "6b0bbf854b1526c01515c511"
+      ],
+      [
+        "6b25406ea2d7d2e7d7484761",
+        "6b2173f978bbb8bd25acc32d"
+      ],
+      [
+        "6b25406ea2d7d2e7d7484761",
+        "6b23c87c65c0bd6109940b1d"
+      ],
+      [
+        "6b2613b8da33711a8d19b146",
+        "6b253f9701c287d918b1a636"
+      ],
+      [
+        "6b261421c25fe479efcdcee6",
+        "6b253f574258d6ae73604ed0"
+      ],
+      [
+        "6b26143b4bee3de90139b008",
+        "6b253f9701c287d918b1a636"
+      ],
+      [
+        "6b26144faaca1e31caedbd32",
+        "6b253f9701c287d918b1a636"
+      ],
+      [
+        "6b26147560f493205abb3a07",
+        "6b1fe5c026b9b26c45e671da"
+      ],
+      [
+        "6b261488d40a5165a7534e0b",
+        "6b253f9701c287d918b1a636"
       ]
     ],
     "edgesRemoved": []
@@ -104,9 +121,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.726,
+        "lexicalSimilarity": 0.725,
         "structuralBand": "disconnected",
-        "score": 0.822
+        "score": 0.821
       },
       {
         "id": "[\"6b1599f5152af1d01a33040e\",\"6b23e980548bbba7a70e0f94\"]",
@@ -127,7 +144,7 @@
           "yes",
           "no"
         ],
-        "lexicalSimilarity": 0.602,
+        "lexicalSimilarity": 0.603,
         "structuralBand": "disconnected",
         "score": 0.742
       },
@@ -151,14 +168,14 @@
           "スマート",
           "デバイス",
           "生活",
-          "評価",
           "利用",
+          "評価",
           "目的",
           "行動"
         ],
-        "lexicalSimilarity": 0.525,
+        "lexicalSimilarity": 0.523,
         "structuralBand": "disconnected",
-        "score": 0.691
+        "score": 0.69
       },
       {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
@@ -184,29 +201,6 @@
         "score": 0.675
       },
       {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b1cd5c08ce5cdbd9d98c37e",
-            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
-            "updated": 1797051858
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.48,
-        "structuralBand": "disconnected",
-        "score": 0.662
-      },
-      {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
         "type": "connection",
         "articles": [
@@ -225,9 +219,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.443,
+        "lexicalSimilarity": 0.445,
         "structuralBand": "disconnected",
-        "score": 0.638
+        "score": 0.639
       },
       {
         "id": "[\"6b21cf98398d7dd0d1260cfd\",\"6b21d0a7998dc82460f5a118\"]",
@@ -253,9 +247,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.417,
+        "lexicalSimilarity": 0.418,
         "structuralBand": "disconnected",
-        "score": 0.621
+        "score": 0.622
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -281,9 +275,9 @@
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.376,
+        "lexicalSimilarity": 0.378,
         "structuralBand": "disconnected",
-        "score": 0.594
+        "score": 0.595
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -306,7 +300,7 @@
         ],
         "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.593
       },
       {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
@@ -331,32 +325,37 @@
           "記憶",
           "変化"
         ],
-        "lexicalSimilarity": 0.367,
+        "lexicalSimilarity": 0.361,
         "structuralBand": "disconnected",
-        "score": 0.589
+        "score": 0.585
       },
       {
-        "id": "[\"6b0c19f3a1c49fc12ab11220\",\"6b1bbb49dab8bd9601368172\"]",
+        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0c19f3a1c49fc12ab11220",
-            "title": "No time to argue but 燃ゆる炎",
-            "updated": 1796428735
+            "id": "6b2186487e4d86977c5ff221",
+            "title": "探索空間そのものの内生的生成",
+            "updated": 1797359257
           },
           {
-            "id": "6b1bbb49dab8bd9601368172",
-            "title": "T2D2（Time to Double Density）",
-            "updated": 1796979531
+            "id": "6b262877215d15aaa2f8d6cb",
+            "title": "迷宮が探索者の行為によって逐次生成される構造",
+            "updated": 1797662859
           }
         ],
         "sharedTerms": [
-          "time",
-          "to"
+          "探索",
+          "行為",
+          "可能",
+          "概念",
+          "変化",
+          "空間",
+          "生成"
         ],
-        "lexicalSimilarity": 0.365,
+        "lexicalSimilarity": 0.356,
         "structuralBand": "disconnected",
-        "score": 0.587
+        "score": 0.581
       },
       {
         "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -379,80 +378,7 @@
         ],
         "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.57
-      },
-      {
-        "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b126217d649eaab88cf02d9",
-            "title": "分子生物学",
-            "updated": 1796366884
-          },
-          {
-            "id": "6b1cac308140123dd3814624",
-            "title": "「遺伝子」は設計図じゃない",
-            "updated": 1797041218
-          }
-        ],
-        "sharedTerms": [
-          "遺伝子",
-          "設計"
-        ],
-        "lexicalSimilarity": 0.336,
-        "structuralBand": "disconnected",
-        "score": 0.568
-      },
-      {
-        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db388bd1b18dfa1e8795\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b19d8cf9995bf85bd198de7",
-            "title": "価値提供順序の最適化",
-            "updated": 1796856024
-          },
-          {
-            "id": "6b19db388bd1b18dfa1e8795",
-            "title": "チャンジャをアイスボックスに入れない",
-            "updated": 1797044560
-          }
-        ],
-        "sharedTerms": [
-          "後続",
-          "最適化",
-          "ジャ",
-          "チャン",
-          "提供",
-          "価値"
-        ],
-        "lexicalSimilarity": 0.334,
-        "structuralBand": "disconnected",
-        "score": 0.567
-      },
-      {
-        "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b153a78b40e855bd82d42aa",
-            "title": "反復にエネルギーが宿る",
-            "updated": 1796553349
-          },
-          {
-            "id": "6b213da30f16e3b3db45623f",
-            "title": "変化と反復",
-            "updated": 1797340686
-          }
-        ],
-        "sharedTerms": [
-          "反復",
-          "変化"
-        ],
-        "lexicalSimilarity": 0.333,
-        "structuralBand": "disconnected",
-        "score": 0.566
+        "score": 0.571
       },
       {
         "id": "[\"6b0ba86d2a69b9014a2954ec\",\"6b220c463f14657fa8f556d8\"]",
@@ -473,9 +399,55 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.331,
+        "lexicalSimilarity": 0.332,
         "structuralBand": "disconnected",
-        "score": 0.565
+        "score": 0.566
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b1cd5c08ce5cdbd9d98c37e",
+            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
+            "updated": 1797051858
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.483,
+        "structuralBand": "disconnected",
+        "score": 0.564
+      },
+      {
+        "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b153a78b40e855bd82d42aa",
+            "title": "反復にエネルギーが宿る",
+            "updated": 1796553349
+          },
+          {
+            "id": "6b213da30f16e3b3db45623f",
+            "title": "変化と反復",
+            "updated": 1797340686
+          }
+        ],
+        "sharedTerms": [
+          "反復",
+          "変化"
+        ],
+        "lexicalSimilarity": 0.328,
+        "structuralBand": "disconnected",
+        "score": 0.563
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -501,29 +473,52 @@
         "score": 0.558
       },
       {
-        "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
+        "id": "[\"6b1fe5c026b9b26c45e671da\",\"6b26268594f0b6638f912fa6\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0b7ec92d037ac3273f1612",
-            "title": "膨大な前提を共有しないとその先のことを話せない",
-            "updated": 1795915549
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
           },
           {
-            "id": "6b0b96efc84637a8c03d2caa",
-            "title": "前提を共有するための会話を必要としない人との対話",
-            "updated": 1796971593
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1797662373
           }
         ],
         "sharedTerms": [
-          "会話",
-          "前提",
-          "共有",
-          "対話",
-          "思考",
-          "構造"
+          "目的",
+          "探索",
+          "経験",
+          "環境",
+          "生成",
+          "認識"
         ],
-        "lexicalSimilarity": 0.309,
+        "lexicalSimilarity": 0.31,
+        "structuralBand": "disconnected",
+        "score": 0.552
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.462,
         "structuralBand": "disconnected",
         "score": 0.551
       },
@@ -551,27 +546,27 @@
         "score": 0.551
       },
       {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "id": "[\"6b1d0fe69df4131065fdb12b\",\"6b26143b4bee3de90139b008\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
+            "id": "6b1d0fe69df4131065fdb12b",
+            "title": "空間の中に言葉を置いていく",
+            "updated": 1797066732
           },
           {
-            "id": "6b17edda196300b422a88934",
-            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-            "updated": 1796730337
+            "id": "6b26143b4bee3de90139b008",
+            "title": "認識空間を開く表現",
+            "updated": 1797657672
           }
         ],
         "sharedTerms": [
-          "部分",
-          "全体"
+          "言葉",
+          "空間"
         ],
-        "lexicalSimilarity": 0.46,
+        "lexicalSimilarity": 0.308,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.55
       },
       {
         "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
@@ -598,28 +593,56 @@
           "映画",
           "自分"
         ],
-        "lexicalSimilarity": 0.459,
+        "lexicalSimilarity": 0.46,
         "structuralBand": "disconnected",
-        "score": 0.548
+        "score": 0.549
       },
       {
-        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
+        "id": "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b25e8adab7fed13138f5105\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b17ef9ec7e435bc67493bb7",
-            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
-            "updated": 1796730794
+            "id": "6b0bb2df0f3ec8f1ef40cf6f",
+            "title": "認識空間とは何か",
+            "updated": 1795928832
           },
           {
-            "id": "6b1cd45a9de0628faf4b2f66",
-            "title": "一番大切な約束は、言葉では交わさない",
-            "updated": 1797051509
+            "id": "6b25e8adab7fed13138f5105",
+            "title": "知識の獲得による観測可能領域の拡張",
+            "updated": 1797646530
           }
         ],
         "sharedTerms": [
-          "大切",
-          "言葉"
+          "拡張",
+          "可能",
+          "知識"
+        ],
+        "lexicalSimilarity": 0.3,
+        "structuralBand": "disconnected",
+        "score": 0.545
+      },
+      {
+        "id": "[\"6b216d57a05f5ad0a6db05a7\",\"6b2613b8da33711a8d19b146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b216d57a05f5ad0a6db05a7",
+            "title": "魚豊の創作思想解説",
+            "updated": 1797352848
+          },
+          {
+            "id": "6b2613b8da33711a8d19b146",
+            "title": "詩的効果の関係依存性",
+            "updated": 1797657596
+          }
+        ],
+        "sharedTerms": [
+          "読者",
+          "経験",
+          "作品",
+          "表現",
+          "関係",
+          "認識"
         ],
         "lexicalSimilarity": 0.301,
         "structuralBand": "disconnected",
@@ -670,57 +693,9 @@
           "エル",
           "仮説"
         ],
-        "lexicalSimilarity": 0.448,
+        "lexicalSimilarity": 0.45,
         "structuralBand": "disconnected",
-        "score": 0.541
-      },
-      {
-        "id": "[\"6b213da30f16e3b3db45623f\",\"6b2169e90b110eaba459d7ce\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b213da30f16e3b3db45623f",
-            "title": "変化と反復",
-            "updated": 1797340686
-          },
-          {
-            "id": "6b2169e90b110eaba459d7ce",
-            "title": "JOYの曲構成解説",
-            "updated": 1797351981
-          }
-        ],
-        "sharedTerms": [
-          "反復",
-          "変化"
-        ],
-        "lexicalSimilarity": 0.293,
-        "structuralBand": "disconnected",
-        "score": 0.541
-      },
-      {
-        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b14ef55d4b2444a03be49d6",
-            "title": "気づきを誘発するUI",
-            "updated": 1796547476
-          },
-          {
-            "id": "6b1e768aedbd7b0a0ef911d2",
-            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
-            "updated": 1797158541
-          }
-        ],
-        "sharedTerms": [
-          "生み出す",
-          "新しい",
-          "獲得",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.289,
-        "structuralBand": "disconnected",
-        "score": 0.538
+        "score": 0.543
       },
       {
         "id": "[\"6b15884e06f69babaec0dd77\",\"6b20001b0a990c02b311dc17\"]",
@@ -746,27 +721,126 @@
         "score": 0.538
       },
       {
-        "id": "[\"6b110cf0cac10114b1141b0c\",\"6b213da30f16e3b3db45623f\"]",
+        "id": "[\"6b23c7f3e878e5e018c43deb\",\"6b26268594f0b6638f912fa6\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b110cf0cac10114b1141b0c",
-            "title": "クラムボン編曲変遷",
-            "updated": 1796279541
+            "id": "6b23c7f3e878e5e018c43deb",
+            "title": "何を知ったかによって、次に何を知りたくなるかが変化する",
+            "updated": 1797507094
           },
+          {
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1797662373
+          }
+        ],
+        "sharedTerms": [
+          "関心",
+          "探索",
+          "現在",
+          "システム",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
+      },
+      {
+        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b14ef55d4b2444a03be49d6",
+            "title": "気づきを誘発するUI",
+            "updated": 1796547476
+          },
+          {
+            "id": "6b1e768aedbd7b0a0ef911d2",
+            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
+            "updated": 1797158541
+          }
+        ],
+        "sharedTerms": [
+          "生み出す",
+          "新しい",
+          "獲得",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.287,
+        "structuralBand": "disconnected",
+        "score": 0.537
+      },
+      {
+        "id": "[\"6b213da30f16e3b3db45623f\",\"6b2169e90b110eaba459d7ce\"]",
+        "type": "connection",
+        "articles": [
           {
             "id": "6b213da30f16e3b3db45623f",
             "title": "変化と反復",
             "updated": 1797340686
+          },
+          {
+            "id": "6b2169e90b110eaba459d7ce",
+            "title": "JOYの曲構成解説",
+            "updated": 1797351981
           }
         ],
         "sharedTerms": [
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.283,
+        "lexicalSimilarity": 0.286,
         "structuralBand": "disconnected",
-        "score": 0.534
+        "score": 0.536
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b25e8adab7fed13138f5105\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b25e8adab7fed13138f5105",
+            "title": "知識の獲得による観測可能領域の拡張",
+            "updated": 1797646530
+          }
+        ],
+        "sharedTerms": [
+          "拡張",
+          "獲得",
+          "知識"
+        ],
+        "lexicalSimilarity": 0.284,
+        "structuralBand": "disconnected",
+        "score": 0.535
+      },
+      {
+        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1de16c660269ddebf0278c",
+            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
+            "updated": 1797120393
+          },
+          {
+            "id": "6b214a544ec981397b620f56",
+            "title": "規則が環境に移動する",
+            "updated": 1797343863
+          }
+        ],
+        "sharedTerms": [
+          "処理",
+          "場所",
+          "移動"
+        ],
+        "lexicalSimilarity": 0.28,
+        "structuralBand": "disconnected",
+        "score": 0.532
       },
       {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b1fe5c026b9b26c45e671da\"]",
@@ -790,29 +864,28 @@
           "価値",
           "認識"
         ],
-        "lexicalSimilarity": 0.281,
+        "lexicalSimilarity": 0.277,
         "structuralBand": "disconnected",
-        "score": 0.532
+        "score": 0.53
       },
       {
-        "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
+        "id": "[\"6b110cf0cac10114b1141b0c\",\"6b213da30f16e3b3db45623f\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1de16c660269ddebf0278c",
-            "title": "必要多様性の法則 × 意味情報 × Agent Skill",
-            "updated": 1797120393
+            "id": "6b110cf0cac10114b1141b0c",
+            "title": "クラムボン編曲変遷",
+            "updated": 1796279541
           },
           {
-            "id": "6b214a544ec981397b620f56",
-            "title": "規則が環境に移動する",
-            "updated": 1797343863
+            "id": "6b213da30f16e3b3db45623f",
+            "title": "変化と反復",
+            "updated": 1797340686
           }
         ],
         "sharedTerms": [
-          "処理",
-          "場所",
-          "移動"
+          "反復",
+          "変化"
         ],
         "lexicalSimilarity": 0.277,
         "structuralBand": "disconnected",
@@ -846,56 +919,6 @@
         "score": 0.53
       },
       {
-        "id": "[\"6b1fef0a872baece4cdbdc9d\",\"6b2082bc9f0fb8c22fd96faa\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1fef0a872baece4cdbdc9d",
-            "title": "前提復元力",
-            "updated": 1797255403
-          },
-          {
-            "id": "6b2082bc9f0fb8c22fd96faa",
-            "title": "AIに自分の考え方を渡すナレッジ管理の明日はどっちだ",
-            "updated": 1797340515
-          }
-        ],
-        "sharedTerms": [
-          "基準",
-          "本人",
-          "理解",
-          "知識",
-          "ai"
-        ],
-        "lexicalSimilarity": 0.274,
-        "structuralBand": "disconnected",
-        "score": 0.528
-      },
-      {
-        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0c337fc374c77b86ffde18",
-            "title": "読書の評価関数",
-            "updated": 1795961737
-          },
-          {
-            "id": "6b1fe5c026b9b26c45e671da",
-            "title": "目的関数の内生的生成",
-            "updated": 1797252565
-          }
-        ],
-        "sharedTerms": [
-          "関数",
-          "評価",
-          "価値"
-        ],
-        "lexicalSimilarity": 0.273,
-        "structuralBand": "disconnected",
-        "score": 0.527
-      },
-      {
         "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b17eb8525292a813ff2a36e\"]",
         "type": "connection",
         "articles": [
@@ -915,32 +938,9 @@
           "物語",
           "行動"
         ],
-        "lexicalSimilarity": 0.427,
+        "lexicalSimilarity": 0.429,
         "structuralBand": "disconnected",
-        "score": 0.527
-      },
-      {
-        "id": "[\"6b0b7da8004d177a4e7a8caa\",\"6b1cd22248c1d2eb364dfdc7\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b7da8004d177a4e7a8caa",
-            "title": "認識表現の可搬性",
-            "updated": 1795992895
-          },
-          {
-            "id": "6b1cd22248c1d2eb364dfdc7",
-            "title": "社会は、表現のためにあくまで利用するものだから",
-            "updated": 1797050929
-          }
-        ],
-        "sharedTerms": [
-          "利用",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.271,
-        "structuralBand": "disconnected",
-        "score": 0.526
+        "score": 0.529
       },
       {
         "id": "[\"6b11409e6c32a8582385e3e2\",\"6b11423c75cab2099f3c96fd\"]",
@@ -966,9 +966,9 @@
           "資本",
           "関係"
         ],
-        "lexicalSimilarity": 0.425,
+        "lexicalSimilarity": 0.426,
         "structuralBand": "disconnected",
-        "score": 0.526
+        "score": 0.527
       },
       {
         "id": "[\"6b134e0f8178f5ab57ac2840\",\"6b23fded467a05c6a012f9d0\"]",
@@ -988,6 +988,29 @@
         "sharedTerms": [
           "過去",
           "自分"
+        ],
+        "lexicalSimilarity": 0.272,
+        "structuralBand": "disconnected",
+        "score": 0.527
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b1e26dbd1fc15cf1a75485e",
+            "title": "２種類の過去を再構成する",
+            "updated": 1797138160
+          }
+        ],
+        "sharedTerms": [
+          "構成",
+          "過去"
         ],
         "lexicalSimilarity": 0.271,
         "structuralBand": "disconnected",
@@ -1012,7 +1035,7 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.27,
+        "lexicalSimilarity": 0.271,
         "structuralBand": "disconnected",
         "score": 0.526
       },
@@ -1039,32 +1062,33 @@
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.269,
+        "lexicalSimilarity": 0.27,
         "structuralBand": "disconnected",
         "score": 0.525
       },
       {
-        "id": "[\"6b0bb147ae999282e4134295\",\"6b1e26dbd1fc15cf1a75485e\"]",
+        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b1fe5c026b9b26c45e671da\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0bb147ae999282e4134295",
-            "title": "時間の再構成性",
-            "updated": 1795928419
+            "id": "6b0c337fc374c77b86ffde18",
+            "title": "読書の評価関数",
+            "updated": 1795961737
           },
           {
-            "id": "6b1e26dbd1fc15cf1a75485e",
-            "title": "２種類の過去を再構成する",
-            "updated": 1797138160
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
           }
         ],
         "sharedTerms": [
-          "構成",
-          "過去"
+          "関数",
+          "評価",
+          "価値"
         ],
-        "lexicalSimilarity": 0.267,
+        "lexicalSimilarity": 0.269,
         "structuralBand": "disconnected",
-        "score": 0.524
+        "score": 0.525
       }
     ],
     "rediscovery": [],
@@ -1088,9 +1112,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.726,
+        "lexicalSimilarity": 0.725,
         "structuralBand": "disconnected",
-        "score": 0.822
+        "score": 0.821
       },
       {
         "id": "[\"6b1599f5152af1d01a33040e\",\"6b23e980548bbba7a70e0f94\"]",
@@ -1111,7 +1135,7 @@
           "yes",
           "no"
         ],
-        "lexicalSimilarity": 0.602,
+        "lexicalSimilarity": 0.603,
         "structuralBand": "disconnected",
         "score": 0.742
       },
@@ -1135,14 +1159,14 @@
           "スマート",
           "デバイス",
           "生活",
-          "評価",
           "利用",
+          "評価",
           "目的",
           "行動"
         ],
-        "lexicalSimilarity": 0.525,
+        "lexicalSimilarity": 0.523,
         "structuralBand": "disconnected",
-        "score": 0.691
+        "score": 0.69
       },
       {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
@@ -1168,29 +1192,6 @@
         "score": 0.675
       },
       {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b1cd5c08ce5cdbd9d98c37e",
-            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
-            "updated": 1797051858
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.48,
-        "structuralBand": "disconnected",
-        "score": 0.662
-      },
-      {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
         "type": "connection",
         "articles": [
@@ -1209,9 +1210,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.443,
+        "lexicalSimilarity": 0.445,
         "structuralBand": "disconnected",
-        "score": 0.638
+        "score": 0.639
       },
       {
         "id": "[\"6b21cf98398d7dd0d1260cfd\",\"6b21d0a7998dc82460f5a118\"]",
@@ -1237,9 +1238,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.417,
+        "lexicalSimilarity": 0.418,
         "structuralBand": "disconnected",
-        "score": 0.621
+        "score": 0.622
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -1265,9 +1266,9 @@
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.376,
+        "lexicalSimilarity": 0.378,
         "structuralBand": "disconnected",
-        "score": 0.594
+        "score": 0.595
       },
       {
         "id": "[\"6b1e239b73890a10cdcd66e3\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1290,7 +1291,7 @@
         ],
         "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.593
       },
       {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
@@ -1315,32 +1316,37 @@
           "記憶",
           "変化"
         ],
-        "lexicalSimilarity": 0.367,
+        "lexicalSimilarity": 0.361,
         "structuralBand": "disconnected",
-        "score": 0.589
+        "score": 0.585
       },
       {
-        "id": "[\"6b0c19f3a1c49fc12ab11220\",\"6b1bbb49dab8bd9601368172\"]",
+        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0c19f3a1c49fc12ab11220",
-            "title": "No time to argue but 燃ゆる炎",
-            "updated": 1796428735
+            "id": "6b2186487e4d86977c5ff221",
+            "title": "探索空間そのものの内生的生成",
+            "updated": 1797359257
           },
           {
-            "id": "6b1bbb49dab8bd9601368172",
-            "title": "T2D2（Time to Double Density）",
-            "updated": 1796979531
+            "id": "6b262877215d15aaa2f8d6cb",
+            "title": "迷宮が探索者の行為によって逐次生成される構造",
+            "updated": 1797662859
           }
         ],
         "sharedTerms": [
-          "time",
-          "to"
+          "探索",
+          "行為",
+          "可能",
+          "概念",
+          "変化",
+          "空間",
+          "生成"
         ],
-        "lexicalSimilarity": 0.365,
+        "lexicalSimilarity": 0.356,
         "structuralBand": "disconnected",
-        "score": 0.587
+        "score": 0.581
       },
       {
         "id": "[\"6b1e24b9b00e34d68c7a1146\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1363,80 +1369,7 @@
         ],
         "lexicalSimilarity": 0.339,
         "structuralBand": "disconnected",
-        "score": 0.57
-      },
-      {
-        "id": "[\"6b126217d649eaab88cf02d9\",\"6b1cac308140123dd3814624\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b126217d649eaab88cf02d9",
-            "title": "分子生物学",
-            "updated": 1796366884
-          },
-          {
-            "id": "6b1cac308140123dd3814624",
-            "title": "「遺伝子」は設計図じゃない",
-            "updated": 1797041218
-          }
-        ],
-        "sharedTerms": [
-          "遺伝子",
-          "設計"
-        ],
-        "lexicalSimilarity": 0.336,
-        "structuralBand": "disconnected",
-        "score": 0.568
-      },
-      {
-        "id": "[\"6b19d8cf9995bf85bd198de7\",\"6b19db388bd1b18dfa1e8795\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b19d8cf9995bf85bd198de7",
-            "title": "価値提供順序の最適化",
-            "updated": 1796856024
-          },
-          {
-            "id": "6b19db388bd1b18dfa1e8795",
-            "title": "チャンジャをアイスボックスに入れない",
-            "updated": 1797044560
-          }
-        ],
-        "sharedTerms": [
-          "後続",
-          "最適化",
-          "ジャ",
-          "チャン",
-          "提供",
-          "価値"
-        ],
-        "lexicalSimilarity": 0.334,
-        "structuralBand": "disconnected",
-        "score": 0.567
-      },
-      {
-        "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b153a78b40e855bd82d42aa",
-            "title": "反復にエネルギーが宿る",
-            "updated": 1796553349
-          },
-          {
-            "id": "6b213da30f16e3b3db45623f",
-            "title": "変化と反復",
-            "updated": 1797340686
-          }
-        ],
-        "sharedTerms": [
-          "反復",
-          "変化"
-        ],
-        "lexicalSimilarity": 0.333,
-        "structuralBand": "disconnected",
-        "score": 0.566
+        "score": 0.571
       },
       {
         "id": "[\"6b0ba86d2a69b9014a2954ec\",\"6b220c463f14657fa8f556d8\"]",
@@ -1457,9 +1390,55 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.331,
+        "lexicalSimilarity": 0.332,
         "structuralBand": "disconnected",
-        "score": 0.565
+        "score": 0.566
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b1cd5c08ce5cdbd9d98c37e",
+            "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
+            "updated": 1797051858
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.483,
+        "structuralBand": "disconnected",
+        "score": 0.564
+      },
+      {
+        "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b153a78b40e855bd82d42aa",
+            "title": "反復にエネルギーが宿る",
+            "updated": 1796553349
+          },
+          {
+            "id": "6b213da30f16e3b3db45623f",
+            "title": "変化と反復",
+            "updated": 1797340686
+          }
+        ],
+        "sharedTerms": [
+          "反復",
+          "変化"
+        ],
+        "lexicalSimilarity": 0.328,
+        "structuralBand": "disconnected",
+        "score": 0.563
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -1485,29 +1464,52 @@
         "score": 0.558
       },
       {
-        "id": "[\"6b0b7ec92d037ac3273f1612\",\"6b0b96efc84637a8c03d2caa\"]",
+        "id": "[\"6b1fe5c026b9b26c45e671da\",\"6b26268594f0b6638f912fa6\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0b7ec92d037ac3273f1612",
-            "title": "膨大な前提を共有しないとその先のことを話せない",
-            "updated": 1795915549
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
           },
           {
-            "id": "6b0b96efc84637a8c03d2caa",
-            "title": "前提を共有するための会話を必要としない人との対話",
-            "updated": 1796971593
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1797662373
           }
         ],
         "sharedTerms": [
-          "会話",
-          "前提",
-          "共有",
-          "対話",
-          "思考",
-          "構造"
+          "目的",
+          "探索",
+          "経験",
+          "環境",
+          "生成",
+          "認識"
         ],
-        "lexicalSimilarity": 0.309,
+        "lexicalSimilarity": 0.31,
+        "structuralBand": "disconnected",
+        "score": 0.552
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.462,
         "structuralBand": "disconnected",
         "score": 0.551
       },
@@ -1535,27 +1537,27 @@
         "score": 0.551
       },
       {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "id": "[\"6b1d0fe69df4131065fdb12b\",\"6b26143b4bee3de90139b008\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
+            "id": "6b1d0fe69df4131065fdb12b",
+            "title": "空間の中に言葉を置いていく",
+            "updated": 1797066732
           },
           {
-            "id": "6b17edda196300b422a88934",
-            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-            "updated": 1796730337
+            "id": "6b26143b4bee3de90139b008",
+            "title": "認識空間を開く表現",
+            "updated": 1797657672
           }
         ],
         "sharedTerms": [
-          "部分",
-          "全体"
+          "言葉",
+          "空間"
         ],
-        "lexicalSimilarity": 0.46,
+        "lexicalSimilarity": 0.308,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.55
       },
       {
         "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
@@ -1582,28 +1584,56 @@
           "映画",
           "自分"
         ],
-        "lexicalSimilarity": 0.459,
+        "lexicalSimilarity": 0.46,
         "structuralBand": "disconnected",
-        "score": 0.548
+        "score": 0.549
       },
       {
-        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b1cd45a9de0628faf4b2f66\"]",
+        "id": "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b25e8adab7fed13138f5105\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b17ef9ec7e435bc67493bb7",
-            "title": "魔女はどうして言葉を大切にするのか？全ての言葉は例外なく呪文として作用することを知っているから",
-            "updated": 1796730794
+            "id": "6b0bb2df0f3ec8f1ef40cf6f",
+            "title": "認識空間とは何か",
+            "updated": 1795928832
           },
           {
-            "id": "6b1cd45a9de0628faf4b2f66",
-            "title": "一番大切な約束は、言葉では交わさない",
-            "updated": 1797051509
+            "id": "6b25e8adab7fed13138f5105",
+            "title": "知識の獲得による観測可能領域の拡張",
+            "updated": 1797646530
           }
         ],
         "sharedTerms": [
-          "大切",
-          "言葉"
+          "拡張",
+          "可能",
+          "知識"
+        ],
+        "lexicalSimilarity": 0.3,
+        "structuralBand": "disconnected",
+        "score": 0.545
+      },
+      {
+        "id": "[\"6b216d57a05f5ad0a6db05a7\",\"6b2613b8da33711a8d19b146\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b216d57a05f5ad0a6db05a7",
+            "title": "魚豊の創作思想解説",
+            "updated": 1797352848
+          },
+          {
+            "id": "6b2613b8da33711a8d19b146",
+            "title": "詩的効果の関係依存性",
+            "updated": 1797657596
+          }
+        ],
+        "sharedTerms": [
+          "読者",
+          "経験",
+          "作品",
+          "表現",
+          "関係",
+          "認識"
         ],
         "lexicalSimilarity": 0.301,
         "structuralBand": "disconnected",
@@ -1629,57 +1659,9 @@
           "エル",
           "仮説"
         ],
-        "lexicalSimilarity": 0.448,
+        "lexicalSimilarity": 0.45,
         "structuralBand": "disconnected",
-        "score": 0.541
-      },
-      {
-        "id": "[\"6b213da30f16e3b3db45623f\",\"6b2169e90b110eaba459d7ce\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b213da30f16e3b3db45623f",
-            "title": "変化と反復",
-            "updated": 1797340686
-          },
-          {
-            "id": "6b2169e90b110eaba459d7ce",
-            "title": "JOYの曲構成解説",
-            "updated": 1797351981
-          }
-        ],
-        "sharedTerms": [
-          "反復",
-          "変化"
-        ],
-        "lexicalSimilarity": 0.293,
-        "structuralBand": "disconnected",
-        "score": 0.541
-      },
-      {
-        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b14ef55d4b2444a03be49d6",
-            "title": "気づきを誘発するUI",
-            "updated": 1796547476
-          },
-          {
-            "id": "6b1e768aedbd7b0a0ef911d2",
-            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
-            "updated": 1797158541
-          }
-        ],
-        "sharedTerms": [
-          "生み出す",
-          "新しい",
-          "獲得",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.289,
-        "structuralBand": "disconnected",
-        "score": 0.538
+        "score": 0.543
       },
       {
         "id": "[\"6b15884e06f69babaec0dd77\",\"6b20001b0a990c02b311dc17\"]",
@@ -1705,53 +1687,102 @@
         "score": 0.538
       },
       {
-        "id": "[\"6b110cf0cac10114b1141b0c\",\"6b213da30f16e3b3db45623f\"]",
+        "id": "[\"6b23c7f3e878e5e018c43deb\",\"6b26268594f0b6638f912fa6\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b110cf0cac10114b1141b0c",
-            "title": "クラムボン編曲変遷",
-            "updated": 1796279541
+            "id": "6b23c7f3e878e5e018c43deb",
+            "title": "何を知ったかによって、次に何を知りたくなるかが変化する",
+            "updated": 1797507094
           },
+          {
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1797662373
+          }
+        ],
+        "sharedTerms": [
+          "関心",
+          "探索",
+          "現在",
+          "システム",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.289,
+        "structuralBand": "disconnected",
+        "score": 0.538
+      },
+      {
+        "id": "[\"6b14ef55d4b2444a03be49d6\",\"6b1e768aedbd7b0a0ef911d2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b14ef55d4b2444a03be49d6",
+            "title": "気づきを誘発するUI",
+            "updated": 1796547476
+          },
+          {
+            "id": "6b1e768aedbd7b0a0ef911d2",
+            "title": "新しい関心を生み出すだけでなく、新しい認識モデルの獲得を促す",
+            "updated": 1797158541
+          }
+        ],
+        "sharedTerms": [
+          "生み出す",
+          "新しい",
+          "獲得",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.287,
+        "structuralBand": "disconnected",
+        "score": 0.537
+      },
+      {
+        "id": "[\"6b213da30f16e3b3db45623f\",\"6b2169e90b110eaba459d7ce\"]",
+        "type": "connection",
+        "articles": [
           {
             "id": "6b213da30f16e3b3db45623f",
             "title": "変化と反復",
             "updated": 1797340686
+          },
+          {
+            "id": "6b2169e90b110eaba459d7ce",
+            "title": "JOYの曲構成解説",
+            "updated": 1797351981
           }
         ],
         "sharedTerms": [
           "反復",
           "変化"
         ],
-        "lexicalSimilarity": 0.283,
+        "lexicalSimilarity": 0.286,
         "structuralBand": "disconnected",
-        "score": 0.534
+        "score": 0.536
       },
       {
-        "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b1fe5c026b9b26c45e671da\"]",
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b25e8adab7fed13138f5105\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0b6e55e83fb22965f2b405",
-            "title": "時間体験設計（Temporal Experience Design）",
-            "updated": 1795911268
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
           },
           {
-            "id": "6b1fe5c026b9b26c45e671da",
-            "title": "目的関数の内生的生成",
-            "updated": 1797252565
+            "id": "6b25e8adab7fed13138f5105",
+            "title": "知識の獲得による観測可能領域の拡張",
+            "updated": 1797646530
           }
         ],
         "sharedTerms": [
-          "目的",
-          "活動",
-          "経験",
-          "価値",
-          "認識"
+          "拡張",
+          "獲得",
+          "知識"
         ],
-        "lexicalSimilarity": 0.281,
+        "lexicalSimilarity": 0.284,
         "structuralBand": "disconnected",
-        "score": 0.532
+        "score": 0.535
       },
       {
         "id": "[\"6b1de16c660269ddebf0278c\",\"6b214a544ec981397b620f56\"]",
@@ -1773,31 +1804,30 @@
           "場所",
           "移動"
         ],
-        "lexicalSimilarity": 0.277,
+        "lexicalSimilarity": 0.28,
         "structuralBand": "disconnected",
-        "score": 0.53
+        "score": 0.532
       },
       {
-        "id": "[\"6b200b343dafea59aab8cdd7\",\"6b20107ae6ee9ee3c2b17cd7\"]",
+        "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b1fe5c026b9b26c45e671da\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b200b343dafea59aab8cdd7",
-            "title": "デザインフィクション",
-            "updated": 1797263132
+            "id": "6b0b6e55e83fb22965f2b405",
+            "title": "時間体験設計（Temporal Experience Design）",
+            "updated": 1795911268
           },
           {
-            "id": "6b20107ae6ee9ee3c2b17cd7",
-            "title": "Diegetic Prototype（物語世界内プロトタイプ）",
-            "updated": 1797292354
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797252565
           }
         ],
         "sharedTerms": [
-          "人工",
-          "社会",
-          "技術",
-          "存在",
-          "世界",
+          "目的",
+          "活動",
+          "経験",
+          "価値",
           "認識"
         ],
         "lexicalSimilarity": 0.277,
