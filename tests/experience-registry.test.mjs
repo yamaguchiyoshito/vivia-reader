@@ -15,7 +15,7 @@ test('registry owns exact public routes, labels, aliases, retry policy and gener
   assert.equal(resolveRoute('#bottle').alias,'shoreline');
   const article='0123456789abcdef01234567';
   assert.equal(resolveRoute('#shidoku/'+article).resumeId,article);
-  assert.equal(get('rail').title,'最大路線図');assert.equal(get('rail').label,'路線');
+  assert.equal(get('rail').title,'路線');assert.equal(get('rail').label,'路線');
   assert.equal(get('wandering').retry,'replace');assert.equal(get('ripple').retry,'reload');
   const html=readFileSync(new URL('../apps/reader/index.html',import.meta.url),'utf8');
   assert.equal(renderExperienceMarkup(html),html);
@@ -25,7 +25,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.equal(get('trail').data,get('discovery').data);assert.equal(get('trail').data,get('islands').data);
   assert.equal(get('wandering').data,get('shoreline').data);
   assert.equal(get('sky').data,get('shidoku').data);assert.equal(get('fog').data,get('shidoku').data);
-  assert.equal(get('map').data,get('rain').data);assert.equal(get('rail').data,get('shidoku').data);
+  assert.equal(get('map').data,get('rain').data);assert.deepEqual([...get('rail').data.sources],['railway','shelf','catalog']);
   assert.deepEqual(get('ripple').data.sources,['seeds','seeds-fallback']);
   assert.deepEqual(get('observe').data.sources,['analytics/latest.json','analytics/history.json']);
   assert.ok(EXPERIENCES.every(e=>typeof e.load==='function'&&typeof e.mount==='function'&&typeof e.data.load==='function'));

@@ -2,12 +2,12 @@
 
 開発・保守： [再構築計画](docs/architecture/renewal-plan.md) · [AI作業入口](AGENTS.md) · [現状ベースライン](docs/architecture/baseline.md) · [設計文書索引](docs/architecture/renewal-index.json)
 
-[試読](https://yamaguchiyoshito.github.io/vivia-reader/#shidoku) · [最大路線図](https://yamaguchiyoshito.github.io/vivia-reader/#rail) · [地図](https://yamaguchiyoshito.github.io/vivia-reader/#map) · [雨景](https://yamaguchiyoshito.github.io/vivia-reader/#rain) · [書架](https://yamaguchiyoshito.github.io/vivia-reader/#shoka) · [道筋](https://yamaguchiyoshito.github.io/vivia-reader/#trail) · [浮島](https://yamaguchiyoshito.github.io/vivia-reader/#islands) · [発見](https://yamaguchiyoshito.github.io/vivia-reader/#discovery) · [vivia. 本体](https://scrapbox.io/vivia/)
+[試読](https://yamaguchiyoshito.github.io/vivia-reader/#shidoku) · [路線](https://yamaguchiyoshito.github.io/vivia-reader/#rail) · [地図](https://yamaguchiyoshito.github.io/vivia-reader/#map) · [雨景](https://yamaguchiyoshito.github.io/vivia-reader/#rain) · [書架](https://yamaguchiyoshito.github.io/vivia-reader/#shoka) · [道筋](https://yamaguchiyoshito.github.io/vivia-reader/#trail) · [浮島](https://yamaguchiyoshito.github.io/vivia-reader/#islands) · [発見](https://yamaguchiyoshito.github.io/vivia-reader/#discovery) · [vivia. 本体](https://scrapbox.io/vivia/)
 
 vivia. の記事を読むための独立した静的サイトです。公開時に取得した記事と内部リンクを収録しています。
 
 - **試読**は『Dance for Two』の一節から始まります。一節を押すと前後の文章が開きます。スワイプ、横ドラッグ、矢印キー、前後ボタンで記事を送れます。
-- **路線**は記事の内部リンクを無向の接続として組み立てた最大連結成分を、全駅表示で開きます。駅のホバーで一時表示、クリックで選択。出発駅と行き先を選ぶと区間を強調表示します。記事の題名から元ページを開けます。
+- **路線**は記事の内部リンクを無向の接続として組み立て、全景から開きます。全景には最大の路線網、独立した路線網、単独駅が並び、路線網を選ぶと拡大します（「← 全景へ」またはEscで戻ります）。駅のホバーで一時表示、クリックで選択。出発駅と行き先を選ぶと区間を強調表示します。記事の題名から元ページを開けます。
 - **地図**は、記事の題名と抜粋から共通の話題を選び、276記事を8つの島に配置します。「時間」の島を選ぶと「体験」と「UI」が分離します。分かれた島を選ぶとその中にズームし、話題を押すと記事名と抜粋を読めます。「時間の島へ戻る」で同じ位置に戻ります。「島の記事に近づく」からは選択中の島に直接入れます。
 - **雨景**は545件の記事名から選んだ題名を縦書きで降らせます。ホバーやキーボードフォーカスで記事をプレビューでき、クリック・タップ・Enterで元記事を開きます。再生・一時停止、記事の入れ替え、前景／中景／背景のピント切り替え、雨量・速さ・風景の設定、全画面表示に対応します。
 - **書架**は546件の記事を日本時間の登録日別に収めた11日分の本棚です。最新の棚から始まり、背表紙を選ぶと題名と冒頭の抜粋が手元のカードに現れます。左右の矢印キーでも本を選べます。同じブラウザで試読の本文を開いた本には、その一節と「ここから読む」が表示されます。
@@ -25,9 +25,9 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 
 書架・接続・地図と試読の本文は、公開プロジェクトから毎日再生成します（`scripts/sync-library.mjs`、仕様は [pipeline-architecture.md](docs/architecture/pipeline-architecture.md) の R03-C）。以下の件数は2026年12月9日の初回スナップショット時点のものです。
 
-路線は2026年12月9日時点の最大連結成分の74駅・88区間、試読用にはこの74件に『Dance for Two』を加えた75件のうち、一節を選べる69件を表示します。駅と区間（`data/catalog.json`）は固定で、本文だけが更新されます。
+路線は公開プロジェクトの全記事とそのリンク（`data/railway.json`、毎日同期）から描きます。2026年12月19日時点で1,050駅・311区間、最大の路線網は138駅です。試読用には `data/catalog.json` の75件のうち、一節を選べる69件を表示します。試読の記事集合（`data/catalog.json`）は固定で、本文だけが更新されます。路線で本文全体を読めるのはこの75件で、ほかの駅は書架の抜粋を表示します。
 
-記事のID、題名と路線内のリンクを `data/catalog.json` に、本文行と代表画像の参照先を記事ごとのJSONに収録しています。記事本文は同じサイトから読み、記事の画像は元の配信先を参照します。
+試読する記事のID、題名とリンクを `data/catalog.json` に、本文行と代表画像の参照先を記事ごとのJSONに収録しています。記事本文は同じサイトから読み、記事の画像は元の配信先を参照します。
 
 地図と雨景は公開記事一覧から、設定ページなどを除いた全件（初回545件）を使います。`data/landscape.json` は両タブで共有する題名・抜粋・画像参照と、地図の話題別記事・島の分類を保持します。地図に載る記事は少なくとも一つの採用話題に該当したもの（初回276件）で、話題と島の分類は再生成のたびに変わり得ます。島構成の変遷は `editorial/landscape-history.json` に記録し、地図の下の「島の変遷」で、記録ごとの島・話題と前回からの移動を見られます。一つの記事が複数の島に属することがあります。公開記事一覧のJSONから `node scripts/build-landscape.mjs page-list.json data/landscape.json` で再生成できます。
 
