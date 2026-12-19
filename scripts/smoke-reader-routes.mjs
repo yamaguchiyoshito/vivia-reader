@@ -146,15 +146,20 @@ try{
       const overview=await total.textContent(),count=await networks.count();
       assert.ok(count>2,'Overview lists the largest network and the others');
       assert.equal(await back.getAttribute('aria-pressed'),'true');
+      // The overview carries the recorded history of the rail; inside a network it is hidden.
+      const past=rail.locator('section[aria-label="路線の変遷"]');
+      await past.locator('h3').waitFor();assert.equal(await past.locator('h3').textContent(),'路線の変遷');
+      const records=await past.locator('li').count();assert.ok(records>=1,'Rail history lists its records');
       await networks.nth(1).click();
       await page.waitForFunction(text=>document.querySelector('#vivia-project-rail').shadowRoot.querySelector('.total').textContent!==text,overview);
-      assert.equal(await back.textContent(),'← 全景へ');
+      assert.equal(await back.textContent(),'← 全景へ');assert.equal(await past.isVisible(),false);
       // A station outside the trial-reading set shows its shelf excerpt without requesting a body file.
       await page.waitForTimeout(600);assert.deepEqual(failed,[]);
       await back.click();
       await page.waitForFunction(text=>document.querySelector('#vivia-project-rail').shadowRoot.querySelector('.total').textContent===text,overview);
+      assert.equal(await past.isVisible(),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0}));
+      console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0,historyRecords:records}));
     }finally{await page.close()}
   }
 

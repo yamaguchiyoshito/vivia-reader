@@ -74,6 +74,7 @@ export const DATA_LIMITS=Object.freeze({
 const snapshots=Object.freeze({
   catalog:{check:Array.isArray},shelf:{check:Array.isArray},
   railway:{check:x=>Array.isArray(x)&&x.every(page=>object(page)&&Array.isArray(page.links))},
+  'railway-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
   landscape:{check:x=>object(x)&&Array.isArray(x.pages)},
   'landscape-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
   connections:{check:object},
