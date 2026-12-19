@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleSky,thirdStar,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
+import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots} from '../apps/reader/src/experiences/sky/model.js';
 const page=(n,title,links=[])=>({id:n.toString(16).padStart(24,'0'),title,links});
 const a=page(1,'A',['C']),b=page(2,'B'),c=page(3,'C',['B']),d=page(4,'D',['A']),e=page(5,'E');
 test('sky samples only distinct routable articles without changing the catalog',()=>{
@@ -11,10 +11,21 @@ test('sky samples only distinct routable articles without changing the catalog',
   assert.deepEqual(sampleSky(pages,()=>.2,3),sample);
 });
 test('third star privileges actual links to both endpoints, then one, then chance',()=>{
-  assert.deepEqual(thirdStar([a,b,c,d,e],a,b,new Set(),()=>.8),{page:c,evidence:2});
-  assert.deepEqual(thirdStar([a,b,c,d,e],a,b,new Set([c.id]),()=>.8),{page:d,evidence:1});
-  assert.deepEqual(thirdStar([a,b,c,d,e],a,b,new Set([c.id,d.id]),()=>.8),{page:e,evidence:0});
+  const pick=(excluded=[])=>thirdStar([a,b,c,d,e],a,b,new Set(excluded),()=>.8);
+  assert.equal(pick().page,c);assert.equal(pick().evidence,2);
+  assert.equal(pick([c.id]).page,d);assert.equal(pick([c.id]).evidence,1);
+  assert.equal(pick([c.id,d.id]).page,e);assert.equal(pick([c.id,d.id]).evidence,0);
   assert.equal(thirdStar([a,b],a,b),null);
+});
+test('candidate evidence keeps which endpoint is linked and in which direction',()=>{
+  const pick=(excluded=[])=>thirdStar([a,b,c,d,e],a,b,new Set(excluded),()=>.8);
+  // A links to C, C links to B: one relation per endpoint, read from the endpoint's side.
+  assert.deepEqual(pick().relations,[{endpoint:a,direction:'forward'},{endpoint:b,direction:'backward'}]);
+  // D links to A only; B contributes no relation.
+  assert.deepEqual(pick([c.id]).relations,[{endpoint:a,direction:'backward'}]);
+  assert.deepEqual(pick([c.id,d.id]).relations,[]);
+  const x=page(6,'X_Y',['Z']),z=page(7,'Z',['X Y']);
+  assert.equal(linkDirection(x,z),'both');assert.equal(linkDirection(a,e),null);
 });
 test('constellation contains only user-selected lines, reset erases all',()=>{
   const state=createConstellation();
