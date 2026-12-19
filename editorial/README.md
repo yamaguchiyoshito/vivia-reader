@@ -16,9 +16,10 @@
 
 ## 書架・接続・地図・試読本文の同期
 
-`scripts/sync-library.mjs` が同じ匿名の読み取りAPIから `data/shelf.json`、`data/connections.json`、`data/landscape.json` と、`data/catalog.json` に載っている記事の本文を毎日再生成する。仕様は [pipeline-architecture.md](../docs/architecture/pipeline-architecture.md) の R03-C。
+`scripts/sync-library.mjs` が同じ匿名の読み取りAPIから `data/shelf.json`、`data/connections.json`、`data/landscape.json`、`data/railway.json` と、`data/catalog.json` に載っている記事の本文を毎日再生成する。仕様は [pipeline-architecture.md](../docs/architecture/pipeline-architecture.md) の R03-C。
 
 - library-state.json は変更検出用の派生キャッシュ。公開記事のID、題名、作成/更新日時、commitId のみを保持し、本文は持たない。
 - landscape-history.json は地図の島構成が変わるたびに1件追記する履歴。記事数と、島ごとの話題名・記事数のみを保持する。`data/landscape-history.json` としてサイトに配布し、地図タブの「島の変遷」が読む。最初の1件は 2026-12-09 の固定スナップショットから作成した。
-- `data/catalog.json`（路線の駅と区間）は自動では書き換えない。
+- `data/railway.json` は全記事の題名とリンク先の題名。路線タブが全景・各路線網・単独駅をここから描く。
+- `data/catalog.json`（試読する記事の集合）は自動では書き換えない。路線の駅はここからは取らない。
 

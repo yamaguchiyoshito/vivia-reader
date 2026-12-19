@@ -89,6 +89,8 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   for(const id of Object.keys(connections.edges))if(!fetched.has(id))connections.edges[id]=Object.fromEntries(
     Object.keys(connections.edges[id]).map(target=>[target,priorEdges[id][target]]));
   const landscape=buildLandscape(pages);
+  // Every shelf page with the titles it links to: the rail draws all of its networks from this.
+  const rail=index.map(({id,title,links})=>({id,title,links:[...new Set(links)]}));
   const history=appendHistory(previous.history,landscapeSummary(landscape,now()));
   // Cosense can report a title that differs from the first body line; keep the prior body then.
   const bodies={};
@@ -97,16 +99,17 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
   }
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,history,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,history,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
     edges:cited.length,cited:cited.filter(Boolean).length,linked:connections.linked.length,
     landscape:{pages:landscape.pages.length,mapped:landscape.mappedCount,topics:landscape.tags.length,islands:landscape.groups.length,
-      recorded:history!==previous.history},articles}};
+      recorded:history!==previous.history},
+    rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0)},articles}};
 }
 
-export function validateLibrary({shelf,connections,landscape,articles},catalog){
+export function validateLibrary({shelf,connections,landscape,rail,articles},catalog){
   const ids=new Set(shelf.map(book=>book.id));
   if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
   for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
@@ -114,6 +117,8 @@ export function validateLibrary({shelf,connections,landscape,articles},catalog){
     if(citation!==null&&!(Array.isArray(citation)&&citation.length===4&&citation.every(part=>typeof part==='string')))throw Error('Invalid citation '+from);
   }
   if(connections.linked.some(id=>!ids.has(id)))throw Error('Linked page outside the shelf');
+  if(!Array.isArray(rail)||rail.length!==shelf.length||rail.some((page,i)=>page.id!==shelf[i].id||page.title!==shelf[i].title||
+     !Array.isArray(page.links)||page.links.some(link=>typeof link!=='string')))throw Error('Invalid rail index');
   const count=landscape.pages.length,tags=landscape.tags.length,used=landscape.groups.flat().sort((a,b)=>a-b);
   if(!count||landscape.tags.some(tag=>!tag.ids.length||tag.ids.some(i=>!Number.isInteger(i)||i<0||i>=count))||
      used.length!==tags||used.some((value,i)=>value!==i)||landscape.branches.length!==landscape.groups.length)throw Error('Invalid landscape');
@@ -132,8 +137,8 @@ export function readPrevious(root){
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,history,articles}){
-  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,history,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,
     'editorial/library-state.json':state,'editorial/landscape-history.json':history,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));

@@ -42,6 +42,9 @@ test('first run builds shelf, cited connections, landscape history and reviewed 
   assert.deepEqual(result.shelf.map(b=>b.title),['時間の認識','過去の認識','世界の余白']);
   // An empty list description falls back to the opening lines of the page.
   assert.equal(result.shelf[0].excerpt,'過去の認識は現在から組み立てられる。');
+  // The rail index lists every shelf page with the titles it links to, in shelf order.
+  assert.deepEqual(result.rail.map(p=>p.id),result.shelf.map(b=>b.id));
+  assert.deepEqual(result.rail[0],{id:result.shelf[0].id,title:result.shelf[0].title,links:[...new Set(links[result.shelf[0].id]??[])]});
   assert.equal(result.shelf[1].excerpt,'時間の認識から続く。');
   assert.deepEqual(Object.keys(result.connections.edges).sort(),[A,C]);
   assert.deepEqual(result.connections.edges[A][B],[A.slice(0,20)+'0001','','過去の認識','は現在から組み立てられる。']);
@@ -60,7 +63,7 @@ test('unchanged pages are not fetched again and keep byte-identical output',asyn
   const pages=corpus(),first=await synchronizeLibrary(empty(),options(cosense(pages)));
   const api=cosense(pages),second=await synchronizeLibrary(next(first,empty()),options(api,3000));
   assert.deepEqual(api.details(),[]);
-  for(const key of ['state','shelf','connections','landscape','history'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
+  for(const key of ['state','shelf','connections','landscape','rail','history'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
   assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);
 });
 
@@ -121,11 +124,13 @@ test('landscape history records only structural change and never moves backwards
 test('article bodies drop private conversation links; invalid output is refused before writing',()=>{
   assert.deepEqual(articleBody('t',[{text:'t'},{text:'元のChatGPT会話'},{text:'a'}]),{title:'t',lines:['t','a'],image:null});
   assert.deepEqual(version({title:'t',created:1,updated:2}),['t',1,2,null]);
-  const valid={shelf:[{id:A,title:'a',excerpt:''}],connections:{edges:{},linked:[]},landscape:{pages:[{}],tags:[],groups:[],branches:[]},articles:{}};
+  const valid={shelf:[{id:A,title:'a',excerpt:''}],connections:{edges:{},linked:[]},landscape:{pages:[{}],tags:[],groups:[],branches:[]},rail:[{id:A,title:'a',links:[]}],articles:{}};
   validateLibrary(valid,[]);
   assert.throws(()=>validateLibrary({...valid,shelf:[]},[]),/Invalid shelf/);
   assert.throws(()=>validateLibrary({...valid,connections:{edges:{[A]:{[B]:null}},linked:[]}},[]),/outside the shelf/);
   assert.throws(()=>validateLibrary({...valid,landscape:{pages:[{}],tags:[{ids:[5]}],groups:[[0]],branches:[[]]}},[]),/Invalid landscape/);
+  assert.throws(()=>validateLibrary({...valid,rail:[]},[]),/Invalid rail index/);
+  assert.throws(()=>validateLibrary({...valid,rail:[{id:A,title:'other',links:[]}]},[]),/Invalid rail index/);
   assert.throws(()=>validateLibrary({...valid,articles:{[A]:{title:'a',lines:['a']}}},[]),/Invalid article body/);
 });
 
