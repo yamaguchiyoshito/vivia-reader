@@ -23,7 +23,9 @@ function findPoint(title,all){
   return presetByTitle.get(keyFor(title))?.find(row=>!all.has(row[0]));
 }
 import {sourceURL as href} from '../../data/articles.js?v=r04c1';
-export function network(data){
+// data: every page with the titles it links to. excerpts and local are optional: a short text per
+// page id, and the ids whose full body is published with the Reader.
+export function network(data,excerpts=new Map(),local=null){
 const all=new Map(),exact=new Map(),fold=new Map(),seen=new Set();
 let serial=300;
 for(const p of data){
@@ -31,7 +33,7 @@ if(!p.title||seen.has(p.id)||/^(ymgc|settings|new|custom-scripts)$|\.icon$/i.tes
 if(!p.id||!Array.isArray(p.links))throw Error('リンク一覧の形式を確認してください。');
 seen.add(p.id);
 const point=findPoint(p.title,all),i=point?.[0]??serial++;
-const node={i,point,title:p.title,pid:p.id,links:p.links,near:new Set()};
+const node={i,point,title:p.title,pid:p.id,links:p.links,near:new Set(),body:excerpts.get(p.id)||'',local:!local||local.has(p.id)};
 const t=norm(p.title);all.set(i,node);exact.set(p.title,i);fold.set(t,fold.has(t)?null:i);
 }
 for(const a of all.values())for(const t of a.links){
@@ -126,10 +128,10 @@ return {rows,edges,bends};
 const outlying=[
 ["漫画と時間",88,[[87,0,0,"潮見の思考",774295052],[89,0,2,"時間の操作",3085413963],[88,1,1,"漫画と時間",1975699251],[90,2,1,"コマ割り",951748376],[91,3,1,"時間の分節",2239570361],[92,4,0,"可変解像度",174004696],[93,5,0,"夢の断片",850742895],[94,6,1,"意味の保存",4086334372],[95,7,1,"再構成性",3841085557]]],["音楽史",25,[[183,0,0,"音楽史解説",2989614825],[25,1,0,"音楽史の生成",583304663],[26,2,1,"生成過程",2000924456],[27,3,1,"スーパーカー",4042162720],[28,4,1,"Suno",3917730463],[29,5,2,"生成音楽",574566597],[30,6,2,"文化進化",3548392293]]],["議事録",46,[[44,0,2,"再集合",3061509794],[45,1,1,"認識の保存",545675456],[46,2,1,"前提リセット",1156463400],[47,3,1,"認識の流通",913098671],[48,4,0,"議事録",2176439930],[49,2,0,"認知容量",1130370655]]],["理解資本",65,[[64,0,1,"ピボット",3075198237],[65,1,1,"ユーザー理解資本",3717448469],[66,3,1,"チーム解体",297458663],[67,2,0,"資本減損",1096247185],[232,4,2,"認識する能力",3823159976],[233,5,2,"認識の保存",2025858664]]],["Bクイック",122,[[126,0,1,"スティグラー",2440651410],[125,1,1,"エポニム",4189545885],[122,2,0,"Bクイック攻撃",2389879294],[123,3,0,"攻撃現象",1052155571],[124,4,1,"傑作",3123226076]]],["軸索誘導",143,[[141,0,0,"軸索誘導",264446961],[142,1,1,"軸索投射",533921444],[143,2,1,"逆強化学習",1400392267],[144,3,0,"報酬と好奇心",266691586],[145,3,2,"iFEP",1160467683]]],["神様のボート",250,[[246,0,1,"海にでる",2703948491],[249,1,0,"もう、いかなくちゃ",614445194],[250,1,1,"神様のボート",2018876709],[247,1,2,"箱の中",3829542873],[248,2,1,"シーソー",2407916069]]],["時間体験",8,[[4,0,1,"蓄積する時間",3263903421],[8,1,1,"時間体験設計",1107051997],[7,1,0,"PdM",3180494440],[9,2,1,"設計パターン",3797908822]]],["記憶の凝縮",128,[[127,0,1,"質感",2287754462],[128,1,1,"記憶の凝縮説",2157653588],[129,2,0,"クオリアの生成",3334299818],[130,3,0,"クオリア",1596900193]]],["カニカマ",208,[[207,0,0,"808",1168066967],[208,1,1,"カニカマと808",1494014266],[209,2,1,"偽物が本物を超える",1173217055],[210,1,2,"本物だから安い",1685702965]]],["dots",235,[[234,0,1,"隣り合う興味",2273092550],[235,1,1,"dots",548589481],[241,2,0,"関連性と新規性",1400741734],[243,2,2,"雑然性",3834916338]]],["詩学",5,[[6,0,0,"Mythos",2067170241],[5,1,1,"詩学",3833062567],[12,2,1,"詩と歴史",3211374275]]],["反実仮想",23,[[22,0,0,"反実仮想音楽史",212856145],[23,1,0,"音楽史の偶有性",2596724796],[24,2,1,"可聴的反実仮想",387638559]]],["認識の複利",78,[[79,0,1,"認識の複利",3911737050],[78,1,1,"Connecting the Dot",1845595045],[242,2,0,"経験の合流",2183518155]]],["共通認識",214,[[213,0,1,"循環参照",2357930870],[214,1,0,"共通認識",3676073232],[245,2,0,"認識の検証",1688344335]]],["AIとの対話",43,[[42,0,0,"前提の共有",392860378],[43,1,0,"AIとの対話体験",1999130370]]],["嘘の分類",220,[[52,0,0,"知らないふり",3052216626],[220,1,0,"嘘の分類学",3091873079]]],["直列化",62,[[61,0,0,"口語発話",2788472578],[62,1,0,"直列化コスト",2879331113]]],["人を育てる",133,[[132,0,0,"考える力",2251191046],[133,1,0,"人を育てる",4290134773]]],["逆問題",139,[[138,0,0,"生命科学",550414844],[139,1,0,"順問題と逆問題",265439811]]],["責任境界",153,[[152,0,0,"PRD",2886510737],[153,1,0,"責任境界",1825394884]]],["読書",155,[[154,0,0,"アクティブ読書",3724963776],[155,1,0,"読書の評価関数",3312052710]]],["踊り手",239,[[238,0,0,"Dance for Two",500136277],[239,1,0,"もう一人の踊り手",3385081618]]]
 ]; const fullMarkup=`<div  id="vv-fullnet" lang="ja">
-<section aria-label="vivia 最大路線図">
-<header><h2>最大路線図</h2><span class="total"></span></header>
+<section aria-label="vivia 路線の全景">
+<header><h2>路線</h2><span class="total"></span></header>
 <div class="rail-tools" role="group" aria-label="路線の表示と駅の選択">
-<nav aria-label="駅数"></nav>
+<button class="back cursor-interaction" type="button">全景</button><nav aria-label="駅数"></nav>
 <div class="selectors"><select class="source cursor-interaction" aria-label="起点"></select><span class="from">から</span><select class="dest cursor-interaction" aria-label="駅名から記事を選ぶ"></select></div>
 </div>
 <div class="body"><div>
@@ -258,6 +260,8 @@ function article(i){
       const abort=new AbortController();
       const body=articlePreviewBody(async ()=>{
         try{
+          // A page without a published body shows its shelf excerpt; no file is requested for it.
+          if(!node.local)throw Error('No published body');
           const page=await readPage(node.pid,abort.signal);
           return page;
         }catch(error){
@@ -278,7 +282,7 @@ function article(i){
   const entry=displayed;
   function interim(){
     if(!entry.done||entry.failed)
-      entry.body.excerpt.textContent=node.body||(entry.failed?'本文を読み込めませんでした。':'本文を読み込み中…');
+      entry.body.excerpt.textContent=node.body||(entry.failed?(node.local?'本文を読み込めませんでした。':'この記事の抜粋はありません。'):'本文を読み込み中…');
   }
   function load(){
     previewTimer=null;
@@ -297,7 +301,7 @@ function footer(){ const i=hot??selected,g=belongs[i],a=$('footer a'); const typ
 function route(start,end,a=-1,b=-1,extra=0){ const q=[[start]],seen=[new Set([start]),new Set()]; for(const p of q){ const i=p.at(-1);if(i===end&&(!extra||p.length===extra))return p; if(extra&&p.length>=extra)continue; const next=seen[extra?p.length%2:0]; for(const j of adj[i]){ if(!shown.has(j)||next.has(j)||i===a&&j===b||i===b&&j===a)continue; next.add(j);q.push([...p,j]); } } }
 function resetScale(){zoom=1;offset=[0,0]}
 function arrange(g){ if(g.first===g.head)return g.ids; const ids=[g.first],seen=new Set(ids); for(const i of ids)for(const j of adj[i])if(!seen.has(j)){seen.add(j);ids.push(j)} return ids; }
-function show(k,i=groups[k]?.first??baseId,animate=true,subset=0,scaled=false){ const previous=group,oldLimit=limit; const g=groups[k],home=k<0,linked=!home&&k!==solo; if(previous!==k||limit!==subset)resetScale(); limit=subset;group=k;hoverBox=hot=null;which=0;routes=[]; const stations=home?[...all.keys()]:linked?arrange(g):g.ids; shown=new Set(limit?stations.slice(0,limit):stations); if(!shown.has(i))i=g.first; selected=i; if(k===solo)page=Math.floor(singles.indexOf(i)/12); const links=home?edges.length:g.edges.filter(e=>shown.has(e[0])&&shown.has(e[1])).length;
+function show(k,i=groups[k]?.first??baseId,animate=true,subset=0,scaled=false){ const previous=group,oldLimit=limit; const g=groups[k],home=k<0,linked=!home&&k!==solo,back=$('.back'); if(previous!==k||limit!==subset)resetScale(); limit=subset;group=k;hoverBox=hot=null;which=0;routes=[]; const stations=home?[...all.keys()]:linked?arrange(g):g.ids; shown=new Set(limit?stations.slice(0,limit):stations); if(!shown.has(i))i=g.first; selected=i; if(k===solo)page=Math.floor(singles.indexOf(i)/12); back.textContent=home?'全景':'← 全景へ';back.setAttribute('aria-pressed',home); const links=home?edges.length:g.edges.filter(e=>shown.has(e[0])&&shown.has(e[1])).length;
 const nav=$('nav');nav.replaceChildren(); if(linked&&stations.length>8){ for(const n of [8,24].filter(n=>n<stations.length).concat(stations.length)){ const b=btn(n+'駅',()=>show(k,selected,true,n===stations.length?0:n),nav); b.setAttribute('aria-pressed',n===shown.size); } } $('.total').textContent=shown.size+'駅 · '+links+'区間'; source.hidden=$('.from').hidden=!linked; if(linked){ fillOptions(source,stations.slice(),''); source.value=String(g.first); source.onchange=()=>{g.first=Number(source.value);resetScale();show(k,g.first)}; } choose.setAttribute('aria-label',linked?'行き先':'駅名から選ぶ');
 fillOptions(choose,[...shown].filter(j=>!linked||j!==g.first),linked?'行き先を選ぶ':'駅名から選ぶ'); choose.value=home||linked&&i===g.first?'':String(i); $('.focus').hidden=home;$('.zoom').hidden=!linked; if(!home&&k!==solo&&i!==g.first){ const p=route(g.first,i);routes.push(p); const t=route(g.first,i,-1,-1,p.length+1)||p.slice(1).map((s,j)=>route(g.first,i,s,p[j])).filter(Boolean).sort((a,b)=>a.length-b.length)[0]; if(t)routes.push(t); } ways.replaceChildren(); if(!home){ $('.focus strong').textContent=k===solo?'単独駅':''; if(k===solo){
 const prev=btn('前へ',()=>show(k,singles[12*(page-1)]),ways);prev.disabled=!page; const s=document.createElement('span');s.textContent=(12*page+1)+'–'+Math.min(12*page+12,singles.length);ways.append(s); const next=btn('次へ',()=>show(k,singles[12*page+12]),ways);next.disabled=12*page+12>=singles.length; }else if(routes.length){ routes.forEach((p,index)=>{ const b=btn((index?'別経路 ':'最短 ')+(p.length-1)+'区間',()=>{ which=index;[...ways.children].slice(0,routes.length).forEach((b,z)=>b.setAttribute('aria-pressed',z===which));if(!moving)paint(cur)
@@ -464,10 +468,8 @@ board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{
   if(drag?.id===e.pointerId)finishPan();
 };
 const move=board.onpointermove; board.onpointermove=e=>{ if(drag?.id===e.pointerId){ const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(!moved&&Math.hypot(dx,dy)>4){moved=true;board.setPointerCapture(e.pointerId)} if(moved){movePlan(dx,dy);return;} } move(e)
-}; board.onpointerleave=()=>{if(!moved)drag=null;hover(null)}; choose.onchange=()=>{ const z=choose.value===''?groups[group]?.first:Number(choose.value); if(z==null)return; const scaled=zoom>1;resetScale();show(belongs[z],z,true,limit,scaled); }; root.onkeydown=e=>{
-  if(e.key==='Escape'){if(zoom>1)zoomTo(1);else show(0,groups[0].first);}
-};
-show(0,baseId,false);
+}; board.onpointerleave=()=>{if(!moved)drag=null;hover(null)}; choose.onchange=()=>{ const z=choose.value===''?groups[group]?.first:Number(choose.value); if(z==null)return; const scaled=zoom>1;resetScale();show(belongs[z],z,true,limit,scaled); }; $('.back').onclick=()=>show(-1); root.onkeydown=e=>{if(e.key==='Escape'&&group>=0){if(zoom>1)zoomTo(1);else show(-1)}};
+show(-1,baseId,false);
 const palette={get matches(){return document.documentElement.dataset.appearance==='dark'}};
 let dark=palette.matches;
 const onActivate=lifecycle?.onActivate??(start=>start(signal));

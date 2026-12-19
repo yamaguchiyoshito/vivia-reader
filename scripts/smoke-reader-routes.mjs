@@ -135,6 +135,29 @@ try{
       console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,override:true,history:true}));
     }finally{await page.close()}
   }
+  // Rail opens on the overview of every network; each network can be entered and left again.
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
+      await page.goto(base+'/#rail');await ready(page,entry('rail'));
+      const rail=page.locator('#vivia-project-rail'),total=rail.locator('.total'),back=rail.locator('.back'),networks=rail.locator('.hits > button[aria-label$="を拡大"]');
+      await networks.first().waitFor();
+      const overview=await total.textContent(),count=await networks.count();
+      assert.ok(count>2,'Overview lists the largest network and the others');
+      assert.equal(await back.getAttribute('aria-pressed'),'true');
+      await networks.nth(1).click();
+      await page.waitForFunction(text=>document.querySelector('#vivia-project-rail').shadowRoot.querySelector('.total').textContent!==text,overview);
+      assert.equal(await back.textContent(),'← 全景へ');
+      // A station outside the trial-reading set shows its shelf excerpt without requesting a body file.
+      await page.waitForTimeout(600);assert.deepEqual(failed,[]);
+      await back.click();
+      await page.waitForFunction(text=>document.querySelector('#vivia-project-rail').shadowRoot.querySelector('.total').textContent===text,overview);
+      assert.deepEqual(errors,[]);
+      console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0}));
+    }finally{await page.close()}
+  }
+
   // Sky is a temporary recognition state, never a saved constellation.
   for(const width of [390,1440]){
     const {page,errors,requests}=await createPage(width);

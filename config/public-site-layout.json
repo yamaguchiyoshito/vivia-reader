@@ -82,7 +82,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|shelf|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|railway|shelf|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -543,8 +543,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -635,8 +635,8 @@
         "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1"
       },
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky5",

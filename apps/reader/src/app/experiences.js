@@ -22,6 +22,10 @@ const relations=composed('relations',['shelf','connections','catalog','landscape
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
   ()=>import('../runtime/world/encounter.js'),(m,...data)=>m.makeWorld(...data));
+// The rail draws every network of the public project; excerpts come from the shelf and only
+// trial-reading articles have a published body.
+const railSources=['railway','shelf','catalog'];
+const railway=plan(railSources,(ctx,signal)=>Promise.all(railSources.map(name=>ctx.snapshot(name,signal))));
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -41,14 +45,15 @@ export const EXPERIENCES=freeze([
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1'),catalog,(m,panel,pages,ctx)=>{
+  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1'),railway,(m,panel,[index,books,catalog],ctx)=>{
+    const stations=m.network(index,new Map(books.map(book=>[book.id,book.excerpt])),new Set(catalog.map(page=>page.id)));
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
     const shadow=host.attachShadow({mode:'open'});
     panel.replaceChildren(host);
-    return m.mountWhole(shadow,m.network(pages.filter(page=>page.station)),ctx.signal,
+    return m.mountWhole(shadow,stations,ctx.signal,
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle});
-  },{title:'最大路線図'}),
+  }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
