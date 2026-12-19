@@ -146,10 +146,18 @@ try{
       const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
       const before=await storage();
       await page.screenshot({path:'review-diurnal/sky-initial-'+width+'.png'});
-      // Keyboard and pointer share exactly the same selection action.
+      // Keyboard and pointer share the same two acts: the first reveals a star, the second connects it.
       await stars.nth(0).focus();await page.keyboard.press('Enter');
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),0,'Looking at a star must not select it');
+      assert.equal(await page.locator('#sky .sky-title').textContent(),await stars.nth(0).getAttribute('aria-label'));
+      await page.keyboard.press('Enter');
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),1);
       await stars.nth(1).click();
+      assert.equal(await field.locator('.sky-lines line').count(),0,'Looking at a second star must not draw a line');
+      assert.ok(await stars.nth(1).locator('.sky-star-label').isVisible(),'A touched star shows its title without hover');
+      await page.getByRole('button',{name:'この星へ線をつなぐ'}).click();
       assert.equal(await field.locator('.sky-lines line').count(),1);
+      assert.equal(await stars.nth(1).evaluate(e=>e===document.activeElement),true);
       assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),2);
       assert.ok(await page.locator('#sky .sky-candidate-text').textContent());
       await page.getByRole('button',{name:'余白に星を置く'}).click();
@@ -173,7 +181,7 @@ try{
       await page.locator('[data-environment-choice=day]').click();await ready(page,entry('map'));
       assert.equal(await page.locator('#link-sky').isVisible(),false);
       assert.deepEqual(errors,[]);
-      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
+      console.log('READER_SKY '+JSON.stringify({width,keyboard:true,lookBeforeConnect:true,manualLines:true,thirdStar:true,hollow:true,persistence:false,trialReading:true,resetOnExit:true}));
     }finally{await page.close()}
   }
   // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.

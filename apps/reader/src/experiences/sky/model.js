@@ -14,6 +14,12 @@ function areLinked(a,b){
   return links(a).some(t=>typeof t==='string'&&normalize(t)===normalize(b.title))
     ||links(b).some(t=>typeof t==='string'&&normalize(t)===normalize(a.title));
 }
+// Direction is part of the evidence: "forward" means a links to b in the catalog.
+export function linkDirection(a,b){
+  const names=(from,to)=>links(from).some(t=>typeof t==='string'&&normalize(t)===normalize(to.title));
+  const forward=names(a,b),backward=names(b,a);
+  return forward&&backward?'both':forward?'forward':backward?'backward':null;
+}
 // Only real catalog edges count. Chance is explicitly not a semantic recommendation.
 export function thirdStar(pages,a,b,excluded=new Set(),random=Math.random){
   if(!a||!b||a.id===b.id)return null;
@@ -23,7 +29,9 @@ export function thirdStar(pages,a,b,excluded=new Set(),random=Math.random){
     const evidence=Number(areLinked(a,page))+Number(areLinked(b,page));
     if(evidence>score){best=page;score=evidence;if(score===2)break}
   }
-  return best?{page:best,evidence:score}:null;
+  if(!best)return null;
+  const relations=[a,b].map(endpoint=>({endpoint,direction:linkDirection(endpoint,best)})).filter(r=>r.direction);
+  return {page:best,evidence:score,relations};
 }
 export function createConstellation(){
   const selected=new Set(),lines=[];

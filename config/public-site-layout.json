@@ -543,8 +543,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky2-situated2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky2-situated2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky3-situated2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky3-situated2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -639,8 +639,8 @@
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/sky/index.js?v=sky2",
-        "publishedSpecifier": "./sky.js?v=sky2"
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky3",
+        "publishedSpecifier": "./sky.js?v=sky3"
       },
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
@@ -655,8 +655,8 @@
     ],
     "apps/reader/src/experiences/sky/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=sky2",
-        "publishedSpecifier": "./sky-model.js?v=sky2"
+        "sourceSpecifier": "./model.js?v=sky3",
+        "publishedSpecifier": "./sky-model.js?v=sky3"
       }
     ],
     "apps/reader/src/experiences/fog/index.js": [
