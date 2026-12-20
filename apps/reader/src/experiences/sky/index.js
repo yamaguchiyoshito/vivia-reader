@@ -267,7 +267,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       for(const relation of candidate?.relations??[])append(candidateEvidence,'li','',relationText(relation,candidate.page));
       hollowButton.hidden=!constellation.previous;
       const [,month,day]=(sky.night??'').split('-');
-      caption.textContent=(sky.night?'今夜の空（'+Number(month)+'月'+Number(day)+'日）。':'別の空。')+NOT_A_MEASURE;
+      caption.textContent=(sky.night?'今夜の空（'+Number(month)+'月'+Number(day)+'日）。':'偶然に現れた空。')+NOT_A_MEASURE;
       tonightButton.hidden=Boolean(sky.night);
     }
     // After a line is drawn its two ends are read side by side; otherwise only the star being looked at.
@@ -397,7 +397,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       onError:()=>{copyStatus.textContent='全画面表示を切り替えられませんでした。'}});
     // Registered after the fullscreen binding: leaving the tab first restores the scene, then clears it.
     active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
-    mount(sky??tonight());
+    // A visit opens on a sky drawn by chance; tonight's shared sky is one press away.
+    mount(sky??createSky(Math.random,null));
     const observer=new ResizeObserver(layout);observer.observe(field);
     // The environment's time stops when the page is hidden, the field is out of view, motion is
     // reduced or switched off, and when the tab is left; it resumes without a jump (VDS-MOT-108).
