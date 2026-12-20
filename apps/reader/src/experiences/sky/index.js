@@ -22,6 +22,8 @@ function button(parent,text,action){
 }
 const lineDirection={forward:'前者から後者へ既存リンク',backward:'後者から前者へ既存リンク',both:'相互に既存リンク'};
 const FACT_OFFSET_PX=4;
+// A turning control is 44 px wide at the edge; a star's 44 px target must not reach under it.
+const TURN_GUTTER_PX=70,TURN_BAND_PX=48;
 const NOT_A_MEASURE='星の位置・大きさ・明るさは、記事の近さや価値を表しません。';
 function line(svg,a,b,className){
   const el=svg.ownerDocument.createElementNS(svgNS,'line');
@@ -43,7 +45,10 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   const excerpts=new Map(),bodies=new Map();
   // The saved text as it is, without the title line, for the observer to carry elsewhere.
   const bodyText=body=>body.lines.slice(1).map(l=>l.text).join('\n').trim();
-  window.addEventListener('pagehide',()=>{sky=null},signal?{signal}:undefined);
+  // Turning the head: each direction looked in has its own sky, kept with its lines while the page
+  // stays open, so looking back finds what was left there. Nothing is stored or sent.
+  const views=new Map();let heading=0,shared=null;
+  window.addEventListener('pagehide',()=>{sky=null;views.clear();shared=null},signal?{signal}:undefined);
   function enlist(target,page){
     const random=target.random;
     const star={page,point:3.4+random()*2,glimmer:.82+random()*.18,jx:random()-.5,jy:random()-.5,element:null};
@@ -54,7 +59,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     sampleSky(pages,random).forEach(page=>enlist(created,page));
     return created;
   }
-  const tonight=()=>{const night=skyNight();return createSky(seededRandom('vivia-sky:'+night),night)};
+  const tonight=()=>{const night=skyNight();if(shared?.night!==night)shared=createSky(seededRandom('vivia-sky:'+night),night);return shared};
+  const viewAt=at=>{if(!views.has(at))views.set(at,createSky(Math.random,null));return views.get(at)};
 
   const activate=active=>{
     // The whole scene (field, passages and controls) can fill the screen, as in 波紋 and 波際.
@@ -201,18 +207,25 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       element.addEventListener('click',()=>touch(page.id));
       star.element=element;
     }
+    // The two turning controls stand at mid-height on the edges; no star's target may lie under them.
+    function clear(p){
+      const width=field.clientWidth||1,height=field.clientHeight||1;
+      if(Math.abs(p.y/100*height-height/2)>=TURN_BAND_PX)return p;
+      const edge=TURN_GUTTER_PX/width*100;
+      return {x:Math.min(100-edge,Math.max(edge,p.x)),y:p.y};
+    }
     function layout(){
       compact=field.clientWidth<610;
       positions.clear();
       const cellWidth=field.clientWidth/(compact?4:6),cellHeight=field.clientHeight/(compact?6:4);
       const jitter=size=>Math.min(.86,Math.max(0,1-52/Math.max(1,size)));
       sky.stars.forEach((star,i)=>{
-        const p=starPosition(sky.slots[i],compact,star.jx*jitter(cellWidth),star.jy*jitter(cellHeight));
+        const p=clear(starPosition(sky.slots[i],compact,star.jx*jitter(cellWidth),star.jy*jitter(cellHeight)));
         positions.set(star.page.id,p);
         star.element.style.left=p.x+'%';star.element.style.top=p.y+'%';
         star.element.classList.toggle('label-left',p.x>65);
       });
-      const p=starPosition(sky.slots[23],compact);
+      const p=clear(starPosition(sky.slots[23],compact));
       hollow.style.left=p.x+'%';hollow.style.top=p.y+'%';positions.set('hollow',p);
       draw();
     }
@@ -384,9 +397,23 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     const arrive=next=>{
       mount(next);
       if(!moving())return;
-      field.classList.remove('sky-arriving');void field.offsetWidth;field.classList.add('sky-arriving');
+      field.classList.remove('sky-arriving','sky-from-left','sky-from-right');void field.offsetWidth;field.classList.add('sky-arriving');
     };
-    button(tools,'別の空',()=>arrive(createSky(Math.random,null)));
+    // Looking left or right from where the observer stands replaces the earlier "another sky" link.
+    // The sky looked at is there at once and enters from the side the head turns to.
+    function turn(step){
+      heading+=step;mount(viewAt(heading));
+      field.classList.remove('sky-arriving','sky-from-left','sky-from-right');
+      if(!moving())return;
+      void field.offsetWidth;field.classList.add(step<0?'sky-from-left':'sky-from-right');
+    }
+    for(const [step,label,path] of [[-1,'左を見る','M14.5 5 8 12l6.5 7'],[1,'右を見る','M9.5 5 16 12l-6.5 7']]){
+      const control=panel.ownerDocument.createElement('button');control.type='button';
+      control.className='sky-turn '+(step<0?'sky-turn-left':'sky-turn-right');control.setAttribute('aria-label',label);control.title=label;
+      control.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+      control.addEventListener('click',()=>turn(step));
+      if(step<0)field.insertBefore(control,starLayer);else field.append(control);
+    }
     const tonightButton=button(tools,'今夜の空',()=>arrive(tonight()));
     const full=append(tools,'button','sky-action sky-fullscreen');full.type='button';
     // The scene is moved, never rebuilt, so the sky and its lines stay as they are; the field's
@@ -398,7 +425,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     // Registered after the fullscreen binding: leaving the tab first restores the scene, then clears it.
     active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
     // A visit opens on a sky drawn by chance; tonight's shared sky is one press away.
-    mount(sky??createSky(Math.random,null));
+    mount(sky??viewAt(heading));
     const observer=new ResizeObserver(layout);observer.observe(field);
     // The environment's time stops when the page is hidden, the field is out of view, motion is
     // reduced or switched off, and when the tab is left; it resumes without a jump (VDS-MOT-108).

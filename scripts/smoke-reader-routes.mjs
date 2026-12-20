@@ -184,21 +184,29 @@ try{
       const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));
       const before=await storage();
       await page.screenshot({path:'review-diurnal/sky-initial-'+width+'.png'});
-      // A visit opens on a sky drawn by chance; tonight's shared sky and another chance sky are one press away.
+      // A visit opens on a sky drawn by chance. Turning the head shows another; turning back finds the first again.
       const caption=page.locator('#sky .sky-caption'),titles=()=>stars.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label')).join('|'));
+      const look=name=>page.getByRole('button',{name,exact:true}).click();
       assert.match(await caption.textContent(),/^偶然に現れた空。/);
+      assert.equal(await page.getByRole('button',{name:'別の空'}).count(),0);
       const opened=await titles();
-      await page.getByRole('button',{name:'今夜の空',exact:true}).click();
+      await look('右を見る');
+      const right=await titles();
+      assert.notEqual(right,opened);assert.match(await caption.textContent(),/^偶然に現れた空。/);
+      await look('左を見る');
+      assert.equal(await titles(),opened,'Looking back finds the same sky');
+      await look('今夜の空');
       assert.match(await caption.textContent(),/^今夜の空（\d+月\d+日）。/);
       assert.equal(await page.getByRole('button',{name:'今夜の空',exact:true}).count(),0);
       const shared=await titles();
-      await page.getByRole('button',{name:'別の空',exact:true}).click();
-      assert.match(await caption.textContent(),/^偶然に現れた空。/);
-      assert.notEqual(await titles(),shared);
-      await page.getByRole('button',{name:'今夜の空',exact:true}).click();
+      await look('右を見る');
+      assert.equal(await titles(),right);
+      await look('今夜の空');
       assert.equal(await titles(),shared,'Tonight is the same sky whenever it is asked for');
-      await page.getByRole('button',{name:'別の空',exact:true}).click();
-      assert.ok(opened.length>0);
+      await look('左を見る');
+      assert.equal(await titles(),opened);
+      // No star's target lies under a turning control.
+      assert.equal(await stars.evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.sky-star')===x})),true);
       // Keyboard and pointer share the same two acts: the first reveals a star, the second connects it.
       await stars.nth(0).focus();await page.keyboard.press('Enter');
       assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),0,'Looking at a star must not select it');
@@ -225,6 +233,12 @@ try{
       assert.ok((await page.locator('#sky .sky-described').textContent()).startsWith('結んだ線：'));
       assert.match(await page.locator('#sky .sky-caption').textContent(),/^偶然に現れた空。/);
       const drawnLines=await field.locator('.sky-lines line:not(.sky-fact)').count();
+      // Lines stay with the sky they were drawn in while the page is open.
+      await look('右を見る');
+      assert.equal(await field.locator('.sky-lines line').count(),0);
+      await look('左を見る');
+      assert.equal(await field.locator('.sky-lines line:not(.sky-fact)').count(),drawnLines);
+      assert.equal(await field.locator('.sky-star[aria-pressed=true]').count(),3);
       // The prompt is handed to the observer's clipboard on request; the Reader itself sends and stores nothing.
       const stubClipboard=fails=>page.evaluate(fails=>{window.__copied=null;
         Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{if(fails)throw Error('denied');window.__copied=text}}})},fails);
