@@ -30,7 +30,9 @@ const railway=plan(railSources,(ctx,signal)=>Promise.all(railSources.map(name=>c
 // two texture facts from the strata index. Reviewed articles open in 試読.
 const strataSources=['shelf','railway','strata','catalog'];
 const strata=plan(strataSources,async(ctx,signal)=>{
-  const [model,...data]=await Promise.all([loadModule(()=>import('../experiences/strata/model.js?v=strata1')),...strataSources.map(name=>ctx.snapshot(name,signal))]);
+  const [model,...data]=await Promise.all([loadModule(()=>import('../experiences/strata/model.js?v=strata1')),...strataSources.map(name=>
+    // The facts only add texture: without them the layers are still drawn.
+    name==='strata'?ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null}):ctx.snapshot(name,signal))]);
   const [books,rail,index,catalog]=data;
   return {records:model.strataRecords(books,rail,index),reviewed:new Set(catalog.map(page=>page.id))};
 });

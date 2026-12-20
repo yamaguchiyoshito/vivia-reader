@@ -1,4 +1,4 @@
-import {readerData} from './resources.js?v=r04c1';
+import {readerData} from './resources.js?v=r04c2';
 const el=tag=>document.createElement(tag);
 export const sourceURL=title=>'https://scrapbox.io/vivia/'+encodeURIComponent(title.replace(/ /g,'_'));
 

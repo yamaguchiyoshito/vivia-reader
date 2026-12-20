@@ -172,6 +172,18 @@ try{
       console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0,historyRecords:records}));
     }finally{await page.close()}
   }
+  // Without the facts index 堆層 still draws its layers, with links only as texture.
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      await page.route('**/data/strata.json*',route=>route.fulfill({status:404,body:''}));
+      await page.goto(base+'/#strata');await ready(page,entry('strata'));
+      const strata=page.locator('#vivia-strata');await strata.locator('.strata-bed').first().waitFor();
+      assert.ok(await strata.locator('.strata-bed').count()>1);
+      assert.equal(await strata.locator('.sf-grain,.sf-line').count(),0);assert.ok(await strata.locator('.sf-vein').count()>0);
+      console.log('READER_STRATA_FACTS_MISSING '+JSON.stringify({layers:true,texture:'links-only',errors:errors.length}));
+    }finally{await page.close()}
+  }
   // 堆層 lays every shelf page down by creation time at three display scales.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
@@ -702,7 +714,7 @@ try{
     const id=fixture.id,path='/data/'+id+'.json',before=requests.filter(p=>p===path).length;
     const measured=await page.evaluate(async id=>{
       const {readPage}=await import('./articles.js?v=r04c1');
-      const {readerData}=await import('./reader-resources.js?v=r04c1');
+      const {readerData}=await import('./reader-resources.js?v=r04c2');
       const start=performance.now();
       const values=await Promise.all(Array.from({length:8},()=>readPage(id)));
       const sharedMs=performance.now()-start;
