@@ -332,3 +332,40 @@ Applies VDS-MOT-001/002 and Ambient Temporality (VDS-MOT-101–108). The three l
 - Revised after viewing on a real display (owner, 2026-12-20): dark adaptation 180 s → 75 s (too slow), veil maximum 0.42 → 0.78 and its scales shortened (too faint over minutes). With 75 s the dust changes by up to about 8% of its specks in five seconds at mid-adaptation, which is more than VDS-MOT-105's first hypothesis allows for a background; after adaptation the hypothesis holds.
 
 Checked with a controlled clock at 0, 5, 30, 180 and 600 s at 1440 and 390 px, and with reduced motion: 87 of 250 specks visible at first, 149 at 30 s, all by 75 s; a meteor was observed at 1440 and 390 px and none with reduced motion; screenshots were compared by eye at 1440 px only. Not reviewed: real-time viewing over minutes, the veil's visibility on real displays, contrast of the tinted field at the edges of the night by measurement, 768 px, screen readers, forced colours.
+
+## 庭 — tended land (design candidate, not implemented)
+
+No 庭 view exists in the Reader. This section records the rules agreed in design review so that an implementation starts from them; it describes no deployed behaviour. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002.
+
+Concept: neither city nor wilderness but 里 — ground that a hand keeps tending, continuous with ground the hand has left and that is returning. The form is a dry garden (枯山水) seen from the veranda. One stone stands for one map topic (`tags` in `data/landscape.json`).
+
+Meaning
+
+- **GDN-001 — One Material, One Meaning / 一素材一義.** Raked gravel states how recent the tending is, moss states how long the hand has been away, a stone states that a topic exists. One state is never told by two materials.
+- **GDN-002 — Absolute Days / 絶対日数.** A page's stage is the number of days from its last update to the moment of viewing, with boundaries at 3, 21 and 90 days. Rank and relative share never decide a stage.
+- **GDN-003 — Stone Invariance / 石の不変.** Position, shape and size of a stone do not change with recency. Size follows the number of pages only. Moss may cover a stone; it never moves it.
+- **GDN-004 — Moss Is Departure / 苔は離れた手.** Every stone has a moss collar of the same width. Neglect is only the moss that has left the collar for the gravel: pale within 90 days, dark beyond.
+- **GDN-005 — Rake as Clock / 砂紋は時計.** The more recent the tending, the more closed and raised the rake lines. Older, they flatten, break, and vanish under moss. Rake lines are never added as ornament.
+
+Composition
+
+- **GDN-006 — Subtraction / 引き算.** The scene holds the wall, gravel, stones, moss, the borrowed ridge line and the veranda frame. No pond, lantern, tree, blossom or artificial light. Refinement is never bought by adding an element.
+- **GDN-007 — Odd Groups / 奇数の群.** Stones are set in groups of three, five and seven; the stone with most pages leads its group. No even spacing, grid or mirror symmetry.
+- **GDN-008 — Designed Emptiness / 設計された余白.** The empty ground running from the middle of the veranda to the back is decided first and the groups are placed outside it. Nothing is placed to fill it.
+- **GDN-009 — Fixed Seat / 動かない席.** One fixed viewpoint on the veranda. No zoom, rotation or plan view. The composition is fixed and a redraw draws no new random numbers.
+- **GDN-010 — Level Wall / 水平の塀.** The wall is one level plane closing the depth of the garden. Its stains are age; they carry no data.
+
+Perception and colour
+
+- **GDN-011 — Perceptual Comfort / 知覚の安全.** Closed shapes of equal size are never packed together. Concentric rake lines belong to a group, not to each stone. No stipple, gloss or high-contrast stripes.
+- **GDN-012 — Three Minerals / 三つの鉱物.** Colour is the three 堆層 minerals — water, earth, leaf — mixed with paper and ink. Night is the same garden darker; it adds no hue.
+- **GDN-013 — Soft Foot / 溶ける足元.** A stone's foot sinks into moss or gravel and shows no cut edge. Shadows fall from one direction for every stone.
+
+Reading and motion
+
+- **GDN-014 — Named on Request / 求められて名乗る.** A stone shows its name only when chosen. The choice states the topic name and the number of pages in each stage in figures; colour and shape alone carry no meaning.
+- **GDN-015 — Stillness First / 静止が基本.** Stones and rake lines do not move. Only the light may change, and with reduced motion nothing moves. Provisional: motion has not been designed.
+
+Known tension: the collar of GDN-004 means moss is not purely a sign of neglect (GDN-001). It is kept because a stone without it reads as laid on the gravel rather than set in it.
+
+Basis: static mock-ups at 1440 px compared by eye — the real data of 2026-12-20 (every page within 21 days, so no moss beyond the collars) and a simulated neglected state, day and night. Not designed or reviewed: the empty ground of GDN-008 by measurement, 390 px and 768 px compositions, motion, contrast by measurement, keyboard and screen-reader reading, forced colours.
