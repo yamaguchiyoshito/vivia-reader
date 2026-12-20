@@ -505,9 +505,19 @@ try{
       assert.ok(first.reach<.4&&first.seen<250,'The dust is not all visible at first');
       await page.clock.runFor(5000);
       assert.ok(Math.abs((await read()).reach-first.reach)<.01,'Five seconds change little');
-      await page.clock.runFor(175000);
+      const meteors=()=>page.locator('#sky .sky-field').evaluate(f=>Number(f.dataset.meteors??0));
+      await page.clock.runFor(50000);
+      assert.equal(await meteors(),0,'The first minute is quiet');
+      await page.clock.runFor(125000);
       const adapted=await read();
       assert.equal(adapted.seen,250);assert.equal(adapted.stars,first.stars);
+      // A meteor crosses within the first five minutes of visible time, below lines and stars, and is gone again.
+      await page.clock.runFor(125000);
+      const crossed=await meteors();
+      assert.ok(crossed>=1,'A meteor crossed');
+      await page.clock.runFor(5000);
+      assert.equal(await page.locator('#sky .sky-meteor line').evaluate(e=>e.style.visibility),'hidden');
+      assert.equal(await page.locator('#sky .sky-meteor').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
       // A line grows from the earlier star; the catalog state and its text are complete at once.
       const stars=page.locator('#sky .sky-star');
       await stars.nth(2).click();await stars.nth(2).click();await stars.nth(9).click();await stars.nth(9).click();
@@ -538,8 +548,10 @@ try{
       await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(500);
       const still=await read();
       assert.equal(still.breath,'1.0000');assert.equal(still.seen,250);
+      const before=await meteors();await page.clock.runFor(700000);
+      assert.equal(await meteors(),before,'No meteor with reduced motion');
       assert.deepEqual(errors,[]);
-      console.log('READER_SKY_MOTION '+JSON.stringify({adaptation:true,lineGrowth:true,settingStops:true,tabPause:true,reducedStill:true}));
+      console.log('READER_SKY_MOTION '+JSON.stringify({adaptation:true,meteor:true,lineGrowth:true,settingStops:true,tabPause:true,reducedStill:true}));
     }finally{await page.close()}
   }
   // The versioned runtime is one document singleton, not one RAF queue per scene.

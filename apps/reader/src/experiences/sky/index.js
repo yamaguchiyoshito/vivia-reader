@@ -1,6 +1,6 @@
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {skyState,STILL_SKY,adaptationSpan,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,SKY_MOTION} from './motion.js?v=sky7';
+import {skyState,STILL_SKY,adaptationSpan,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js?v=sky8';
 import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,MAX_ARTICLE_STARS} from './model.js?v=sky5';
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -38,6 +38,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   // Visible, active time of this sky's environment. It continues across leaving and returning,
   // changing sky and full screen, and starts again only with the page (VDS-MOT-106).
   const clock=createSkyClock();
+  // The meteor's times differ with every page load and are unrelated to the sky or to any article.
+  const meteorSeed=Date.now()%100000;
   const excerpts=new Map(),bodies=new Map();
   // The saved text as it is, without the title line, for the observer to carry elsewhere.
   const bodyText=body=>body.lines.slice(1).map(l=>l.text).join('\n').trim();
@@ -64,6 +66,10 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     const field=append(scene,'div','sky-field');field.setAttribute('role','group');field.setAttribute('aria-label','星空');
     const dust=append(field,'div','sky-dust');dust.setAttribute('aria-hidden','true');
     const haze=append(field,'div','sky-haze');haze.setAttribute('aria-hidden','true');
+    // A meteor is drawn above the dust and below lines and stars, and never receives input (VDS-MOT-114).
+    const meteorLayer=field.ownerDocument.createElementNS(svgNS,'svg');
+    meteorLayer.setAttribute('aria-hidden','true');meteorLayer.classList.add('sky-meteor');field.append(meteorLayer);
+    const meteor=line(meteorLayer,{x:0,y:0},{x:0,y:0});meteor.style.visibility='hidden';
     const connections=field.ownerDocument.createElementNS(svgNS,'svg');
     connections.setAttribute('viewBox','0 0 100 100');connections.setAttribute('preserveAspectRatio','none');
     connections.setAttribute('aria-hidden','true');connections.classList.add('sky-lines');field.append(connections);
@@ -126,14 +132,38 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       field.style.setProperty('--tint',nightTint().toFixed(4));
     }
     // Reduced motion shows the settled sky. A sky stopped by the setting keeps the state it had.
+    let crossing=null,crossingFrame=0;
+    function endMeteor(){
+      if(crossingFrame){frames.cancel(crossingFrame);crossingFrame=0}
+      crossing=null;meteor.style.visibility='hidden';
+    }
+    // The schedule is read from the environment's clock; only the crossing itself runs per frame.
+    function watchMeteor(){
+      const now=meteorAt(clock.seconds,meteorSeed);
+      if(!now||crossing?.index===now.index)return;
+      const width=field.clientWidth,height=field.clientHeight;
+      const stars=[...positions].filter(([id])=>id!=='hollow').map(([,p])=>({x:p.x*width/100,y:p.y*height/100}));
+      crossing={index:now.index,path:meteorPath(now.index,meteorSeed,width,height,stars,compact)};
+      if(!crossing.path)return;
+      field.dataset.meteors=String(Number(field.dataset.meteors??0)+1);
+      const step=()=>{
+        clock.tick(performance.now());
+        const at=meteorAt(clock.seconds,meteorSeed);
+        if(!at||at.index!==crossing.index||!moving()){crossingFrame=0;meteor.style.visibility='hidden';return}
+        const {tail,head,alpha}=meteorTrail(crossing.path,at.progress);
+        span(meteor,tail,head);meteor.style.opacity=alpha.toFixed(3);meteor.style.visibility='';
+        crossingFrame=frames.request(step);
+      };
+      crossingFrame=frames.request(step);
+    }
     const held=()=>reduced.matches||!clock.seconds&&!moving()?STILL_SKY:skyState(clock.seconds);
     let timer=null,inView=true;
     function run(){
       const on=moving()&&!panel.ownerDocument.hidden&&inView;
       if(on&&timer===null){
         clock.pause();clock.tick(performance.now());
-        timer=setInterval(()=>{clock.tick(performance.now());paint(skyState(clock.seconds))},SKY_MOTION.updateIntervalMs);
-      }else if(!on&&timer!==null){clearInterval(timer);timer=null;clock.pause()}
+        timer=setInterval(()=>{clock.tick(performance.now());paint(skyState(clock.seconds));watchMeteor()},SKY_MOTION.updateIntervalMs);
+      }else if(!on&&timer!==null){clearInterval(timer);timer=null;clock.pause();endMeteor()}
       paint(held());
     }
     // Response and recognition (VDS-MOT-001): the observer's line, the catalog's fact, the candidate.

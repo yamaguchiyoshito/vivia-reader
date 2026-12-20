@@ -8,13 +8,17 @@ export const SKY_MOTION={
   line:{observerMs:320,factMs:480,candidateDelayMs:800,candidateMs:1200,arriveMs:300},
   noise:{kind:'seeded-quintic-value',weights:[.7,.3],secondaryScale:1.73},
   // Dark adaptation: decorative dust alone becomes visible; article stars are present from the start.
-  adaptation:{from:.35,seconds:180,speckSeconds:8},
+  adaptation:{from:.35,seconds:75,speckSeconds:6},
   // Breathing of the dust in four groups; time scales are not periods (VDS-MOT-104).
   twinkle:{amplitude:.08,scaleSeconds:[47,61,79,113],seeds:[3,19,41,67]},
   // A thin veil that crosses the field under the lines and the stars.
-  haze:{alpha:{min:0,max:.42,scaleSeconds:300,seed:23},x:{min:-.15,max:1.15,scaleSeconds:240,seed:53},y:{min:.15,max:.8,scaleSeconds:420,seed:71}},
+  haze:{alpha:{min:.1,max:.78,scaleSeconds:150,seed:23},x:{min:-.15,max:1.15,scaleSeconds:160,seed:53},y:{min:.15,max:.8,scaleSeconds:300,seed:71}},
   // The depth of the night follows the hour in Japan; it is not an animation.
   depth:{deepestHour:1,tintMax:.06},
+  // External Disturbance (VDS-MOT-109–115): a meteor comes from outside the field and means nothing.
+  // Its times are visible, active time and never depend on what the observer does.
+  meteor:{initialQuietSeconds:60,firstWithinSeconds:240,intervalSeconds:[240,540],durationSeconds:[.7,1.2],
+    clearancePx:44,compactClearancePx:24,attempts:48,lengthRatio:[.18,.3],trailRatio:.35,alpha:.55},
   reviewSeconds:[5,30,180,600]
 };
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -92,4 +96,44 @@ export function createSkyClock(){
     tick(now){if(last!==null&&now>=last)elapsed+=(now-last)/1000;last=now;return elapsed},
     pause(){last=null}
   };
+}
+
+// Which meteor, if any, is crossing at this moment of visible time. Occurrences are irregular,
+// never overlap, and are separated by minutes of quiet; `seed` differs with every page load.
+export function meteorAt(seconds,seed){
+  const m=SKY_MOTION.meteor,t=Number.isFinite(seconds)?seconds:0;
+  let start=m.initialQuietSeconds+hash(0,seed)*m.firstWithinSeconds;
+  for(let index=0;index<10000;index++){
+    const duration=lerp(...m.durationSeconds,hash(index,seed+1));
+    if(t<start)return null;
+    if(t<start+duration)return {index,start,duration,progress:(t-start)/duration};
+    start+=duration+lerp(...m.intervalSeconds,hash(index+1,seed));
+  }
+  return null;
+}
+const distance=(p,a,b)=>{
+  const dx=b.x-a.x,dy=b.y-a.y,u=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1));
+  return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy);
+};
+// A short descending path in field pixels that passes no article star within the clearance, so it
+// cannot be read as pointing at one or joining two. With no such path the occurrence is skipped.
+// On a narrow field the stars stand too close for the full clearance; the path then stays just
+// outside each star's 44 px target instead.
+export function meteorPath(index,seed,width,height,stars,compact=false){
+  const m=SKY_MOTION.meteor,clearance=compact?m.compactClearancePx:m.clearancePx;
+  for(let attempt=0;attempt<m.attempts;attempt++){
+    const r=k=>hash(index*64+attempt,seed+10+k);
+    const length=lerp(...m.lengthRatio,r(0))*Math.hypot(width,height);
+    const angle=lerp(20,50,r(1))*Math.PI/180,side=r(2)<.5?-1:1;
+    const from={x:r(3)*width,y:r(4)*height*.55};
+    const to={x:from.x+side*Math.cos(angle)*length,y:from.y+Math.sin(angle)*length};
+    if(to.x<0||to.x>width||to.y>height)continue;
+    if(stars.every(star=>distance(star,from,to)>=clearance))return {from,to};
+  }
+  return null;
+}
+// The lit part of the path: a head with a short trail, appearing and fading without a jump.
+export function meteorTrail({from,to},progress){
+  const {trailRatio,alpha}=SKY_MOTION.meteor,head=clamp(progress),tail=clamp(head-trailRatio);
+  return {tail:point(from,to,tail),head:point(from,to,head),alpha:alpha*Math.sin(Math.PI*head)};
 }

@@ -85,3 +85,54 @@ test('the sky clock counts visible time only and never jumps after a pause',()=>
   clock.tick(601500);
   assert.ok(close(clock.seconds,.5));
 });
+import {meteorAt,meteorPath,meteorTrail} from '../apps/reader/src/experiences/sky/motion.js';
+test('meteors are rare, irregular, never overlap and leave the first minute quiet',()=>{
+  const m=SKY_MOTION.meteor;
+  for(const seed of [1,77,4242,99999]){
+    const seen=[];let last=-1;
+    for(let t=0;t<7200;t+=.1){
+      const now=meteorAt(t,seed);
+      if(now&&now.index!==last){seen.push(now);last=now.index}
+      if(now)assert.ok(now.progress>=0&&now.progress<1);
+    }
+    assert.ok(seen.length>=10&&seen.length<=30,'between about four and nine minutes apart: '+seen.length);
+    assert.ok(seen[0].start>=m.initialQuietSeconds&&seen[0].start<=m.initialQuietSeconds+m.firstWithinSeconds);
+    const gaps=seen.slice(1).map((s,i)=>s.start-(seen[i].start+seen[i].duration));
+    for(const gap of gaps)assert.ok(gap>=m.intervalSeconds[0]-1e-9&&gap<=m.intervalSeconds[1]+1e-9);
+    assert.ok(new Set(gaps.map(g=>Math.round(g))).size>gaps.length/2,'not periodic');
+    for(const s of seen)assert.ok(s.duration>=m.durationSeconds[0]&&s.duration<=m.durationSeconds[1]);
+  }
+  assert.equal(meteorAt(0,1),null);assert.equal(meteorAt(NaN,1),null);
+  const first=seed=>{for(let t=60;t<301;t+=.1){const now=meteorAt(t,seed);if(now)return now.start}};
+  assert.notEqual(first(1),first(2),'another page load, another time');
+});
+test('a meteor path stays inside the field and clear of every article star, or is skipped',()=>{
+  const m=SKY_MOTION.meteor,near=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
+  for(const [width,height] of [[1440,560],[390,420]]){
+    const cols=width<610?4:6,rows=width<610?6:4;
+    const stars=Array.from({length:18},(_,i)=>({x:(i%cols+.5)/cols*width,y:(Math.floor(i/cols)+.5)/rows*height}));
+    let found=0;
+    for(let index=0;index<60;index++){
+      const compact=width<610,path=meteorPath(index,5,width,height,stars,compact);
+      if(!path)continue;
+      found++;
+      for(const p of [path.from,path.to])assert.ok(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);
+      assert.ok(path.to.y>path.from.y,'descends');
+      for(const star of stars)assert.ok(near(star,path.from,path.to)>=(compact?m.compactClearancePx:m.clearancePx));
+      assert.deepEqual(meteorPath(index,5,width,height,stars,compact),path);
+    }
+    assert.ok(found>=20,'most occurrences find a path at '+width+': '+found);
+  }
+  const crowded=Array.from({length:400},(_,i)=>({x:i%20*20,y:Math.floor(i/20)*20}));
+  assert.equal(meteorPath(0,5,400,400,crowded),null);
+});
+test('a meteor appears and fades without a jump and never exceeds its light',()=>{
+  const path={from:{x:0,y:0},to:{x:100,y:50}};
+  assert.ok(meteorTrail(path,0).alpha<1e-9&&meteorTrail(path,1).alpha<1e-9);
+  let previous=0;
+  for(let p=0;p<=1;p+=.01){
+    const {tail,head,alpha}=meteorTrail(path,p);
+    assert.ok(alpha<=SKY_MOTION.meteor.alpha+1e-9&&Math.abs(alpha-previous)<.02);previous=alpha;
+    assert.ok(tail.x<=head.x&&head.x<=100);
+  }
+});
