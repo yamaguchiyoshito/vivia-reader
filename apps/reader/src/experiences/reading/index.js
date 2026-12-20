@@ -146,8 +146,7 @@ function makeSheet(article,active){
  const excerpt=node('div','excerpt'),quote=node('button','quote');
  quote.type='button';quote.setAttribute('aria-expanded','false');quote.title='本文を開く';
  article.quote.forEach(line=>quote.append(node('span','quote-line',line)));
- const cue=node('span','open-cue','本文を開く ↗');cue.setAttribute('aria-hidden','true');
- excerpt.append(quote,cue);
+ excerpt.append(quote);
  const tail=node('div','tail entering');
  page.append(heading,lead,excerpt,tail);scroller.append(page);sheet.append(scroller);
  quote.addEventListener('click',()=>{
@@ -365,11 +364,6 @@ h1{font:600 24px/1.55 var(--serif);color:var(--green);margin:0 0 15px;letter-spa
 .quote-line{display:block}
 .excerpt::before{content:"";position:absolute;top:6px;bottom:6px;left:-17px;width:2px;background:var(--green);opacity:0;transition:opacity 240ms}
 .open .excerpt::before{opacity:1}
-.open-cue{position:absolute;left:0;top:100%;padding-top:9px;font:13px/1.6 var(--sans);letter-spacing:.045em;color:var(--muted);opacity:0;pointer-events:none;transition:opacity 140ms}
-.quote:focus-visible+.open-cue{opacity:1}
-@media(hover:hover){.quote:hover+.open-cue{opacity:1}}
-@media(hover:none){.open-cue{opacity:1}}
-.open .open-cue{display:none}
 .tail{display:none;padding:27px 0 56px}
 .open .tail{display:block}
 .open .entering{animation:appear 240ms ease-out both}
@@ -425,7 +419,6 @@ button:disabled{opacity:.4;cursor:default}
 .context{font:400 var(--vds-interface-profiles-contemplative-body,17px)/1.95 var(--serif);letter-spacing:.02em}
 .context p+p{margin-top:12px}
 .open .paper-title{font:400 22px/1.6 var(--serif);padding:24px 0 16px}
-.open-cue{opacity:1;padding-top:16px;font:13px/1.5 var(--sans);letter-spacing:0}
 .quote:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .foot{background:var(--paper);min-height:64px;border:0;padding:8px 24px;position:relative;justify-content:center;gap:8px}
 .foot .help{position:absolute;left:24px;margin:0;font-size:13px;color:var(--muted)}

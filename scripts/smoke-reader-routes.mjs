@@ -116,11 +116,14 @@ try{
       await choose('night');await ready(page,entry('rain'));
       assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
-      await page.locator('#appearance-settings summary').click();
-      await page.locator('#appearance-choice').selectOption('light');
-      assert.equal(await env(),'night');assert.equal(await appearance(),'light');assert.equal((await tabs()).length,7);
-      await page.locator('#appearance-choice').selectOption('auto');
-      await page.locator('#appearance-settings summary').click();
+      // There is no appearance choice: appearance follows the environment, and a value
+      // stored by an earlier version is ignored. The header menu belongs to the fog tab only.
+      assert.equal(await page.locator('#appearance-choice').count(),0);
+      assert.equal(await page.locator('#appearance-settings').isVisible(),false);
+      await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
+      await page.reload();await ready(page,entry('rain'));
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,7);
+      assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
       await choose('day');await ready(page,entry('map'));
@@ -132,7 +135,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,override:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -286,6 +289,7 @@ try{
       assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer: '+await canvas.getAttribute('data-fog-reason'));
       await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
       const summary=page.locator('#appearance-settings summary');
+      assert.equal(await summary.textContent(),'霧の設定');
       await summary.click();await page.waitForTimeout(100);
       const paused=await canvas.getAttribute('data-fog-time');
       await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);

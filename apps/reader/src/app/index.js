@@ -2,7 +2,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, normalizeAppearance, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
@@ -16,12 +16,10 @@ function readPreference(){
 }
 const stored=readPreference();
 let environment=normalizeEnvironment(stored.environment);
-let appearance=normalizeAppearance(stored.appearance);
 const last={day:null,night:null};
 const controls=[...document.querySelectorAll('[data-environment-choice]')];
-const appearanceControl=document.getElementById('appearance-choice');
+// The header menu holds only the fog's motion setting and is shown on the fog tab alone.
 const appearanceSettings=document.getElementById('appearance-settings');
-const fogMotionSetting=document.getElementById('fog-motion-setting');
 const fogMotionChoice=document.getElementById('fog-motion-choice');
 const motionSubscribers=new Set();
 const notifyMotion=()=>{for(const fn of motionSubscribers)fn()};
@@ -39,17 +37,18 @@ document.addEventListener('pointerdown',event=>{
 });
 let previousTab=null;
 function storePreference(){
-  try{localStorage.setItem(preferenceKey,JSON.stringify({environment,appearance}))}catch{}
+  try{localStorage.setItem(preferenceKey,JSON.stringify({environment}))}catch{}
 }
 function applyAppearance(){
-  const resolved=appearanceFor(environment,appearance);
+  // Appearance always follows the environment: day is light, night is dark. An appearance
+  // stored by an earlier version is ignored and dropped at the next save.
+  const resolved=appearanceFor(environment,'auto');
   const previous=root.dataset.appearance;
   root.dataset.environment=environment;
   root.dataset.appearance=resolved;
   document.querySelector('.wordmark img').src=resolved==='dark'?'./assets/logo-icon-ivory.svg':'./assets/logo-icon-light.svg';
   document.querySelector('meta[name="theme-color"]').content=resolved==='dark'?'#101C16':'#E9EEE3';
   for(const button of controls)button.setAttribute('aria-pressed',String(button.dataset.environmentChoice===environment));
-  appearanceControl.value=appearance;
   storePreference();
   if(previous!==resolved)window.dispatchEvent(new Event('vivia-appearance-change'));
 }
@@ -61,7 +60,7 @@ function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
   const tab=entry.id;
   if(previousTab!==tab){appearanceSettings.open=false;notifyMotion();previousTab=tab}
-  fogMotionSetting.hidden=tab!=='fog';
+  appearanceSettings.hidden=tab!=='fog';
   environment=environmentFor(entry,history.state?.viviaEnvironment??environment);
   if(entry.environment!=='shared')last[environment]=tab;
   if(alias||history.state?.viviaEnvironment!==environment){
@@ -98,10 +97,6 @@ function changeEnvironment(target){
   show();
 }
 for(const button of controls)button.addEventListener('click',()=>changeEnvironment(button.dataset.environmentChoice));
-appearanceControl.addEventListener('change',()=>{
-  appearance=normalizeAppearance(appearanceControl.value);
-  applyAppearance();
-});
 
 function statusFor(panel,message){
   const status=document.createElement('p');
