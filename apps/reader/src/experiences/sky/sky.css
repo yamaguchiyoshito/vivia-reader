@@ -23,6 +23,16 @@
 .sky-star.sky-emerging::after{animation:sky-emerge 1200ms 800ms both}
 .sky-star.sky-emerging.sky-new .sky-dot{animation:sky-emerge 1200ms 800ms both}
 .sky-field.sky-arriving .sky-stars{animation:sky-emerge 300ms both}
+/* Turning the head: a control at each side of the field, at mid-height. The sky looked at enters from that side. */
+.sky-turn{position:absolute;z-index:3;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--sky-muted);cursor:pointer}
+.sky-turn-left{left:2px}.sky-turn-right{right:2px}
+.sky-turn svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sky-turn:hover{color:var(--sky-ink);background:#19282299}
+.sky-turn:focus-visible{outline:2px solid var(--sky-ink);outline-offset:-2px;color:var(--sky-ink)}
+@keyframes sky-from-right{from{opacity:0;transform:translateX(4%)}to{opacity:1;transform:none}}
+@keyframes sky-from-left{from{opacity:0;transform:translateX(-4%)}to{opacity:1;transform:none}}
+.sky-field.sky-from-right :is(.sky-stars,.sky-lines,.sky-dust){animation:sky-from-right 320ms cubic-bezier(.2,.7,.2,1) both}
+.sky-field.sky-from-left :is(.sky-stars,.sky-lines,.sky-dust){animation:sky-from-left 320ms cubic-bezier(.2,.7,.2,1) both}
 .sky-lines line{stroke:#C6AC73;stroke-opacity:.68;stroke-width:1;stroke-dasharray:3 6;stroke-linecap:round}
 /* A catalog link is a fact: solid ink under the observer's dashed gold, and always stated in words too. */
 .sky-lines line.sky-fact{stroke:#F1EEE5;stroke-opacity:.5;stroke-dasharray:none}
@@ -74,4 +84,4 @@
 .sky-scene.big .sky-header,.sky-scene:fullscreen .sky-header,.sky-scene.big .sky-caption,.sky-scene:fullscreen .sky-caption{flex:none}
 .sky-scene.big .sky-field,.sky-scene:fullscreen .sky-field{flex:1 1 0;height:auto;min-height:200px}
 .sky-scene.big .sky-dock,.sky-scene:fullscreen .sky-dock{flex:0 1 auto;min-height:0;max-height:45%;overflow-y:auto;overscroll-behavior:contain}
-@media(prefers-reduced-motion:reduce){.sky-scene *{scroll-behavior:auto}.sky-star.sky-emerging::after,.sky-star.sky-emerging .sky-dot,.sky-field.sky-arriving .sky-stars{animation:none}}
+@media(prefers-reduced-motion:reduce){.sky-scene *{scroll-behavior:auto}.sky-star.sky-emerging::after,.sky-star.sky-emerging .sky-dot,.sky-field.sky-arriving .sky-stars,.sky-field :is(.sky-stars,.sky-lines,.sky-dust){animation:none}}
