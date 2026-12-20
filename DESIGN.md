@@ -277,6 +277,24 @@ A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down b
 
 Not verified: the published page, forced colours, screen readers, touch devices, and whether the texture reads as intended once all facts are present over time.
 
+## 図鑑 — zukan (candidate)
+
+Adoption basis: the 図鑑 view of the vivia. project (`scrapbox.io/vivia/ymgc`, `script.js`: the grid controls, the white sheet and the order control), ported with its card grid, its defaults and its batch size. Rules consulted in VDS 0.20.0: VDS-COL-001/003/004 and VDS-MOT-002.
+
+A day tab between 堆層 and 書架 (`#zukan`). Every shelf page is one card on a white sheet: the title, then the page's first image, or the excerpt where the page has no image. A card with neither shows the title alone.
+
+- **Data.** Title, excerpt and creation time from `data/shelf.json`, the update time from `data/strata.json`, the number of pages linking to a page from `data/railway.json`, and the image address from `data/figures.json` (see pipeline architecture). Railway, strata and figures are optional: without them the cards show excerpts and the missing sort keys place pages last.
+- **Images.** Only `https` addresses on Cosense files, Gyazo and YouTube thumbnails are published; anything else is dropped at sync time and the card falls back to the excerpt. Cosense files are requested as thumbnails. Images load lazily, without a referrer, and a failed image is replaced by the excerpt. The image is decorative beside its title (`alt=""`).
+- **Controls.** 並べ替え (作成日時, 更新日時, 被リンク数, タイトル), 並び順 (the button states the current direction in words), 列数 (自動 or 2–12), サイズ (the minimum card width while 列数 is 自動), 縦横比 and 間隔, and 初期化. Defaults follow the source: automatic columns, 147px, ratio 1.1, 12px gap, newest first. Titles sort in natural order; equal keys fall back to the title, and an unknown key sorts last in either direction.
+- **Batches.** 120 cards are placed at a time; the next batch is added when the end of the grid approaches the viewport. Changing the order rebuilds from the first batch.
+- **Colour (VDS-COL-001).** The sheet is fixed white `#fff` with the source's ink `#263d30` and secondary `#46614c`, in both day and night appearance of the Reader, because the figures are drawn for a white ground. Rules, focus and accent use the Reader tokens. Contrast was not measured (VDS-COL-004 unverified).
+- **Motion (VDS-MOT-002).** None. The grid changes at once when a control changes.
+- **Links.** A reviewed article opens in 試読 (`#shidoku/<id>`); every other page opens its public Cosense page in a new tab, marked `↗`.
+- **Memory.** The six display settings are kept in `localStorage` under `vivia-reader-zukan-v1`. It holds no page, title or reading history, and nothing is sent.
+- **Differences from the source.** The source's 最終閲覧 and 閲覧数 orders are absent because the Reader publishes no access data; the 白背景 and 新規タブ switches are fixed (always white; reviewed articles stay in the Reader); the hover preview is absent.
+
+Not verified: the published page with real image loading at scale, forced colours, screen readers, touch devices, and a third-party image host refusing the request.
+
 ## 星空 and 試読 — full screen
 
 Both views expand through the shared `fullscreen.js` used by 波紋 and 波際: the native Fullscreen API first, a viewport dialog where it is unavailable. The same icon button toggles it, with the labels 全画面表示 / 全画面を解除; Escape leaves; leaving the tab leaves it too.

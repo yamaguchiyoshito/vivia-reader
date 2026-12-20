@@ -36,6 +36,15 @@ const strata=plan(strataSources,async(ctx,signal)=>{
   const [books,rail,index,catalog]=data;
   return {records:model.strataRecords(books,rail,index),reviewed:new Set(catalog.map(page=>page.id))};
 });
+// 図鑑 shows every shelf page as a card. Links, update times and images only add to the cards:
+// without them the titles and excerpts are still shown.
+const zukanSources=['shelf','catalog','railway','strata','figures'];
+const zukan=plan(zukanSources,async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [model,books,catalog,rail,facts,figures]=await Promise.all([loadModule(()=>import('../experiences/zukan/model.js?v=zukan1')),
+    ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('railway'),optional('strata'),optional('figures')]);
+  return {records:model.zukanRecords(books,rail,facts,figures),reviewed:new Set(catalog.map(page=>page.id))};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -69,6 +78,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata2'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
+  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan1'),zukan,
+    (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
   experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,

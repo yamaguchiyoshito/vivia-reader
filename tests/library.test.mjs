@@ -34,7 +34,7 @@ function cosense(pages,{mutate}={}){
   return {get,calls,details:()=>calls.filter(c=>!c.includes('?')&&!c.includes('/search/')).map(c=>decodeURIComponent(c.split('/').at(-1)))};
 }
 const empty=()=>({state:null,shelf:null,connections:null,rail:null,history:{schemaVersion:1,entries:[]},railHistory:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
-const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,strata:result.strata,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
+const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,strata:result.strata,figures:result.figures,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
 const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now});
 
 test('first run builds shelf, cited connections, landscape history and reviewed article bodies',async()=>{
@@ -62,6 +62,8 @@ test('first run builds shelf, cited connections, landscape history and reviewed 
   // 堆層 facts per page version: [updated, embeds an image, one short sentence].
   assert.deepEqual(result.strata,{schemaVersion:1,facts:{[A]:[100,1,1],[B]:[100,0,1],[C]:[100,0,1]}});
   assert.deepEqual(result.stats.strata,{known:3,decided:3,waiting:0});
+  // The fixture list carries no image, so no figure is published.
+  assert.deepEqual(result.figures,{schemaVersion:1,images:{}});assert.equal(result.stats.figures,0);
 });
 
 test('堆層 facts wait for a later run beyond the per-run body limit',async()=>{
@@ -79,7 +81,7 @@ test('unchanged pages are not fetched again and keep byte-identical output',asyn
   const pages=corpus(),first=await synchronizeLibrary(empty(),options(cosense(pages)));
   const api=cosense(pages),second=await synchronizeLibrary(next(first,empty()),options(api,3000));
   assert.deepEqual(api.details(),[]);
-  for(const key of ['state','shelf','connections','landscape','rail','strata','history','railHistory'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
+  for(const key of ['state','shelf','connections','landscape','rail','strata','figures','history','railHistory'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
   assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);assert.equal(second.stats.rail.recorded,false);
 });
 

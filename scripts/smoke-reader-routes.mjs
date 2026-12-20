@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,9);
+      assert.equal((await tabs()).length,10);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -135,7 +135,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:9,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:10,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -170,6 +170,49 @@ try{
       assert.equal(await past.isVisible(),true);
       assert.deepEqual(errors,[]);
       console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0,historyRecords:records}));
+    }finally{await page.close()}
+  }
+  // 図鑑 shows every shelf page as a card; the grid and the order are adjustable and kept in this browser.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
+      await page.goto(base+'/#zukan');await ready(page,entry('zukan'));
+      const zukan=page.locator('#vivia-zukan'),cards=zukan.locator('.zukan-card'),order=zukan.locator('.zukan-controls button').first();
+      await cards.first().waitFor();
+      const pages=Number(/(\d+)ページ/.exec(await zukan.locator('.zukan-head p').textContent())[1]);
+      // Cards arrive 120 at a time; the first batch is the newest pages.
+      assert.ok(pages>120);assert.equal(await cards.count(),120);
+      assert.match(await order.textContent(),/^降順（新しい順）$/);
+      const first=await cards.first().locator('.title').textContent();
+      await zukan.locator('.zukan-more').scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('#vivia-zukan').shadowRoot.querySelectorAll('.zukan-card').length>120);
+      // The order button reverses the list and names the result.
+      await order.click();assert.match(await order.textContent(),/^昇順（古い順）$/);
+      assert.equal(await cards.count(),120);assert.notEqual(await cards.first().locator('.title').textContent(),first);
+      // Sorting by title starts ascending; columns fix the grid and disable the size.
+      await zukan.locator('select[data-key="sort"]').selectOption('title');
+      assert.match(await order.textContent(),/^昇順（A→Z）$/);
+      const titles=await cards.locator('.title').evaluateAll(list=>list.slice(0,20).map(n=>n.textContent.replace(/ ↗$/,'')));
+      assert.deepEqual(titles,[...titles].sort((a,b)=>a.localeCompare(b,'ja')));
+      await zukan.locator('select[data-key="columns"]').selectOption('3');
+      assert.equal(await zukan.locator('input[data-key="size"]').isDisabled(),true);
+      const tops=await cards.evaluateAll(list=>list.slice(0,4).map(n=>Math.round(n.getBoundingClientRect().top)));
+      assert.ok(tops[0]===tops[2]&&tops[3]>tops[0],'Three cards per row');
+      // The settings survive a reload; 初期化 restores the defaults.
+      await page.reload();await ready(page,entry('zukan'));await cards.first().waitFor();
+      assert.equal(await zukan.locator('select[data-key="columns"]').inputValue(),'3');
+      assert.equal(await zukan.locator('select[data-key="sort"]').inputValue(),'title');
+      await zukan.locator('.zukan-controls button').last().click();
+      assert.equal(await zukan.locator('select[data-key="columns"]').inputValue(),'auto');
+      assert.match(await order.textContent(),/^降順（新しい順）$/);
+      assert.equal(await cards.first().locator('.title').textContent(),first);
+      // A card links to 試読 for a reviewed article and to the public source otherwise.
+      const hrefs=await cards.locator('a').evaluateAll(list=>list.map(a=>a.getAttribute('href')));
+      assert.ok(hrefs.every(href=>/^#shidoku\/[a-f0-9]{24}$/.test(href)||href.startsWith('https://scrapbox.io/vivia/')));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
+      console.log('READER_ZUKAN '+JSON.stringify({width,pages,batch:120,order:true,sort:true,columns:true,persisted:true,reset:true}));
     }finally{await page.close()}
   }
   // Without the facts index 堆層 still draws its layers, with links only as texture.
@@ -714,7 +757,7 @@ try{
     const id=fixture.id,path='/data/'+id+'.json',before=requests.filter(p=>p===path).length;
     const measured=await page.evaluate(async id=>{
       const {readPage}=await import('./articles.js?v=r04c1');
-      const {readerData}=await import('./reader-resources.js?v=r04c2');
+      const {readerData}=await import('./reader-resources.js?v=r04c3');
       const start=performance.now();
       const values=await Promise.all(Array.from({length:8},()=>readPage(id)));
       const sharedMs=performance.now()-start;

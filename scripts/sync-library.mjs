@@ -12,6 +12,7 @@ import {buildConnections} from './build-connections.mjs';
 import {buildLandscape} from './build-landscape.mjs';
 import {appendRailHistory,railSummary} from './build-rail-history.mjs';
 import {articleFacts,previewFacts,validStrata,STRATA_VERSION} from '../apps/reader/src/experiences/strata/model.js';
+import {buildFigures,validFigures} from '../apps/reader/src/experiences/zukan/model.js';
 
 export const STATE_VERSION=1,HISTORY_VERSION=1;
 // Bodies read per run only to learn the two 堆層 texture facts of a page. The rest wait for a later run.
@@ -52,7 +53,7 @@ async function fetchLines(p,get){
   return detail.lines;
 }
 
-// previous: {state, shelf, connections, rail, strata, catalog, articles:{id:body}, history, railHistory}
+// previous: {state, shelf, connections, rail, strata, figures, catalog, articles:{id:body}, history, railHistory}
 export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000),strataLimit=STRATA_FETCH_LIMIT}={}){
   const list=await listPages(get,wait),links=await listLinks(get,wait),pages=[...list.values()];
   const known=previous.state?.schemaVersion===STATE_VERSION?previous.state.pages:{};
@@ -112,6 +113,8 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   const strata={schemaVersion:STRATA_VERSION,facts:Object.fromEntries(Object.entries(facts).sort(([a],[b])=>a.localeCompare(b)))};
   // Every shelf page with the titles it links to: the rail draws all of its networks from this.
   const rail=index.map(({id,title,links})=>({id,title,links:[...new Set(links)]}));
+  // The list image of every shelf page, for the 図鑑 cards. List only: no body is read for it.
+  const figures=buildFigures(shelf,list);
   const at=now(),history=appendHistory(previous.history,landscapeSummary(landscape,at));
   // The rail's change is described against the index published before this run.
   const railHistory=appendRailHistory(previous.railHistory,railSummary(rail,at,previous.rail));
@@ -122,7 +125,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
   }
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,rail,strata,history,railHistory,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,strata,figures,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
@@ -130,10 +133,10 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     landscape:{pages:landscape.pages.length,mapped:landscape.mappedCount,topics:landscape.tags.length,islands:landscape.groups.length,
       recorded:history!==previous.history},
     rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0),recorded:railHistory!==previous.railHistory},
-    strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},articles}};
+    strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},figures:Object.keys(figures.images).length,articles}};
 }
 
-export function validateLibrary({shelf,connections,landscape,rail,strata,articles},catalog){
+export function validateLibrary({shelf,connections,landscape,rail,strata,figures,articles},catalog){
   const ids=new Set(shelf.map(book=>book.id));
   if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
   for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
@@ -144,6 +147,7 @@ export function validateLibrary({shelf,connections,landscape,rail,strata,article
   if(!Array.isArray(rail)||rail.length!==shelf.length||rail.some((page,i)=>page.id!==shelf[i].id||page.title!==shelf[i].title||
      !Array.isArray(page.links)||page.links.some(link=>typeof link!=='string')))throw Error('Invalid rail index');
   if(strata!==undefined&&(!validStrata(strata)||Object.keys(strata.facts).some(id=>!ids.has(id))))throw Error('Invalid strata facts');
+  if(figures!==undefined&&(!validFigures(figures)||Object.keys(figures.images).some(id=>!ids.has(id))))throw Error('Invalid figures');
   const count=landscape.pages.length,tags=landscape.tags.length,used=landscape.groups.flat().sort((a,b)=>a-b);
   if(!count||landscape.tags.some(tag=>!tag.ids.length||tag.ids.some(i=>!Number.isInteger(i)||i<0||i>=count))||
      used.length!==tags||used.some((value,i)=>value!==i)||landscape.branches.length!==landscape.groups.length)throw Error('Invalid landscape');
@@ -162,8 +166,8 @@ export function readPrevious(root){
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,history,railHistory,articles}){
-  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,history,railHistory,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),
     'editorial/library-state.json':state,'editorial/landscape-history.json':history,'editorial/railway-history.json':railHistory,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));
