@@ -1,6 +1,6 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {readerData} from '../../data/resources.js?v=r04c1';
+import {readerData} from '../../data/resources.js?v=r04c2';
 import {mountHistory} from './history.js?v=history1';
 
 // Island geometry and camera motion are shared with the original vivia. map.
