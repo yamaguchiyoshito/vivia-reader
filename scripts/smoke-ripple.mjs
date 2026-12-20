@@ -72,6 +72,19 @@ try{
    await page.locator('#ripple #memory').click();
    await page.locator('#ripple #dialog').waitFor({state:'visible'});
    assert.ok((await page.locator('#ripple #trace').innerText()).includes(text));
+   // The residue leaves as fragments cut loose from their articles: a prompt on the clipboard, no source links.
+   assert.equal(await page.locator('#ripple #trace a').count(),0);
+   const stub=fails=>page.evaluate(fails=>{window.__copied=null;
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{if(fails)throw Error('denied');window.__copied=value}}})},fails);
+   const cutup=page.locator('#ripple #cutup');
+   await stub(false);await cutup.click();await page.waitForFunction(()=>window.__copied);
+   const prompt=await page.evaluate(()=>window.__copied);
+   assert.ok(prompt.includes('カットアップ')&&prompt.includes('- '+text.replace(/\s+/g,' ').trim()));
+   assert.ok(!/https?:\/\//.test(prompt)&&!prompt.includes('scrapbox'));
+   assert.match(await page.locator('#ripple #cutup-status').textContent(),/^コピーしました/);
+   await stub(true);await cutup.click();
+   await page.locator('#ripple #cutup-manual').waitFor({state:'visible'});
+   assert.ok((await page.locator('#ripple #cutup-manual').inputValue()).includes('# 断片'));
    if(test.missing)assert.ok((await page.locator('#ripple #scope').innerText()).includes('同一の公開版の予備データ'));
    await page.locator('#ripple #close').click();
    assert.deepEqual(errors,[]);
