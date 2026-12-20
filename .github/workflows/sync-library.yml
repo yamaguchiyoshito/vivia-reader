@@ -13,6 +13,7 @@ on:
       - 'scripts/build-connections.mjs'
       - 'scripts/build-landscape.mjs'
       - 'scripts/build-rail-history.mjs'
+      - 'apps/reader/src/experiences/strata/model.js'
       - 'tests/library.test.mjs'
 permissions:
   contents: read
