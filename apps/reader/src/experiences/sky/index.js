@@ -1,4 +1,6 @@
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {skyState,STILL_SKY,adaptationSpan,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,SKY_MOTION} from './motion.js?v=sky7';
 import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,MAX_ARTICLE_STARS} from './model.js?v=sky5';
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -24,14 +26,18 @@ const NOT_A_MEASURE='星の位置・大きさ・明るさは、記事の近さ�
 function line(svg,a,b,className){
   const el=svg.ownerDocument.createElementNS(svgNS,'line');
   if(className)el.classList.add(className);
-  for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y}))el.setAttribute(key,value);
-  el.setAttribute('vector-effect','non-scaling-stroke');svg.append(el);
+  span(el,a,b);
+  el.setAttribute('vector-effect','non-scaling-stroke');svg.append(el);return el;
 }
+function span(el,a,b){for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y}))el.setAttribute(key,value)}
 
-export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL}){
+export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL,skyMotion}){
   // The sky and its constellation live in this page's memory only: leaving the tab keeps them,
   // a reload or closing the page erases them. Nothing is stored or sent.
   let sky=null;
+  // Visible, active time of this sky's environment. It continues across leaving and returning,
+  // changing sky and full screen, and starts again only with the page (VDS-MOT-106).
+  const clock=createSkyClock();
   const excerpts=new Map(),bodies=new Map();
   // The saved text as it is, without the title line, for the observer to carry elsewhere.
   const bodyText=body=>body.lines.slice(1).map(l=>l.text).join('\n').trim();
@@ -57,6 +63,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     const tools=append(header,'div','sky-tools');
     const field=append(scene,'div','sky-field');field.setAttribute('role','group');field.setAttribute('aria-label','星空');
     const dust=append(field,'div','sky-dust');dust.setAttribute('aria-hidden','true');
+    const haze=append(field,'div','sky-haze');haze.setAttribute('aria-hidden','true');
     const connections=field.ownerDocument.createElementNS(svgNS,'svg');
     connections.setAttribute('viewBox','0 0 100 100');connections.setAttribute('preserveAspectRatio','none');
     connections.setAttribute('aria-hidden','true');connections.classList.add('sky-lines');field.append(connections);
@@ -102,7 +109,56 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     // Decoration is not data. It is never interactive or a measure of article quality.
     for(let i=0;i<250;i++){
       const speck=append(dust,'span','sky-speck');
-      speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(0.09+Math.random()*.34)+';--s:'+(0.6+Math.random()*1.4)+'px';
+      speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--o:'+(0.09+Math.random()*.34)+';--s:'+(0.6+Math.random()*1.4)+'px;--r:'+(i+.5)/250;
+      speck.classList.add('g'+i%4);
+    }
+    // Environment (VDS-MOT-101–108): only the dust and a veil change. Stars, titles and lines do not.
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const moving=()=>!reduced.matches&&(skyMotion?.state.enabled??true);
+    field.style.setProperty('--span',String(1/adaptationSpan()));
+    function paint(state){
+      field.style.setProperty('--reach',state.reach.toFixed(4));
+      state.twinkle.forEach((value,i)=>field.style.setProperty('--tw'+i,value.toFixed(4)));
+      field.style.setProperty('--ha',state.haze.alpha.toFixed(4));
+      field.style.setProperty('--hx',(state.haze.x*100).toFixed(2)+'%');
+      field.style.setProperty('--hy',(state.haze.y*100).toFixed(2)+'%');
+      // The hour of the night in Japan, not an animation: it is also set when nothing moves.
+      field.style.setProperty('--tint',nightTint().toFixed(4));
+    }
+    // Reduced motion shows the settled sky. A sky stopped by the setting keeps the state it had.
+    const held=()=>reduced.matches||!clock.seconds&&!moving()?STILL_SKY:skyState(clock.seconds);
+    let timer=null,inView=true;
+    function run(){
+      const on=moving()&&!panel.ownerDocument.hidden&&inView;
+      if(on&&timer===null){
+        clock.pause();clock.tick(performance.now());
+        timer=setInterval(()=>{clock.tick(performance.now());paint(skyState(clock.seconds))},SKY_MOTION.updateIntervalMs);
+      }else if(!on&&timer!==null){clearInterval(timer);timer=null;clock.pause()}
+      paint(held());
+    }
+    // Response and recognition (VDS-MOT-001): the observer's line, the catalog's fact, the candidate.
+    // The state is already complete when this starts; any input or redraw ends it at once.
+    const frames=frameScheduler.client('sky',active);
+    let latest=null,unfolding=0;
+    function settle(){
+      if(unfolding){frames.cancel(unfolding);unfolding=0}
+      for(const star of starLayer.querySelectorAll('.sky-emerging'))star.classList.remove('sky-emerging','sky-new');
+    }
+    function unfold(arrived){
+      if(!latest||!moving())return;
+      const {observer,fact,from,to,factFrom,factTo,direction}=latest;
+      let start=null;
+      span(observer,from,from);if(fact)fact.style.visibility='hidden';
+      const candidate=sky.candidate&&sky.stars.find(s=>s.page.id===sky.candidate.page.id)?.element;
+      if(candidate){candidate.classList.add('sky-emerging');if(arrived)candidate.classList.add('sky-new')}
+      const step=now=>{
+        start??=now;
+        const ms=now-start,segment=fact&&factSegment(factFrom,factTo,direction,ms);
+        span(observer,from,observerEnd(from,to,ms));
+        if(segment){fact.style.visibility='';span(fact,...segment)}
+        unfolding=ms<sequenceMs(direction)?frames.request(step):0;
+      };
+      unfolding=frames.request(step);
     }
     function show(star){
       const element=append(starLayer,'button','sky-star');element.type='button';
@@ -132,6 +188,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     }
     function draw(){
       const {constellation,candidate,hollowEndpoints,peek}=sky;
+      settle();latest=null;
       connections.replaceChildren();
       const rows=[];
       for(const [a,b] of constellation.lines){
@@ -143,9 +200,11 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
           const from=positions.get(a),to=positions.get(b),width=field.clientWidth||1,height=field.clientHeight||1;
           const dx=(to.x-from.x)*width/100,dy=(to.y-from.y)*height/100,length=Math.hypot(dx,dy)||1;
           const ox=-dy/length*FACT_OFFSET_PX*100/width,oy=dx/length*FACT_OFFSET_PX*100/height;
-          line(connections,{x:from.x+ox,y:from.y+oy},{x:to.x+ox,y:to.y+oy},'sky-fact');
-        }
-        line(connections,positions.get(a),positions.get(b));
+          latest={fact:line(connections,{x:from.x+ox,y:from.y+oy},{x:to.x+ox,y:to.y+oy},'sky-fact'),
+            factFrom:{x:from.x+ox,y:from.y+oy},factTo:{x:to.x+ox,y:to.y+oy},direction};
+        }else latest={fact:null,direction:null};
+        // The last line in this loop is the one drawn most recently.
+        Object.assign(latest,{observer:line(connections,positions.get(a),positions.get(b)),from:positions.get(a),to:positions.get(b)});
         rows.push(['「'+pageOf(a).title+'」と「'+pageOf(b).title+'」',direction?lineDirection[direction]:'']);
       }
       if(hollowEndpoints)for(const id of hollowEndpoints){
@@ -274,8 +333,10 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     function connect(id){
       if(!pageOf(id))return;
       const fromButton=connectButton.contains(panel.ownerDocument.activeElement);
+      const lines=sky.constellation.lines.length,stars=sky.stars.length;
       if(sky.constellation.select(id))propose();
       look(id);
+      if(sky.constellation.lines.length>lines)unfold(sky.stars.length>stars);
       // The button that was pressed is now hidden; keep focus on what it acted upon.
       if(fromButton)sky.stars.find(s=>s.page.id===id).element.focus();
     }
@@ -289,8 +350,14 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       sky.hollowEndpoints=[constellation.previous,constellation.current];draw();
     }
     button(tools,'線をほどく',reset);
-    button(tools,'別の空',()=>mount(createSky(Math.random,null)));
-    const tonightButton=button(tools,'今夜の空',()=>mount(tonight()));
+    // Another sky is there at once; only its appearance takes a moment.
+    const arrive=next=>{
+      mount(next);
+      if(!moving())return;
+      field.classList.remove('sky-arriving');void field.offsetWidth;field.classList.add('sky-arriving');
+    };
+    button(tools,'別の空',()=>arrive(createSky(Math.random,null)));
+    const tonightButton=button(tools,'今夜の空',()=>arrive(tonight()));
     const full=append(tools,'button','sky-action sky-fullscreen');full.type='button';
     // The scene is moved, never rebuilt, so the sky and its lines stay as they are; the field's
     // observer redraws the stars for the new size.
@@ -302,7 +369,17 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
     mount(sky??tonight());
     const observer=new ResizeObserver(layout);observer.observe(field);
-    active.addEventListener('abort',()=>{observer.disconnect();bodyRequest?.abort()},{once:true});
+    // The environment's time stops when the page is hidden, the field is out of view, motion is
+    // reduced or switched off, and when the tab is left; it resumes without a jump (VDS-MOT-108).
+    const view=new IntersectionObserver(entries=>{inView=entries.at(-1).isIntersecting;run()});view.observe(field);
+    panel.ownerDocument.addEventListener('visibilitychange',run,{signal:active});
+    reduced.addEventListener('change',()=>{if(reduced.matches)settle();run()},{signal:active});
+    const unsubscribe=skyMotion?.subscribe(run);
+    run();
+    active.addEventListener('abort',()=>{
+      observer.disconnect();view.disconnect();unsubscribe?.();bodyRequest?.abort();
+      if(timer!==null){clearInterval(timer);timer=null}clock.pause();
+    },{once:true});
   };
   if(lifecycle)lifecycle.onActivate(activate);else activate(signal);
 }

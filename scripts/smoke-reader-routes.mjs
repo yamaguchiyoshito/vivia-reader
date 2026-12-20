@@ -491,6 +491,57 @@ try{
       console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true}));
     }finally{await page.close()}
   }
+  // 星空 motion: the environment's time is visible, active time only, and stopping it loses nothing.
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      // Smoke pages ask for reduced motion; this block starts with motion allowed.
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.clock.install({time:new Date('2026-12-20T13:00:00Z')});
+      await page.goto(base+'/#sky');await ready(page,entry('sky'));
+      const read=()=>page.locator('#sky .sky-field').evaluate(f=>({reach:+f.style.getPropertyValue('--reach'),breath:f.style.getPropertyValue('--tw0'),
+        seen:[...f.querySelectorAll('.sky-speck')].filter(e=>+getComputedStyle(e).opacity>.01).length,stars:f.querySelectorAll('.sky-star').length}));
+      const first=await read();
+      assert.ok(first.reach<.4&&first.seen<250,'The dust is not all visible at first');
+      await page.clock.runFor(5000);
+      assert.ok(Math.abs((await read()).reach-first.reach)<.01,'Five seconds change little');
+      await page.clock.runFor(175000);
+      const adapted=await read();
+      assert.equal(adapted.seen,250);assert.equal(adapted.stars,first.stars);
+      // A line grows from the earlier star; the catalog state and its text are complete at once.
+      const stars=page.locator('#sky .sky-star');
+      await stars.nth(2).click();await stars.nth(2).click();await stars.nth(9).click();await stars.nth(9).click();
+      const drawn=page.locator('#sky .sky-lines line:not(.sky-fact)').last();
+      const ends=()=>drawn.evaluate(e=>['x1','x2'].map(k=>+e.getAttribute(k)));
+      const target=await stars.nth(9).evaluate(e=>parseFloat(e.style.left));
+      assert.notEqual(await page.locator('#sky .sky-described').textContent(),'');
+      await page.clock.runFor(100);
+      const [from,mid]=await ends();
+      assert.ok(Math.abs(mid-from)>0&&Math.abs(mid-target)>.01,'The line is on its way');
+      await page.clock.runFor(2500);
+      assert.ok(Math.abs((await ends())[1]-target)<.01);
+      // The setting stops the environment where it is; leaving the tab does the same.
+      const summary=page.locator('#appearance-settings summary');
+      assert.equal(await summary.textContent(),'星空の設定');
+      await summary.click();await page.locator('#sky-motion-choice').uncheck();
+      const held=await read();await page.clock.runFor(60000);
+      assert.deepEqual(await read(),held);
+      await page.locator('#sky-motion-choice').check();await page.clock.runFor(2000);
+      assert.notEqual((await read()).breath,held.breath);
+      await page.keyboard.press('Escape');
+      const left=await read();
+      await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+      await page.clock.runFor(120000);
+      await page.evaluate(()=>location.hash='sky');await ready(page,entry('sky'));
+      assert.ok(Math.abs((await read()).breath-left.breath)<.004,'Time away is not added');
+      // Reduced motion shows the settled sky and no growth.
+      await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(500);
+      const still=await read();
+      assert.equal(still.breath,'1.0000');assert.equal(still.seen,250);
+      assert.deepEqual(errors,[]);
+      console.log('READER_SKY_MOTION '+JSON.stringify({adaptation:true,lineGrowth:true,settingStops:true,tabPause:true,reducedStill:true}));
+    }finally{await page.close()}
+  }
   // The versioned runtime is one document singleton, not one RAF queue per scene.
   {
     const {page,errors}=await createPage(390);
