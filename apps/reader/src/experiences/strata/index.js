@@ -1,6 +1,7 @@
 // 堆層: every shelf page as a layer of the day it was written, newest on top.
 // Ported from the vivia. project script (scrapbox.io/vivia/custom-scripts, strata.js).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {SECTION,MINERALS,hashKey,textureModel,traceIndex,createTitlePicker,stratumDepth,sectionHeight,seamStrength,groupStrata,anchorPlan} from './model.js?v=strata1';
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -71,6 +72,13 @@ const css=`
 .strata-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 10px}
 .strata-head h2{margin:0;font:500 20px/1.4 var(--vv-sans,system-ui)}
 .strata-head p{margin:0;font-size:12px;color:var(--vv-subtle)}
+.strata .strata-full{margin-left:auto;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle);align-self:center}
+.strata .strata-full:hover{background:var(--vv-field)}
+.strata-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.strata-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--vv-paper);overflow:hidden;overscroll-behavior:contain}
+.strata-expanded::backdrop{background:var(--vv-paper)}
+.strata.big{display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;margin:0;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-left))}
+.strata.big .strata-grid{flex:1;height:auto;min-height:0}
 .strata-tools,.strata-choices,.strata-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .strata-tools{margin-bottom:12px}
 .strata-drift{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--vv-subtle);min-height:32px}
@@ -140,6 +148,7 @@ const css=`
 @media(prefers-reduced-motion:reduce){.strata .strata-float,.strata-drift{display:none}}
 @media(max-width:700px){
   .strata{--axis:44px}.strata-axis-mark{gap:2px}.strata-axis-mark time{font-size:11px}
+  .strata-head p{order:3;flex-basis:100%}
   .strata-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
   .strata-detail{padding:0;border:0}.strata-tools{gap:5px}.strata-choices{width:100%}
   .strata-choices button{flex:1;padding:4px 1px}.strata-choices span{display:block;margin:0}
@@ -183,8 +192,11 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   }
   const {pages,groups,owners,missing}=groupStrata(records);
   const wrap=make('section','strata'),top=make('header','strata-head'),total=el('p');
-  top.append(el('h2','堆層'),total);wrap.append(top);
-  root.replaceChildren(style,wrap);
+  // Full screen moves the mounted view (native Fullscreen API first, viewport dialog otherwise).
+  const expanded=make('dialog','strata-expanded'),full=make('button','strata-full');
+  expanded.setAttribute('aria-label','堆層の全画面表示');
+  top.append(el('h2','堆層'),total,full);wrap.append(top);
+  root.replaceChildren(style,wrap,expanded);
   const summary=(n,isSection=false)=>{total.textContent=(isSection?'断面 · 標準':'')+n+'層 · '+pages.length+'ページ · 作成日時順（日本時間）'+(missing?' · 作成日時不明 '+missing+'件':'')};
   if(!pages.length){summary(0);wrap.append(el('p','作成日時のあるページがありません。'));return}
 
@@ -460,6 +472,11 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     b.onclick=()=>zoom(m);controls.set(m,b);choices.append(b);
   }
   remember();draw();drawRows();
+  // The same layers, list, scale and selection in a larger frame: only the anchors are placed again.
+  bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(){
+    if(!rect(left).height)return;
+    stop();align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null);floatSession?.reset();
+  }});
   // The panel must be laid out before the anchors can be placed; a hidden panel has no geometry.
   const place=()=>{align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null)};
   let placed=false;

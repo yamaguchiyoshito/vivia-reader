@@ -555,8 +555,8 @@ try{
       assert.equal(await page.locator('#shoreline .world-expanded').evaluate(e=>e.open),false);
       await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
       assert.equal(await button.getAttribute('aria-pressed'),'false');
-      // 星空 and 試読 expand through the same helper: the mounted scene moves, and leaving the tab closes it.
-      for(const [id,full,expanded,scene] of [['sky','.sky-fullscreen','.sky-expanded','.sky-scene'],['shidoku','#full','#expanded','.reader']]){
+      // 星空, 試読 and 堆層 expand through the same helper: the mounted scene moves, and leaving the tab closes it.
+      for(const [id,full,expanded,scene] of [['sky','.sky-fullscreen','.sky-expanded','.sky-scene'],['shidoku','#full','#expanded','.reader'],['strata','.strata-full','.strata-expanded','.strata']]){
         await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
         const toggle=page.locator(`#${id} ${full}`),dialog=page.locator(`#${id} ${expanded}`),moved=page.locator(`#${id} ${expanded} ${scene}.big`);
         assert.equal(await toggle.getAttribute('aria-label'),'全画面表示');
@@ -574,7 +574,7 @@ try{
         assert.equal(await page.locator(`#${id} ${full}`).getAttribute('aria-pressed'),'false');
       }
       assert.deepEqual(errors,[]);
-      console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true}));
+      console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true,strataFullscreen:true}));
     }finally{await page.close()}
   }
   // 星空 motion: the environment's time is visible, active time only, and stopping it loses nothing.
