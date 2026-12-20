@@ -45,6 +45,14 @@ const zukan=plan(zukanSources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('railway'),optional('strata'),optional('figures')]);
   return {records:model.zukanRecords(books,rail,facts,figures),reviewed:new Set(catalog.map(page=>page.id))};
 });
+// 庭 sets one stone for each map topic. The update times only add the state of the ground:
+// without them the stones are still drawn.
+const gardenSources=['landscape','strata'];
+const garden=plan(gardenSources,async(ctx,signal)=>{
+  const [landscape,index]=await Promise.all([ctx.snapshot('landscape',signal),
+    ctx.snapshot('strata',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return {landscape,facts:index?.facts??null};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -91,6 +99,8 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
+  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden1'),garden,
+    (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),

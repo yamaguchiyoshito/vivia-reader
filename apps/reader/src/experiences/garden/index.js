@@ -1,0 +1,190 @@
+// 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–015).
+// Rake lines state how recent the tending is, moss how long the hand has been away.
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
+import {STAGES,gardenTopics,stageTotals,layout,rng} from './model.js?v=garden1';
+
+// Water, earth and leaf — the three 堆層 minerals — carried by paper and ink (GDN-012).
+const PALETTE={
+  dark:{paper:'#16231E',sky0:'#101b17',sky1:'#243631',haze:'#263a33',hill:'#1c2c27',wood:'#15221c',wall:'#46534a',wallLo:'#313c35',tile:'#0d1512',gravel0:'#3b4a43',gravel1:'#2a3832',moss0:'#2f4537',moss1:'#243629',leafNew:'#6a8a6f',leafOld:'#172a1f',bark:'#1b1a14',earth:'#5c5340',stone0:'#66746c',stone1:'#39453f',floor0:'#2c241a',floor1:'#17130d',ink:'#e6eadf',shade:'#040806',room:'#060a08',light:'#b6c6bb',rim:'#cfdcd2'},
+  light:{paper:'#F5F5ED',sky0:'#E2EAE5',sky1:'#F7F5EC',haze:'#F0F1E9',hill:'#B9C8C0',wood:'#8EA291',wall:'#F3F0E3',wallLo:'#DEDAC8',tile:'#48594F',gravel0:'#F4F2E6',gravel1:'#E0DDCB',moss0:'#B7C4A8',moss1:'#93A688',leafNew:'#B2C4A2',leafOld:'#375040',bark:'#5A4E3C',earth:'#b29d75',stone0:'#D5D8CE',stone1:'#A2A99F',floor0:'#C9B48A',floor1:'#A08C66',ink:'#263D30',shade:'#22362B',room:'#262C25',light:'#FFFEF6',rim:'#FFFFFA'}
+};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,f)=>{const x=hex(a),y=hex(b);f=clamp(f);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')};
+const rgba=(h,a)=>{const x=hex(h);return 'rgba('+x[0]+','+x[1]+','+x[2]+','+clamp(a)+')'};
+
+// Draws the whole scene. Everything is derived from the layout: the same input gives the same picture.
+export function drawGarden(g,L,{night=false,selected=null}={}){
+  const P=night?PALETTE.dark:PALETTE.light,{W,H,yWall,yFar,yFloor,eave,Y,narrow}=L.frame;
+  g.lineCap='round';g.lineJoin='round';
+  const soft=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(1,ry/rx);const w=g.createRadialGradient(0,0,0,0,0,rx);w.addColorStop(0,rgba(col,a));w.addColorStop(.55,rgba(col,a*.55));w.addColorStop(1,rgba(col,0));g.fillStyle=w;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()};
+  const poly=q=>{g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+  const ell=(x,y,rx,ry)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832)};
+  // Beyond the wall: the borrowed ridge lines.
+  {const s=g.createLinearGradient(0,0,0,yWall);s.addColorStop(0,P.sky0);s.addColorStop(1,P.sky1);g.fillStyle=s;g.fillRect(0,0,W,yWall)}
+  const ridge=(base,amp,col,seed,a)=>{const r=rng(seed),ph=[r()*6,r()*6,r()*6];g.fillStyle=rgba(col,a);g.beginPath();g.moveTo(0,yWall);
+    for(let x=0;x<=W+8;x+=8)g.lineTo(x,base-amp*(.55*Math.sin(x/310+ph[0])+.3*Math.sin(x/140+ph[1])+.15*Math.sin(x/61+ph[2])));
+    g.lineTo(W,yWall);g.closePath();g.fill()};
+  const rise=yWall*.38;
+  ridge(yWall-rise,rise*.48,P.hill,5,.55);ridge(yWall-rise*.48,rise*.31,mix(P.hill,P.wood,.5),9,.7);ridge(yWall-rise*.14,rise*.18,P.wood,14,night?.9:.75);
+  // The earthen wall: level, weathered from the top down (GDN-010).
+  {const w=g.createLinearGradient(0,yWall,0,yFar);w.addColorStop(0,mix(P.wall,P.wallLo,.55));w.addColorStop(.5,P.wall);w.addColorStop(1,P.wallLo);g.fillStyle=w;g.fillRect(0,yWall,W,yFar-yWall);
+    const r=rng(31);
+    for(let i=0;i<26;i++){const x=r()*W,wd=40+r()*150,d=(.25+r()*.6)*(yFar-yWall),st=g.createLinearGradient(0,yWall,0,yWall+d);
+      st.addColorStop(0,rgba(night?P.shade:P.bark,night?.3:.1));st.addColorStop(1,rgba(P.bark,0));g.fillStyle=st;g.fillRect(x,yWall,wd,d)}
+    for(let i=0;i<9;i++)soft(r()*W,yFar-2,70+r()*120,9+r()*10,P.earth,night?.1:.22);
+    g.fillStyle=P.tile;g.fillRect(0,yWall-11,W,12);g.fillStyle=rgba(P.paper,night?.08:.25);g.fillRect(0,yWall-11,W,1.5);g.fillStyle=rgba(P.shade,night?.5:.22);g.fillRect(0,yWall+1,W,5)}
+  // The court.
+  const ground=g.createLinearGradient(0,yFar,0,yFloor);ground.addColorStop(0,mix(P.gravel0,P.haze,.4));ground.addColorStop(.35,P.gravel0);ground.addColorStop(1,P.gravel1);
+  g.fillStyle=ground;g.fillRect(0,yFar,W,yFloor-yFar);
+  {const ws=g.createLinearGradient(0,yFar,0,yFar+22);ws.addColorStop(0,rgba(P.shade,night?.45:.16));ws.addColorStop(1,rgba(P.shade,0));g.fillStyle=ws;g.fillRect(0,yFar,W,22)}
+  soft(W*.47,Y(.36),W*.33,narrow?120:84,P.light,night?.08:.6);
+  // The long rake, parallel to the veranda: only as deep as the last pass (GDN-005).
+  // Where no update time is published the lines are drawn at a neutral depth.
+  const depth=(fresh,kept,known)=>known?fresh+kept*.45:.5;
+  {const a=.035+.16*depth(L.fresh,L.kept,L.known),n=narrow?58:46;
+    for(let i=1;i<n;i++){const z=Math.pow(i/n,1.25)*(narrow?.97:.86),y=Y(z);if(y>yFloor-3)break;const lw=.5+1.1*z;
+      g.strokeStyle=rgba(P.shade,a*(.5+z));g.lineWidth=lw;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+      g.strokeStyle=rgba(P.rim,(night?.1:.55)*(a/.15));g.beginPath();g.moveTo(0,y+lw+.4);g.lineTo(W,y+lw+.4);g.stroke()}}
+  // Around each group the rake turns: closed rings where tended, broken where the last pass is old.
+  // The rings belong to the group, never to one stone (GDN-011).
+  L.rings.forEach((G,i)=>{
+    const step=11*G.sc,n=4,R=n*step,cr=depth(G.fresh,G.kept,G.known),r=rng(400+i);
+    g.save();ell(G.cx,G.cy,G.rx+R+step*.6,G.ry+(R+step*.6)*.42);g.clip();g.fillStyle=ground;g.fillRect(0,yFar,W,H);soft(G.cx,G.cy,G.rx+R,G.ry+R*.42,P.light,night?.04:.3);g.restore();
+    for(let k=1;k<=n;k++){const rx=G.rx+k*step,ry=G.ry+k*step*.42,a=(.04+.2*cr)*(1-.1*k);
+      if(cr<.5){const len=(20+cr*160)*G.sc;g.setLineDash([len*(.5+r()),(1-cr)*46*G.sc*(.4+r())]);g.lineDashOffset=r()*200}
+      g.lineWidth=.6+.8*G.sc;g.strokeStyle=rgba(P.shade,a);ell(G.cx,G.cy,rx,ry);g.stroke();
+      g.strokeStyle=rgba(P.rim,(night?.12:.6)*(a/.2));ell(G.cx,G.cy+g.lineWidth+.4,rx,ry);g.stroke();g.setLineDash([])}});
+  // Moss: a collar at every foot; let go, it leaves the collar and takes the gravel (GDN-004).
+  const mossFill=[0,1].map(d=>{const m=g.createLinearGradient(0,yFar,0,yFloor);m.addColorStop(0,mix(mix(P.moss0,P.haze,.35),P.leafOld,d*.12));m.addColorStop(.4,mix(P.moss0,P.moss1,d*.6));m.addColorStop(1,mix(P.moss1,P.leafOld,d*.45));return m});
+  const blobs=[];
+  const moss=(x,y,rx,ry,seed,dark)=>{y=Math.min(y,yFloor-14-ry*1.25);const r=rng(seed),n=17,pts=[];
+    for(let i=0;i<n;i++){const t=i/n*6.2832,k=.7+r()*.5;pts.push([x+Math.cos(t)*rx*k,y+Math.sin(t)*ry*k])}blobs.push({pts,dark,x,y,rx,ry})};
+  const mpath=pts=>{const n=pts.length;g.beginPath();g.moveTo((pts[0][0]+pts[n-1][0])/2,(pts[0][1]+pts[n-1][1])/2);
+    for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()};
+  const byDepth=[...L.stones].sort((a,b)=>a.z-b.z);
+  for(const s of byDepth){
+    if(s.f[2]+s.f[3]*1.6>.03){const rx=s.w*(.9+2.3*s.f[2]+4.6*s.f[3]),ry=rx*(.2+.16*s.z);moss(s.x+s.w*.25*(s.seed%2?1:-1),s.y+ry*.2,rx,ry,s.seed,s.f[3]>.3?1:0);
+      if(s.f[3]>.3)for(let k=0;k<3;k++){const r=rng(s.seed+k+3);moss(s.x+(r()-.5)*rx*2.9,s.y+(r()-.2)*ry*2.4,rx*(.16+r()*.2),ry*(.2+r()*.2),s.seed+k*7,1)}}
+    moss(s.x,s.y+s.w*.03,s.w*.78,s.w*(.13+.07*s.z),s.seed+1,0);
+  }
+  blobs.sort((a,b)=>a.dark-b.dark);
+  g.fillStyle=rgba(P.shade,night?.4:.17);for(const b of blobs){g.save();g.translate(1.5,2.6);mpath(b.pts);g.fill();g.restore()}
+  for(const b of blobs){mpath(b.pts);g.fillStyle=mossFill[b.dark];g.fill()}
+  for(const b of blobs)if(b.rx>60){g.save();mpath(b.pts);g.clip();soft(b.x-b.rx*.3,b.y-b.ry*.5,b.rx*.7,b.ry*.45,night?P.leafNew:mix(P.moss0,P.paper,.45),night?.12:.32);g.restore()}
+  // Stones: one light for all of them, the foot sunk into moss (GDN-013).
+  for(const s of byDepth){
+    const {A,B,C,D,E,F,M,M2,N}=s.shape,{x,y,w,h}=s,wild=clamp(s.f[2]*.7+s.f[3]*1.5),all=[A,B,C,D,E,F];
+    soft(x+w*.55,y+1,w*1.25,w*.2,P.shade,night?.55:.3);
+    const lit=mix(P.stone0,P.paper,night?0:.25);
+    poly(all);g.fillStyle=mix(P.stone1,P.shade,night?.25:.3);g.fill();
+    poly([A,B,C,M,N]);{const l=g.createLinearGradient(0,y-h,0,y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,.6));g.fillStyle=l;g.fill()}
+    poly([C,D,M2,M]);g.fillStyle=mix(P.stone0,P.stone1,night?.3:.38);g.fill();
+    g.strokeStyle=rgba(P.shade,night?.35:.13);g.lineWidth=.8;g.beginPath();g.moveTo(M[0],M[1]);g.lineTo(N[0],N[1]);g.moveTo(M2[0],M2[1]);g.lineTo(E[0]-w*.08,E[1]+h*.12);g.stroke();
+    if(wild>.05){g.save();poly(all);g.clip();
+      const top=y-h*clamp(wild*.95,0,.9),m=g.createLinearGradient(0,top,0,y);m.addColorStop(0,rgba(P.moss1,0));m.addColorStop(.55,rgba(mix(P.moss1,P.leafOld,.3),.8*clamp(wild*1.6)));m.addColorStop(1,rgba(mix(P.moss1,P.leafOld,.45),.95));
+      g.fillStyle=m;g.fillRect(x-w,top,w*2,h);
+      if(s.f[3]>.25)soft(s.top[0],y-h,w*.5,h*.3,mix(P.moss0,P.moss1,.5),.85*clamp(s.f[3]*1.5));g.restore()}
+    const edge=night?.35:.7*s.f[0];
+    if(night||s.f[0]>.3){g.strokeStyle=rgba(P.rim,edge);g.lineWidth=1;g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.lineTo(D[0],D[1]);g.stroke()}
+  }
+  // Air between here and the wall.
+  {const a=g.createLinearGradient(0,yWall,0,Y(.3));a.addColorStop(0,rgba(P.haze,night?.3:.34));a.addColorStop(1,rgba(P.haze,0));g.fillStyle=a;g.fillRect(0,yWall-11,W,Y(.3)-yWall+11)}
+  // The chosen stone says its name (GDN-014).
+  if(selected){const [tx,ty]=selected.top,ly=Math.max(eave+34,ty-34),size=narrow?22:14;
+    g.strokeStyle=rgba(P.ink,.7);g.lineWidth=1;g.beginPath();g.moveTo(tx,ty-5);g.lineTo(tx,ly+size*.9);g.stroke();
+    g.font='500 '+size+'px "Noto Sans JP","Hiragino Sans",system-ui,sans-serif';
+    const tw=g.measureText(selected.topic.name).width+size*1.6,bx=clamp(tx-tw/2,6,W-tw-6);
+    g.fillStyle=rgba(P.paper,.94);g.beginPath();g.roundRect(bx,ly-size*.85,tw,size*1.7,size*.85);g.fill();g.strokeStyle=rgba(P.ink,.3);g.stroke();
+    g.fillStyle=P.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(selected.topic.name,bx+tw/2,ly+1)}
+  // The veranda: eave above, boards below.
+  {const e=g.createLinearGradient(0,0,0,eave+26);e.addColorStop(0,P.room);e.addColorStop(eave/(eave+26),P.room);e.addColorStop(1,rgba(P.room,0));g.fillStyle=e;g.fillRect(0,0,W,eave+26)}
+  {const f=g.createLinearGradient(0,yFloor,0,H);f.addColorStop(0,P.floor0);f.addColorStop(1,P.floor1);g.fillStyle=f;g.fillRect(0,yFloor,W,H-yFloor);
+    g.fillStyle=rgba(P.shade,night?.6:.3);g.fillRect(0,yFloor-5,W,5);g.fillStyle=rgba(P.rim,night?.1:.35);g.fillRect(0,yFloor,W,1.2);
+    g.strokeStyle=rgba(P.shade,night?.5:.2);g.lineWidth=1;for(let i=1;i<3;i++){const y=yFloor+(H-yFloor)*i/3*1.05;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+}
+
+const css=`
+:host{display:block}
+.garden{box-sizing:border-box;width:100%;max-width:1184px;margin:0 auto 2rem;padding:16px var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui)}
+.garden *{box-sizing:border-box}
+.garden-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px}
+.garden-head h2{margin:0;font:500 20px/1.4 var(--vv-sans,system-ui)}
+.garden-head p{margin:0;font-size:12px;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
+.garden .garden-full{margin-left:auto;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--vv-subtle);align-self:center;cursor:pointer}
+.garden .garden-full:hover{background:var(--vv-field)}
+.garden-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.garden-stage{position:relative;width:100%;margin:0 auto;aspect-ratio:var(--aspect,1316/740);border-radius:6px;overflow:hidden;background:var(--vv-field)}
+.garden-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.garden-stones{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.garden-stones button{position:absolute;min-width:24px;min-height:24px;padding:0;border:0;border-radius:6px;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-100%)}
+.garden-stones button:focus-visible,.garden .garden-full:focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
+.garden-note{margin:10px 0 0;min-height:1.6em;font-size:13px;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
+.garden-note b{margin-right:8px;color:var(--vv-ink);font-weight:600}
+.garden-key{margin:4px 0 0;font-size:12px;color:var(--vv-subtle)}
+.garden-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--vv-paper);overflow:hidden;overscroll-behavior:contain}
+.garden-expanded::backdrop{background:var(--vv-paper)}
+.garden.big{display:flex;flex-direction:column;justify-content:center;max-width:none;height:100dvh;margin:0;overflow:hidden;background:var(--vv-paper);padding:max(12px,env(safe-area-inset-top)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-left))}
+.garden.big .garden-stage{width:min(100%,calc((100dvh - 190px)*var(--ratio,1.778)))}
+@media(forced-colors:active){.garden-stones button:focus-visible{outline-color:Highlight}}
+`;
+
+// landscape: the map snapshot (pages and topic tags). facts: update times by page id, or null
+// when that snapshot could not be read — the stones are still drawn, without their state.
+export function mountGarden(panel,{landscape,facts},{signal,lifecycle,now=Date.now()}={}){
+  const doc=panel.ownerDocument,view=doc.defaultView;
+  const host=doc.createElement('section');host.id='vivia-garden';host.setAttribute('aria-label','庭');
+  const root=host.attachShadow({mode:'open'});
+  panel.replaceChildren(host);
+  const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+  const style=el('style','',css),wrap=el('section','garden'),head=el('header','garden-head'),total=el('p'),full=el('button','garden-full');
+  const stage=el('div','garden-stage'),canvas=el('canvas'),list=el('ul','garden-stones'),note=el('p','garden-note'),key=el('p','garden-key');
+  const expanded=el('dialog','garden-expanded');expanded.setAttribute('aria-label','庭の全画面表示');
+  full.type='button';canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');
+  head.append(el('h2','','庭'),total,full);stage.append(canvas,list);wrap.append(head,stage,note,key);root.replaceChildren(style,wrap,expanded);
+
+  const topics=gardenTopics(landscape,facts,now),totals=stageTotals(topics),known=totals.some(Boolean);
+  total.textContent=topics.length+'の石'+(known?' · '+STAGES.map((label,i)=>label+' '+totals[i]).join(' · '):' · 更新日時を読めないため、手入れの状態は描いていません');
+  key.textContent='石は地図のトピック、大きさはページ数。砂紋は手入れの新しさ、苔は手が離れた時間を表します。日数は今この時点から数えます。';
+  if(!topics.length){stage.remove();note.textContent='地図のトピックがありません。';return}
+  const prompt='石を選ぶと、トピックとページ数を表示します。';
+  let L=null,narrow=null,chosen=null;
+  const describe=topic=>topic.pages+'ページ'+(topic.pages>topic.unknown?'　'+STAGES.map((label,i)=>label+' '+topic.c[i]).join('・'):'')+(topic.unknown?'　更新日時不明 '+topic.unknown:'');
+  function say(){
+    const stone=L.stones.find(s=>s.topic.name===chosen);
+    if(stone)note.replaceChildren(el('b','',stone.topic.name),describe(stone.topic));else note.textContent=prompt;
+    for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===chosen));
+    return stone;
+  }
+  function paint(){
+    const box=stage.getBoundingClientRect();if(!box.width||!L)return;
+    const {W,H}=L.frame,ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    const g=canvas.getContext('2d');g.setTransform(width/W,0,0,width/W,0,0);g.clearRect(0,0,W,H);
+    drawGarden(g,L,{night:doc.documentElement.dataset.appearance==='dark',selected:say()??null});
+  }
+  // The composition is fixed for a width class; only a change of class lays the stones again.
+  function compose(){
+    const next=wrap.getBoundingClientRect().width<620&&!wrap.classList.contains('big');
+    if(next!==narrow||!L){
+      narrow=next;L=layout(topics,narrow);const {W,H}=L.frame;
+      stage.style.setProperty('--aspect',W+'/'+H);wrap.style.setProperty('--ratio',String(W/H));
+      // Larger topics first for reading order; nearer stones on top for pointing.
+      list.replaceChildren(...[...L.stones].sort((a,b)=>b.topic.pages-a.topic.pages).map(s=>{
+        const item=el('li'),button=el('button','',s.topic.name+'、'+describe(s.topic));
+        button.type='button';button.dataset.topic=s.topic.name;button.title=s.topic.name;
+        button.style.cssText='left:'+(s.x/W*100)+'%;top:'+(s.y/H*100)+'%;width:'+(s.w*1.2/W*100)+'%;height:'+(s.h/H*100)+'%;z-index:'+Math.round(s.z*100);
+        item.append(button);return item}));
+    }
+    paint();
+  }
+  list.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button)return;
+    chosen=chosen===button.dataset.topic?null:button.dataset.topic;paint();
+  },{signal});
+  const observer=new view.ResizeObserver(compose);observer.observe(wrap);
+  signal?.addEventListener('abort',()=>observer.disconnect(),{once:true});
+  view.addEventListener('vivia-appearance-change',paint,{signal});
+  bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange:compose});
+  compose();
+}
