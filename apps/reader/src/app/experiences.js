@@ -67,7 +67,7 @@ export const EXPERIENCES=freeze([
   }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata1'),strata,
+  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata2'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
