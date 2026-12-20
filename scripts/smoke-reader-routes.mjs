@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,10);
+      assert.equal((await tabs()).length,11);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,7);
+      assert.equal((await tabs()).length,8);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -122,7 +122,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,7);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,8);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -135,7 +135,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:10,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:8,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -213,6 +213,60 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
       console.log('READER_ZUKAN '+JSON.stringify({width,pages,batch:120,order:true,sort:true,columns:true,persisted:true,reset:true}));
+    }finally{await page.close()}
+  }
+  // 庭 sets one stone for each map topic; it is the same view by day and by night.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#garden');await ready(page,entry('garden'));
+      const garden=page.locator('#vivia-garden'),stones=garden.locator('.garden-stones button'),note=garden.locator('.garden-note');
+      await stones.first().waitFor({state:'attached'});
+      const count=await stones.count(),total=await garden.locator('.garden-head p').textContent();
+      assert.ok(count>0);assert.match(total,new RegExp('^'+count+'の石 · 3日以内 \\d+ · 21日以内 \\d+ · 90日以内 \\d+ · それ以前 \\d+$'));
+      // The scene is painted: the canvas holds more than one colour.
+      const paint=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-garden').shadowRoot.querySelector('canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;
+        const seen=new Set();for(let i=0;i<d.length;i+=4*997)seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);return {colours:seen.size,middle:[...g.getImageData(c.width>>1,c.height>>1,1,1).data].join(',')}});
+      const day=await paint();assert.ok(day.colours>20,'Garden canvas is painted');
+      // A stone names itself only when chosen, in figures; choosing it again withdraws the name.
+      assert.match(await note.textContent(),/^石を選ぶと/);
+      const first=stones.first(),name=await first.getAttribute('data-topic');
+      await first.click({force:true});
+      assert.ok((await note.textContent()).startsWith(name));
+      assert.match(await note.textContent(),/\d+ページ　3日以内 \d+・21日以内 \d+・90日以内 \d+・それ以前 \d+/);
+      assert.equal(await first.getAttribute('aria-pressed'),'true');assert.equal(await garden.locator('button[aria-pressed=true]').count(),1);
+      // Night is the same garden, darker: the tab, the view and the choice are kept.
+      await page.evaluate(()=>{window.__garden=document.querySelector('#vivia-garden')});
+      await page.locator('[data-environment-choice=night]').click();
+      await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');
+      assert.equal(await page.evaluate(()=>location.hash),'#garden');
+      assert.ok(await page.evaluate(()=>window.__garden===document.querySelector('#vivia-garden')));
+      assert.equal(await first.getAttribute('aria-pressed'),'true');
+      assert.notEqual((await paint()).middle,day.middle);
+      await page.locator('[data-environment-choice=day]').click();
+      await page.waitForFunction(()=>document.documentElement.dataset.appearance==='light');
+      await first.click({force:true});assert.match(await note.textContent(),/^石を選ぶと/);
+      // Full screen keeps the same scene.
+      const full=garden.locator('.garden-full');
+      await full.click();await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-garden').shadowRoot.querySelector('dialog[open]'));
+      assert.equal(await page.evaluate(()=>window.__garden.shadowRoot.querySelectorAll('.garden-stones button').length),count);
+      await page.evaluate(()=>window.__garden.shadowRoot.querySelector('.garden-full').click());
+      await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-garden').shadowRoot.querySelector('dialog[open]'));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_GARDEN '+JSON.stringify({width,stones:count,chosen:true,night:true,fullscreen:true}));
+    }finally{await page.close()}
+  }
+  // Without the update times the stones are still set, and the view says the state is not drawn.
+  {
+    const {page,errors}=await createPage(1440);
+    try{
+      await page.route('**/data/strata.json*',route=>route.fulfill({status:404,body:''}));
+      await page.goto(base+'/#garden');await ready(page,entry('garden'));
+      const garden=page.locator('#vivia-garden');await garden.locator('.garden-stones button').first().waitFor({state:'attached'});
+      assert.match(await garden.locator('.garden-head p').textContent(),/更新日時を読めないため/);
+      assert.ok(await garden.locator('.garden-stones button').count()>0);assert.deepEqual(errors,[]);
+      console.log('READER_GARDEN_NO_TIMES '+JSON.stringify({stones:true,stated:true}));
     }finally{await page.close()}
   }
   // Without the facts index 堆層 still draws its layers, with links only as texture.

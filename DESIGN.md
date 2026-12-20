@@ -333,9 +333,9 @@ Applies VDS-MOT-001/002 and Ambient Temporality (VDS-MOT-101–108). The three l
 
 Checked with a controlled clock at 0, 5, 30, 180 and 600 s at 1440 and 390 px, and with reduced motion: 87 of 250 specks visible at first, 149 at 30 s, all by 75 s; a meteor was observed at 1440 and 390 px and none with reduced motion; screenshots were compared by eye at 1440 px only. Not reviewed: real-time viewing over minutes, the veil's visibility on real displays, contrast of the tinted field at the edges of the night by measurement, 768 px, screen readers, forced colours.
 
-## 庭 — tended land (design candidate, not implemented)
+## 庭 — tended land (candidate)
 
-No 庭 view exists in the Reader. This section records the rules agreed in design review so that an implementation starts from them; it describes no deployed behaviour. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002.
+The rules below were agreed in design review and the 庭 view follows them; what was built is described under Implementation. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002.
 
 Concept: neither city nor wilderness but 里 — ground that a hand keeps tending, continuous with ground the hand has left and that is returning. The form is a dry garden (枯山水) seen from the veranda. One stone stands for one map topic (`tags` in `data/landscape.json`).
 
@@ -368,4 +368,18 @@ Reading and motion
 
 Known tension: the collar of GDN-004 means moss is not purely a sign of neglect (GDN-001). It is kept because a stone without it reads as laid on the gravel rather than set in it.
 
-Basis: static mock-ups at 1440 px compared by eye — the real data of 2026-12-20 (every page within 21 days, so no moss beyond the collars) and a simulated neglected state, day and night. Not designed or reviewed: the empty ground of GDN-008 by measurement, 390 px and 768 px compositions, motion, contrast by measurement, keyboard and screen-reader reading, forced colours.
+### 庭 — implementation
+
+A tab shared by day and night (`#garden`), after 霧 and before 書架: like 試読 it stays when the environment changes, and night is the same garden darker (GDN-012).
+
+- **Data.** Topics and their pages from `tags` in `data/landscape.json`; each page's last update from `data/strata.json`. A page in several topics is counted in each. The update times are optional: without them the stones are set, the rake lines are drawn at a neutral depth, no moss leaves the collars, and the heading says the state is not drawn. A page with no published update time is counted as unknown, in no stage.
+- **Time.** Days are counted from the moment the view is mounted (GDN-002); the picture does not advance while it stays open.
+- **Composition.** `garden/model.js` fixes it from topic names and page counts alone (GDN-003, GDN-009): groups of 7·5·3·5·3·7·3·3 for the present 36 topics, the topic with most pages leading each group. Two compositions exist, one at 620 px of view width and above (1316×740) and one below (700×860); changing class lays the stones again, otherwise a resize only rescales.
+- **Reading (GDN-014).** Each stone is a button over the canvas, in order of page count, labelled with the topic name and its figures. Choosing one shows its name on the scene and the figures below; choosing it again withdraws them. The canvas itself is hidden from assistive technology.
+- **Full screen.** The shared `fullscreen.js`; the scene is moved, not rebuilt.
+- **Motion (GDN-015).** None.
+- **Colour.** The scene's colours are fixed values in `garden/index.js`, mixed from the three minerals, paper and ink; the surrounding text uses the Reader tokens. Contrast was not measured.
+
+Observed on the staged site at 1440×900 and 390×844, day and night: 36 stones, a painted canvas, choosing and withdrawing a stone, the view and the choice kept across the environment change, full screen entered and left, the missing-update-times case, no page errors. The empty ground of GDN-008 is checked only as "no stone within 5% of the width around 45%, nearer than depth 0.2" at the wide composition.
+
+Basis: static mock-ups at 1440 px compared by eye — the real data of 2026-12-20 (every page within 21 days, so no moss beyond the collars) and a simulated neglected state, day and night. Not designed or reviewed: the empty ground of GDN-008 by measurement of the space between stones, the 390 px composition by design review (it is a scaled rearrangement, compared by eye once), 768 px, motion, contrast by measurement, screen readers, forced colours, touch devices, small far stones as pointing targets.
