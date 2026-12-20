@@ -101,6 +101,10 @@
       {
         "sourceSpecifier": "../../data/passages.js",
         "publishedSpecifier": "./passages.js"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/index.js?v=r04d2b2",
+        "publishedSpecifier": "./fullscreen.js?v=r04d2b2"
       }
     ],
     "apps/reader/src/experiences/rail/index.js": [
@@ -549,8 +553,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -637,16 +641,16 @@
         "publishedSpecifier": "./rain.js?v=vds030-r04e2a-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1",
-        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1"
+        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1",
+        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1"
       },
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2",
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2"
       },
       {
-        "sourceSpecifier": "../experiences/sky/index.js?v=sky5",
-        "publishedSpecifier": "./sky.js?v=sky5"
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky6",
+        "publishedSpecifier": "./sky.js?v=sky6"
       },
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
@@ -663,6 +667,10 @@
       {
         "sourceSpecifier": "./model.js?v=sky5",
         "publishedSpecifier": "./sky-model.js?v=sky5"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/index.js?v=r04d2b2",
+        "publishedSpecifier": "./fullscreen.js?v=r04d2b2"
       }
     ],
     "apps/reader/src/experiences/fog/index.js": [
