@@ -77,7 +77,10 @@
     "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
     "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js",
     "editorial/landscape-history.json": "data/landscape-history.json",
-    "editorial/railway-history.json": "data/railway-history.json"
+    "editorial/railway-history.json": "data/railway-history.json",
+    "apps/reader/src/experiences/corridor/index.js": "corridor.js",
+    "apps/reader/src/experiences/corridor/model.js": "corridor-model.js",
+    "apps/reader/src/experiences/corridor/style.css": "corridor.css"
   },
   "trees": [
     {
@@ -575,8 +578,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3-corridor1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3-corridor1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c2",
@@ -685,6 +688,10 @@
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
         "publishedSpecifier": "./fog.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "../experiences/corridor/index.js?v=corridor1",
+        "publishedSpecifier": "./corridor.js?v=corridor1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -749,6 +756,12 @@
       {
         "sourceSpecifier": "./volume-model.js?v=situated2",
         "publishedSpecifier": "./fog-volume-model.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/corridor/index.js": [
+      {
+        "sourceSpecifier": "./model.js?v=corridor1",
+        "publishedSpecifier": "./corridor-model.js?v=corridor1"
       }
     ]
   }

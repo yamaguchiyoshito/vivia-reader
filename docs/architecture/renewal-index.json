@@ -159,6 +159,20 @@
       "scope": [
         "apps/reader/"
       ]
+    },
+    {
+      "id": "REN-CORRIDOR",
+      "path": "docs/architecture/corridor.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-PLAN",
+        "REN-ENG",
+        "REN-DOC"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/corridor/"
+      ]
     }
   ]
 }

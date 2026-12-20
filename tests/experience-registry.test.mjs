@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
-const expected=['shidoku','rail','map','strata','wandering','rain','ripple','shoreline','sky','fog','shoka','trail','islands','discovery','observe'];
+const expected=['shidoku','rail','map','strata','wandering','corridor','rain','ripple','shoreline','sky','fog','shoka','trail','islands','discovery','observe'];
 const get=id=>EXPERIENCES.find(e=>e.id===id);
 test('registry owns exact public routes, labels, aliases, retry policy and generated static markup',()=>{
   assert.deepEqual(EXPERIENCES.map(e=>e.id),expected);
@@ -24,7 +24,7 @@ test('registry owns exact public routes, labels, aliases, retry policy and gener
 test('registry plans share the intended data dependencies',()=>{
   assert.equal(get('trail').data,get('discovery').data);assert.equal(get('trail').data,get('islands').data);
   assert.equal(get('wandering').data,get('shoreline').data);
-  assert.equal(get('sky').data,get('shidoku').data);assert.equal(get('fog').data,get('shidoku').data);
+  assert.equal(get('corridor').data,get('shidoku').data);assert.equal(get('sky').data,get('shidoku').data);assert.equal(get('fog').data,get('shidoku').data);
   assert.equal(get('map').data,get('rain').data);assert.deepEqual([...get('rail').data.sources],['railway','shelf','catalog']);
   assert.deepEqual([...get('strata').data.sources],['shelf','railway','strata','catalog']);assert.equal(get('strata').environment,'day');
   assert.deepEqual(get('ripple').data.sources,['seeds','seeds-fallback']);
@@ -72,7 +72,7 @@ test('module errors require a fresh document while data failures retain existing
 test('diurnal navigation is a partition with shared reading and independent appearance',async()=>{
   const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
   assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','strata','shoka','trail','islands','discovery','observe']);
-  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','shoreline','sky','fog']);
+  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','corridor','rain','ripple','shoreline','sky','fog']);
   assert.equal(environmentFor(get('shoreline'),'day'),'night');
   assert.equal(environmentFor(get('map'),'night'),'day');
   assert.equal(environmentFor(get('shidoku'),'night'),'night');
@@ -86,3 +86,4 @@ test('diurnal navigation is a partition with shared reading and independent appe
   assert.equal(appearanceFor('day','dark'),'dark');
   assert.equal(appearanceFor('night','light'),'light');
 });
+

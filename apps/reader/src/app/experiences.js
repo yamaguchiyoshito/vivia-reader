@@ -71,6 +71,8 @@ export const EXPERIENCES=freeze([
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
+  experience('corridor','回廊','night',()=>import('../experiences/corridor/index.js?v=corridor1'),catalog,
+    (m,panel,pages,ctx)=>m.mountCorridor(panel,pages,ctx)),
   experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1'),seeds,
@@ -131,3 +133,4 @@ export async function mountExperience(entry,panel,signal,resumeId,context){
   if(signal.aborted)return;
   return entry.mount(module,panel,data,{...context,signal,resumeId});
 }
+
