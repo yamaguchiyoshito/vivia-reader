@@ -260,6 +260,22 @@ A section below the rail overview lists how the rail changed between recorded sy
 
 Observed at 390 and 1440px with the three records available on 2026-12-20, in day appearance and (1440px) dark appearance, and with a synthetic 60-record history that includes a drop in stations: no page overflow, no page errors, no failed requests, keyboard selection works. Not reviewed: 768px, a record with many changes, forced colours, a screen reader, touch.
 
+## 堆層 — strata (candidate)
+
+Adoption basis: the 堆層 script of the vivia. project (`scrapbox.io/vivia/custom-scripts`, `strata.js`), ported with its layout, colours and timings; VDS names 堆層 among the existing motifs that the world-continuity foundation does not replace. Rules consulted in VDS 0.20.0: VDS-COL-001/003/004 and VDS-MOT-001/002.
+
+A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down by creation time (Japan time), newest on top. A gap of 90 minutes or more starts a new layer; at the fine scale a gap of 15 minutes does. Three display scales share one selection: 広域 draws the 90-minute layers as one continuous section, with layer height `22 + 9·√pages` px and a seam whose darkness grows with the gap; 標準 and 細部 separate the layers and state the gap in words. The right pane lists the pages of the section or of the selected layer with their times; choosing a time or a layer keeps the chosen item at the same screen position.
+
+- **Data.** Creation time from `data/shelf.json`, links from `data/railway.json`, and two facts per page from `data/strata.json` (see pipeline architecture). No body text is published for this view. A page with no published facts yet has veins only.
+- **Texture (section scale, decorative, `aria-hidden`).** A grain marks a page that embeds an image; a line marks a run of three or more consecutive one-sentence pages; a vein marks a link, with a trunk where one target is linked from several pages of the layer. When the selected page has exactly one link target that other pages also link to, that target's veins are drawn in the foil colour. Texture carries no information that is not also in the list and the linked pages (VDS-COL-003).
+- **Colour (VDS-COL-001).** Three fixed mineral hues `#809886`, `#b29d75`, `#849ba0` cycle by layer index to separate neighbouring layers; they mean nothing else. The foil `#ab792e` (mixed 65% into ink) marks the shared reference. All are mixed into `--vv-paper`; text stays on the Reader's ink and subtle tokens. Contrast of the drifting titles on the mineral faces was not measured (VDS-COL-004 unverified).
+- **Motion (VDS-MOT-001/002).** Changing the scale moves the existing bands to their new place in 340 ms as an aid to understanding. At the section scale up to three titles surface in the visible layers, one change every 2 s with a 550 ms fade, chosen so that every visible layer and page is visited before a repeat; this is ambience. It stops with reduced motion, a hidden page, an offscreen view, a suspended tab, and with the `題名を浮かべる` checkbox, which the source script does not have and which was added for VDS-MOT-002. Nothing is lost when it stops: every title is in the list.
+- **Links.** A reviewed article opens in 試読 (`#shidoku/<id>`); every other page opens its public Cosense page in a new tab, marked `↗`.
+- **Memory.** The scale, the selection and the drift setting are kept in page memory only; nothing is stored or sent.
+- **Differences from the source script.** Facts are precomputed by the library sync instead of being fetched per page in the browser; there is no hover preview card; the summary is a line beside the heading.
+
+Not verified: the published page, forced colours, screen readers, touch devices, and whether the texture reads as intended once all facts are present over time.
+
 ## 星空 and 試読 — full screen
 
 Both views expand through the shared `fullscreen.js` used by 波紋 and 波際: the native Fullscreen API first, a viewport dialog where it is unavailable. The same icon button toggles it, with the labels 全画面表示 / 全画面を解除; Escape leaves; leaving the tab leaves it too.

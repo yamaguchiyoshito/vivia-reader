@@ -17,6 +17,8 @@
     "apps/reader/src/experiences/observe/index.js": "observe.js",
     "apps/reader/src/experiences/rail/index.js": "rail.js",
     "apps/reader/src/experiences/rail/history.js": "rail-history.js",
+    "apps/reader/src/experiences/strata/index.js": "strata.js",
+    "apps/reader/src/experiences/strata/model.js": "strata-model.js",
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
     "apps/reader/src/experiences/ripple/index.js": "ripple.js",
@@ -86,7 +88,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|railway|shelf|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|railway|shelf|strata|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -121,6 +123,16 @@
       {
         "sourceSpecifier": "./history.js?v=history2",
         "publishedSpecifier": "./rail-history.js?v=history2"
+      }
+    ],
+    "apps/reader/src/experiences/strata/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=strata1",
+        "publishedSpecifier": "./strata-model.js?v=strata1"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
@@ -559,8 +571,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -649,6 +661,14 @@
       {
         "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1",
         "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1"
+      },
+      {
+        "sourceSpecifier": "../experiences/strata/index.js?v=strata1",
+        "publishedSpecifier": "./strata.js?v=strata1"
+      },
+      {
+        "sourceSpecifier": "../experiences/strata/model.js?v=strata1",
+        "publishedSpecifier": "./strata-model.js?v=strata1"
       },
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2",
