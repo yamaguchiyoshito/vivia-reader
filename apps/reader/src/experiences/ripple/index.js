@@ -8,6 +8,7 @@ import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpac
 import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
 import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120-diurnal2';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
+import {cutupPrompt} from './model/cutup.js?v=cutup1';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}
@@ -51,6 +52,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .trace button:hover{background:#DCE4D4}.trace small{display:block;color:var(--muted);font:12px/1.5 var(--sans)}
 .dialog .clear{margin-top:12px;font:13px var(--sans);color:var(--muted);background:none;border:0;min-height:44px;cursor:pointer;text-decoration:underline}.dialog .clear:disabled{opacity:.45}
 .dialog a{color:var(--muted);text-underline-offset:3px}
+.dialog #cutup-status{margin:0}.dialog #cutup-status:empty{display:none}
+.dialog textarea{display:block;box-sizing:border-box;width:100%;height:160px;margin-top:8px;padding:8px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--ink);font:13px/1.6 var(--sans)}
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:540px){.controls{top:10px;right:10px}.hint{left:12px;top:21px;font-size:11px}.word{max-width:min(340px,calc(78% - 14px));padding:6px 8px}.near{font-size:12px}.dialog{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -70,7 +73,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 :host-context([data-appearance=dark]) :focus-visible{outline-color:var(--vv-focus)}
 
 `;
-const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
+const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dialog><div id="scene"><div class="pond" id="pond" aria-label="池の水面"><canvas class="water" id="water" aria-hidden="true"></canvas><canvas class="disturbance-water" id="disturbance-water" aria-hidden="true"></canvas><button class="surface" id="surface" aria-label="水面に触れて新しい波紋を起こす"></button><canvas class="rings" id="rings" aria-hidden="true"></canvas><canvas class="disturbance-air" id="disturbance-air" aria-hidden="true"></canvas><div class="words" id="words"></div><div class="controls"><button class="icon" id="pause" aria-label="一時停止" title="一時停止"></button><button class="icon" id="memory" aria-label="余韻をたどる" title="余韻をたどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 12h12M9 17h6"/><circle cx="12" cy="21" r=".7"/></svg></button><button class="icon" id="full" aria-label="全画面表示" title="全画面表示"></button></div><div class="hint" id="hint">水面に、触れる。</div><div class="near" id="near" hidden><p class="full-title" id="full-title" hidden></p><div class="actions"><a id="source" target="_blank" rel="noopener noreferrer">記事を読む ↗</a><button id="release" aria-label="選んだ言葉を離す">閉じる</button></div><details id="reason"><summary>出典・つながり</summary><div id="why"></div></details></div><span class="sr" role="status" id="announce"></span></div><dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title">余韻</h2><button id="close" class="icon" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p>消えた言葉にも、もう一度触れられます。このページ内だけで最大42文保持します。未表示の候補も含みます。</p><div class="trace" id="trace"></div><button class="clear" id="cutup">カットアップ用プロンプトをコピー</button><p id="cutup-status" role="status"></p><textarea id="cutup-manual" readonly hidden aria-label="カットアップ用プロンプト"></textarea><button class="clear" id="clear">余韻を消去</button><p id="scope"></p><a href="https://github.com/yamaguchiyoshito/vivia-reader/blob/main/editorial/README.md" target="_blank" rel="noopener noreferrer">種子の収集規則 ↗</a></dialog></div>`;
 
 export function mountRipple(panel,index,signal,lifecycle){
  const frames=frameScheduler.client('ripple',signal,()=>lifecycle?.active!==false);
@@ -363,7 +366,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   if(n){
    n.paths=entry.paths;n.reason=entry.reason;touch(n);n.el.focus({preventScroll:true});
   }else{
-   $('announce').textContent='水面に配置できませんでした。余韻から元の記事を開けます。';
+   $('announce').textContent='水面に配置できませんでした。言葉は余韻に残っています。';
   }
  }
  function refreshHistory(){
@@ -373,12 +376,27 @@ export function mountRipple(panel,index,signal,lifecycle){
    b.append(element('small','',title(entry.id)+' · '+provenance(entry.fragment)));
    if(!entry.seen)b.append(element('small','','未表示の候補'));
    b.onclick=()=>restoreRecord(entry);
-   const link=element('a','','元記事 ↗');link.href=sourceURL(title(entry.id));link.target='_blank';link.rel='noopener noreferrer';link.style.fontSize='12px';
-   row.append(b,link);box.append(row);
+   row.append(b);box.append(row);
   }
   if(!history.size)box.append(element('p','','まだ余韻はありません。'));
-  $('clear').disabled=!history.size;
+  $('clear').disabled=!history.size;$('cutup').disabled=!history.size;
+  $('cutup-status').textContent='';$('cutup-manual').hidden=true;
  }
+ // The residue leaves only as fragments cut loose from their articles: no title, no URL, and an
+ // order drawn afresh at every copy. The Reader calls no model and sends or stores nothing; the
+ // words go to the observer's clipboard on this explicit action only.
+ async function copyCutup(){
+  const texts=[...history.values()].map(entry=>entry.fragment.text);if(!texts.length)return;
+  const prompt=cutupPrompt(texts),status=$('cutup-status'),manual=$('cutup-manual');
+  try{
+   await navigator.clipboard.writeText(prompt);
+   status.textContent='コピーしました（断片'+texts.length+'片、約'+prompt.length+'字）。ChatGPTに貼り付けてください。';manual.hidden=true;
+  }catch{
+   status.textContent='コピーできませんでした。下の文面を選択してコピーしてください。';
+   manual.value=prompt;manual.hidden=false;manual.focus();manual.select();
+  }
+ }
+ $('cutup').onclick=copyCutup;
  $('memory').onclick=()=>{refreshHistory();$('dialog').showModal();run()};
  $('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',run,{signal});
  $('clear').onclick=()=>{history.clear();refreshHistory()};

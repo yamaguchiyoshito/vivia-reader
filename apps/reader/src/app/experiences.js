@@ -26,6 +26,14 @@ const world=composed('world',['shelf','landscape','connections','catalog'],
 // trial-reading articles have a published body.
 const railSources=['railway','shelf','catalog'];
 const railway=plan(railSources,(ctx,signal)=>Promise.all(railSources.map(name=>ctx.snapshot(name,signal))));
+// 堆層 lays every shelf page down by creation time; links come from the rail index and the
+// two texture facts from the strata index. Reviewed articles open in 試読.
+const strataSources=['shelf','railway','strata','catalog'];
+const strata=plan(strataSources,async(ctx,signal)=>{
+  const [model,...data]=await Promise.all([loadModule(()=>import('../experiences/strata/model.js?v=strata1')),...strataSources.map(name=>ctx.snapshot(name,signal))]);
+  const [books,rail,index,catalog]=data;
+  return {records:model.strataRecords(books,rail,index),reviewed:new Set(catalog.map(page=>page.id))};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -57,14 +65,16 @@ export const EXPERIENCES=freeze([
   }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
+  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata1'),strata,
+    (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
   experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2'),seeds,
+  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
-  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky10'),catalog,
+  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky11'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),

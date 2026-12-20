@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,8);
+      assert.equal((await tabs()).length,9);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -135,7 +135,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:8,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:9,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -170,6 +170,51 @@ try{
       assert.equal(await past.isVisible(),true);
       assert.deepEqual(errors,[]);
       console.log('READER_RAIL '+JSON.stringify({networks:count,overview:true,entered:true,returned:true,missingRequests:0,historyRecords:records}));
+    }finally{await page.close()}
+  }
+  // 堆層 lays every shelf page down by creation time at three display scales.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
+      await page.goto(base+'/#strata');await ready(page,entry('strata'));
+      const strata=page.locator('#vivia-strata'),beds=strata.locator('.strata-bed'),rows=strata.locator('.strata-row'),scale=strata.locator('.strata-choices button');
+      await beds.first().waitFor();
+      const count=async()=>({beds:await beds.count(),rows:await rows.count()});
+      const section=await count(),pages=Number(/(\d+)ページ/.exec(await strata.locator('.strata-head p').textContent())[1]);
+      // The section shows the 90-minute layers as one face and lists every page beside it.
+      assert.ok(section.beds>1&&pages>section.beds);assert.equal(section.rows,pages);
+      assert.equal(await scale.nth(0).getAttribute('aria-pressed'),'true');
+      assert.equal(await strata.locator('.strata-seam').count(),section.beds-1);
+      assert.equal(await strata.locator('svg.strata-fabric').count(),section.beds);
+      // Texture never claims more than the published facts: grains and lines need a known page.
+      const texture=await strata.locator('svg.strata-fabric').evaluateAll(list=>list.map(svg=>({known:Number(svg.dataset.known),total:Number(svg.dataset.total),
+        marks:svg.querySelectorAll('.sf-grain,.sf-line').length})));
+      assert.ok(texture.every(t=>t.known<=t.total&&(t.known>0||t.marks===0)));
+      // Reduced motion (the smoke default) surfaces no drifting titles.
+      await page.waitForTimeout(1200);assert.equal(await strata.locator('.strata-float').count(),0);
+      assert.equal(await strata.locator('.strata-drift').isVisible(),false);
+      // Choosing a time in the list moves the selection without changing the scale.
+      const pin=rows.nth(3).locator('.strata-pin');await pin.click();
+      assert.equal(await pin.getAttribute('aria-pressed'),'true');
+      assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"]').count(),1);
+      const chosen=await rows.nth(3).locator('a').textContent();
+      assert.equal(await strata.locator('.strata-name a').textContent(),chosen);
+      // 標準: the same layers apart, with the selected layer's pages listed.
+      await scale.nth(1).click();const standard=await count();
+      assert.equal(standard.beds,section.beds);assert.ok(standard.rows>=1&&standard.rows<pages);
+      assert.equal(await strata.locator('.strata-gap').count(),section.beds-1);
+      assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"] + a').textContent(),chosen);
+      // 細部: a gap of fifteen minutes starts a new layer, so there are at least as many.
+      await scale.nth(2).click();const fine=await count();
+      assert.ok(fine.beds>=standard.beds);assert.equal(await scale.nth(2).getAttribute('aria-pressed'),'true');
+      // The scale and the selection are kept across a tab change.
+      await page.locator('#link-rail').click();await ready(page,entry('rail'));
+      await page.locator('#link-strata').click();await ready(page,entry('strata'));
+      assert.equal(await scale.nth(2).getAttribute('aria-pressed'),'true');assert.deepEqual(await count(),fine);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
+      console.log('READER_STRATA '+JSON.stringify({width,pages,layers:section.beds,fineLayers:fine.beds,scales:3,selectionKept:true,reducedTitles:0}));
     }finally{await page.close()}
   }
 

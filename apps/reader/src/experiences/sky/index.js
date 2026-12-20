@@ -168,7 +168,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       const on=moving()&&!panel.ownerDocument.hidden&&inView;
       if(on&&timer===null){
         clock.pause();clock.tick(performance.now());
-        timer=setInterval(()=>{clock.tick(performance.now());paint(skyState(clock.seconds));watchMeteor()},SKY_MOTION.updateIntervalMs);
+        // Each tick checks the conditions itself, so stopping never depends on a change event arriving.
+        timer=setInterval(()=>{if(!moving()){run();return}clock.tick(performance.now());paint(skyState(clock.seconds));watchMeteor()},SKY_MOTION.updateIntervalMs);
       }else if(!on&&timer!==null){clearInterval(timer);timer=null;clock.pause();endMeteor()}
       paint(held());
     }

@@ -34,7 +34,7 @@ function cosense(pages,{mutate}={}){
   return {get,calls,details:()=>calls.filter(c=>!c.includes('?')&&!c.includes('/search/')).map(c=>decodeURIComponent(c.split('/').at(-1)))};
 }
 const empty=()=>({state:null,shelf:null,connections:null,rail:null,history:{schemaVersion:1,entries:[]},railHistory:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
-const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
+const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,strata:result.strata,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
 const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now});
 
 test('first run builds shelf, cited connections, landscape history and reviewed article bodies',async()=>{
@@ -59,13 +59,27 @@ test('first run builds shelf, cited connections, landscape history and reviewed 
   assert.deepEqual(result.railHistory.entries,[{asOf:2000,stations:3,connected:3,sections:2,networks:[['時間の認識',3,2]],change:null}]);
   assert.deepEqual(api.details().sort(),['世界の余白','時間の認識','過去の認識'].sort());
   assert.equal(result.stats.articles.refreshed,1);
+  // 堆層 facts per page version: [updated, embeds an image, one short sentence].
+  assert.deepEqual(result.strata,{schemaVersion:1,facts:{[A]:[100,1,1],[B]:[100,0,1],[C]:[100,0,1]}});
+  assert.deepEqual(result.stats.strata,{known:3,decided:3,waiting:0});
+});
+
+test('堆層 facts wait for a later run beyond the per-run body limit',async()=>{
+  const pages=corpus(),first=await synchronizeLibrary(empty(),{...options(cosense(pages)),strataLimit:0});
+  // Bodies already read for the shelf, connections or articles are still used.
+  assert.deepEqual(first.stats.strata,{known:3,decided:3,waiting:0});
+  pages.set(D,{title:'存在しない頁',updated:300,lines:['新しい頁。'],descriptions:['存在しない頁','新しい頁。']});
+  const api=cosense(pages),held=await synchronizeLibrary(next(first,empty()),{...options(api,3000),strataLimit:0});
+  assert.equal(Object.hasOwn(held.strata.facts,D),false);assert.equal(held.stats.strata.waiting,1);
+  const later=await synchronizeLibrary(next(held,empty()),options(cosense(pages),4000));
+  assert.deepEqual(later.strata.facts[D],[300,0,1]);assert.equal(later.stats.strata.waiting,0);
 });
 
 test('unchanged pages are not fetched again and keep byte-identical output',async()=>{
   const pages=corpus(),first=await synchronizeLibrary(empty(),options(cosense(pages)));
   const api=cosense(pages),second=await synchronizeLibrary(next(first,empty()),options(api,3000));
   assert.deepEqual(api.details(),[]);
-  for(const key of ['state','shelf','connections','landscape','rail','history','railHistory'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
+  for(const key of ['state','shelf','connections','landscape','rail','strata','history','railHistory'])assert.equal(JSON.stringify(second[key]),JSON.stringify(first[key]));
   assert.deepEqual(second.articles,{});assert.equal(second.stats.articles.kept,1);assert.equal(second.stats.landscape.recorded,false);assert.equal(second.stats.rail.recorded,false);
 });
 
@@ -76,7 +90,9 @@ test('only changed sources, new link targets and new pages are fetched',async()=
   try{
     const api=cosense(pages),result=await synchronizeLibrary(previous,options(api,3000));
     // A is unchanged but its formerly unresolved link now has a target, so its lines are needed.
-    assert.deepEqual(api.details().sort(),['世界の余白','時間の認識'].sort());
+    // The new page is read once for its 堆層 facts; unchanged B keeps the facts it had.
+    assert.deepEqual(api.details().sort(),['世界の余白','時間の認識','存在しない頁'].sort());
+    assert.deepEqual(result.strata.facts[B],previous.strata.facts[B]);assert.deepEqual(result.strata.facts[D],[300,0,1]);
     assert.deepEqual(Object.keys(result.connections.edges[A]).sort(),[B,D]);
     assert.equal(result.connections.edges[A][D],null);
     assert.deepEqual(Object.keys(result.connections.edges[C]),[B]);
