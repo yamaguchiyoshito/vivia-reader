@@ -2,7 +2,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky7-situated2-rail3-read2-full1';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
@@ -18,7 +18,7 @@ const stored=readPreference();
 let environment=normalizeEnvironment(stored.environment);
 const last={day:null,night:null};
 const controls=[...document.querySelectorAll('[data-environment-choice]')];
-// The header menu holds only the fog's motion setting and is shown on the fog tab alone.
+// The header menu holds one motion setting, for the fog or for the sky, and is shown on those tabs alone.
 const appearanceSettings=document.getElementById('appearance-settings');
 const fogMotionChoice=document.getElementById('fog-motion-choice');
 const motionSubscribers=new Set();
@@ -29,6 +29,13 @@ context.fogMotion={
 };
 appearanceSettings.addEventListener('toggle',notifyMotion);
 fogMotionChoice.addEventListener('change',notifyMotion);
+const skyMotionChoice=document.getElementById('sky-motion-choice');
+const skyMotionSubscribers=new Set();
+context.skyMotion={
+  get state(){return {enabled:skyMotionChoice.checked}},
+  subscribe(fn){skyMotionSubscribers.add(fn);return ()=>skyMotionSubscribers.delete(fn)}
+};
+skyMotionChoice.addEventListener('change',()=>{for(const fn of skyMotionSubscribers)fn()});
 appearanceSettings.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&appearanceSettings.open){appearanceSettings.open=false;appearanceSettings.querySelector('summary').focus();notifyMotion()}
 });
@@ -60,7 +67,10 @@ function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
   const tab=entry.id;
   if(previousTab!==tab){appearanceSettings.open=false;notifyMotion();previousTab=tab}
-  appearanceSettings.hidden=tab!=='fog';
+  appearanceSettings.hidden=tab!=='fog'&&tab!=='sky';
+  appearanceSettings.querySelector('summary').textContent=tab==='sky'?'星空の設定':'霧の設定';
+  document.getElementById('fog-motion-setting').hidden=tab==='sky';
+  document.getElementById('sky-motion-setting').hidden=tab!=='sky';
   environment=environmentFor(entry,history.state?.viviaEnvironment??environment);
   if(entry.environment!=='shared')last[environment]=tab;
   if(alias||history.state?.viviaEnvironment!==environment){

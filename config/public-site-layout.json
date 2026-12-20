@@ -64,6 +64,7 @@
     "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
     "apps/reader/src/experiences/sky/index.js": "sky.js",
     "apps/reader/src/experiences/sky/model.js": "sky-model.js",
+    "apps/reader/src/experiences/sky/motion.js": "sky-motion.js",
     "apps/reader/src/experiences/sky/sky.css": "sky.css",
     "apps/reader/src/experiences/fog/index.js": "fog.js",
     "apps/reader/src/experiences/fog/model.js": "fog-model.js",
@@ -553,8 +554,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky7-situated2-rail3-read2-full1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky7-situated2-rail3-read2-full1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -649,8 +650,8 @@
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2"
       },
       {
-        "sourceSpecifier": "../experiences/sky/index.js?v=sky6",
-        "publishedSpecifier": "./sky.js?v=sky6"
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky7",
+        "publishedSpecifier": "./sky.js?v=sky7"
       },
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
@@ -667,6 +668,14 @@
       {
         "sourceSpecifier": "./model.js?v=sky5",
         "publishedSpecifier": "./sky-model.js?v=sky5"
+      },
+      {
+        "sourceSpecifier": "./motion.js?v=sky7",
+        "publishedSpecifier": "./sky-motion.js?v=sky7"
+      },
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
       {
         "sourceSpecifier": "../../runtime/fullscreen/index.js?v=r04d2b2",

@@ -211,7 +211,7 @@ Proposal source: [Diurnal Environment / Day–Night design rules](https://github
 - A passage that fails to load says so and offers `もう一度読み込む` (VDS-UIX-002).
 - Asking elsewhere: once a line is drawn, `分析用プロンプトをコピー` writes a prompt to the observer's clipboard for use in ChatGPT or any other reader. The Reader itself still calls no model, shows no generated interpretation and sends or stores nothing; the copy happens only on that explicit action, and if the clipboard is refused the same words are shown to copy by hand. The prompt carries the saved text of the connected articles with their source URLs, lists the observer's lines as provisional, names catalog links (with direction) as the only links, includes the hollow star when placed, and asks for what the text says, inference and hypothesis to be kept apart (VDS-PRI-002, VDS-WLD-007).
 - The reserved hollow star signifies a not-yet-articulated recognition; set it only by user action after two article selections. It stays a small hollow ring: it is not enlarged, lit or otherwise made to resemble the sixth point of B01-R1 (VDS-VIV-003). No naming, editing, completion, sharing, or save. The sky and its constellation are kept in the page's memory while the page stays open, so reading an article and coming back does not lose them (VDS-WLD-005, VDS-UIX-001). Reset, changing sky, reloading or closing the page erases the constellation; nothing is written to storage. Trial-reading links use the existing direct article route.
-- Fixed scene (no forced animation or adaptation delay). Dark field #101C16, material #192822, ink #F1EEE5, muted #B9C8AE, candidate #C6AC73. Reduced motion needs no alternate content; responsive grid changes only positions. Existing environment and appearance rules are unchanged.
+- Fixed composition: article stars, their titles and their places never move, dim or wait (no forced animation, no adaptation delay on anything that carries information). Motion is limited to the layers in “星空 — motion” below. Dark field #101C16, material #192822, ink #F1EEE5, muted #B9C8AE, candidate #C6AC73. Reduced motion needs no alternate content; responsive grid changes only positions. Existing environment and appearance rules are unchanged.
 
 
 ## 霧 — Situated Fog / revision 2 (candidate)
@@ -266,3 +266,26 @@ Both views expand through the shared `fullscreen.js` used by 波紋 and 波際: 
 - No new colour, type or motion. A failed switch is reported in the view's existing status line.
 
 Observed on the staged site at 1440×900 and 390×844, natively and with the dialog fallback forced: the scene fills the viewport, state is kept across entering, leaving and changing article, leaving the tab closes it, no page errors. Not reviewed: 768px, real iOS Safari (which lacks element fullscreen on iPhone and therefore uses the dialog), screen readers, forced colours.
+
+## 星空 — motion (candidate)
+
+Applies VDS-MOT-001/002 and Ambient Temporality (VDS-MOT-101–108). The three layers of VDS-MOT-102 are independent. The values live in `sky/motion.js` (`SKY_MOTION`) as candidates; they are not design-system tokens yet.
+
+| Layer | What changes | Time |
+| --- | --- | --- |
+| Response | The observer's dashed line grows from the earlier star to the later one | 320 ms |
+| Response | A catalog link, if any, is then drawn in the direction the catalog states: source to target, or outward from the middle when the two link each other | 480 ms |
+| Recognition | The candidate's dashed ring (and its dot, when the star is new to this sky) appears once | 1,200 ms after 800 ms |
+| Recognition | The stars of another sky appear; the sky itself is there at once | 300 ms |
+| Environment | Dark adaptation: decorative dust goes from 35% to all of it by rank, each speck over 8 s | 180 s |
+| Environment | Dust breathes in four groups, ±8% of its opacity, two-scale seeded noise | scales 47–113 s, not periods |
+| Environment | A veil crosses the field above the dust and below lines and stars | scales 240–420 s |
+| Hour | The field is tinted by at most 6% toward #668C7C away from 01:00 in Japan; the base colours are the deepest night | wall clock, not animation |
+
+- VDS-MOT-001: the state, the text for assistive technology and the candidate's wording are complete before any of this starts. Any input, redraw or resize ends the growth at its final form. Direction is carried by the existing words; the growth only repeats it.
+- VDS-MOT-103: positions are the ground of the observer's lines, so there is no rotation of the sky, no parallax and no drift of stars. Article stars do not twinkle: a blinking control reads as a notice or a rank.
+- VDS-MOT-105/107: the environment updates four times a second, is independent of input, and its numbers are bounded in tests (a 250 ms step under 0.4%, five seconds under 5% for breathing).
+- VDS-MOT-106/108: the environment's time is visible, active time. It continues across changing sky, full screen and reading an article; it stops, without a jump on return, when the tab is left, the page is hidden, the field is out of view, motion is reduced, or `星空の動き` is switched off in the header's `星空の設定`. Stopped by the setting it keeps its current state; with reduced motion it shows the settled sky (all dust, no veil) and lines appear complete.
+- Not included: a meteor as an External Disturbance (VDS-MOT-109–115). It needs its own constraints (never within 44 px of an article star, never soon after a selection) and review.
+
+Checked with a controlled clock at 0, 5, 30, 180 and 600 s at 1440 and 390 px, and with reduced motion: 87 of 250 specks visible at first, all at 180 s; states and screenshots were compared by eye for 0 and 180 s at 1440 px only. Not reviewed: real-time viewing over minutes, the veil's visibility on real displays, contrast of the tinted field at the edges of the night by measurement, 768 px, screen readers, forced colours.
