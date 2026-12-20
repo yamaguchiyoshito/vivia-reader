@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797677456,
+  "sourceAsOf": 1797761268,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,17 +10,17 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1030,
+    "articles": 1176,
     "layerEdges": {
-      "reference": 319,
-      "specialization": 36
+      "reference": 388,
+      "specialization": 41
     },
-    "knots": 16,
-    "knottedArticles": 52,
+    "knots": 20,
+    "knottedArticles": 63,
     "largestKnot": 6,
-    "loops": 38,
-    "referenceLoops": 29,
-    "tangledLoops": 9,
+    "loops": 48,
+    "referenceLoops": 38,
+    "tangledLoops": 10,
     "enumerationTruncated": false,
     "lengthLimited": false
   },
@@ -181,6 +181,32 @@
       "loops": 10
     },
     {
+      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\",\"6b274ace6bf60941adf61f78\",\"6b274ad0a8590e8dffd35111\"]",
+      "articles": [
+        {
+          "id": "6b274acbc62ddd7a7c84d52c",
+          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
+          "created": 1797737236
+        },
+        {
+          "id": "6b274accd40a5165a753c037",
+          "title": "知識資本・実行資本・理解生成資本は異なる",
+          "created": 1797737367
+        },
+        {
+          "id": "6b274ace6bf60941adf61f78",
+          "title": "ファンタジーによって現実を成立させている法則を観測する",
+          "created": 1797737370
+        },
+        {
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
+        }
+      ],
+      "loops": 6
+    },
+    {
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
       "articles": [
         {
@@ -220,7 +246,7 @@
           "created": 1795926269
         }
       ],
-      "loops": 2
+      "loops": 3
     },
     {
       "id": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
@@ -263,6 +289,27 @@
         }
       ],
       "loops": 2
+    },
+    {
+      "id": "[\"6b1268871c7f0ca743aa746e\",\"6b12694331b0bfc36ae9f8fb\",\"6b126979cbd97c1141c38e5c\"]",
+      "articles": [
+        {
+          "id": "6b1268871c7f0ca743aa746e",
+          "title": "808",
+          "created": 1796368533
+        },
+        {
+          "id": "6b12694331b0bfc36ae9f8fb",
+          "title": "カニカマと808",
+          "created": 1796368722
+        },
+        {
+          "id": "6b126979cbd97c1141c38e5c",
+          "title": "偽物が本物を超える食材部門1位",
+          "created": 1796368763
+        }
+      ],
+      "loops": 1
     },
     {
       "id": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
@@ -366,6 +413,38 @@
       "loops": 1
     },
     {
+      "id": "[\"6b14d1831b763e522343ef73\",\"6b2769be3c83607570ff770a\"]",
+      "articles": [
+        {
+          "id": "6b14d1831b763e522343ef73",
+          "title": "Duet",
+          "created": 1796526482
+        },
+        {
+          "id": "6b2769be3c83607570ff770a",
+          "title": "Claude Duetの設計思想",
+          "created": 1797745115
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
+      "articles": [
+        {
+          "id": "6b153c266f97ffad3ad9529c",
+          "title": "魔法とは",
+          "created": 1796553775
+        },
+        {
+          "id": "6b153ce96dae4979fe5e2055",
+          "title": "因果を折り畳む",
+          "created": 1796553971
+        }
+      ],
+      "loops": 1
+    },
+    {
       "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
       "articles": [
         {
@@ -424,7 +503,7 @@
       "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 11,
+      "knot": 13,
       "articles": [
         {
           "id": "6b0bc34d7c7e5fef3994604c",
@@ -461,7 +540,7 @@
       "id": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 12,
+      "knot": 14,
       "articles": [
         {
           "id": "6b0bc56f0c9e9447c081a2cb",
@@ -498,7 +577,7 @@
       "id": "[\"6b0bc723691297327b18c8d3\",\"6b0bc7c756f2532fd3db4626\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 8,
+      "knot": 9,
       "articles": [
         {
           "id": "6b0bc723691297327b18c8d3",
@@ -535,7 +614,7 @@
       "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 13,
+      "knot": 15,
       "articles": [
         {
           "id": "6b13599fa1335ebc8d8fcbcc",
@@ -560,6 +639,43 @@
         {
           "from": "6b1bbdbc40d3e527f4a073d8",
           "to": "6b13599fa1335ebc8d8fcbcc",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b14d1831b763e522343ef73\",\"6b2769be3c83607570ff770a\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 17,
+      "articles": [
+        {
+          "id": "6b14d1831b763e522343ef73",
+          "title": "Duet",
+          "created": 1796526482
+        },
+        {
+          "id": "6b2769be3c83607570ff770a",
+          "title": "Claude Duetの設計思想",
+          "created": 1797745115
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b14d1831b763e522343ef73",
+          "to": "6b2769be3c83607570ff770a",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b2769be3c83607570ff770a",
+          "to": "6b14d1831b763e522343ef73",
           "layers": [
             "specialization"
           ],
@@ -785,7 +901,7 @@
       "id": "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 10,
+      "knot": 12,
       "articles": [
         {
           "id": "6b0b7516af7592bf5c17d1f6",
@@ -859,7 +975,7 @@
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 5,
+      "knot": 6,
       "articles": [
         {
           "id": "6b0b99d42d037ac3273f1cef",
@@ -894,10 +1010,47 @@
       "retroactiveSteps": 1
     },
     {
+      "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 7,
+      "articles": [
+        {
+          "id": "6b0ba8206c8cc48e8fb40eb2",
+          "title": "ずっとヒカルの碁の話をしてる",
+          "created": 1795926082
+        },
+        {
+          "id": "6b0ba86d2a69b9014a2954ec",
+          "title": "遠い過去と遠い未来を繋げるために存在する",
+          "created": 1795926140
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0ba8206c8cc48e8fb40eb2",
+          "to": "6b0ba86d2a69b9014a2954ec",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0ba86d2a69b9014a2954ec",
+          "to": "6b0ba8206c8cc48e8fb40eb2",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 6,
+      "knot": 7,
       "articles": [
         {
           "id": "6b0ba86d2a69b9014a2954ec",
@@ -1008,7 +1161,7 @@
       "id": "[\"6b0bc653712fef20e925e748\",\"6b0bc723691297327b18c8d3\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 8,
+      "knot": 9,
       "articles": [
         {
           "id": "6b0bc653712fef20e925e748",
@@ -1045,7 +1198,7 @@
       "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 14,
+      "knot": 16,
       "articles": [
         {
           "id": "6b136d2f305e188070873cdc",
@@ -1079,10 +1232,47 @@
       "retroactiveSteps": 1
     },
     {
+      "id": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 18,
+      "articles": [
+        {
+          "id": "6b153c266f97ffad3ad9529c",
+          "title": "魔法とは",
+          "created": 1796553775
+        },
+        {
+          "id": "6b153ce96dae4979fe5e2055",
+          "title": "因果を折り畳む",
+          "created": 1796553971
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b153c266f97ffad3ad9529c",
+          "to": "6b153ce96dae4979fe5e2055",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b153ce96dae4979fe5e2055",
+          "to": "6b153c266f97ffad3ad9529c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 15,
+      "knot": 19,
       "articles": [
         {
           "id": "6b15a567b7784ad35ec7c3f3",
@@ -1192,6 +1382,154 @@
       "retroactiveSteps": 1
     },
     {
+      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b274acbc62ddd7a7c84d52c",
+          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
+          "created": 1797737236
+        },
+        {
+          "id": "6b274accd40a5165a753c037",
+          "title": "知識資本・実行資本・理解生成資本は異なる",
+          "created": 1797737367
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b274acbc62ddd7a7c84d52c",
+          "to": "6b274accd40a5165a753c037",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b274accd40a5165a753c037",
+          "to": "6b274acbc62ddd7a7c84d52c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274ad0a8590e8dffd35111\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b274acbc62ddd7a7c84d52c",
+          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
+          "created": 1797737236
+        },
+        {
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b274acbc62ddd7a7c84d52c",
+          "to": "6b274ad0a8590e8dffd35111",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b274ad0a8590e8dffd35111",
+          "to": "6b274acbc62ddd7a7c84d52c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b274accd40a5165a753c037\",\"6b274ad0a8590e8dffd35111\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b274accd40a5165a753c037",
+          "title": "知識資本・実行資本・理解生成資本は異なる",
+          "created": 1797737367
+        },
+        {
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b274accd40a5165a753c037",
+          "to": "6b274ad0a8590e8dffd35111",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b274ad0a8590e8dffd35111",
+          "to": "6b274accd40a5165a753c037",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b274ace6bf60941adf61f78\",\"6b274ad0a8590e8dffd35111\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 5,
+      "articles": [
+        {
+          "id": "6b274ace6bf60941adf61f78",
+          "title": "ファンタジーによって現実を成立させている法則を観測する",
+          "created": 1797737370
+        },
+        {
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b274ace6bf60941adf61f78",
+          "to": "6b274ad0a8590e8dffd35111",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b274ad0a8590e8dffd35111",
+          "to": "6b274ace6bf60941adf61f78",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
       "kind": "reference",
       "length": 3,
@@ -1245,7 +1583,7 @@
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 5,
+      "knot": 6,
       "articles": [
         {
           "id": "6b0b99d42d037ac3273f1cef",
@@ -1295,7 +1633,7 @@
       "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 6,
+      "knot": 7,
       "articles": [
         {
           "id": "6b0ba8206c8cc48e8fb40eb2",
@@ -1345,7 +1683,7 @@
       "id": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 7,
+      "knot": 8,
       "articles": [
         {
           "id": "6b0baae51dd301b9dc3ff581",
@@ -1490,6 +1828,57 @@
         }
       ],
       "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"6b1268871c7f0ca743aa746e\",\"6b126979cbd97c1141c38e5c\",\"6b12694331b0bfc36ae9f8fb\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 10,
+      "articles": [
+        {
+          "id": "6b1268871c7f0ca743aa746e",
+          "title": "808",
+          "created": 1796368533
+        },
+        {
+          "id": "6b126979cbd97c1141c38e5c",
+          "title": "偽物が本物を超える食材部門1位",
+          "created": 1796368763
+        },
+        {
+          "id": "6b12694331b0bfc36ae9f8fb",
+          "title": "カニカマと808",
+          "created": 1796368722
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b1268871c7f0ca743aa746e",
+          "to": "6b126979cbd97c1141c38e5c",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b126979cbd97c1141c38e5c",
+          "to": "6b12694331b0bfc36ae9f8fb",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "6b12694331b0bfc36ae9f8fb",
+          "to": "6b1268871c7f0ca743aa746e",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
     },
     {
       "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
@@ -1647,7 +2036,7 @@
       "id": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 9,
+      "knot": 11,
       "articles": [
         {
           "id": "6b1bb64289862f0fc4be1ca6",
@@ -1694,250 +2083,47 @@
       "retroactiveSteps": 2
     },
     {
-      "id": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\"]",
+      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\",\"6b274ad0a8590e8dffd35111\"]",
       "kind": "reference",
-      "length": 4,
-      "knot": 1,
+      "length": 3,
+      "knot": 5,
       "articles": [
         {
-          "id": "6b0ba5731a8de0b5276f92a5",
-          "title": "「あれ」の認識含有量",
-          "created": 1795925420
+          "id": "6b274acbc62ddd7a7c84d52c",
+          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
+          "created": 1797737236
         },
         {
-          "id": "6b0ba5e8004d177a4e7a96f7",
-          "title": "立つ位置によって見える風景は異なる",
-          "created": 1795925510
+          "id": "6b274accd40a5165a753c037",
+          "title": "知識資本・実行資本・理解生成資本は異なる",
+          "created": 1797737367
         },
         {
-          "id": "6b0ba688374ef59d921d2360",
-          "title": "認識ストライドの非対称性",
-          "created": 1795925642
-        },
-        {
-          "id": "6b0ba6b4a2d346d796ec20d2",
-          "title": "認識の遅延展開",
-          "created": 1795925696
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
         }
       ],
       "steps": [
         {
-          "from": "6b0ba5731a8de0b5276f92a5",
-          "to": "6b0ba5e8004d177a4e7a96f7",
+          "from": "6b274acbc62ddd7a7c84d52c",
+          "to": "6b274accd40a5165a753c037",
           "layers": [
             "reference"
           ],
           "retroactive": true
         },
         {
-          "from": "6b0ba5e8004d177a4e7a96f7",
-          "to": "6b0ba688374ef59d921d2360",
+          "from": "6b274accd40a5165a753c037",
+          "to": "6b274ad0a8590e8dffd35111",
           "layers": [
             "reference"
           ],
           "retroactive": true
         },
         {
-          "from": "6b0ba688374ef59d921d2360",
-          "to": "6b0ba6b4a2d346d796ec20d2",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0ba6b4a2d346d796ec20d2",
-          "to": "6b0ba5731a8de0b5276f92a5",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 3
-    },
-    {
-      "id": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "kind": "reference",
-      "length": 4,
-      "knot": 2,
-      "articles": [
-        {
-          "id": "6b0bbbba992465ea6b0c78f3",
-          "title": "ジダンのボレーに匹敵する美しさ",
-          "created": 1795931068
-        },
-        {
-          "id": "6b0bbc02972f56e2e6f53780",
-          "title": "美しさの認識に必要な前提知識",
-          "created": 1795931140
-        },
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "created": 1795931219
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "created": 1795931430
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0bbbba992465ea6b0c78f3",
-          "to": "6b0bbc02972f56e2e6f53780",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc02972f56e2e6f53780",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbbba992465ea6b0c78f3",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 3
-    },
-    {
-      "id": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "kind": "reference",
-      "length": 4,
-      "knot": 2,
-      "articles": [
-        {
-          "id": "6b0bbc02972f56e2e6f53780",
-          "title": "美しさの認識に必要な前提知識",
-          "created": 1795931140
-        },
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "created": 1795931219
-        },
-        {
-          "id": "6b0bbc917b126ca9c2339acb",
-          "title": "美しいコード",
-          "created": 1795931297
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "created": 1795931430
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0bbc02972f56e2e6f53780",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbc917b126ca9c2339acb",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc917b126ca9c2339acb",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbc02972f56e2e6f53780",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 3
-    },
-    {
-      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
-      "kind": "reference",
-      "length": 4,
-      "knot": 4,
-      "articles": [
-        {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "created": 1796855830
-        },
-        {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "created": 1796856639
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "created": 1796973249
-        },
-        {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "created": 1796856648
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db388bd1b18dfa1e8795",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19db47d291f8ad59829028",
-          "layers": [
-            "reference",
-            "specialization"
-          ],
-          "retroactive": false
-        },
-        {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b19d80d32938d5874d25d77",
+          "from": "6b274ad0a8590e8dffd35111",
+          "to": "6b274acbc62ddd7a7c84d52c",
           "layers": [
             "reference"
           ],
@@ -1947,296 +2133,54 @@
       "retroactiveSteps": 2
     },
     {
-      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
+      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274ad0a8590e8dffd35111\",\"6b274accd40a5165a753c037\"]",
       "kind": "reference",
-      "length": 4,
-      "knot": 4,
+      "length": 3,
+      "knot": 5,
       "articles": [
         {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "created": 1796855830
+          "id": "6b274acbc62ddd7a7c84d52c",
+          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
+          "created": 1797737236
         },
         {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "created": 1796856648
+          "id": "6b274ad0a8590e8dffd35111",
+          "title": "認識生成条件の設計",
+          "created": 1797737373
         },
         {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "created": 1796856639
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "created": 1796973249
+          "id": "6b274accd40a5165a753c037",
+          "title": "知識資本・実行資本・理解生成資本は異なる",
+          "created": 1797737367
         }
       ],
       "steps": [
         {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db47d291f8ad59829028",
+          "from": "6b274acbc62ddd7a7c84d52c",
+          "to": "6b274ad0a8590e8dffd35111",
           "layers": [
-            "reference",
-            "specialization"
+            "reference"
           ],
           "retroactive": true
         },
         {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b19db388bd1b18dfa1e8795",
+          "from": "6b274ad0a8590e8dffd35111",
+          "to": "6b274accd40a5165a753c037",
           "layers": [
             "reference"
           ],
           "retroactive": false
         },
         {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19d80d32938d5874d25d77",
+          "from": "6b274accd40a5165a753c037",
+          "to": "6b274acbc62ddd7a7c84d52c",
           "layers": [
             "reference"
           ],
           "retroactive": false
         }
       ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\",\"6b0b7d09682dc93a4a558c3d\",\"6b0b7da8004d177a4e7a8caa\"]",
-      "kind": "reference",
-      "length": 5,
-      "knot": 0,
-      "articles": [
-        {
-          "id": "6b0b7b222d037ac3273f1576",
-          "title": "Intelligent UI",
-          "created": 1795914532
-        },
-        {
-          "id": "6b0b7baec95a1420c746c375",
-          "title": "対話のスピードでFigが作成される",
-          "created": 1795914681
-        },
-        {
-          "id": "6b0b7cab130712298e7522bb",
-          "title": "人間の思考様式そのものが変わる",
-          "created": 1795914938
-        },
-        {
-          "id": "6b0b7d09682dc93a4a558c3d",
-          "title": "表現形式間の変換の例",
-          "created": 1795915110
-        },
-        {
-          "id": "6b0b7da8004d177a4e7a8caa",
-          "title": "認識表現の可搬性",
-          "created": 1795915188
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0b7b222d037ac3273f1576",
-          "to": "6b0b7baec95a1420c746c375",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0b7baec95a1420c746c375",
-          "to": "6b0b7cab130712298e7522bb",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0b7cab130712298e7522bb",
-          "to": "6b0b7d09682dc93a4a558c3d",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0b7d09682dc93a4a558c3d",
-          "to": "6b0b7da8004d177a4e7a8caa",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0b7da8004d177a4e7a8caa",
-          "to": "6b0b7b222d037ac3273f1576",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 4
-    },
-    {
-      "id": "[\"6b0ba5731a8de0b5276f92a5\",\"6b0ba5e8004d177a4e7a96f7\",\"6b0ba688374ef59d921d2360\",\"6b0ba6b4a2d346d796ec20d2\",\"6b0ba7038fee7b425e6820d7\"]",
-      "kind": "reference",
-      "length": 5,
-      "knot": 1,
-      "articles": [
-        {
-          "id": "6b0ba5731a8de0b5276f92a5",
-          "title": "「あれ」の認識含有量",
-          "created": 1795925420
-        },
-        {
-          "id": "6b0ba5e8004d177a4e7a96f7",
-          "title": "立つ位置によって見える風景は異なる",
-          "created": 1795925510
-        },
-        {
-          "id": "6b0ba688374ef59d921d2360",
-          "title": "認識ストライドの非対称性",
-          "created": 1795925642
-        },
-        {
-          "id": "6b0ba6b4a2d346d796ec20d2",
-          "title": "認識の遅延展開",
-          "created": 1795925696
-        },
-        {
-          "id": "6b0ba7038fee7b425e6820d7",
-          "title": "認識ストライドの時間的拡張",
-          "created": 1795925770
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0ba5731a8de0b5276f92a5",
-          "to": "6b0ba5e8004d177a4e7a96f7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0ba5e8004d177a4e7a96f7",
-          "to": "6b0ba688374ef59d921d2360",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0ba688374ef59d921d2360",
-          "to": "6b0ba6b4a2d346d796ec20d2",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0ba6b4a2d346d796ec20d2",
-          "to": "6b0ba7038fee7b425e6820d7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0ba7038fee7b425e6820d7",
-          "to": "6b0ba5731a8de0b5276f92a5",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 4
-    },
-    {
-      "id": "[\"6b0bbbba992465ea6b0c78f3\",\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "kind": "reference",
-      "length": 5,
-      "knot": 2,
-      "articles": [
-        {
-          "id": "6b0bbbba992465ea6b0c78f3",
-          "title": "ジダンのボレーに匹敵する美しさ",
-          "created": 1795931068
-        },
-        {
-          "id": "6b0bbc02972f56e2e6f53780",
-          "title": "美しさの認識に必要な前提知識",
-          "created": 1795931140
-        },
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "created": 1795931219
-        },
-        {
-          "id": "6b0bbc917b126ca9c2339acb",
-          "title": "美しいコード",
-          "created": 1795931297
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "created": 1795931430
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0bbbba992465ea6b0c78f3",
-          "to": "6b0bbc02972f56e2e6f53780",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc02972f56e2e6f53780",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbc917b126ca9c2339acb",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc917b126ca9c2339acb",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbbba992465ea6b0c78f3",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 4
+      "retroactiveSteps": 1
     }
   ]
 }
