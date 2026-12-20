@@ -45,7 +45,7 @@ export const EXPERIENCES=freeze([
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
-  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history1'),railway,(m,panel,[index,books,catalog],ctx)=>{
+  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2'),railway,(m,panel,[index,books,catalog],ctx)=>{
     const stations=m.network(index,new Map(books.map(book=>[book.id,book.excerpt])),new Set(catalog.map(page=>page.id)));
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';

@@ -113,8 +113,8 @@
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
       {
-        "sourceSpecifier": "./history.js?v=history1",
-        "publishedSpecifier": "./rail-history.js?v=history1"
+        "sourceSpecifier": "./history.js?v=history2",
+        "publishedSpecifier": "./rail-history.js?v=history2"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
@@ -549,8 +549,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
@@ -641,8 +641,8 @@
         "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history1",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history1"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2"
       },
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky5",

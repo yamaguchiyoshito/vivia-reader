@@ -150,6 +150,13 @@ try{
       const past=rail.locator('section[aria-label="路線の変遷"]');
       await past.locator('h3').waitFor();assert.equal(await past.locator('h3').textContent(),'路線の変遷');
       const records=await past.locator('li').count();assert.ok(records>=1,'Rail history lists its records');
+      // With two or more records the growth of stations and sections is drawn as two lines on one axis.
+      if(records>1){
+        await past.locator('.growth svg').waitFor();
+        assert.equal(await past.locator('.growth path.line').count(),2);
+        await past.locator('.growth .plot').focus();
+        assert.match(await past.locator('.growth .tip').innerText(),/駅 .+\n区間 /);
+      }
       await networks.nth(1).click();
       await page.waitForFunction(text=>document.querySelector('#vivia-project-rail').shadowRoot.querySelector('.total').textContent!==text,overview);
       assert.equal(await back.textContent(),'← 全景へ');assert.equal(await past.isVisible(),false);
