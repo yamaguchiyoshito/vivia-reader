@@ -1,4 +1,5 @@
 import {rememberPassage} from '../../data/passages.js';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 
 function textNode(tag, cls, text) {
   const element = document.createElement(tag);
@@ -251,6 +252,14 @@ el('shuffle').onclick=async()=>{
  }
 };
 el('help').onclick=()=>guide.showModal();
+// Full screen as in 波紋 and 波際: the mounted paper is moved, never rebuilt, so the article,
+// its opened body and its scroll position stay. The guide travels with the paper so that it
+// can open above it, and owns Escape while it is open.
+const scene=root.querySelector('.reader'),expanded=el('expanded');
+scene.append(guide);
+bindFullscreen({scene,root,expanded,button:el('full'),signal,lifecycle,blocked:()=>guide.open,
+ onChange:()=>sizeAnchor(),onError:()=>{el('notice').textContent='全画面表示を切り替えられませんでした。'}});
+expanded.addEventListener('cancel',e=>{if(guide.open)e.preventDefault()},{signal});
 root.addEventListener('keydown',e=>{
  if(guide.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();navigate(e.key==='ArrowRight'?1:-1);}
@@ -331,7 +340,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"full\" type=\"button\"></button></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -454,6 +463,14 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
 .nav button{background:var(--vv-sage);color:var(--vv-ink)}
 .nav button:not(:disabled):hover{background:var(--vv-action);color:var(--vv-on-active)}
 .edge::after{background:linear-gradient(to right,var(--vv-rule),var(--vv-sage) 3px,var(--vv-paper))}
+/* Full screen: native first, a viewport dialog where it is unavailable. */
+#full{position:absolute;right:24px;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+#full:hover{background:var(--vv-sage)}
+@media(max-width:620px){#full{position:static;flex:none}}
+#full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);overflow:hidden;overscroll-behavior:contain}
+#expanded::backdrop{background:var(--paper)}
+.reader.big{box-sizing:border-box;width:100%;height:100%;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :focus-visible{outline-color:var(--vv-focus)}
 
 `;

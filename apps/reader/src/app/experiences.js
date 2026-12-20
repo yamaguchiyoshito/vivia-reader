@@ -40,7 +40,7 @@ function experience(id,label,environment,load,data,mount,options={}){
   return freeze({id,label,environment,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1'),catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
     const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
@@ -64,7 +64,7 @@ export const EXPERIENCES=freeze([
   experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
-  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky5'),catalog,
+  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky6'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),

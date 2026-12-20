@@ -255,3 +255,14 @@ A section below the rail overview lists how the rail changed between recorded sy
 - No animation. If the history cannot be loaded, the section says so and the rail is unaffected. Other tabs do not request it.
 
 Observed at 390 and 1440px with the three records available on 2026-12-20, in day appearance and (1440px) dark appearance, and with a synthetic 60-record history that includes a drop in stations: no page overflow, no page errors, no failed requests, keyboard selection works. Not reviewed: 768px, a record with many changes, forced colours, a screen reader, touch.
+
+## 星空 and 試読 — full screen
+
+Both views expand through the shared `fullscreen.js` used by 波紋 and 波際: the native Fullscreen API first, a viewport dialog where it is unavailable. The same icon button toggles it, with the labels 全画面表示 / 全画面を解除; Escape leaves; leaving the tab leaves it too.
+
+- The mounted scene is moved or enlarged, never rebuilt. 星空 keeps its stars, lines and the opened passages; 試読 keeps the article, its opened body and its scroll position.
+- 星空: the button is the last of the dock's actions. Expanded, the field takes the height the dock leaves; the dock keeps at most 45% of the height and scrolls inside itself. The scene remains the panel's first child after returning.
+- 試読: the button sits at the right end of the footer (in the footer row at 620px and below). The 操作方法 dialog travels with the paper and owns Escape while open, so one Escape closes the guide and the next leaves full screen.
+- No new colour, type or motion. A failed switch is reported in the view's existing status line.
+
+Observed on the staged site at 1440×900 and 390×844, natively and with the dialog fallback forced: the scene fills the viewport, state is kept across entering, leaving and changing article, leaving the tab closes it, no page errors. Not reviewed: 768px, real iOS Safari (which lacks element fullscreen on iPhone and therefore uses the dialog), screen readers, forced colours.

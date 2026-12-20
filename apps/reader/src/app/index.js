@@ -2,7 +2,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 
 import { readerData } from '../data/resources.js?v=r04c1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2-full1';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 

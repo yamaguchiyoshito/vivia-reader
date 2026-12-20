@@ -1,3 +1,4 @@
+import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,MAX_ARTICLE_STARS} from './model.js?v=sky5';
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -48,8 +49,9 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   const tonight=()=>{const night=skyNight();return createSky(seededRandom('vivia-sky:'+night),night)};
 
   const activate=active=>{
-    active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
-    const scene=panel.ownerDocument.createElement('div');scene.className='sky-scene';panel.replaceChildren(scene);
+    // The whole scene (field, passages and controls) can fill the screen, as in 波紋 and 波際.
+    const expanded=panel.ownerDocument.createElement('dialog');expanded.className='sky-expanded';expanded.setAttribute('aria-label','星空の全画面表示');
+    const scene=panel.ownerDocument.createElement('div');scene.className='sky-scene';panel.replaceChildren(scene,expanded);
     const header=append(scene,'div','sky-header');
     append(header,'p','sky-hint','星に触れて一節を読み、もう一度触れて線をつなぐ。');
     const tools=append(header,'div','sky-tools');
@@ -289,6 +291,15 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     button(tools,'線をほどく',reset);
     button(tools,'別の空',()=>mount(createSky(Math.random,null)));
     const tonightButton=button(tools,'今夜の空',()=>mount(tonight()));
+    const full=append(tools,'button','sky-action sky-fullscreen');full.type='button';
+    // The scene is moved, never rebuilt, so the sky and its lines stay as they are; the field's
+    // observer redraws the stars for the new size.
+    bindFullscreen({scene,root:panel,expanded,button:full,signal:active,
+  // The scene stays the panel's first child, where the route readiness check looks for it.
+  onChange:big=>{if(!big)panel.prepend(scene)},
+      onError:()=>{copyStatus.textContent='全画面表示を切り替えられませんでした。'}});
+    // Registered after the fullscreen binding: leaving the tab first restores the scene, then clears it.
+    active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
     mount(sky??tonight());
     const observer=new ResizeObserver(layout);observer.observe(field);
     active.addEventListener('abort',()=>{observer.disconnect();bodyRequest?.abort()},{once:true});

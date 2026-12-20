@@ -469,8 +469,26 @@ try{
       assert.equal(await page.locator('#shoreline .world-expanded').evaluate(e=>e.open),false);
       await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
       assert.equal(await button.getAttribute('aria-pressed'),'false');
+      // 星空 and 試読 expand through the same helper: the mounted scene moves, and leaving the tab closes it.
+      for(const [id,full,expanded,scene] of [['sky','.sky-fullscreen','.sky-expanded','.sky-scene'],['shidoku','#full','#expanded','.reader']]){
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        const toggle=page.locator(`#${id} ${full}`),dialog=page.locator(`#${id} ${expanded}`),moved=page.locator(`#${id} ${expanded} ${scene}.big`);
+        assert.equal(await toggle.getAttribute('aria-label'),'全画面表示');
+        await toggle.click();await moved.waitFor();
+        assert.equal(await dialog.evaluate(e=>e.open),true);
+        assert.equal(await toggle.getAttribute('aria-label'),'全画面を解除');
+        const box=await moved.boundingBox();
+        assert.deepEqual([Math.round(box.width),Math.round(box.height)],await page.evaluate(()=>[innerWidth,innerHeight]));
+        await page.keyboard.press('Escape');await moved.waitFor({state:'detached'});
+        assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+        await toggle.click();await moved.waitFor();
+        await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
+        assert.equal(await dialog.count()?await dialog.evaluate(e=>e.open):false,false);
+        await page.evaluate(id=>location.hash=id,id);await ready(page,entry(id));
+        assert.equal(await page.locator(`#${id} ${full}`).getAttribute('aria-pressed'),'false');
+      }
       assert.deepEqual(errors,[]);
-      console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true}));
+      console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true}));
     }finally{await page.close()}
   }
   // The versioned runtime is one document singleton, not one RAF queue per scene.
