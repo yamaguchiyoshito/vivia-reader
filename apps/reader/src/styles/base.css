@@ -58,8 +58,6 @@ main>section[hidden]{display:none}
 .environment-switch{display:flex;gap:2px;padding:2px;background:var(--vv-paper);border:1px solid var(--vv-control);border-radius:999px}
 .environment-switch button{min-width:48px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--vv-muted);font:500 14px var(--vv-sans);cursor:pointer}
 .environment-switch button[aria-pressed=true]{background:var(--vv-action);color:var(--vv-on-active);font-weight:600}
-.appearance-label{display:flex;align-items:center;gap:6px;color:var(--vv-muted);font-size:12px}
-.appearance-label select{min-height:44px;max-width:150px;padding:4px 8px;border:1px solid var(--vv-control);border-radius:8px;color:var(--vv-ink);background:var(--vv-paper);font:inherit}
 .tabs a[hidden]{display:none!important}
 
 [data-appearance=dark] .status button{border-color:var(--vv-control)}
@@ -68,7 +66,6 @@ main>section[hidden]{display:none}
   .original{grid-column:2;grid-row:1}
   .environment-tools{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between;gap:6px}
   .tabs{grid-row:3}
-  .appearance-label select{max-width:145px}
   main>section{scroll-margin-top:190px}
 }
 

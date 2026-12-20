@@ -549,8 +549,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky5-situated2-rail3-read2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c1",
