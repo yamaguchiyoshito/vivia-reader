@@ -40,7 +40,7 @@ function experience(id,label,environment,load,data,mount,options={}){
   return freeze({id,label,environment,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2'),catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1'),catalog,(m,panel,pages,ctx)=>{
     const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
