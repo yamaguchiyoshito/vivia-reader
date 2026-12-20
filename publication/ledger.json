@@ -5,7 +5,7 @@
     "bodyHash": "8de4f59368945f9d954e38e58addb0e26ec5852bbd3b855e1a36b4201099a8f1",
     "status": "VERIFIED",
     "previouslyVerified": true,
-    "checkedAt": "2026-12-19T16:01:49.217Z",
+    "checkedAt": "2026-12-20T16:17:54.356Z",
     "error": null
   },
   "2026-12-13-G03": {
@@ -14,7 +14,7 @@
     "bodyHash": "845b5db1ebe2d6f0dd5c38f3a944582eebfea85ec9449f695c1e120a57a7450c",
     "status": "VERIFIED",
     "previouslyVerified": true,
-    "checkedAt": "2026-12-19T16:01:49.321Z",
+    "checkedAt": "2026-12-20T16:17:54.548Z",
     "error": null
   },
   "2026-12-13-S01": {
@@ -23,7 +23,7 @@
     "bodyHash": "40914755d6b6ab32984a923ed5b795b817ce259fa141e5549acd8f543076c2bf",
     "status": "READY",
     "previouslyVerified": false,
-    "checkedAt": "2026-12-19T16:01:49.416Z",
+    "checkedAt": "2026-12-20T16:17:54.720Z",
     "error": null
   }
 }
