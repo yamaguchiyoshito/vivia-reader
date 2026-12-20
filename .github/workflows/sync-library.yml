@@ -14,6 +14,7 @@ on:
       - 'scripts/build-landscape.mjs'
       - 'scripts/build-rail-history.mjs'
       - 'apps/reader/src/experiences/strata/model.js'
+      - 'apps/reader/src/experiences/zukan/model.js'
       - 'tests/library.test.mjs'
 permissions:
   contents: read
