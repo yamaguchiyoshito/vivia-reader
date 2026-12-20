@@ -314,3 +314,8 @@ Applies VDS-MOT-001/002 and Ambient Temporality (VDS-MOT-101–108). The three l
 - Revised after viewing on a real display (owner, 2026-12-20): dark adaptation 180 s → 75 s (too slow), veil maximum 0.42 → 0.78 and its scales shortened (too faint over minutes). With 75 s the dust changes by up to about 8% of its specks in five seconds at mid-adaptation, which is more than VDS-MOT-105's first hypothesis allows for a background; after adaptation the hypothesis holds.
 
 Checked with a controlled clock at 0, 5, 30, 180 and 600 s at 1440 and 390 px, and with reduced motion: 87 of 250 specks visible at first, 149 at 30 s, all by 75 s; a meteor was observed at 1440 and 390 px and none with reduced motion; screenshots were compared by eye at 1440 px only. Not reviewed: real-time viewing over minutes, the veil's visibility on real displays, contrast of the tinted field at the edges of the night by measurement, 768 px, screen readers, forced colours.
+
+
+## 回廊 (Epistemic Corridor)
+
+Night environment, #corridor. VDS 0.21.0 / VDS-WLD-195〜200. The fixed reviewed article pool remains invariant; contextual reappearance changes questions and placement, not original content. See [experience contract](docs/architecture/corridor.md). Existing scenes and routes remain unchanged.

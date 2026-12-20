@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',wandering:'wandering.js',corridor:'corridor.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -85,6 +85,32 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
+  // Corridor: fixed collection, contextual reappearance, retreat and source access.
+  for(const width of [390,1440]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#corridor');await ready(page,entry('corridor'));
+      const first=await page.locator('.corridor-title').textContent();
+      const firstQuestion=await page.locator('.corridor-question').textContent();
+      const ids=await page.evaluate(async()=>{const c=await (await fetch('./data/catalog.json')).json();return [...new Set(c.filter(x=>typeof x.title==='string'&&x.title.trim()&&/^[a-f0-9]{24}$/.test(x.id)).map(x=>x.id))].slice(0,20)});
+      assert.ok(ids.length>0);
+      for(let i=0;i<ids.length;i++)await page.getByRole('button',{name:'進む →'}).click();
+      assert.match(await page.locator('.corridor-status').textContent(),/再訪/);
+      assert.ok(await page.locator('.corridor-exhibit').count()<=5);
+      await page.getByRole('button',{name:'← 戻る'}).click();
+      await page.getByRole('button',{name:'入口へ'}).click();
+      assert.equal(await page.locator('.corridor-title').textContent(),first);
+      assert.equal(await page.locator('.corridor-question').textContent(),firstQuestion);
+      assert.match(await page.getByRole('link',{name:'試読する'}).getAttribute('href'),/^#shidoku\/[a-f0-9]{24}$/);
+      await page.getByRole('button',{name:'進む →'}).click();
+      const at=await page.locator('.corridor-title').textContent();
+      await page.evaluate(()=>location.hash='rain');await ready(page,entry('rain'));
+      await page.evaluate(()=>location.hash='corridor');await ready(page,entry('corridor'));
+      assert.equal(await page.locator('.corridor-title').textContent(),at);
+      assert.deepEqual(errors,[]);
+    }finally{await page.close()}
+  }
+  console.log('READER_CORRIDOR '+JSON.stringify({fixedCollection:true,revisit:true,return:true,retained:true}));
   // Diurnal switch contract, including retained Reader instance and history.
   for(const width of [390,1440]){
     const {page,errors}=await createPage(width);
@@ -104,7 +130,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,7);
+      assert.equal((await tabs()).length,8);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -122,7 +148,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,7);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,8);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -135,7 +161,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:9,nightTabs:7,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:9,nightTabs:8,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -728,3 +754,4 @@ try{
     console.log('READER_SHARED_REQUESTS '+JSON.stringify({calls:16,networkRequests:additional,joined:measured.stats.joined,hits:measured.stats.hits,sharedMs:measured.sharedMs}));
   }finally{await page.close()}
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
+
