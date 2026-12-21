@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797761268,
+  "sourceAsOf": 1797813117,
   "source": "editorial/seed-state.json",
   "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
   "contract": {
@@ -12,7 +12,7 @@
     "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
     "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
   },
-  "totalLoops": 48,
+  "totalLoops": 50,
   "loops": [
     {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
@@ -625,7 +625,7 @@
     },
     {
       "loop": "[\"6b0b6fdf130712298e752056\",\"6b0b70fb1a8de0b5276f8595\",\"6b0b7140c3ed7af843c98b09\",\"6b0b718daf7592bf5c17d177\"]",
-      "binding": "af2cc43cf18f5426f6f0648c07be15e98ee5a71bc9f2bbc0a93e4cc71c4bd377",
+      "binding": "6010aa2877ab1ed4dc9d3378977c915308c614c3e0cb82748eae923467526f70",
       "kind": "tangled",
       "steps": [
         {
@@ -668,9 +668,9 @@
               "text": "計算的詩学とは、文学・映画・音楽などの表現を、計算可能な構造、規則、操作、生成過程として捉える研究領域である。"
             },
             {
-              "id": "seed-da70b6bf54f409a816d1817fa1b4859e",
+              "id": "seed-15afe54d5281e9fcf8b61e629a36dbbe",
               "kind": "unclassified",
-              "text": "重要なのは、コンピュータを使って詩を書くことではない。"
+              "text": "コンピュータを使って詩を書くことではない。"
             },
             {
               "id": "seed-0d69398a3d6f3f92260008790f3ab90a",
@@ -1019,6 +1019,106 @@
               "id": "seed-916a35c7c28a9f8dff19eeae7b725797",
               "kind": "unclassified",
               "text": "バッハの時代に録音とサンプリングの技術が存在していたら、対位法はどのように発展したのか。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
+      "binding": "2a4a2324d80d9dcf0942496104b4d1820135e7e39cda62dd1eeb38254b280126",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b0b951307428ddd5ac9a5ea",
+          "to": "6b0b9571dc496a2c78f0a5bd",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b0b9571dc496a2c78f0a5bd",
+          "to": "6b0b951307428ddd5ac9a5ea",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b0b951307428ddd5ac9a5ea",
+          "title": "けのびでどこまで行けるか",
+          "seeds": [
+            {
+              "id": "seed-811af95098f0c0d0ede388826ebee748",
+              "kind": "analogy",
+              "text": "知的活動における「無呼吸」とは、日常的な認識の枠組みに戻らず、ひとつの問いから次の問いへ連続的に遷移していくことに相当する。"
+            },
+            {
+              "id": "seed-30fd7f96db35b651f13213541d5d6062",
+              "kind": "unclassified",
+              "text": "初期条件として与えられたエネルギーと、時間限定的な認識状態を使って、どこまで遠くへ到達できるかという問題でもある。"
+            },
+            {
+              "id": "seed-6bde38550473d189175d218f25de0edd",
+              "kind": "unclassified",
+              "text": "途中で説明すること、他者の理解を待つこと、成果物に整形すること。"
+            },
+            {
+              "id": "seed-4a52e4170002f9a4bf706d5d16c181dc",
+              "kind": "unclassified",
+              "text": "それらは必要な活動であるが、知的運動の抵抗にもなる。"
+            },
+            {
+              "id": "seed-a602eb2aa49c33c2194bb9eed9b95d64",
+              "kind": "unclassified",
+              "text": "初速：最初の問いが持つ認識欲の強度。"
+            },
+            {
+              "id": "seed-696718db0535aa7004e10eb558f61ff1",
+              "kind": "unclassified",
+              "text": "抵抗：調査・表現・実装・他者との同期に伴う摩擦。"
+            },
+            {
+              "id": "seed-191426431bf3d35d8e54d2f2fd3d9d52",
+              "kind": "unclassified",
+              "text": "推進力：ある問いが次の問いを生み出す力。"
+            },
+            {
+              "id": "seed-3ce2a6f4a834c1e572d62ac482980703",
+              "kind": "unclassified",
+              "text": "到達距離：一度の認識の連続性の中で到達できた概念的な隔たり。"
+            },
+            {
+              "id": "seed-962051c32b639fa053b977bc43800179",
+              "kind": "unclassified",
+              "text": "生成AIの知的価値は、単位時間当たりの知識獲得量だけでは測れない。"
+            },
+            {
+              "id": "seed-cea034a46b0de5bf3f8cf45360ce9309",
+              "kind": "unclassified",
+              "text": "一度の認識の息継ぎまでに、どれだけ遠くへ行けるようになったか。"
+            },
+            {
+              "id": "seed-467a7fb321edf58977b2238158315d5e",
+              "kind": "unclassified",
+              "text": "これは知的生産性とは異なる、知的探索能力の評価軸になる。"
+            }
+          ]
+        },
+        {
+          "id": "6b0b9571dc496a2c78f0a5bd",
+          "title": "一歩の大きさ",
+          "seeds": [
+            {
+              "id": "seed-e57766524b1de36935df0c9bc76e684f",
+              "kind": "definition",
+              "text": "認識ストライドとは、一回の連続した知的活動によって到達可能な、認識状態間の距離である。"
+            },
+            {
+              "id": "seed-2863e7c92ba9b3fb930db2ee3a09d312",
+              "kind": "inversion",
+              "text": "知識の獲得量ではなく、認識の変位量を問題にする。"
             }
           ]
         }
@@ -2049,6 +2149,141 @@
       ]
     },
     {
+      "loop": "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
+      "binding": "9e74eae44d99e8a4bed2b7b9ce908800035be46ddfe7665073c787f05bea6b0f",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b27346f94f0b6638f918b16",
+          "to": "6b27874dd5013f45accfdcd6",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b27874dd5013f45accfdcd6",
+          "to": "6b27346f94f0b6638f918b16",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b27346f94f0b6638f918b16",
+          "title": "フレアとゴースト",
+          "seeds": [
+            {
+              "id": "seed-fc95c2e8599d27923f1709e32dca97be",
+              "kind": "inversion",
+              "text": "明確な異物を世界に登場させるのではなく、世界の性質を徐々に変質させ、そこから何らかの存在が立ち現れるようにする。"
+            },
+            {
+              "id": "seed-05efa328d83732b6681778feca855725",
+              "kind": "unclassified",
+              "text": "写真光学において、フレアとゴーストは完全に独立した現象ではない。"
+            },
+            {
+              "id": "seed-19ead82a35e21bbdeb50101ead092e67",
+              "kind": "unclassified",
+              "text": "どちらも、撮像面に意図しない光が到達する迷光（Stray Light）に由来する。"
+            },
+            {
+              "id": "seed-0162950ff805ee76f5b15f399d51bc94",
+              "kind": "unclassified",
+              "text": "中間領域には、次のような現象が存在する。"
+            },
+            {
+              "id": "seed-8178c7607dd28c48a94959be8dc5158e",
+              "kind": "unclassified",
+              "text": "光源の大きさやレンズ内部の反射経路などによって、ゴーストがぼやけ、ベイリンググレアに近い外観を示すことがある。"
+            },
+            {
+              "id": "seed-a9d4702626c11c482099e1f0b0cdc0d2",
+              "kind": "unclassified",
+              "text": "フレアは既存の世界の見え方を変える。"
+            },
+            {
+              "id": "seed-399f903919de50bac0fe39bb0e61a472",
+              "kind": "unclassified",
+              "text": "ゴーストは既存の世界には存在しなかった像を生成する。"
+            },
+            {
+              "id": "seed-8924113d6c40c8b91533d592a247971a",
+              "kind": "unclassified",
+              "text": "これはファンタジーの表現にも応用できる。"
+            }
+          ]
+        },
+        {
+          "id": "6b27874dd5013f45accfdcd6",
+          "title": "光は現象か",
+          "seeds": [
+            {
+              "id": "seed-7d018fb4bd8d93205cf543c6839f8fcd",
+              "kind": "definition",
+              "text": "物体を配置することと、現象の成立条件を配置することは、異なる設計行為である。"
+            },
+            {
+              "id": "seed-96dfd7f6bab6dae4c7cd82aca18e0ff3",
+              "kind": "inversion",
+              "text": "レンズが外界を忠実に写すだけではなく、外界にはなかった像を生成するように、認識のための媒介系も新しい認識対象を生成する。"
+            },
+            {
+              "id": "seed-18018bfd0885be436d859a00449eda49",
+              "kind": "inversion",
+              "text": "フレアやゴーストは、観測対象ではなく、観測系そのものの性質を可視化しているともいえる。"
+            },
+            {
+              "id": "seed-f36eb2ded99aba9799d379cb11b89a29",
+              "kind": "inversion",
+              "text": "これはノイズを除去すべき誤差としてではなく、媒介系の存在を知るための観測点として扱う発想である。"
+            },
+            {
+              "id": "seed-db2b516cef81e94f9a3f9a2ed5e70896",
+              "kind": "unclassified",
+              "text": "光は物理的には電磁場の励起であり、私たちが経験する光は相互作用によって成立する現象である。"
+            },
+            {
+              "id": "seed-b8916b307ec371abcaecdfe7ee1cf15a",
+              "kind": "unclassified",
+              "text": "この二つは区別した方がよい。"
+            },
+            {
+              "id": "seed-d85c8e3790f6b6dd62b322cdb8aa97c8",
+              "kind": "unclassified",
+              "text": "フレアやゴーストは、光源に最初から含まれていた形態ではない。"
+            },
+            {
+              "id": "seed-a4b10f7a06d249d7a9439037181503ad",
+              "kind": "unclassified",
+              "text": "かといって、観察者の主観が作り出した形態でもない。"
+            },
+            {
+              "id": "seed-b486210681f333a0d380ed55ee0013af",
+              "kind": "unclassified",
+              "text": "光と媒介系の相互作用によって、新しく生成された形態である。"
+            },
+            {
+              "id": "seed-53524d3484afbc93211deec5300a9235",
+              "kind": "unclassified",
+              "text": "これらの形態は、物体の輪郭に還元できない。"
+            },
+            {
+              "id": "seed-2526daadb31d173009077b3c7ff3ec87",
+              "kind": "unclassified",
+              "text": "相互作用の条件を変えることで、出現したり消失したりする。"
+            },
+            {
+              "id": "seed-53f6ca3ecdc1623af25760197bb55c33",
+              "kind": "unclassified",
+              "text": "で探究している認識や表現の問題にもつながる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "loop": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\"]",
       "binding": "535424b5555d355edd54a1ea670c92f4f37531b0bc5819aed58af6f17058c822",
       "kind": "reference",
@@ -2753,7 +2988,7 @@
     },
     {
       "loop": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
-      "binding": "da75fde82cc4e8203d1a3bb69887ac0547112c5a424a3a44235b7d3b1d5147b9",
+      "binding": "39cc956a1da749b958f42d706674f146fdc622d0b286e8e49e455f3ba1585250",
       "kind": "reference",
       "steps": [
         {
@@ -3987,462 +4222,6 @@
               "id": "seed-44f6373b5f19747e84624fa5feb2db19",
               "kind": "unclassified",
               "text": "未来の自分以外の人でも提供できる。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\",\"6b274ad0a8590e8dffd35111\"]",
-      "binding": "71e2521162f291077327f68abb2d5ff70d6d739154ac8747bb4320087f63d60b",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b274acbc62ddd7a7c84d52c",
-          "to": "6b274accd40a5165a753c037",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b274accd40a5165a753c037",
-          "to": "6b274ad0a8590e8dffd35111",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b274ad0a8590e8dffd35111",
-          "to": "6b274acbc62ddd7a7c84d52c",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b274acbc62ddd7a7c84d52c",
-          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
-          "seeds": [
-            {
-              "id": "seed-608ef5632f13d0efdd8175da7295e2df",
-              "kind": "unclassified",
-              "text": "機能的な認識の共有には、全員が同じ内的表現を持つことは必須ではない。"
-            },
-            {
-              "id": "seed-e0d53930e5bcbc03e2c628fe0eef645e",
-              "kind": "unclassified",
-              "text": "ある範囲の問題に対して、許容誤差内で同じ帰結を生成できることを、一つの共有条件として定義する。"
-            },
-            {
-              "id": "seed-8316b396445b5bda28b3ba47e25123af",
-              "kind": "unclassified",
-              "text": "ただし、帰結の一致は正しさも、理解そのものの一致も保証しない。"
-            },
-            {
-              "id": "seed-fbcaf9382a3bb9927eae1dd1586bebe0",
-              "kind": "unclassified",
-              "text": "例えば落語の観客は、場面を映像として想像する人、空間関係として把握する人、人物の意図と因果関係として理解する人に分かれうる。"
-            },
-            {
-              "id": "seed-50bbd9102bdb5fe2d62cf37c279cf735",
-              "kind": "unclassified",
-              "text": "それでもオチの意味を理解し得る。"
-            },
-            {
-              "id": "seed-e7914999c6e27c9698f0b98ffd1a638b",
-              "kind": "unclassified",
-              "text": "これは説明用の思考実験であり、落語観客を対象とした実測結果ではない。"
-            },
-            {
-              "id": "seed-329e5a3135511f9384e203cee4cdef32",
-              "kind": "unclassified",
-              "text": "認識主体 A、B の内部表現を z_A、z_B、課題を q、帰結を y とする。"
-            },
-            {
-              "id": "seed-80fb65972b6a510e01b511c09340cef6",
-              "kind": "unclassified",
-              "text": "指定した課題分布 Q と損失関数 d に対して D_Q ≤ ε なら、A と B はその範囲で機能的に同値であると操作的に定義する。"
-            },
-            {
-              "id": "seed-9674fc3930db226cbd9bca52bb86726f",
-              "kind": "unclassified",
-              "text": "ε は用途に応じた許容差。"
-            },
-            {
-              "id": "seed-1175b879c29c03d3381cd2e7164032b0",
-              "kind": "unclassified",
-              "text": "集団平均が小さくても重大な例外があるため、危険な判断には最悪ケース・重大逸脱率も別途制約する。"
-            },
-            {
-              "id": "seed-5c1ce7806f37408e4080cf1708341847",
-              "kind": "unclassified",
-              "text": "異なる主体が同じ誤答を出す場合も同値性は成立するため、正答・妥当性は独立に判定する。"
-            },
-            {
-              "id": "seed-38c5e076cbbe5ef10eb56e5d52f8cf77",
-              "kind": "unclassified",
-              "text": "凡例：矢印＝課題に対する帰結生成、線＝帰結の比較。"
-            }
-          ]
-        },
-        {
-          "id": "6b274accd40a5165a753c037",
-          "title": "知識資本・実行資本・理解生成資本は異なる",
-          "seeds": [
-            {
-              "id": "seed-a2ddf81acf16a10516725c0ba77be4ed",
-              "kind": "inversion",
-              "text": "同一のファイルやSkillが複数機能を持ち得るので、分類は形式ではなく効果に基づく。"
-            },
-            {
-              "id": "seed-3b71837c62b253d53bdded1ee9b25aca",
-              "kind": "unclassified",
-              "text": "知っていることを蓄える資産と、処理を委譲できる資産と、別の人が理解を生成できる資産は、同じではない。"
-            },
-            {
-              "id": "seed-bcd0c9cd435eccc0991a27ddcd6098dd",
-              "kind": "unclassified",
-              "text": "有史以来、同じ算数の理解が学習者ごとに生成し直されている。"
-            },
-            {
-              "id": "seed-ca1e9ffb1a2d1b17d8f0077a60fedbb8",
-              "kind": "unclassified",
-              "text": "知識が一度記録されても、理解は自動的には複製されない。"
-            },
-            {
-              "id": "seed-1a4179d74a0f1bff3272f68b82f4b448",
-              "kind": "unclassified",
-              "text": "この再生成のコストを低下させる仕組みを、理解生成資本と呼ぶ。"
-            },
-            {
-              "id": "seed-a07d9e185b6e33452757a33da96cbc6f",
-              "kind": "unclassified",
-              "text": "知識資本 K：何が既知か、どの根拠があるかを保存し参照できる資産。"
-            },
-            {
-              "id": "seed-c97bd71db3c0ef4358a246db9afe092c",
-              "kind": "unclassified",
-              "text": "例：仕様、研究記録、設計理由、用語体系。"
-            },
-            {
-              "id": "seed-96a282abdd133bb192167a6b227bdd78",
-              "kind": "unclassified",
-              "text": "実行資本 E：作業を反復可能にし、成果物や結果の生成を委譲できる資産。"
-            },
-            {
-              "id": "seed-d22816aea923e2b1d4591592b6bcb4bc",
-              "kind": "unclassified",
-              "text": "例：CI、自動テスト、コード生成Skill、Agent。"
-            },
-            {
-              "id": "seed-ad71a4dec5b3cce21b0b7ec3ef228844",
-              "kind": "unclassified",
-              "text": "理解生成資本 G：新しい主体が、説明、誤り診断、転移、修復などを自ら行える理解を、低コストで生成するための再利用可能な条件。"
-            },
-            {
-              "id": "seed-a35693e24d6642482473b369edef4546",
-              "kind": "unclassified",
-              "text": "例：誤概念診断、比較事例、段階的な足場、自己説明プロンプト、反例、介入可能な教材。"
-            },
-            {
-              "id": "seed-3c59f63da64ef6bf1db66e4e19d98491",
-              "kind": "unclassified",
-              "text": "人的資本は個人に蓄積された技能・知識である。"
-            }
-          ]
-        },
-        {
-          "id": "6b274ad0a8590e8dffd35111",
-          "title": "認識生成条件の設計",
-          "seeds": [
-            {
-              "id": "seed-2af6900a04c22fe7d853967c5db4ae9a",
-              "kind": "inversion",
-              "text": "認識の内容を直接指定するのではなく、認識を生成する主体が出会う表現、課題、比較条件、介入可能性、フィードバックを設計する。"
-            },
-            {
-              "id": "seed-843e3395f23e2aaa53b1230246cb59f3",
-              "kind": "unclassified",
-              "text": "知識を蓄積することと、認識が生成される条件を設計することは異なる。"
-            },
-            {
-              "id": "seed-351c534bb8c988c3b2ed43b670d1da6b",
-              "kind": "unclassified",
-              "text": "知識の保存、作業の代替、理解の形成、認識の変容は異なる操作である。"
-            },
-            {
-              "id": "seed-0cf3649664b5ab12dd0fa94a4b0fe417",
-              "kind": "unclassified",
-              "text": "すべてを「情報共有」や「生産性」として同じ指標で評価すると、何を改善したのかが見えなくなる。"
-            },
-            {
-              "id": "seed-3a5f36fcb9063bef0b7d15c27a299ba6",
-              "kind": "unclassified",
-              "text": "主体iの外部情報をK、過去経験と状態をh_i、生成条件をC=(P,L,W,T) とする。"
-            },
-            {
-              "id": "seed-0059e795e0ea0863aa2e4bc5ef30556b",
-              "kind": "unclassified",
-              "text": "P=表現・観測条件、L=学習環境、W=世界モデルの法則、T=試行とフィードバック。"
-            },
-            {
-              "id": "seed-08312524767d0396a19c43f3dab81b08",
-              "kind": "unclassified",
-              "text": "R_iは生成された認識、Y_iは課題qに対する判断・行動・仮説である。"
-            },
-            {
-              "id": "seed-ae18ca9969d4890dbf07d315d8d85cd4",
-              "kind": "unclassified",
-              "text": "主体の過去や目的は固定とは限らず、認識が次の条件選択に影響する。"
-            },
-            {
-              "id": "seed-753af221806fedd8695a72578432cf97",
-              "kind": "unclassified",
-              "text": "ΦとΨの分離は説明用の独自モデルであり、認識を完全に直接測定できるという意味ではない。"
-            },
-            {
-              "id": "seed-718dd2501383ce688c89d90b7441abda",
-              "kind": "unclassified",
-              "text": "認識の代理指標と帰結、転移、介入への応答で評価する。"
-            },
-            {
-              "id": "seed-2ae075ebf6fbce6aa2c1c017d823b708",
-              "kind": "unclassified",
-              "text": "凡例：矢印＝入力・生成・評価の関係。"
-            },
-            {
-              "id": "seed-e0a6f4f768ed6a5d0b0a1242fc629a84",
-              "kind": "unclassified",
-              "text": "S01は帰結の比較、S03は生成条件の蓄積、S04は法則の変更。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274ad0a8590e8dffd35111\",\"6b274accd40a5165a753c037\"]",
-      "binding": "c73bcc358144fa093846e8b4ee869293ab313f11df989b47c10753623cc58be2",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b274acbc62ddd7a7c84d52c",
-          "to": "6b274ad0a8590e8dffd35111",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b274ad0a8590e8dffd35111",
-          "to": "6b274accd40a5165a753c037",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b274accd40a5165a753c037",
-          "to": "6b274acbc62ddd7a7c84d52c",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b274acbc62ddd7a7c84d52c",
-          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
-          "seeds": [
-            {
-              "id": "seed-608ef5632f13d0efdd8175da7295e2df",
-              "kind": "unclassified",
-              "text": "機能的な認識の共有には、全員が同じ内的表現を持つことは必須ではない。"
-            },
-            {
-              "id": "seed-e0d53930e5bcbc03e2c628fe0eef645e",
-              "kind": "unclassified",
-              "text": "ある範囲の問題に対して、許容誤差内で同じ帰結を生成できることを、一つの共有条件として定義する。"
-            },
-            {
-              "id": "seed-8316b396445b5bda28b3ba47e25123af",
-              "kind": "unclassified",
-              "text": "ただし、帰結の一致は正しさも、理解そのものの一致も保証しない。"
-            },
-            {
-              "id": "seed-fbcaf9382a3bb9927eae1dd1586bebe0",
-              "kind": "unclassified",
-              "text": "例えば落語の観客は、場面を映像として想像する人、空間関係として把握する人、人物の意図と因果関係として理解する人に分かれうる。"
-            },
-            {
-              "id": "seed-50bbd9102bdb5fe2d62cf37c279cf735",
-              "kind": "unclassified",
-              "text": "それでもオチの意味を理解し得る。"
-            },
-            {
-              "id": "seed-e7914999c6e27c9698f0b98ffd1a638b",
-              "kind": "unclassified",
-              "text": "これは説明用の思考実験であり、落語観客を対象とした実測結果ではない。"
-            },
-            {
-              "id": "seed-329e5a3135511f9384e203cee4cdef32",
-              "kind": "unclassified",
-              "text": "認識主体 A、B の内部表現を z_A、z_B、課題を q、帰結を y とする。"
-            },
-            {
-              "id": "seed-80fb65972b6a510e01b511c09340cef6",
-              "kind": "unclassified",
-              "text": "指定した課題分布 Q と損失関数 d に対して D_Q ≤ ε なら、A と B はその範囲で機能的に同値であると操作的に定義する。"
-            },
-            {
-              "id": "seed-9674fc3930db226cbd9bca52bb86726f",
-              "kind": "unclassified",
-              "text": "ε は用途に応じた許容差。"
-            },
-            {
-              "id": "seed-1175b879c29c03d3381cd2e7164032b0",
-              "kind": "unclassified",
-              "text": "集団平均が小さくても重大な例外があるため、危険な判断には最悪ケース・重大逸脱率も別途制約する。"
-            },
-            {
-              "id": "seed-5c1ce7806f37408e4080cf1708341847",
-              "kind": "unclassified",
-              "text": "異なる主体が同じ誤答を出す場合も同値性は成立するため、正答・妥当性は独立に判定する。"
-            },
-            {
-              "id": "seed-38c5e076cbbe5ef10eb56e5d52f8cf77",
-              "kind": "unclassified",
-              "text": "凡例：矢印＝課題に対する帰結生成、線＝帰結の比較。"
-            }
-          ]
-        },
-        {
-          "id": "6b274ad0a8590e8dffd35111",
-          "title": "認識生成条件の設計",
-          "seeds": [
-            {
-              "id": "seed-2af6900a04c22fe7d853967c5db4ae9a",
-              "kind": "inversion",
-              "text": "認識の内容を直接指定するのではなく、認識を生成する主体が出会う表現、課題、比較条件、介入可能性、フィードバックを設計する。"
-            },
-            {
-              "id": "seed-843e3395f23e2aaa53b1230246cb59f3",
-              "kind": "unclassified",
-              "text": "知識を蓄積することと、認識が生成される条件を設計することは異なる。"
-            },
-            {
-              "id": "seed-351c534bb8c988c3b2ed43b670d1da6b",
-              "kind": "unclassified",
-              "text": "知識の保存、作業の代替、理解の形成、認識の変容は異なる操作である。"
-            },
-            {
-              "id": "seed-0cf3649664b5ab12dd0fa94a4b0fe417",
-              "kind": "unclassified",
-              "text": "すべてを「情報共有」や「生産性」として同じ指標で評価すると、何を改善したのかが見えなくなる。"
-            },
-            {
-              "id": "seed-3a5f36fcb9063bef0b7d15c27a299ba6",
-              "kind": "unclassified",
-              "text": "主体iの外部情報をK、過去経験と状態をh_i、生成条件をC=(P,L,W,T) とする。"
-            },
-            {
-              "id": "seed-0059e795e0ea0863aa2e4bc5ef30556b",
-              "kind": "unclassified",
-              "text": "P=表現・観測条件、L=学習環境、W=世界モデルの法則、T=試行とフィードバック。"
-            },
-            {
-              "id": "seed-08312524767d0396a19c43f3dab81b08",
-              "kind": "unclassified",
-              "text": "R_iは生成された認識、Y_iは課題qに対する判断・行動・仮説である。"
-            },
-            {
-              "id": "seed-ae18ca9969d4890dbf07d315d8d85cd4",
-              "kind": "unclassified",
-              "text": "主体の過去や目的は固定とは限らず、認識が次の条件選択に影響する。"
-            },
-            {
-              "id": "seed-753af221806fedd8695a72578432cf97",
-              "kind": "unclassified",
-              "text": "ΦとΨの分離は説明用の独自モデルであり、認識を完全に直接測定できるという意味ではない。"
-            },
-            {
-              "id": "seed-718dd2501383ce688c89d90b7441abda",
-              "kind": "unclassified",
-              "text": "認識の代理指標と帰結、転移、介入への応答で評価する。"
-            },
-            {
-              "id": "seed-2ae075ebf6fbce6aa2c1c017d823b708",
-              "kind": "unclassified",
-              "text": "凡例：矢印＝入力・生成・評価の関係。"
-            },
-            {
-              "id": "seed-e0a6f4f768ed6a5d0b0a1242fc629a84",
-              "kind": "unclassified",
-              "text": "S01は帰結の比較、S03は生成条件の蓄積、S04は法則の変更。"
-            }
-          ]
-        },
-        {
-          "id": "6b274accd40a5165a753c037",
-          "title": "知識資本・実行資本・理解生成資本は異なる",
-          "seeds": [
-            {
-              "id": "seed-a2ddf81acf16a10516725c0ba77be4ed",
-              "kind": "inversion",
-              "text": "同一のファイルやSkillが複数機能を持ち得るので、分類は形式ではなく効果に基づく。"
-            },
-            {
-              "id": "seed-3b71837c62b253d53bdded1ee9b25aca",
-              "kind": "unclassified",
-              "text": "知っていることを蓄える資産と、処理を委譲できる資産と、別の人が理解を生成できる資産は、同じではない。"
-            },
-            {
-              "id": "seed-bcd0c9cd435eccc0991a27ddcd6098dd",
-              "kind": "unclassified",
-              "text": "有史以来、同じ算数の理解が学習者ごとに生成し直されている。"
-            },
-            {
-              "id": "seed-ca1e9ffb1a2d1b17d8f0077a60fedbb8",
-              "kind": "unclassified",
-              "text": "知識が一度記録されても、理解は自動的には複製されない。"
-            },
-            {
-              "id": "seed-1a4179d74a0f1bff3272f68b82f4b448",
-              "kind": "unclassified",
-              "text": "この再生成のコストを低下させる仕組みを、理解生成資本と呼ぶ。"
-            },
-            {
-              "id": "seed-a07d9e185b6e33452757a33da96cbc6f",
-              "kind": "unclassified",
-              "text": "知識資本 K：何が既知か、どの根拠があるかを保存し参照できる資産。"
-            },
-            {
-              "id": "seed-c97bd71db3c0ef4358a246db9afe092c",
-              "kind": "unclassified",
-              "text": "例：仕様、研究記録、設計理由、用語体系。"
-            },
-            {
-              "id": "seed-96a282abdd133bb192167a6b227bdd78",
-              "kind": "unclassified",
-              "text": "実行資本 E：作業を反復可能にし、成果物や結果の生成を委譲できる資産。"
-            },
-            {
-              "id": "seed-d22816aea923e2b1d4591592b6bcb4bc",
-              "kind": "unclassified",
-              "text": "例：CI、自動テスト、コード生成Skill、Agent。"
-            },
-            {
-              "id": "seed-ad71a4dec5b3cce21b0b7ec3ef228844",
-              "kind": "unclassified",
-              "text": "理解生成資本 G：新しい主体が、説明、誤り診断、転移、修復などを自ら行える理解を、低コストで生成するための再利用可能な条件。"
-            },
-            {
-              "id": "seed-a35693e24d6642482473b369edef4546",
-              "kind": "unclassified",
-              "text": "例：誤概念診断、比較事例、段階的な足場、自己説明プロンプト、反例、介入可能な教材。"
-            },
-            {
-              "id": "seed-3c59f63da64ef6bf1db66e4e19d98491",
-              "kind": "unclassified",
-              "text": "人的資本は個人に蓄積された技能・知識である。"
             }
           ]
         }

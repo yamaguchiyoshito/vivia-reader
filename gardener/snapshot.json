@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797761268,
+  "sourceAsOf": 1797813117,
   "pages": {
     "6b0b62ba87b8e762cadb97c7": {
       "title": "アンドレイ・タルコフスキー『惑星ソラリス』",
@@ -79,8 +79,8 @@
     },
     "6b0b6fdf130712298e752056": {
       "title": "計算的詩学",
-      "updated": 1795911925,
-      "hash": "9faf6bb01215ad5f8ee6f86a1f7ffd5700cac89eec2f4f633bb50d20d0842f5c"
+      "updated": 1797769560,
+      "hash": "d152b4559c201f6c7f6d030ac549c2cf9dfbaedb6041e67d9f007948daffbb18"
     },
     "6b0b70fb1a8de0b5276f8595": {
       "title": "表現が認識を変化させ、変化した認識が次の表現の構成原理を変化させる",
@@ -289,8 +289,8 @@
     },
     "6b0b9571dc496a2c78f0a5bd": {
       "title": "一歩の大きさ",
-      "updated": 1795921448,
-      "hash": "3c73a466b6e77a17e826ffd84109093250139b061daa9c354653a109e49c6fd8"
+      "updated": 1797761387,
+      "hash": "ba30922ed89d77b1a642cf6f4b96eac082b469b95f3720f3dd7fd75cefd258fb"
     },
     "6b0b962bcdd1314ec5dc566f": {
       "title": "対話の往復そのものではなく、往復によって前進することの高揚",
@@ -339,8 +339,8 @@
     },
     "6b0ba2bf84393f753c25800a": {
       "title": "チーム解体による不可視の資本減損",
-      "updated": 1795924723,
-      "hash": "fa5e218dc9628021cbc48249e74eca5d42c8c217b7d84fda166d39d4f5a19e2e"
+      "updated": 1797769885,
+      "hash": "4154698f2cd27b38f070ac1bedcd0b5fcfa4e4ffc274abe51875b034cf9edcaf"
     },
     "6b0ba438dc496a2c78f0ab8e": {
       "title": "連帯するために対話するのではなく、共にゴールに向かう運動の中で連帯を深めたい",
@@ -504,8 +504,8 @@
     },
     "6b0bb34164b3832b83ab6085": {
       "title": "比喩・類推・空間間演算の違い",
-      "updated": 1795929037,
-      "hash": "796384028e3c391ca3bd13940390e0655263433de379d5147b118829a489ac7d"
+      "updated": 1797770086,
+      "hash": "3615b799b827f2cd8e0fac4ea3eb38d22b141786cbf7020ebfc7a9673319eef0"
     },
     "6b0bb3cf090811517d81b09e": {
       "title": "知性の四つの演算能力",
@@ -514,13 +514,13 @@
     },
     "6b0bb4147e3640724155b7bf": {
       "title": "空間選択能力",
-      "updated": 1795929358,
-      "hash": "88be0b1fc220b904a7b9cd6f3290c5dd9de50fb74e015650c0b03c607d64b9e7"
+      "updated": 1797770130,
+      "hash": "bd07d28bca4eb3227ce26409e0892e430330f66c6fcfb5d86ed37c716310d14c"
     },
     "6b0bb5415c92bcc9bbf2ad0e": {
       "title": "空間間写像能力",
-      "updated": 1795929565,
-      "hash": "f58ebc1b07bb32e66ba9a6990ddc9aebe859f92995bc592e7d5849875f3c9a47"
+      "updated": 1797770283,
+      "hash": "e3cca1069c158f0788f954e023f6764832730a7ccc304b98cb603daef665749e"
     },
     "6b0bb643fe0a4d43b949b0ab": {
       "title": "空間間合成能力",
@@ -1509,8 +1509,8 @@
     },
     "6b1552eb53b392b7957ef5de": {
       "title": "同じ旋律が、二度目には違って聞こえる",
-      "updated": 1796559597,
-      "hash": "c826abf62b685597d358aaf81b26dab5fe47510a830ee04aef00d67b07a5cac9"
+      "updated": 1797764828,
+      "hash": "f17a7aaac511b43bb52bcfc216aa7313a769ea78224f10222283bb1e52a00ad0"
     },
     "6b15555f2c57f9221268314b": {
       "title": "国語算数理科社会よりもっと大切なことが知りたいよ",
@@ -1559,8 +1559,8 @@
     },
     "6b156f5f2bb3eb003c2dbfc8": {
       "title": "形を作るのではなく、関係を作る",
-      "updated": 1796566889,
-      "hash": "fa3a0dccc68e84cb806ea344f54e9abd8164a68a7efa1096597f2838f018f837"
+      "updated": 1797764897,
+      "hash": "9675d8f5d733147e65b981c94e4f0446ca544e34f80274cb33eb2b0c2c6679fc"
     },
     "6b156f7760ecf4f40d13e361": {
       "title": "人工知能のための環境を整える作業",
@@ -1669,8 +1669,8 @@
     },
     "6b158e125252436db73fad87": {
       "title": "本当のことを言うと泣きたくなる",
-      "updated": 1797012272,
-      "hash": "90553c5d322c3c925a75a418df5a7ad5672abbe9cbb1060fe8931d6203c88347"
+      "updated": 1797765825,
+      "hash": "820025a2b340ce0a7656abf5a8d8da263da6d1a077b9b4b27f9796023f6cc434"
     },
     "6b1590c97c0420721012e349": {
       "title": "かけられた魔法が解けるまでの個人差は想像以上に大きいんだよ",
@@ -1979,8 +1979,8 @@
     },
     "6b15a801898f684862d39c11": {
       "title": "わからないけどわかるよ",
-      "updated": 1796581379,
-      "hash": "f929399658d2eeecafc06ea862e94ae70a5a05e145e50932769758bba27e9f10"
+      "updated": 1797771651,
+      "hash": "ee2cf5729fd3006c64b33f6812c443e42de5d8ff4ffca1cfe6a2191cbeb73d60"
     },
     "6b15a81b6c744b59f90f5a5a": {
       "title": "いつか無くなるものを求めちゃいかんのだよ",
@@ -5534,8 +5534,8 @@
     },
     "6b27346f94f0b6638f918b16": {
       "title": "フレアとゴースト",
-      "updated": 1797758527,
-      "hash": "438120f253d39e7f6bc02a513dd025fd1c6de27d2c14d67b67971387d6f1f00d"
+      "updated": 1797805014,
+      "hash": "941643492f33cef171970f3c0a7bc6065e56825a8a87349adf22fc9a24becd41"
     },
     "6b27353960b19f625a661353": {
       "title": "形態生成の閾域",
@@ -5834,13 +5834,13 @@
     },
     "6b278aa779503598986b3dc1": {
       "title": "間接参照",
-      "updated": 1797753570,
-      "hash": "6a3d4332e3843278e196e5b64a1ee2220fd1c19a3021ffe8cc8010682ec77148"
+      "updated": 1797766230,
+      "hash": "c80ebbd93ecd1667d658b84da0a2e6c56012a804d9a8135964a6a2f1aa6cbd4a"
     },
     "6b278c2f192574eae9706077": {
       "title": "言語類型の敷衍",
-      "updated": 1797753971,
-      "hash": "3e195edfbb3a8b7fc2691c190f289580ee81bb47bcaf7bb490f9b9d12ee0b077"
+      "updated": 1797805305,
+      "hash": "26f94ea2ba17431d4d188605e3d8a23d9bea8a68a7dcb39fd102ddc6ebb6d54b"
     },
     "6b278d0d4b26347f2f595255": {
       "title": "T2D2（Time to Double Density）",
@@ -5859,8 +5859,8 @@
     },
     "6b279cccf92976eb7f68b4bc": {
       "title": "要素の役割の記述場所",
-      "updated": 1797758200,
-      "hash": "390db1221364c385241d33db40b01cc0d6e5fd77c90f833681d4577a0fc2d95c"
+      "updated": 1797765467,
+      "hash": "6f7543e387b9349b904c0623ec73e8a59206fb5751910e7a9da3d3d71efddc85"
     },
     "6b279db9d4e2e67f6334a433": {
       "title": "図と地",
@@ -5874,13 +5874,93 @@
     },
     "6b27a11933747dc81df3fb50": {
       "title": "光・媒介系・観測者・現象",
-      "updated": 1797759270,
-      "hash": "c4a1851587b5cb6922e8368680bd5a30eba2f741f9459020677c1ef22f6a8d5a"
+      "updated": 1797805065,
+      "hash": "de101985fec188d97f5f936de5ad4f8c8a1145135ecb6b3b55231efc7b4d24a9"
     },
     "6b27a79bb98f807218d79570": {
       "title": "可能性の選択的な閉鎖による固有性の形成",
-      "updated": 1797761043,
-      "hash": "b97b5c5992ec83dc21620a3d6e564780d09622d4ca29274df191fc450cebb936"
+      "updated": 1797764750,
+      "hash": "49ffb75364182e55a3ebfe56edf0e5389f4c6022e19247eafe83460646fe8551"
+    },
+    "6b27a92622c033e1c05593e7": {
+      "title": "区切りの位置は、残したい関係から設計する",
+      "updated": 1797761415,
+      "hash": "151ff7913966f463a2ba626fb6ef653b17a21eb255d8b86b57f5fec92f4b68a9"
+    },
+    "6b27a9caab62d9abc624ed29": {
+      "title": "改善判定に閉路があるとき、単一の進捗尺度は成立しない",
+      "updated": 1797761533,
+      "hash": "ff895c97e559e57001e930ca4dfd30a75e58aed033641fcdd47a684dda80dd0d"
+    },
+    "6b27aa48e899ffe60bb7d9ae": {
+      "title": "渦中",
+      "updated": 1797761673,
+      "hash": "02378dea660a17f61e9e178142711663d47414b88c8164be811903bd0f0727b1"
+    },
+    "6b27b53033747dc81df402b1": {
+      "title": "美しさはどこに存在するのか",
+      "updated": 1797804959,
+      "hash": "05082194d9fd06b486fdd8a825497b945b8798363ae6a01d7987e8390f19c162"
+    },
+    "6b27bd0fd4e2e67f6334ad7c": {
+      "title": "Clap Your Hands Say Yeah",
+      "updated": 1797766456,
+      "hash": "b623ed1bb98453fd25f0f5d2d8d399c5a2f75f17bad3795e97bbb4b27259d85b"
+    },
+    "6b27c74cc48df9ee7e7b63be": {
+      "title": "VALON",
+      "updated": 1797769041,
+      "hash": "89b506d856acde5ade92ecd64064bb1b97c4e56d5e449dba8ff7afe4f5be4c0f"
+    },
+    "6b284072008456d35d8c0ab6": {
+      "title": "認識とメディアの共進化",
+      "updated": 1797800097,
+      "hash": "da0ff0ad73713a13bf51d21812d40b79f035f2ab1b86b686bd60f293152035cd"
+    },
+    "6b2852d074df4b81d0c115fd": {
+      "title": "Dumbperson / JAWS",
+      "updated": 1797804876,
+      "hash": "c93e1e4b795114ea978d80ce8db6cf20531c72cf7b46394d94bd6f27ee08b5e1"
+    },
+    "6b285438197140df403f2dbb": {
+      "title": "役割が要素の内部に記述される/役割が関係に記述される",
+      "updated": 1797805266,
+      "hash": "ec3aff0101c6566719889692fd9adeb2aa1dca0dae0b67ec91fc82cac0dd4808"
+    },
+    "6b2855f8c79884d41a64e2bf": {
+      "title": "一時性に対する欲望",
+      "updated": 1797805578,
+      "hash": "c3ef1c856cdb2a84ef6ad95cea80d3a6aecad98069cbca173d8d247ccf30798b"
+    },
+    "6b2856e82a72fd5cd98c3fb9": {
+      "title": "消失の予期が、現在の密度を高める",
+      "updated": 1797806079,
+      "hash": "78e600a526be67449ac9b4b8f0bc270713cdea0c0ad723029a1667cd270eec3d"
+    },
+    "6b28589d47891b789e008898": {
+      "title": "予期的郷愁",
+      "updated": 1797806260,
+      "hash": "c81980c7efa91aa6cb5c429e7203148e73f2b9fe65e34210a851d8b8e52b5fd8"
+    },
+    "6b28595e20f53521612007a0": {
+      "title": "Nothing Gold Can Stay",
+      "updated": 1797806450,
+      "hash": "c3e7be5a02dc3565afa1dec06828dd4bbafc9d7133779cd8f2c49aa0694dc705"
+    },
+    "6b285aef0576aa225e136bd8": {
+      "title": "推論演算子の獲得",
+      "updated": 1797806994,
+      "hash": "36ddc4919ee0b26de20d419e5fb04bb0d3c3f5dfeda0a39dc138e18f17102ffd"
+    },
+    "6b285c84a99bc281778fdd1d": {
+      "title": "ボルヘス『現在への郷愁』",
+      "updated": 1797807266,
+      "hash": "1480d607a00861275d72f267284a026745eefbea81bae3100137182044bcf829"
+    },
+    "6b285e77b1d61b83ad4f68c2": {
+      "title": "NOW AND THEN",
+      "updated": 1797807779,
+      "hash": "cb866253df18b5615dc8ad6ce2f45b71eb82401eae4ffe8d7062f381e9673042"
     }
   },
   "edges": [
@@ -5928,6 +6008,7 @@
     "[\"6b0b8d124f32113719271b0a\",\"6b0ba5731a8de0b5276f92a5\"]",
     "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
     "[\"6b0b9571dc496a2c78f0a5bd\",\"6b0b942d888ccd0004122f84\"]",
+    "[\"6b0b9571dc496a2c78f0a5bd\",\"6b0b951307428ddd5ac9a5ea\"]",
     "[\"6b0b9571dc496a2c78f0a5bd\",\"6b0b962bcdd1314ec5dc566f\"]",
     "[\"6b0b962bcdd1314ec5dc566f\",\"6b0b966f7db035fc21b41dae\"]",
     "[\"6b0b966f7db035fc21b41dae\",\"6b0b96efc84637a8c03d2caa\"]",
@@ -5939,6 +6020,7 @@
     "[\"6b0ba246e57e8405b501a57d\",\"6b0b99d42d037ac3273f1cef\"]",
     "[\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
     "[\"6b0ba2bf84393f753c25800a\",\"6b0b99d42d037ac3273f1cef\"]",
+    "[\"6b0ba2bf84393f753c25800a\",\"6b1ba118733910a19c3ea449\"]",
     "[\"6b0ba438dc496a2c78f0ab8e\",\"6b0ba4958a22eb2f53ff76f1\"]",
     "[\"6b0ba4958a22eb2f53ff76f1\",\"6b0ba4bae58bda03033b9cc7\"]",
     "[\"6b0ba4958a22eb2f53ff76f1\",\"6b0ba4ceab3a01ec794884c4\"]",
@@ -5982,12 +6064,12 @@
     "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b0bb4147e3640724155b7bf\"]",
     "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b0bb5415c92bcc9bbf2ad0e\"]",
     "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b0bb643fe0a4d43b949b0ab\"]",
-    "[\"6b0bb34164b3832b83ab6085\",\"6b0b7b222d037ac3273f1576\"]",
     "[\"6b0bb34164b3832b83ab6085\",\"6b0bb3cf090811517d81b09e\"]",
     "[\"6b0bb3cf090811517d81b09e\",\"6b0bb4147e3640724155b7bf\"]",
     "[\"6b0bb3cf090811517d81b09e\",\"6b0bb5415c92bcc9bbf2ad0e\"]",
     "[\"6b0bb3cf090811517d81b09e\",\"6b0bb643fe0a4d43b949b0ab\"]",
     "[\"6b0bb4147e3640724155b7bf\",\"6b0b7884577de46f67b6fbda\"]",
+    "[\"6b0bb5415c92bcc9bbf2ad0e\",\"6b0bb4147e3640724155b7bf\"]",
     "[\"6b0bb643fe0a4d43b949b0ab\",\"6b0bb746b23cb32c8665e70b\"]",
     "[\"6b0bb746b23cb32c8665e70b\",\"6b0b7140c3ed7af843c98b09\"]",
     "[\"6b0bb7e7c21b531c603820a0\",\"6b0bb88a49e762fe7a5d3836\"]",
@@ -6081,6 +6163,8 @@
     "[\"6b15480a246a7ec537630ed2\",\"6b154763e265c638236a486a\"]",
     "[\"6b154deb4c65f39aaae73a82\",\"6b1550626a886de88c3e7061\"]",
     "[\"6b1550626a886de88c3e7061\",\"6b2713930d70259247dda686\"]",
+    "[\"6b1552eb53b392b7957ef5de\",\"6b21768b06bdb7c37affd5d3\"]",
+    "[\"6b156f5f2bb3eb003c2dbfc8\",\"6b279cccf92976eb7f68b4bc\"]",
     "[\"6b15873f4d8002f4ebc1a5f7\",\"6b156e3844ee7e18ef0a0cf6\"]",
     "[\"6b15873f4d8002f4ebc1a5f7\",\"6b158b2b06f69babaec0df66\"]",
     "[\"6b158e125252436db73fad87\",\"6b158b2b06f69babaec0df66\"]",
@@ -6103,6 +6187,7 @@
     "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
     "[\"6b15a587c973fdc8a3db7fa7\",\"6b15a567b7784ad35ec7c3f3\"]",
     "[\"6b15a63f3c04528a7ba2f2ba\",\"6b137fdd058d295994444187\"]",
+    "[\"6b15a801898f684862d39c11\",\"6b14c5f21589f0d20ed168d1\"]",
     "[\"6b17e1d98c587a497b8ed720\",\"6b136d2f305e188070873cdc\"]",
     "[\"6b17e98e5102386692f5f558\",\"6b137fdd058d295994444187\"]",
     "[\"6b17e9b73901b96e4711bead\",\"6b137fdd058d295994444187\"]",
@@ -6251,7 +6336,9 @@
     "[\"6b27326db257eee6662cc04d\",\"6b217fd2a54168f0b01dbf52\"]",
     "[\"6b27326db257eee6662cc04d\",\"6b26143b4bee3de90139b008\"]",
     "[\"6b27346f94f0b6638f918b16\",\"6b27353960b19f625a661353\"]",
+    "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
     "[\"6b27346f94f0b6638f918b16\",\"6b279db9d4e2e67f6334a433\"]",
+    "[\"6b27346f94f0b6638f918b16\",\"6b27a11933747dc81df3fb50\"]",
     "[\"6b273fac60b19f625a6618d1\",\"6b0b7b222d037ac3273f1576\"]",
     "[\"6b274acbc62ddd7a7c84d52c\",\"6b253f9701c287d918b1a636\"]",
     "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\"]",
@@ -6271,6 +6358,18 @@
     "[\"6b27632328d9cdf5c41bd135\",\"6b27640bca1a2ca6dc61dd5c\"]",
     "[\"6b277e3f99a549b7d3ded4ad\",\"6b270e28018a67712bd4fcf7\"]",
     "[\"6b27874dd5013f45accfdcd6\",\"6b27346f94f0b6638f918b16\"]",
-    "[\"6b278dcc9702c3e6aadfa62d\",\"6b1bc135b8270d9a711cba80\"]"
+    "[\"6b278dcc9702c3e6aadfa62d\",\"6b1bc135b8270d9a711cba80\"]",
+    "[\"6b27a11933747dc81df3fb50\",\"6b136d2f305e188070873cdc\"]",
+    "[\"6b27a79bb98f807218d79570\",\"6b1cac308140123dd3814624\"]",
+    "[\"6b27a92622c033e1c05593e7\",\"6b0bb05738c7d6d8ae2d7d93\"]",
+    "[\"6b27a92622c033e1c05593e7\",\"6b0bb08cd7468e7c8574059c\"]",
+    "[\"6b27a9caab62d9abc624ed29\",\"6b27632328d9cdf5c41bd135\"]",
+    "[\"6b27a9caab62d9abc624ed29\",\"6b27646e7e2f764c377911b6\"]",
+    "[\"6b27aa48e899ffe60bb7d9ae\",\"6b20006f26b9b26c45e67928\"]",
+    "[\"6b27b53033747dc81df402b1\",\"6b27346f94f0b6638f918b16\"]",
+    "[\"6b285438197140df403f2dbb\",\"6b278c2f192574eae9706077\"]",
+    "[\"6b285438197140df403f2dbb\",\"6b279cccf92976eb7f68b4bc\"]",
+    "[\"6b2856e82a72fd5cd98c3fb9\",\"6b21e377d709cb82481588cb\"]",
+    "[\"6b2856e82a72fd5cd98c3fb9\",\"6b28589d47891b789e008898\"]"
   ]
 }

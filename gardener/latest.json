@@ -1,537 +1,142 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797761268,
+  "sourceAsOf": 1797813117,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1176,
-    "directedEdges": 388,
-    "isolated": 810,
-    "components": 856,
-    "largestComponent": 186,
-    "unresolvedReferences": 245
+    "articles": 1192,
+    "directedEdges": 407,
+    "isolated": 809,
+    "components": 857,
+    "largestComponent": 192,
+    "unresolvedReferences": 257
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797677456,
+    "previousAsOf": 1797761268,
     "added": [
-      "6b26f97094f0b6638f9176ea",
-      "6b26fe24afe2fb580964b648",
-      "6b26fedb94f0b6638f917910",
-      "6b26ff37b257eee6662cac4f",
-      "6b26ffaab6f7ba86bab66020",
-      "6b26ffdd26b61dc773f429c8",
-      "6b270009a5d8c2bd43127841",
-      "6b270089a2d9e26aef67477a",
-      "6b27020c99e3550cc10729e4",
-      "6b2704ededf8a237fac9e546",
-      "6b2706d10d3cdccf61a93c2b",
-      "6b270867b5a1a7698ef0a92d",
-      "6b270884aaca1e31caee18f3",
-      "6b2708b086e331063b3ea497",
-      "6b27093d611aa2417c0c476f",
-      "6b2709ab28961d5eaf1d0bdc",
-      "6b2709ce0542fa5ee56c6275",
-      "6b2709ddeef079ea10f0e5fd",
-      "6b270b2352170f76b81966f5",
-      "6b270b66c25fe479efce2a7b",
-      "6b270b96c25fe479efce2a8f",
-      "6b270bc868c22f097e3428a5",
-      "6b270c208567a43119a52da9",
-      "6b270c64d94e6bf8eda1a4a0",
-      "6b270c8fd94e6bf8eda1a4aa",
-      "6b270caf9fb8233a94de08f9",
-      "6b270ce7b9b2050966fb2c0b",
-      "6b270d6390ff77133aaa9dd9",
-      "6b270e28018a67712bd4fcf7",
-      "6b270ede215d15aaa2f93065",
-      "6b270f2dc25fe479efce2bc3",
-      "6b2710ab6ff1fd3f3f6035db",
-      "6b27111e051030c52526ae70",
-      "6b27116a4dc2ebc7fb179547",
-      "6b2712703bc347f3fc4e491e",
-      "6b2712ba8567a43119a53000",
-      "6b27130e8ca44f4ac4138687",
-      "6b27132d7227df7ef4096be3",
-      "6b27134ba2d9e26aef674c83",
-      "6b27135de63e623d99e598aa",
-      "6b27137a52170f76b8196946",
-      "6b2713930d70259247dda686",
-      "6b2713b752170f76b819695f",
-      "6b2713fc02fbc74f50d88ccd",
-      "6b271436ff98a278e9770e9c",
-      "6b27149501a872ff05392cfd",
-      "6b2714b9051030c52526b081",
-      "6b2714e2c25fe479efce2d70",
-      "6b271553a2d9e26aef674d6e",
-      "6b271593ed4bb9482c02347c",
-      "6b2715a856e76ec06f15ee5d",
-      "6b2715b8883880407f3a9303",
-      "6b2715ba3b7963f685d8521d",
-      "6b2715d20542fa5ee56c6580",
-      "6b2715eb663611ef7dae4783",
-      "6b2715fcddd7a9ddfafd415e",
-      "6b27161f609d7f358e7c4c2e",
-      "6b27162de9e879f5bd5b8d88",
-      "6b271681a08fa4b6d305e947",
-      "6b271692edb92cc8b235d70b",
-      "6b2716a5ed4bb9482c0234de",
-      "6b2716ae90ff77133aaaa025",
-      "6b2716c6053d8a174a495640",
-      "6b2716cde9e879f5bd5b8db2",
-      "6b2716dc2b82c6424178a0d3",
-      "6b2716f4c35a2bea918dc532",
-      "6b2717017042a39e1f8b6c45",
-      "6b271715bea0508bac55a356",
-      "6b271722d2764cc28f10c736",
-      "6b27172fb1ebb7bdbbbe216e",
-      "6b27176ec25fe479efce2e07",
-      "6b2717c4d94e6bf8eda1a7b9",
-      "6b27319ac01a3e6fa74df8a3",
-      "6b273215b1ebb7bdbbbe2ade",
-      "6b273225053d8a174a495fa3",
-      "6b27326db257eee6662cc04d",
-      "6b2732f5609d7f358e7c561a",
+      "6b27a92622c033e1c05593e7",
+      "6b27a9caab62d9abc624ed29",
+      "6b27aa48e899ffe60bb7d9ae",
+      "6b27b53033747dc81df402b1",
+      "6b27bd0fd4e2e67f6334ad7c",
+      "6b27c74cc48df9ee7e7b63be",
+      "6b284072008456d35d8c0ab6",
+      "6b2852d074df4b81d0c115fd",
+      "6b285438197140df403f2dbb",
+      "6b2855f8c79884d41a64e2bf",
+      "6b2856e82a72fd5cd98c3fb9",
+      "6b28589d47891b789e008898",
+      "6b28595e20f53521612007a0",
+      "6b285aef0576aa225e136bd8",
+      "6b285c84a99bc281778fdd1d",
+      "6b285e77b1d61b83ad4f68c2"
+    ],
+    "removed": [],
+    "changed": [
+      "6b0b6fdf130712298e752056",
+      "6b0b9571dc496a2c78f0a5bd",
+      "6b0ba2bf84393f753c25800a",
+      "6b0bb34164b3832b83ab6085",
+      "6b0bb4147e3640724155b7bf",
+      "6b0bb5415c92bcc9bbf2ad0e",
+      "6b1552eb53b392b7957ef5de",
+      "6b156f5f2bb3eb003c2dbfc8",
+      "6b158e125252436db73fad87",
+      "6b15a801898f684862d39c11",
       "6b27346f94f0b6638f918b16",
-      "6b27353960b19f625a661353",
-      "6b273646eef079ea10f0fc28",
-      "6b2736a9051030c52526c8c9",
-      "6b273725c62ddd7a7c84cc49",
-      "6b2739823bc347f3fc4e5985",
-      "6b273987e112e0213ed8aead",
-      "6b2739995bd66e78dab192d9",
-      "6b27399ae9e879f5bd5ba730",
-      "6b273a07afe2fb580964cd0d",
-      "6b273b240d3cdccf61a94cc5",
-      "6b273c383bc347f3fc4e5b20",
-      "6b273c7fa08fa4b6d305f891",
-      "6b273ca14dc2ebc7fb17a524",
-      "6b273d04f1210d140b541707",
-      "6b273d2c7227df7ef409804a",
-      "6b273d5dedf8a237fac9fe04",
-      "6b273d8186e331063b3eb83c",
-      "6b273da7edf8a237fac9fe24",
-      "6b273dcf053d8a174a496473",
-      "6b273dfdda33711a8d1a1b4d",
-      "6b273e1d2b82c6424178b761",
-      "6b273e483b7963f685d8626f",
-      "6b273fac60b19f625a6618d1",
-      "6b2740b8ff98a278e9771cd1",
-      "6b274337edb92cc8b235f230",
-      "6b2744f47a025b0a496001a5",
-      "6b2745f4f1210d140b54204d",
-      "6b274763d40a5165a753bcfa",
-      "6b27485302fbc74f50d8a020",
-      "6b2749db6bf60941adf61ea2",
-      "6b274acbc62ddd7a7c84d52c",
-      "6b274accd40a5165a753c037",
-      "6b274ace6bf60941adf61f78",
-      "6b274ad0a8590e8dffd35111",
-      "6b274bb002fbc74f50d8a441",
-      "6b2754bc01a872ff05394827",
-      "6b27594060b19f625a662d22",
-      "6b27599bb9b2050966fb51a5",
-      "6b275c860d3cdccf61a9632d",
-      "6b275ca799183d875f4fb407",
-      "6b275cc02ac7217bdf009598",
-      "6b275d1aedb92cc8b2360369",
-      "6b27632328d9cdf5c41bd135",
-      "6b27634d81b92854f9e8961a",
-      "6b27640bca1a2ca6dc61dd5c",
-      "6b27646e7e2f764c377911b6",
-      "6b27680374a048961d4fec1b",
-      "6b27693619a572e4e91d2d37",
-      "6b2769be3c83607570ff770a",
-      "6b276a0c3b06ec8aaf46232c",
-      "6b276a35d4e2e67f6334847d",
-      "6b276cb72f6461d1583992d1",
-      "6b276e5b4aeae7a14e50b4ba",
-      "6b276f277e2f764c37791b22",
-      "6b276f8bc7d91e4cb733f958",
-      "6b277acdc633bd3cc2738f2b",
-      "6b277e3f99a549b7d3ded4ad",
-      "6b278475526b980c98b99689",
-      "6b27874dd5013f45accfdcd6",
       "6b278aa779503598986b3dc1",
       "6b278c2f192574eae9706077",
-      "6b278d0d4b26347f2f595255",
-      "6b278dcc9702c3e6aadfa62d",
-      "6b2791d1e1c97bb5f6eceb08",
       "6b279cccf92976eb7f68b4bc",
-      "6b279db9d4e2e67f6334a433",
-      "6b279f09c79884d41a64a0d1",
       "6b27a11933747dc81df3fb50",
       "6b27a79bb98f807218d79570"
     ],
-    "removed": [
-      "6b1bbb49dab8bd9601368172"
-    ],
-    "changed": [
-      "6b0b7f1f19cf0335442ab1d5",
-      "6b0b81637f5065c85cbf3d80",
-      "6b0b942d888ccd0004122f84",
-      "6b0b966f7db035fc21b41dae",
-      "6b0b97a0e58bda03033b9905",
-      "6b0b97cdb0e368e050e7d25c",
-      "6b0b9975c0f6f1d1af9a8365",
-      "6b0ba246e57e8405b501a57d",
-      "6b0ba8206c8cc48e8fb40eb2",
-      "6b0ba86d2a69b9014a2954ec",
-      "6b0bb2df0f3ec8f1ef40cf6f",
-      "6b0bc34d7c7e5fef3994604c",
-      "6b0c08bc6d2da36496fed7f3",
-      "6b0c251f44c4b146abac95d3",
-      "6b0c27808072b04884bd2000",
-      "6b0c282433040c732b415250",
-      "6b0d5506d210f70e40b6ee52",
-      "6b0d58e7bcd343e6a93749cd",
-      "6b0ff9a40cd338bdbddac4ac",
-      "6b109a127bc2c50728fe664f",
-      "6b109f5b9cfec9bde4eddaa1",
-      "6b10a0d9613274c54bd1a4d9",
-      "6b10d91c3926ebc252727779",
-      "6b114e62d69ce3cfdc6a91c7",
-      "6b125e942e3977036519d0b0",
-      "6b126616a301051583bdd9ad",
-      "6b1268871c7f0ca743aa746e",
-      "6b126cd972675006fbae5689",
-      "6b127348d93a2cc7e4f8af02",
-      "6b12747edfca0888e090c05d",
-      "6b127a8b1964c4c885e81a3a",
-      "6b137f4933829a7649d6d136",
-      "6b13ab85e401ca64ad517595",
-      "6b13abc19099325131fc1a7c",
-      "6b14d1831b763e522343ef73",
-      "6b153c266f97ffad3ad9529c",
-      "6b153ce96dae4979fe5e2055",
-      "6b154538f009d863c3e60c17",
-      "6b15480a246a7ec537630ed2",
-      "6b154a64699010eadd97ae53",
-      "6b1550626a886de88c3e7061",
-      "6b1573a7305895effac98e2b",
-      "6b15873f4d8002f4ebc1a5f7",
-      "6b1599f5152af1d01a33040e",
-      "6b15a63f3c04528a7ba2f2ba",
-      "6b15a657358dabcafbc6db9d",
-      "6b15a683d898a63d8cf632bd",
-      "6b15a785adc27d814d0439c7",
-      "6b15a796225e4b2b3fa422b2",
-      "6b15a8fc5352f5bb99022fb2",
-      "6b15acea4c1e452aa779d588",
-      "6b17e7870a7dfce84a23dbea",
-      "6b17e8e33b4209162a3ce799",
-      "6b17ecb025292a813ff2a3ac",
-      "6b17ecb40bb5d3d95fda38a6",
-      "6b17ef9ec7e435bc67493bb7",
-      "6b182865bfc777e8a1b95abd",
-      "6b1b9c8c1055f3f53c722e16",
-      "6b1ba1da42bbf8e7b9b64515",
-      "6b1ba2bbb3c8f50ddabdac15",
-      "6b1bc168c632ecd93bf70598",
-      "6b1c51fbee20c2bdd4cb0765",
-      "6b1caab74a79a7fd1699800f",
-      "6b1de97c5b472aaccb295be3",
-      "6b1e80d7167fea31fac5148e",
-      "6b1e8489dc94c56184412bf2",
-      "6b1fe5c026b9b26c45e671da",
-      "6b2148c20f16e3b3db45665b",
-      "6b214a92fdc863b36bec838d",
-      "6b214c7388011fa3a946ba8d",
-      "6b21768b06bdb7c37affd5d3",
-      "6b217be4e8d2bb11d61bca47",
-      "6b217fd2a54168f0b01dbf52",
-      "6b220f99c6bf6ffd136bfaa1",
-      "6b23c61f6807d95fe3f9f033",
-      "6b23c87c65c0bd6109940b1d",
-      "6b253f9701c287d918b1a636",
-      "6b260d89da33711a8d19af63"
-    ],
     "edgesAdded": [
       [
-        "6b0b679a4f32113719270fc8",
-        "6b273da7edf8a237fac9fe24"
+        "6b0b9571dc496a2c78f0a5bd",
+        "6b0b951307428ddd5ac9a5ea"
       ],
       [
-        "6b0b7f1f19cf0335442ab1d5",
-        "6b0b96efc84637a8c03d2caa"
-      ],
-      [
-        "6b0b97a0e58bda03033b9905",
-        "6b116198c63c9d6fcf17c7fa"
-      ],
-      [
-        "6b0ba86d2a69b9014a2954ec",
-        "6b0ba7ad4e515af2dadfe87c"
-      ],
-      [
-        "6b0ba86d2a69b9014a2954ec",
-        "6b0ba8206c8cc48e8fb40eb2"
-      ],
-      [
-        "6b0bb2df0f3ec8f1ef40cf6f",
-        "6b0bb4147e3640724155b7bf"
-      ],
-      [
-        "6b0bb2df0f3ec8f1ef40cf6f",
-        "6b0bb5415c92bcc9bbf2ad0e"
-      ],
-      [
-        "6b0bb2df0f3ec8f1ef40cf6f",
-        "6b0bb643fe0a4d43b949b0ab"
-      ],
-      [
-        "6b0c27808072b04884bd2000",
-        "6b15a5270f73f7e78aaf964a"
-      ],
-      [
-        "6b0ff9a40cd338bdbddac4ac",
-        "6b1ca9372edc83733c75fcdf"
-      ],
-      [
-        "6b109f5b9cfec9bde4eddaa1",
-        "6b137f63058d29599444417c"
-      ],
-      [
-        "6b1268871c7f0ca743aa746e",
-        "6b126979cbd97c1141c38e5c"
-      ],
-      [
-        "6b14d1831b763e522343ef73",
-        "6b2769be3c83607570ff770a"
-      ],
-      [
-        "6b153c266f97ffad3ad9529c",
-        "6b1c456c54507289422710c8"
-      ],
-      [
-        "6b153ce96dae4979fe5e2055",
-        "6b153c266f97ffad3ad9529c"
-      ],
-      [
-        "6b15480a246a7ec537630ed2",
-        "6b154763e265c638236a486a"
-      ],
-      [
-        "6b1550626a886de88c3e7061",
-        "6b2713930d70259247dda686"
-      ],
-      [
-        "6b15873f4d8002f4ebc1a5f7",
-        "6b156e3844ee7e18ef0a0cf6"
-      ],
-      [
-        "6b15873f4d8002f4ebc1a5f7",
-        "6b158b2b06f69babaec0df66"
-      ],
-      [
-        "6b15a63f3c04528a7ba2f2ba",
-        "6b137fdd058d295994444187"
-      ],
-      [
-        "6b1ba1da42bbf8e7b9b64515",
-        "6b1b9fba9700bb9d6cb574b1"
-      ],
-      [
-        "6b1ba1da42bbf8e7b9b64515",
+        "6b0ba2bf84393f753c25800a",
         "6b1ba118733910a19c3ea449"
       ],
       [
-        "6b1bb9f3ec91e91250f7876e",
-        "6b2708b086e331063b3ea497"
+        "6b0bb5415c92bcc9bbf2ad0e",
+        "6b0bb4147e3640724155b7bf"
       ],
       [
-        "6b1bc2d40e9a873beea55a51",
-        "6b2708b086e331063b3ea497"
+        "6b1552eb53b392b7957ef5de",
+        "6b21768b06bdb7c37affd5d3"
       ],
       [
-        "6b1caab74a79a7fd1699800f",
+        "6b156f5f2bb3eb003c2dbfc8",
+        "6b279cccf92976eb7f68b4bc"
+      ],
+      [
+        "6b15a801898f684862d39c11",
+        "6b14c5f21589f0d20ed168d1"
+      ],
+      [
+        "6b27346f94f0b6638f918b16",
+        "6b27874dd5013f45accfdcd6"
+      ],
+      [
+        "6b27346f94f0b6638f918b16",
+        "6b27a11933747dc81df3fb50"
+      ],
+      [
+        "6b27a11933747dc81df3fb50",
         "6b136d2f305e188070873cdc"
       ],
       [
-        "6b1caab74a79a7fd1699800f",
-        "6b2148c20f16e3b3db45665b"
+        "6b27a79bb98f807218d79570",
+        "6b1cac308140123dd3814624"
       ],
       [
-        "6b1e80d7167fea31fac5148e",
+        "6b27a92622c033e1c05593e7",
+        "6b0bb05738c7d6d8ae2d7d93"
+      ],
+      [
+        "6b27a92622c033e1c05593e7",
+        "6b0bb08cd7468e7c8574059c"
+      ],
+      [
+        "6b27a9caab62d9abc624ed29",
+        "6b27632328d9cdf5c41bd135"
+      ],
+      [
+        "6b27a9caab62d9abc624ed29",
+        "6b27646e7e2f764c377911b6"
+      ],
+      [
+        "6b27aa48e899ffe60bb7d9ae",
         "6b20006f26b9b26c45e67928"
       ],
       [
-        "6b2148c20f16e3b3db45665b",
-        "6b136d2f305e188070873cdc"
-      ],
-      [
-        "6b214a92fdc863b36bec838d",
-        "6b2148c20f16e3b3db45665b"
-      ],
-      [
-        "6b2183c00e771edad07f17e3",
-        "6b276f8bc7d91e4cb733f958"
-      ],
-      [
-        "6b23c61f6807d95fe3f9f033",
-        "6b15a9d439d00dc9180b9e4a"
-      ],
-      [
-        "6b23c87c65c0bd6109940b1d",
-        "6b0b7da8004d177a4e7a8caa"
-      ],
-      [
-        "6b253f9701c287d918b1a636",
-        "6b0ba246e57e8405b501a57d"
-      ],
-      [
-        "6b260d89da33711a8d19af63",
-        "6b0b96efc84637a8c03d2caa"
-      ],
-      [
-        "6b260d89da33711a8d19af63",
-        "6b0ba4ceab3a01ec794884c4"
-      ],
-      [
-        "6b27093d611aa2417c0c476f",
-        "6b153c266f97ffad3ad9529c"
-      ],
-      [
-        "6b2709ddeef079ea10f0e5fd",
-        "6b153c266f97ffad3ad9529c"
-      ],
-      [
-        "6b270b66c25fe479efce2a7b",
-        "6b1c456c54507289422710c8"
-      ],
-      [
-        "6b270b66c25fe479efce2a7b",
-        "6b2709ddeef079ea10f0e5fd"
-      ],
-      [
-        "6b2710ab6ff1fd3f3f6035db",
-        "6b27116a4dc2ebc7fb179547"
-      ],
-      [
-        "6b27319ac01a3e6fa74df8a3",
-        "6b23dcf222b9f33f8be7714b"
-      ],
-      [
-        "6b27319ac01a3e6fa74df8a3",
-        "6b262877215d15aaa2f8d6cb"
-      ],
-      [
-        "6b273225053d8a174a495fa3",
-        "6b1cad0995722818c72d7f65"
-      ],
-      [
-        "6b273225053d8a174a495fa3",
-        "6b23165a7a6089bcb193c409"
-      ],
-      [
-        "6b27326db257eee6662cc04d",
-        "6b0b7b222d037ac3273f1576"
-      ],
-      [
-        "6b27326db257eee6662cc04d",
-        "6b1726e9a898744e5614d7fe"
-      ],
-      [
-        "6b27326db257eee6662cc04d",
-        "6b217fd2a54168f0b01dbf52"
-      ],
-      [
-        "6b27326db257eee6662cc04d",
-        "6b26143b4bee3de90139b008"
-      ],
-      [
-        "6b27346f94f0b6638f918b16",
-        "6b27353960b19f625a661353"
-      ],
-      [
-        "6b27346f94f0b6638f918b16",
-        "6b279db9d4e2e67f6334a433"
-      ],
-      [
-        "6b273fac60b19f625a6618d1",
-        "6b0b7b222d037ac3273f1576"
-      ],
-      [
-        "6b274acbc62ddd7a7c84d52c",
-        "6b253f9701c287d918b1a636"
-      ],
-      [
-        "6b274acbc62ddd7a7c84d52c",
-        "6b274accd40a5165a753c037"
-      ],
-      [
-        "6b274acbc62ddd7a7c84d52c",
-        "6b274ad0a8590e8dffd35111"
-      ],
-      [
-        "6b274accd40a5165a753c037",
-        "6b274acbc62ddd7a7c84d52c"
-      ],
-      [
-        "6b274accd40a5165a753c037",
-        "6b274ad0a8590e8dffd35111"
-      ],
-      [
-        "6b274ace6bf60941adf61f78",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b274ace6bf60941adf61f78",
-        "6b200b343dafea59aab8cdd7"
-      ],
-      [
-        "6b274ace6bf60941adf61f78",
-        "6b253f9701c287d918b1a636"
-      ],
-      [
-        "6b274ace6bf60941adf61f78",
-        "6b27326db257eee6662cc04d"
-      ],
-      [
-        "6b274ace6bf60941adf61f78",
-        "6b274ad0a8590e8dffd35111"
-      ],
-      [
-        "6b274ad0a8590e8dffd35111",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b274ad0a8590e8dffd35111",
-        "6b253f9701c287d918b1a636"
-      ],
-      [
-        "6b274ad0a8590e8dffd35111",
-        "6b274acbc62ddd7a7c84d52c"
-      ],
-      [
-        "6b274ad0a8590e8dffd35111",
-        "6b274accd40a5165a753c037"
-      ],
-      [
-        "6b274ad0a8590e8dffd35111",
-        "6b274ace6bf60941adf61f78"
-      ],
-      [
-        "6b27632328d9cdf5c41bd135",
-        "6b27640bca1a2ca6dc61dd5c"
-      ],
-      [
-        "6b277e3f99a549b7d3ded4ad",
-        "6b270e28018a67712bd4fcf7"
-      ],
-      [
-        "6b27874dd5013f45accfdcd6",
+        "6b27b53033747dc81df402b1",
         "6b27346f94f0b6638f918b16"
       ],
       [
-        "6b278dcc9702c3e6aadfa62d",
-        "6b1bc135b8270d9a711cba80"
+        "6b285438197140df403f2dbb",
+        "6b278c2f192574eae9706077"
+      ],
+      [
+        "6b285438197140df403f2dbb",
+        "6b279cccf92976eb7f68b4bc"
+      ],
+      [
+        "6b2856e82a72fd5cd98c3fb9",
+        "6b21e377d709cb82481588cb"
+      ],
+      [
+        "6b2856e82a72fd5cd98c3fb9",
+        "6b28589d47891b789e008898"
       ]
     ],
     "edgesRemoved": [
       [
-        "6b23c87c65c0bd6109940b1d",
-        "6b0ba801d65d57b2a1c4e54a"
+        "6b0bb34164b3832b83ab6085",
+        "6b0b7b222d037ac3273f1576"
       ]
     ]
   },
@@ -579,9 +184,9 @@
           "形式",
           "変換"
         ],
-        "lexicalSimilarity": 0.591,
+        "lexicalSimilarity": 0.594,
         "structuralBand": "disconnected",
-        "score": 0.734
+        "score": 0.736
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -625,7 +230,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.529,
+        "lexicalSimilarity": 0.53,
         "structuralBand": "disconnected",
         "score": 0.694
       },
@@ -650,13 +255,42 @@
           "デバイス",
           "生活",
           "利用",
-          "評価",
           "目的",
+          "評価",
           "行動"
         ],
-        "lexicalSimilarity": 0.526,
+        "lexicalSimilarity": 0.527,
         "structuralBand": "disconnected",
-        "score": 0.692
+        "score": 0.693
+      },
+      {
+        "id": "[\"6b2172f906bdb7c37affd46a\",\"6b284072008456d35d8c0ab6\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2172f906bdb7c37affd46a",
+            "title": "認識環境の再構成能力",
+            "updated": 1797354323
+          },
+          {
+            "id": "6b284072008456d35d8c0ab6",
+            "title": "認識とメディアの共進化",
+            "updated": 1797800097
+          }
+        ],
+        "sharedTerms": [
+          "グラフ",
+          "利用",
+          "発見",
+          "操作",
+          "構成",
+          "環境",
+          "関係",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.515,
+        "structuralBand": "disconnected",
+        "score": 0.685
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -677,7 +311,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.509,
+        "lexicalSimilarity": 0.51,
         "structuralBand": "disconnected",
         "score": 0.681
       },
@@ -703,6 +337,35 @@
         "lexicalSimilarity": 0.502,
         "structuralBand": "disconnected",
         "score": 0.676
+      },
+      {
+        "id": "[\"6b28589d47891b789e008898\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b28589d47891b789e008898",
+            "title": "予期的郷愁",
+            "updated": 1797806260
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "消失",
+          "未来",
+          "現在",
+          "経験",
+          "状態",
+          "時間",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.656
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -746,9 +409,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.451,
+        "lexicalSimilarity": 0.44,
         "structuralBand": "disconnected",
-        "score": 0.643
+        "score": 0.636
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -775,9 +438,9 @@
           "関係",
           "認識"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.422,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.624
       },
       {
         "id": "[\"6b21cf98398d7dd0d1260cfd\",\"6b21d0a7998dc82460f5a118\"]",
@@ -805,7 +468,33 @@
         ],
         "lexicalSimilarity": 0.415,
         "structuralBand": "disconnected",
-        "score": 0.619
+        "score": 0.62
+      },
+      {
+        "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b279f09c79884d41a64a0d1",
+            "title": "場所と構造は、暗黙的な情報圧縮機構",
+            "updated": 1797758734
+          },
+          {
+            "id": "6b285438197140df403f2dbb",
+            "title": "役割が要素の内部に記述される/役割が関係に記述される",
+            "updated": 1797805266
+          }
+        ],
+        "sharedTerms": [
+          "役割",
+          "記述",
+          "要素",
+          "内部",
+          "関係"
+        ],
+        "lexicalSimilarity": 0.396,
+        "structuralBand": "disconnected",
+        "score": 0.607
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -819,7 +508,7 @@
           {
             "id": "6b278c2f192574eae9706077",
             "title": "言語類型の敷衍",
-            "updated": 1797753971
+            "updated": 1797805305
           }
         ],
         "sharedTerms": [
@@ -833,6 +522,35 @@
         "lexicalSimilarity": 0.394,
         "structuralBand": "disconnected",
         "score": 0.606
+      },
+      {
+        "id": "[\"6b2856e82a72fd5cd98c3fb9\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2856e82a72fd5cd98c3fb9",
+            "title": "消失の予期が、現在の密度を高める",
+            "updated": 1797806079
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "消失",
+          "未来",
+          "現在",
+          "経験",
+          "状態",
+          "価値",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.39,
+        "structuralBand": "disconnected",
+        "score": 0.603
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -858,9 +576,9 @@
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.382,
+        "lexicalSimilarity": 0.383,
         "structuralBand": "disconnected",
-        "score": 0.598
+        "score": 0.599
       },
       {
         "id": "[\"6b17e95453ed1414b1c241b2\",\"6b270867b5a1a7698ef0a92d\"]",
@@ -881,7 +599,7 @@
           "他の",
           "違う"
         ],
-        "lexicalSimilarity": 0.379,
+        "lexicalSimilarity": 0.38,
         "structuralBand": "disconnected",
         "score": 0.597
       },
@@ -932,9 +650,88 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.368,
+        "lexicalSimilarity": 0.369,
         "structuralBand": "disconnected",
-        "score": 0.589
+        "score": 0.59
+      },
+      {
+        "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b273d8186e331063b3eb83c",
+            "title": "凝縮説の説明",
+            "updated": 1797733773
+          },
+          {
+            "id": "6b2856e82a72fd5cd98c3fb9",
+            "title": "消失の予期が、現在の密度を高める",
+            "updated": 1797806079
+          }
+        ],
+        "sharedTerms": [
+          "消失",
+          "スケール",
+          "階層",
+          "経験",
+          "生成",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.369,
+        "structuralBand": "disconnected",
+        "score": 0.59
+      },
+      {
+        "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b28589d47891b789e008898",
+            "title": "予期的郷愁",
+            "updated": 1797806260
+          },
+          {
+            "id": "6b285e77b1d61b83ad4f68c2",
+            "title": "NOW AND THEN",
+            "updated": 1797807779
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "未来",
+          "現在",
+          "経験",
+          "可能性",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.365,
+        "structuralBand": "disconnected",
+        "score": 0.588
+      },
+      {
+        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b270009a5d8c2bd43127841",
+            "title": "判断への参加が、次の判断能力を生成する",
+            "updated": 1797718114
+          },
+          {
+            "id": "6b270089a2d9e26aef67477a",
+            "title": "能力の伝達と能力の生成",
+            "updated": 1797718180
+          }
+        ],
+        "sharedTerms": [
+          "能力",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.36,
+        "structuralBand": "disconnected",
+        "score": 0.584
       },
       {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
@@ -959,9 +756,37 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.359,
+        "lexicalSimilarity": 0.356,
         "structuralBand": "disconnected",
-        "score": 0.583
+        "score": 0.581
+      },
+      {
+        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2186487e4d86977c5ff221",
+            "title": "探索空間そのものの内生的生成",
+            "updated": 1797359257
+          },
+          {
+            "id": "6b262877215d15aaa2f8d6cb",
+            "title": "迷宮が探索者の行為によって逐次生成される構造",
+            "updated": 1797662859
+          }
+        ],
+        "sharedTerms": [
+          "探索",
+          "行為",
+          "可能",
+          "概念",
+          "空間",
+          "変化",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.352,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
@@ -987,87 +812,33 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.357,
-        "structuralBand": "disconnected",
-        "score": 0.582
-      },
-      {
-        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b270009a5d8c2bd43127841",
-            "title": "判断への参加が、次の判断能力を生成する",
-            "updated": 1797718114
-          },
-          {
-            "id": "6b270089a2d9e26aef67477a",
-            "title": "能力の伝達と能力の生成",
-            "updated": 1797718180
-          }
-        ],
-        "sharedTerms": [
-          "能力",
-          "生成"
-        ],
-        "lexicalSimilarity": 0.356,
-        "structuralBand": "disconnected",
-        "score": 0.581
-      },
-      {
-        "id": "[\"6b27640bca1a2ca6dc61dd5c\",\"6b27646e7e2f764c377911b6\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b27640bca1a2ca6dc61dd5c",
-            "title": "有限の状態空間しか持たなくても、遷移の観測方法を設計することで、無限の進行を体験させることができる",
-            "updated": 1797743655
-          },
-          {
-            "id": "6b27646e7e2f764c377911b6",
-            "title": "無限進行の設計",
-            "updated": 1797743753
-          }
-        ],
-        "sharedTerms": [
-          "無限",
-          "進行",
-          "観測",
-          "設計",
-          "状態",
-          "空間"
-        ],
-        "lexicalSimilarity": 0.354,
-        "structuralBand": "disconnected",
-        "score": 0.58
-      },
-      {
-        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b2186487e4d86977c5ff221",
-            "title": "探索空間そのものの内生的生成",
-            "updated": 1797359257
-          },
-          {
-            "id": "6b262877215d15aaa2f8d6cb",
-            "title": "迷宮が探索者の行為によって逐次生成される構造",
-            "updated": 1797662859
-          }
-        ],
-        "sharedTerms": [
-          "探索",
-          "行為",
-          "可能",
-          "概念",
-          "変化",
-          "空間",
-          "生成"
-        ],
         "lexicalSimilarity": 0.352,
         "structuralBand": "disconnected",
         "score": 0.579
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.351,
+        "structuralBand": "disconnected",
+        "score": 0.578
       },
       {
         "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
@@ -1088,9 +859,9 @@
           "秩序",
           "世界"
         ],
-        "lexicalSimilarity": 0.345,
+        "lexicalSimilarity": 0.346,
         "structuralBand": "disconnected",
-        "score": 0.574
+        "score": 0.575
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
@@ -1136,7 +907,7 @@
         ],
         "lexicalSimilarity": 0.335,
         "structuralBand": "disconnected",
-        "score": 0.567
+        "score": 0.568
       },
       {
         "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
@@ -1184,9 +955,9 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.327,
+        "lexicalSimilarity": 0.326,
         "structuralBand": "disconnected",
-        "score": 0.563
+        "score": 0.562
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -1207,7 +978,58 @@
           "end",
           "ある地点から見た死"
         ],
-        "lexicalSimilarity": 0.475,
+        "lexicalSimilarity": 0.477,
+        "structuralBand": "disconnected",
+        "score": 0.56
+      },
+      {
+        "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b285e77b1d61b83ad4f68c2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b21799e5908e8d9a4f2c8b1",
+            "title": "繋げてる過去現在未来",
+            "updated": 1797355940
+          },
+          {
+            "id": "6b285e77b1d61b83ad4f68c2",
+            "title": "NOW AND THEN",
+            "updated": 1797807779
+          }
+        ],
+        "sharedTerms": [
+          "未来",
+          "現在",
+          "過去"
+        ],
+        "lexicalSimilarity": 0.323,
+        "structuralBand": "disconnected",
+        "score": 0.56
+      },
+      {
+        "id": "[\"6b285c84a99bc281778fdd1d\",\"6b285e77b1d61b83ad4f68c2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          },
+          {
+            "id": "6b285e77b1d61b83ad4f68c2",
+            "title": "NOW AND THEN",
+            "updated": 1797807779
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "未来",
+          "現在",
+          "経験",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.321,
         "structuralBand": "disconnected",
         "score": 0.559
       },
@@ -1230,7 +1052,7 @@
           "ター",
           "エン"
         ],
-        "lexicalSimilarity": 0.316,
+        "lexicalSimilarity": 0.317,
         "structuralBand": "disconnected",
         "score": 0.556
       },
@@ -1258,32 +1080,6 @@
         "score": 0.555
       },
       {
-        "id": "[\"6b279cccf92976eb7f68b4bc\",\"6b279f09c79884d41a64a0d1\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b279cccf92976eb7f68b4bc",
-            "title": "要素の役割の記述場所",
-            "updated": 1797758200
-          },
-          {
-            "id": "6b279f09c79884d41a64a0d1",
-            "title": "場所と構造は、暗黙的な情報圧縮機構",
-            "updated": 1797758734
-          }
-        ],
-        "sharedTerms": [
-          "役割",
-          "変更",
-          "記述",
-          "要素",
-          "関係"
-        ],
-        "lexicalSimilarity": 0.315,
-        "structuralBand": "disconnected",
-        "score": 0.555
-      },
-      {
         "id": "[\"6b1d0fe69df4131065fdb12b\",\"6b26143b4bee3de90139b008\"]",
         "type": "connection",
         "articles": [
@@ -1302,238 +1098,62 @@
           "言葉",
           "空間"
         ],
-        "lexicalSimilarity": 0.312,
+        "lexicalSimilarity": 0.314,
         "structuralBand": "disconnected",
-        "score": 0.553
+        "score": 0.554
       },
       {
-        "id": "[\"6b15957cbe9e29bd44ad34db\",\"6b15976b7c0420721012e49a\"]",
+        "id": "[\"6b279cccf92976eb7f68b4bc\",\"6b279f09c79884d41a64a0d1\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b15957cbe9e29bd44ad34db",
-            "title": "「耳をすませば」企画書",
-            "updated": 1796576652
+            "id": "6b279cccf92976eb7f68b4bc",
+            "title": "要素の役割の記述場所",
+            "updated": 1797765467
           },
           {
-            "id": "6b15976b7c0420721012e49a",
-            "title": "KIKI 今日の少女たちの願いと心",
-            "updated": 1796577146
+            "id": "6b279f09c79884d41a64a0d1",
+            "title": "場所と構造は、暗黙的な情報圧縮機構",
+            "updated": 1797758734
           }
         ],
         "sharedTerms": [
-          "マンガ",
-          "人々",
-          "原作",
-          "少女",
-          "今日",
-          "主人公",
-          "映画",
-          "自分"
+          "変更",
+          "役割",
+          "記述",
+          "要素",
+          "関係"
         ],
-        "lexicalSimilarity": 0.46,
+        "lexicalSimilarity": 0.31,
         "structuralBand": "disconnected",
-        "score": 0.549
+        "score": 0.551
       },
       {
-        "id": "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b25e8adab7fed13138f5105\"]",
+        "id": "[\"6b0b690a19cf0335442aa788\",\"6b0bb5415c92bcc9bbf2ad0e\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0bb2df0f3ec8f1ef40cf6f",
-            "title": "認識空間とは何か",
-            "updated": 1797747747
+            "id": "6b0b690a19cf0335442aa788",
+            "title": "PdMの設計対象は機能ではなく、プロダクトを介してユーザーが生きる時間",
+            "updated": 1795910069
           },
           {
-            "id": "6b25e8adab7fed13138f5105",
-            "title": "知識の獲得による観測可能領域の拡張",
-            "updated": 1797646530
+            "id": "6b0bb5415c92bcc9bbf2ad0e",
+            "title": "空間間写像能力",
+            "updated": 1797770283
           }
         ],
         "sharedTerms": [
-          "拡張",
-          "可能",
-          "知識"
+          "intelligent",
+          "プロダクト",
+          "ユーザー",
+          "ui",
+          "設計",
+          "対象"
         ],
-        "lexicalSimilarity": 0.299,
+        "lexicalSimilarity": 0.308,
         "structuralBand": "disconnected",
-        "score": 0.544
-      },
-      {
-        "id": "[\"6b17f06e16c009642991d9a6\",\"6b17f1ca3901b96e4711c452\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b17f06e16c009642991d9a6",
-            "title": "エルゴード仮説",
-            "updated": 1796730995
-          },
-          {
-            "id": "6b17f1ca3901b96e4711c452",
-            "title": "主観確率（Subjective Probability）",
-            "updated": 1796731349
-          }
-        ],
-        "sharedTerms": [
-          "ゴー",
-          "エル",
-          "仮説"
-        ],
-        "lexicalSimilarity": 0.452,
-        "structuralBand": "disconnected",
-        "score": 0.544
-      },
-      {
-        "id": "[\"6b216d57a05f5ad0a6db05a7\",\"6b2613b8da33711a8d19b146\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b216d57a05f5ad0a6db05a7",
-            "title": "魚豊の創作思想解説",
-            "updated": 1797352848
-          },
-          {
-            "id": "6b2613b8da33711a8d19b146",
-            "title": "詩的効果の関係依存性",
-            "updated": 1797657596
-          }
-        ],
-        "sharedTerms": [
-          "読者",
-          "作品",
-          "表現",
-          "経験",
-          "関係",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.299,
-        "structuralBand": "disconnected",
-        "score": 0.544
-      },
-      {
-        "id": "[\"6b135ee57240c60e889cacba\",\"6b17e98e5102386692f5f558\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b135ee57240c60e889cacba",
-            "title": "ハルダウンには今日も何も見えない",
-            "updated": 1796452468
-          },
-          {
-            "id": "6b17e98e5102386692f5f558",
-            "title": "ハルダウンにはなにも見えない。静かな夕方だ",
-            "updated": 1796729245
-          }
-        ],
-        "sharedTerms": [
-          "ダウン",
-          "ハル",
-          "神様のボート",
-          "見え"
-        ],
-        "lexicalSimilarity": 0.7,
-        "structuralBand": "two-hop",
-        "score": 0.543
-      },
-      {
-        "id": "[\"6b1fe5c026b9b26c45e671da\",\"6b26268594f0b6638f912fa6\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1fe5c026b9b26c45e671da",
-            "title": "目的関数の内生的生成",
-            "updated": 1797749335
-          },
-          {
-            "id": "6b26268594f0b6638f912fa6",
-            "title": "サーチエンジン・システムクラッシュ",
-            "updated": 1797662373
-          }
-        ],
-        "sharedTerms": [
-          "目的",
-          "探索",
-          "経験",
-          "環境",
-          "生成",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.297,
-        "structuralBand": "disconnected",
-        "score": 0.543
-      },
-      {
-        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b25e8adab7fed13138f5105\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b6e21c95a1420c746bed2",
-            "title": "生成AIによる30分間の知識探索",
-            "updated": 1795992813
-          },
-          {
-            "id": "6b25e8adab7fed13138f5105",
-            "title": "知識の獲得による観測可能領域の拡張",
-            "updated": 1797646530
-          }
-        ],
-        "sharedTerms": [
-          "拡張",
-          "獲得",
-          "知識"
-        ],
-        "lexicalSimilarity": 0.292,
-        "structuralBand": "disconnected",
-        "score": 0.54
-      },
-      {
-        "id": "[\"6b1313a6cee035bb70b82896\",\"6b15480a246a7ec537630ed2\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1313a6cee035bb70b82896",
-            "title": "記号の歴史",
-            "updated": 1796412465
-          },
-          {
-            "id": "6b15480a246a7ec537630ed2",
-            "title": "分類学の歴史",
-            "updated": 1797748642
-          }
-        ],
-        "sharedTerms": [
-          "現代",
-          "体系",
-          "歴史",
-          "対象",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.293,
-        "structuralBand": "disconnected",
-        "score": 0.54
-      },
-      {
-        "id": "[\"6b15884e06f69babaec0dd77\",\"6b20001b0a990c02b311dc17\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b15884e06f69babaec0dd77",
-            "title": "天国から見ればここは地獄 明日あなたに会えるからいいの",
-            "updated": 1796573297
-          },
-          {
-            "id": "6b20001b0a990c02b311dc17",
-            "title": "... So We Can Sleep",
-            "updated": 1797259371
-          }
-        ],
-        "sharedTerms": [
-          "can",
-          "we"
-        ],
-        "lexicalSimilarity": 0.292,
-        "structuralBand": "disconnected",
-        "score": 0.54
+        "score": 0.55
       }
     ],
     "rediscovery": [],
@@ -1580,9 +1200,9 @@
           "形式",
           "変換"
         ],
-        "lexicalSimilarity": 0.591,
+        "lexicalSimilarity": 0.594,
         "structuralBand": "disconnected",
-        "score": 0.734
+        "score": 0.736
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1626,7 +1246,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.529,
+        "lexicalSimilarity": 0.53,
         "structuralBand": "disconnected",
         "score": 0.694
       },
@@ -1651,13 +1271,42 @@
           "デバイス",
           "生活",
           "利用",
-          "評価",
           "目的",
+          "評価",
           "行動"
         ],
-        "lexicalSimilarity": 0.526,
+        "lexicalSimilarity": 0.527,
         "structuralBand": "disconnected",
-        "score": 0.692
+        "score": 0.693
+      },
+      {
+        "id": "[\"6b2172f906bdb7c37affd46a\",\"6b284072008456d35d8c0ab6\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2172f906bdb7c37affd46a",
+            "title": "認識環境の再構成能力",
+            "updated": 1797354323
+          },
+          {
+            "id": "6b284072008456d35d8c0ab6",
+            "title": "認識とメディアの共進化",
+            "updated": 1797800097
+          }
+        ],
+        "sharedTerms": [
+          "グラフ",
+          "利用",
+          "発見",
+          "操作",
+          "構成",
+          "環境",
+          "関係",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.515,
+        "structuralBand": "disconnected",
+        "score": 0.685
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -1678,7 +1327,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.509,
+        "lexicalSimilarity": 0.51,
         "structuralBand": "disconnected",
         "score": 0.681
       },
@@ -1704,6 +1353,35 @@
         "lexicalSimilarity": 0.502,
         "structuralBand": "disconnected",
         "score": 0.676
+      },
+      {
+        "id": "[\"6b28589d47891b789e008898\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b28589d47891b789e008898",
+            "title": "予期的郷愁",
+            "updated": 1797806260
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "消失",
+          "未来",
+          "現在",
+          "経験",
+          "状態",
+          "時間",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.656
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -1747,9 +1425,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.451,
+        "lexicalSimilarity": 0.44,
         "structuralBand": "disconnected",
-        "score": 0.643
+        "score": 0.636
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -1776,9 +1454,9 @@
           "関係",
           "認識"
         ],
-        "lexicalSimilarity": 0.426,
+        "lexicalSimilarity": 0.422,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.624
       },
       {
         "id": "[\"6b21cf98398d7dd0d1260cfd\",\"6b21d0a7998dc82460f5a118\"]",
@@ -1806,7 +1484,33 @@
         ],
         "lexicalSimilarity": 0.415,
         "structuralBand": "disconnected",
-        "score": 0.619
+        "score": 0.62
+      },
+      {
+        "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b279f09c79884d41a64a0d1",
+            "title": "場所と構造は、暗黙的な情報圧縮機構",
+            "updated": 1797758734
+          },
+          {
+            "id": "6b285438197140df403f2dbb",
+            "title": "役割が要素の内部に記述される/役割が関係に記述される",
+            "updated": 1797805266
+          }
+        ],
+        "sharedTerms": [
+          "役割",
+          "記述",
+          "要素",
+          "内部",
+          "関係"
+        ],
+        "lexicalSimilarity": 0.396,
+        "structuralBand": "disconnected",
+        "score": 0.607
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -1820,7 +1524,7 @@
           {
             "id": "6b278c2f192574eae9706077",
             "title": "言語類型の敷衍",
-            "updated": 1797753971
+            "updated": 1797805305
           }
         ],
         "sharedTerms": [
@@ -1834,6 +1538,35 @@
         "lexicalSimilarity": 0.394,
         "structuralBand": "disconnected",
         "score": 0.606
+      },
+      {
+        "id": "[\"6b2856e82a72fd5cd98c3fb9\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2856e82a72fd5cd98c3fb9",
+            "title": "消失の予期が、現在の密度を高める",
+            "updated": 1797806079
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "消失",
+          "未来",
+          "現在",
+          "経験",
+          "状態",
+          "価値",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.39,
+        "structuralBand": "disconnected",
+        "score": 0.603
       },
       {
         "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
@@ -1859,9 +1592,9 @@
           "形成",
           "構造"
         ],
-        "lexicalSimilarity": 0.382,
+        "lexicalSimilarity": 0.383,
         "structuralBand": "disconnected",
-        "score": 0.598
+        "score": 0.599
       },
       {
         "id": "[\"6b17e95453ed1414b1c241b2\",\"6b270867b5a1a7698ef0a92d\"]",
@@ -1882,7 +1615,7 @@
           "他の",
           "違う"
         ],
-        "lexicalSimilarity": 0.379,
+        "lexicalSimilarity": 0.38,
         "structuralBand": "disconnected",
         "score": 0.597
       },
@@ -1933,9 +1666,88 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.368,
+        "lexicalSimilarity": 0.369,
         "structuralBand": "disconnected",
-        "score": 0.589
+        "score": 0.59
+      },
+      {
+        "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b273d8186e331063b3eb83c",
+            "title": "凝縮説の説明",
+            "updated": 1797733773
+          },
+          {
+            "id": "6b2856e82a72fd5cd98c3fb9",
+            "title": "消失の予期が、現在の密度を高める",
+            "updated": 1797806079
+          }
+        ],
+        "sharedTerms": [
+          "消失",
+          "スケール",
+          "階層",
+          "経験",
+          "生成",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.369,
+        "structuralBand": "disconnected",
+        "score": 0.59
+      },
+      {
+        "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b28589d47891b789e008898",
+            "title": "予期的郷愁",
+            "updated": 1797806260
+          },
+          {
+            "id": "6b285e77b1d61b83ad4f68c2",
+            "title": "NOW AND THEN",
+            "updated": 1797807779
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "未来",
+          "現在",
+          "経験",
+          "可能性",
+          "時間",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.365,
+        "structuralBand": "disconnected",
+        "score": 0.588
+      },
+      {
+        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b270009a5d8c2bd43127841",
+            "title": "判断への参加が、次の判断能力を生成する",
+            "updated": 1797718114
+          },
+          {
+            "id": "6b270089a2d9e26aef67477a",
+            "title": "能力の伝達と能力の生成",
+            "updated": 1797718180
+          }
+        ],
+        "sharedTerms": [
+          "能力",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.36,
+        "structuralBand": "disconnected",
+        "score": 0.584
       },
       {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
@@ -1960,9 +1772,37 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.359,
+        "lexicalSimilarity": 0.356,
         "structuralBand": "disconnected",
-        "score": 0.583
+        "score": 0.581
+      },
+      {
+        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2186487e4d86977c5ff221",
+            "title": "探索空間そのものの内生的生成",
+            "updated": 1797359257
+          },
+          {
+            "id": "6b262877215d15aaa2f8d6cb",
+            "title": "迷宮が探索者の行為によって逐次生成される構造",
+            "updated": 1797662859
+          }
+        ],
+        "sharedTerms": [
+          "探索",
+          "行為",
+          "可能",
+          "概念",
+          "空間",
+          "変化",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.352,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
@@ -1988,87 +1828,33 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.357,
-        "structuralBand": "disconnected",
-        "score": 0.582
-      },
-      {
-        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b270009a5d8c2bd43127841",
-            "title": "判断への参加が、次の判断能力を生成する",
-            "updated": 1797718114
-          },
-          {
-            "id": "6b270089a2d9e26aef67477a",
-            "title": "能力の伝達と能力の生成",
-            "updated": 1797718180
-          }
-        ],
-        "sharedTerms": [
-          "能力",
-          "生成"
-        ],
-        "lexicalSimilarity": 0.356,
-        "structuralBand": "disconnected",
-        "score": 0.581
-      },
-      {
-        "id": "[\"6b27640bca1a2ca6dc61dd5c\",\"6b27646e7e2f764c377911b6\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b27640bca1a2ca6dc61dd5c",
-            "title": "有限の状態空間しか持たなくても、遷移の観測方法を設計することで、無限の進行を体験させることができる",
-            "updated": 1797743655
-          },
-          {
-            "id": "6b27646e7e2f764c377911b6",
-            "title": "無限進行の設計",
-            "updated": 1797743753
-          }
-        ],
-        "sharedTerms": [
-          "無限",
-          "進行",
-          "観測",
-          "設計",
-          "状態",
-          "空間"
-        ],
-        "lexicalSimilarity": 0.354,
-        "structuralBand": "disconnected",
-        "score": 0.58
-      },
-      {
-        "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b2186487e4d86977c5ff221",
-            "title": "探索空間そのものの内生的生成",
-            "updated": 1797359257
-          },
-          {
-            "id": "6b262877215d15aaa2f8d6cb",
-            "title": "迷宮が探索者の行為によって逐次生成される構造",
-            "updated": 1797662859
-          }
-        ],
-        "sharedTerms": [
-          "探索",
-          "行為",
-          "可能",
-          "概念",
-          "変化",
-          "空間",
-          "生成"
-        ],
         "lexicalSimilarity": 0.352,
         "structuralBand": "disconnected",
         "score": 0.579
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.351,
+        "structuralBand": "disconnected",
+        "score": 0.578
       },
       {
         "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
@@ -2089,9 +1875,9 @@
           "秩序",
           "世界"
         ],
-        "lexicalSimilarity": 0.345,
+        "lexicalSimilarity": 0.346,
         "structuralBand": "disconnected",
-        "score": 0.574
+        "score": 0.575
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
@@ -2137,152 +1923,7 @@
         ],
         "lexicalSimilarity": 0.335,
         "structuralBand": "disconnected",
-        "score": 0.567
-      },
-      {
-        "id": "[\"6b153a78b40e855bd82d42aa\",\"6b213da30f16e3b3db45623f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b153a78b40e855bd82d42aa",
-            "title": "反復にエネルギーが宿る",
-            "updated": 1796553349
-          },
-          {
-            "id": "6b213da30f16e3b3db45623f",
-            "title": "変化と反復",
-            "updated": 1797340686
-          }
-        ],
-        "sharedTerms": [
-          "反復",
-          "変化"
-        ],
-        "lexicalSimilarity": 0.331,
-        "structuralBand": "disconnected",
-        "score": 0.565
-      },
-      {
-        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b273e483b7963f685d8626f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b6a88e58bda03033b8cf0",
-            "title": "時間体験の設計パターン",
-            "updated": 1795911180
-          },
-          {
-            "id": "6b273e483b7963f685d8626f",
-            "title": "時間階層と知性の解説",
-            "updated": 1797733968
-          }
-        ],
-        "sharedTerms": [
-          "進行",
-          "内部",
-          "システム",
-          "変化",
-          "時間",
-          "異なる"
-        ],
-        "lexicalSimilarity": 0.327,
-        "structuralBand": "disconnected",
-        "score": 0.563
-      },
-      {
-        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b158919397b6753d5bc2510",
-            "title": "end spring",
-            "updated": 1796573496
-          },
-          {
-            "id": "6b15894906f69babaec0de65",
-            "title": "END展～死から問うあなたの人生の物語～",
-            "updated": 1796573589
-          }
-        ],
-        "sharedTerms": [
-          "end",
-          "ある地点から見た死"
-        ],
-        "lexicalSimilarity": 0.475,
-        "structuralBand": "disconnected",
-        "score": 0.559
-      },
-      {
-        "id": "[\"6b0bc5c3f1990fee5d614a60\",\"6b270bc868c22f097e3428a5\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0bc5c3f1990fee5d614a60",
-            "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
-            "updated": 1795937590
-          },
-          {
-            "id": "6b270bc868c22f097e3428a5",
-            "title": "あなた自身がファンタージエンで経験する変化だけを持ち出すことができるのです",
-            "updated": 1797721044
-          }
-        ],
-        "sharedTerms": [
-          "ター",
-          "エン"
-        ],
-        "lexicalSimilarity": 0.316,
-        "structuralBand": "disconnected",
-        "score": 0.556
-      },
-      {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b17edda196300b422a88934",
-            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-            "updated": 1796730337
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.47,
-        "structuralBand": "disconnected",
-        "score": 0.555
-      },
-      {
-        "id": "[\"6b279cccf92976eb7f68b4bc\",\"6b279f09c79884d41a64a0d1\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b279cccf92976eb7f68b4bc",
-            "title": "要素の役割の記述場所",
-            "updated": 1797758200
-          },
-          {
-            "id": "6b279f09c79884d41a64a0d1",
-            "title": "場所と構造は、暗黙的な情報圧縮機構",
-            "updated": 1797758734
-          }
-        ],
-        "sharedTerms": [
-          "役割",
-          "変更",
-          "記述",
-          "要素",
-          "関係"
-        ],
-        "lexicalSimilarity": 0.315,
-        "structuralBand": "disconnected",
-        "score": 0.555
+        "score": 0.568
       }
     ]
   },
@@ -2300,12 +1941,24 @@
       "title": "認識の可搬性"
     },
     {
+      "source": "6b0ba2bf84393f753c25800a",
+      "title": "不可視の資産"
+    },
+    {
       "source": "6b0ba7516260d9d0bc49c369",
       "title": "認識の時間差共鳴"
     },
     {
       "source": "6b0bb2df0f3ec8f1ef40cf6f",
       "title": "空間内演算能力"
+    },
+    {
+      "source": "6b0bb4147e3640724155b7bf",
+      "title": "限られた空間に収納し、必要な時点で展開する"
+    },
+    {
+      "source": "6b0bb5415c92bcc9bbf2ad0e",
+      "title": "漫画のコマ割りを単なる視覚的レイアウトではなく、時間体験の設計として扱えるようになる"
     },
     {
       "source": "6b0bb643fe0a4d43b949b0ab",
@@ -2674,18 +2327,6 @@
     {
       "source": "6b1e8489dc94c56184412bf2",
       "title": "愛についての証言"
-    },
-    {
-      "source": "6b1fda322f4889c92d831f3d",
-      "title": "池谷 裕二"
-    },
-    {
-      "source": "6b1fda322f4889c92d831f3d",
-      "title": "読書ノート"
-    },
-    {
-      "source": "6b1fe5c026b9b26c45e671da",
-      "title": "探索の結果として、何を価値あるものと見なすかが変化する"
     }
   ]
 }

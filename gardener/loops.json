@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797761268,
+  "sourceAsOf": 1797813117,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,16 +10,16 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1176,
+    "articles": 1192,
     "layerEdges": {
-      "reference": 388,
-      "specialization": 41
+      "reference": 407,
+      "specialization": 42
     },
-    "knots": 20,
-    "knottedArticles": 63,
+    "knots": 22,
+    "knottedArticles": 67,
     "largestKnot": 6,
-    "loops": 48,
-    "referenceLoops": 38,
+    "loops": 50,
+    "referenceLoops": 40,
     "tangledLoops": 10,
     "enumerationTruncated": false,
     "lengthLimited": false
@@ -349,6 +349,22 @@
       "loops": 1
     },
     {
+      "id": "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
+      "articles": [
+        {
+          "id": "6b0b951307428ddd5ac9a5ea",
+          "title": "けのびでどこまで行けるか",
+          "created": 1795921173
+        },
+        {
+          "id": "6b0b9571dc496a2c78f0a5bd",
+          "title": "一歩の大きさ",
+          "created": 1795921316
+        }
+      ],
+      "loops": 1
+    },
+    {
       "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
       "articles": [
         {
@@ -459,6 +475,22 @@
         }
       ],
       "loops": 1
+    },
+    {
+      "id": "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
+      "articles": [
+        {
+          "id": "6b27346f94f0b6638f918b16",
+          "title": "フレアとゴースト",
+          "created": 1797731452
+        },
+        {
+          "id": "6b27874dd5013f45accfdcd6",
+          "title": "光は現象か",
+          "created": 1797752662
+        }
+      ],
+      "loops": 1
     }
   ],
   "loops": [
@@ -503,7 +535,7 @@
       "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 13,
+      "knot": 14,
       "articles": [
         {
           "id": "6b0bc34d7c7e5fef3994604c",
@@ -540,7 +572,7 @@
       "id": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 14,
+      "knot": 15,
       "articles": [
         {
           "id": "6b0bc56f0c9e9447c081a2cb",
@@ -614,7 +646,7 @@
       "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 15,
+      "knot": 16,
       "articles": [
         {
           "id": "6b13599fa1335ebc8d8fcbcc",
@@ -651,7 +683,7 @@
       "id": "[\"6b14d1831b763e522343ef73\",\"6b2769be3c83607570ff770a\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 17,
+      "knot": 18,
       "articles": [
         {
           "id": "6b14d1831b763e522343ef73",
@@ -935,6 +967,43 @@
       "retroactiveSteps": 1
     },
     {
+      "id": "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 13,
+      "articles": [
+        {
+          "id": "6b0b951307428ddd5ac9a5ea",
+          "title": "けのびでどこまで行けるか",
+          "created": 1795921173
+        },
+        {
+          "id": "6b0b9571dc496a2c78f0a5bd",
+          "title": "一歩の大きさ",
+          "created": 1795921316
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b0b951307428ddd5ac9a5ea",
+          "to": "6b0b9571dc496a2c78f0a5bd",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b0b9571dc496a2c78f0a5bd",
+          "to": "6b0b951307428ddd5ac9a5ea",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b0b966f7db035fc21b41dae\",\"6b0ba5e8004d177a4e7a96f7\"]",
       "kind": "reference",
       "length": 2,
@@ -1198,7 +1267,7 @@
       "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 16,
+      "knot": 17,
       "articles": [
         {
           "id": "6b136d2f305e188070873cdc",
@@ -1235,7 +1304,7 @@
       "id": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 18,
+      "knot": 19,
       "articles": [
         {
           "id": "6b153c266f97ffad3ad9529c",
@@ -1272,7 +1341,7 @@
       "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 19,
+      "knot": 20,
       "articles": [
         {
           "id": "6b15a567b7784ad35ec7c3f3",
@@ -1375,6 +1444,43 @@
           "layers": [
             "reference",
             "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 21,
+      "articles": [
+        {
+          "id": "6b27346f94f0b6638f918b16",
+          "title": "フレアとゴースト",
+          "created": 1797731452
+        },
+        {
+          "id": "6b27874dd5013f45accfdcd6",
+          "title": "光は現象か",
+          "created": 1797752662
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b27346f94f0b6638f918b16",
+          "to": "6b27874dd5013f45accfdcd6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b27874dd5013f45accfdcd6",
+          "to": "6b27346f94f0b6638f918b16",
+          "layers": [
+            "reference"
           ],
           "retroactive": false
         }
@@ -2081,106 +2187,6 @@
         }
       ],
       "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274accd40a5165a753c037\",\"6b274ad0a8590e8dffd35111\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 5,
-      "articles": [
-        {
-          "id": "6b274acbc62ddd7a7c84d52c",
-          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
-          "created": 1797737236
-        },
-        {
-          "id": "6b274accd40a5165a753c037",
-          "title": "知識資本・実行資本・理解生成資本は異なる",
-          "created": 1797737367
-        },
-        {
-          "id": "6b274ad0a8590e8dffd35111",
-          "title": "認識生成条件の設計",
-          "created": 1797737373
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b274acbc62ddd7a7c84d52c",
-          "to": "6b274accd40a5165a753c037",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b274accd40a5165a753c037",
-          "to": "6b274ad0a8590e8dffd35111",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b274ad0a8590e8dffd35111",
-          "to": "6b274acbc62ddd7a7c84d52c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b274acbc62ddd7a7c84d52c\",\"6b274ad0a8590e8dffd35111\",\"6b274accd40a5165a753c037\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 5,
-      "articles": [
-        {
-          "id": "6b274acbc62ddd7a7c84d52c",
-          "title": "認識が一致することと、認識から生成される帰結が一致することは異なる",
-          "created": 1797737236
-        },
-        {
-          "id": "6b274ad0a8590e8dffd35111",
-          "title": "認識生成条件の設計",
-          "created": 1797737373
-        },
-        {
-          "id": "6b274accd40a5165a753c037",
-          "title": "知識資本・実行資本・理解生成資本は異なる",
-          "created": 1797737367
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b274acbc62ddd7a7c84d52c",
-          "to": "6b274ad0a8590e8dffd35111",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b274ad0a8590e8dffd35111",
-          "to": "6b274accd40a5165a753c037",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        },
-        {
-          "from": "6b274accd40a5165a753c037",
-          "to": "6b274acbc62ddd7a7c84d52c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 1
     }
   ]
 }
