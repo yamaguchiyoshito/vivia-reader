@@ -1,3 +1,7 @@
+// Same URL form as data/articles.js sourceURL; kept local so this module stays import-free.
+const sourceURL=title=>'https://scrapbox.io/vivia/'+encodeURIComponent(title.replace(/ /g,'_'));
+// Project-maintenance pages are not articles; keep them out of the ranking.
+const hidden=/^(?:custom-scripts|ymgc)$/i;
 export async function mount(panel,signal) {
   signal?.throwIfAborted();
   const root=document.createElement('div');
@@ -44,16 +48,18 @@ export async function mount(panel,signal) {
     el('p','観測区間 '+rows.length+' ／ 時間帯集計から除外した区間 '+gaps+' ／ カウンター減少 '+resets,report);
     function bars(title,items){
       el('h2',title,report);const max=Math.max(1,...items.map(x=>x[1]));
-      for(const [label,value,display] of items){
+      for(const [label,value,display,href] of items){
         const row=el('div','',report);row.style.cssText='display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 48px;gap:12px;align-items:center;margin:8px 0;overflow-wrap:anywhere';
-        el('span',label,row);const track=el('div','',row);track.style.cssText='background:var(--vv-sage);height:8px;border-radius:999px;overflow:hidden';
+        if(href){const link=el('a',label,row);link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';}
+        else el('span',label,row);
+        const track=el('div','',row);track.style.cssText='background:var(--vv-sage);height:8px;border-radius:999px;overflow:hidden';
         const bar=el('div','',track);bar.style.cssText='background:var(--vv-control);height:100%;border-radius:999px;width:'+100*value/max+'%';
         el('span',display??String(value),row);
       }
     }
     bars('日別閲覧増分（取得時点の日付）',[...days.entries()].sort());
     bars('時間帯別・1観測区間平均（JST・取得終了時刻）',hours.filter(x=>x.n).length?hours.flatMap((x,i)=>x.n?[[i+'時',x.sum/x.n,(x.sum/x.n).toFixed(1)]]:[]):[]);
-    bars('閲覧増加ランキング',[...articles.values()].sort((a,b)=>b.delta-a.delta).slice(0,30).map(a=>[a.title,a.delta]));
+    bars('閲覧増加ランキング',[...articles.values()].filter(a=>!hidden.test(a.title)).sort((a,b)=>b.delta-a.delta).slice(0,30).map(a=>[a.title,a.delta,undefined,sourceURL(a.title)]));
     el('p','欠測区間・新規記事の初回カウンター・減少カウンターは正確な増分を推定できません。時刻は実際の閲覧時刻ではありません。',report);
   }
   select.onchange=draw;draw();
