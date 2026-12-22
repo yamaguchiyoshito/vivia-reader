@@ -1,144 +1,51 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797813117,
+  "sourceAsOf": 1797907520,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1192,
-    "directedEdges": 407,
-    "isolated": 809,
-    "components": 857,
-    "largestComponent": 192,
-    "unresolvedReferences": 257
+    "articles": 1206,
+    "directedEdges": 409,
+    "isolated": 821,
+    "components": 869,
+    "largestComponent": 194,
+    "unresolvedReferences": 261
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797761268,
+    "previousAsOf": 1797813117,
     "added": [
-      "6b27a92622c033e1c05593e7",
-      "6b27a9caab62d9abc624ed29",
-      "6b27aa48e899ffe60bb7d9ae",
-      "6b27b53033747dc81df402b1",
-      "6b27bd0fd4e2e67f6334ad7c",
-      "6b27c74cc48df9ee7e7b63be",
-      "6b284072008456d35d8c0ab6",
-      "6b2852d074df4b81d0c115fd",
-      "6b285438197140df403f2dbb",
-      "6b2855f8c79884d41a64e2bf",
-      "6b2856e82a72fd5cd98c3fb9",
-      "6b28589d47891b789e008898",
-      "6b28595e20f53521612007a0",
-      "6b285aef0576aa225e136bd8",
-      "6b285c84a99bc281778fdd1d",
-      "6b285e77b1d61b83ad4f68c2"
+      "6b29701472de0392f02ca3e4",
+      "6b2970fc0888eb51bde756bd",
+      "6b29730b6e9f1ec0a86e47a9",
+      "6b29734fd373c73b78300f52",
+      "6b29754e02319a403f8dd08a",
+      "6b2976c94b7f2a15ead90025",
+      "6b297893206de1219a81f1db",
+      "6b297ac18ae1a1aae4e06ac7",
+      "6b297ba4f64ca3e281f433c9",
+      "6b297c1fd9899e94f8f7b9c7",
+      "6b297cc1b9f60c436bf51e32",
+      "6b297dc984e9194ed2503ce9",
+      "6b29802bb8f70d55cdeb5a53",
+      "6b2987ff3ef3471279cab064",
+      "6b29b6cb3d9493734f8bee45"
     ],
-    "removed": [],
-    "changed": [
-      "6b0b6fdf130712298e752056",
-      "6b0b9571dc496a2c78f0a5bd",
-      "6b0ba2bf84393f753c25800a",
-      "6b0bb34164b3832b83ab6085",
-      "6b0bb4147e3640724155b7bf",
-      "6b0bb5415c92bcc9bbf2ad0e",
-      "6b1552eb53b392b7957ef5de",
-      "6b156f5f2bb3eb003c2dbfc8",
-      "6b158e125252436db73fad87",
-      "6b15a801898f684862d39c11",
-      "6b27346f94f0b6638f918b16",
-      "6b278aa779503598986b3dc1",
-      "6b278c2f192574eae9706077",
-      "6b279cccf92976eb7f68b4bc",
-      "6b27a11933747dc81df3fb50",
-      "6b27a79bb98f807218d79570"
+    "removed": [
+      "6b270f2dc25fe479efce2bc3"
     ],
+    "changed": [],
     "edgesAdded": [
       [
-        "6b0b9571dc496a2c78f0a5bd",
-        "6b0b951307428ddd5ac9a5ea"
+        "6b29754e02319a403f8dd08a",
+        "6b274accd40a5165a753c037"
       ],
       [
-        "6b0ba2bf84393f753c25800a",
-        "6b1ba118733910a19c3ea449"
-      ],
-      [
-        "6b0bb5415c92bcc9bbf2ad0e",
-        "6b0bb4147e3640724155b7bf"
-      ],
-      [
-        "6b1552eb53b392b7957ef5de",
-        "6b21768b06bdb7c37affd5d3"
-      ],
-      [
-        "6b156f5f2bb3eb003c2dbfc8",
-        "6b279cccf92976eb7f68b4bc"
-      ],
-      [
-        "6b15a801898f684862d39c11",
-        "6b14c5f21589f0d20ed168d1"
-      ],
-      [
-        "6b27346f94f0b6638f918b16",
-        "6b27874dd5013f45accfdcd6"
-      ],
-      [
-        "6b27346f94f0b6638f918b16",
-        "6b27a11933747dc81df3fb50"
-      ],
-      [
-        "6b27a11933747dc81df3fb50",
-        "6b136d2f305e188070873cdc"
-      ],
-      [
-        "6b27a79bb98f807218d79570",
-        "6b1cac308140123dd3814624"
-      ],
-      [
-        "6b27a92622c033e1c05593e7",
-        "6b0bb05738c7d6d8ae2d7d93"
-      ],
-      [
-        "6b27a92622c033e1c05593e7",
-        "6b0bb08cd7468e7c8574059c"
-      ],
-      [
-        "6b27a9caab62d9abc624ed29",
-        "6b27632328d9cdf5c41bd135"
-      ],
-      [
-        "6b27a9caab62d9abc624ed29",
-        "6b27646e7e2f764c377911b6"
-      ],
-      [
-        "6b27aa48e899ffe60bb7d9ae",
-        "6b20006f26b9b26c45e67928"
-      ],
-      [
-        "6b27b53033747dc81df402b1",
-        "6b27346f94f0b6638f918b16"
-      ],
-      [
-        "6b285438197140df403f2dbb",
-        "6b278c2f192574eae9706077"
-      ],
-      [
-        "6b285438197140df403f2dbb",
-        "6b279cccf92976eb7f68b4bc"
-      ],
-      [
-        "6b2856e82a72fd5cd98c3fb9",
-        "6b21e377d709cb82481588cb"
-      ],
-      [
-        "6b2856e82a72fd5cd98c3fb9",
-        "6b28589d47891b789e008898"
+        "6b29754e02319a403f8dd08a",
+        "6b285aef0576aa225e136bd8"
       ]
     ],
-    "edgesRemoved": [
-      [
-        "6b0bb34164b3832b83ab6085",
-        "6b0b7b222d037ac3273f1576"
-      ]
-    ]
+    "edgesRemoved": []
   },
   "candidates": {
     "connection": [
@@ -184,9 +91,9 @@
           "形式",
           "変換"
         ],
-        "lexicalSimilarity": 0.594,
+        "lexicalSimilarity": 0.596,
         "structuralBand": "disconnected",
-        "score": 0.736
+        "score": 0.738
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -207,9 +114,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.725,
+        "lexicalSimilarity": 0.723,
         "structuralBand": "disconnected",
-        "score": 0.721
+        "score": 0.72
       },
       {
         "id": "[\"6b27093d611aa2417c0c476f\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -255,11 +162,11 @@
           "デバイス",
           "生活",
           "利用",
-          "目的",
           "評価",
+          "目的",
           "行動"
         ],
-        "lexicalSimilarity": 0.527,
+        "lexicalSimilarity": 0.528,
         "structuralBand": "disconnected",
         "score": 0.693
       },
@@ -288,9 +195,9 @@
           "関係",
           "異なる"
         ],
-        "lexicalSimilarity": 0.515,
+        "lexicalSimilarity": 0.514,
         "structuralBand": "disconnected",
-        "score": 0.685
+        "score": 0.684
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -311,32 +218,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.51,
+        "lexicalSimilarity": 0.511,
         "structuralBand": "disconnected",
-        "score": 0.681
-      },
-      {
-        "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b20029326b9b26c45e6799b",
-            "title": "本 vs 煙草 5分文庫",
-            "updated": 1797259932
-          },
-          {
-            "id": "6b200335429fede5ba005760",
-            "title": "湖の（新潮文庫）",
-            "updated": 1797260091
-          }
-        ],
-        "sharedTerms": [
-          "文庫",
-          "読書ノート"
-        ],
-        "lexicalSimilarity": 0.502,
-        "structuralBand": "disconnected",
-        "score": 0.676
+        "score": 0.682
       },
       {
         "id": "[\"6b28589d47891b789e008898\",\"6b285c84a99bc281778fdd1d\"]",
@@ -363,9 +247,9 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.471,
+        "lexicalSimilarity": 0.468,
         "structuralBand": "disconnected",
-        "score": 0.656
+        "score": 0.654
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -386,9 +270,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.465,
+        "lexicalSimilarity": 0.466,
         "structuralBand": "disconnected",
-        "score": 0.652
+        "score": 0.653
       },
       {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
@@ -409,9 +293,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.44,
+        "lexicalSimilarity": 0.435,
         "structuralBand": "disconnected",
-        "score": 0.636
+        "score": 0.633
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -466,9 +350,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.415,
+        "lexicalSimilarity": 0.414,
         "structuralBand": "disconnected",
-        "score": 0.62
+        "score": 0.619
       },
       {
         "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
@@ -548,35 +432,30 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.39,
+        "lexicalSimilarity": 0.389,
         "structuralBand": "disconnected",
         "score": 0.603
       },
       {
-        "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
+        "id": "[\"6b15a75a4415aded61b4752e\",\"6b297893206de1219a81f1db\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1fdca0034c6bc7ab00df55",
-            "title": "乱流が秩序を生み出す",
-            "updated": 1797250241
+            "id": "6b15a75a4415aded61b4752e",
+            "title": "現実とはたいていの場合、うまい物語になりそこなった物語",
+            "updated": 1796581211
           },
           {
-            "id": "6b1ff28d1c3b59534296f8e6",
-            "title": "active-DIPS（Activity-Driven Deformability-Induced Phase Separation：活動駆動型変形誘起相分離）",
-            "updated": 1797255875
+            "id": "6b297893206de1219a81f1db",
+            "title": "物語のパラドックス",
+            "updated": 1797879991
           }
         ],
         "sharedTerms": [
-          "流体",
-          "秩序",
-          "運動",
-          "エネルギー",
-          "研究",
-          "形成",
-          "構造"
+          "現実",
+          "物語"
         ],
-        "lexicalSimilarity": 0.383,
+        "lexicalSimilarity": 0.384,
         "structuralBand": "disconnected",
         "score": 0.599
       },
@@ -627,9 +506,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.378,
+        "lexicalSimilarity": 0.375,
         "structuralBand": "disconnected",
-        "score": 0.596
+        "score": 0.594
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -650,9 +529,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.369,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
-        "score": 0.59
+        "score": 0.591
       },
       {
         "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
@@ -683,6 +562,56 @@
         "score": 0.59
       },
       {
+        "id": "[\"6b1fe5c026b9b26c45e671da\",\"6b297cc1b9f60c436bf51e32\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797749335
+          },
+          {
+            "id": "6b297cc1b9f60c436bf51e32",
+            "title": "『言語化するための小説思考』小川哲",
+            "updated": 1797881057
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "評価",
+          "既存",
+          "形成",
+          "経験",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.364,
+        "structuralBand": "disconnected",
+        "score": 0.586
+      },
+      {
+        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b270009a5d8c2bd43127841",
+            "title": "判断への参加が、次の判断能力を生成する",
+            "updated": 1797718114
+          },
+          {
+            "id": "6b270089a2d9e26aef67477a",
+            "title": "能力の伝達と能力の生成",
+            "updated": 1797718180
+          }
+        ],
+        "sharedTerms": [
+          "能力",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.361,
+        "structuralBand": "disconnected",
+        "score": 0.585
+      },
+      {
         "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
         "type": "connection",
         "articles": [
@@ -706,30 +635,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.365,
-        "structuralBand": "disconnected",
-        "score": 0.588
-      },
-      {
-        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b270009a5d8c2bd43127841",
-            "title": "判断への参加が、次の判断能力を生成する",
-            "updated": 1797718114
-          },
-          {
-            "id": "6b270089a2d9e26aef67477a",
-            "title": "能力の伝達と能力の生成",
-            "updated": 1797718180
-          }
-        ],
-        "sharedTerms": [
-          "能力",
-          "生成"
-        ],
-        "lexicalSimilarity": 0.36,
+        "lexicalSimilarity": 0.361,
         "structuralBand": "disconnected",
         "score": 0.584
       },
@@ -756,9 +662,33 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.356,
+        "lexicalSimilarity": 0.357,
         "structuralBand": "disconnected",
-        "score": 0.581
+        "score": 0.582
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.353,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
@@ -784,7 +714,7 @@
           "変化",
           "生成"
         ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.353,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -812,33 +742,32 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.35,
         "structuralBand": "disconnected",
-        "score": 0.579
+        "score": 0.577
       },
       {
-        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1362e1cec12f1459717c6f",
-            "title": "認識の保存状態をつくりたい",
-            "updated": 1796432611
+            "id": "6b20029326b9b26c45e6799b",
+            "title": "本 vs 煙草 5分文庫",
+            "updated": 1797259932
           },
           {
-            "id": "6b285c84a99bc281778fdd1d",
-            "title": "ボルヘス『現在への郷愁』",
-            "updated": 1797807266
+            "id": "6b200335429fede5ba005760",
+            "title": "湖の（新潮文庫）",
+            "updated": 1797260091
           }
         ],
         "sharedTerms": [
-          "保存",
-          "状態",
-          "認識"
+          "文庫",
+          "読書ノート"
         ],
-        "lexicalSimilarity": 0.351,
+        "lexicalSimilarity": 0.502,
         "structuralBand": "disconnected",
-        "score": 0.578
+        "score": 0.576
       },
       {
         "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
@@ -882,9 +811,32 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.492,
+        "lexicalSimilarity": 0.493,
         "structuralBand": "disconnected",
-        "score": 0.57
+        "score": 0.571
+      },
+      {
+        "id": "[\"6b17ead461dcd81a7ca4cb7c\",\"6b297893206de1219a81f1db\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ead461dcd81a7ca4cb7c",
+            "title": "行動の話になると因果の物語っぽくなる",
+            "updated": 1796729575
+          },
+          {
+            "id": "6b297893206de1219a81f1db",
+            "title": "物語のパラドックス",
+            "updated": 1797879991
+          }
+        ],
+        "sharedTerms": [
+          "因果",
+          "物語"
+        ],
+        "lexicalSimilarity": 0.335,
+        "structuralBand": "disconnected",
+        "score": 0.568
       },
       {
         "id": "[\"6b1c51654c14a8619f7befa3\",\"6b275cc02ac7217bdf009598\"]",
@@ -955,7 +907,7 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.326,
+        "lexicalSimilarity": 0.327,
         "structuralBand": "disconnected",
         "score": 0.562
       },
@@ -978,9 +930,9 @@
           "end",
           "ある地点から見た死"
         ],
-        "lexicalSimilarity": 0.477,
+        "lexicalSimilarity": 0.478,
         "structuralBand": "disconnected",
-        "score": 0.56
+        "score": 0.561
       },
       {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b285e77b1d61b83ad4f68c2\"]",
@@ -1007,6 +959,52 @@
         "score": 0.56
       },
       {
+        "id": "[\"6b0bc5c3f1990fee5d614a60\",\"6b270bc868c22f097e3428a5\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0bc5c3f1990fee5d614a60",
+            "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
+            "updated": 1795937590
+          },
+          {
+            "id": "6b270bc868c22f097e3428a5",
+            "title": "あなた自身がファンタージエンで経験する変化だけを持ち出すことができるのです",
+            "updated": 1797721044
+          }
+        ],
+        "sharedTerms": [
+          "ター",
+          "エン"
+        ],
+        "lexicalSimilarity": 0.318,
+        "structuralBand": "disconnected",
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b136a944232de8ed2b3e73e",
+            "title": "部分と全体",
+            "updated": 1796434582
+          },
+          {
+            "id": "6b17edda196300b422a88934",
+            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
+            "updated": 1796730337
+          }
+        ],
+        "sharedTerms": [
+          "部分",
+          "全体"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.556
+      },
+      {
         "id": "[\"6b285c84a99bc281778fdd1d\",\"6b285e77b1d61b83ad4f68c2\"]",
         "type": "connection",
         "articles": [
@@ -1029,53 +1027,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.321,
-        "structuralBand": "disconnected",
-        "score": 0.559
-      },
-      {
-        "id": "[\"6b0bc5c3f1990fee5d614a60\",\"6b270bc868c22f097e3428a5\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0bc5c3f1990fee5d614a60",
-            "title": "エターナルエンプティはスティグラーの法則破りのエポニム",
-            "updated": 1795937590
-          },
-          {
-            "id": "6b270bc868c22f097e3428a5",
-            "title": "あなた自身がファンタージエンで経験する変化だけを持ち出すことができるのです",
-            "updated": 1797721044
-          }
-        ],
-        "sharedTerms": [
-          "ター",
-          "エン"
-        ],
-        "lexicalSimilarity": 0.317,
-        "structuralBand": "disconnected",
-        "score": 0.556
-      },
-      {
-        "id": "[\"6b136a944232de8ed2b3e73e\",\"6b17edda196300b422a88934\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b136a944232de8ed2b3e73e",
-            "title": "部分と全体",
-            "updated": 1796434582
-          },
-          {
-            "id": "6b17edda196300b422a88934",
-            "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-            "updated": 1796730337
-          }
-        ],
-        "sharedTerms": [
-          "部分",
-          "全体"
-        ],
-        "lexicalSimilarity": 0.47,
+        "lexicalSimilarity": 0.315,
         "structuralBand": "disconnected",
         "score": 0.555
       },
@@ -1101,59 +1053,6 @@
         "lexicalSimilarity": 0.314,
         "structuralBand": "disconnected",
         "score": 0.554
-      },
-      {
-        "id": "[\"6b279cccf92976eb7f68b4bc\",\"6b279f09c79884d41a64a0d1\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b279cccf92976eb7f68b4bc",
-            "title": "要素の役割の記述場所",
-            "updated": 1797765467
-          },
-          {
-            "id": "6b279f09c79884d41a64a0d1",
-            "title": "場所と構造は、暗黙的な情報圧縮機構",
-            "updated": 1797758734
-          }
-        ],
-        "sharedTerms": [
-          "変更",
-          "役割",
-          "記述",
-          "要素",
-          "関係"
-        ],
-        "lexicalSimilarity": 0.31,
-        "structuralBand": "disconnected",
-        "score": 0.551
-      },
-      {
-        "id": "[\"6b0b690a19cf0335442aa788\",\"6b0bb5415c92bcc9bbf2ad0e\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0b690a19cf0335442aa788",
-            "title": "PdMの設計対象は機能ではなく、プロダクトを介してユーザーが生きる時間",
-            "updated": 1795910069
-          },
-          {
-            "id": "6b0bb5415c92bcc9bbf2ad0e",
-            "title": "空間間写像能力",
-            "updated": 1797770283
-          }
-        ],
-        "sharedTerms": [
-          "intelligent",
-          "プロダクト",
-          "ユーザー",
-          "ui",
-          "設計",
-          "対象"
-        ],
-        "lexicalSimilarity": 0.308,
-        "structuralBand": "disconnected",
-        "score": 0.55
       }
     ],
     "rediscovery": [],
@@ -1200,9 +1099,9 @@
           "形式",
           "変換"
         ],
-        "lexicalSimilarity": 0.594,
+        "lexicalSimilarity": 0.596,
         "structuralBand": "disconnected",
-        "score": 0.736
+        "score": 0.738
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1223,9 +1122,9 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.725,
+        "lexicalSimilarity": 0.723,
         "structuralBand": "disconnected",
-        "score": 0.721
+        "score": 0.72
       },
       {
         "id": "[\"6b27093d611aa2417c0c476f\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -1271,11 +1170,11 @@
           "デバイス",
           "生活",
           "利用",
-          "目的",
           "評価",
+          "目的",
           "行動"
         ],
-        "lexicalSimilarity": 0.527,
+        "lexicalSimilarity": 0.528,
         "structuralBand": "disconnected",
         "score": 0.693
       },
@@ -1304,9 +1203,9 @@
           "関係",
           "異なる"
         ],
-        "lexicalSimilarity": 0.515,
+        "lexicalSimilarity": 0.514,
         "structuralBand": "disconnected",
-        "score": 0.685
+        "score": 0.684
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -1327,32 +1226,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.51,
+        "lexicalSimilarity": 0.511,
         "structuralBand": "disconnected",
-        "score": 0.681
-      },
-      {
-        "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b20029326b9b26c45e6799b",
-            "title": "本 vs 煙草 5分文庫",
-            "updated": 1797259932
-          },
-          {
-            "id": "6b200335429fede5ba005760",
-            "title": "湖の（新潮文庫）",
-            "updated": 1797260091
-          }
-        ],
-        "sharedTerms": [
-          "文庫",
-          "読書ノート"
-        ],
-        "lexicalSimilarity": 0.502,
-        "structuralBand": "disconnected",
-        "score": 0.676
+        "score": 0.682
       },
       {
         "id": "[\"6b28589d47891b789e008898\",\"6b285c84a99bc281778fdd1d\"]",
@@ -1379,9 +1255,9 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.471,
+        "lexicalSimilarity": 0.468,
         "structuralBand": "disconnected",
-        "score": 0.656
+        "score": 0.654
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -1402,9 +1278,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.465,
+        "lexicalSimilarity": 0.466,
         "structuralBand": "disconnected",
-        "score": 0.652
+        "score": 0.653
       },
       {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
@@ -1425,9 +1301,9 @@
           "未来",
           "過去"
         ],
-        "lexicalSimilarity": 0.44,
+        "lexicalSimilarity": 0.435,
         "structuralBand": "disconnected",
-        "score": 0.636
+        "score": 0.633
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -1482,9 +1358,9 @@
           "研究",
           "空間"
         ],
-        "lexicalSimilarity": 0.415,
+        "lexicalSimilarity": 0.414,
         "structuralBand": "disconnected",
-        "score": 0.62
+        "score": 0.619
       },
       {
         "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
@@ -1564,35 +1440,30 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.39,
+        "lexicalSimilarity": 0.389,
         "structuralBand": "disconnected",
         "score": 0.603
       },
       {
-        "id": "[\"6b1fdca0034c6bc7ab00df55\",\"6b1ff28d1c3b59534296f8e6\"]",
+        "id": "[\"6b15a75a4415aded61b4752e\",\"6b297893206de1219a81f1db\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1fdca0034c6bc7ab00df55",
-            "title": "乱流が秩序を生み出す",
-            "updated": 1797250241
+            "id": "6b15a75a4415aded61b4752e",
+            "title": "現実とはたいていの場合、うまい物語になりそこなった物語",
+            "updated": 1796581211
           },
           {
-            "id": "6b1ff28d1c3b59534296f8e6",
-            "title": "active-DIPS（Activity-Driven Deformability-Induced Phase Separation：活動駆動型変形誘起相分離）",
-            "updated": 1797255875
+            "id": "6b297893206de1219a81f1db",
+            "title": "物語のパラドックス",
+            "updated": 1797879991
           }
         ],
         "sharedTerms": [
-          "流体",
-          "秩序",
-          "運動",
-          "エネルギー",
-          "研究",
-          "形成",
-          "構造"
+          "現実",
+          "物語"
         ],
-        "lexicalSimilarity": 0.383,
+        "lexicalSimilarity": 0.384,
         "structuralBand": "disconnected",
         "score": 0.599
       },
@@ -1643,9 +1514,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.378,
+        "lexicalSimilarity": 0.375,
         "structuralBand": "disconnected",
-        "score": 0.596
+        "score": 0.594
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -1666,9 +1537,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.369,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
-        "score": 0.59
+        "score": 0.591
       },
       {
         "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
@@ -1699,6 +1570,56 @@
         "score": 0.59
       },
       {
+        "id": "[\"6b1fe5c026b9b26c45e671da\",\"6b297cc1b9f60c436bf51e32\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1fe5c026b9b26c45e671da",
+            "title": "目的関数の内生的生成",
+            "updated": 1797749335
+          },
+          {
+            "id": "6b297cc1b9f60c436bf51e32",
+            "title": "『言語化するための小説思考』小川哲",
+            "updated": 1797881057
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "評価",
+          "既存",
+          "形成",
+          "経験",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.364,
+        "structuralBand": "disconnected",
+        "score": 0.586
+      },
+      {
+        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b270009a5d8c2bd43127841",
+            "title": "判断への参加が、次の判断能力を生成する",
+            "updated": 1797718114
+          },
+          {
+            "id": "6b270089a2d9e26aef67477a",
+            "title": "能力の伝達と能力の生成",
+            "updated": 1797718180
+          }
+        ],
+        "sharedTerms": [
+          "能力",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.361,
+        "structuralBand": "disconnected",
+        "score": 0.585
+      },
+      {
         "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
         "type": "connection",
         "articles": [
@@ -1722,30 +1643,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.365,
-        "structuralBand": "disconnected",
-        "score": 0.588
-      },
-      {
-        "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b270009a5d8c2bd43127841",
-            "title": "判断への参加が、次の判断能力を生成する",
-            "updated": 1797718114
-          },
-          {
-            "id": "6b270089a2d9e26aef67477a",
-            "title": "能力の伝達と能力の生成",
-            "updated": 1797718180
-          }
-        ],
-        "sharedTerms": [
-          "能力",
-          "生成"
-        ],
-        "lexicalSimilarity": 0.36,
+        "lexicalSimilarity": 0.361,
         "structuralBand": "disconnected",
         "score": 0.584
       },
@@ -1772,9 +1670,33 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.356,
+        "lexicalSimilarity": 0.357,
         "structuralBand": "disconnected",
-        "score": 0.581
+        "score": 0.582
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.353,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
@@ -1800,7 +1722,7 @@
           "変化",
           "生成"
         ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.353,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -1828,33 +1750,32 @@
           "時間",
           "異なる"
         ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.35,
         "structuralBand": "disconnected",
-        "score": 0.579
+        "score": 0.577
       },
       {
-        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b1362e1cec12f1459717c6f",
-            "title": "認識の保存状態をつくりたい",
-            "updated": 1796432611
+            "id": "6b20029326b9b26c45e6799b",
+            "title": "本 vs 煙草 5分文庫",
+            "updated": 1797259932
           },
           {
-            "id": "6b285c84a99bc281778fdd1d",
-            "title": "ボルヘス『現在への郷愁』",
-            "updated": 1797807266
+            "id": "6b200335429fede5ba005760",
+            "title": "湖の（新潮文庫）",
+            "updated": 1797260091
           }
         ],
         "sharedTerms": [
-          "保存",
-          "状態",
-          "認識"
+          "文庫",
+          "読書ノート"
         ],
-        "lexicalSimilarity": 0.351,
+        "lexicalSimilarity": 0.502,
         "structuralBand": "disconnected",
-        "score": 0.578
+        "score": 0.576
       },
       {
         "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
@@ -1898,32 +1819,9 @@
           "部分",
           "全体"
         ],
-        "lexicalSimilarity": 0.492,
+        "lexicalSimilarity": 0.493,
         "structuralBand": "disconnected",
-        "score": 0.57
-      },
-      {
-        "id": "[\"6b1c51654c14a8619f7befa3\",\"6b275cc02ac7217bdf009598\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1c51654c14a8619f7befa3",
-            "title": "Rock on the rock",
-            "updated": 1797017976
-          },
-          {
-            "id": "6b275cc02ac7217bdf009598",
-            "title": "Hans Zimmer on Composing the Score for Dunkirk",
-            "updated": 1797741770
-          }
-        ],
-        "sharedTerms": [
-          "on",
-          "the"
-        ],
-        "lexicalSimilarity": 0.335,
-        "structuralBand": "disconnected",
-        "score": 0.568
+        "score": 0.571
       }
     ]
   },

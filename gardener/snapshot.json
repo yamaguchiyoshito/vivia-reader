@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797813117,
+  "sourceAsOf": 1797907520,
   "pages": {
     "6b0b62ba87b8e762cadb97c7": {
       "title": "アンドレイ・タルコフスキー『惑星ソラリス』",
@@ -5297,11 +5297,6 @@
       "updated": 1797721830,
       "hash": "629530b80deae1691fdbaa7e1bee7161f9ea0077b8dc912dd9506f570162616d"
     },
-    "6b270f2dc25fe479efce2bc3": {
-      "title": "Untitled",
-      "updated": 1797721903,
-      "hash": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6"
-    },
     "6b2710ab6ff1fd3f3f6035db": {
       "title": "有史以来、人間が算数教えた回数、ハンパない",
       "updated": 1797722521,
@@ -5961,6 +5956,81 @@
       "title": "NOW AND THEN",
       "updated": 1797807779,
       "hash": "cb866253df18b5615dc8ad6ce2f45b71eb82401eae4ffe8d7062f381e9673042"
+    },
+    "6b29701472de0392f02ca3e4": {
+      "title": "持続する秩序は、持続する構造を必要としない",
+      "updated": 1797877815,
+      "hash": "d1c9a71cf437417a313b43c6db7fc4127ec08a4080a5cd87295f80507b7a2d18"
+    },
+    "6b2970fc0888eb51bde756bd": {
+      "title": "家族語の研究",
+      "updated": 1797878035,
+      "hash": "bd1a9e50f125d5cde3ce9b10946d4ce6563da24cfd8155017a381a217c776413"
+    },
+    "6b29730b6e9f1ec0a86e47a9": {
+      "title": "事後的主題化と予期的郷愁",
+      "updated": 1797878569,
+      "hash": "dd6e2ee4fa98d9934372c8e5f1899361a0a9d9dd76624126959ac1fc49b05f76"
+    },
+    "6b29734fd373c73b78300f52": {
+      "title": "光学・知覚・文学のクラスタ融合",
+      "updated": 1797878638,
+      "hash": "f01255b5c30414f13b3f8ec236908e417c937651e606c6249988e94ef74e947f"
+    },
+    "6b29754e02319a403f8dd08a": {
+      "title": "学習成果には、新たな学習機会を与えるまで観測できないものがある",
+      "updated": 1797879219,
+      "hash": "381acf96799b774cf0c770fb48821e4c3ecb8ed0a2c5cf5c61a2ad99b705edc3"
+    },
+    "6b2976c94b7f2a15ead90025": {
+      "title": "浅いところで計算をあきらめるな",
+      "updated": 1797879504,
+      "hash": "e7b4908f9e3ebcb7161e81abc7e1049e85106afa8762d669ffe4fd0a8a39fb2a"
+    },
+    "6b297893206de1219a81f1db": {
+      "title": "物語のパラドックス",
+      "updated": 1797879991,
+      "hash": "c01f3a35fe5abaa597bc75f632c830792651b7ab1d0284928f0d3630ae988fe9"
+    },
+    "6b297ac18ae1a1aae4e06ac7": {
+      "title": "文化進化の数理",
+      "updated": 1797880586,
+      "hash": "a2003d8a8184dee5d8ca44c285ab023bb1820a7804898f28e7cff95697b37af9"
+    },
+    "6b297ba4f64ca3e281f433c9": {
+      "title": "Detroit: Become Human",
+      "updated": 1797880757,
+      "hash": "3ddda1b56eea37a14f7a3ddb01000afc54e1b482edf71d932b8f2b40ed850219"
+    },
+    "6b297c1fd9899e94f8f7b9c7": {
+      "title": "佐伯胖『イメージ化による知識と学習』",
+      "updated": 1797880902,
+      "hash": "08e71704bcf59ed9affa2bc6a59dda20244a8110a5f9d233cd19bdcf8ede2c18"
+    },
+    "6b297cc1b9f60c436bf51e32": {
+      "title": "『言語化するための小説思考』小川哲",
+      "updated": 1797881057,
+      "hash": "67b368b897631f8c1c1c9336a10367af0d7917f8c41194fe3512fdd1421dce39"
+    },
+    "6b297dc984e9194ed2503ce9": {
+      "title": "『クドリャフカの順番』",
+      "updated": 1797881300,
+      "hash": "acc0af006449af28bed727b0d719fb36ea6575ca256a27bccebbec12ff784228"
+    },
+    "6b29802bb8f70d55cdeb5a53": {
+      "title": "ヤサシイワタシ",
+      "updated": 1797881926,
+      "hash": "8235eb7a7152339742da89f562644bf4e0c7321abff66e8b59e1fd1dcd37e63d"
+    },
+    "6b2987ff3ef3471279cab064": {
+      "title": "COCOCA：意識と常識を備えた人工の心",
+      "updated": 1797883926,
+      "hash": "b5611bcc175eca908b587027df2f47d2682ad45d524200f6a587f17725e3399e"
+    },
+    "6b29b6cb3d9493734f8bee45": {
+      "title": "Le Sens du monde",
+      "updated": 1797895936,
+      "hash": "31759505600451a9c57d2cdd2f072755fc191ebeda9a5b710e6c70bd472dada4"
     }
   },
   "edges": [
@@ -6370,6 +6440,8 @@
     "[\"6b285438197140df403f2dbb\",\"6b278c2f192574eae9706077\"]",
     "[\"6b285438197140df403f2dbb\",\"6b279cccf92976eb7f68b4bc\"]",
     "[\"6b2856e82a72fd5cd98c3fb9\",\"6b21e377d709cb82481588cb\"]",
-    "[\"6b2856e82a72fd5cd98c3fb9\",\"6b28589d47891b789e008898\"]"
+    "[\"6b2856e82a72fd5cd98c3fb9\",\"6b28589d47891b789e008898\"]",
+    "[\"6b29754e02319a403f8dd08a\",\"6b274accd40a5165a753c037\"]",
+    "[\"6b29754e02319a403f8dd08a\",\"6b285aef0576aa225e136bd8\"]"
   ]
 }
