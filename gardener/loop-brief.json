@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797907520,
+  "sourceAsOf": 1797989413,
   "source": "editorial/seed-state.json",
   "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
   "contract": {
@@ -12,7 +12,7 @@
     "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
     "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
   },
-  "totalLoops": 50,
+  "totalLoops": 51,
   "loops": [
     {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
@@ -2904,6 +2904,117 @@
       ]
     },
     {
+      "loop": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
+      "binding": "be0d65538b4404eaf0b3a9745028ad2bf1ddfcda7f7dc94674c59b6b9581e5bb",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b2af2a15192a8f1a16d99c1",
+          "to": "6b2af42fe590d31af92f4572",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b2af42fe590d31af92f4572",
+          "to": "6b2af2a15192a8f1a16d99c1",
+          "layers": [
+            "reference",
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b2af2a15192a8f1a16d99c1",
+          "title": "畦道サッカー",
+          "seeds": [
+            {
+              "id": "seed-09c55039eec434096f03117ac40934b8",
+              "kind": "unclassified",
+              "text": "経年で環境に適合した畦道サッカーのプロが生まれたり、プロ意識が生まれる。"
+            },
+            {
+              "id": "seed-d4d3e27050d9adf016647d7bba456499",
+              "kind": "inquiry",
+              "text": "向こうでみんなサッカーしてるよ？"
+            },
+            {
+              "id": "seed-ef6aec6e23c426035c9a634420b98c5a",
+              "kind": "unclassified",
+              "text": "が、ほかの畦道では通用しない。"
+            }
+          ]
+        },
+        {
+          "id": "6b2af42fe590d31af92f4572",
+          "title": "畦道サッカーのプロ",
+          "seeds": [
+            {
+              "id": "seed-6cdc5b43a5d1e0eb9765ae37d6d623a2",
+              "kind": "inversion",
+              "text": "戦略的に重要なのは、既存環境への適応能力を高めることではなく、適応する価値のある環境を選択することである。"
+            },
+            {
+              "id": "seed-10d4f9373e584c4d5c3062198f62451e",
+              "kind": "inquiry",
+              "text": "向こうでみんなサッカーしてるよ？"
+            },
+            {
+              "id": "seed-5f73d137a1a0a5a8e8b529156520c219",
+              "kind": "unclassified",
+              "text": "畦道でサッカーを続けていると、次第に畦道でのプレーに熟達した人間が現れる。"
+            },
+            {
+              "id": "seed-8b1cdf2eeeb6a27191707f171529f803",
+              "kind": "unclassified",
+              "text": "畦の形状を覚え、段差を利用し、ボールの不規則な跳ね方を予測する。"
+            },
+            {
+              "id": "seed-ab4a35e2d2f0d1d17851e817ff0b3467",
+              "kind": "unclassified",
+              "text": "やがて、その技術に対する専門性や職業的誇りが生まれる。"
+            },
+            {
+              "id": "seed-90eef4b00b6162d7101c421e0751a6b5",
+              "kind": "unclassified",
+              "text": "しかし、別の畦道では通用しない。"
+            },
+            {
+              "id": "seed-f2595ad80b751f793eba2e0593dafbfd",
+              "kind": "unclassified",
+              "text": "畦の形が違うからである。"
+            },
+            {
+              "id": "seed-7f10fe510ebb1fc4b32f7c0eaa2d7b72",
+              "kind": "unclassified",
+              "text": "環境の悪さを克服した人間が評価されることで、環境の悪さそのものが組織内で保存される。"
+            },
+            {
+              "id": "seed-1aad4c88015f0dd0f930fcfbc2ca9e98",
+              "kind": "unclassified",
+              "text": "当初は解消すべき障害だったものが、経年で専門性の成立条件になる。"
+            },
+            {
+              "id": "seed-f0edecd1efec6220f3cd1e7fc834e0a7",
+              "kind": "unclassified",
+              "text": "これらの能力には現状の環境における実用的価値がある。"
+            },
+            {
+              "id": "seed-9b60b4b9165bd18ca1ed884b5ee0411d",
+              "kind": "unclassified",
+              "text": "しかし、それは競技そのものの能力とは区別して評価すべきである。"
+            },
+            {
+              "id": "seed-ffe5541a24238be58ead3a19430dd1bd",
+              "kind": "unclassified",
+              "text": "同じ10年間の経験でも、何に適応してきたかによって、蓄積される人的資本の性質は異なる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
       "binding": "c938248e5e34aae2460b16247554d87f6a9de4e627d8c5f321311c09b016158f",
       "kind": "reference",
@@ -4044,184 +4155,6 @@
               "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
               "kind": "unclassified",
               "text": "早く終わって提供価値の高いタスクの呼称。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
-      "binding": "2489edd26298a18f3575e9d76beb79ffc27fd06dd67ca7e642e8dcbc60d6dde7",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b1bb64289862f0fc4be1ca6",
-          "to": "6b1cbad87b030a10f670ff61",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b1cbad87b030a10f670ff61",
-          "to": "6b1cbb66e7f4cd04aa5028e4",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b1cbb66e7f4cd04aa5028e4",
-          "to": "6b1bb64289862f0fc4be1ca6",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b1bb64289862f0fc4be1ca6",
-          "title": "必要になってからつくっても遅い",
-          "seeds": [
-            {
-              "id": "seed-ec6f107370670e19ae6ab15d2f018916",
-              "kind": "inquiry",
-              "text": "A:あとで必要になったらどうするの？"
-            },
-            {
-              "id": "seed-b81052ff948f60724cc72b3a8ef2bad3",
-              "kind": "inquiry",
-              "text": "B:先に用意して役に立たなかったらどうするの？"
-            }
-          ]
-        },
-        {
-          "id": "6b1cbad87b030a10f670ff61",
-          "title": "チャンジャにも仕込みがある",
-          "seeds": [
-            {
-              "id": "seed-f55b54ac04057586c51d94a547bd273b",
-              "kind": "inversion",
-              "text": "チャンジャは、提供コストが低いのであって、生産コストが低いとは限らない。"
-            },
-            {
-              "id": "seed-32f7af1327e2e320aa487b4632fff83b",
-              "kind": "inversion",
-              "text": "仕込みに投じた労働が反復利用可能であれば、それは単なる先行作業ではなく、資本形成になる。"
-            },
-            {
-              "id": "seed-810fa5adb94d5d36531fc3663a7fa9f1",
-              "kind": "unclassified",
-              "text": "注文を受けてから数秒で提供できるのは、注文を受ける前に労働が投入されているからである。"
-            },
-            {
-              "id": "seed-01582380274dd141346ed191cd27a4e3",
-              "kind": "unclassified",
-              "text": "提供回数が増えるほど、一回当たりの原価は低下する。"
-            },
-            {
-              "id": "seed-98782d5c5a8fea192257c03cc2c17723",
-              "kind": "unclassified",
-              "text": "ただし、注文されなければ仕込みは回収されない。"
-            },
-            {
-              "id": "seed-9ea5f485f4c8ea4e5072c9af3ccb9813",
-              "kind": "unclassified",
-              "text": "知識にも、テンプレートにも、Agent Skillにも、陳腐化や廃棄のコストがある。"
-            },
-            {
-              "id": "seed-9bb9d424de907e9c9044e3331ce50637",
-              "kind": "unclassified",
-              "text": "他者から見れば、数秒で提供された価値にしか見えない。"
-            },
-            {
-              "id": "seed-b0bec01ce04672ec0fbe6d71005dc2cf",
-              "kind": "unclassified",
-              "text": "その背後にある数年間の知識蓄積や試行錯誤は観測されない。"
-            },
-            {
-              "id": "seed-93acf37ba4009d9a1dff74e4350b3165",
-              "kind": "unclassified",
-              "text": "ここに、熟練者の労働が過小評価される構造がある。"
-            },
-            {
-              "id": "seed-2b15b00b6fd6a278010a7a21dde69441",
-              "kind": "unclassified",
-              "text": "提供時間を測定しても、仕込みへの投資は測定できない。"
-            },
-            {
-              "id": "seed-b2aac2afeddd049926df1b11336f2552",
-              "kind": "unclassified",
-              "text": "チャンジャを提供し続けるだけでは、仕込みの時間が失われる。"
-            },
-            {
-              "id": "seed-f96588dd9b0220c96a9425a132859fed",
-              "kind": "unclassified",
-              "text": "短期的な生産性を最大化すると、長期的な生産能力が毀損する。"
-            }
-          ]
-        },
-        {
-          "id": "6b1cbb66e7f4cd04aa5028e4",
-          "title": "未来の仕事をチャンジャに変換し続けている人",
-          "seeds": [
-            {
-              "id": "seed-fb6d851289b0f8307e30d81fb215ea4c",
-              "kind": "inversion",
-              "text": "チャンジャ化の本質は、時間の削減だけではない。"
-            },
-            {
-              "id": "seed-97d5a4507cba95803b94518429454386",
-              "kind": "inversion",
-              "text": "仕事の処理件数ではなく、未来に発生する仕事のうち、どれだけを低コストで実行可能な状態に変換したかを測る。"
-            },
-            {
-              "id": "seed-a12da14904bfbf848f8c8a76b614cf07",
-              "kind": "unclassified",
-              "text": "将来発生する仕事を、短時間・低認知負荷・低不確実性で価値提供できる状態へと変換すること。"
-            },
-            {
-              "id": "seed-0078bc725a3566838fcbbe639e9d144b",
-              "kind": "unclassified",
-              "text": "例えば、毎回60分かかる仕事に対して、120分の仕込みを行い、以後の処理時間を5分にする。"
-            },
-            {
-              "id": "seed-47be4c1a8f91201454ff23b4626b3511",
-              "kind": "unclassified",
-              "text": "3回目で投資を回収し、10回目には430分の余剰時間が生まれる。"
-            },
-            {
-              "id": "seed-27445f58bea0534e0004bf27aa0209f0",
-              "kind": "unclassified",
-              "text": "その余剰時間を、別の仕事のチャンジャ化に再投資できる。"
-            },
-            {
-              "id": "seed-b370fdeb8cc448d1ef5d9a00e121663a",
-              "kind": "unclassified",
-              "text": "ここに生産性の複利構造がある。"
-            },
-            {
-              "id": "seed-a02954efc43c4bf17d2262ae35457ade",
-              "kind": "unclassified",
-              "text": "なお、この試算は仕込みの維持費や陳腐化を含まない単純モデルである。"
-            },
-            {
-              "id": "seed-682a2cc51cd1422a8df686c12a9664da",
-              "kind": "unclassified",
-              "text": "未来の自分が判断しなくてよい。"
-            },
-            {
-              "id": "seed-ca4c8f23014a4a67e76c0913f20e3323",
-              "kind": "unclassified",
-              "text": "未来の自分が思い出さなくてよい。"
-            },
-            {
-              "id": "seed-ce4072ea156b83712eae860f4a2bf413",
-              "kind": "unclassified",
-              "text": "未来の自分が集中力を消費しなくてよい。"
-            },
-            {
-              "id": "seed-44f6373b5f19747e84624fa5feb2db19",
-              "kind": "unclassified",
-              "text": "未来の自分以外の人でも提供できる。"
             }
           ]
         }

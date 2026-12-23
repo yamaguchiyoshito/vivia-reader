@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797907520,
+  "sourceAsOf": 1797989413,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,16 +10,16 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1206,
+    "articles": 1327,
     "layerEdges": {
-      "reference": 409,
-      "specialization": 43
+      "reference": 412,
+      "specialization": 46
     },
-    "knots": 22,
-    "knottedArticles": 67,
+    "knots": 23,
+    "knottedArticles": 69,
     "largestKnot": 6,
-    "loops": 50,
-    "referenceLoops": 40,
+    "loops": 51,
+    "referenceLoops": 41,
     "tangledLoops": 10,
     "enumerationTruncated": false,
     "lengthLimited": false
@@ -488,6 +488,22 @@
           "id": "6b27874dd5013f45accfdcd6",
           "title": "光は現象か",
           "created": 1797752662
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
+      "articles": [
+        {
+          "id": "6b2af2a15192a8f1a16d99c1",
+          "title": "畦道サッカー",
+          "created": 1797976744
+        },
+        {
+          "id": "6b2af42fe590d31af92f4572",
+          "title": "畦道サッカーのプロ",
+          "created": 1797977146
         }
       ],
       "loops": 1
@@ -1636,6 +1652,44 @@
       "retroactiveSteps": 1
     },
     {
+      "id": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 22,
+      "articles": [
+        {
+          "id": "6b2af2a15192a8f1a16d99c1",
+          "title": "畦道サッカー",
+          "created": 1797976744
+        },
+        {
+          "id": "6b2af42fe590d31af92f4572",
+          "title": "畦道サッカーのプロ",
+          "created": 1797977146
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b2af2a15192a8f1a16d99c1",
+          "to": "6b2af42fe590d31af92f4572",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b2af42fe590d31af92f4572",
+          "to": "6b2af2a15192a8f1a16d99c1",
+          "layers": [
+            "reference",
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
       "kind": "reference",
       "length": 3,
@@ -2137,56 +2191,6 @@
         }
       ],
       "retroactiveSteps": 1
-    },
-    {
-      "id": "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 11,
-      "articles": [
-        {
-          "id": "6b1bb64289862f0fc4be1ca6",
-          "title": "必要になってからつくっても遅い",
-          "created": 1796978297
-        },
-        {
-          "id": "6b1cbad87b030a10f670ff61",
-          "title": "チャンジャにも仕込みがある",
-          "created": 1797044954
-        },
-        {
-          "id": "6b1cbb66e7f4cd04aa5028e4",
-          "title": "未来の仕事をチャンジャに変換し続けている人",
-          "created": 1797045102
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b1bb64289862f0fc4be1ca6",
-          "to": "6b1cbad87b030a10f670ff61",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1cbad87b030a10f670ff61",
-          "to": "6b1cbb66e7f4cd04aa5028e4",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1cbb66e7f4cd04aa5028e4",
-          "to": "6b1bb64289862f0fc4be1ca6",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
     }
   ]
 }

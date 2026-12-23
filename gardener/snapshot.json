@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797907520,
+  "sourceAsOf": 1797989413,
   "pages": {
     "6b0b62ba87b8e762cadb97c7": {
       "title": "アンドレイ・タルコフスキー『惑星ソラリス』",
@@ -1414,8 +1414,8 @@
     },
     "6b1538c59ae244ce7f50a9e3": {
       "title": "UI探索",
-      "updated": 1796553155,
-      "hash": "20bb428c73da1096e88dd023326664d65a3325abf873e255d10cfe535855be8e"
+      "updated": 1797947123,
+      "hash": "d05f549da5d4d54d78afbe87cd8cfa718f936cab2568e63e4c9f9c9cda624dff"
     },
     "6b153a78b40e855bd82d42aa": {
       "title": "反復にエネルギーが宿る",
@@ -5064,8 +5064,8 @@
     },
     "6b26143b4bee3de90139b008": {
       "title": "認識空間を開く表現",
-      "updated": 1797657672,
-      "hash": "4cbd3353c03a96aa68393838ced9fee72ba927e5de5eff5091f35c3b1e0bdd04"
+      "updated": 1797947480,
+      "hash": "76cab72c1458f7404b2ec852a36f5d1274f89ffc6e93321571038da5fbe96842"
     },
     "6b26144faaca1e31caedbd32": {
       "title": "認識の開拓と再起動",
@@ -5214,8 +5214,8 @@
     },
     "6b2708b086e331063b3ea497": {
       "title": "ベタで大事なこと",
-      "updated": 1797723108,
-      "hash": "2ec80f0e565d106d9d0970ee5c5860a03df624d70e89f9720666d47843d20fd9"
+      "updated": 1797939065,
+      "hash": "59c36711895fea0ddfb3b2bef1cc6ad47d1b020200b05e57758bca7710602104"
     },
     "6b27093d611aa2417c0c476f": {
       "title": "レコーディングは時間を閉じ込める魔法",
@@ -6031,6 +6031,611 @@
       "title": "Le Sens du monde",
       "updated": 1797895936,
       "hash": "31759505600451a9c57d2cdd2f072755fc191ebeda9a5b710e6c70bd472dada4"
+    },
+    "6b2a541f07716df6b57d4ac6": {
+      "title": "施策の3段階の展開モデル",
+      "updated": 1797936259,
+      "hash": "f69778c8d9fb1842f6dde11f91d55a7d8908a3c860d5afa64e0982ec619f5f79"
+    },
+    "6b2a54cdff1bda274b05e167": {
+      "title": "理解度の低い人と話すことをコストと思っている",
+      "updated": 1797936447,
+      "hash": "a266c5808d98855072f7456087658388cd8f3146e1b3c728797254f7a905bef9"
+    },
+    "6b2a55fe30b54fe32cbc854c": {
+      "title": "投資をしていないのにリターンを得ようとしているのは滑稽",
+      "updated": 1797936787,
+      "hash": "32b4cdaeed071094f88f6046157f9893b33b709fe2aa868d17f0954f92581320"
+    },
+    "6b2a57ac520255cbbc7ac448": {
+      "title": "知性を、価値の創造ではなく、誤った意思決定の補修に消費することほど、馬鹿馬鹿しい資源浪費はない",
+      "updated": 1797937078,
+      "hash": "0810dbffc35c2a4dd5a8960f15d1245b4f3743850bc974c52a7d5bd2cc166693"
+    },
+    "6b2a582cbfa86b082818ff35": {
+      "title": "私の指を噛まないで、指がさしている方を見てみなさい",
+      "updated": 1797937198,
+      "hash": "c34f41f9076233f97d55b20cdb1a5f876f768bf5e5ebfd9383227568fe3594d7"
+    },
+    "6b2a582fad6b0a9666dcd511": {
+      "title": "初対面のバーテンに自分のイメージでカクテルを作ってくれというタイプの図々しさ",
+      "updated": 1797937218,
+      "hash": "0f94eccbd5a8a673f33d405ae57ab5d75a94869d8c0d61548f853aff25a5ff13"
+    },
+    "6b2a58434d19625464d63041": {
+      "title": "思い出の善し悪しって現状の満足度で決まるからね",
+      "updated": 1797937242,
+      "hash": "8806d5c8d2220d36b3d6235eff1e82b3e84cb8114bce7c8442c52eade77d4122"
+    },
+    "6b2a585c3c3eb986cb0420bf": {
+      "title": "猿を相手に紳士のゲームを続ける",
+      "updated": 1797937330,
+      "hash": "8f7159b8a8839815000ca2bdbe221002e5789395f8b5e82a66748219858e25d3"
+    },
+    "6b2a58c6d62518fae02c78d1": {
+      "title": "嘘みたいに合う趣味で会話も弾んで運命だ？違う、そう思うようなお話の練習をしてる",
+      "updated": 1797937490,
+      "hash": "c7f7a6b5096a03b05753030d62d72fc0945f7040108f42f86528c8593879b1ec"
+    },
+    "6b2a5965afb6d648eac0eafa": {
+      "title": "神様でも悪魔でも信じることは勇気がいります",
+      "updated": 1797937516,
+      "hash": "68061166faaf49af296e1dd7c6765cd9b49eca208f76bb6904a993826c97c3cf"
+    },
+    "6b2a596dcb0688086fbb61b8": {
+      "title": "地獄バーガー",
+      "updated": 1797937536,
+      "hash": "595750d64f5f6b7186fc3c807efde6ce5f7417c437c0491372f864b69c808454"
+    },
+    "6b2a59950f4998416d39ed6c": {
+      "title": "楽しいの乞食",
+      "updated": 1797937565,
+      "hash": "b68cb614216a720c46d2edb6f7be572c200d4c57aeeaa1c0423d0a283590c9d6"
+    },
+    "6b2a59afdcd034aba44fbaa5": {
+      "title": "ひとびとの大部分は出家もできないし，そういう境地に達することもできないから",
+      "updated": 1797937589,
+      "hash": "60fbdee3773fe5ff6822f2549d709a48c4c764c943d5e48be600949393128ea0"
+    },
+    "6b2a59b6cf8523adc729fd12": {
+      "title": "予防医学は結果が目に見えません。でもたくさんの命を救っています。",
+      "updated": 1797937777,
+      "hash": "0c6c3d82cdc9360dd587f191e0e941c92f4b0fe38091286014ff73639a862b68"
+    },
+    "6b2a5afc9d7bc3b8db4658d0": {
+      "title": "別の被害体験をもとに恣意的な属性で括って対象を悪魔化する愚かさが許されるなら何だって言えちゃうじゃないですか",
+      "updated": 1797937925,
+      "hash": "5eaacc6ad1136eaf1e901f27b909dd4e25336e974ecab17a2025b75f331c47c9"
+    },
+    "6b2a5b1bb2251313a8ae2b1b": {
+      "title": "全ての人が嫌いな夜は",
+      "updated": 1797937951,
+      "hash": "0fa002d47ff7506544059875a4d16dc21ff13cb69eaa1e6c533e444b22e494af"
+    },
+    "6b2a5b20b2251313a8ae2b23": {
+      "title": "私が嫌うことはあなた方には関係のないことだし私は何も阻まない、どうぞ幸せになってくれ",
+      "updated": 1797937991,
+      "hash": "bc5bdc7d363eecce336bc2ae14d48c909ed9a71b0855388cbdaadbb0109e99a2"
+    },
+    "6b2a5b51836a3403812f7c69": {
+      "title": "愛を貶すつもりはないし、うん愛しましょうねと思うけれど、いつまでその話をするんですか？",
+      "updated": 1797938012,
+      "hash": "f546453e5efadbce0ec09a2b31cd25dcd18d48ab57f6aa08a4a5e6012b044d3e"
+    },
+    "6b2a5b5e136cb11257f4cdad": {
+      "title": "ワイドショーの登場人物の予習をしている人たち",
+      "updated": 1797938047,
+      "hash": "0e775e615365b190227a4de9d198fd47846950fb0111a0fedc955d9ab2e42438"
+    },
+    "6b2a5b80058f01eb08b87e42": {
+      "title": "丁寧な暮らしをするのに必要な汚いお金が欲しい",
+      "updated": 1797938071,
+      "hash": "587e00aae1495922ddb85abdc92769a66a77b70fdccb057015c9d99eb9dfbf44"
+    },
+    "6b2a5b98dcea8ae6d9c74b76": {
+      "title": "「路傍の石ころ」フォルダ",
+      "updated": 1797938089,
+      "hash": "4ace50639cd33ae4073490764797beb81470498d62cc16b9d6ef55933ff06b19"
+    },
+    "6b2a5baaa9a5bee70ef73c0a": {
+      "title": "反省は、だいたい自己肯定の高等技術になって終わる",
+      "updated": 1797938310,
+      "hash": "ce9aeb7f83c91ef6224073fa26da2803e36a6a8ef394e27ae8eb050fcf8140e7"
+    },
+    "6b2a5c892d625afebba55849": {
+      "title": "「信念」と呼ぶものの半分は、ホルモンの都合",
+      "updated": 1797938329,
+      "hash": "1edcb6307154687e6c09ca059e90b0dc4c387c7c7eb59a78f22ccf996c576044"
+    },
+    "6b2a5cb8fa75e257f720bb2a": {
+      "title": "宇宙は意味を提供しない。",
+      "updated": 1797938363,
+      "hash": "940c0850bb41a2bfd374566a3c536abaee400fe6d73f387e303079d57a03642a"
+    },
+    "6b2a5cbe0bccd80c53fcfad3": {
+      "title": "考えてはいけないリスト",
+      "updated": 1797938655,
+      "hash": "57172550a7b3bdbf7ecf88f213ce43aa0e5d549f49a3db0b4ff114cb8352de0a"
+    },
+    "6b2a5de02ee3356d3e9d60be": {
+      "title": "優しくて明るくて一緒にいると励まされます",
+      "updated": 1797938664,
+      "hash": "b746a150f30926b79746db3a0f0d92004c01138257b18cc3b3b21f8dfcaa77f3"
+    },
+    "6b2a5de9632b5cc29092bcb9": {
+      "title": "あーあ、自分しょぼい。C.O.S.Aみたいにでっかくなりたい。もしくはデヴィッドボウイになりたい",
+      "updated": 1797938679,
+      "hash": "ce34583cf27e2402c505bcfe6aeccc15b7d4ba696d655a851b4fd1713d408657"
+    },
+    "6b2a5df82536b8bdb37937a5": {
+      "title": "副業するなら無職がいいな〜",
+      "updated": 1797938777,
+      "hash": "9f9196469911dfaf0fccaf7be36270c647aeda65ecf7d5f922bad1a3af04c3b2"
+    },
+    "6b2a5e5963c75a3922441755": {
+      "title": "金子蟹マシーン",
+      "updated": 1797938806,
+      "hash": "7fd75168b95a4c2a4c50e8b05ef18f5905e8bad2793abe3674663ee5a19570d9"
+    },
+    "6b2a5e8c53ffe75c0e4c0a36": {
+      "title": "収入が許容範囲で、時間と精神的エネルギーを食い尽くさない仕事",
+      "updated": 1797938829,
+      "hash": "d980983475e9b81899e81b01e5b36acaa09b76bf231fadda0784acec6730589f"
+    },
+    "6b2a5e8ebf20d822bf5d8a73": {
+      "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない　術師の能力を爆発的に高める栄養剤(エサ)",
+      "updated": 1797938863,
+      "hash": "f7727123ac7d6bda9c1c6f19c1a42b20884c7da85ef0a9e2dc4870e0fa59b6ee"
+    },
+    "6b2a5ec6fb091f5f44a1218d": {
+      "title": "記号(symbol)とは",
+      "updated": 1797938893,
+      "hash": "18a768b9add387df169a9a149fdfd7eb66555c68f2eefc9e91328a11ffc6ad09"
+    },
+    "6b2a5ed9470074fb686636e7": {
+      "title": "「人間」とは思考の総体であり、外的記号である",
+      "updated": 1797938906,
+      "hash": "a4e8be717d00c857a6d957a258db7590d8072079da81a1bf0eaed54e481d156b"
+    },
+    "6b2a5edb19c43c8099a4e430": {
+      "title": "二人の人間が活発な議論をして、互いの発言が互いに影響を与え合った場合",
+      "updated": 1797938972,
+      "hash": "ca4c7f6841dec3d579724b71ababa7987adfc42753a724aa37a0dacbfc875fcb"
+    },
+    "6b2a5f2ef0bf77ff782b8baf": {
+      "title": "普遍のために特殊を求める/特殊のなかに普遍を見る",
+      "updated": 1797939016,
+      "hash": "11465486b333dd4a073396a7096dce8f5566b8480bb549de9686f281b47c540f"
+    },
+    "6b2a5f498969113659b95136": {
+      "title": "裸の真実",
+      "updated": 1797939042,
+      "hash": "b2f04c1626fdae8455174a1970f0a90fe402c14ce3375f8762c5fdf7f54c76ff"
+    },
+    "6b2a5fa38d34867e65ac43bb": {
+      "title": "技術は地味だ。しかし地味には耐久性がある",
+      "updated": 1797939108,
+      "hash": "85780ad23cb334a37f63006aec4405fb2a69fa65ea874f3b5f36b60c11fe9f3b"
+    },
+    "6b2a5fa56dd5872d6022d053": {
+      "title": "ひとりで老いて死ぬこと、忘れられたくないと思うこと",
+      "updated": 1797939185,
+      "hash": "0ed8fa15b402979fdec0450e8676d5f0e6444ff9f53f457bbec771692eed5798"
+    },
+    "6b2a6001dcea8ae6d9c74f45": {
+      "title": "自然とは他者とおなじなのかもしれない",
+      "updated": 1797939249,
+      "hash": "429da6ae0b77f1d55fdbebe66ae24a07ffcf80d5f912294b1fe0812b747c120e"
+    },
+    "6b2a603c36079edaa95eb6af": {
+      "title": "生きることはどうしようもなくつづいていくから汽車に飛び乗る",
+      "updated": 1797939280,
+      "hash": "f60087ad06856f7ba66273708ebe8a25f3d3b4cbea8c94aebc185e4d32323b54"
+    },
+    "6b2a60523e33cf918b99f330": {
+      "title": "「おもしろい　この世は夢だ」",
+      "updated": 1797939306,
+      "hash": "e96af6f9f207835135ca3582fe7077f8322cc36ba22e682f3312534203ff6ce3"
+    },
+    "6b2a60797b671888f953c2d5": {
+      "title": "ベースになるのは、自分の読後感です",
+      "updated": 1797939399,
+      "hash": "1fe3b7f050f672b8731916c45bbe5e6c61b6692574e62cbfcb16e0219cdd4ffa"
+    },
+    "6b2a60d87627f246afc77e3e": {
+      "title": "私には、人間の生命ってやつが不気味なんだ",
+      "updated": 1797939424,
+      "hash": "fc680229c94571b91e40dec0d6b26bad5ce065ef9e39cc241ab89ff78c41aee0"
+    },
+    "6b2a60e2cb0688086fbb63c0": {
+      "title": "ある分野の論文が仮に1,800本くらいあるとすると",
+      "updated": 1797939441,
+      "hash": "f2ef60bbe317a019cd8a5d8d29797e41b8ff4b4c2e6844d2833ceff7e81f210e"
+    },
+    "6b2a60f6ac6d4b26ccf7ece7": {
+      "title": "社会に出て創作に殉じようとする人は",
+      "updated": 1797939489,
+      "hash": "0ee94dbec8c5e36a7ad67ea37ec0cfc5c451a8f7f5dda0a324e901ee63ad8ea8"
+    },
+    "6b2a612fd080c62d52209361": {
+      "title": "These semantic aspects of communication are irrelevant to the engineering problem.の先",
+      "updated": 1797939512,
+      "hash": "6aa3678d16a8e899e870e53cae8bfcf0b67d2b38af5d141be52bf37611fe56ea"
+    },
+    "6b2a6144058f01eb08b8802a": {
+      "title": "Practiceに宇宙を実装した",
+      "updated": 1797939526,
+      "hash": "c5fcee3a336e1603f6020be373a0e82e265af52a27f0828fbf29bc9baea2df0b"
+    },
+    "6b2a614677d4786aad614bfb": {
+      "title": "時間とは、もしわれわれにその実態を直観することができるとすれば、一つの幻想である",
+      "updated": 1797939562,
+      "hash": "a7e6b8829f154b292cd1afdb1156496d5dd37cc33376ae2749b321b0315f634e"
+    },
+    "6b2a617950e96b5e58775a7e": {
+      "title": "諸経験の連結という奇跡にたえず立ち会っている",
+      "updated": 1797939742,
+      "hash": "4ebeb46e9f8af6f9183231c9d5eb012741239d6ba877571ed7062ab7e32ccd6a"
+    },
+    "6b2a621f80aefe26c6aa860b": {
+      "title": "湖は自らを波立たせることができない",
+      "updated": 1797939788,
+      "hash": "4ee1f3982cd7d0d2cb862eaefe1f1b27933bf883c52e4034e999674c01ded9e2"
+    },
+    "6b2a624f8cf2b21d4f28cb67": {
+      "title": "長いスパンで見れば、恋愛とは、金銭問題を解決したり、床に散らばった汚れものを拾って洗濯したりすることを意味する",
+      "updated": 1797939861,
+      "hash": "589b62df2b33231fd2f27f2d449f7a8426359e62f705f689629df1cc22660a66"
+    },
+    "6b2a6299632b5cc29092be09": {
+      "title": "役に立つ人間を生み出すには、少なくとも二十年のたゆまぬ努力が必要だ",
+      "updated": 1797939882,
+      "hash": "cf26f729bd6231a00935679f8fc020e0e241d0a27fb27b4650c8c6a8dde61f6a"
+    },
+    "6b2a62aca6b3ddf55efa08e5": {
+      "title": "関係を維持するための自主的な努力",
+      "updated": 1797939901,
+      "hash": "6d1d40b63f40cf9fb6f86312c9ef4f301d73e4bf80423bd3933aeae5c9df1105"
+    },
+    "6b2a63333e33cf918b99f476": {
+      "title": "いつまで経ってもパプリカのおいしさが分からない",
+      "updated": 1797940036,
+      "hash": "d4d2e40668c4cf099673d28562e42061316e85c2dbecac476236557526929b15"
+    },
+    "6b2a634763c75a3922441a10": {
+      "title": "言葉による表現とは",
+      "updated": 1797940185,
+      "hash": "527c8c6e6305026a12ddfd2ff7539e474a3014fbcb2fffb31839362b9bdf0207"
+    },
+    "6b2a63ef470074fb6866384f": {
+      "title": "ニュースにおける物語とは何か",
+      "updated": 1797940214,
+      "hash": "6d7caff5b02e7bc536bac74077b26784fd11ccedd1d219de260823543854e5c1"
+    },
+    "6b2a63f873f5f151e744b6aa": {
+      "title": "ＡＩが「人類という存在はわかるが、人間はわからない」と主張します。",
+      "updated": 1797940228,
+      "hash": "8e5c6de07790b2ada69592201e4e8dace3429c6329487385700a3ea14fc86a7b"
+    },
+    "6b2a640565c471df090c9e59": {
+      "title": "特殊性と具体性",
+      "updated": 1797940263,
+      "hash": "2d6b3eeb0d172214049e733f47fb26ba1167cfd876ed65423d681ad2485e1227"
+    },
+    "6b2a642bbf20d822bf5d8c75": {
+      "title": "これからも切り貼りしていこうと気持ちを新たにした",
+      "updated": 1797940332,
+      "hash": "2dc734a698694f41e735b49dfc6c429fc0538848774419baa971df1c0b3d3aea"
+    },
+    "6b2a646eefbb47d0c256ae5e": {
+      "title": "仕事が知性の発達のきっかけになれていません",
+      "updated": 1797940365,
+      "hash": "81e86abe66c93e2e05f970c153cd9bbd2be3847b90fad0600d91a466faa19821"
+    },
+    "6b2a648f257b23bccfc83e03": {
+      "title": "時代の空気というのはすべてを巻き込むもの",
+      "updated": 1797940428,
+      "hash": "94dc3c86b43b90559f825c8326851ecf7e5082a6ececbb8e89625245ffb159bc"
+    },
+    "6b2a64e454ae76a003b586a3": {
+      "title": "馬を水飲み場まで連れていくことはできる。でも、飲むか飲まないかは馬次第",
+      "updated": 1797940460,
+      "hash": "e4dec3fdd89ff5f2983c3d08ddec83f353fb262f17940ec09449f0b7f6f3c1ae"
+    },
+    "6b2a652d7b671888f953c450": {
+      "title": "誰どう言うブレないで生きるのみ",
+      "updated": 1797940527,
+      "hash": "eebb23aa5524b54257e4f07f9026608496d30e77aef2112b47806d8b55152a74"
+    },
+    "6b2a653080aefe26c6aa87a7": {
+      "title": "二度とない感受性",
+      "updated": 1797940566,
+      "hash": "f95b34c6ba936ba6727ae736d1eaf453bd21727badeabba5c6753158c668d8b0"
+    },
+    "6b2a656f83a9d2018e680e9c": {
+      "title": "顧客や自身の部下などにデータサイエンスを説明をしなければならない立場の人",
+      "updated": 1797940592,
+      "hash": "5f722737aa01f02ecdaf2112e268b2f331fe4eab3d039177b4349e690fcad3a6"
+    },
+    "6b2a65863108cc0507aed5dd": {
+      "title": "原理的に欠損を抱えている思想に関する最深の見方",
+      "updated": 1797940622,
+      "hash": "abef86ae64409f78bb4086145e20ef0dde5e5509cd2dc63152845ce55be7bda5"
+    },
+    "6b2a658fbf20d822bf5d8e35": {
+      "title": "ＡとＢの攻めぎあいの間隙からふいに出現しうる「orＣ」",
+      "updated": 1797940643,
+      "hash": "ccf294504bb18aad17702c9ea741babd256c09bb8105f7894e82524470fe9127"
+    },
+    "6b2a65a58d34867e65ac45b1": {
+      "title": "あたし、東京の、どこにいるか、ごぞんじですか？　もう、ふたたびお目にかかりません。",
+      "updated": 1797940671,
+      "hash": "9ba0ebe01818f2e8276b71fa390ae16eb81a0c92df01bf5dbafd4fc2efa8b9c0"
+    },
+    "6b2a65c986610aa5a2886ae7": {
+      "title": "いまに大人になってしまえば",
+      "updated": 1797940688,
+      "hash": "d50d038e30fe441e0bc4b3e2935be65a96d1009bc28e081105dfed1875e8ea6d"
+    },
+    "6b2a65d136079edaa95eb8fe": {
+      "title": "デザインは、文化的な価値を物体に刻み込む行為",
+      "updated": 1797940797,
+      "hash": "316c3717c81095919f59882ab6b4ae85412a70af6b89417a70158965e12f1e72"
+    },
+    "6b2a664c836a3403812f825f": {
+      "title": "虚構作品の意義とは",
+      "updated": 1797940822,
+      "hash": "0d4f06ae2b5a71fd3d9ebc30ecb1875c4c335d418b69071520dee2e73c2d17df"
+    },
+    "6b2a6662161250ada52d4a15": {
+      "title": "性格が良い女と良い性格した女は別もの",
+      "updated": 1797940835,
+      "hash": "ed0a2004296b968d4fb0c8eeb3cdee08b1a5adf81a87e5c63fcc5b6f6e268e23"
+    },
+    "6b2a6663dcd034aba44fc0f6": {
+      "title": "「クィルティ殺しを悔いている」",
+      "updated": 1797940868,
+      "hash": "953f5c9dfa2014f2b8191e1fdae1e54fc354c67405f896cbf2a56c2a01244480"
+    },
+    "6b2a6686107fa81c7324b4c3": {
+      "title": "野球漫画じゃなくて野球やっている人漫画",
+      "updated": 1797941043,
+      "hash": "278a565db13c319d3ecfe947308bd79e21c9d047fcc0b7b0087ca7140192ea05"
+    },
+    "6b2a673fafb6d648eac0efa3": {
+      "title": "一人で行くべき道を見つけてから、その道を共に進む仲間を見つける",
+      "updated": 1797941061,
+      "hash": "e81a4064b161691261214ff29d7f86768b28bdd89714972278289967063d71a2"
+    },
+    "6b2a67479857995e28c0fa85": {
+      "title": "共創の前にまず独創",
+      "updated": 1797941071,
+      "hash": "1eab7127e7c81d2485f8b76df6928198ba2f409f4986a469309c04b1904d80c4"
+    },
+    "6b2a674f87ac479e46a31a41": {
+      "title": "どの世界でも",
+      "updated": 1797941108,
+      "hash": "2cb57d71d39706179486758b8982b047fa1616624c8c8799ab34ccd0c823ad5e"
+    },
+    "6b2a6775a6b3ddf55efa0aac": {
+      "title": "最初の1人におまえがなるんだよ",
+      "updated": 1797941130,
+      "hash": "ce46c370dca91ce50397d6d3559d07eb8259bd1ff0b5701fbfe270504a33f3a0"
+    },
+    "6b2a678b107fa81c7324b506": {
+      "title": "ものを作った人同士は作ったものが違っても通じ合う",
+      "updated": 1797941160,
+      "hash": "801081451c9a48a19d43c719fad5da7886fd77aca82b6178aae63d9ebbce9a86"
+    },
+    "6b2a67ba126aa32e82ec518b": {
+      "title": "0→1→10の段階と10→100の段階で参加者の価値観は変わる",
+      "updated": 1797941190,
+      "hash": "4028e12a8095b54a283b244883f31efb915b476da1a2a381ded59ce1787d7e94"
+    },
+    "6b2a67c7aac0cfbd5b1032f3": {
+      "title": "チームメンバーにUXリサーチに理解がある人が一人なのと二人以上なのでは段違いな差がある",
+      "updated": 1797941232,
+      "hash": "c4ae59eb2b0e4b931f63502fc43f996d2380096498d298b7dfad1138995ec1e9"
+    },
+    "6b2a682bde7ef609280da684": {
+      "title": "｢これ、もらってあげてくれませんか｣",
+      "updated": 1797941294,
+      "hash": "d3e90c3dcc2e1baba1e8d81086d9e3fdfc7f087853e7488365a8a043948cfeb6"
+    },
+    "6b2a687de3de45126be72f34": {
+      "title": "わずか一世代でノウハウがほぼ全部失われる",
+      "updated": 1797941391,
+      "hash": "ad0f1b88a68143f01031fbc1fbda9ab3426f03ca4fe2ff2b8b52939db00a94a5"
+    },
+    "6b2a68a1126aa32e82ec5237": {
+      "title": "最高の軍師孔明は過労死した",
+      "updated": 1797941429,
+      "hash": "7acd9f96b52c5b0cf5b6c07b07f53f4b2e082222e4c3ef44f2e7cb94962f311f"
+    },
+    "6b2a697cfb091f5f44a125d7": {
+      "title": "「驚かれるかもしれませんが！」",
+      "updated": 1797941631,
+      "hash": "d276fa333bbb1abbc53d3573b48da2194382fdd0281eb00e3b5b459acd61c50a"
+    },
+    "6b2a69ce19c43c8099a4e82f": {
+      "title": "王様ゲーム的なショートゲームをさせることでコンテンツ化した",
+      "updated": 1797941721,
+      "hash": "70c3c996d42c2a3d4706f680b4218b2b4215eef06533abefb298ba962545a630"
+    },
+    "6b2a69e6136cb11257f4d1ce": {
+      "title": "心理距離の離れた知識が繋ぎやすい状態",
+      "updated": 1797941740,
+      "hash": "9ad252dc2c74339b4747c17cee1f1676fcf8ab08939db8cc9ee98d11ba6b01e0"
+    },
+    "6b2a69efe64f6d77da9b8adf": {
+      "title": "転移の評価",
+      "updated": 1797941765,
+      "hash": "ac5bc70f54b0deeb581fa3e4695aad66c37e5d2e1a8e20fc0bae142c2f91acc7"
+    },
+    "6b2a6a11520255cbbc7acbfa": {
+      "title": "学習転移 ：学びを自分の仕事に適応する確率の多さ",
+      "updated": 1797941778,
+      "hash": "b67a1f161265d7c398200fa99111f96f5fed0fff7b9abca1228ca77e2f2aaf1b"
+    },
+    "6b2a6a29ad6b0a9666dcddbc": {
+      "title": "自分の解ける形に問題を変形しようとする積極性",
+      "updated": 1797941813,
+      "hash": "0ce29355301f74ccb2ff91bc7ec89e2aa4c28f449b1cb2e86ced6b56f0cced60"
+    },
+    "6b2a6a3619c43c8099a4e83f": {
+      "title": "忙しいふりをするスキルだけが身についた",
+      "updated": 1797941825,
+      "hash": "266563d863c9d971c40432377a864f77357bb50801c9a116fe7f8a00467d01e6"
+    },
+    "6b2a6a42b1ad68243db4fd56": {
+      "title": "貧者のエンタメ",
+      "updated": 1797941840,
+      "hash": "a2d106c6fed64311597aa6456ca40a3078318b65b92aec7aa3fb2ff1a048e74c"
+    },
+    "6b2a6a52cf8523adc72a0785": {
+      "title": "「やり方の理解」と「仕組みの理解」の混同",
+      "updated": 1797941868,
+      "hash": "7c6ff901390d11e6b2019bf23b6b6fa840c774f272c7305bbc8f9a8ba4cb46f1"
+    },
+    "6b2a6a798cf2b21d4f28da7d": {
+      "title": "優秀な営業",
+      "updated": 1797941890,
+      "hash": "8eaf27291eccadad93b38964134f6309e64070c72466265ad6db4c12b5fbda83"
+    },
+    "6b2a6a9554ae76a003b58936": {
+      "title": "新規事業のセールス",
+      "updated": 1797941927,
+      "hash": "e33ad91bff63762cad468c80d2b603b5be03f8ff21d5f8f0ec4fa24a5846a52c"
+    },
+    "6b2a6aa8a63107e02f3dd99b": {
+      "title": "メロディのモチーフ",
+      "updated": 1797942107,
+      "hash": "78171019200187fde414a0dc1214da7b7b05243bd54b2095065038817e1e53ec"
+    },
+    "6b2a6b6d63c75a3922441caa": {
+      "title": "そんなことは少しも問題じゃない",
+      "updated": 1797942137,
+      "hash": "5f67043dba2f6477b6792e2a4546891c569c9dc74e291da9fa0617c59bc499f2"
+    },
+    "6b2a6b91d080c62d5220975b": {
+      "title": "藤井さんの膨大な研究量は、棋譜を見れば伝わってくる",
+      "updated": 1797942162,
+      "hash": "be0eb3c53fd1372a24e68010586dd6f7ba8477cd445eb64f802ccd6b1648c35d"
+    },
+    "6b2a6b93b6967315b2f613b0": {
+      "title": "もう世界は終わるんだってことを受けとめて生きてるから悲しいかな思想が大人というか自分勝手なところがない",
+      "updated": 1797942211,
+      "hash": "d169223ecd4e3159f330f8eade86e3ccbd1592897ef6a7ee314f15f63260f864"
+    },
+    "6b2a6bd42d625afebba56286": {
+      "title": "プロ倫の前文",
+      "updated": 1797942279,
+      "hash": "843f6c1bb2fc3619f80474c949e8d66bd5c4232e33ec28dd6e8ed82abc14540f"
+    },
+    "6b2a6c1af7f324bee555a1bc": {
+      "title": "なんとなく「見取り図」が描けてくる感覚",
+      "updated": 1797942319,
+      "hash": "30f3c24ce72aaf817a84c9c48e8b9b63d57a1d3ee95a85cf445aa52d91aad215"
+    },
+    "6b2a6c31b1ad68243db4fe10": {
+      "title": "全て言葉",
+      "updated": 1797942348,
+      "hash": "f468fe0de12962edbf92bea7a46d70e624a2b6e5fef4c8908f0ee9c5d3467b64"
+    },
+    "6b2a6c4f39d3098e4ff5bf80": {
+      "title": "他者の考えや行動にいちいち目くじらを立てることなく、かといって無関心でもなく",
+      "updated": 1797942502,
+      "hash": "1623402661e4578ecd063ad1345fdac76c591fd97fa875fd88f335481b0069b9"
+    },
+    "6b2a6ce87627f246afc78246": {
+      "title": "「今のお客さんが何を見たいと思っているのか」",
+      "updated": 1797942589,
+      "hash": "97f1418df17a8b3b0935b21eb25a6cbe47cd26c7901b3f381c42108e4b651269"
+    },
+    "6b2a6d6cbf20d822bf5d92e9": {
+      "title": "もはや、ただ歩くだけでも商業とかかわってしまう時",
+      "updated": 1797942647,
+      "hash": "af567c4bebc57bbf37b38aa9efde77ef6d43efb9392057812eaf78ec32acc8d4"
+    },
+    "6b2a6d7cb1f68515dcc81913": {
+      "title": "それは建て前かもしれませんが、そっちのほうがいい",
+      "updated": 1797942688,
+      "hash": "dc8c79682d2a70bce9559c646b13a7bbe536d8584b356ea7f940b6f5e7cc9af9"
+    },
+    "6b2a6daeb1f68515dcc8191c": {
+      "title": "ビジネスの基本は「偏在を見つけてそれを解消すること」",
+      "updated": 1797942711,
+      "hash": "ef57de35c36c2e696fce5568338c01b123ca71349d914b126d4d3e34a0ef57eb"
+    },
+    "6b2a6db87b671888f953c94e": {
+      "title": "知らねえならばよく辿れ",
+      "updated": 1797942847,
+      "hash": "cc352c95b956178b2ad3f6a44333022f19ded43251a37f05e9511e9df67cd604"
+    },
+    "6b2a6e410f4998416d39f7ae": {
+      "title": "問題発見や分野発見をする人は",
+      "updated": 1797943010,
+      "hash": "63c31b1687f0f60dc0ebd6468a2322e2b9ed2d55cb9cb1c106063d40f6de3852"
+    },
+    "6b2a6ee3cb0688086fbb6df9": {
+      "title": "でも「この質問をしたら、バカにされるんじゃないか」とか",
+      "updated": 1797943059,
+      "hash": "d58abbf01d5056f64a7058b9c8181ed1036927a515d3e504691b98e64195e686"
+    },
+    "6b2a6f20a6b3ddf55efa0fd4": {
+      "title": "時々、この分野に興味が湧いてくるんです",
+      "updated": 1797943086,
+      "hash": "6d92efed19aac7bb247086549b3c248a56e2dde44bf4d2facbad634868fa0e66"
+    },
+    "6b2a6f2e115482f9a7a24b63": {
+      "title": "Untitled",
+      "updated": 1797943098,
+      "hash": "c32364f585c06c24a069b3da076013259ae6c70d3d0e952e47121b07194ffd78"
+    },
+    "6b2af2a15192a8f1a16d99c1": {
+      "title": "畦道サッカー",
+      "updated": 1797978012,
+      "hash": "1ac473c9de76642cda478dd366edb5713359d6a685c47935331178089d2cbaba"
+    },
+    "6b2af42fe590d31af92f4572": {
+      "title": "畦道サッカーのプロ",
+      "updated": 1797978081,
+      "hash": "938e88ed431b8c08680bde89fccada6e35801ed36c33d5b56afc284389625541"
+    },
+    "6b2afb7a72b90338e8841d58": {
+      "title": "その知識を使用してはいけない状況を識別できること",
+      "updated": 1797979441,
+      "hash": "d04e164219f368efcae19e709a48ac7c692dcb06174a5ccab5710f21ac430c5e"
+    },
+    "6b2afc1b91a60895dc3dff54": {
+      "title": "lost demos",
+      "updated": 1797979246,
+      "hash": "cd8e09494c3d205b35a9dd285cd822cc7706e772171a092884b760149ce1800c"
+    },
+    "6b2afd0b06692413ce995812": {
+      "title": "生成結果と生成可能状態は異なる",
+      "updated": 1797979460,
+      "hash": "6462c3b445decf82ad8022bee8ec4740fbd555217c47e7f3dcf67e9f7be9d545"
+    },
+    "6b2afe192ce0e16145346699": {
+      "title": "認識生成の時間窓",
+      "updated": 1797979683,
+      "hash": "627c7b082e6a94925948040907844ba2941f2efa3f4599ce3f4b835d0ffbb082"
+    },
+    "6b2b026cf09401da8f39e72c": {
+      "title": "５秒で理解させるために、５０分の推敲時間を",
+      "updated": 1797980782,
+      "hash": "3ca546dbffb5c49415b6f9d37dda06c9779d3a55f67c98fb6ddb8a57c7d0c5a8"
+    },
+    "6b2b028781720b7de1e4d577": {
+      "title": "ぷよぷよする",
+      "updated": 1797980825,
+      "hash": "00b7bf3e3f8af03cc6fb789c9810b4e031ecef86baa4ccce83cd2cfc62847a5e"
+    },
+    "6b2b0b27829aeff084dc05e7": {
+      "title": "ブランドとマーケティングコンセプトは異なる",
+      "updated": 1797983063,
+      "hash": "72d54981070b2a34763facdbffb51292de78320a8db8917771c4cadec6bef59d"
     }
   },
   "edges": [
@@ -6442,6 +7047,9 @@
     "[\"6b2856e82a72fd5cd98c3fb9\",\"6b21e377d709cb82481588cb\"]",
     "[\"6b2856e82a72fd5cd98c3fb9\",\"6b28589d47891b789e008898\"]",
     "[\"6b29754e02319a403f8dd08a\",\"6b274accd40a5165a753c037\"]",
-    "[\"6b29754e02319a403f8dd08a\",\"6b285aef0576aa225e136bd8\"]"
+    "[\"6b29754e02319a403f8dd08a\",\"6b285aef0576aa225e136bd8\"]",
+    "[\"6b2a6c1af7f324bee555a1bc\",\"6b14c5f21589f0d20ed168d1\"]",
+    "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
+    "[\"6b2af42fe590d31af92f4572\",\"6b2af2a15192a8f1a16d99c1\"]"
   ]
 }
