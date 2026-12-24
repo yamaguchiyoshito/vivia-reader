@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {figureURL,validFigures,buildFigures,thumbURL,zukanRecords,sortRecords,naturalOrder,gridSettings,gridStyle,GRID_DEFAULTS}
+import {figureURL,validFigures,buildFigures,thumbURL,zukanRecords,sortRecords,naturalOrder,gridSettings,gridStyle,GRID_DEFAULTS,tidyExcerpt}
   from '../apps/reader/src/experiences/zukan/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -42,4 +42,22 @@ test('stored settings are reduced to what the controls can produce',()=>{
   assert.deepEqual(gridSettings({columns:'99',size:'x',ratio:'7',gap:null,sort:'views',order:'up'}),{...GRID_DEFAULTS,gap:2});
   assert.deepEqual(gridStyle(gridSettings(null)),{columns:'repeat(auto-fill, minmax(147px, 1fr))',ratio:'1 / 1.1',gap:'12px'});
   assert.equal(gridStyle(gridSettings({columns:4})).columns,'repeat(4, minmax(0, 1fr))');
+});
+
+test('an excerpt is read without its notation',()=>{
+  assert.deepEqual(tidyExcerpt('題','`# 見出し` `## 1. 節`'),{text:'見出し 1. 節',quote:false});
+  assert.deepEqual(tidyExcerpt('題','>引いた言葉。 >続き'),{text:'引いた言葉。 続き',quote:true});
+  assert.deepEqual(tidyExcerpt('題','前置き。 >引いた言葉'),{text:'前置き。 引いた言葉',quote:false});
+  assert.deepEqual(tidyExcerpt('題','矛盾ではなく、[* 構造をつくる]こと。'),{text:'矛盾ではなく、構造をつくること。',quote:false});
+  assert.deepEqual(tidyExcerpt('題','`https://example.com/watch?v=1` `- 第1章 導入`'),{text:'第1章 導入',quote:false});
+  assert.deepEqual(tidyExcerpt('題','```markdown choose a job'),{text:'choose a job',quote:false});
+  assert.deepEqual(tidyExcerpt('A - B','C# と F# - の話'),{text:'C# と F# - の話',quote:false});
+});
+
+test('a repeated title is dropped only when it stands alone as the first line',()=>{
+  assert.equal(tidyExcerpt('桜木花道効果','桜木花道効果 初学者が急成長する現象。').text,'初学者が急成長する現象。');
+  assert.equal(tidyExcerpt('畦道サッカー','畦道サッカーとは、例えである。').text,'畦道サッカーとは、例えである。');
+  assert.deepEqual(tidyExcerpt('同じ言葉','>同じ言葉'),{text:'',quote:false});
+  assert.deepEqual(tidyExcerpt('題',''),{text:'',quote:false});
+  assert.deepEqual(tidyExcerpt('題',undefined),{text:'',quote:false});
 });

@@ -1,7 +1,9 @@
 // 図鑑: every shelf page as a card on a white sheet, with the grid and the order adjustable.
+// A card is one of three kinds: a figure with its title, a title with its opening words,
+// or a title alone.
 // Ported from the vivia. project user script (the 図鑑 tab).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL} from './model.js?v=zukan1';
+import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js?v=zukan2';
 
 const KEY='vivia-reader-zukan-v1',STEP=120;
 const css=`
@@ -21,18 +23,26 @@ const css=`
 .zukan-grid{display:grid;grid-template-columns:var(--columns);gap:var(--gap);margin:0;padding:0;list-style:none}
 .zukan-card{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 .zukan-card::before{content:'';grid-area:1/1;align-self:start;width:100%;aspect-ratio:var(--ratio);pointer-events:none;visibility:hidden}
-.zukan-card>a{grid-area:1/1;display:flex;flex-direction:column;min-width:0;padding:8px 9px 5px;border:1px solid var(--vv-rule);border-radius:4px;background:#fff;color:var(--zk-ink);text-decoration:none}
+.zukan-card>a{position:relative;grid-area:1/1;display:flex;flex-direction:column;min-width:0;padding:10px 11px 8px;overflow:hidden;border:1px solid transparent;border-radius:6px;background:var(--face);color:var(--zk-ink);text-decoration:none;--face:#f4f6ef}
 .zukan-card>a:hover{border-color:var(--zk-subtle)}
-.zukan-card .title{display:block;font:600 16px/1.45 var(--vv-serif,serif);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--vv-rule);text-underline-offset:3px}
-.zukan-card a:hover .title{text-decoration-color:var(--vv-accent)}
-.zukan-card :is(.figure,.description){flex:1;contain:size;min-height:0;overflow:hidden;margin-top:4px}
+.zukan-card .title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none;font:600 15px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
+.zukan-card :is(.figure,.description){flex:1;contain:size;min-height:0;overflow:hidden}
+.zukan-card .description{margin-top:6px;color:var(--zk-subtle);font:13px/1.65 var(--vv-sans,system-ui);overflow-wrap:anywhere;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 2.6em),transparent calc(100% - .4em));mask-image:linear-gradient(180deg,#000 calc(100% - 2.6em),transparent calc(100% - .4em))}
+.zukan-card .description.quote{padding-left:8px;border-left:2px solid #c9d2c2;font-family:var(--vv-serif,serif)}
+.zukan-card .figured{padding:0;--face:#fff;border-color:#e3e7dc}
+.zukan-card .figured .figure{order:-1;border-bottom:1px solid #e3e7dc}
 .zukan-card .figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-.zukan-card .description{color:var(--zk-subtle);font:13px/1.55 var(--vv-sans,system-ui)}
+.zukan-card .figured .title{-webkit-line-clamp:2;margin:6px 20px 7px 9px;font-size:14px}
+.zukan-card .bare{justify-content:center}
+.zukan-card .bare .title{-webkit-line-clamp:4;flex:0 1 auto;min-height:0;font-size:16px;line-height:1.55}
+.zukan-card .bare .title::before{content:'';display:block;width:22px;margin-bottom:9px;border-top:2px solid #c9d2c2}
+.zukan-card .out{position:absolute;right:3px;bottom:2px;padding:0 4px;border-radius:3px;background:var(--face);color:var(--zk-subtle);font:11px/1.5 var(--vv-sans,system-ui)}
+.zukan-card .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .zukan :is(a,button,select,input):focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
 .zukan-more{height:1px}
 @media(max-width:700px){.zukan-controls input[type=range]{width:84px}}
 @media(pointer:coarse){.zukan-controls label,.zukan-controls :is(select,button){min-height:44px}}
-@media(forced-colors:active){.zukan-card>a{border-color:CanvasText}}
+@media(forced-colors:active){.zukan-card>a{border-color:CanvasText}.zukan-card .description{-webkit-mask-image:none;mask-image:none}}
 `;
 
 // records: see zukanRecords. reviewed: ids with a published trial-reading body.
@@ -82,14 +92,22 @@ export function mountZukan(panel,records,{signal,lifecycle,reviewed=new Set()}={
   // A reviewed article opens in 試読; every other page opens its public source in a new tab.
   function card(p){
     const li=el('li'),a=el('a'),title=el('span',p.title);
-    li.className='zukan-card';title.className='title';a.append(title);
+    li.className='zukan-card';title.className='title';a.title=p.title;a.append(title);
     if(reviewed.has(p.id))a.href='#shidoku/'+p.id;
-    else{a.href=sourceURL(p.title);a.target='_blank';a.rel='noopener';title.append(' ↗')}
-    const describe=()=>{if(!p.excerpt)return;const d=el('span',p.excerpt);d.className='description';a.append(d)};
+    else{
+      const mark=el('span','↗'),words=el('span','（新しいタブで開く）');
+      mark.className='out';mark.setAttribute('aria-hidden','true');words.className='sr';
+      a.href=sourceURL(p.title);a.target='_blank';a.rel='noopener';a.append(words,mark);
+    }
+    const describe=()=>{
+      const {text,quote}=tidyExcerpt(p.title,p.excerpt);
+      a.className=text?'':'bare';if(!text)return;
+      const d=el('span',text);d.className=quote?'description quote':'description';title.after(d);
+    };
     if(p.image){
       const box=el('span'),img=el('img');
-      box.className='figure';img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-      img.onerror=()=>{box.remove();describe()};img.src=thumbURL(p.image);box.append(img);a.append(box);
+      a.className='figured';box.className='figure';img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+      img.onerror=()=>{box.remove();describe()};img.src=thumbURL(p.image);box.append(img);title.after(box);
     }else describe();
     li.append(a);return li;
   }
