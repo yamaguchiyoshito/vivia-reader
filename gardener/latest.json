@@ -1,160 +1,51 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1797989413,
+  "sourceAsOf": 1798076146,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1327,
-    "directedEdges": 412,
-    "isolated": 939,
-    "components": 988,
-    "largestComponent": 194,
-    "unresolvedReferences": 263
+    "articles": 1335,
+    "directedEdges": 417,
+    "isolated": 942,
+    "components": 991,
+    "largestComponent": 197,
+    "unresolvedReferences": 267
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797907520,
+    "previousAsOf": 1797989413,
     "added": [
-      "6b2a541f07716df6b57d4ac6",
-      "6b2a54cdff1bda274b05e167",
-      "6b2a55fe30b54fe32cbc854c",
-      "6b2a57ac520255cbbc7ac448",
-      "6b2a582cbfa86b082818ff35",
-      "6b2a582fad6b0a9666dcd511",
-      "6b2a58434d19625464d63041",
-      "6b2a585c3c3eb986cb0420bf",
-      "6b2a58c6d62518fae02c78d1",
-      "6b2a5965afb6d648eac0eafa",
-      "6b2a596dcb0688086fbb61b8",
-      "6b2a59950f4998416d39ed6c",
-      "6b2a59afdcd034aba44fbaa5",
-      "6b2a59b6cf8523adc729fd12",
-      "6b2a5afc9d7bc3b8db4658d0",
-      "6b2a5b1bb2251313a8ae2b1b",
-      "6b2a5b20b2251313a8ae2b23",
-      "6b2a5b51836a3403812f7c69",
-      "6b2a5b5e136cb11257f4cdad",
-      "6b2a5b80058f01eb08b87e42",
-      "6b2a5b98dcea8ae6d9c74b76",
-      "6b2a5baaa9a5bee70ef73c0a",
-      "6b2a5c892d625afebba55849",
-      "6b2a5cb8fa75e257f720bb2a",
-      "6b2a5cbe0bccd80c53fcfad3",
-      "6b2a5de02ee3356d3e9d60be",
-      "6b2a5de9632b5cc29092bcb9",
-      "6b2a5df82536b8bdb37937a5",
-      "6b2a5e5963c75a3922441755",
-      "6b2a5e8c53ffe75c0e4c0a36",
-      "6b2a5e8ebf20d822bf5d8a73",
-      "6b2a5ec6fb091f5f44a1218d",
-      "6b2a5ed9470074fb686636e7",
-      "6b2a5edb19c43c8099a4e430",
-      "6b2a5f2ef0bf77ff782b8baf",
-      "6b2a5f498969113659b95136",
-      "6b2a5fa38d34867e65ac43bb",
-      "6b2a5fa56dd5872d6022d053",
-      "6b2a6001dcea8ae6d9c74f45",
-      "6b2a603c36079edaa95eb6af",
-      "6b2a60523e33cf918b99f330",
-      "6b2a60797b671888f953c2d5",
-      "6b2a60d87627f246afc77e3e",
-      "6b2a60e2cb0688086fbb63c0",
-      "6b2a60f6ac6d4b26ccf7ece7",
-      "6b2a612fd080c62d52209361",
-      "6b2a6144058f01eb08b8802a",
-      "6b2a614677d4786aad614bfb",
-      "6b2a617950e96b5e58775a7e",
-      "6b2a621f80aefe26c6aa860b",
-      "6b2a624f8cf2b21d4f28cb67",
-      "6b2a6299632b5cc29092be09",
-      "6b2a62aca6b3ddf55efa08e5",
-      "6b2a63333e33cf918b99f476",
-      "6b2a634763c75a3922441a10",
-      "6b2a63ef470074fb6866384f",
-      "6b2a63f873f5f151e744b6aa",
-      "6b2a640565c471df090c9e59",
-      "6b2a642bbf20d822bf5d8c75",
-      "6b2a646eefbb47d0c256ae5e",
-      "6b2a648f257b23bccfc83e03",
-      "6b2a64e454ae76a003b586a3",
-      "6b2a652d7b671888f953c450",
-      "6b2a653080aefe26c6aa87a7",
-      "6b2a656f83a9d2018e680e9c",
-      "6b2a65863108cc0507aed5dd",
-      "6b2a658fbf20d822bf5d8e35",
-      "6b2a65a58d34867e65ac45b1",
-      "6b2a65c986610aa5a2886ae7",
-      "6b2a65d136079edaa95eb8fe",
-      "6b2a664c836a3403812f825f",
-      "6b2a6662161250ada52d4a15",
-      "6b2a6663dcd034aba44fc0f6",
-      "6b2a6686107fa81c7324b4c3",
-      "6b2a673fafb6d648eac0efa3",
-      "6b2a67479857995e28c0fa85",
-      "6b2a674f87ac479e46a31a41",
-      "6b2a6775a6b3ddf55efa0aac",
-      "6b2a678b107fa81c7324b506",
-      "6b2a67ba126aa32e82ec518b",
-      "6b2a67c7aac0cfbd5b1032f3",
-      "6b2a682bde7ef609280da684",
-      "6b2a687de3de45126be72f34",
-      "6b2a68a1126aa32e82ec5237",
-      "6b2a697cfb091f5f44a125d7",
-      "6b2a69ce19c43c8099a4e82f",
-      "6b2a69e6136cb11257f4d1ce",
-      "6b2a69efe64f6d77da9b8adf",
-      "6b2a6a11520255cbbc7acbfa",
-      "6b2a6a29ad6b0a9666dcddbc",
-      "6b2a6a3619c43c8099a4e83f",
-      "6b2a6a42b1ad68243db4fd56",
-      "6b2a6a52cf8523adc72a0785",
-      "6b2a6a798cf2b21d4f28da7d",
-      "6b2a6a9554ae76a003b58936",
-      "6b2a6aa8a63107e02f3dd99b",
-      "6b2a6b6d63c75a3922441caa",
-      "6b2a6b91d080c62d5220975b",
-      "6b2a6b93b6967315b2f613b0",
-      "6b2a6bd42d625afebba56286",
-      "6b2a6c1af7f324bee555a1bc",
-      "6b2a6c31b1ad68243db4fe10",
-      "6b2a6c4f39d3098e4ff5bf80",
-      "6b2a6ce87627f246afc78246",
-      "6b2a6d6cbf20d822bf5d92e9",
-      "6b2a6d7cb1f68515dcc81913",
-      "6b2a6daeb1f68515dcc8191c",
-      "6b2a6db87b671888f953c94e",
-      "6b2a6e410f4998416d39f7ae",
-      "6b2a6ee3cb0688086fbb6df9",
-      "6b2a6f20a6b3ddf55efa0fd4",
-      "6b2a6f2e115482f9a7a24b63",
-      "6b2af2a15192a8f1a16d99c1",
-      "6b2af42fe590d31af92f4572",
-      "6b2afb7a72b90338e8841d58",
-      "6b2afc1b91a60895dc3dff54",
-      "6b2afd0b06692413ce995812",
-      "6b2afe192ce0e16145346699",
-      "6b2b026cf09401da8f39e72c",
-      "6b2b028781720b7de1e4d577",
-      "6b2b0b27829aeff084dc05e7"
+      "6b2c38b213c13d8a25f2b491",
+      "6b2c391e28349414d65db6bc",
+      "6b2c39cb40c175b05a9a43b0",
+      "6b2c3ac9cdcc80c480a829d3",
+      "6b2c3b2a0cd3a104e29ebeb8",
+      "6b2c3dc6942b28b7dbdedd42",
+      "6b2c4f917aff3a0234d076b0",
+      "6b2c5d381c504addbb79befc"
     ],
     "removed": [],
-    "changed": [
-      "6b1538c59ae244ce7f50a9e3",
-      "6b26143b4bee3de90139b008",
-      "6b2708b086e331063b3ea497"
-    ],
+    "changed": [],
     "edgesAdded": [
       [
-        "6b2a6c1af7f324bee555a1bc",
-        "6b14c5f21589f0d20ed168d1"
+        "6b2c391e28349414d65db6bc",
+        "6b274acbc62ddd7a7c84d52c"
       ],
       [
-        "6b2af2a15192a8f1a16d99c1",
-        "6b2af42fe590d31af92f4572"
+        "6b2c391e28349414d65db6bc",
+        "6b2afb7a72b90338e8841d58"
       ],
       [
-        "6b2af42fe590d31af92f4572",
-        "6b2af2a15192a8f1a16d99c1"
+        "6b2c39cb40c175b05a9a43b0",
+        "6b1357453386a274299961bd"
+      ],
+      [
+        "6b2c39cb40c175b05a9a43b0",
+        "6b15480a246a7ec537630ed2"
+      ],
+      [
+        "6b2c5d381c504addbb79befc",
+        "6b0b942d888ccd0004122f84"
       ]
     ],
     "edgesRemoved": []
@@ -226,12 +117,12 @@
           }
         ],
         "sharedTerms": [
-          "形式",
-          "変換"
+          "変換",
+          "形式"
         ],
-        "lexicalSimilarity": 0.596,
+        "lexicalSimilarity": 0.59,
         "structuralBand": "disconnected",
-        "score": 0.737
+        "score": 0.733
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -333,9 +224,9 @@
           "関係",
           "異なる"
         ],
-        "lexicalSimilarity": 0.516,
+        "lexicalSimilarity": 0.515,
         "structuralBand": "disconnected",
-        "score": 0.686
+        "score": 0.685
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -431,32 +322,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.467,
+        "lexicalSimilarity": 0.468,
         "structuralBand": "disconnected",
-        "score": 0.653
-      },
-      {
-        "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b21799e5908e8d9a4f2c8b1",
-            "title": "繋げてる過去現在未来",
-            "updated": 1797355940
-          },
-          {
-            "id": "6b220c463f14657fa8f556d8",
-            "title": "未来が過去に干渉する",
-            "updated": 1797393497
-          }
-        ],
-        "sharedTerms": [
-          "未来",
-          "過去"
-        ],
-        "lexicalSimilarity": 0.436,
-        "structuralBand": "disconnected",
-        "score": 0.634
+        "score": 0.654
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -485,7 +353,7 @@
         ],
         "lexicalSimilarity": 0.427,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.628
       },
       {
         "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
@@ -509,9 +377,9 @@
           "内部",
           "関係"
         ],
-        "lexicalSimilarity": 0.398,
+        "lexicalSimilarity": 0.399,
         "structuralBand": "disconnected",
-        "score": 0.608
+        "score": 0.61
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -536,7 +404,7 @@
           "言語",
           "関係"
         ],
-        "lexicalSimilarity": 0.393,
+        "lexicalSimilarity": 0.394,
         "structuralBand": "disconnected",
         "score": 0.606
       },
@@ -561,9 +429,9 @@
           "生成",
           "異なる"
         ],
-        "lexicalSimilarity": 0.391,
+        "lexicalSimilarity": 0.389,
         "structuralBand": "disconnected",
-        "score": 0.604
+        "score": 0.603
       },
       {
         "id": "[\"6b2856e82a72fd5cd98c3fb9\",\"6b285c84a99bc281778fdd1d\"]",
@@ -590,9 +458,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.389,
+        "lexicalSimilarity": 0.388,
         "structuralBand": "disconnected",
-        "score": 0.603
+        "score": 0.602
       },
       {
         "id": "[\"6b15a75a4415aded61b4752e\",\"6b297893206de1219a81f1db\"]",
@@ -636,7 +504,7 @@
           "他の",
           "違う"
         ],
-        "lexicalSimilarity": 0.378,
+        "lexicalSimilarity": 0.379,
         "structuralBand": "disconnected",
         "score": 0.596
       },
@@ -664,9 +532,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.374,
+        "lexicalSimilarity": 0.375,
         "structuralBand": "disconnected",
-        "score": 0.593
+        "score": 0.594
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -687,7 +555,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.372,
+        "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
         "score": 0.592
       },
@@ -715,7 +583,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.37,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
         "score": 0.591
       },
@@ -798,30 +666,6 @@
         "score": 0.587
       },
       {
-        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1362e1cec12f1459717c6f",
-            "title": "認識の保存状態をつくりたい",
-            "updated": 1796432611
-          },
-          {
-            "id": "6b285c84a99bc281778fdd1d",
-            "title": "ボルヘス『現在への郷愁』",
-            "updated": 1797807266
-          }
-        ],
-        "sharedTerms": [
-          "保存",
-          "状態",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.353,
-        "structuralBand": "disconnected",
-        "score": 0.58
-      },
-      {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
         "type": "connection",
         "articles": [
@@ -844,9 +688,33 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.354,
+        "lexicalSimilarity": 0.355,
         "structuralBand": "disconnected",
-        "score": 0.58
+        "score": 0.581
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.353,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
@@ -905,6 +773,29 @@
         "score": 0.579
       },
       {
+        "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1cccec39d0bdc87b66d5b5",
+            "title": "世界の隠された秩序",
+            "updated": 1797049589
+          },
+          {
+            "id": "6b270c64d94e6bf8eda1a4a0",
+            "title": "ファンタジーの認識秩序",
+            "updated": 1797721201
+          }
+        ],
+        "sharedTerms": [
+          "秩序",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.348,
+        "structuralBand": "disconnected",
+        "score": 0.577
+      },
+      {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
         "type": "connection",
         "articles": [
@@ -928,29 +819,6 @@
         "score": 0.577
       },
       {
-        "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1cccec39d0bdc87b66d5b5",
-            "title": "世界の隠された秩序",
-            "updated": 1797049589
-          },
-          {
-            "id": "6b270c64d94e6bf8eda1a4a0",
-            "title": "ファンタジーの認識秩序",
-            "updated": 1797721201
-          }
-        ],
-        "sharedTerms": [
-          "秩序",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.348,
-        "structuralBand": "disconnected",
-        "score": 0.576
-      },
-      {
         "id": "[\"6b2622b6611aa2417c0bed41\",\"6b2a634763c75a3922441a10\"]",
         "type": "connection",
         "articles": [
@@ -969,7 +837,7 @@
           "言葉",
           "表現"
         ],
-        "lexicalSimilarity": 0.341,
+        "lexicalSimilarity": 0.342,
         "structuralBand": "disconnected",
         "score": 0.572
       },
@@ -1066,6 +934,52 @@
         "score": 0.567
       },
       {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.487,
+        "structuralBand": "disconnected",
+        "score": 0.566
+      },
+      {
+        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b2a6a9554ae76a003b58936\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b154c28c1e2aaaf3991c18c",
+            "title": "思考を持続させるための資本調達",
+            "updated": 1796557879
+          },
+          {
+            "id": "6b2a6a9554ae76a003b58936",
+            "title": "新規事業のセールス",
+            "updated": 1797941927
+          }
+        ],
+        "sharedTerms": [
+          "新規",
+          "事業"
+        ],
+        "lexicalSimilarity": 0.331,
+        "structuralBand": "disconnected",
+        "score": 0.565
+      },
+      {
         "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b273e483b7963f685d8626f\"]",
         "type": "connection",
         "articles": [
@@ -1116,48 +1030,26 @@
         "score": 0.564
       },
       {
-        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b2a6a9554ae76a003b58936\"]",
+        "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b285e77b1d61b83ad4f68c2\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b154c28c1e2aaaf3991c18c",
-            "title": "思考を持続させるための資本調達",
-            "updated": 1796557879
+            "id": "6b21799e5908e8d9a4f2c8b1",
+            "title": "繋げてる過去現在未来",
+            "updated": 1797355940
           },
           {
-            "id": "6b2a6a9554ae76a003b58936",
-            "title": "新規事業のセールス",
-            "updated": 1797941927
+            "id": "6b285e77b1d61b83ad4f68c2",
+            "title": "NOW AND THEN",
+            "updated": 1797807779
           }
         ],
         "sharedTerms": [
-          "新規",
-          "事業"
+          "未来",
+          "現在",
+          "過去"
         ],
-        "lexicalSimilarity": 0.328,
-        "structuralBand": "disconnected",
-        "score": 0.563
-      },
-      {
-        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b158919397b6753d5bc2510",
-            "title": "end spring",
-            "updated": 1796573496
-          },
-          {
-            "id": "6b15894906f69babaec0de65",
-            "title": "END展～死から問うあなたの人生の物語～",
-            "updated": 1796573589
-          }
-        ],
-        "sharedTerms": [
-          "end",
-          "ある地点から見た死"
-        ],
-        "lexicalSimilarity": 0.479,
+        "lexicalSimilarity": 0.325,
         "structuralBand": "disconnected",
         "score": 0.561
       }
@@ -1229,12 +1121,12 @@
           }
         ],
         "sharedTerms": [
-          "形式",
-          "変換"
+          "変換",
+          "形式"
         ],
-        "lexicalSimilarity": 0.596,
+        "lexicalSimilarity": 0.59,
         "structuralBand": "disconnected",
-        "score": 0.737
+        "score": 0.733
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1336,9 +1228,9 @@
           "関係",
           "異なる"
         ],
-        "lexicalSimilarity": 0.516,
+        "lexicalSimilarity": 0.515,
         "structuralBand": "disconnected",
-        "score": 0.686
+        "score": 0.685
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -1434,32 +1326,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.467,
+        "lexicalSimilarity": 0.468,
         "structuralBand": "disconnected",
-        "score": 0.653
-      },
-      {
-        "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b220c463f14657fa8f556d8\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b21799e5908e8d9a4f2c8b1",
-            "title": "繋げてる過去現在未来",
-            "updated": 1797355940
-          },
-          {
-            "id": "6b220c463f14657fa8f556d8",
-            "title": "未来が過去に干渉する",
-            "updated": 1797393497
-          }
-        ],
-        "sharedTerms": [
-          "未来",
-          "過去"
-        ],
-        "lexicalSimilarity": 0.436,
-        "structuralBand": "disconnected",
-        "score": 0.634
+        "score": 0.654
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -1488,7 +1357,7 @@
         ],
         "lexicalSimilarity": 0.427,
         "structuralBand": "disconnected",
-        "score": 0.627
+        "score": 0.628
       },
       {
         "id": "[\"6b279f09c79884d41a64a0d1\",\"6b285438197140df403f2dbb\"]",
@@ -1512,9 +1381,9 @@
           "内部",
           "関係"
         ],
-        "lexicalSimilarity": 0.398,
+        "lexicalSimilarity": 0.399,
         "structuralBand": "disconnected",
-        "score": 0.608
+        "score": 0.61
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -1539,7 +1408,7 @@
           "言語",
           "関係"
         ],
-        "lexicalSimilarity": 0.393,
+        "lexicalSimilarity": 0.394,
         "structuralBand": "disconnected",
         "score": 0.606
       },
@@ -1564,9 +1433,9 @@
           "生成",
           "異なる"
         ],
-        "lexicalSimilarity": 0.391,
+        "lexicalSimilarity": 0.389,
         "structuralBand": "disconnected",
-        "score": 0.604
+        "score": 0.603
       },
       {
         "id": "[\"6b2856e82a72fd5cd98c3fb9\",\"6b285c84a99bc281778fdd1d\"]",
@@ -1593,9 +1462,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.389,
+        "lexicalSimilarity": 0.388,
         "structuralBand": "disconnected",
-        "score": 0.603
+        "score": 0.602
       },
       {
         "id": "[\"6b15a75a4415aded61b4752e\",\"6b297893206de1219a81f1db\"]",
@@ -1639,7 +1508,7 @@
           "他の",
           "違う"
         ],
-        "lexicalSimilarity": 0.378,
+        "lexicalSimilarity": 0.379,
         "structuralBand": "disconnected",
         "score": 0.596
       },
@@ -1667,9 +1536,9 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.374,
+        "lexicalSimilarity": 0.375,
         "structuralBand": "disconnected",
-        "score": 0.593
+        "score": 0.594
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -1690,7 +1559,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.372,
+        "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
         "score": 0.592
       },
@@ -1718,7 +1587,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.37,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
         "score": 0.591
       },
@@ -1801,30 +1670,6 @@
         "score": 0.587
       },
       {
-        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1362e1cec12f1459717c6f",
-            "title": "認識の保存状態をつくりたい",
-            "updated": 1796432611
-          },
-          {
-            "id": "6b285c84a99bc281778fdd1d",
-            "title": "ボルヘス『現在への郷愁』",
-            "updated": 1797807266
-          }
-        ],
-        "sharedTerms": [
-          "保存",
-          "状態",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.353,
-        "structuralBand": "disconnected",
-        "score": 0.58
-      },
-      {
         "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
         "type": "connection",
         "articles": [
@@ -1847,9 +1692,33 @@
           "経験",
           "変化"
         ],
-        "lexicalSimilarity": 0.354,
+        "lexicalSimilarity": 0.355,
         "structuralBand": "disconnected",
-        "score": 0.58
+        "score": 0.581
+      },
+      {
+        "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1362e1cec12f1459717c6f",
+            "title": "認識の保存状態をつくりたい",
+            "updated": 1796432611
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "状態",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.353,
+        "structuralBand": "disconnected",
+        "score": 0.579
       },
       {
         "id": "[\"6b2186487e4d86977c5ff221\",\"6b262877215d15aaa2f8d6cb\"]",
@@ -1906,6 +1775,29 @@
         "lexicalSimilarity": 0.352,
         "structuralBand": "disconnected",
         "score": 0.579
+      },
+      {
+        "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1cccec39d0bdc87b66d5b5",
+            "title": "世界の隠された秩序",
+            "updated": 1797049589
+          },
+          {
+            "id": "6b270c64d94e6bf8eda1a4a0",
+            "title": "ファンタジーの認識秩序",
+            "updated": 1797721201
+          }
+        ],
+        "sharedTerms": [
+          "秩序",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.348,
+        "structuralBand": "disconnected",
+        "score": 0.577
       },
       {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
