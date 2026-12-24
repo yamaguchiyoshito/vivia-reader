@@ -32,6 +32,7 @@
     "apps/reader/src/experiences/ripple/rendering/disturbance.js": "disturbance.js",
     "apps/reader/src/experiences/ripple/rendering/peripheral.js": "peripheral.js",
     "apps/reader/src/experiences/shelf/index.js": "shelf.js",
+    "apps/reader/src/experiences/shelf/model.js": "shelf-model.js",
     "apps/reader/src/experiences/shoreline/design/dynamic-tokens.js": "shoreline-dynamic-tokens.js",
     "apps/reader/src/experiences/shoreline/design/memory-tokens.js": "shoreline-memory-tokens.js",
     "apps/reader/src/experiences/shoreline/design/spatial-tokens.js": "shoreline-spatial-tokens.js",
@@ -195,6 +196,10 @@
       {
         "sourceSpecifier": "../../data/passages.js",
         "publishedSpecifier": "./passages.js"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=shelf1",
+        "publishedSpecifier": "./shelf-model.js?v=shelf1"
       }
     ],
     "apps/reader/src/experiences/rain/index.js": [
