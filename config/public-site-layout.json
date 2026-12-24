@@ -146,8 +146,8 @@
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "./model.js?v=zukan1",
-        "publishedSpecifier": "./zukan-model.js?v=zukan1"
+        "sourceSpecifier": "./model.js?v=zukan2",
+        "publishedSpecifier": "./zukan-model.js?v=zukan2"
       }
     ],
     "apps/reader/src/experiences/zukan/model.js": [
@@ -200,6 +200,10 @@
       {
         "sourceSpecifier": "./model.js?v=shelf2",
         "publishedSpecifier": "./shelf-model.js?v=shelf2"
+      },
+      {
+        "sourceSpecifier": "../zukan/model.js?v=zukan2",
+        "publishedSpecifier": "./zukan-model.js?v=zukan2"
       }
     ],
     "apps/reader/src/experiences/rain/index.js": [

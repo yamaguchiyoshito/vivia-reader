@@ -1,6 +1,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
 import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf2';
+import {tidyExcerpt} from '../zukan/model.js?v=zukan2';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
 const zone='Asia/Tokyo';
@@ -125,7 +126,7 @@ export function mountShelf(body,pages,signal,lifecycle){
         slipTitle.textContent=book.title;
         slipTime.textContent=book.at===null?'登録時刻不明':registrationTime(book)+' 入荷';
         caption.textContent=passage?'試読で開いた一節':'記事の冒頭';
-        const text=passage?.text||book.excerpt||'';
+        const text=passage?.text||tidyExcerpt(book.title,book.excerpt).text;
         snippet.textContent=text;snippet.hidden=!text;slip.classList.toggle('brief',!text);
         if(!text)caption.textContent='題名のみ';
         // Fade the last line only when the passage is longer than the slip shows.

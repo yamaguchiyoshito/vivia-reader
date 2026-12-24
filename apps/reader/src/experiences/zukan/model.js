@@ -36,6 +36,23 @@ export function zukanRecords(shelf,rail,strata,figures){
     linked:linked.get(book.id)??0,image:Object.hasOwn(images,book.id)?images[book.id]:null}));
 }
 
+// A stored excerpt as it should be read on a card or a slip. The stored text keeps the
+// page's own notation; this removes what is notation rather than words: code ticks,
+// heading marks, a leading list mark, bold brackets, bare addresses, the quote mark, and the title
+// when the page repeats it as its first line. `quote` tells that the page opens by quoting.
+export function tidyExcerpt(title,excerpt){
+  let text=typeof excerpt==='string'?excerpt:'';
+  const quote=/^\s*>/.test(text);
+  text=text.replace(/`{3,}\w*/g,' ').replace(/\\?`/g,' ')
+    .replace(/https?:\/\/\S+/g,' ')
+    .replace(/\[\*+\s*/g,'').replace(/[\[\]]/g,'')
+    .replace(/(^|\s)(?:#{1,6}|>)\s*(?=\S)/g,'$1')
+    .replace(/\s+/g,' ').trim().replace(/^[-*+]\s+/,'');
+  const head=typeof title==='string'?title.trim():'';
+  if(head&&text.startsWith(head)&&(text.length===head.length||/\s/.test(text[head.length])))text=text.slice(head.length).trim();
+  return {text,quote:quote&&text!==''};
+}
+
 export const SORTS=Object.freeze([['created','作成日時'],['updated','更新日時'],['linked','被リンク数'],['title','タイトル']]);
 export const WORDS=Object.freeze({created:['古い順','新しい順'],updated:['古い順','新しい順'],linked:['少ない順','多い順'],title:['A→Z','Z→A']});
 export const naturalOrder=key=>key==='title'?'asc':'desc';
