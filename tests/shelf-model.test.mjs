@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {spineOf,coverOf,flatOf,arrange,typeset,splitSubtitle,chunksOf,unitsOf,SESSION_GAP,ROW} from '../apps/reader/src/experiences/shelf/model.js';
+import {spineOf,coverOf,flatOf,arrange,tonesOf,FAMILIES,typeset,splitSubtitle,chunksOf,unitsOf,SESSION_GAP,ROW} from '../apps/reader/src/experiences/shelf/model.js';
 
 const shelf=JSON.parse(readFileSync(new URL('../data/shelf.json',import.meta.url),'utf8'));
 const spineText=s=>s.columns.map(c=>c.text).join('');
@@ -73,4 +73,24 @@ test('a day splits into clusters at a 90 minute silence and keeps every book onc
   assert.deepEqual(seen,list.map((_,i)=>i));
   assert.equal(arrange([{title:'a',at:null},{title:'b',at:null}]).length,1);
   for(const pile of clusters.flat().filter(i=>i.kind==='pile'))assert.ok(pile.members.length>=2&&pile.members.length<=3);
+});
+
+test('a cluster is bound in one colour family and its cover takes the deep tone',()=>{
+  const at=m=>m*60000,list=[0,5,10,110,111,300,301,302,303,304].map((m,i)=>({title:'本'+i,at:at(m)}));
+  const tones=tonesOf(list),family=t=>FAMILIES.findIndex(f=>f.includes(t));
+  assert.equal(tones.length,list.length);
+  const groups=[[0,1,2],[3,4],[5,6,7,8,9]].map(g=>g.map(i=>family(tones[i])));
+  for(const g of groups)assert.equal(new Set(g).size,1);
+  assert.notEqual(groups[0][0],groups[1][0]);assert.notEqual(groups[1][0],groups[2][0]);
+  for(const i of [0,3,5])assert.equal(tones[i],FAMILIES[family(tones[i])][0]);
+  assert.deepEqual(tonesOf(list.slice(0,4)),tones.slice(0,4));
+  assert.deepEqual(tonesOf([]),[]);
+});
+
+test('every tone keeps 4.5:1 between print and cover',()=>{
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  for(const [cover,print] of FAMILIES.flat()){
+    const a=lum(cover),b=lum(print);
+    assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,cover+' '+print);
+  }
 });

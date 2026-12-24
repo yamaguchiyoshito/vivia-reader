@@ -1,6 +1,6 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
-import {PALETTE as colors,ROW,hashOf,spineOf,coverOf,flatOf,arrange} from './model.js?v=shelf1';
+import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf2';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
 const zone='Asia/Tokyo';
@@ -13,8 +13,7 @@ const element=(tag,cls,text)=>{
   if(text!==undefined)el.textContent=text;
   return el;
 };
-function makeBook(book,i,item,pick,focusBy){
-  const [cover,ink]=colors[hashOf(book.title)%colors.length];
+function makeBook(book,i,item,[cover,ink],pick,focusBy){
   const form=item.kind==='cover'?coverOf(book.title):item.kind==='flat'?flatOf(book.title):spineOf(book.title);
   const button=element('button','book '+form.kind);
   button.type='button';button.setAttribute('aria-label',book.title+'、'+registrationTime(book)+'登録');
@@ -138,7 +137,8 @@ export function mountShelf(body,pages,signal,lifecycle){
         selectedKey=book.key;updateSlip=()=>changeBook(book);updateSlip();
       }
       const focusBy=i=>{bookButtons[i]?.focus();return Boolean(bookButtons[i]);};
-      const place=(i,item,parent)=>{const b=makeBook(list[i],i,item,pick,focusBy);b.setAttribute('aria-pressed','false');bookButtons[i]=b;parent.append(b);};
+      const tones=tonesOf(list);
+      const place=(i,item,parent)=>{const b=makeBook(list[i],i,item,tones[i],pick,focusBy);b.setAttribute('aria-pressed','false');bookButtons[i]=b;parent.append(b);};
       for(const cluster of arrange(list)){
         for(const item of cluster){
           if(item.kind!=='pile'){place(item.index,item,books);continue;}
@@ -163,7 +163,8 @@ export function mountShelf(body,pages,signal,lifecycle){
         const dayRows=groups.get(day),b=element('button','date-tile'),t=element('span');b.type='button';b.dataset.day=day;b.setAttribute('aria-pressed',String(selectedDay===day));
         b.title=dayLabel(dayRows[0]);t.append(element('span','tile-title',b.title),element('span','tile-n',dayRows.length+' 冊'));
         const mini=element('span','mini-shelf');mini.setAttribute('aria-hidden','true');
-        for(const row of dayRows.slice(-7)){const h=hashOf(row.title),bar=element('i');bar.style.background=colors[h%colors.length][0];bar.style.height=14+h%12+'px';mini.append(bar);}
+        const dayTones=tonesOf(dayRows);
+        for(const [n,row] of [...dayRows.entries()].slice(-7)){const h=hashOf(row.title),bar=element('i');bar.style.background=dayTones[n][0];bar.style.height=14+h%12+'px';mini.append(bar);}
         b.append(t,mini);b.onclick=()=>{
           if(day===selectedDay)return;
           selectedDay=day;selectedKey=null;render();
