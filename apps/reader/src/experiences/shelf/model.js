@@ -3,7 +3,15 @@
 // from the title and the arrival time alone, so a book always looks the same.
 // Safe to import from Node.
 
-export const PALETTE=[['#436149','#faf3dc'],['#e5d8ae','#3b4132'],['#bd795e','#281f18'],['#52646a','#fbf5dd'],['#d6cdbb','#464638'],['#899473','#172a19']];
+// Colour families, each [cover, print] from deep to paper. A cluster is bound in one
+// family so its cover and its spines read as one set; the print of the light tones is
+// the family's own dark, so bands and caps repeat the cover colour of the deep books.
+export const FAMILIES=[
+  [['#436149','#faf3dc'],['#899473','#172a19'],['#d3dcc4','#2f4a36'],['#efe7cc','#36503c']],
+  [['#52646a','#fbf5dd'],['#93a4a6','#1c2a2e'],['#d3dbd8','#33474d'],['#ece6d2','#3b4f55']],
+  [['#8f4f38','#fbf1dc'],['#bd795e','#281f18'],['#e6cdbb','#5a2f20'],['#f0e4cf','#6b3a28']],
+  [['#6b6a48','#faf3dc'],['#a9a27c','#24230f'],['#d6cdbb','#464638'],['#e5d8ae','#3b4132']],
+];
 export const PATTERNS=['plain','label','obi','rules','cap','frame'];
 export const ARTS=['house','sprig','wave','orbit','ridge','rings','stars','moon'];
 export const SESSION_GAP=90*60*1000;
@@ -164,14 +172,27 @@ export function flatOf(title){
 // Arrange one day, oldest first. A silence of 90 minutes starts a new cluster; the
 // first book of a cluster faces out, runs of short titles may lie flat as a pile,
 // and the last upright book of a cluster may lean on its neighbour.
-export function arrange(list){
+function clustersOf(list){
   const clusters=[];
   list.forEach((book,i)=>{
     const prev=list[i-1];
     if(!i||(book.at!==null&&prev.at!==null&&book.at-prev.at>=SESSION_GAP))clusters.push([]);
     clusters.at(-1).push(i);
   });
-  return clusters.map(members=>{
+  return clusters;
+}
+// The [cover, print] pair of every book of a day. Families rotate from cluster to
+// cluster, starting from the day's first title; the facing cover takes the deep tone.
+export function tonesOf(list){
+  const tones=[],first=list.length?mix(list[0].title):0;
+  clustersOf(list).forEach((members,c)=>{
+    const family=FAMILIES[(first+c)%FAMILIES.length];
+    members.forEach((i,n)=>{tones[i]=family[n?(mix(list[i].title)>>>24)%family.length:0];});
+  });
+  return tones;
+}
+export function arrange(list){
+  return clustersOf(list).map(members=>{
     const items=[{kind:'cover',index:members[0]}];
     for(let n=1;n<members.length;n++){
       const i=members[n],f=mix(list[i].title),next=members[n+1],third=members[n+2];

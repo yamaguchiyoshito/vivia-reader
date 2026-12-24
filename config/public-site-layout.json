@@ -198,8 +198,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./model.js?v=shelf1",
-        "publishedSpecifier": "./shelf-model.js?v=shelf1"
+        "sourceSpecifier": "./model.js?v=shelf2",
+        "publishedSpecifier": "./shelf-model.js?v=shelf2"
       }
     ],
     "apps/reader/src/experiences/rain/index.js": [
