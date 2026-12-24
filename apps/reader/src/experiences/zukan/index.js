@@ -36,7 +36,9 @@ const css=`
 .zukan-card .bare{justify-content:center}
 .zukan-card .bare .title{-webkit-line-clamp:4;flex:0 1 auto;min-height:0;font-size:16px;line-height:1.55}
 .zukan-card .bare .title::before{content:'';display:block;width:22px;margin-bottom:9px;border-top:2px solid #c9d2c2}
-.zukan-card .out{position:absolute;right:3px;bottom:2px;padding:0 4px;border-radius:3px;background:var(--face);color:var(--zk-subtle);font:11px/1.5 var(--vv-sans,system-ui)}
+.zukan-card .out{position:absolute;right:3px;bottom:2px;padding:0 4px;border-radius:3px;background:var(--face);color:var(--zk-subtle);font:11px/1.5 var(--vv-sans,system-ui);opacity:0}
+.zukan-card>a:hover .out,.zukan-card>a:focus-visible .out{opacity:1}
+@media(hover:none){.zukan-card .out{display:none}}
 .zukan-card .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .zukan :is(a,button,select,input):focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
 .zukan-more{height:1px}
