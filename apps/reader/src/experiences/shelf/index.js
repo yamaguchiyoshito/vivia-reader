@@ -84,7 +84,15 @@ export function mountShelf(body,pages,signal,lifecycle){
     const amount=[...groups.values()].reduce((total,day)=>total+day.length,0);
     const knownDays=groups.size-Number(groups.has(noDay));
     const summary=amount+'冊・'+knownDays+'日分'+(groups.has(noDay)?'・登録日不明あり':'');
-    if(!groups.has(selectedDay))selectedDay=dayKeys[0];
+    // The chosen day travels in the address as ?day=YYYY-MM-DD (Japan time), so a link
+    // opens the same shelf. The newest day is the default and leaves the address clean.
+    const linkedDay=()=>{const d=new URLSearchParams(location.search).get('day');return d&&groups.has(d)?d:null;};
+    const linkDay=day=>{
+      const url=new URL(location.href);
+      if(day&&day!==dayKeys[0])url.searchParams.set('day',day);else url.searchParams.delete('day');
+      if(url.href!==location.href)history.replaceState(history.state,'',url.href);
+    };
+    selectedDay=linkedDay()??dayKeys[0];
     function render(){
       const prevScroll=root.querySelector('.dates')?.scrollTop||0;
       root.innerHTML='<style>'+style+'</style>';
@@ -167,11 +175,14 @@ export function mountShelf(body,pages,signal,lifecycle){
         for(const [n,row] of [...dayRows.entries()].slice(-7)){const h=hashOf(row.title),bar=element('i');bar.style.background=dayTones[n][0];bar.style.height=14+h%12+'px';mini.append(bar);}
         b.append(t,mini);b.onclick=()=>{
           if(day===selectedDay)return;
-          selectedDay=day;selectedKey=null;render();
+          selectedDay=day;selectedKey=null;linkDay(day);render();
           root.querySelector('.date-tile[aria-pressed="true"]')?.focus({preventScroll:true});
         };dates.append(b);
       }
-      root.append(desk,archive);dates.scrollTop=prevScroll;pick(pickIndex);
+      root.append(desk,archive);dates.scrollTop=prevScroll;
+      const on=dates.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(),box=dates.getBoundingClientRect();
+      if(on&&(on.top<box.top||on.bottom>box.bottom))dates.scrollTop+=on.top-box.top-3;
+      pick(pickIndex);
       if(pickIndex)collection.scrollLeft=Math.max(0,bookButtons[pickIndex].offsetLeft-collection.offsetLeft-collection.clientWidth+bookButtons[pickIndex].offsetWidth+12);
     }
     function refresh(e){
@@ -184,6 +195,11 @@ export function mountShelf(body,pages,signal,lifecycle){
     onActivate(activeSignal=>{
       // Reconcile writes that happened while this shelf was suspended.
       updateSlip?.();clearMasthead();
+      // Follow a link or the back button to its day, and keep ?day to this tab only.
+      const linked=linkedDay();
+      if(linked&&linked!==selectedDay){selectedDay=linked;selectedKey=null;render();}
+      linkDay(selectedDay);
+      activeSignal.addEventListener('abort',()=>linkDay(null),{once:true});
       window.addEventListener('resize',clearMasthead,{signal:activeSignal});
       window.addEventListener(passageChange,refresh,{signal:activeSignal});
       window.addEventListener('storage',refresh,{signal:activeSignal});
