@@ -198,8 +198,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./model.js?v=shelf2",
-        "publishedSpecifier": "./shelf-model.js?v=shelf2"
+        "sourceSpecifier": "./model.js?v=shelf3",
+        "publishedSpecifier": "./shelf-model.js?v=shelf3"
       },
       {
         "sourceSpecifier": "../zukan/model.js?v=zukan2",

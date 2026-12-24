@@ -9,7 +9,7 @@
 export const FAMILIES=[
   [['#436149','#faf3dc'],['#899473','#172a19'],['#d3dcc4','#2f4a36'],['#efe7cc','#36503c']],
   [['#52646a','#fbf5dd'],['#93a4a6','#1c2a2e'],['#d3dbd8','#33474d'],['#ece6d2','#3b4f55']],
-  [['#8f4f38','#fbf1dc'],['#bd795e','#281f18'],['#e6cdbb','#5a2f20'],['#f0e4cf','#6b3a28']],
+  [['#4c5576','#faf3dc'],['#9097b0','#1d2233'],['#d6d9e3','#343c5a'],['#e9e7dc','#3d4563']],
   [['#6b6a48','#faf3dc'],['#a9a27c','#24230f'],['#d6cdbb','#464638'],['#e5d8ae','#3b4132']],
 ];
 export const PATTERNS=['plain','label','obi','rules','cap','frame'];
