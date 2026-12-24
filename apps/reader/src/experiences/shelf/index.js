@@ -1,6 +1,6 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
-import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf2';
+import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf3';
 import {tidyExcerpt} from '../zukan/model.js?v=zukan2';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
@@ -260,7 +260,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #a85c39;outline-offset:2p
 .book.chosen{--lift:-9px;filter:brightness(1.035);box-shadow:inset 2px 0 2px #fff3,inset -4px 0 3px #0002,3px 6px 5px #13281543}
 .book.chosen .top-tab{opacity:1}
 .book:focus-visible{outline-offset:1px;z-index:2}
-.top-tab{position:absolute;left:50%;transform:translateX(-50%);top:-7px;width:13px;height:12px;background:#c26a43;clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);opacity:0}
+.top-tab{position:absolute;left:50%;transform:translateX(-50%);top:-7px;width:13px;height:12px;background:#b08a3c;clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);opacity:0}
 .book .spine-title{position:absolute;top:20px;bottom:35px;left:9px;right:7px;overflow:hidden;display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:1px}
 .spine-title span{writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;max-height:100%;font:600 var(--font,16px)/1.22 var(--serif);letter-spacing:.05em}
 .spine-title .sub{align-self:flex-end;font-size:var(--sub,13px);font-weight:500}
@@ -375,7 +375,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #a85c39;outline-offset:2p
 .spine .spine-base{left:4px;right:3px;font-size:11px;white-space:nowrap}
 .f-thin .spine-title{bottom:14px;left:8px;right:4px}
 .p-label .spine-title,.p-frame .spine-title{top:16px;bottom:33px;left:11px;right:6px;padding:5px 2px}
-.p-label .spine-title{background:#f6f0dc;color:#2b2f26;border-radius:1px;box-shadow:0 0 0 1px #0000002e,0 1px 1px #0003}
+.p-label .spine-title{border-radius:1px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 60%,transparent),inset 0 0 0 3px var(--cover),inset 0 0 0 4px color-mix(in srgb,currentColor 35%,transparent)}
 .p-frame .spine-title{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 60%,transparent)}
 .p-obi .spine-base{left:0;right:0;bottom:0;height:34px;padding-top:10px;border-top:0;border-radius:0 0 2px 2px;background:var(--print);color:var(--cover);opacity:1}
 .p-rules{background-image:linear-gradient(180deg,transparent 7px,var(--print) 7px 8px,transparent 8px 10px,var(--print) 10px 12px,transparent 12px)}
