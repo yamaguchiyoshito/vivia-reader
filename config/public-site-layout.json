@@ -93,7 +93,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|constellation|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
