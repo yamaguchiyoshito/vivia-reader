@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bornSeconds,dayNumber,dayName,galaxyGraph,epochDays,layoutEpochs,buildGalaxy,validGalaxy,LAYOUT,MAX_EPOCHS} from '../scripts/build-galaxy.mjs';
+import {bornSeconds,dayNumber,dayName,galaxyGraph,epochDays,layoutEpochs,buildGalaxy,validGalaxy,publishedTimes,LAYOUT,MAX_EPOCHS} from '../scripts/build-galaxy.mjs';
 
 // 2026-12-01T00:00:00+09:00, so that fixture day n is 2026-12-(n+1) in Japan.
 const BASE=Date.UTC(2026,10,30,15)/1000,DAY=86400;
@@ -92,9 +92,42 @@ test('the layout is deterministic and invalid data is refused',()=>{
   assert.equal(validGalaxy(buildGalaxy([],null)),true);
 });
 
-test('the published galaxy is what the published rail and citations give',()=>{
+test('an imported page has an arbitrary identifier: its star is dated by its creation time',()=>{
+  // The second page was imported: its identifier reads as 2084, its creation time is day 2.
+  const imported='d75f630dd5225397e87e8da6',rail=[page(0,1,'時間','認識'),{id:imported,title:'認識',links:[]},page(1,3,'体験')];
+  const times={created:new Map([[rail[0].id,BASE],[imported,BASE+2*DAY],[rail[2].id,BASE+DAY]]),updated:new Map()};
+  const {stars,lines}=galaxyGraph(rail,null,times);
+  assert.deepEqual(stars.map(star=>[star.title,dayNumber(star.born)-dayNumber(BASE)]),[['時間',0],['体験',1],['認識',2]]);
+  assert.deepEqual(lines.map(line=>dayNumber(line.born)-dayNumber(BASE)),[2]);
+  assert.deepEqual(buildGalaxy(rail,null,times).days,['2026-12-01','2026-12-02','2026-12-03']);
+  // With times, a star without a creation time is refused rather than dated by its identifier.
+  assert.throws(()=>galaxyGraph(rail,null,{created:new Map([[rail[0].id,BASE]]),updated:new Map()}),/No creation time/);
+  assert.throws(()=>galaxyGraph(rail,null,{created:new Map(rail.map(entry=>[entry.id,null])),updated:new Map()}),/No creation time/);
+});
+
+test('a line identifier dates a line only within the life of the page that carries it',()=>{
+  const rail=[page(0,1,'時間','認識'),page(1,2,'認識')],[a,b]=rail.map(entry=>entry.id);
+  const times=updated=>({created:new Map([[a,BASE],[b,BASE+DAY]]),updated:new Map(updated===null?[]:[[a,updated]])});
+  const line=(lineId,updated)=>{const [found]=galaxyGraph(rail,cite(a,b,lineId),times(updated)).lines;return [dayNumber(found.born)-dayNumber(BASE),found.cited]};
+  assert.deepEqual(line(id(3,7),BASE+5*DAY),[3,true]);
+  // An arbitrary identifier (it reads as 2084, or as 1983) dates nothing: the line appears with its later star.
+  assert.deepEqual(line('d75f630dd5225397e87e8da6',BASE+5*DAY),[1,false]);
+  assert.deepEqual(line('18bdfb7a651a642db85d59bc',BASE+5*DAY),[1,false]);
+  // Written after the page's last update: not a time of this page.
+  assert.deepEqual(line(id(6,7),BASE+5*DAY),[1,false]);
+  // The first lines of a page can be a moment older than the page; an hour older is not this page's time.
+  assert.deepEqual(line(id(0,7,-2),BASE+5*DAY),[1,true]);assert.deepEqual(line(id(0,7,-3600),BASE+5*DAY),[1,false]);
+  // Without an update time the latest known time bounds it.
+  assert.deepEqual(line(id(3,7),null),[1,false]);assert.deepEqual(line(id(1,7),null),[1,true]);
+});
+
+test('the published galaxy is what the published rail, citations and times give',()=>{
   const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
-  const data=read('data/galaxy.json');
+  const data=read('data/galaxy.json'),shelf=read('data/shelf.json');
   assert.ok(validGalaxy(data));
-  assert.deepEqual(buildGalaxy(read('data/railway.json'),read('data/connections.json')),data);
+  assert.deepEqual(buildGalaxy(read('data/railway.json'),read('data/connections.json'),publishedTimes(shelf,read('data/strata.json'))),data);
+  // No day lies before the first page was made or after the last page was made or updated.
+  const made=shelf.map(book=>book.created),changed=Object.values(read('data/strata.json').facts).map(fact=>fact[0]);
+  assert.equal(data.days[0],dayName(dayNumber(Math.min(...made))));
+  assert.ok(data.days.at(-1)<=dayName(dayNumber(Math.max(...made,...changed))));
 });

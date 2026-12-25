@@ -1,6 +1,9 @@
-// 銀河の変遷: how the project's galaxies formed, reconstructed from identifiers alone.
-// A Cosense identifier begins with the second it was made, so the rail index (data/railway.json)
-// and the cited lines (data/connections.json) already carry the time of every star and line.
+// 銀河の変遷: how the project's galaxies formed, reconstructed from what is already published.
+// A star is dated by its page's creation time. A line is dated by the identifier of the line of
+// text that carries the link: a Cosense identifier usually begins with the second it was made.
+// "Usually": a page or a line brought in by an import has an arbitrary identifier, which would
+// read as any year at all. So an identifier dates a line only when it falls within the life of
+// the page that carries it, and never dates a star when the creation time is known.
 // Nothing here is a recording: every run rebuilds the whole past from the current index, so a
 // page or a link that was deleted is absent from every epoch.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
@@ -15,6 +18,8 @@ export const MAX_EPOCHS=120;
 export const LAYOUT=Object.freeze({restLength:30,clearance:66,spring:.2,repel:6,gravity:.0006,
   firstIterations:320,iterations:200,stepCap:8,margin:48});
 
+// A page's first lines are often made a second or two before the page's own creation time.
+export const CLOCK_SLACK_SECONDS=600;
 const identifier=/^[a-f0-9]{24}$/;
 const DAY_SECONDS=86400,JST_SECONDS=9*3600,GOLDEN_ANGLE=Math.PI*(3-Math.sqrt(5));
 export const bornSeconds=id=>parseInt(id.slice(0,8),16);
@@ -23,18 +28,28 @@ export const dayNumber=seconds=>Math.floor((seconds+JST_SECONDS)/DAY_SECONDS);
 export const dayName=number=>new Date(number*DAY_SECONDS*1000).toISOString().slice(0,10);
 
 // Stars in order of birth and undirected lines in order of appearance, under the rail's link rules.
-// A line is `cited` when the line of text that carries the link is known: its identifier dates it.
-// Otherwise the line is dated to the later birth of its two stars, the earliest it can have existed.
-export function galaxyGraph(rail,connections){
-  const {stations}=railGraph(rail);
+// times: {created, updated}, each a Map of page id -> seconds. With times, every star must have a
+// creation time. Without times (fixtures only) a star is dated by its identifier.
+// A line is `cited` when the line of text that carries the link is known and its identifier is a
+// time within the life of that page (created to updated, give or take CLOCK_SLACK_SECONDS; to the
+// latest known time when the update time is unknown). Otherwise the line is dated to the later birth of its two stars, the earliest
+// it can have existed.
+export function galaxyGraph(rail,connections,times=null){
+  const {stations}=railGraph(rail),seconds=value=>Number.isSafeInteger(value)&&value>0;
   const stars=[...stations].map(([id,station])=>{
     if(!identifier.test(id))throw Error('Invalid star identifier '+id);
-    return {id,title:station.title,born:bornSeconds(id),near:station.near};
+    const born=times?times.created.get(id):bornSeconds(id);
+    if(!seconds(born))throw Error('No creation time for star '+id);
+    return {id,title:station.title,born,near:station.near};
   }).sort((a,b)=>a.born-b.born||(a.id<b.id?-1:1));
   const index=new Map(stars.map((star,i)=>[star.id,i]));
+  // Without times there is nothing to bound a line by but its page's birth.
+  const horizon=times?stars.reduce((latest,star)=>Math.max(latest,star.born,times.updated?.get(star.id)??0),0):Infinity;
   const citedAt=(from,to)=>{
     const lineId=connections?.edges?.[from]?.[to]?.[0];
-    return typeof lineId==='string'&&identifier.test(lineId)?bornSeconds(lineId):null;
+    if(typeof lineId!=='string'||!identifier.test(lineId))return null;
+    const written=bornSeconds(lineId),source=stars[index.get(from)],until=times?.updated?.get(from);
+    return written>=source.born-CLOCK_SLACK_SECONDS&&written<=(seconds(until)?until:horizon)+CLOCK_SLACK_SECONDS?written:null;
   };
   const lines=[];
   for(const star of stars)for(const other of star.near){
@@ -128,8 +143,8 @@ export function layoutEpochs(stars,lines,days){
 // data/galaxy.json: stars [id,title,epoch], lines [a,b,epoch,cited], and one frame of
 // integer x,y pairs per epoch for the stars born by then. Stars are in order of birth, so the
 // stars of an epoch are a prefix of the list.
-export function buildGalaxy(rail,connections,limit=MAX_EPOCHS){
-  const {stars,lines}=galaxyGraph(rail,connections);
+export function buildGalaxy(rail,connections,times=null,limit=MAX_EPOCHS){
+  const {stars,lines}=galaxyGraph(rail,connections,times);
   const days=epochDays(stars,lines,limit);
   const epochOf=seconds=>{const day=dayNumber(seconds),i=days.findIndex(d=>d>=day);return i<0?days.length-1:i};
   const frames=layoutEpochs(stars,lines,days);
@@ -145,6 +160,12 @@ export function buildGalaxy(rail,connections,limit=MAX_EPOCHS){
     lines:lines.map(line=>[line.a,line.b,epochOf(line.born),Number(line.cited)]),
     frames:frames.map(frame=>Array.from({length:frame.x.length*2},(_,k)=>
       Math.round(k%2?frame.y[k>>1]-top+margin:frame.x[k>>1]-left+margin)))};
+}
+
+// The times the published files carry: creation from the shelf, update from the 堆層 facts.
+export function publishedTimes(shelf,strata=null){
+  return {created:new Map(shelf.map(book=>[book.id,book.created])),
+    updated:new Map(Object.entries(strata?.facts??{}).map(([id,fact])=>[id,fact[0]]))};
 }
 
 export function validGalaxy(data){
@@ -170,7 +191,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   // Usage: node scripts/build-galaxy.mjs [repository-root]
   const root=resolve(process.argv[2]??'.'),read=path=>JSON.parse(readFileSync(join(root,path),'utf8'));
   const connections=existsSync(join(root,'data/connections.json'))?read('data/connections.json'):null;
-  const galaxy=buildGalaxy(read('data/railway.json'),connections);
+  const galaxy=buildGalaxy(read('data/railway.json'),connections,publishedTimes(read('data/shelf.json'),
+    existsSync(join(root,'data/strata.json'))?read('data/strata.json'):null));
   if(!validGalaxy(galaxy))throw Error('Invalid galaxy');
   writeFileSync(join(root,'data/galaxy.json'),JSON.stringify(galaxy)+'\n');
   console.log('Galaxy',JSON.stringify({days:galaxy.days.length,stars:galaxy.stars.length,
