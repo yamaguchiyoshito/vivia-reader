@@ -1,11 +1,11 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius} from './model.js?v=galaxy2';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt} from './model.js?v=galaxy3';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
 // only a candidate: a star whose title resembles the observer's and that no link reaches.
 const COLOR={field:'#101C16',ink:'#F1EEE5',muted:'#B9C8AE',rule:'#465A4B',candidate:'#C6AC73'};
-const LABELLED_NEIGHBOURS=16;
+const LABELLED_NEIGHBOURS=16,LISTED_STREAMS=12;
 export const GALAXY_MOTION=Object.freeze({tweenMs:700,stepMs:1100});
 const NAMED_GALAXIES=8,NAMED_MIN_STARS=6,LISTED=8;
 
@@ -43,6 +43,12 @@ canvas.dragging{cursor:grabbing}
 .galaxy-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden;font:15px/1.9 var(--vv-serif)}
 .galaxy-near{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .galaxy-near button{min-height:44px;text-align:start}
+.galaxy-streams{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.galaxy-streams button{width:100%;text-align:start;padding-block:8px}
+.galaxy-streams button[aria-pressed=true]{background:var(--vv-action);color:var(--vv-on-active);border-color:var(--vv-action)}
+.galaxy-streams small{display:block}
+.galaxy-streams button[aria-pressed=true] small{color:inherit}
+h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
 .galaxy-key{margin:0}
 .galaxy-chronicle{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--vv-rule)}
 .galaxy-chronicle ol{display:grid;gap:14px;margin:0;padding:0;list-style:none}
@@ -92,6 +98,9 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   const key=el('p','galaxy-key',GALAXY_KEY);
 
   let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
+  // The stream shown on the field: a body of the lineage, and which stars of the day belong to it.
+  let stream=-1,marked=null;
+  const mark=()=>{marked=stream<0?null:Uint8Array.from({length:sky.stars},(_,i)=>Number(streamOf(model,sky,i)===stream))};
   const target=()=>seen?seen.positions:model.frames[epoch];
   let width=0,height=0,ratio=1,camera=null,frame=0,timer=0,playing=false;
   let positions=Float32Array.from(model.frames[epoch]),origin=positions,started=0,moving=false;
@@ -140,6 +149,16 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       const degree=sky.near[i].length,r=degree?Math.max(.9,Math.min(5,1.5+Math.sqrt(degree)*.75)*near):Math.max(.7,1.2*near);
       g.globalAlpha=degree?1:.6;g.fillStyle=degree?COLOR.ink:COLOR.muted;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3.5):r,0,6.2832);g.fill();
     }
+    if(marked){
+      // The stars of the chosen stream carry a ring, and the lines among them are ink: shape, not colour alone.
+      stroke(0,sky.lines,COLOR.ink,.95,1.6,line=>shown(line)&&marked[line.a]&&marked[line.b]);
+      g.globalAlpha=1;g.strokeStyle=COLOR.ink;g.lineWidth=1;
+      for(let i=0;i<sky.stars;i++){
+        if(!marked[i])continue;
+        const x=X(i),y=Y(i);if(!(x>=-8&&y>=-8&&x<=width+8&&y<=height+8))continue;
+        g.beginPath();g.arc(x,y,Math.max(3.2,5*near),0,6.2832);g.stroke();
+      }
+    }
     g.globalAlpha=1;g.font='12px system-ui, sans-serif';g.textBaseline='middle';
     // The larger galaxies carry their name beside their centre, largest first; a name that would
     // cover another, or leave the field, is not drawn.
@@ -187,6 +206,22 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     if(selected!==observer)parts.push(button('この星から見る',()=>observe(selected)));
     if(facts.galaxy)parts.push(el('p','',facts.galaxy.isHub?'銀河「'+facts.galaxy.name+'」の中心（'+facts.galaxy.stars+'個の星）':'銀河「'+facts.galaxy.name+'」の星（'+facts.galaxy.stars+'個の星）'));
     if(star.excerpt)parts.push(el('p','galaxy-excerpt',star.excerpt));
+    if(facts.galaxy){
+      // 銀河の成り立ち: the galaxy's own body and the galaxies it took in; one can be shown on the field.
+      const streams=streamsAt(model,sky,sky.group[selected]),mine=streamOf(model,sky,selected),own=streams.find(entry=>entry.body===mine);
+      if(streams.length>1){
+        parts.push(el('p','',own.own?'この銀河の本体に加わった星':dayLabel(own.joined)+'に合流した銀河「'+own.name+'」から来た星'));
+        const list=el('ul','galaxy-streams');
+        for(const entry of streams.slice(0,LISTED_STREAMS)){
+          const item=el('li'),choice=button(entry.own?'本体　'+entry.stars+'個の星':'「'+entry.name+'」　'+entry.stars+'個の星',()=>{stream=stream===entry.body?-1:entry.body;mark();describe();drawSoon()});
+          choice.setAttribute('aria-pressed',String(stream===entry.body));
+          choice.append(el('small','',entry.own?'合流した銀河を除いた、この銀河そのもの':dayLabel(entry.joined)+'に合流'));
+          item.append(choice);list.append(item);
+        }
+        if(streams.length>LISTED_STREAMS)list.append(el('li','','ほか'+(streams.length-LISTED_STREAMS)+'件'));
+        parts.push(el('h4','','この銀河の成り立ち'),el('small','','選ぶと、その出身の星に輪が付きます。'),list);
+      }
+    }
     if(facts.neighbours.length){
       const list=el('ul','galaxy-near');list.setAttribute('aria-label','つながる星');
       for(const next of facts.neighbours){const item=el('li');item.append(button(next.title,()=>choose(next.index,true)));list.append(item)}
@@ -221,7 +256,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   }
   function setEpoch(next,animate){
     const day=clampEpoch(model,next);if(day===epoch)return;
-    const had=Boolean(seen);epoch=day;sky=skyAt(model,epoch);look();move(animate);
+    const had=Boolean(seen);epoch=day;sky=skyAt(model,epoch);mark();look();move(animate);
     if(had!==Boolean(seen)&&width)camera=seen?constellationView(seen,width,height):fitView(model,width,height);
     slider.value=String(epoch);shown.textContent=dayLabel(sky.day);slider.setAttribute('aria-valuetext',dayLabel(sky.day));
     total.textContent=summary(sky);canvas.setAttribute('aria-label',summary(sky)+'。星は検索から選べます。');

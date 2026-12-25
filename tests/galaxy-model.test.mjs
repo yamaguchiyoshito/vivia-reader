@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -139,4 +139,28 @@ test('a constellation sets the same stars by links from the observer, in the dir
   const eased=tween(Float32Array.from(frame),seen.positions,1);
   assert.ok(Number.isNaN(eased[10]));assert.equal(eased[0],100);
   assert.equal(tween(seen.positions,Float32Array.from(frame),.5)[10],190);
+});
+
+test('a star keeps the galaxy it came from: the larger body goes on and the smaller is a stream of it',()=>{
+  const m=model(),{origin,bodies}=lineage(m);
+  // 時間–認識 (with 体験 since day 1) is the larger body on the day of the merger; 音楽–歴史 is taken in.
+  const main=origin[0],taken=origin[2];
+  assert.deepEqual([...origin],[main,main,taken,taken,main,-1]);assert.notEqual(main,taken);
+  assert.deepEqual(bodies[taken],{founded:0,absorbed:2,into:main,name:'音楽',stars:2});
+  assert.equal(bodies[main].absorbed,null);assert.equal(lineage(m),m.lineage);
+  const last=skyAt(m,2),streams=streamsAt(m,last,0);
+  assert.deepEqual(streams.map(s=>[s.own,s.stars,s.name,s.joined,s.size]),[[true,3,m.stars[last.galaxies[0].hub].title,null,null],[false,2,'音楽','2026-12-03',2]]);
+  assert.equal(streamOf(m,last,2),taken);assert.equal(streamOf(m,last,4),main);assert.equal(streamOf(m,last,5),-1,'A star with no line has no galaxy to come from');
+  // The day before the merger each galaxy is only its own body, and a star not yet born has none.
+  const before=skyAt(m,1);
+  assert.deepEqual(before.galaxies.map((_,g)=>streamsAt(m,before,g).map(s=>[s.own,s.stars])),[[[true,3]],[[true,2]]]);
+  assert.equal(streamOf(m,skyAt(m,0),4),-1);
+});
+test('the published galaxy accounts for every linked star by one stream',()=>{
+  const m=galaxyModel(JSON.parse(readFileSync(new URL('../data/galaxy.json',import.meta.url),'utf8')),[],new Set(),()=>({text:'',quote:false})),sky=skyAt(m,lastEpoch(m));
+  sky.galaxies.forEach((galaxy,g)=>{
+    const streams=streamsAt(m,sky,g);
+    assert.equal(streams.reduce((n,s)=>n+s.stars,0),galaxy.members.length);
+    assert.equal(streams.filter(s=>s.own).length,1);assert.equal(streams[0].own,true);
+  });
 });

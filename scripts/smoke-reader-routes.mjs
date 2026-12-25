@@ -283,6 +283,24 @@ try{
       assert.match(await bar.locator('p').textContent(),/から見た星座　届く星 \d+/);
       assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
       await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
+      // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
+      let streams=0;
+      for(const query of ['の','a','e']){
+        await galaxy.locator('input[type=search]').fill(query);
+        const found=await galaxy.locator('.galaxy-results button').count();
+        for(let i=0;i<found&&!streams;i++){
+          await galaxy.locator('input[type=search]').fill(query);await galaxy.locator('.galaxy-results button').nth(i).click();
+          streams=await detail.locator('.galaxy-streams button').count();
+        }
+        if(streams)break;
+      }
+      assert.ok(streams>1,'A galaxy made of several is found');
+      assert.match(await detail.textContent(),/この銀河の本体に加わった星|に合流した銀河「.+」から来た星/);
+      const stream=detail.locator('.galaxy-streams button').nth(1);
+      assert.match(await stream.textContent(),/個の星.*に合流/);
+      await stream.click();assert.equal(await detail.locator('.galaxy-streams button').nth(1).getAttribute('aria-pressed'),'true');
+      assert.equal(await detail.locator('.galaxy-streams button[aria-pressed=true]').count(),1);
+      await detail.locator('.galaxy-streams button').nth(1).click();assert.equal(await detail.locator('.galaxy-streams button[aria-pressed=true]').count(),0);
       // A day of the chronicle moves the field to that day.
       const day=galaxy.locator('.galaxy-chronicle ol > li > button').last();await day.click();
       assert.equal(await galaxy.locator('output').textContent(),await day.textContent());
@@ -293,7 +311,7 @@ try{
       await play.click();assert.equal(await play.getAttribute('aria-pressed'),'false');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,constellation:true,chronicle:true,played:true}));
+      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,constellation:true,streams,chronicle:true,played:true}));
     }finally{await page.close()}
   }
   // Without the update times the stones are still set, and the view says the state is not drawn.

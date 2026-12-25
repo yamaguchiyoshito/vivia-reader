@@ -108,6 +108,63 @@ export function chronicle(model){
   return events.reverse();
 }
 
+// 銀河の成り立ち: where the stars of a galaxy came from. A galaxy that takes in another keeps going
+// as one body; the one taken in ends, but its stars keep the mark of it. A star's origin is the body
+// it first belonged to, and never changes. Bodies form a tree: each absorbed body records the day
+// it was taken in and by which body.
+export function lineage(model){
+  if(model.lineage)return model.lineage;
+  const origin=new Int32Array(model.stars.length).fill(-1),bodies=[];
+  let before=null;
+  for(let epoch=0;epoch<model.days.length;epoch++){
+    const now=skyAt(model,epoch);
+    for(const galaxy of now.galaxies){
+      const sources=before?[...new Set(galaxy.members.filter(i=>i<before.stars&&before.group[i]>=0).map(i=>before.group[i]))].sort((p,q)=>p-q):[];
+      let body;
+      if(sources.length){
+        // Galaxies are ranked by size, so the first source is the largest: its body goes on.
+        const live=source=>rootAt(bodies,origin[before.galaxies[source].members.find(i=>origin[i]>=0)],epoch-1);
+        body=live(sources[0]);
+        for(const source of sources.slice(1)){
+          const taken=bodies[live(source)];
+          taken.absorbed=epoch;taken.into=body;taken.name=model.stars[before.galaxies[source].hub].title;taken.stars=before.galaxies[source].members.length;
+        }
+      }else{body=bodies.length;bodies.push({founded:epoch,absorbed:null,into:-1,name:null,stars:0})}
+      for(const i of galaxy.members)if(origin[i]<0)origin[i]=body;
+    }
+    before=now;
+  }
+  return model.lineage={origin,bodies};
+}
+// The body a body is part of at an epoch: itself until it is taken in, then what took it in.
+function rootAt(bodies,body,epoch){
+  while(bodies[body].absorbed!==null&&bodies[body].absorbed<=epoch)body=bodies[body].into;
+  return body;
+}
+// The stream a star belongs to at an epoch: the body, once a galaxy of its own, that was taken
+// directly into the body its galaxy now is; or that body itself for a star that began in it.
+export function streamOf(model,sky,index){
+  const {origin,bodies}=lineage(model);
+  if(!(index<sky.stars)||origin[index]<0||origin[index]>=bodies.length||bodies[origin[index]].founded>sky.epoch)return -1;
+  let body=origin[index];
+  while(bodies[body].absorbed!==null&&bodies[body].absorbed<=sky.epoch){
+    const next=bodies[body].into;
+    if(!(bodies[next].absorbed!==null&&bodies[next].absorbed<=sky.epoch))return body;
+    body=next;
+  }
+  return body;
+}
+// The streams of one galaxy at an epoch: its own body first, then the galaxies it took in, by day.
+export function streamsAt(model,sky,galaxyIndex){
+  const galaxy=sky.galaxies[galaxyIndex],{bodies}=lineage(model),count=new Map();
+  for(const i of galaxy.members){const stream=streamOf(model,sky,i);count.set(stream,(count.get(stream)??0)+1)}
+  return [...count].map(([body,stars])=>{
+    const own=bodies[body].absorbed===null||bodies[body].absorbed>sky.epoch;
+    return {body,own,stars,name:own?model.stars[galaxy.hub].title:bodies[body].name,
+      joined:own?null:model.days[bodies[body].absorbed],size:own?null:bodies[body].stars};
+  }).sort((a,b)=>Number(b.own)-Number(a.own)||(a.joined<b.joined?-1:a.joined>b.joined?1:0)||b.stars-a.stars||byTitle(a.name,b.name));
+}
+
 // 星座: the same stars seen from one of them. A galaxy is made by its links; a constellation is
 // what an observer standing on one star sees. Direction is the bearing the star has from the
 // observer in the galaxy, distance grows with the number of links to it, so the figure changes with the
