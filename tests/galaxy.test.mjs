@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bornSeconds,dayNumber,dayName,constellationGraph,epochDays,layoutEpochs,buildConstellation,validConstellation,LAYOUT,MAX_EPOCHS} from '../scripts/build-constellation.mjs';
+import {bornSeconds,dayNumber,dayName,galaxyGraph,epochDays,layoutEpochs,buildGalaxy,validGalaxy,LAYOUT,MAX_EPOCHS} from '../scripts/build-galaxy.mjs';
 
 // 2026-12-01T00:00:00+09:00, so that fixture day n is 2026-12-(n+1) in Japan.
 const BASE=Date.UTC(2026,10,30,15)/1000,DAY=86400;
@@ -19,7 +19,7 @@ test('an identifier dates its star, and days turn over at midnight in Japan',()=
 
 test('stars are in order of birth and lines follow the rail link rules',()=>{
   const rail=[page(2,3,'体験'),page(0,1,'時間','認識','体験','無い頁'),page(1,2,'認識','時間'),page(0,9,'settings','時間')];
-  const {stars,lines}=constellationGraph(rail,null);
+  const {stars,lines}=galaxyGraph(rail,null);
   assert.deepEqual(stars.map(star=>star.title),['時間','認識','体験']);
   // The mutual link is one line; the system title and the missing page draw none.
   assert.deepEqual(lines.map(line=>[line.a,line.b]),[[0,1],[0,2]]);
@@ -29,16 +29,16 @@ test('a line is dated by the line that carries it, never before both of its star
   const rail=[page(0,1,'時間','認識','体験'),page(1,2,'認識'),page(4,3,'体験')];
   const [a,b,c]=rail.map(entry=>entry.id);
   // Without a citation the line appears with its later star.
-  assert.deepEqual(constellationGraph(rail,null).lines.map(line=>[dayNumber(line.born)-dayNumber(BASE),line.cited]),[[1,false],[4,false]]);
+  assert.deepEqual(galaxyGraph(rail,null).lines.map(line=>[dayNumber(line.born)-dayNumber(BASE),line.cited]),[[1,false],[4,false]]);
   // Written on day 3: the line to 認識 appears then, after both stars.
-  const late=constellationGraph(rail,cite(a,b,id(3,7))).lines.find(line=>line.b===1);
+  const late=galaxyGraph(rail,cite(a,b,id(3,7))).lines.find(line=>line.b===1);
   assert.deepEqual([dayNumber(late.born)-dayNumber(BASE),late.cited],[3,true]);
   // Written on day 2 towards a page that came on day 4: the line waits for its star.
-  const early=constellationGraph(rail,cite(a,c,id(2,7))).lines.find(line=>line.b===2);
+  const early=galaxyGraph(rail,cite(a,c,id(2,7))).lines.find(line=>line.b===2);
   assert.deepEqual([dayNumber(early.born)-dayNumber(BASE),early.cited],[4,true]);
   // A citation that is no identifier dates nothing.
-  assert.equal(constellationGraph(rail,cite(a,b,'その知識')).lines.find(line=>line.b===1).cited,false);
-  assert.throws(()=>constellationGraph([{id:'x',title:'時間',links:[]}],null),/Invalid star identifier/);
+  assert.equal(galaxyGraph(rail,cite(a,b,'その知識')).lines.find(line=>line.b===1).cited,false);
+  assert.throws(()=>galaxyGraph([{id:'x',title:'時間',links:[]}],null),/Invalid star identifier/);
 });
 
 test('epochs are the days of change, thinned evenly with the newest day kept',()=>{
@@ -50,11 +50,11 @@ test('epochs are the days of change, thinned evenly with the newest day kept',()
   assert.ok(MAX_EPOCHS>=27);
 });
 
-test('linked stars gather, and a settled constellation barely moves when a distant star is born',()=>{
+test('linked stars gather, and a settled galaxy barely moves when a distant star is born',()=>{
   const rail=[page(0,1,'時間','認識','体験'),page(0,2,'認識'),page(0,3,'体験'),page(0,4,'余白'),page(0,5,'音楽'),
     ...Array.from({length:30},(_,i)=>page(1,10+i,'遠い星'+i))];
-  const data=buildConstellation(rail,null);
-  assert.ok(validConstellation(data));
+  const data=buildGalaxy(rail,null);
+  assert.ok(validGalaxy(data));
   assert.deepEqual(data.days,['2026-12-01','2026-12-02']);
   assert.deepEqual(data.frames.map(frame=>frame.length),[10,70]);
   const [first,second]=data.frames;
@@ -69,7 +69,7 @@ test('linked stars gather, and a settled constellation barely moves when a dista
 test('a new line draws two existing stars together: proper motion',()=>{
   const rail=[page(0,1,'時間','認識'),page(0,2,'認識'),...Array.from({length:40},(_,i)=>page(0,10+i,'星'+i)),page(0,90,'遠方','時間')];
   const [a]=rail.map(entry=>entry.id),far=rail.at(-1).id;
-  const data=buildConstellation(rail,cite(far,a,id(3,1)));
+  const data=buildGalaxy(rail,cite(far,a,id(3,1)));
   assert.deepEqual(data.days,['2026-12-01','2026-12-04']);
   const line=data.lines.find(entry=>entry[1]===data.stars.findIndex(star=>star[0]===far));
   assert.deepEqual(line.slice(2),[1,1]);
@@ -80,21 +80,21 @@ test('a new line draws two existing stars together: proper motion',()=>{
 
 test('the layout is deterministic and invalid data is refused',()=>{
   const rail=[page(0,1,'時間','認識','体験'),page(1,2,'認識','体験'),page(2,3,'体験'),page(2,4,'余白')];
-  const data=buildConstellation(rail,null);
-  assert.deepEqual(buildConstellation(structuredClone(rail).reverse(),null),data);
-  assert.ok(validConstellation(data));
-  const broken=mutate=>{const copy=structuredClone(data);mutate(copy);return validConstellation(copy)};
+  const data=buildGalaxy(rail,null);
+  assert.deepEqual(buildGalaxy(structuredClone(rail).reverse(),null),data);
+  assert.ok(validGalaxy(data));
+  const broken=mutate=>{const copy=structuredClone(data);mutate(copy);return validGalaxy(copy)};
   assert.equal(broken(copy=>copy.frames[0].push(1,1)),false);
   assert.equal(broken(copy=>{copy.lines[0][2]=0;copy.lines[0][1]=2}),false);
   assert.equal(broken(copy=>{copy.days[1]=copy.days[0]}),false);
   assert.equal(broken(copy=>{copy.stars[1][0]=copy.stars[0][0]}),false);
   assert.equal(broken(copy=>{copy.frames[0][0]=-1}),false);
-  assert.equal(validConstellation(buildConstellation([],null)),true);
+  assert.equal(validGalaxy(buildGalaxy([],null)),true);
 });
 
-test('the published constellation is what the published rail and citations give',()=>{
+test('the published galaxy is what the published rail and citations give',()=>{
   const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
-  const data=read('data/constellation.json');
-  assert.ok(validConstellation(data));
-  assert.deepEqual(buildConstellation(read('data/railway.json'),read('data/connections.json')),data);
+  const data=read('data/galaxy.json');
+  assert.ok(validGalaxy(data));
+  assert.deepEqual(buildGalaxy(read('data/railway.json'),read('data/connections.json')),data);
 });

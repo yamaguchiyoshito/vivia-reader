@@ -1,4 +1,4 @@
-// 星座の変遷: how the project's constellations formed, reconstructed from identifiers alone.
+// 銀河の変遷: how the project's galaxies formed, reconstructed from identifiers alone.
 // A Cosense identifier begins with the second it was made, so the rail index (data/railway.json)
 // and the cited lines (data/connections.json) already carry the time of every star and line.
 // Nothing here is a recording: every run rebuilds the whole past from the current index, so a
@@ -8,7 +8,7 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {railGraph} from './build-rail-history.mjs';
 
-export const CONSTELLATION_VERSION=1;
+export const GALAXY_VERSION=1;
 // Epochs kept at most. Older days are thinned evenly; the newest day always stays.
 export const MAX_EPOCHS=120;
 // Field units. A line rests at restLength; unlinked stars keep about clearance apart.
@@ -25,7 +25,7 @@ export const dayName=number=>new Date(number*DAY_SECONDS*1000).toISOString().sli
 // Stars in order of birth and undirected lines in order of appearance, under the rail's link rules.
 // A line is `cited` when the line of text that carries the link is known: its identifier dates it.
 // Otherwise the line is dated to the later birth of its two stars, the earliest it can have existed.
-export function constellationGraph(rail,connections){
+export function galaxyGraph(rail,connections){
   const {stations}=railGraph(rail);
   const stars=[...stations].map(([id,station])=>{
     if(!identifier.test(id))throw Error('Invalid star identifier '+id);
@@ -125,11 +125,11 @@ export function layoutEpochs(stars,lines,days){
   return frames;
 }
 
-// data/constellation.json: stars [id,title,epoch], lines [a,b,epoch,cited], and one frame of
+// data/galaxy.json: stars [id,title,epoch], lines [a,b,epoch,cited], and one frame of
 // integer x,y pairs per epoch for the stars born by then. Stars are in order of birth, so the
 // stars of an epoch are a prefix of the list.
-export function buildConstellation(rail,connections,limit=MAX_EPOCHS){
-  const {stars,lines}=constellationGraph(rail,connections);
+export function buildGalaxy(rail,connections,limit=MAX_EPOCHS){
+  const {stars,lines}=galaxyGraph(rail,connections);
   const days=epochDays(stars,lines,limit);
   const epochOf=seconds=>{const day=dayNumber(seconds),i=days.findIndex(d=>d>=day);return i<0?days.length-1:i};
   const frames=layoutEpochs(stars,lines,days);
@@ -139,7 +139,7 @@ export function buildConstellation(rail,connections,limit=MAX_EPOCHS){
   }
   if(!frames.length)left=top=right=bottom=0;
   const {margin}=LAYOUT;
-  return {schemaVersion:CONSTELLATION_VERSION,days:days.map(dayName),
+  return {schemaVersion:GALAXY_VERSION,days:days.map(dayName),
     width:Math.ceil(right-left)+2*margin,height:Math.ceil(bottom-top)+2*margin,
     stars:stars.map(star=>[star.id,star.title,epochOf(star.born)]),
     lines:lines.map(line=>[line.a,line.b,epochOf(line.born),Number(line.cited)]),
@@ -147,8 +147,8 @@ export function buildConstellation(rail,connections,limit=MAX_EPOCHS){
       Math.round(k%2?frame.y[k>>1]-top+margin:frame.x[k>>1]-left+margin)))};
 }
 
-export function validConstellation(data){
-  if(data?.schemaVersion!==CONSTELLATION_VERSION||![data.days,data.stars,data.lines,data.frames].every(Array.isArray))return false;
+export function validGalaxy(data){
+  if(data?.schemaVersion!==GALAXY_VERSION||![data.days,data.stars,data.lines,data.frames].every(Array.isArray))return false;
   const {days,stars,lines,frames,width,height}=data,epoch=value=>Number.isInteger(value)&&value>=0&&value<days.length;
   if(frames.length!==days.length||!Number.isInteger(width)||!Number.isInteger(height))return false;
   if(days.some((day,i)=>typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||(i&&days[i-1]>=day)))return false;
@@ -167,12 +167,12 @@ export function validConstellation(data){
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  // Usage: node scripts/build-constellation.mjs [repository-root]
+  // Usage: node scripts/build-galaxy.mjs [repository-root]
   const root=resolve(process.argv[2]??'.'),read=path=>JSON.parse(readFileSync(join(root,path),'utf8'));
   const connections=existsSync(join(root,'data/connections.json'))?read('data/connections.json'):null;
-  const constellation=buildConstellation(read('data/railway.json'),connections);
-  if(!validConstellation(constellation))throw Error('Invalid constellation');
-  writeFileSync(join(root,'data/constellation.json'),JSON.stringify(constellation)+'\n');
-  console.log('Constellation',JSON.stringify({days:constellation.days.length,stars:constellation.stars.length,
-    lines:constellation.lines.length,cited:constellation.lines.filter(line=>line[3]).length,width:constellation.width,height:constellation.height}));
+  const galaxy=buildGalaxy(read('data/railway.json'),connections);
+  if(!validGalaxy(galaxy))throw Error('Invalid galaxy');
+  writeFileSync(join(root,'data/galaxy.json'),JSON.stringify(galaxy)+'\n');
+  console.log('Galaxy',JSON.stringify({days:galaxy.days.length,stars:galaxy.stars.length,
+    lines:galaxy.lines.length,cited:galaxy.lines.filter(line=>line[3]).length,width:galaxy.width,height:galaxy.height}));
 }

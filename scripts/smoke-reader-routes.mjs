@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',fog:'fog.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,8);
+      assert.equal((await tabs()).length,9);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -122,7 +122,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,8);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,9);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -135,7 +135,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:8,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:9,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -255,6 +255,39 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_GARDEN '+JSON.stringify({width,stones:count,chosen:true,night:true,fullscreen:true}));
+    }finally{await page.close()}
+  }
+  // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#galaxy');await ready(page,entry('galaxy'));
+      const galaxy=page.locator('#vivia-galaxy'),total=galaxy.locator('.galaxy-head p'),detail=galaxy.locator('.galaxy-detail'),slider=galaxy.locator('input[type=range]');
+      await galaxy.locator('canvas').waitFor();
+      const count=async()=>Number((await total.textContent()).match(/星 (\d+)/)[1]);
+      const latest=await count(),days=Number(await slider.getAttribute('max'))+1;
+      assert.ok(latest>0&&days>1);
+      // The field is painted: it holds more than its ground colour.
+      await page.waitForFunction(()=>{const c=document.querySelector('#vivia-galaxy').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        for(let i=0;i<d.length;i+=4)if(d[i]>200)return true;return false});
+      await slider.fill('0');
+      const first=await count();assert.ok(first>0&&first<latest,'The first day holds fewer stars');
+      // A star is found by its title on the day shown, and its links are offered as buttons.
+      const centre=(await galaxy.locator('.galaxy-chronicle ol > li').count())>0;assert.ok(centre,'The chronicle lists days');
+      await slider.fill(String(days-1));
+      await galaxy.locator('input[type=search]').fill('a');await galaxy.locator('.galaxy-results button').first().click();
+      assert.ok((await detail.locator('h3 a').getAttribute('href')));assert.match(await detail.locator('small').textContent(),/現れた日/);
+      // A day of the chronicle moves the field to that day.
+      const day=galaxy.locator('.galaxy-chronicle ol > li > button').last();await day.click();
+      assert.equal(await galaxy.locator('output').textContent(),await day.textContent());
+      // Playing advances the day and can be stopped.
+      const play=galaxy.locator('.galaxy-time button'),before=await slider.inputValue();
+      await play.click();assert.equal(await play.getAttribute('aria-pressed'),'true');
+      await page.waitForFunction(value=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('input[type=range]').value!==value,before);
+      await play.click();assert.equal(await play.getAttribute('aria-pressed'),'false');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,chronicle:true,played:true}));
     }finally{await page.close()}
   }
   // Without the update times the stones are still set, and the view says the state is not drawn.

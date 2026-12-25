@@ -76,6 +76,7 @@ const snapshots=Object.freeze({
   railway:{check:x=>Array.isArray(x)&&x.every(page=>object(page)&&Array.isArray(page.links))},
   figures:{check:x=>object(x)&&x.schemaVersion===1&&object(x.images)},
   strata:{check:x=>object(x)&&x.schemaVersion===1&&object(x.facts)},
+  galaxy:{check:x=>object(x)&&x.schemaVersion===1&&[x.days,x.stars,x.lines,x.frames].every(Array.isArray)},
   'railway-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
   landscape:{check:x=>object(x)&&Array.isArray(x.pages)},
   'landscape-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
