@@ -277,6 +277,12 @@ try{
       await slider.fill(String(days-1));
       await galaxy.locator('input[type=search]').fill('a');await galaxy.locator('.galaxy-results button').first().click();
       assert.ok((await detail.locator('h3 a').getAttribute('href')));assert.match(await detail.locator('small').textContent(),/現れた日/);
+      // 星座: standing on the chosen star sets the same stars by links from it; 銀河に戻る leaves it.
+      const bar=galaxy.locator('.galaxy-view');assert.equal(await bar.isVisible(),false);
+      await detail.locator('button',{hasText:'この星から見る'}).click();
+      assert.match(await bar.locator('p').textContent(),/から見た星座　届く星 \d+/);
+      assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
+      await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
       // A day of the chronicle moves the field to that day.
       const day=galaxy.locator('.galaxy-chronicle ol > li > button').last();await day.click();
       assert.equal(await galaxy.locator('output').textContent(),await day.textContent());
@@ -287,7 +293,7 @@ try{
       await play.click();assert.equal(await play.getAttribute('aria-pressed'),'false');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,chronicle:true,played:true}));
+      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,constellation:true,chronicle:true,played:true}));
     }finally{await page.close()}
   }
   // Without the update times the stones are still set, and the view says the state is not drawn.

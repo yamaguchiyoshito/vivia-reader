@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -93,4 +93,50 @@ test('the published galaxy reads as a model whose last day holds every star and 
   assert.equal(sky.stars,raw.stars.length);assert.equal(sky.lines,raw.lines.length);
   assert.equal(sky.single+sky.galaxies.reduce((sum,g)=>sum+g.members.length,0),sky.stars);
   assert.ok(chronicle(m).every(event=>event.merged.length||event.recentred.length||event.founded.length));
+});
+
+test('titles resemble each other by shared two-character sequences; a link is never a candidate',()=>{
+  assert.equal(titleSimilarity('時間の認識','時間の認識'),1);
+  assert.equal(titleSimilarity('時間','空間'),0);
+  assert.equal(titleSimilarity('時間の認識','時間の体験'),2/6);
+  const titles=['時間の認識','時間の体験','時間の認識と体験','音楽','時間の地図'];
+  const m=galaxyModel({schemaVersion:1,days:['2026-12-01'],width:400,height:400,stars:titles.map((title,i)=>[id(i+1),title,0]),
+    lines:[[0,1,0,1]],frames:[[0,0,10,0,0,10,20,20,30,30]]});
+  // 時間の体験 is linked, so it is no candidate; 音楽 shares nothing.
+  assert.deepEqual(similarStars(m,skyAt(m,0),0).map(i=>titles[i]),['時間の認識と体験','時間の地図']);
+});
+
+test('angles keep their order and a gap; a full circle is set evenly',()=>{
+  const near=spreadAngles([0,.01,.02,2],.5);
+  assert.ok(near.every((a,i)=>!i||a-near[i-1]>=.5-1e-6));assert.ok(near[0]+Math.PI*2-near[3]>=.5-1e-6);
+  assert.deepEqual(spreadAngles([1],.5),[1]);
+  const full=spreadAngles([0,.1,.2,.3],2);
+  assert.ok(full.every((a,i)=>Math.abs(a-i*Math.PI/2)<1e-9));
+  assert.deepEqual(spreadAngles([0,2,4],1),[0,2,4]);
+});
+
+test('a constellation sets the same stars by links from the observer, in the direction they have in the galaxy',()=>{
+  const m=model(),sky=skyAt(m,2),frame=m.frames[2];
+  // From 時間 (0): 認識 (1) and 体験 (4) are one link away, 歴史 (3) two, 音楽 (2) three; 余白 (5) is out of reach.
+  const seen=constellationFrom(m,sky,0,frame);
+  assert.deepEqual([...seen.hops],[0,1,3,2,1,-1]);assert.deepEqual([...seen.parent],[-1,0,3,1,0,-1]);
+  assert.deepEqual([seen.rings,seen.reach,seen.similar,seen.centre,seen.radius],[3,4,[],[100,50],ringRadius(3)]);
+  const at=i=>[seen.positions[2*i],seen.positions[2*i+1]],far=i=>Math.hypot(at(i)[0]-100,at(i)[1]-50);
+  assert.deepEqual(at(0),[100,50]);assert.ok(Number.isNaN(at(5)[0]));
+  for(const [i,hop] of [[1,1],[4,1],[3,2],[2,3]])assert.ok(Math.abs(far(i)-ringRadius(hop))<1e-3);
+  assert.equal(ringRadius(1),SEIZA.ringStep);assert.ok(ringRadius(3)-ringRadius(2)<ringRadius(2)-ringRadius(1));
+  // 体験 lies straight below 時間 in the galaxy (30,20 → 30,50), and so it does here.
+  assert.ok(Math.abs(at(4)[0]-100)<1e-3&&at(4)[1]>50);
+  // Seen from 音楽 the same five stars make another figure.
+  const other=constellationFrom(m,sky,2,frame);
+  assert.deepEqual([...other.hops],[3,2,0,1,4,-1]);assert.equal(other.rings,4);
+  // An observer not yet born sees nothing; on the first day 時間 sees one star.
+  assert.equal(constellationFrom(m,skyAt(m,0),4,m.frames[0]),null);
+  assert.deepEqual([...constellationFrom(m,skyAt(m,0),0,m.frames[0]).hops],[0,1,-1,-1]);
+  const view=constellationView(seen,640,640);
+  assert.ok(Math.abs(view.scale-Math.min(1.6,560/(2*ringRadius(3))))<1e-9&&Math.abs(view.x+100*view.scale-320)<1e-9&&view.fit===view.scale);
+  // Easing towards a constellation: a star that loses its place is no longer drawn.
+  const eased=tween(Float32Array.from(frame),seen.positions,1);
+  assert.ok(Number.isNaN(eased[10]));assert.equal(eased[0],100);
+  assert.equal(tween(seen.positions,Float32Array.from(frame),.5)[10],190);
 });

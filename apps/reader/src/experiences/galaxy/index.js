@@ -1,9 +1,11 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar} from './model.js?v=galaxy1';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius} from './model.js?v=galaxy2';
 
-// The night material of 星空: field, ink, muted and rule. No gold: nothing here is provisional.
-const COLOR={field:'#101C16',ink:'#F1EEE5',muted:'#B9C8AE',rule:'#465A4B'};
+// The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
+// only a candidate: a star whose title resembles the observer's and that no link reaches.
+const COLOR={field:'#101C16',ink:'#F1EEE5',muted:'#B9C8AE',rule:'#465A4B',candidate:'#C6AC73'};
+const LABELLED_NEIGHBOURS=16;
 export const GALAXY_MOTION=Object.freeze({tweenMs:700,stepMs:1100});
 const NAMED_GALAXIES=8,NAMED_MIN_STARS=6,LISTED=8;
 
@@ -26,6 +28,9 @@ button:hover{background:var(--vv-raised)}
 .galaxy-map{position:relative;min-width:0}
 .galaxy-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .galaxy-tools input{flex:1 1 150px;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--vv-control);border-radius:6px;background:var(--vv-paper)}
+.galaxy-view{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px}
+.galaxy-view p{margin:0;flex:1 1 240px}
+.galaxy-view[hidden]{display:none}
 .galaxy-results{position:absolute;left:0;right:0;z-index:1;margin:-6px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;border:1px solid var(--vv-rule);background:var(--vv-paper)}
 .galaxy-results button{width:100%;text-align:start;border:0;background:transparent}
 .galaxy-results li:not(:has(button)){padding:8px 14px;color:var(--vv-muted)}
@@ -77,12 +82,17 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   const canvas=el('canvas');canvas.setAttribute('role','img');
   const detail=el('aside','galaxy-detail');detail.setAttribute('aria-live','polite');detail.setAttribute('aria-label','選んだ星');
   const context=canvas.getContext('2d');
-  tools.append(search,button('−',()=>zoom(.8),''),button('＋',()=>zoom(1.25),''),button('全体表示',()=>{camera=fitView(model,width,height);draw()}));
+  tools.append(search,button('−',()=>zoom(.8),''),button('＋',()=>zoom(1.25),''),button('全体表示',()=>{camera=seen?constellationView(seen,width,height):fitView(model,width,height);draw()}));
   tools.children[1].setAttribute('aria-label','縮小');tools.children[2].setAttribute('aria-label','拡大');
-  map.append(tools,results,canvas);workspace.append(map,detail);
-  const key=el('p','galaxy-key','点はページ、線はページ間のリンク。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。');
+  const viewBar=el('div','galaxy-view'),viewText=el('p');viewText.setAttribute('aria-live','polite');viewBar.hidden=true;
+  viewBar.append(viewText,button('銀河に戻る',()=>observe(-1)));
+  map.append(tools,results,viewBar,canvas);workspace.append(map,detail);
+  const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、輪一つがリンク一つ分で、遠い輪ほど間隔が詰まります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。';
+  const GALAXY_KEY='点はページ、線はページ間のリンク。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
+  const key=el('p','galaxy-key',GALAXY_KEY);
 
-  let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1;
+  let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
+  const target=()=>seen?seen.positions:model.frames[epoch];
   let width=0,height=0,ratio=1,camera=null,frame=0,timer=0,playing=false;
   let positions=Float32Array.from(model.frames[epoch]),origin=positions,started=0,moving=false;
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,7 +101,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     frame=0;if(!width||!height||!camera)return;
     if(moving){
       const progress=(view.performance.now()-started)/GALAXY_MOTION.tweenMs;
-      positions=tween(origin,model.frames[epoch],progress,positions.length===model.frames[epoch].length?positions:undefined);
+      positions=tween(origin,target(),progress,positions.length===target().length?positions:undefined);
       if(progress>=1)moving=false;else frame=view.requestAnimationFrame(draw);
     }
     const g=context,{scale,x:ox,y:oy}=camera,X=i=>positions[2*i]*scale+ox,Y=i=>positions[2*i+1]*scale+oy;
@@ -102,13 +112,31 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       g.stroke();
     };
     // Lines of earlier days, then the lines that appeared on the day shown, then those of the chosen star.
-    const older=sky.lines-sky.newLines;
-    stroke(0,older,COLOR.muted,.5,1);stroke(older,sky.lines,COLOR.ink,.95,1.6);
-    if(selected>=0&&selected<sky.stars)stroke(0,sky.lines,COLOR.ink,1,2,line=>line.a===selected||line.b===selected);
+    const older=sky.lines-sky.newLines,shown=line=>positions[2*line.a]===positions[2*line.a]&&positions[2*line.b]===positions[2*line.b];
+    if(seen){
+      // One ring for each link of distance, then the links: the shortest ways from the observer in ink.
+      g.globalAlpha=.7;g.strokeStyle=COLOR.rule;g.lineWidth=1;
+      for(let ring=1;ring<=seen.rings;ring++){g.beginPath();g.arc(seen.centre[0]*scale+ox,seen.centre[1]*scale+oy,ringRadius(ring)*scale,0,6.2832);g.stroke()}
+      const way=line=>seen.parent[line.a]===line.b||seen.parent[line.b]===line.a;
+      // Near ways are drawn heavier than far ones, so the figure reads outwards from the observer.
+      const far=line=>Math.max(seen.hops[line.a],seen.hops[line.b])>2;
+      stroke(0,sky.lines,COLOR.muted,.4,1,line=>shown(line)&&!way(line));
+      stroke(0,sky.lines,COLOR.ink,.5,1,line=>shown(line)&&way(line)&&far(line));stroke(0,sky.lines,COLOR.ink,.95,1.7,line=>shown(line)&&way(line)&&!far(line));
+    }else{stroke(0,older,COLOR.muted,.5,1);stroke(older,sky.lines,COLOR.ink,.95,1.6)}
+    if(selected>=0&&selected<sky.stars)stroke(0,sky.lines,COLOR.ink,1,2,line=>shown(line)&&(line.a===selected||line.b===selected));
     // Seen from afar the stars are drawn smaller, so that the lines between them stay visible.
     const near=Math.max(.4,Math.min(1,scale*1.5));
     for(let i=0;i<sky.stars;i++){
-      const x=X(i),y=Y(i);if(x<-8||y<-8||x>width+8||y>height+8)continue;
+      const x=X(i),y=Y(i);if(!(x>=-8&&y>=-8&&x<=width+8&&y<=height+8))continue;
+      if(seen&&seen.hops[i]<0){
+        // A candidate is a hollow gold ring: shape as well as colour (VDS-COL-003).
+        g.globalAlpha=1;g.strokeStyle=COLOR.candidate;g.lineWidth=1.5;g.beginPath();g.arc(x,y,4.5,0,6.2832);g.stroke();continue;
+      }
+      if(seen){
+        // Seen from the observer, a nearer star is larger.
+        const r=i===observer?5.5:Math.max(1.3,(4.4-seen.hops[i]*.75)*Math.max(.6,near));
+        g.globalAlpha=1;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3.5):r,0,6.2832);g.fill();continue;
+      }
       const degree=sky.near[i].length,r=degree?Math.max(.9,Math.min(5,1.5+Math.sqrt(degree)*.75)*near):Math.max(.7,1.2*near);
       g.globalAlpha=degree?1:.6;g.fillStyle=degree?COLOR.ink:COLOR.muted;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3.5):r,0,6.2832);g.fill();
     }
@@ -116,7 +144,17 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     // The larger galaxies carry their name beside their centre, largest first; a name that would
     // cover another, or leave the field, is not drawn.
     g.fillStyle=COLOR.muted;const taken=[];
-    for(const galaxy of sky.galaxies.slice(0,NAMED_GALAXIES)){
+    if(seen){
+      // The observer and, while they are few, the stars one link away carry their titles.
+      const named=[observer,...(sky.near[observer].length<=LABELLED_NEIGHBOURS?sky.near[observer]:[]),...seen.similar].filter(i=>i!==selected);
+      for(const i of named){
+        const text=model.stars[i].title,w=g.measureText(text).width,left=Math.min(X(i)+9,width-w-6),top=Y(i)-11;
+        if(left<4||top<10||top>height-10||taken.some(box=>left<box.left+box.w+8&&box.left<left+w+8&&Math.abs(top-box.top)<16))continue;
+        taken.push({left,top,w});
+        g.globalAlpha=.78;g.fillStyle=COLOR.field;g.fillRect(left-3,top-9,w+6,18);g.globalAlpha=1;g.fillStyle=i===observer?COLOR.ink:COLOR.muted;g.fillText(text,left,top);
+      }
+    }
+    for(const galaxy of seen?[]:sky.galaxies.slice(0,NAMED_GALAXIES)){
       if(galaxy.members.length<NAMED_MIN_STARS||galaxy.hub===selected)continue;
       const text=model.stars[galaxy.hub].title+' · '+galaxy.members.length,w=g.measureText(text).width;
       const left=Math.min(X(galaxy.hub)+8,width-w-6),top=Y(galaxy.hub)-10;
@@ -124,7 +162,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       taken.push({left,top,w});
       g.globalAlpha=.78;g.fillStyle=COLOR.field;g.fillRect(left-3,top-9,w+6,18);g.globalAlpha=1;g.fillStyle=COLOR.muted;g.fillText(text,left,top);
     }
-    if(selected>=0&&selected<sky.stars){
+    if(selected>=0&&selected<sky.stars&&X(selected)===X(selected)){
       const x=X(selected),y=Y(selected);
       g.strokeStyle=COLOR.ink;g.lineWidth=1.5;g.beginPath();g.arc(x,y,8,0,6.2832);g.stroke();
       g.fillStyle=COLOR.ink;g.font='600 13px system-ui, sans-serif';g.fillText(model.stars[selected].title,x+13,y);
@@ -144,6 +182,9 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     const facts=describeStar(model,sky,selected);
     if(!facts){detail.replaceChildren(heading,el('small','',dayLabel(sky.day)+'にはまだ現れていません。現れた日は'+dayLabel(model.days[star.epoch])+'です。'));return}
     const parts=[heading,el('small','',(facts.neighbours.length?facts.neighbours.length+'個の星と接続':'どの星とも結ばれていない')+' · 現れた日 '+facts.born)];
+    if(seen&&selected!==observer)parts.push(el('p','',seen.hops[selected]>0?'観測点「'+model.stars[observer].title+'」からリンク'+seen.hops[selected]+'つ':
+      seen.similar.includes(selected)?'観測点とリンクはなく、題名が似ている星':'観測点「'+model.stars[observer].title+'」からはリンクをたどっても届かない星'));
+    if(selected!==observer)parts.push(button('この星から見る',()=>observe(selected)));
     if(facts.galaxy)parts.push(el('p','',facts.galaxy.isHub?'銀河「'+facts.galaxy.name+'」の中心（'+facts.galaxy.stars+'個の星）':'銀河「'+facts.galaxy.name+'」の星（'+facts.galaxy.stars+'個の星）'));
     if(star.excerpt)parts.push(el('p','galaxy-excerpt',star.excerpt));
     if(facts.neighbours.length){
@@ -153,19 +194,35 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     }
     detail.replaceChildren(...parts);
   }
+  // Standing on a star (or, with -1, back outside the galaxy): the same stars take other places.
+  function look(){
+    seen=observer>=0?constellationFrom(model,sky,observer,model.frames[epoch]):null;
+    viewBar.hidden=observer<0;key.textContent=observer<0?GALAXY_KEY:SEIZA_KEY;
+    if(observer>=0)viewText.textContent=seen?'観測点「'+model.stars[observer].title+'」から見た星座　届く星 '+seen.reach+(seen.rings?' · 最も遠い星までリンク'+seen.rings+'つ':'')+(seen.similar.length?' · 題名が似た星 '+seen.similar.length:'')
+      :'観測点「'+model.stars[observer].title+'」は'+dayLabel(sky.day)+'にはまだ現れていません。銀河を表示しています。';
+  }
+  function move(animate){
+    origin=Float32Array.from(positions);moving=animate&&!reduced.matches;started=view.performance.now();
+    if(!moving)positions=Float32Array.from(target());
+  }
+  function observe(index){
+    observer=index;if(index>=0)selected=index;
+    look();move(true);
+    if(width)camera=seen?constellationView(seen,width,height):fitView(model,width,height);
+    describe();drawSoon();
+  }
   function choose(index,centre){
     selected=index;
-    if(centre&&index>=0&&index<sky.stars&&camera){
+    if(centre&&index>=0&&index<sky.stars&&camera&&positions[2*index]===positions[2*index]){
       const scale=Math.max(camera.scale,Math.min(1.2,camera.fit*3));
       camera={...camera,scale,x:width/2-positions[2*index]*scale,y:height/2-positions[2*index+1]*scale};
     }
     describe();drawSoon();
   }
   function setEpoch(next,animate){
-    const target=clampEpoch(model,next);if(target===epoch)return;
-    origin=Float32Array.from(positions);epoch=target;sky=skyAt(model,epoch);
-    moving=animate&&!reduced.matches;started=view.performance.now();
-    if(!moving)positions=Float32Array.from(model.frames[epoch]);
+    const day=clampEpoch(model,next);if(day===epoch)return;
+    const had=Boolean(seen);epoch=day;sky=skyAt(model,epoch);look();move(animate);
+    if(had!==Boolean(seen)&&width)camera=seen?constellationView(seen,width,height):fitView(model,width,height);
     slider.value=String(epoch);shown.textContent=dayLabel(sky.day);slider.setAttribute('aria-valuetext',dayLabel(sky.day));
     total.textContent=summary(sky);canvas.setAttribute('aria-label',summary(sky)+'。星は検索から選べます。');
     if(!results.hidden)listMatches();
@@ -239,17 +296,17 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
 
   wrap.append(head,time,workspace,key,record);root.replaceChildren(el('style','',css),wrap);
 
-  const observer=new view.ResizeObserver(()=>{
+  const resizer=new view.ResizeObserver(()=>{
     const nextW=canvas.clientWidth,nextH=canvas.clientHeight;if(!nextW||!nextH||(nextW===width&&nextH===height))return;
     const fitted=!camera||Math.abs(camera.scale-camera.fit)<1e-4;
     width=nextW;height=nextH;ratio=Math.min(view.devicePixelRatio||1,2);
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
-    const fit=fitView(model,width,height);camera=fitted?fit:{...camera,fit:fit.fit};
+    const fit=seen?constellationView(seen,width,height):fitView(model,width,height);camera=fitted?fit:{...camera,fit:fit.fit};
     draw();
   });
-  observer.observe(canvas);
+  resizer.observe(canvas);
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stop()},{signal});
-  signal?.addEventListener('abort',()=>{observer.disconnect();stop();if(frame)view.cancelAnimationFrame(frame)},{once:true});
+  signal?.addEventListener('abort',()=>{resizer.disconnect();stop();if(frame)view.cancelAnimationFrame(frame)},{once:true});
 
   slider.value=String(epoch);shown.textContent=dayLabel(sky.day);slider.setAttribute('aria-valuetext',dayLabel(sky.day));
   total.textContent=summary(sky);canvas.setAttribute('aria-label',summary(sky)+'。星は検索から選べます。');play.setAttribute('aria-pressed','false');

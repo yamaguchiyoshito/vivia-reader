@@ -108,10 +108,88 @@ export function chronicle(model){
   return events.reverse();
 }
 
-// Positions between two frames. A star absent from `from` stands at its place in `to`.
+// 星座: the same stars seen from one of them. A galaxy is made by its links; a constellation is
+// what an observer standing on one star sees. Direction is the bearing the star has from the
+// observer in the galaxy, distance grows with the number of links to it, so the figure changes with the
+// observer although no star and no link does.
+export const SEIZA=Object.freeze({ringStep:90,depth:.62,minArc:34,similar:4,similarScore:.12});
+// The ring of stars `links` links away. Rings draw closer together with distance, as far things do:
+// a chain of twenty links stays within one field.
+export const ringRadius=links=>SEIZA.ringStep*Math.pow(links,SEIZA.depth);
+const grams=text=>{
+  const key=normalize(text).replace(/\s+/g,''),set=new Set(key.length===1?[key]:[]);
+  for(let i=0;i<key.length-1;i++)set.add(key.slice(i,i+2));
+  return set;
+};
+// Shared two-character sequences over all of them, as in the source's 概念の星座.
+export function titleSimilarity(a,b){
+  const x=grams(a),y=grams(b);let shared=0;
+  for(const gram of x)if(y.has(gram))shared++;
+  return shared/Math.max(1,x.size+y.size-shared);
+}
+// Stars of the epoch with no line to the observer whose titles resemble its title. A resemblance
+// of titles is not a link: these are candidates only.
+export function similarStars(model,sky,observer){
+  const linked=new Set(sky.near[observer]),title=model.stars[observer].title,found=[];
+  for(let i=0;i<sky.stars;i++){
+    if(i===observer||linked.has(i))continue;
+    const score=titleSimilarity(title,model.stars[i].title);
+    if(score>=SEIZA.similarScore)found.push({index:i,score});
+  }
+  return found.sort((a,b)=>b.score-a.score||byTitle(model.stars[a.index].title,model.stars[b.index].title)).slice(0,SEIZA.similar).map(entry=>entry.index);
+}
+// Angles in ascending order, moved apart until neighbours on the circle keep `gap`; when the
+// circle is too full for that, they are set evenly in the same order.
+export function spreadAngles(angles,gap){
+  const n=angles.length,turn=Math.PI*2,out=[...angles];
+  if(n<2)return out;
+  if(n*gap>=turn)return out.map((_,i)=>out[0]+i*turn/n);
+  for(let pass=0;pass<80;pass++){
+    let moved=false;
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n,space=out[j]-out[i]+(j?0:turn);
+      if(space<gap-1e-9){const half=(gap-space)/2;out[i]-=half;out[j]+=half;moved=true}
+    }
+    if(!moved)break;
+  }
+  return out;
+}
+// frame: the galaxy positions of the epoch. Returns positions for every star of the epoch; a star
+// that is neither reachable from the observer nor a candidate has no position (NaN).
+export function constellationFrom(model,sky,observer,frame){
+  if(!(observer>=0&&observer<sky.stars))return null;
+  const hops=new Int16Array(sky.stars).fill(-1),parent=new Int32Array(sky.stars).fill(-1),rings=[[observer]];
+  hops[observer]=0;
+  for(let h=0;h<rings.length;h++)for(const star of rings[h])for(const next of sky.near[star])if(hops[next]<0){
+    hops[next]=h+1;parent[next]=star;(rings[h+1]??=[]).push(next);
+  }
+  const similar=similarStars(model,sky,observer).filter(i=>hops[i]<0);
+  const cx=model.width/2,cy=model.height/2,positions=new Float32Array(sky.stars*2).fill(NaN);
+  const bearing=i=>Math.atan2(frame[2*i+1]-frame[2*observer+1],frame[2*i]-frame[2*observer]);
+  const place=(members,ring)=>{
+    const radius=ringRadius(ring),sorted=members.map(i=>[bearing(i),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    spreadAngles(sorted.map(entry=>entry[0]),SEIZA.minArc/radius).forEach((angle,k)=>{
+      positions[2*sorted[k][1]]=cx+radius*Math.cos(angle);positions[2*sorted[k][1]+1]=cy+radius*Math.sin(angle);
+    });
+  };
+  positions[2*observer]=cx;positions[2*observer+1]=cy;
+  for(let h=1;h<rings.length;h++)place(rings[h],h);
+  // Candidates stand beyond the farthest linked star: they are not part of the figure.
+  const outer=Math.max(rings.length,2);
+  if(similar.length)place(similar,outer);
+  return {observer,hops,parent,positions,similar,rings:rings.length-1,reach:rings.reduce((sum,ring)=>sum+ring.length,0)-1,
+    centre:[cx,cy],radius:ringRadius(similar.length?outer:Math.max(rings.length-1,1))};
+}
+export function constellationView(constellation,width,height,margin=40){
+  const scale=Math.max(.02,Math.min((width-2*margin)/(2*constellation.radius),(height-2*margin)/(2*constellation.radius),1.6));
+  return {scale,x:width/2-constellation.centre[0]*scale,y:height/2-constellation.centre[1]*scale,fit:scale};
+}
+
+// Positions between two frames. A star with no place in `from` stands at its place in `to`;
+// a star with no place in `to` (NaN) is not drawn.
 export function tween(from,to,progress,out=new Float32Array(to.length)){
   const t=Math.max(0,Math.min(1,progress)),eased=t*t*(3-2*t);
-  for(let k=0;k<to.length;k++)out[k]=k<from.length?from[k]+(to[k]-from[k])*eased:to[k];
+  for(let k=0;k<to.length;k++)out[k]=k<from.length&&from[k]===from[k]?from[k]+(to[k]-from[k])*eased:to[k];
   return out;
 }
 
@@ -128,6 +206,7 @@ export function nearestStar(positions,count,view,x,y,reach){
   let best=-1,distance=reach;
   for(let i=0;i<count;i++){
     const d=Math.hypot(positions[2*i]*view.scale+view.x-x,positions[2*i+1]*view.scale+view.y-y);
+    // A star without a place has NaN here, which is never nearer.
     if(d<distance){best=i;distance=d}
   }
   return best;
