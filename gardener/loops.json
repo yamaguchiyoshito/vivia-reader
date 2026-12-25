@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798076146,
+  "sourceAsOf": 1798162139,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,17 +10,17 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1335,
+    "articles": 1346,
     "layerEdges": {
-      "reference": 417,
-      "specialization": 46
+      "reference": 423,
+      "specialization": 47
     },
-    "knots": 23,
-    "knottedArticles": 69,
+    "knots": 24,
+    "knottedArticles": 71,
     "largestKnot": 6,
-    "loops": 51,
+    "loops": 52,
     "referenceLoops": 41,
-    "tangledLoops": 10,
+    "tangledLoops": 11,
     "enumerationTruncated": false,
     "lengthLimited": false
   },
@@ -397,6 +397,22 @@
       "loops": 1
     },
     {
+      "id": "[\"6b127104992fa010722c7afb\",\"6b278c2f192574eae9706077\"]",
+      "articles": [
+        {
+          "id": "6b127104992fa010722c7afb",
+          "title": "敷衍",
+          "created": 1796370720
+        },
+        {
+          "id": "6b278c2f192574eae9706077",
+          "title": "言語類型の敷衍",
+          "created": 1797753907
+        }
+      ],
+      "loops": 1
+    },
+    {
       "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
       "articles": [
         {
@@ -659,10 +675,47 @@
       "retroactiveSteps": 1
     },
     {
-      "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
+      "id": "[\"6b127104992fa010722c7afb\",\"6b278c2f192574eae9706077\"]",
       "kind": "tangled",
       "length": 2,
       "knot": 16,
+      "articles": [
+        {
+          "id": "6b127104992fa010722c7afb",
+          "title": "敷衍",
+          "created": 1796370720
+        },
+        {
+          "id": "6b278c2f192574eae9706077",
+          "title": "言語類型の敷衍",
+          "created": 1797753907
+        }
+      ],
+      "steps": [
+        {
+          "from": "6b127104992fa010722c7afb",
+          "to": "6b278c2f192574eae9706077",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "6b278c2f192574eae9706077",
+          "to": "6b127104992fa010722c7afb",
+          "layers": [
+            "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
+      "kind": "tangled",
+      "length": 2,
+      "knot": 17,
       "articles": [
         {
           "id": "6b13599fa1335ebc8d8fcbcc",
@@ -699,7 +752,7 @@
       "id": "[\"6b14d1831b763e522343ef73\",\"6b2769be3c83607570ff770a\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 18,
+      "knot": 19,
       "articles": [
         {
           "id": "6b14d1831b763e522343ef73",
@@ -1283,7 +1336,7 @@
       "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 17,
+      "knot": 18,
       "articles": [
         {
           "id": "6b136d2f305e188070873cdc",
@@ -1320,7 +1373,7 @@
       "id": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 19,
+      "knot": 20,
       "articles": [
         {
           "id": "6b153c266f97ffad3ad9529c",
@@ -1357,7 +1410,7 @@
       "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 20,
+      "knot": 21,
       "articles": [
         {
           "id": "6b15a567b7784ad35ec7c3f3",
@@ -1470,7 +1523,7 @@
       "id": "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 21,
+      "knot": 22,
       "articles": [
         {
           "id": "6b27346f94f0b6638f918b16",
@@ -1655,7 +1708,7 @@
       "id": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 22,
+      "knot": 23,
       "articles": [
         {
           "id": "6b2af2a15192a8f1a16d99c1",
@@ -2140,57 +2193,6 @@
         }
       ],
       "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 4,
-      "articles": [
-        {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "created": 1796856639
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "created": 1796973249
-        },
-        {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "created": 1796856648
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19db47d291f8ad59829028",
-          "layers": [
-            "reference",
-            "specialization"
-          ],
-          "retroactive": false
-        },
-        {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b19db388bd1b18dfa1e8795",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 1
     }
   ]
 }

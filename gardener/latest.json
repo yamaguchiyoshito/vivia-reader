@@ -1,51 +1,73 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798076146,
+  "sourceAsOf": 1798162139,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1335,
-    "directedEdges": 417,
-    "isolated": 942,
-    "components": 991,
-    "largestComponent": 197,
-    "unresolvedReferences": 267
+    "articles": 1346,
+    "directedEdges": 423,
+    "isolated": 945,
+    "components": 997,
+    "largestComponent": 198,
+    "unresolvedReferences": 269
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1797989413,
+    "previousAsOf": 1798076146,
     "added": [
-      "6b2c38b213c13d8a25f2b491",
-      "6b2c391e28349414d65db6bc",
-      "6b2c39cb40c175b05a9a43b0",
-      "6b2c3ac9cdcc80c480a829d3",
-      "6b2c3b2a0cd3a104e29ebeb8",
-      "6b2c3dc6942b28b7dbdedd42",
+      "6b2ce9d0ebd7a50e9a3d67d5",
+      "6b2d06f410659c3736210e41",
+      "6b2d0cc5a6b8a68d12042225",
+      "6b2d1088b37e1a92f2371b9d",
+      "6b2d1264621ecc557696710f",
+      "6b2d12d868e285ea27911518",
+      "6b2d28d5771332a41aa7b75d",
+      "6b2d86d41ba1c6ff3c8ea5d6",
+      "6b2d8920e1f0b7ddb3723409",
+      "6b2d98e45c4aa687f4aad127",
+      "6b2d99ec53befbb2c91a6765",
+      "6b2d9d78ad11c5b33b3885b9"
+    ],
+    "removed": [
+      "6b2a6f2e115482f9a7a24b63"
+    ],
+    "changed": [
+      "6b127104992fa010722c7afb",
+      "6b159748d697715e1730c72f",
+      "6b19ddedf02a49b06118c69a",
+      "6b1cd22248c1d2eb364dfdc7",
+      "6b297c1fd9899e94f8f7b9c7",
+      "6b2a652d7b671888f953c450",
+      "6b2a6d6cbf20d822bf5d92e9",
+      "6b2af42fe590d31af92f4572",
+      "6b2b0b27829aeff084dc05e7",
       "6b2c4f917aff3a0234d076b0",
       "6b2c5d381c504addbb79befc"
     ],
-    "removed": [],
-    "changed": [],
     "edgesAdded": [
       [
-        "6b2c391e28349414d65db6bc",
-        "6b274acbc62ddd7a7c84d52c"
+        "6b127104992fa010722c7afb",
+        "6b278c2f192574eae9706077"
       ],
       [
-        "6b2c391e28349414d65db6bc",
-        "6b2afb7a72b90338e8841d58"
+        "6b2ce9d0ebd7a50e9a3d67d5",
+        "6b22805a1eca1b1fbd63c844"
       ],
       [
-        "6b2c39cb40c175b05a9a43b0",
-        "6b1357453386a274299961bd"
+        "6b2ce9d0ebd7a50e9a3d67d5",
+        "6b23125c27402d93d18bf7a2"
       ],
       [
-        "6b2c39cb40c175b05a9a43b0",
-        "6b15480a246a7ec537630ed2"
+        "6b2d1264621ecc557696710f",
+        "6b2d12d868e285ea27911518"
       ],
       [
-        "6b2c5d381c504addbb79befc",
-        "6b0b942d888ccd0004122f84"
+        "6b2d28d5771332a41aa7b75d",
+        "6b2a6bd42d625afebba56286"
+      ],
+      [
+        "6b2d8920e1f0b7ddb3723409",
+        "6b1cd22248c1d2eb364dfdc7"
       ]
     ],
     "edgesRemoved": []
@@ -76,7 +98,7 @@
         ],
         "lexicalSimilarity": 0.682,
         "structuralBand": "disconnected",
-        "score": 0.793
+        "score": 0.794
       },
       {
         "id": "[\"6b1599f5152af1d01a33040e\",\"6b23e980548bbba7a70e0f94\"]",
@@ -120,7 +142,7 @@
           "変換",
           "形式"
         ],
-        "lexicalSimilarity": 0.59,
+        "lexicalSimilarity": 0.589,
         "structuralBand": "disconnected",
         "score": 0.733
       },
@@ -166,38 +188,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.531,
+        "lexicalSimilarity": 0.529,
         "structuralBand": "disconnected",
-        "score": 0.695
-      },
-      {
-        "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b23c9277e2369c2169054c5",
-            "title": "Anab Jain『How Will We Live?』",
-            "updated": 1797508223
-          },
-          {
-            "id": "6b23c9d0c7851604ddf43796",
-            "title": "Superflux Lab『Uninvited Guests』（2015）",
-            "updated": 1797507572
-          }
-        ],
-        "sharedTerms": [
-          "thomas",
-          "スマート",
-          "デバイス",
-          "生活",
-          "利用",
-          "目的",
-          "評価",
-          "行動"
-        ],
-        "lexicalSimilarity": 0.525,
-        "structuralBand": "disconnected",
-        "score": 0.691
+        "score": 0.694
       },
       {
         "id": "[\"6b2172f906bdb7c37affd46a\",\"6b284072008456d35d8c0ab6\"]",
@@ -247,9 +240,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.513,
+        "lexicalSimilarity": 0.512,
         "structuralBand": "disconnected",
-        "score": 0.684
+        "score": 0.683
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
@@ -322,9 +315,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.468,
+        "lexicalSimilarity": 0.465,
         "structuralBand": "disconnected",
-        "score": 0.654
+        "score": 0.652
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -377,9 +370,9 @@
           "内部",
           "関係"
         ],
-        "lexicalSimilarity": 0.399,
+        "lexicalSimilarity": 0.405,
         "structuralBand": "disconnected",
-        "score": 0.61
+        "score": 0.613
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -404,7 +397,7 @@
           "言語",
           "関係"
         ],
-        "lexicalSimilarity": 0.394,
+        "lexicalSimilarity": 0.395,
         "structuralBand": "disconnected",
         "score": 0.606
       },
@@ -429,7 +422,7 @@
           "生成",
           "異なる"
         ],
-        "lexicalSimilarity": 0.389,
+        "lexicalSimilarity": 0.39,
         "structuralBand": "disconnected",
         "score": 0.603
       },
@@ -481,7 +474,7 @@
           "現実",
           "物語"
         ],
-        "lexicalSimilarity": 0.384,
+        "lexicalSimilarity": 0.385,
         "structuralBand": "disconnected",
         "score": 0.6
       },
@@ -532,7 +525,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.375,
+        "lexicalSimilarity": 0.376,
         "structuralBand": "disconnected",
         "score": 0.594
       },
@@ -555,9 +548,38 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.373,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.591
+      },
+      {
+        "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b23c9277e2369c2169054c5",
+            "title": "Anab Jain『How Will We Live?』",
+            "updated": 1797508223
+          },
+          {
+            "id": "6b23c9d0c7851604ddf43796",
+            "title": "Superflux Lab『Uninvited Guests』（2015）",
+            "updated": 1797507572
+          }
+        ],
+        "sharedTerms": [
+          "thomas",
+          "スマート",
+          "デバイス",
+          "生活",
+          "利用",
+          "評価",
+          "目的",
+          "行動"
+        ],
+        "lexicalSimilarity": 0.524,
+        "structuralBand": "disconnected",
+        "score": 0.591
       },
       {
         "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
@@ -610,9 +632,9 @@
           "経験",
           "認識"
         ],
-        "lexicalSimilarity": 0.366,
+        "lexicalSimilarity": 0.367,
         "structuralBand": "disconnected",
-        "score": 0.588
+        "score": 0.589
       },
       {
         "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
@@ -633,9 +655,9 @@
           "能力",
           "生成"
         ],
-        "lexicalSimilarity": 0.366,
+        "lexicalSimilarity": 0.367,
         "structuralBand": "disconnected",
-        "score": 0.588
+        "score": 0.589
       },
       {
         "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
@@ -661,36 +683,37 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.364,
+        "lexicalSimilarity": 0.366,
         "structuralBand": "disconnected",
-        "score": 0.587
+        "score": 0.588
       },
       {
-        "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
+        "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b23c6cfb929be0d70444a46",
-            "title": "動的な感情状態が、記憶のエピソード構造を形成する",
-            "updated": 1797506789
+            "id": "6b273d5dedf8a237fac9fe04",
+            "title": "時間的識別",
+            "updated": 1797733737
           },
           {
-            "id": "6b23c78c9afc1f7560706f38",
-            "title": "感情と出来事の距離",
-            "updated": 1797506965
+            "id": "6b273e483b7963f685d8626f",
+            "title": "時間階層と知性の解説",
+            "updated": 1797733968
           }
         ],
         "sharedTerms": [
-          "距離",
-          "出来事",
-          "感情",
-          "記憶",
+          "スケール",
+          "構成",
           "経験",
-          "変化"
+          "成立",
+          "存在",
+          "時間",
+          "異なる"
         ],
-        "lexicalSimilarity": 0.355,
+        "lexicalSimilarity": 0.354,
         "structuralBand": "disconnected",
-        "score": 0.581
+        "score": 0.58
       },
       {
         "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
@@ -712,7 +735,7 @@
           "状態",
           "認識"
         ],
-        "lexicalSimilarity": 0.353,
+        "lexicalSimilarity": 0.352,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -740,35 +763,7 @@
           "変化",
           "生成"
         ],
-        "lexicalSimilarity": 0.352,
-        "structuralBand": "disconnected",
-        "score": 0.579
-      },
-      {
-        "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b273d5dedf8a237fac9fe04",
-            "title": "時間的識別",
-            "updated": 1797733737
-          },
-          {
-            "id": "6b273e483b7963f685d8626f",
-            "title": "時間階層と知性の解説",
-            "updated": 1797733968
-          }
-        ],
-        "sharedTerms": [
-          "スケール",
-          "構成",
-          "経験",
-          "成立",
-          "存在",
-          "時間",
-          "異なる"
-        ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.353,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -791,7 +786,7 @@
           "秩序",
           "世界"
         ],
-        "lexicalSimilarity": 0.348,
+        "lexicalSimilarity": 0.349,
         "structuralBand": "disconnected",
         "score": 0.577
       },
@@ -837,9 +832,9 @@
           "言葉",
           "表現"
         ],
-        "lexicalSimilarity": 0.342,
+        "lexicalSimilarity": 0.343,
         "structuralBand": "disconnected",
-        "score": 0.572
+        "score": 0.573
       },
       {
         "id": "[\"6b136a944232de8ed2b3e73e\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
@@ -861,6 +856,29 @@
           "全体"
         ],
         "lexicalSimilarity": 0.494,
+        "structuralBand": "disconnected",
+        "score": 0.571
+      },
+      {
+        "id": "[\"6b1593daebce0af762889cf8\",\"6b2d9d78ad11c5b33b3885b9\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1593daebce0af762889cf8",
+            "title": "I'm with you",
+            "updated": 1796576261
+          },
+          {
+            "id": "6b2d9d78ad11c5b33b3885b9",
+            "title": "この夜、あるいは魔法",
+            "updated": 1798151641
+          }
+        ],
+        "sharedTerms": [
+          "i'm",
+          "you"
+        ],
+        "lexicalSimilarity": 0.341,
         "structuralBand": "disconnected",
         "score": 0.571
       },
@@ -906,32 +924,9 @@
           "因果",
           "物語"
         ],
-        "lexicalSimilarity": 0.336,
+        "lexicalSimilarity": 0.337,
         "structuralBand": "disconnected",
-        "score": 0.568
-      },
-      {
-        "id": "[\"6b1c51654c14a8619f7befa3\",\"6b275cc02ac7217bdf009598\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1c51654c14a8619f7befa3",
-            "title": "Rock on the rock",
-            "updated": 1797017976
-          },
-          {
-            "id": "6b275cc02ac7217bdf009598",
-            "title": "Hans Zimmer on Composing the Score for Dunkirk",
-            "updated": 1797741770
-          }
-        ],
-        "sharedTerms": [
-          "on",
-          "the"
-        ],
-        "lexicalSimilarity": 0.334,
-        "structuralBand": "disconnected",
-        "score": 0.567
+        "score": 0.569
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -957,6 +952,33 @@
         "score": 0.566
       },
       {
+        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b273e483b7963f685d8626f\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0b6a88e58bda03033b8cf0",
+            "title": "時間体験の設計パターン",
+            "updated": 1795911180
+          },
+          {
+            "id": "6b273e483b7963f685d8626f",
+            "title": "時間階層と知性の解説",
+            "updated": 1797733968
+          }
+        ],
+        "sharedTerms": [
+          "進行",
+          "内部",
+          "システム",
+          "変化",
+          "時間",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.33,
+        "structuralBand": "disconnected",
+        "score": 0.565
+      },
+      {
         "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b2a6a9554ae76a003b58936\"]",
         "type": "connection",
         "articles": [
@@ -980,31 +1002,27 @@
         "score": 0.565
       },
       {
-        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b273e483b7963f685d8626f\"]",
+        "id": "[\"6b1c51654c14a8619f7befa3\",\"6b275cc02ac7217bdf009598\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b0b6a88e58bda03033b8cf0",
-            "title": "時間体験の設計パターン",
-            "updated": 1795911180
+            "id": "6b1c51654c14a8619f7befa3",
+            "title": "Rock on the rock",
+            "updated": 1797017976
           },
           {
-            "id": "6b273e483b7963f685d8626f",
-            "title": "時間階層と知性の解説",
-            "updated": 1797733968
+            "id": "6b275cc02ac7217bdf009598",
+            "title": "Hans Zimmer on Composing the Score for Dunkirk",
+            "updated": 1797741770
           }
         ],
         "sharedTerms": [
-          "進行",
-          "内部",
-          "システム",
-          "変化",
-          "時間",
-          "異なる"
+          "on",
+          "the"
         ],
-        "lexicalSimilarity": 0.329,
+        "lexicalSimilarity": 0.33,
         "structuralBand": "disconnected",
-        "score": 0.564
+        "score": 0.565
       },
       {
         "id": "[\"6b26143b4bee3de90139b008\",\"6b2a634763c75a3922441a10\"]",
@@ -1025,9 +1043,9 @@
           "言葉",
           "表現"
         ],
-        "lexicalSimilarity": 0.329,
+        "lexicalSimilarity": 0.331,
         "structuralBand": "disconnected",
-        "score": 0.564
+        "score": 0.565
       },
       {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b285e77b1d61b83ad4f68c2\"]",
@@ -1049,9 +1067,9 @@
           "現在",
           "過去"
         ],
-        "lexicalSimilarity": 0.325,
+        "lexicalSimilarity": 0.326,
         "structuralBand": "disconnected",
-        "score": 0.561
+        "score": 0.562
       }
     ],
     "rediscovery": [],
@@ -1080,7 +1098,7 @@
         ],
         "lexicalSimilarity": 0.682,
         "structuralBand": "disconnected",
-        "score": 0.793
+        "score": 0.794
       },
       {
         "id": "[\"6b1599f5152af1d01a33040e\",\"6b23e980548bbba7a70e0f94\"]",
@@ -1124,7 +1142,7 @@
           "変換",
           "形式"
         ],
-        "lexicalSimilarity": 0.59,
+        "lexicalSimilarity": 0.589,
         "structuralBand": "disconnected",
         "score": 0.733
       },
@@ -1170,38 +1188,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.531,
+        "lexicalSimilarity": 0.529,
         "structuralBand": "disconnected",
-        "score": 0.695
-      },
-      {
-        "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b23c9277e2369c2169054c5",
-            "title": "Anab Jain『How Will We Live?』",
-            "updated": 1797508223
-          },
-          {
-            "id": "6b23c9d0c7851604ddf43796",
-            "title": "Superflux Lab『Uninvited Guests』（2015）",
-            "updated": 1797507572
-          }
-        ],
-        "sharedTerms": [
-          "thomas",
-          "スマート",
-          "デバイス",
-          "生活",
-          "利用",
-          "目的",
-          "評価",
-          "行動"
-        ],
-        "lexicalSimilarity": 0.525,
-        "structuralBand": "disconnected",
-        "score": 0.691
+        "score": 0.694
       },
       {
         "id": "[\"6b2172f906bdb7c37affd46a\",\"6b284072008456d35d8c0ab6\"]",
@@ -1251,9 +1240,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.513,
+        "lexicalSimilarity": 0.512,
         "structuralBand": "disconnected",
-        "score": 0.684
+        "score": 0.683
       },
       {
         "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
@@ -1326,9 +1315,9 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.468,
+        "lexicalSimilarity": 0.465,
         "structuralBand": "disconnected",
-        "score": 0.654
+        "score": 0.652
       },
       {
         "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273dfdda33711a8d1a1b4d\"]",
@@ -1381,9 +1370,9 @@
           "内部",
           "関係"
         ],
-        "lexicalSimilarity": 0.399,
+        "lexicalSimilarity": 0.405,
         "structuralBand": "disconnected",
-        "score": 0.61
+        "score": 0.613
       },
       {
         "id": "[\"6b17ee7f383dcc8c2874e4ca\",\"6b278c2f192574eae9706077\"]",
@@ -1408,7 +1397,7 @@
           "言語",
           "関係"
         ],
-        "lexicalSimilarity": 0.394,
+        "lexicalSimilarity": 0.395,
         "structuralBand": "disconnected",
         "score": 0.606
       },
@@ -1433,7 +1422,7 @@
           "生成",
           "異なる"
         ],
-        "lexicalSimilarity": 0.389,
+        "lexicalSimilarity": 0.39,
         "structuralBand": "disconnected",
         "score": 0.603
       },
@@ -1485,7 +1474,7 @@
           "現実",
           "物語"
         ],
-        "lexicalSimilarity": 0.384,
+        "lexicalSimilarity": 0.385,
         "structuralBand": "disconnected",
         "score": 0.6
       },
@@ -1536,7 +1525,7 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.375,
+        "lexicalSimilarity": 0.376,
         "structuralBand": "disconnected",
         "score": 0.594
       },
@@ -1559,9 +1548,38 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.373,
+        "lexicalSimilarity": 0.371,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.591
+      },
+      {
+        "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b23c9277e2369c2169054c5",
+            "title": "Anab Jain『How Will We Live?』",
+            "updated": 1797508223
+          },
+          {
+            "id": "6b23c9d0c7851604ddf43796",
+            "title": "Superflux Lab『Uninvited Guests』（2015）",
+            "updated": 1797507572
+          }
+        ],
+        "sharedTerms": [
+          "thomas",
+          "スマート",
+          "デバイス",
+          "生活",
+          "利用",
+          "評価",
+          "目的",
+          "行動"
+        ],
+        "lexicalSimilarity": 0.524,
+        "structuralBand": "disconnected",
+        "score": 0.591
       },
       {
         "id": "[\"6b273d8186e331063b3eb83c\",\"6b2856e82a72fd5cd98c3fb9\"]",
@@ -1614,9 +1632,9 @@
           "経験",
           "認識"
         ],
-        "lexicalSimilarity": 0.366,
+        "lexicalSimilarity": 0.367,
         "structuralBand": "disconnected",
-        "score": 0.588
+        "score": 0.589
       },
       {
         "id": "[\"6b270009a5d8c2bd43127841\",\"6b270089a2d9e26aef67477a\"]",
@@ -1637,9 +1655,9 @@
           "能力",
           "生成"
         ],
-        "lexicalSimilarity": 0.366,
+        "lexicalSimilarity": 0.367,
         "structuralBand": "disconnected",
-        "score": 0.588
+        "score": 0.589
       },
       {
         "id": "[\"6b28589d47891b789e008898\",\"6b285e77b1d61b83ad4f68c2\"]",
@@ -1665,36 +1683,37 @@
           "時間",
           "認識"
         ],
-        "lexicalSimilarity": 0.364,
+        "lexicalSimilarity": 0.366,
         "structuralBand": "disconnected",
-        "score": 0.587
+        "score": 0.588
       },
       {
-        "id": "[\"6b23c6cfb929be0d70444a46\",\"6b23c78c9afc1f7560706f38\"]",
+        "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b23c6cfb929be0d70444a46",
-            "title": "動的な感情状態が、記憶のエピソード構造を形成する",
-            "updated": 1797506789
+            "id": "6b273d5dedf8a237fac9fe04",
+            "title": "時間的識別",
+            "updated": 1797733737
           },
           {
-            "id": "6b23c78c9afc1f7560706f38",
-            "title": "感情と出来事の距離",
-            "updated": 1797506965
+            "id": "6b273e483b7963f685d8626f",
+            "title": "時間階層と知性の解説",
+            "updated": 1797733968
           }
         ],
         "sharedTerms": [
-          "距離",
-          "出来事",
-          "感情",
-          "記憶",
+          "スケール",
+          "構成",
           "経験",
-          "変化"
+          "成立",
+          "存在",
+          "時間",
+          "異なる"
         ],
-        "lexicalSimilarity": 0.355,
+        "lexicalSimilarity": 0.354,
         "structuralBand": "disconnected",
-        "score": 0.581
+        "score": 0.58
       },
       {
         "id": "[\"6b1362e1cec12f1459717c6f\",\"6b285c84a99bc281778fdd1d\"]",
@@ -1716,7 +1735,7 @@
           "状態",
           "認識"
         ],
-        "lexicalSimilarity": 0.353,
+        "lexicalSimilarity": 0.352,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -1744,35 +1763,7 @@
           "変化",
           "生成"
         ],
-        "lexicalSimilarity": 0.352,
-        "structuralBand": "disconnected",
-        "score": 0.579
-      },
-      {
-        "id": "[\"6b273d5dedf8a237fac9fe04\",\"6b273e483b7963f685d8626f\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b273d5dedf8a237fac9fe04",
-            "title": "時間的識別",
-            "updated": 1797733737
-          },
-          {
-            "id": "6b273e483b7963f685d8626f",
-            "title": "時間階層と知性の解説",
-            "updated": 1797733968
-          }
-        ],
-        "sharedTerms": [
-          "スケール",
-          "構成",
-          "経験",
-          "成立",
-          "存在",
-          "時間",
-          "異なる"
-        ],
-        "lexicalSimilarity": 0.352,
+        "lexicalSimilarity": 0.353,
         "structuralBand": "disconnected",
         "score": 0.579
       },
@@ -1795,7 +1786,7 @@
           "秩序",
           "世界"
         ],
-        "lexicalSimilarity": 0.348,
+        "lexicalSimilarity": 0.349,
         "structuralBand": "disconnected",
         "score": 0.577
       },
@@ -1821,6 +1812,29 @@
         "lexicalSimilarity": 0.503,
         "structuralBand": "disconnected",
         "score": 0.577
+      },
+      {
+        "id": "[\"6b2622b6611aa2417c0bed41\",\"6b2a634763c75a3922441a10\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2622b6611aa2417c0bed41",
+            "title": "現代詩の歴史解説",
+            "updated": 1797661429
+          },
+          {
+            "id": "6b2a634763c75a3922441a10",
+            "title": "言葉による表現とは",
+            "updated": 1797940185
+          }
+        ],
+        "sharedTerms": [
+          "言葉",
+          "表現"
+        ],
+        "lexicalSimilarity": 0.343,
+        "structuralBand": "disconnected",
+        "score": 0.573
       }
     ]
   },
@@ -2046,6 +2060,10 @@
       "title": "原理と現象が逆転"
     },
     {
+      "source": "6b159748d697715e1730c72f",
+      "title": "山戸語録"
+    },
+    {
       "source": "6b15a657358dabcafbc6db9d",
       "title": "221"
     },
@@ -2190,6 +2208,10 @@
       "title": "I(E;S)-\\beta I(S;T)\\right"
     },
     {
+      "source": "6b1cd22248c1d2eb364dfdc7",
+      "title": "山戸語録"
+    },
+    {
       "source": "6b1de1149d8303bed46baa53",
       "title": "行動誘発型の知識メディア"
     },
@@ -2216,14 +2238,6 @@
     {
       "source": "6b1e2550cd89296fb2ac111b",
       "title": "分人"
-    },
-    {
-      "source": "6b1e70780d52f93073f827ad",
-      "title": "ミト"
-    },
-    {
-      "source": "6b1e8489dc94c56184412bf2",
-      "title": "愛についての証言"
     }
   ]
 }

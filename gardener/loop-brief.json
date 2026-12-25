@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798076146,
+  "sourceAsOf": 1798162139,
   "source": "editorial/seed-state.json",
   "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
   "contract": {
@@ -12,7 +12,7 @@
     "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
     "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
   },
-  "totalLoops": 51,
+  "totalLoops": 52,
   "loops": [
     {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
@@ -217,6 +217,121 @@
               "id": "seed-9ed6c17f6957f4880236d6c1444f6e39",
               "kind": "unclassified",
               "text": "保存された記憶の断片から、もはや完全には到達できない過去を再構成しようとする、その都度の試みにおいて質感が生成されている、という仮説である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b127104992fa010722c7afb\",\"6b278c2f192574eae9706077\"]",
+      "binding": "707803ea3daccebd4025a1ba574e4fe78a1104e36c46e833a8db27543bffbc90",
+      "kind": "tangled",
+      "steps": [
+        {
+          "from": "6b127104992fa010722c7afb",
+          "to": "6b278c2f192574eae9706077",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b278c2f192574eae9706077",
+          "to": "6b127104992fa010722c7afb",
+          "layers": [
+            "specialization"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b127104992fa010722c7afb",
+          "title": "敷衍",
+          "seeds": [
+            {
+              "id": "seed-6a602efaa92e662e781538906c1df259",
+              "kind": "analogy",
+              "text": "抽象化が思考を上に、具体化が思考を下に移動させる操作だとすれば、敷衍は思考の適用範囲を横に広げる操作として捉えられる。"
+            },
+            {
+              "id": "seed-4d074820a47b732f56d5954254cadb17",
+              "kind": "unclassified",
+              "text": "ある考えや言葉の意味を押し広げ、詳しく説明したり、別の領域に展開したりすること。"
+            },
+            {
+              "id": "seed-30364660ee955441c69af7d22288c319",
+              "kind": "unclassified",
+              "text": "要約は知識の圧縮であり、敷衍は知識の展開である。"
+            },
+            {
+              "id": "seed-a1e40b30d0e920465877edb2424414de",
+              "kind": "unclassified",
+              "text": "優れた敷衍は、元の命題を繰り返すことなく、その命題だけを読んでいたときには見えなかった認識を生み出す。"
+            }
+          ]
+        },
+        {
+          "id": "6b278c2f192574eae9706077",
+          "title": "言語類型の敷衍",
+          "seeds": [
+            {
+              "id": "seed-bcbb0d345f94f8baff8b550484d684fe",
+              "kind": "inversion",
+              "text": "ここでは言語類型を厳密に移植するのではなく、役割の符号化方式として抽象化している。"
+            },
+            {
+              "id": "seed-c34d5b6906a642ec1c72ed49b3fd0bd3",
+              "kind": "unclassified",
+              "text": "UIは、言語と同様に文法を持つ。"
+            },
+            {
+              "id": "seed-761ab19e0781821a9af0f6c131026c25",
+              "kind": "unclassified",
+              "text": "カンバンは孤立型、タグ管理は膠着型、形態変化による状態表現は屈折型の文法を持つと考えられる。"
+            },
+            {
+              "id": "seed-0c2a5cec31ba11ac00ba5fe84bcaed32",
+              "kind": "unclassified",
+              "text": "この区別を使うと、人材育成と組織再編の違いを説明できる。"
+            },
+            {
+              "id": "seed-4bdc9bfe3a8cf5a7be40b488b2c41077",
+              "kind": "unclassified",
+              "text": "人を変化させなくても、配置を変えるだけで異なる機能を発揮させられる。"
+            },
+            {
+              "id": "seed-8d88e0c1be7a51919beac009ca0b687a",
+              "kind": "unclassified",
+              "text": "孤立型の組織設計である。"
+            },
+            {
+              "id": "seed-e3487e9eebd5b2a325b3f0b00be3fd12",
+              "kind": "unclassified",
+              "text": "特に面白いのは、認識を変容させる三つの方法として扱うことだと思う。"
+            },
+            {
+              "id": "seed-723704f1146c56aa490e8aa1162f0d40",
+              "kind": "unclassified",
+              "text": "の星座UIは、孤立型の認識変容装置といえる。"
+            },
+            {
+              "id": "seed-17b955ae3e3c14f52f6f15fedc9d52ea",
+              "kind": "unclassified",
+              "text": "記事の内容には一切手を加えない。"
+            },
+            {
+              "id": "seed-1b767394754ce0f57999120e7661eb4e",
+              "kind": "unclassified",
+              "text": "それでも記事間の関係を変更することで、それぞれの記事が果たす認識上の役割が変化する。"
+            },
+            {
+              "id": "seed-c16fab029bf8ccb6c793937893f0e432",
+              "kind": "unclassified",
+              "text": "情報を増やさず、知識を変化させることができる。"
+            },
+            {
+              "id": "seed-0bba5ce59db865c2a96499d678e16ac5",
+              "kind": "unclassified",
+              "text": "さらに抽象化すると、三類型の違いは、役割を決定する情報の所在にある。"
             }
           ]
         }
@@ -2905,7 +3020,7 @@
     },
     {
       "loop": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
-      "binding": "be0d65538b4404eaf0b3a9745028ad2bf1ddfcda7f7dc94674c59b6b9581e5bb",
+      "binding": "c4535b43b09ed6ca77e5748a6578ff2f02fe8a13c383d1c51b95f59d1564f0f9",
       "kind": "reference",
       "steps": [
         {
@@ -4066,95 +4181,6 @@
               "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
               "kind": "unclassified",
               "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\",\"6b19db47d291f8ad59829028\"]",
-      "binding": "a1b76e535c8e77112e1789b59be3093fea26cdcbeefaf43d8694bdc4bc310c0a",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19db47d291f8ad59829028",
-          "layers": [
-            "reference",
-            "specialization"
-          ]
-        },
-        {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b19db388bd1b18dfa1e8795",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "seeds": [
-            {
-              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
-              "kind": "unclassified",
-              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
-            },
-            {
-              "id": "seed-505d1685dfd8a151d518daba5d929626",
-              "kind": "unclassified",
-              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
-            },
-            {
-              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
-              "kind": "unclassified",
-              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
-            },
-            {
-              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
-              "kind": "unclassified",
-              "text": "受け手の後続作業が開始されない。"
-            },
-            {
-              "id": "seed-28091cfc604881d588db6507be4f9bb0",
-              "kind": "unclassified",
-              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
-            }
-          ]
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "seeds": [
-            {
-              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
-              "kind": "unclassified",
-              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
-            }
-          ]
-        },
-        {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "seeds": [
-            {
-              "id": "seed-3350571a910827b303bf67b0dc417676",
-              "kind": "definition",
-              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         }
