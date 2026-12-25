@@ -126,7 +126,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
   }
   // The galaxies are rebuilt whole from the identifiers in the rail index and the cited lines.
-  const galaxy=buildGalaxy(rail,connections);
+  const galaxy=buildGalaxy(rail,connections,{created:new Map(pages.map(p=>[p.id,p.created])),updated:new Map(pages.map(p=>[p.id,p.updated]))});
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
   const result={state,shelf,connections,landscape,rail,strata,figures,galaxy,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
