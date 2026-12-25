@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
-const expected=['shidoku','rail','map','strata','zukan','wandering','rain','ripple','shoreline','sky','fog','garden','shoka','trail','islands','discovery','observe'];
+const expected=['shidoku','rail','map','strata','zukan','wandering','rain','ripple','shoreline','sky','galaxy','fog','garden','shoka','trail','islands','discovery','observe'];
 const get=id=>EXPERIENCES.find(e=>e.id===id);
 test('registry owns exact public routes, labels, aliases, retry policy and generated static markup',()=>{
   assert.deepEqual(EXPERIENCES.map(e=>e.id),expected);
@@ -26,6 +26,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.equal(get('wandering').data,get('shoreline').data);
   assert.equal(get('sky').data,get('shidoku').data);assert.equal(get('fog').data,get('shidoku').data);
   assert.equal(get('map').data,get('rain').data);assert.deepEqual([...get('rail').data.sources],['railway','shelf','catalog']);
+  assert.deepEqual([...get('galaxy').data.sources],['galaxy','shelf','catalog']);assert.equal(get('galaxy').environment,'night');
   assert.deepEqual([...get('strata').data.sources],['shelf','railway','strata','catalog']);assert.equal(get('strata').environment,'day');
   assert.deepEqual([...get('zukan').data.sources],['shelf','catalog','railway','strata','figures']);assert.equal(get('zukan').environment,'day');
   assert.deepEqual([...get('garden').data.sources],['landscape','strata']);assert.equal(get('garden').environment,'shared');
@@ -74,7 +75,7 @@ test('module errors require a fresh document while data failures retain existing
 test('diurnal navigation is a partition with shared reading and independent appearance',async()=>{
   const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
   assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','strata','zukan','garden','shoka','trail','islands','discovery','observe']);
-  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','shoreline','sky','fog','garden']);
+  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','shoreline','sky','galaxy','fog','garden']);
   assert.equal(environmentFor(get('shoreline'),'day'),'night');
   assert.equal(environmentFor(get('map'),'night'),'day');
   assert.equal(environmentFor(get('shidoku'),'night'),'night');

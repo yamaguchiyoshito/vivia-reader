@@ -11,6 +11,7 @@ import {buildShelf} from './build-shelf.mjs';
 import {buildConnections} from './build-connections.mjs';
 import {buildLandscape} from './build-landscape.mjs';
 import {appendRailHistory,railSummary} from './build-rail-history.mjs';
+import {buildGalaxy,validGalaxy} from './build-galaxy.mjs';
 import {articleFacts,previewFacts,validStrata,STRATA_VERSION} from '../apps/reader/src/experiences/strata/model.js';
 import {buildFigures,validFigures} from '../apps/reader/src/experiences/zukan/model.js';
 
@@ -124,8 +125,10 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     const body=articleBody(list.get(id).title,fetched.get(id));
     if(body.lines[0]?.trim()===body.title.trim()){bodies[id]=body;articles.refreshed++}else articles.titleLineMismatch++;
   }
+  // The galaxies are rebuilt whole from the identifiers in the rail index and the cited lines.
+  const galaxy=buildGalaxy(rail,connections);
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,rail,strata,figures,history,railHistory,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,strata,figures,galaxy,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
@@ -133,10 +136,11 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     landscape:{pages:landscape.pages.length,mapped:landscape.mappedCount,topics:landscape.tags.length,islands:landscape.groups.length,
       recorded:history!==previous.history},
     rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0),recorded:railHistory!==previous.railHistory},
+    galaxy:{days:galaxy.days.length,stars:galaxy.stars.length,lines:galaxy.lines.length},
     strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},figures:Object.keys(figures.images).length,articles}};
 }
 
-export function validateLibrary({shelf,connections,landscape,rail,strata,figures,articles},catalog){
+export function validateLibrary({shelf,connections,landscape,rail,strata,figures,galaxy,articles},catalog){
   const ids=new Set(shelf.map(book=>book.id));
   if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
   for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
@@ -148,6 +152,7 @@ export function validateLibrary({shelf,connections,landscape,rail,strata,figures
      !Array.isArray(page.links)||page.links.some(link=>typeof link!=='string')))throw Error('Invalid rail index');
   if(strata!==undefined&&(!validStrata(strata)||Object.keys(strata.facts).some(id=>!ids.has(id))))throw Error('Invalid strata facts');
   if(figures!==undefined&&(!validFigures(figures)||Object.keys(figures.images).some(id=>!ids.has(id))))throw Error('Invalid figures');
+  if(galaxy!==undefined&&(!validGalaxy(galaxy)||galaxy.stars.some(star=>!ids.has(star[0]))))throw Error('Invalid galaxy');
   const count=landscape.pages.length,tags=landscape.tags.length,used=landscape.groups.flat().sort((a,b)=>a-b);
   if(!count||landscape.tags.some(tag=>!tag.ids.length||tag.ids.some(i=>!Number.isInteger(i)||i<0||i>=count))||
      used.length!==tags||used.some((value,i)=>value!==i)||landscape.branches.length!==landscape.groups.length)throw Error('Invalid landscape');
@@ -166,8 +171,8 @@ export function readPrevious(root){
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,history,railHistory,articles}){
-  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,galaxy,history,railHistory,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),...(galaxy?{'data/galaxy.json':galaxy}:{}),
     'editorial/library-state.json':state,'editorial/landscape-history.json':history,'editorial/railway-history.json':railHistory,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));

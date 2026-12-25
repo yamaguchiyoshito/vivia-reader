@@ -36,12 +36,14 @@ const strata=plan(strataSources,async(ctx,signal)=>{
   const [books,rail,index,catalog]=data;
   return {records:model.strataRecords(books,rail,index),reviewed:new Set(catalog.map(page=>page.id))};
 });
+// 図鑑's model also reads stored excerpts for 銀河; it is imported from one place.
+const zukanModel=()=>import('../experiences/zukan/model.js?v=zukan1');
 // 図鑑 shows every shelf page as a card. Links, update times and images only add to the cards:
 // without them the titles and excerpts are still shown.
 const zukanSources=['shelf','catalog','railway','strata','figures'];
 const zukan=plan(zukanSources,async(ctx,signal)=>{
   const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
-  const [model,books,catalog,rail,facts,figures]=await Promise.all([loadModule(()=>import('../experiences/zukan/model.js?v=zukan1')),
+  const [model,books,catalog,rail,facts,figures]=await Promise.all([loadModule(zukanModel),
     ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('railway'),optional('strata'),optional('figures')]);
   return {records:model.zukanRecords(books,rail,facts,figures),reviewed:new Set(catalog.map(page=>page.id))};
 });
@@ -52,6 +54,15 @@ const garden=plan(gardenSources,async(ctx,signal)=>{
   const [landscape,index]=await Promise.all([ctx.snapshot('landscape',signal),
     ctx.snapshot('strata',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
   return {landscape,facts:index?.facts??null};
+});
+// 銀河 draws every page and link with the day they appeared. Excerpts only add to a chosen star:
+// without the shelf the field is still drawn.
+const galaxySources=['galaxy','shelf','catalog'];
+const galaxy=plan(galaxySources,async(ctx,signal)=>{
+  const [model,words,data,books,catalog]=await Promise.all([loadModule(()=>import('../experiences/galaxy/model.js?v=galaxy1')),
+    loadModule(zukanModel),ctx.snapshot('galaxy',signal),
+    ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null}),ctx.snapshot('catalog',signal)]);
+  return model.galaxyModel(data,books,new Set(catalog.map(page=>page.id)),words.tidyExcerpt);
 });
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
@@ -97,6 +108,8 @@ export const EXPERIENCES=freeze([
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky11'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
+  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy1'),galaxy,
+    (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden1'),garden,
