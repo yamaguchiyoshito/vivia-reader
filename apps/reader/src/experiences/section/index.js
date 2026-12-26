@@ -1,9 +1,9 @@
-// 坑 (prototype): the ground cut open and looked into (DESIGN.md, 坑). The model sets the shafts
+// 断面 (prototype): the ground cut open and looked into (DESIGN.md, 断面). The model sets the shafts
 // and the boxes; this module draws them from one camera, near or far, with the same geometry.
 // Far, a box is only light and dark. Near, its back wall carries the page's first words or its picture.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture} from './model.js?v=section1';
+import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture,nearPoint} from './model.js?v=section1';
 
 const PAPER=[245,245,237],INK=[38,61,48],RULE=[70,90,75],MID=[132,152,137],PALE=[185,200,174];
 // Cream for a lit box. Gold is kept for candidates and is not used.
@@ -36,7 +36,7 @@ function drawSection(g,M,view,T,phase,pictures,serif){
   const hits=[];
   // Soil, darker with depth, and the sky above the ground line.
   const soil=g.createLinearGradient(0,ty(ground),0,ty(H));
-  soil.addColorStop(0,css3(mix(SOIL,PALE,.06)));soil.addColorStop(1,css3(mix(SOIL,DEEP,.35)));
+  soil.addColorStop(0,css3(mix(SOIL,MID,.3)));soil.addColorStop(.5,css3(mix(SOIL,MID,.14)));soil.addColorStop(1,css3(mix(SOIL,DEEP,.12)));
   g.fillStyle=soil;g.fillRect(0,0,SW,SH);
   g.imageSmoothingEnabled=true;g.drawImage(M.mottle,tx(0),ty(0),W*k,H*k);
   const sky=mix(PAPER,mix(MID,PAPER,.5),.1);
@@ -50,14 +50,14 @@ function drawSection(g,M,view,T,phase,pictures,serif){
     const xl=Math.min(...segs.map(s=>s[1])),xr=Math.max(...segs.map(s=>s[2]));
     if(!seen(xl-80,well.y0,xr,well.y1))continue;
     const dep=Math.min(well.w*.55+4,30),ddx=DIR[0]*dep*k,ddy=DIR[1]*dep*k;
-    const light=y=>(Math.max(0,1-(.03+Math.pow(Math.max(0,y-well.y0)/(well.y1-well.y0),.55)*1.02))+.06)*of;
-    const wall=(li,f=1)=>mix(DEEP,mix(PALE,WARM,.35),(.06+li*.6)*f);
+    const light=y=>(Math.max(0,1-(.02+Math.pow(Math.max(0,y-well.y0)/(well.y1-well.y0),.7)*1.0))+.07)*of;
+    const wall=(li,f=1)=>mix(mix(DEEP,SOIL,.5),mix(PALE,WARM,.4),(.08+li*.8)*f);
     g.save();g.beginPath();
     segs.forEach(([sy,l,r],i)=>g.rect(tx(l),ty(sy),tx(r)-tx(l),ty(ys[i+1])-ty(sy)+1));
     g.clip();
     rect(tx(xl)-2,ty(well.y0)-2,tx(xr)+2,ty(well.y1)+2,DEEP);
     const bands=(i,each)=>{const ya=ys[i],yb=ys[i+1],n=Math.max(1,Math.floor((yb-ya)*k/14));for(let j=0;j<n;j++)each(ya+(yb-ya)*j/n,ya+(yb-ya)*(j+1)/n)};
-    segs.forEach(([,l,r],i)=>bands(i,(y0,y1)=>rect(tx(l)+ddx-2,ty(y0)+ddy,tx(r)+ddx,ty(y1)+ddy+1,mix(DEEP,PAPER,light((y0+y1)/2)*.3))));
+    segs.forEach(([,l,r],i)=>bands(i,(y0,y1)=>rect(tx(l)+ddx-2,ty(y0)+ddy,tx(r)+ddx,ty(y1)+ddy+1,mix(mix(DEEP,SOIL,.4),PAPER,light((y0+y1)/2)*.46))));
     segs.forEach(([,,r],i)=>{
       bands(i,(y0,y1)=>{
         const li=light((y0+y1)/2),X=tx(r),A=ty(y0),B=ty(y1)+1;
@@ -74,7 +74,16 @@ function drawSection(g,M,view,T,phase,pictures,serif){
     g.drawImage(well.texture,tx(xl-85),ty(well.y0-8),(xr-xl+90)*k,(well.y1-well.y0+16)*k);
     // The word, cut into the back wall. Far away it is not there; it comes up as the view nears.
     const wide=(segs[0][2]-segs[0][1])*k,fade=clamp((z-1.5)/2);
-    if(wide>=30*view.ratio&&fade>0){
+    if(word.i===view.word&&fade>0){
+      // The chosen word is read whole: it is cut where the view stands, on the part of the back wall that shows.
+      const s=M.segAt(well,clamp(cy,well.y0,well.y1-1)),xa=Math.max(0,tx(s[1])),xb=Math.min(SW,tx(s[2])+ddx),n=[...word.name].length;
+      const size=Math.min((xb-xa)*.6,120*view.ratio,SH*.7/n/1.12),x=(xa+xb)/2,top=clamp(SH/2-n*size*1.12/2,ty(well.y0)+size*.3,Math.max(ty(well.y0)+size*.3,ty(well.y1)-n*size*1.12)),li=light(cy),off=Math.max(1,size*.04);
+      g.font='500 '+size+'px '+serif;g.textAlign='center';g.textBaseline='top';
+      [...word.name].forEach((ch,m)=>{
+        g.fillStyle=css3(li>.3?mix(DEEP,PAPER,li*.3+.12*fade):DEEP);g.fillText(ch,x+off,top+m*size*1.12+off);
+        g.fillStyle=css3(li>.3?mix(DEEP,PAPER,li*.3*(1-.7*fade)):mix(DEEP,PALE,.2+.4*fade));g.fillText(ch,x,top+m*size*1.12);
+      });
+    }else if(wide>=30*view.ratio&&fade>0&&view.word<0){
       const size=Math.min(wide*.5,110*view.ratio);
       g.font='500 '+size+'px '+serif;g.textAlign='center';g.textBaseline='top';
       for(let yy=well.y0+16;yy+word.name.length*size*1.1/k<well.y1-20;yy+=300){
@@ -147,7 +156,7 @@ function drawSection(g,M,view,T,phase,pictures,serif){
     let shell=mix(mix(fresh,old,.1+.82*worn),SOIL,.4*far+.2*kd);
     let back=mix(mix(mix(MID,PALE,.35+.25*h),SOIL,.3+.34*worn+.16*kd),SOIL,.45*far);
     back=mix(mix(back,PALE,.45*reach),WARM,dark?0:glowing*(.9-.3*far));
-    if(dark){shell=mix(shell,SOIL,.72);back=mix(mix(back,SOIL,.62),DEEP,.25)}
+    if(dark){shell=mix(shell,SOIL,.6);back=mix(mix(back,SOIL,.5),DEEP,.12)}
     const u=k/7,detail=sw>=44*view.ratio,gap=detail?(4.5-3.2*worn)*u:Math.max(1,.18*k);
     if(glowing>.05&&!dark&&!hang){g.save();g.shadowColor=css3(WARM,.5*glowing);g.shadowBlur=1.6*k;rect(X0,Y0,X1,Y1,WARM,.25*glowing);g.restore()}
     if(!hang)rect(X0-.12*k,Y0-.12*k,X1+.12*k,Y1+.12*k,DEEP);
@@ -171,7 +180,7 @@ function drawSection(g,M,view,T,phase,pictures,serif){
         g.restore();
       }else if(words){
         const size=Math.max(6*view.ratio,Math.min(bh*.2,12*u)),per=Math.max(4,Math.floor((bw-5*u)/size)),lines=Math.min(3,Math.max(1,Math.floor((bh-4*u)/(size*1.55))));
-        g.font=size+'px '+serif;g.textAlign='left';g.textBaseline='top';g.fillStyle=css3(mix(back,DEEP,dark?.45:.68));
+        g.font=size+'px '+serif;g.textAlign='left';g.textBaseline='top';g.fillStyle=css3(mix(back,dark?PALE:DEEP,dark?.42:.68));
         for(let n=0;n<Math.min(lines,Math.ceil(words.length/per));n++){
           let line=words.slice(n*per,(n+1)*per);
           if(n===lines-1&&words.length>(n+1)*per)line=line.slice(0,-1)+'…';
@@ -211,7 +220,7 @@ function drawSection(g,M,view,T,phase,pictures,serif){
   };
   // Between the boxes is not soil: the frame that holds them.
   const frame=(x0,y0,x1,y1,j,far)=>{
-    const c=mix(mix(SOIL,RULE,.22+.14*((j*40503)%100/100)),DEEP,.25*depthOf(y0)+.3*far);
+    const c=mix(mix(SOIL,RULE,.42+.16*((j*40503)%100/100)),DEEP,.18*depthOf(y0)+.2*far);
     rect(tx(x0-2.6),ty(y0-2.2),tx(x1+2.6),ty(y1+2.4),c);rect(tx(x0-2.6),ty(y1+1.6),tx(x1+2.6),ty(y1+2.4),mix(c,DEEP,.45));
   };
   const shown=room=>M.created[room.page]<=T&&seen(room.x0-4,room.y0-4,room.x1+4,room.y1+4);
@@ -271,7 +280,7 @@ const css=`
 // M: the model (sectionModel). now is in milliseconds.
 export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView,{W,H}=FRAME;
-  const host=doc.createElement('section');host.id='vivia-section';host.setAttribute('aria-label','坑');
+  const host=doc.createElement('section');host.id='vivia-section';host.setAttribute('aria-label','断面');
   const root=host.attachShadow({mode:'open'});panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const wrap=el('section','section'),head=el('header','section-head'),say=el('p'),info=el('button','section-info'),back=el('button','section-back');
@@ -279,7 +288,7 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');legend.hidden=true;legend.setAttribute('aria-label','凡例');back.hidden=true;
   info.type=back.type='button';info.innerHTML=INFO;back.innerHTML=BACK;
   info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');back.setAttribute('aria-label','全体にもどる');
-  stage.append(canvas,marks,card,legend);head.append(el('h2','','坑'),say,back,info);wrap.append(head,stage);root.replaceChildren(el('style','',css),wrap);
+  stage.append(canvas,marks,card,legend);head.append(el('h2','','断面'),say,back,info);wrap.append(head,stage);root.replaceChildren(el('style','',css),wrap);
   legend.replaceChildren(...[
     ['井戸','地図の話題の言葉です。幅と深さは、その言葉を使った日の数。最後に使ってから7日で口が閉じます。'],
     ['井戸に出た部屋','言葉を使った日ごとの束です。上が新しい日で、数と張り出しはその日のページの数。'],
@@ -297,16 +306,18 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   M.mottle=texture(doc,5,64,40);
   for(const well of M.wells)well.texture=texture(doc,well.word.i+11,Math.max(8,Math.min(400,Math.round((well.w+110)/.7))),Math.max(4,Math.round((well.y1-well.y0+16)/6)));
   const pictures=new Map(),asked=new Set();
-  const newest=M.rooms[M.newest],firstNear=newest?{x:(newest.x0+newest.x1)/2*.6+M.centreAt(M.wellOf.get(newest.word),newest.y0)*.4,y:(newest.y0+newest.y1)/2+6}:{x:W/2,y:H/2};
+  const newest=M.rooms[M.newest];
   // s: 1 is the whole section, 0 is near. phase: the newest box on its way down (1 is in place).
-  let narrow=null,near=firstNear,s=1,phase=1,motion=null,raf=0,chosen=null,word=null,hits=[],geometry=null;
+  let narrow=null,near={x:W/2,y:H/2},s=1,phase=1,motion=null,raf=0,chosen=null,word=null,hits=[],geometry=null;
   const settled=()=>!motion;
+  // The near view in the units of the frame: the whole height over the zoom, and as wide as the stage.
+  const nearSize=()=>{const box=stage.getBoundingClientRect(),vh=H/NEAR_ZOOM;return [box.height?Math.min(W,vh*box.width/box.height):W/NEAR_ZOOM,vh]};
   function geometryNow(){
     const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1),SW=Math.round(box.width*ratio),SH=Math.round(box.height*ratio);
     // The whole height is always in view when far; a narrow screen sees a part of the width, round the most used word.
     const span=W*SH/H>SW?SW/(SH/H):W,far={x:clamp(M.wells.length?M.wellOf.get(M.big[0]).cx:W/2,span/2,W-span/2),y:H/2};
     const {z,cx,cy}=camera(s,near,far,NEAR_ZOOM);
-    return {box,ratio,SW,SH,z,cx,cy,k:z*SH/H};
+    return {box,ratio,SW,SH,z,cx,cy,k:z*SH/H,word:word?.i??-1};
   }
   function paint(){
     const G=geometryNow();if(!G.box.width)return;
@@ -320,6 +331,7 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
       if(!url||asked.has(url)||(room.x1-room.x0)*G.k<44*G.ratio)continue;
       asked.add(url);const image=new view.Image();image.decoding='async';image.referrerPolicy='no-referrer';
       image.addEventListener('load',()=>{pictures.set(url,image);if(settled()&&!signal?.aborted)paint()},{once:true});
+      image.addEventListener('error',()=>pictures.set(url,null),{once:true});
       image.src=smallPicture(url);
     }
     if(settled())mark();
@@ -377,18 +389,17 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   }
   const travel=(to,seconds)=>{const from=s;move(t=>{const p=clamp(t/seconds);s=from+(to-from)*ease(p);return p>=1})};
   function enter(well){
-    // Go to the newest box of that word; with none set, to the middle of the shaft.
-    const rooms=M.rooms.filter(room=>M.words[well.word.i].ids.includes(room.page)&&room.word===well.word.i);
-    const room=rooms.sort((a,b)=>M.created[b.page]-M.created[a.page])[0];
-    near=room?{x:(room.x0+room.x1)/2*.6+M.centreAt(well,room.y0)*.4,y:(room.y0+room.y1)/2+6}:{x:well.cx,y:(well.y0+well.y1)/2};
+    // Stand where that shaft is alone at one edge and the rooms fill the rest.
+    near=nearPoint(M,well,...nearSize());
     word=well.word;chosen=null;showLegend(false);travel(0,1.4);
   }
-  const leave=()=>{chosen=null;travel(1,1.4)};
+  const leave=()=>{chosen=null;const from=s;move(t=>{const p=clamp(t/1.4);s=from+(1-from)*ease(p);if(p>=1)word=null;return p>=1})};
   // The first time, with motion allowed: the newest box comes down and lights, and the view draws back to the whole.
   function arrive(){
     if(!newest||!canMove())return;
+    const well=M.wellOf.get(newest.word);near=nearPoint(M,well,...nearSize(),newest);word=well.word;
     s=0;phase=0;
-    move(t=>{phase=clamp(t/4.5);s=ease(clamp((t-5.3)/5));return t>=10.3});
+    move(t=>{phase=clamp(t/4.5);s=ease(clamp((t-5.3)/5));if(t>=10.3)word=null;return t>=10.3});
   }
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen!==null){chosen=null;mark()}};
   marks.addEventListener('click',event=>{

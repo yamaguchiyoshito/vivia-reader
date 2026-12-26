@@ -322,7 +322,7 @@ try{
       console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
     }finally{await page.close()}
   }
-  // 坑 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
+  // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
     try{

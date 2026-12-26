@@ -1,4 +1,4 @@
-// 坑 (prototype): the ground cut open (DESIGN.md, 坑). A shaft is a map topic — a word that is
+// 断面 (prototype): the ground cut open (DESIGN.md, 断面). A shaft is a map topic — a word that is
 // used again and again while the pages change. A box is a page, set beside the shaft of its word.
 // Pure: the same input gives the same section, and nothing here touches the document.
 
@@ -175,6 +175,30 @@ export function sectionModel(landscape,books,railway,facts){
   const inbound=new Map();
   if(Array.isArray(railway))for(const page of railway)for(const key of new Set((page.links??[]).map(linkKey)))inbound.set(key,(inbound.get(key)??0)+1);
   return {frame:FRAME,pages,created,updated,words,wells,rooms,holes,loose,surface,newest,first,last,big,inbound,segAt,centreAt};
+}
+// Where to stand near a shaft: the shaft alone at one edge of the view, and as much of the view as
+// can be filled with rooms. vw and vh are the size of the near view in the units of the frame.
+// must: a room that has to be in the view together with the middle of its shaft (the box that comes down).
+export function nearPoint(model,well,vw,vh,must=null){
+  const {W,H}=FRAME,all=[...model.rooms.map(room=>[room,room.word===well.word.i?1.2:1]),...model.loose.map(room=>[room,.6])];
+  let best=null;
+  for(let y=Math.max(well.y0+vh*.42,vh/2);y<=Math.max(well.y0+vh*.42,Math.min(well.y1,H)-vh*.3);y+=6)for(const side of [1,-1]){
+    const s=model.segAt(well,Math.min(y,well.y1-1)),shown=Math.min(s[2]-s[1]+6,vw*(vw<vh?.34:.22));
+    const x0=Math.max(0,Math.min(W-vw,side>0?s[2]+3-shown:s[1]-3+shown-vw)),x1=x0+vw,y0=y-vh/2,y1=y+vh/2;
+    if(must&&!(must.x0>=x0+2&&must.x1<=x1-2&&must.y0>=y0+vh*.12&&must.y1<=y1-vh*.12&&(s[1]+s[2])/2>x0+4&&(s[1]+s[2])/2<x1-4))continue;
+    let score=0;
+    for(const [room,weight] of all){
+      const w=Math.min(room.x1,x1)-Math.max(room.x0,x0),h=Math.min(room.y1,y1)-Math.max(room.y0,y0);
+      if(w>0&&h>0)score+=w*h*weight;
+    }
+    for(const other of model.wells){
+      if(other===well||other.y1<y0||other.y0>y1)continue;
+      const o=model.segAt(other,Math.max(other.y0,Math.min(y,other.y1-1))),w=Math.min(o[2],x1)-Math.max(o[1],x0);
+      if(w>0)score-=1.5*w*(Math.min(other.y1,y1)-Math.max(other.y0,y0));
+    }
+    if(!best||score>best.score)best={x:x0+vw/2,y,score};
+  }
+  return best?{x:best.x,y:best.y}:must?{x:Math.max(vw/2,Math.min(W-vw/2,((must.x0+must.x1)/2+model.centreAt(well,must.y0))/2)),y:(must.y0+must.y1)/2}:{x:well.cx,y:(well.y0+well.y1)/2};
 }
 // A page was mended when it was changed on a later day than the day it was written.
 export function mended(model,j,now){

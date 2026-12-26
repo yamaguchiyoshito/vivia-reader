@@ -80,7 +80,7 @@ const branches=plan(branchSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
 });
-// 坑 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
+// 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
 // its word. Links and update times only add the empty places and the patches: without them the
 // shafts and the boxes are still drawn.
 const sectionSources=['landscape','shelf','railway','strata'];
@@ -148,7 +148,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
-  experience('section','坑','day',()=>import('../experiences/section/index.js?v=section1'),section,
+  experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
