@@ -734,3 +734,20 @@ Reader-owned prototype; no VDS rule yet. It is the second view of the 異界 pac
 - **Head and legend.** One row (VDS-UIX-007). What a shaft, a box, a patch, an unlit room, a black place and the scenery are is said in the legend behind the icon.
 
 Observed at 1440 and 390px (Chromium, staged site, 2026-12-27): painted, a shaft leads near, a box names its page and links to the source, the legend opens, the view comes back. Not reviewed: Safari, Firefox, a real device, touch, a screen reader, a slow device, the pictures from their own host (they were seen only from a local copy, because this workspace's browser is refused), a library with few pages or no topics.
+
+## 街 (#cities) — one city for one way the pages hold together (day tab; the name 街 is provisional)
+
+Reader-owned; no VDS rule yet. A prototype on a draft branch. Nothing here is adopted.
+
+**Meaning.** Pages that link to each other form clusters: 55 of them hold 421 pages, and 981 pages belong to none. Each cluster is shown as one city, one at a time, and the shape of its links is the shape of the city. The traveller cannot choose the next city. The view shows that the same library holds together in different ways in different places.
+
+- CTY-001 **The shape is the rule.** A city has one of six forms, decided by its links alone: two houses (two pages); a ring (the pages point back at each other); a bowl (all point at one, or one points at all); a road (everything else: one road, or a road that forks); a city more pressed than built (more unwritten words than pages); a city whose ends are out of sight (40 pages or more). A cluster that fits none of the first five is a road, and the head says whether it forks.
+- CTY-002 **One sheet, one page.** A sheet, a house or a tower is a page. Tone is near and far, not data, and the legend says so.
+- CTY-003 **No drawn line.** An edge is the shadow one sheet casts on the next and a thin light on its rim. A word that is linked but not written, and a page of no city, is a pressing in the base paper: an inner shadow and a highlight, no outline.
+- CTY-004 **Each city keeps its own empty paper.** Two houses stand in a wide sheet; the ring floats; the bowl fills the frame; the long city crosses it as one folded strip and leaves the rest bare. The emptiness is part of the form and is not filled.
+- CTY-005 **One sentence, from the city.** The first plain sentence of one page's opening, unchanged, linking to the source. Quoted lines, tags and bare links are passed over; a city with none says nothing.
+- CTY-006 **The plain between.** After every fourth city the traveller stops on the plain: the pages of no city, pressed into the base paper. Only some are set down; the count is said in words. A few near ones carry their titles, and the touched one is pressed deeper so it can be read.
+- CTY-007 **Leaving is the sheets leaving.** The nearest sheet goes first, the plain shows, the next city's sheets come in from the farthest. In the long city one fold is turned at a time and windows can be read only on the face the traveller is at. With reduced motion, a hidden page or an inactive view, the next place is simply there.
+- CTY-008 **The head says the rule in words and numbers.** One row (VDS-UIX-007): the form, the pages, and the number that belongs to that form. Every page and unwritten word in view is also a button that is not painted; Escape closes the card and the legend.
+
+Colours are the vivia greens on paper. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours, a slow device, a library with few links. Known weak points: 18 of 55 cities are roads, so the fallback form is the commonest after two houses; the order is shuffled each visit and nothing remembers where the traveller has been; the long city shows 13 pages a face (4 on a narrow stage) of 205; on a narrow stage plain titles can sit over far pressings; whether a sentence is the author's own cannot be told from the data.

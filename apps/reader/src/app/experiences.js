@@ -98,6 +98,14 @@ const section=plan(sectionSources,async(ctx,signal)=>{
     ctx.snapshot('landscape',signal),ctx.snapshot('shelf',signal),optional('railway'),optional('strata')]);
   return model.sectionModel(landscape,books,rail,index?.facts??null);
 });
+// 街 (#cities): each cluster of linked pages is one city, shaped by its links. The excerpts only
+// add the one sentence a city says: without the shelf the cities are still drawn.
+const citySources=['railway','shelf'];
+const cities=plan(citySources,async(ctx,signal)=>{
+  const [railway,shelf]=await Promise.all([ctx.snapshot('railway',signal),
+    ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return {railway,shelf};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -163,6 +171,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
+  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities1'),cities,
+    (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
