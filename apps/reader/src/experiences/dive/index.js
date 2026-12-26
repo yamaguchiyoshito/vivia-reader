@@ -51,7 +51,7 @@ export function mountDive(panel,library,signal,lifecycle){
   lake.dataset.diveWater=water.mode;if(water.reason)lake.dataset.diveReason=water.reason;
   let W=0,H=0,dpr=1,narrow=false,Y0=0,X0=0,serif='serif',tanV=1;
   let state='surface',clock=0,T=0,fall=0,plungeAt=-99,last=null,raf=0,visible=false,active=false,quality=0,every=1,frameNo=0,slow=[],seen=new Set();
-  let started=false,weedDt=0,soft=null,softCtx=null,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
+  let started=false,weedDt=0,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
   const inkMemo=new Map();let inkMax=0;
   function scratch(w,h){if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}
   function inkRaw(ch,font){const o=scratch(28,28),c=o.getContext('2d',{willReadFrequently:true});c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,14,14);const d=c.getImageData(0,0,28,28).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i];return s}
@@ -193,15 +193,13 @@ export function mountDive(panel,library,signal,lifecycle){
     const sp=sprites.find(s=>s.p>=b.sz)??sprites.at(-1),d=sp.o.width*(b.sz/sp.p)/2,fl=clamp((b.sz-3)/12)*.3,q=fl*.5*Math.sin(T*11+b.wob);
     ctx.globalAlpha=.9;ctx.rotate(.25*Math.sin(T*(9-b.sz*.35)+b.wob));ctx.scale(1+fl+q,1-fl*.6-q);ctx.drawImage(sp.o,-d/2,-d/2,d,d);
   }
-  // waterweed: tape grass in three distances. Near the eye one or two leaves pass as blurred shadow; in the middle the tufts
+  // waterweed: tape grass in two distances. In the middle the tufts
   // are seen leaf by leaf; far off a patch dissolves into the colour of the water. Roots are below the frame.
   function growWeeds(){
     const r=mulberry(31),tuft=o=>createTuft(r,o);
-    ribbons=narrow?[...tuft({x:W*1.06,y:H+90,leaves:1,length:H*1.1,width:40,spread:.05,lean:-.45,layer:0,curl:.9}),
-        ...tuft({x:W*.08,y:H+40,leaves:12,length:H*.95,width:8,spread:.3,lean:.02,layer:1}),...tuft({x:W*.7,y:H+30,leaves:9,length:H*.7,width:7,spread:.3,lean:-.1,layer:1}),
+    ribbons=narrow?[...tuft({x:W*.08,y:H+40,leaves:12,length:H*.95,width:8,spread:.3,lean:.02,layer:1}),...tuft({x:W*.7,y:H+30,leaves:9,length:H*.7,width:7,spread:.3,lean:-.1,layer:1}),
         ...tuft({x:W*.4,y:H+6,leaves:9,length:H*.2,width:2.2,spread:.4,layer:2}),...tuft({x:W*.62,y:H+6,leaves:7,length:H*.16,width:2,spread:.4,layer:2})]
-      :[...tuft({x:-W*.06,y:H+140,leaves:1,length:H*1.5,width:84,spread:.08,lean:-.1,layer:0,curl:.3}),...tuft({x:W*.97,y:H+120,leaves:1,length:H*1.2,width:66,spread:.08,lean:-.05,layer:0,curl:.3}),
-        ...tuft({x:W*.13,y:H+50,leaves:18,length:H*1.2,width:12,spread:.3,lean:.02,layer:1}),...tuft({x:W*.23,y:H+36,leaves:9,length:H*.62,width:9,spread:.34,lean:0,layer:1}),
+      :[...tuft({x:W*.13,y:H+50,leaves:18,length:H*1.2,width:12,spread:.3,lean:.02,layer:1}),...tuft({x:W*.23,y:H+36,leaves:9,length:H*.62,width:9,spread:.34,lean:0,layer:1}),
         ...tuft({x:W*.76,y:H+44,leaves:15,length:H*.95,width:11,spread:.3,lean:-.12,layer:1}),...tuft({x:W*.86,y:H+30,leaves:8,length:H*.6,width:8.5,spread:.3,lean:-.2,layer:1}),
         ...tuft({x:W*.34,y:H+8,leaves:12,length:H*.24,width:2.6,spread:.4,layer:2}),...tuft({x:W*.47,y:H+8,leaves:9,length:H*.17,width:2.2,spread:.4,layer:2}),
         ...tuft({x:W*.63,y:H+8,leaves:13,length:H*.26,width:2.6,spread:.4,layer:2}),...tuft({x:W*.71,y:H+8,leaves:8,length:H*.18,width:2.2,spread:.4,layer:2})];
@@ -230,27 +228,23 @@ export function mountDive(panel,library,signal,lifecycle){
   }
   // light through a leaf: the leaf is a few cells thick, so where the light stands behind it the leaf is green,
   // brighter at the thin edge than along the middle. It never leaves the colour of the water.
-  const LEAF=[[4,13,10],[66,118,80]],EDGE=[[8,22,16],[112,160,118]],STOPS=6;
+  const LEAF=[[5,14,8],[66,118,78]],EDGE=[[9,23,13],[112,160,114]],STOPS=6;
   function leafFill(c,b,depth,lit,from,alpha){
     const n=b.th.length,g=c.createLinearGradient(b.xs[0],b.ys[0],b.xs[n],b.ys[n]);
     for(let i=0;i<STOPS;i++){
       const s=i/(STOPS-1),j=Math.round(s*n),x=b.xs[j],y=b.ys[j],face=faceAt(b,s,clock),off=(x-W/2)/(W*.5);
       const behind=smooth((H*.9-y)/(H*.75))*(.6+.4*Math.exp(-off*off)),gather=lit?smooth((focusAt(waves,(x-W/2)/W*4,.5+b.layer*.5,Math.max(depth-.4-(H-y)/500,.1),clock)-1.3)/1.8):0;
       const k=clamp(behind*(face>0?1:.6)+gather*.22);
-      g.addColorStop(s,'rgba('+(lerp(from[0][0],from[1][0],k)|0)+','+(lerp(from[0][1],from[1][1],k)|0)+','+(lerp(from[0][2],from[1][2],k)+gather*8|0)+','+alpha+')');
+      g.addColorStop(s,'rgba('+(lerp(from[0][0],from[1][0],k)|0)+','+(lerp(from[0][1],from[1][1],k)|0)+','+(lerp(from[0][2],from[1][2],k)|0)+','+alpha+')');
     }
     c.fillStyle=g;c.fill();
   }
   function weeds(depth,dt){
     if(!ribbons)growWeeds();
     if(dt>0)for(const b of ribbons)stepBlade(b,flowAt,dt);
-    const q=1/10,sw=Math.ceil(W*q),sh=Math.ceil(H*q),lit=state!=='still';
-    if(!soft||soft.width!==sw||soft.height!==sh){soft=scratch(sw,sh);softCtx=soft.getContext('2d')}
-    softCtx.setTransform(q,0,0,q,0,0);softCtx.clearRect(0,0,W,H);softCtx.fillStyle='rgba(2,8,6,.62)';
+    const lit=state!=='still';
     for(const b of ribbons)if(b.layer===2){outline(b,1);leafPath(ctx);leafFill(ctx,b,depth,lit,LEAF,.34)}
     for(const b of ribbons)if(b.layer===1){outline(b,1);leafPath(ctx);leafFill(ctx,b,depth,lit,EDGE,.9);if(b.w>3){outline(b,.6);leafPath(ctx);leafFill(ctx,b,depth,lit,LEAF,.8)}}
-    for(const b of ribbons)if(b.layer===0){outline(b,1);leafPath(softCtx);softCtx.fill()}
-    ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(soft,0,0,W,H);
   }
   function paint(){
     if(!W)return;
