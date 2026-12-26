@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "product": "reader",
+  "screens": [
+    {
+      "id": "shidoku",
+      "title": "試読",
+      "summary": "一節から読みはじめ、気になったときだけ本文を開く。",
+      "expression": "一節の余白",
+      "component": "試読の紙面",
+      "action": "本文を開き、次の一節に送る。",
+      "source": "apps/reader/src/experiences/reading/index.js"
+    },
+    {
+      "id": "rail",
+      "title": "路線",
+      "summary": "記事を駅として、リンクで結ばれた区間をたどる。",
+      "expression": "路線網",
+      "component": "駅の選択",
+      "action": "駅を選ぶと、そこにつながる路線が濃くなる。",
+      "source": "apps/reader/src/experiences/rail/index.js"
+    },
+    {
+      "id": "map",
+      "title": "地図",
+      "summary": "話題の島に近づき、一つの島に含まれる記事を見つける。",
+      "expression": "島の等高線",
+      "component": "話題の島",
+      "action": "島を選び、その島の記事をたどる。",
+      "source": "apps/reader/src/experiences/map/index.js"
+    },
+    {
+      "id": "strata",
+      "title": "堆層",
+      "summary": "書いた時刻に沿って記事を重ね、前後の記録を読み返す。",
+      "expression": "時間の地層",
+      "component": "断面の目盛り",
+      "action": "帯を選ぶと、その時刻の一節が現れる。",
+      "source": "apps/reader/src/experiences/strata/index.js"
+    },
+    {
+      "id": "zukan",
+      "title": "図鑑",
+      "summary": "題名と一節を並べ、違う密度で同じ一覧を見渡す。",
+      "expression": "標本の配列",
+      "component": "記事カード",
+      "action": "列数を切り替え、カードを開く。",
+      "source": "apps/reader/src/experiences/zukan/index.js"
+    },
+    {
+      "id": "wandering",
+      "title": "散策",
+      "summary": "風景の中を歩き、近くに浮かぶ言葉と出会う。",
+      "expression": "遠近のある小径",
+      "component": "歩行操作",
+      "action": "前進・後退で景色と言葉の距離を変える。",
+      "source": "apps/reader/src/experiences/wandering/index.js"
+    },
+    {
+      "id": "rain",
+      "title": "雨景",
+      "summary": "縦書きの題名が降る景色で、目を凝らす距離を変える。",
+      "expression": "言葉の雨",
+      "component": "焦点切替",
+      "action": "前景・中景・背景を選び、文字の濃さを比べる。",
+      "source": "apps/reader/src/experiences/rain/index.js"
+    },
+    {
+      "id": "ripple",
+      "title": "波紋",
+      "summary": "水面への一度の働きかけから、複数の一節が現れる。",
+      "expression": "同心円の伝播",
+      "component": "水面と余韻",
+      "action": "水面を押すと、波が広がり言葉が入れ替わる。",
+      "source": "apps/reader/src/experiences/ripple/index.js"
+    },
+    {
+      "id": "shoreline",
+      "title": "波際",
+      "summary": "波が引いた砂浜で、流れ着いた言葉と瓶を見つける。",
+      "expression": "引き波と漂着",
+      "component": "漂着した瓶",
+      "action": "瓶を受け取り、開封して海へ戻す。",
+      "source": "apps/reader/src/experiences/shoreline/index.js"
+    },
+    {
+      "id": "sky",
+      "title": "星空",
+      "summary": "偶然並んだ二つの星に、読み手自身が線を引く。",
+      "expression": "星の見立て",
+      "component": "星座を結ぶ線",
+      "action": "星を二つ選んで一節を読み、線をほどく。",
+      "source": "apps/reader/src/experiences/sky/index.js"
+    },
+    {
+      "id": "galaxy",
+      "title": "銀河",
+      "summary": "記事とリンクの集まりが、日ごとに成長する様子をたどる。",
+      "expression": "星群の成長",
+      "component": "日付の目盛り",
+      "action": "時点を切り替えて、星の数と結びつきを比べる。",
+      "source": "apps/reader/src/experiences/galaxy/index.js"
+    },
+    {
+      "id": "fog",
+      "title": "霧",
+      "summary": "霧の奥で見え隠れする断片に、しばらく目を留める。",
+      "expression": "霧の濃淡",
+      "component": "断片の留め置き",
+      "action": "浮かんだ一節に触れて留め、離して次へ進む。",
+      "source": "apps/reader/src/experiences/fog/index.js"
+    },
+    {
+      "id": "garden",
+      "title": "庭",
+      "summary": "話題の大きさと更新からの日数を、石と砂紋や苔で眺める。",
+      "expression": "石庭の手入れ",
+      "component": "話題の石",
+      "action": "石を選んで記事数と最後の手入れを確かめる。",
+      "source": "apps/reader/src/experiences/garden/index.js"
+    },
+    {
+      "id": "shoka",
+      "title": "書架",
+      "summary": "登録順の背表紙から、気になる一冊の一節を読む。",
+      "expression": "背表紙の連なり",
+      "component": "一冊の抜粋",
+      "action": "背表紙を選び、手前の紙片を読み替える。",
+      "source": "apps/reader/src/experiences/shelf/index.js"
+    },
+    {
+      "id": "trail",
+      "title": "道筋",
+      "summary": "リンクが結ぶ最短の順路を、出発点から一歩ずつ読む。",
+      "expression": "記事間の経路",
+      "component": "経由地の送り",
+      "action": "前後の地点へ移り、つながりを順に確かめる。",
+      "source": "apps/reader/src/experiences/trail/index.js"
+    },
+    {
+      "id": "islands",
+      "title": "浮島",
+      "summary": "孤立した記事と、そこに結べそうな記事との関係を考える。",
+      "expression": "孤島と接続候補",
+      "component": "接続の仮置き",
+      "action": "候補を替えて点線を結ぶ。作例の外には保存されない。",
+      "source": "apps/reader/src/experiences/islands/index.js"
+    },
+    {
+      "id": "discovery",
+      "title": "発見",
+      "summary": "直接のリンクがない二つの記事を並べ、あいだの問いを探す。",
+      "expression": "二つの紙面",
+      "component": "対照する記事",
+      "action": "片方を固定して読み比べ、新しい起点を選ぶ。",
+      "source": "apps/reader/src/experiences/discovery/index.js"
+    },
+    {
+      "id": "observe",
+      "title": "観測",
+      "summary": "ある期間の閲覧増分を、日ごとに読み比べる。",
+      "expression": "日別の横棒",
+      "component": "観測期間の切替",
+      "action": "期間を切り替えて、合成した集計の違いを確認する。",
+      "source": "apps/reader/src/experiences/observe/index.js"
+    }
+  ]
+}
