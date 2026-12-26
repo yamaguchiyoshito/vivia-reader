@@ -52,8 +52,8 @@ export function createSea(width,height,across=1){
     if(stir>.004&&town.half>0){
       const row=clamp(Math.round(town.foot-town.horizon),0,height-1);bodyZ=dist[row];
       const per=bodyZ*across/focal;half=Math.max(.5,town.half*per);deep=half*.5;bodyX=(town.centre+.5-width/2)*per;
-      const tall=focal*EYE/(bodyZ*bodyZ),length=Math.max(half*.2,5/tall);   // long enough to be seen at that distance
-      bodyLength=length;bodyK=2*Math.PI/length;bodyW=Math.sqrt(G*bodyK);bodyA=stir*length*.05;
+      const tall=focal*EYE/(bodyZ*bodyZ),length=Math.max(half*.8,5/tall);   // long enough to be seen at that distance
+      bodyLength=length;bodyK=2*Math.PI/length;bodyW=Math.sqrt(G*bodyK);bodyA=stir*length*.02;
     }else stir=0;
     const sinP=new Float32Array(count),cosP=new Float32Array(count),sinD=new Float32Array(count),cosD=new Float32Array(count),gain=new Float32Array(count);
     for(let j=0,o=0;j<height;j++){
@@ -80,11 +80,11 @@ export function createSea(width,height,across=1){
         let churn=0;
         if(stir){
           const u=(x-bodyX)/half,v=(z-bodyZ)/deep,ring=Math.sqrt(u*u+v*v);
-          if(ring>.75&&ring<4.2){
+          if(ring>.75&&ring<7){
             const away=(ring-1)*half,ahead=.5-.5*heading*v/ring;   // 1 on the side the town moves toward
-            const fall=Math.exp(-Math.max(0,away)/(half*1.3))*smooth(clamp((ring-.75)/.3,0,1));
+            const fall=Math.exp(-Math.max(0,away)/(half*2.6))*smooth(clamp((ring-.75)/.3,0,1));
             // The crests are not rings: the water they cross is uneven, so they run ahead here and lag there.
-            const a=bodyA*fall*(.3+.7*ahead)*(.55+.9*noise(x*.09+31,z*.05+clock*.05)),slope=-a*bodyK*Math.sin(bodyK*(away+(noise(x*.045+7,z*.03+13)-.5)*bodyLength*2.4)-bodyW*clock);
+            const a=bodyA*fall*(.1+.9*ahead*ahead)*(.55+.9*noise(x*.09+31,z*.05+clock*.05)),slope=-a*bodyK*Math.sin(bodyK*(away+(noise(x*.02+7,z*.012+13)-.5)*bodyLength*1.5)-bodyW*clock);
             const gx=u/half,gy=v/deep,gl=1/Math.sqrt(gx*gx+gy*gy);
             sx+=slope*gx*gl;sy+=slope*gy*gl;churn=fall*ahead*stir;
           }
@@ -106,8 +106,8 @@ export function createSea(width,height,across=1){
               }
               // Where the swell lifts against the rock the water whitens, unevenly, and falls back.
               // It comes in, stands a moment and draws back, each stretch of shore in its own time.
-              const beat=clock*.8+noise(i*.07+5,2)*9,reach=(1.2+4.3*smooth((Math.sin(beat)+1)/2))*(1+1.6*stir);
-              if(below<reach)wash=clamp(.3+lift*1.4+stir*.9,0,1)*(.3+.7*smooth((Math.cos(beat)+1)/2))*smooth(clamp(noise(i*.21+3,clock*.3+i*.02)*2-.45,0,1))*(1-below/reach);
+              const beat=clock*.8+noise(i*.07+5,2)*9,reach=(1.2+4.3*smooth((Math.sin(beat)+1)/2))*(1+stir*(heading>0?2.2:-.6));   // piled up on the side it moves toward, drawn off on the other
+              if(below<reach)wash=clamp(.3+lift*1.4+stir*(heading>0?.9:-.25),0,1)*(.3+.7*smooth((Math.cos(beat)+1)/2))*smooth(clamp(noise(i*.21+3,clock*.3+i*.02)*2-.45,0,1))*(1-below/reach);
             }
           }
         }

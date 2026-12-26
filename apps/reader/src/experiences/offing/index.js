@@ -110,7 +110,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       if(Math.abs(far-tintFar)>.0015||!tinted)tint(scale,far);
       const tw=tinted.town.width,th=tinted.town.height,foot=hz+H*.26*Math.pow(1-far,1.3);
       // While the water is stirred the town rides it a little.
-      spot={x:Math.round((W-tw)/2),top:foot-th+Math.sin(clock*1.5)*stir*th*.006,tw,th};
+      spot={x:Math.round((W-tw)/2),top:foot-th+Math.sin(clock*.85)*stir*stir*th*.012,tw,th};
     }
     const key=clock+':'+(spot?spot.top.toFixed(1)+':'+spot.tw:'');
     if(seaAt!==key){
@@ -151,7 +151,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(shown!==before)heading=shown<before?1:-1;
     before=shown;
     const want=clamp(speed*14,0,1);
-    stir+=(want-stir)*Math.min(1,dt/(want>stir?.7:3.2));
+    stir+=(want-stir)*Math.min(1,dt/(want>stir?.9:4.5));
     if(stir<.004&&!want)stir=0;
   }
   function frame(time){
