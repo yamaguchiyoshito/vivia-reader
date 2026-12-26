@@ -1,6 +1,6 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals} from './model.js?v=galaxy4';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals} from './model.js?v=galaxy5';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
 // only a candidate: a star whose title resembles the observer's and that no link reaches.
@@ -140,15 +140,15 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       const far=line=>Math.max(seen.hops[line.a],seen.hops[line.b])>2;
       stroke(0,sky.lines,COLOR.muted,.4,1,line=>shown(line)&&!way(line));
       stroke(0,sky.lines,COLOR.ink,.5,1,line=>shown(line)&&way(line)&&far(line));stroke(0,sky.lines,COLOR.ink,.95,1.7,line=>shown(line)&&way(line)&&!far(line));
-    }else{stroke(0,older,COLOR.muted,.24,.8);stroke(older,sky.lines,COLOR.ink,.8,1.2)}
+    }else{stroke(0,older,COLOR.muted,.24,.8);stroke(older,sky.lines,COLOR.ink,.65,1.2)}
     if(selected>=0&&selected<sky.stars)stroke(0,sky.lines,COLOR.ink,1,2,line=>shown(line)&&(line.a===selected||line.b===selected));
     // Seen from afar the stars are drawn smaller, so that the lines between them stay visible.
     const near=Math.max(.4,Math.min(1,scale*1.5));
     // Light adds up where stars stand close, which gives a galaxy its body; the dark between is kept.
     const glow=(x,y,lum)=>{
       g.globalCompositeOperation='lighter';
-      let r=Math.max(16+lum*6,(34+lum*16)*scale);g.globalAlpha=Math.min(1,.02+lum*.009)*(scale<.5?1.7:1);g.drawImage(HALO,x-r,y-r,2*r,2*r);
-      r=Math.max(3,(5+lum*4.5)*scale);g.globalAlpha=Math.min(1,.5+lum*.1);g.drawImage(CORE,x-r,y-r,2*r,2*r);
+      let r=Math.max(16+lum*6,(34+lum*16)*scale);g.globalAlpha=Math.min(1,.017+lum*.0075)*(scale<.5?1.25:1);g.drawImage(HALO,x-r,y-r,2*r,2*r);
+      r=Math.max(3,(5+lum*4.5)*scale);g.globalAlpha=Math.min(1,.42+lum*.085);g.drawImage(CORE,x-r,y-r,2*r,2*r);
       g.globalCompositeOperation='source-over';
     };
     // A streak of light from where a star stood to where it stands, bright at the head.
@@ -162,7 +162,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       g.globalAlpha=1;g.lineWidth=1.1;
       for(const [dx,dy] of [[1,0],[0,1]]){
         const ray=g.createLinearGradient(x-dx*reach,y-dy*reach,x+dx*reach,y+dy*reach);
-        ray.addColorStop(0,'rgba(241,238,229,0)');ray.addColorStop(.5,'rgba(241,238,229,.85)');ray.addColorStop(1,'rgba(241,238,229,0)');
+        ray.addColorStop(0,'rgba(241,238,229,0)');ray.addColorStop(.5,'rgba(241,238,229,.7)');ray.addColorStop(1,'rgba(241,238,229,0)');
         g.strokeStyle=ray;g.beginPath();g.moveTo(x-dx*reach,y-dy*reach);g.lineTo(x+dx*reach,y+dy*reach);g.stroke();
       }
     };
