@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,10);
+      assert.equal((await tabs()).length,11);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -132,7 +132,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,10);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,11);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -145,7 +145,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:13,nightTabs:10,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:13,nightTabs:11,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -765,6 +765,54 @@ try{
       assert.equal(await canvas.getAttribute('data-fog-time'),'0');
       assert.deepEqual(errors,[]);
       console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
+    }finally{await page.close()}
+  }
+  // 水底: a title is a way in; the sentences can be read without motion, and the water answers a touch.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.addInitScript(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'})));
+      await page.goto(base+'/#dive');await ready(page,entry('dive'));
+      const lake=page.locator('#dive .lake'),titles=lake.locator('.title'),state=()=>lake.getAttribute('data-dive-state');
+      await titles.first().waitFor({state:'visible'});assert.equal(await titles.count(),5);assert.equal(await state(),'surface');
+      assert.equal(await lake.getAttribute('data-dive-water'),'webgl2','SwiftShader should exercise the water: '+await lake.getAttribute('data-dive-reason'));
+      for(const box of await titles.evaluateAll(xs=>xs.map(x=>{const r=x.getBoundingClientRect();return [r.width,r.height]})))assert.ok(box[0]>=44&&box[1]>=44);
+      // reduced motion: no plunge; the sentences stand still and can be turned
+      await titles.nth(2).click();assert.equal(await state(),'still');
+      const still=lake.locator('.still li');assert.ok(await still.count()>0);assert.ok(await still.first().isVisible());
+      assert.ok((await lake.locator('#source').getAttribute('href')).startsWith('https://scrapbox.io/vivia/'));
+      assert.equal(await lake.locator('#lines li').count(),await still.count());
+      await page.screenshot({path:'review-diurnal/dive-still-'+width+'.png'});
+      await page.keyboard.press('Escape');assert.equal(await state(),'surface');assert.equal(await titles.count(),5);
+      // with motion: the clock is stepped by hand so that slow machines see the same dive
+      await page.emulateMedia({reducedMotion:'no-preference'});await titles.first().waitFor({state:'visible'});
+      await titles.nth(1).click();
+      await page.evaluate(()=>document.querySelector('#dive').firstElementChild.advance(1));assert.equal(await state(),'under');
+      await page.evaluate(()=>document.querySelector('#dive').firstElementChild.advance(9));
+      const read=await lake.locator('#lines li').count();assert.ok(read>0&&read<=9);
+      const box=await lake.boundingBox();
+      await page.mouse.move(box.x+box.width*.4,box.y+box.height*.6);await page.mouse.down();await page.mouse.move(box.x+box.width*.6,box.y+box.height*.55,{steps:6});await page.mouse.up();
+      assert.ok(Number(await lake.getAttribute('data-dive-bubbles'))>0,'touching the water raises bubbles');
+      await page.screenshot({path:'review-diurnal/dive-under-'+width+'.png'});
+      await lake.locator('#up').click();assert.equal(await state(),'surface');
+      assert.deepEqual(errors,[]);
+      console.log('READER_DIVE '+JSON.stringify({width,titles:5,still:true,under:true,sentences:read,bubbles:true,back:true}));
+    }finally{await page.close()}
+  }
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'}));
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      await page.goto(base+'/#dive');await ready(page,entry('dive'));
+      const lake=page.locator('#dive .lake');await lake.locator('.title').first().waitFor({state:'visible'});
+      assert.equal(await lake.getAttribute('data-dive-water'),'flat');
+      await lake.locator('.title').first().click();assert.equal(await lake.getAttribute('data-dive-state'),'still');
+      assert.ok(await lake.locator('.still li').first().isVisible());assert.deepEqual(errors,[]);
+      console.log('READER_DIVE_FALLBACK '+JSON.stringify({flat:true,readable:true}));
     }finally{await page.close()}
   }
   // A pending route must not attach UI after the user leaves it.
