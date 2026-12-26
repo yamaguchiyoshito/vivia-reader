@@ -210,7 +210,7 @@ export const EXPERIENCES=freeze([
     (m,panel,books,{signal,lifecycle})=>m.mountCorner(panel,books,{signal,lifecycle}),{retry:'reload',errorDetails:true}),
   experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers2-full1'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
-  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
+  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden5'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1-full1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
