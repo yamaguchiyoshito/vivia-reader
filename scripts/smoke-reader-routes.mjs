@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',section:'section.js',wall:'wall.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',weight:'weight.js',section:'section.js',wall:'wall.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,16);
+      assert.equal((await tabs()).length,17);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,16);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,17);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -426,6 +426,49 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWERS '+JSON.stringify({width,words:count,chosen:count>0,near,legend:true}));
+    }finally{await page.close()}
+  }
+  // 重 is a town where weight comes from being pointed at: a pointed-at page stands, a page that only points floats on a rope, the rest leave downwind.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#weight');await ready(page,entry('weight'));
+      const view=page.locator('#vivia-weight'),say=view.locator('.weight-head p'),canvas=view.locator('canvas'),card=view.locator('.weight-card'),pages=view.locator('.weight-pages button');
+      await say.waitFor();
+      assert.match(await say.textContent(),/^(地に着いた \d+。繋がれている \d+。離れていく \d+。|まだ、家がありません。)$/);
+      assert.ok(await view.locator('.weight-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      // The smoke page asks for reduced motion: the view opens on the standing place with nothing moving.
+      const place=()=>canvas.getAttribute('data-place');
+      await page.waitForFunction(()=>document.querySelector('#vivia-weight').shadowRoot.querySelector('canvas').dataset.place==='rest');
+      const painted=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-weight').shadowRoot.querySelector('canvas'),copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;
+        const g=copy.getContext('2d');g.drawImage(c,0,0);const d=g.getImageData(0,0,copy.width,copy.height).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4*997)seen.add(d[i]+','+d[i+1]+','+d[i+2]);return seen.size});
+      const colours=await painted();
+      assert.ok(colours>20,'Weight canvas is painted');
+      assert.ok(Number(await canvas.getAttribute('data-triangles'))>1000);
+      const count=await pages.count();
+      if(count){
+        // Choosing a page names it, says what the records hold and links to the source; Esc lets it go.
+        await pages.first().focus();await page.keyboard.press('Enter');await card.waitFor();
+        assert.match(await card.locator('p').textContent(),/^\d+ のページから指されています。/);
+        assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+        assert.equal(await view.locator('.weight-pages button[aria-pressed=true]').count(),1);
+        await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
+        assert.equal(await view.locator('.weight-pages button[aria-pressed=true]').count(),0);
+      }
+      // The icon stands the viewer in the street and brings the viewer back.
+      const down=view.locator('.weight-down');
+      await down.click();assert.equal(await place(),'street');assert.equal(await down.getAttribute('aria-pressed'),'true');
+      assert.ok(await painted()>20,'The street view is painted');
+      await down.click();assert.equal(await place(),'rest');
+      const info=view.locator('.weight-info'),legend=view.locator('.weight-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      assert.match(await legend.textContent(),/残り \d+ 本/);
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_WEIGHT '+JSON.stringify({width,colours,listed:count,chosen:count>0,street:true,legend:true}));
     }finally{await page.close()}
   }
   // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
