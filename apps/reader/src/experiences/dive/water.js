@@ -31,7 +31,7 @@ void main(){
  if(uAbove>.5){
   // before the plunge: the lake from above. The sky lies on it only where the slopes turn towards it.
   float ts=uD/max(-d.y,.05);vec2 p=d.xz*ts;waves(p,ts*2.*uTanV/uRes.y/max(-d.y,.2),gr,lap);vec3 n=normalize(vec3(-gr.x,1.,-gr.y)),rf=reflect(d,n);
-  float F=.02+.98*pow(1.-max(dot(-d,n),0.),5.);col=sky(normalize(vec3(rf.x,abs(rf.y)+.25,rf.z)))*F*.55+vec3(.010,.021,.017)*(1.+.5*clamp(-lap*.02,-1.,1.));
+  float F=.02+.98*pow(1.-max(dot(-d,n),0.),5.);col=sky(normalize(vec3(rf.x,abs(rf.y)+.25,rf.z)))*vec3(.62,1.,.8)*F*.6+vec3(.010,.021,.017)*(1.+.5*clamp(-lap*.02,-1.,1.));
  }else{
   vec3 cam=vec3(0.,-uD,0.);float ts=d.y>0.?uD/d.y:1e9,tmax=min(ts,13.),jit=hash(gl_FragCoord.xy+uSeed*1.37),shaft=0.;
   // light scattered towards the eye on the way: the colour of the depth and the shafts come from the same sum
@@ -48,7 +48,7 @@ void main(){
   // what floats in the water shows only where the light crosses it
   float sn=snow(uv*vec2(asp,1.),6.,uT,1.)+.5*snow(uv*vec2(asp,1.),11.,uT*.7,5.);col+=vec3(.8,.95,.86)*sn*(.004+.7*max(shaft,0.))*exp(-uD*.12)*.5;
  }
- col=mix(col,vec3(.36,.52,.44)*.62/max(uExp,.01),uVeil);
+ col=mix(col,vec3(.17,.40,.29)*.8/max(uExp,.01),uVeil);
  col*=uExp;float lu=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(lu),col,.72);col=col*(1.+col*.1)/(1.+col);col=pow(col,vec3(1./2.2));
  float gn=hash(gl_FragCoord.xy*1.7+uSeed*3.)-.5;col+=gn*(.008+.012*col)+(hash(gl_FragCoord.xy+uSeed*7.)-.5)/255.;
  o=vec4(col,1.);}`;

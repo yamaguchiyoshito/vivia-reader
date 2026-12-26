@@ -51,7 +51,7 @@ export function mountDive(panel,library,signal,lifecycle){
   lake.dataset.diveWater=water.mode;if(water.reason)lake.dataset.diveReason=water.reason;
   let W=0,H=0,dpr=1,narrow=false,Y0=0,X0=0,serif='serif',tanV=1;
   let state='surface',clock=0,T=0,fall=0,plungeAt=-99,last=null,raf=0,visible=false,active=false,quality=0,every=1,frameNo=0,slow=[],seen=new Set();
-  let started=false,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
+  let started=false,soft=null,softCtx=null,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
   const inkMemo=new Map();let inkMax=0;
   function scratch(w,h){if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}
   function inkRaw(ch,font){const o=scratch(28,28),c=o.getContext('2d',{willReadFrequently:true});c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,14,14);const d=c.getImageData(0,0,28,28).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i];return s}
@@ -193,17 +193,24 @@ export function mountDive(panel,library,signal,lifecycle){
     const sp=sprites.find(s=>s.p>=b.sz)??sprites.at(-1),d=sp.o.width*(b.sz/sp.p)/2,fl=clamp((b.sz-3)/12)*.3,q=fl*.5*Math.sin(T*11+b.wob);
     ctx.globalAlpha=.9;ctx.rotate(.25*Math.sin(T*(9-b.sz*.35)+b.wob));ctx.scale(1+fl+q,1-fl*.6-q);ctx.drawImage(sp.o,-d/2,-d/2,d,d);
   }
-  // waterweed: ribbons rooted below the frame, close to the eye. Dark until the light gathers on them.
+  // waterweed: thin strands that fork, rooted below the frame and close to the eye. They are soft shadows;
+  // the one colour outside the green family shows only on the stretch a shaft of light is crossing.
   function weeds(depth){
-    if(!ribbons){ribbons=[];const r=mulberry(31);for(const side of[0,1])for(let i=0,n=narrow?4:6;i<n;i++){const q=r();
-      ribbons.push({x:side?W*(1.02-.16*q*q):W*(-.02+.16*q*q),len:H*(narrow?.2:.3)*(.45+.9*r()),w:(narrow?15:26)*(.6+.8*r()),lean:(side?-1:1)*(.05+.3*r())+(r()-.5)*.25,p:r()*6.28,p2:r()*6.28,tw:2+4*r(),z:.4+r()*1.2,near:r()<.4})}}
-    const N=18,lx=[],ly=[],rx=[],ry=[],t=state==='still'?0:clock;
-    for(const k of ribbons){let x=k.x,y=H+12;
-      for(let i=0;i<=N;i++){const s=i/N,ang=k.lean*(.4+s)+.5*s*Math.sin(t*.45+k.p+s*2.3)+.12*s*Math.sin(t*1.05+k.p2+s*5.1),w=k.w*(1-.78*s)*(.3+.7*Math.abs(Math.cos(s*k.tw+k.p+t*.12)))+.6,nx=Math.cos(ang),ny=Math.sin(ang);
-        lx[i]=x-nx*w/2;ly[i]=y-ny*w/2;rx[i]=x+nx*w/2;ry[i]=y+ny*w/2;if(i<N){x+=Math.sin(ang)*k.len/N;y-=Math.cos(ang)*k.len/N}}
-      const lit=state==='still'?0:smooth((focusAt(waves,(k.x-W/2)/W*4,k.z,Math.max(depth-.6,.1),clock)-1.2)/1.6),g=ctx.createLinearGradient(k.x,H,x,y);
-      g.addColorStop(0,'rgba(6,13,11,.95)');g.addColorStop(.45,`rgba(${lerp(9,58,lit)|0},${lerp(18,62,lit)|0},${lerp(15,96,lit)|0},.9)`);g.addColorStop(1,`rgba(${lerp(14,128,lit)|0},${lerp(28,124,lit)|0},${lerp(24,170,lit)|0},${lerp(.55,.8,lit)})`);
-      ctx.fillStyle=g;ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(lx[0],ly[0]);for(let i=1;i<=N;i++)ctx.lineTo(lx[i],ly[i]);for(let i=N;i>=0;i--)ctx.lineTo(rx[i],ry[i]);ctx.closePath();ctx.fill()}
+    const q=1/3,top=H*.36,sw=Math.ceil(W*q),sh=Math.ceil((H-top)*q);
+    if(!ribbons){ribbons=[];const r=mulberry(31);for(const side of[0,1])for(let i=0,n=narrow?5:8;i<n;i++){const g=r(),len=H*(narrow?.24:.34)*(.4+r());
+      ribbons.push({x:side?W*(1.03-.15*g*g):W*(-.03+.15*g*g),len,w:1.4+3.2*r()*r(),lean:(side?-1:1)*(.06+.34*r())+(r()-.5)*.3,p:r()*6.28,p2:r()*6.28,z:.4+r()*1.2,
+        forks:Array.from({length:r()<.7?1+(r()<.4?1:0):0},()=>({at:.25+.45*r(),len:len*(.3+.35*r()),turn:(r()-.5)*1.1,p:r()*6.28,p2:r()*6.28}))})}}
+    if(!soft||soft.width!==sw||soft.height!==sh){soft=scratch(sw,sh);softCtx=soft.getContext('2d')}
+    const c=softCtx,t=state==='still'?0:clock,N=14;c.setTransform(q,0,0,q,0,-top*q);c.clearRect(0,top,W,H-top);c.lineCap='round';
+    const strand=(x,y,len,lean,turn,p,p2,w,z,forks)=>{
+      for(let i=0;i<N;i++){const s=i/N,ang=turn+lean*(.4+s)+.55*s*Math.sin(t*.45+p+s*2.3)+.14*s*Math.sin(t*1.05+p2+s*5.1),nx=x+Math.sin(ang)*len/N,ny=y-Math.cos(ang)*len/N;
+        c.lineWidth=w*(1-.72*s)+.5;c.strokeStyle='rgba(5,12,10,'+(.86-.4*s)+')';c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();
+        if(state!=='still'&&ny<H){const lit=smooth((focusAt(waves,(nx-W/2)/W*4,z+s*.3,Math.max(depth-.5-(H-ny)/500,.1),clock)-1.45)/1.6);
+          if(lit>.04){c.strokeStyle='rgba(124,120,172,'+(lit*.5).toFixed(3)+')';c.stroke()}}
+        for(const f of forks)if(f.at>=s&&f.at<s+1/N)strand(nx,ny,f.len,lean,ang-lean*(.4+s)+f.turn,f.p,f.p2,c.lineWidth*.8,z,[]);
+        x=nx;y=ny}};
+    for(const k of ribbons)strand(k.x,H+14,k.len,k.lean,0,k.p,k.p2,k.w,k.z,k.forks);
+    ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(soft,0,top,W,H-top);
   }
   function paint(){
     if(!W)return;
