@@ -31,7 +31,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.deepEqual([...get('zukan').data.sources],['shelf','catalog','railway','strata','figures']);assert.equal(get('zukan').environment,'day');
   assert.deepEqual([...get('garden').data.sources],['landscape','strata','shelf']);assert.equal(get('garden').environment,'shared');
   assert.deepEqual([...get('branches').data.sources],['railway','branch-shapes']);assert.equal(get('branches').environment,'day');assert.equal(get('branches').label,'梢');
-  assert.deepEqual([...get('towers').data.sources],['named-words','shelf']);assert.equal(get('towers').environment,'night');assert.equal(get('towers').label,'塔');
+  assert.deepEqual([...get('towers').data.sources],['named-words','shelf']);assert.equal(get('towers').environment,'night');assert.equal(get('towers').label,'名');
   assert.deepEqual([...get('town').data.sources],['landscape','analytics/history.json']);assert.equal(get('town').environment,'night');
   assert.deepEqual(get('ripple').data.sources,['seeds','seeds-fallback']);
   assert.deepEqual(get('observe').data.sources,['analytics/latest.json','analytics/history.json']);

@@ -686,9 +686,9 @@ Reader-owned; no VDS rule yet. A prototype on a draft branch: the module, its da
 
 Colours are the vivia greens with paper and ink; the view is a day view and has no night colours yet. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours. Known weak points: on a narrow stage the 191 tips are close together (a touch takes the nearest); the shapes file is about 1.2 MB (0.68 MB compressed); a few thin limbs still curl.
 
-## 塔 (#towers) — the words this library named (prototype, candidate; the name 塔 is provisional)
+## 名 (#towers) — the words this library named (prototype, candidate)
 
-Reader-owned prototype; no VDS rule yet. ymgc asked for a city of a machine civilisation that never was (2026-12-26) and chose the meaning 「名づけた言葉の都市」 from three; the picture was shown as stills and a film before this draft. A night tab after 灯. The tab name, the id and the night side are this draft's choice and are not decided. Only general vocabulary is used: stepped verticals, great size, a corridor in the air, mist. No existing work's picture, place, person or drawing manner is in the view, the code or the data.
+Reader-owned prototype; no VDS rule yet. ymgc asked for a city of a machine civilisation that never was (2026-12-26) and chose the meaning 「名づけた言葉の都市」 from three; the picture was shown as stills and a film before this draft. A night tab after 灯, named 名 (ymgc agreed on 2026-12-27; 塔 would be confused with another city of towers). The id stays `towers`. Only general vocabulary is used: stepped verticals, great size, a corridor in the air, mist. No existing work's picture, place, person or drawing manner is in the view, the code or the data.
 
 - **The question.** Was a word that was named here used again? Naming a thing is the writer's own step toward what has not been written yet; the view shows what became of each step.
 - **Meaning.** A tower is one word the library named. A lit room is one later page whose body holds the word: one room for one page. A tower with no light is a word that no other page holds; it is not drawn as a failure and nothing asks for it to be used. A corridor joins two towers when the page that named one of them uses the other.

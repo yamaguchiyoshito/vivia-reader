@@ -72,7 +72,7 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
   const [landscape,rows]=await Promise.all([ctx.snapshot('landscape',signal),history]);
   return {landscape,history:Array.isArray(rows)?rows:null};
 });
-// 塔 (#towers): the words this library named, as towers. The words are a stored index built by
+// 名 (#towers): the words this library named, as towers. The words are a stored index built by
 // scripts/build-named-words.mjs; titles and times come from the shelf.
 const towerSources=['named-words','shelf'];
 const towers=plan(towerSources,async(ctx,signal)=>{
@@ -142,7 +142,7 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
-  experience('towers','塔','night',()=>import('../experiences/towers/index.js?v=towers1'),towers,
+  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers1'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
