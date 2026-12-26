@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -179,4 +179,20 @@ test('the stars of a galaxy that joins arrive on that day only, and stay marked 
   assert.deepEqual(arrivals(m,day(2)),[2,3]);assert.deepEqual(arrivals(m,day(1)),[]);assert.deepEqual(arrivals(m,day(0)),[]);
   assert.equal(fromOutside(m,day(2),3),true);assert.equal(fromOutside(m,day(1),3),false);
   assert.equal(fromOutside(m,day(2),0),false);assert.equal(fromOutside(m,day(2),5),false);
+});
+
+test('depth is the age of a page: face-on nothing moves, tilted the old stand back and smaller',()=>{
+  const m=model(),depth=depths(m),span=DEPTH.thickness*m.height;
+  // Born on the first, second and last day of three.
+  assert.deepEqual([...depth].map(z=>Math.round(z*100)/100),[.5,.5,.5,.5,0,-.5].map(v=>v*span));
+  const positions=Float32Array.from(m.frames[2]),flat=project(positions,depth,0,m.width,m.height);
+  assert.deepEqual([...flat.place],[...positions]);assert.ok(flat.size.every(v=>v===1));assert.ok(flat.far.every(v=>v===0));
+  const tilted=project(positions,depth,DEPTH.max,m.width,m.height,flat);
+  assert.equal(tilted,flat,'The arrays are reused');
+  assert.equal(tilted.far[0],1);assert.equal(tilted.far[5],0);assert.equal(tilted.far[4],.5);
+  // Two stars at one place, one old and one new: the old one is drawn higher, the new one lower.
+  const place=placer(DEPTH.max,200,100),old=place(100,50,10),young=place(100,50,-10);
+  assert.ok(old[1]<50&&young[1]>50);assert.ok(old[2]<1&&young[2]>1);assert.equal(old[0],100);
+  assert.deepEqual(placer(0,200,100)(30,40,10),[30,40,1]);
+  assert.equal(clampTilt(-5),0);assert.equal(clampTilt(90),DEPTH.max);assert.ok(DEPTH.initial>0&&DEPTH.initial<DEPTH.max);
 });
