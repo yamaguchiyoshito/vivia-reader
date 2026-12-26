@@ -104,7 +104,10 @@
     "editorial/railway-history.json": "data/railway-history.json",
     "apps/reader/src/experiences/dive/index.js": "dive.js",
     "apps/reader/src/experiences/dive/model.js": "dive-model.js",
-    "apps/reader/src/experiences/dive/water.js": "dive-water.js"
+    "apps/reader/src/experiences/dive/water.js": "dive-water.js",
+    "apps/reader/src/experiences/platform/index.js": "platform.js",
+    "apps/reader/src/experiences/platform/model.js": "platform-model.js",
+    "apps/reader/src/experiences/platform/shader.js": "platform-shader.js"
   },
   "trees": [
     {
@@ -758,8 +761,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-weight1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-weight1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-weight1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-weight1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -932,6 +935,10 @@
       {
         "sourceSpecifier": "../experiences/dive/index.js?v=dive1",
         "publishedSpecifier": "./dive.js?v=dive1"
+      },
+      {
+        "sourceSpecifier": "../experiences/platform/index.js?v=platform1",
+        "publishedSpecifier": "./platform.js?v=platform1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -1024,6 +1031,24 @@
       {
         "sourceSpecifier": "./model.js?v=dive1",
         "publishedSpecifier": "./dive-model.js?v=dive1"
+      }
+    ],
+    "apps/reader/src/experiences/platform/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=platform1",
+        "publishedSpecifier": "./platform-model.js?v=platform1"
+      },
+      {
+        "sourceSpecifier": "./shader.js?v=platform1",
+        "publishedSpecifier": "./platform-shader.js?v=platform1"
       }
     ]
   }
