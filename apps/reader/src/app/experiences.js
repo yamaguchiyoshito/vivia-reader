@@ -83,7 +83,7 @@ const offing=plan(['shelf','railway','landscape'],async(ctx,signal)=>{
 // scripts/build-named-words.mjs; titles and times come from the shelf.
 const towerSources=['named-words','shelf'];
 const towers=plan(towerSources,async(ctx,signal)=>{
-  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers2')),
+  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers3')),
     ctx.snapshot('named-words',signal),ctx.snapshot('shelf',signal)]);
   return model.cityModel(named,books);
 });
@@ -208,7 +208,7 @@ export const EXPERIENCES=freeze([
   // may be waiting. The alley is rendered ahead; only the sentence comes from the shelf.
   experience('corner','角','night',()=>import('../experiences/corner/index.js?v=corner1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountCorner(panel,books,{signal,lifecycle}),{retry:'reload',errorDetails:true}),
-  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers2'),towers,
+  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers3'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden5'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
