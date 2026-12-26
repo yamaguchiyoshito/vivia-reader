@@ -165,6 +165,28 @@ export function streamsAt(model,sky,galaxyIndex){
   }).sort((a,b)=>Number(b.own)-Number(a.own)||(a.joined<b.joined?-1:a.joined>b.joined?1:0)||b.stars-a.stars||byTitle(a.name,b.name));
 }
 
+// Light. A star is as bright as the logarithm of its lines, as magnitudes are: a star of eighteen
+// lines does not drown one of a single line. Only the few brightest of a day carry spikes.
+export const LIGHT=Object.freeze({spikes:5});
+export const luminosity=lines=>Math.log2(1+lines);
+export function brightest(sky,count=LIGHT.spikes){
+  const linked=[];for(let i=0;i<sky.stars;i++)if(sky.near[i].length)linked.push(i);
+  return linked.sort((a,b)=>sky.near[b].length-sky.near[a].length||a-b).slice(0,count);
+}
+// Whether a star came into its galaxy with another galaxy, and the day a stream joined.
+export function fromOutside(model,sky,index){
+  const stream=streamOf(model,sky,index);
+  return stream>=0&&joinedEpoch(model,stream)!==null&&joinedEpoch(model,stream)<=sky.epoch;
+}
+export const joinedEpoch=(model,stream)=>lineage(model).bodies[stream]?.absorbed??null;
+// The stars whose galaxy joined a larger one on the day shown, and that stood somewhere the day before.
+export function arrivals(model,sky){
+  if(sky.epoch<1)return [];
+  const before=Math.min(sky.stars,model.frames[sky.epoch-1].length/2),out=[];
+  for(let i=0;i<before;i++){const stream=streamOf(model,sky,i);if(stream>=0&&joinedEpoch(model,stream)===sky.epoch)out.push(i)}
+  return out;
+}
+
 // 星座: the same stars seen from one of them. A galaxy is made by its links; a constellation is
 // what an observer standing on one star sees. Direction is the bearing the star has from the
 // observer in the galaxy, distance grows with the number of links to it, so the figure changes with the
