@@ -94,8 +94,11 @@ export function fragment(excerpt,limit=FRAGMENT_CHARS){
 }
 
 // The two approach and stop short. The first pair of a visit takes its time; later ones do not make the reader wait.
-export const ARRIVAL={first:{settleMs:2400,wordDelayMs:2700},later:{settleMs:900,wordDelayMs:950},still:{settleMs:0,wordDelayMs:0}};
-export function arrival(kind,reducedMotion){return reducedMotion?ARRIVAL.still:ARRIVAL[kind]??ARRIVAL.still}
+export const ARRIVAL={first:{settleMs:2400,wordDelayMs:2700},later:{settleMs:900,wordDelayMs:950},again:{settleMs:520,wordDelayMs:320,near:true},still:{settleMs:0,wordDelayMs:0},fade:{settleMs:0,wordDelayMs:0,fadeMs:140}};
+// How long the pair on screen takes to part before the next one arrives.
+export const PARTING_MS=240;
+// Reduced motion keeps the places and changes pairs with a short fade only.
+export function arrival(kind,reducedMotion){return reducedMotion?(kind==='first'||kind==='still'?ARRIVAL.still:ARRIVAL.fade):ARRIVAL[kind]??ARRIVAL.still}
 
 // What 「ぶつける」 copies. It asks for a collision, not for a bridge.
 export function collisionPrompt(a,b){

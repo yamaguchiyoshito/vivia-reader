@@ -119,7 +119,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2'),relations,mountScene),
   experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1'),relations,mountScene),
-  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery1'),relations,mountScene),
+  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery2'),relations,mountScene),
   experience('observe','観測','day',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);

@@ -800,12 +800,49 @@ try{
       assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
       const [previousPair,nextPair]=[page.locator('#discovery .discovery-nav button').nth(0),page.locator('#discovery .discovery-nav button').nth(1)];
       assert.equal(await previousPair.isDisabled(),true);
-      await nextPair.click();
+      // Every change of pair parts and approaches by the full distance, not only the first one of a visit.
+      const watchPair=()=>page.evaluate(()=>{
+        const root=document.querySelector('#discovery').firstElementChild.shadowRoot,seed=root.querySelector('.discovery-seed'),started=performance.now();
+        const seen=window.__discoveryMotion={shift:0,faint:1,titles:new Set()};
+        const tick=()=>{
+          const style=getComputedStyle(seed),shift=style.transform==='none'?0:Math.abs(new DOMMatrixReadOnly(style.transform).m41);
+          seen.shift=Math.max(seen.shift,shift);seen.faint=Math.min(seen.faint,Number(style.opacity));seen.titles.add(seed.querySelector('h3').textContent);
+          if(performance.now()-started<2400)requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      const pairMotion=async()=>{
+        await page.waitForFunction(()=>{const root=document.querySelector('#discovery').firstElementChild.shadowRoot,stage=root.querySelector('.discovery-stage'),seed=root.querySelector('.discovery-seed');return !stage.classList.contains('discovery-leaving')&&!stage.classList.contains('discovery-far')&&(getComputedStyle(seed).transform==='none'||new DOMMatrixReadOnly(getComputedStyle(seed).transform).m41===0)&&getComputedStyle(seed).opacity==='1'&&window.__discoveryMotion.titles.size>1;});
+        return page.evaluate(()=>{const root=document.querySelector('#discovery').firstElementChild.shadowRoot,top=name=>Math.round(root.querySelector(name).getBoundingClientRect().top);return {shift:window.__discoveryMotion.shift,faint:window.__discoveryMotion.faint,met:window.__discoveryMotion.titles.size,gap:top('.discovery-gap')};});
+      };
+      const reach=await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#discovery').firstElementChild.shadowRoot.querySelector('.discovery-stage')).getPropertyValue('--reach')));
+      assert.ok(reach>=16);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      const gapTop=await gap.evaluate(node=>Math.round(node.getBoundingClientRect().top));
+      await watchPair();await nextPair.click();
+      const forwardMotion=await pairMotion();
       const later=await page.locator('#discovery .discovery-page h3').allTextContents();
       assert.notDeepEqual(later,names);assert.equal((await gap.textContent()).trim(),'ぶつける');
-      await previousPair.click();
+      assert.ok(forwardMotion.shift>=reach-.5,'the next pair approaches by the full distance');assert.ok(forwardMotion.faint<.05);
+      await watchPair();await previousPair.click();
+      const backMotion=await pairMotion();
       assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
-      await nextPair.click();
+      assert.ok(backMotion.shift>=reach/2-.5&&backMotion.shift<=reach/2+.5,'a pair met before returns from half the distance');assert.ok(backMotion.faint<.05);
+      await watchPair();await nextPair.click();
+      const againMotion=await pairMotion();
+      assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),later);
+      assert.ok(againMotion.shift>=reach-.5,'the third change approaches like the second');
+      // Pressing on while a pair parts does not queue partings: only the last pair arrives.
+      await watchPair();for(let press=0;press<4;press++)await nextPair.click();
+      const hurried=await pairMotion();
+      assert.equal(hurried.met,2,'pairs passed over are not shown');assert.ok(hurried.shift>=reach-.5);
+      // Reduced motion keeps the places: the pair changes with a fade only.
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await watchPair();await nextPair.click();
+      const reducedMotion=await pairMotion();
+      assert.equal(reducedMotion.shift,0,'reduced motion does not move the titles');assert.ok(reducedMotion.faint<.5);
+      console.log('READER_DISCOVERY_PAIR_MOTION',JSON.stringify({reach,forward:forwardMotion,back:backMotion,again:againMotion,hurried,reduced:reducedMotion,gapTop}));
+      for(let press=0;press<5;press++){await watchPair();await previousPair.click();await pairMotion();}
       assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),later);
       await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
       const button=page.locator('#shoreline .world-fullscreen');
