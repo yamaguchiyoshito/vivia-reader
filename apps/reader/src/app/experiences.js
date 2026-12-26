@@ -59,7 +59,7 @@ const garden=plan(gardenSources,async(ctx,signal)=>{
 // without the shelf the field is still drawn.
 const galaxySources=['galaxy','shelf','catalog'];
 const galaxy=plan(galaxySources,async(ctx,signal)=>{
-  const [model,words,data,books,catalog]=await Promise.all([loadModule(()=>import('../experiences/galaxy/model.js?v=galaxy9')),
+  const [model,words,data,books,catalog]=await Promise.all([loadModule(()=>import('../experiences/galaxy/model.js?v=galaxy10')),
     loadModule(zukanModel),ctx.snapshot('galaxy',signal),
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null}),ctx.snapshot('catalog',signal)]);
   return model.galaxyModel(data,books,new Set(catalog.map(page=>page.id)),words.tidyExcerpt);
@@ -95,7 +95,7 @@ export const EXPERIENCES=freeze([
   }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata7'),strata,
+  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata9'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan3'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
@@ -109,11 +109,11 @@ export const EXPERIENCES=freeze([
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
-  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy11'),galaxy,
+  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy12'),galaxy,
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden3'),garden,
+  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),

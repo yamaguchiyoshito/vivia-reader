@@ -305,12 +305,20 @@ try{
       await detail.locator('button',{hasText:'この星から見る'}).click();
       assert.match(await bar.locator('p').textContent(),/から見た星座　届く星 \d+/);
       assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
-      await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
-      // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
+      // 星座 leans too, and the angle is carried back to the galaxy.
       const dial=galaxy.locator('.galaxy-dial'),angle=async()=>Number(await dial.getAttribute('aria-valuenow'));
-      assert.equal(await dial.getAttribute('role'),'slider');assert.equal(await angle(),25);
-      await dial.focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowUp');
-      assert.equal(await angle(),60,'The tilt stops at its limit');assert.equal(await dial.getAttribute('aria-valuetext'),'傾き60度');
+      assert.equal(await dial.isVisible(),true,'The dial stays in 星座');await dial.focus();await page.keyboard.press('ArrowUp');assert.equal(await angle(),70);
+      await bar.locator('button').click();assert.equal(await bar.isVisible(),false);assert.equal(await angle(),70,'The tilt is kept between 星座 and the galaxy');
+      await dial.focus();await page.keyboard.press('ArrowDown');
+      // The chosen star's words lie on the field as a sheet on a wide page, so the field keeps the whole width.
+      if((await page.viewportSize()).width>700){
+        const [sheet,field]=await Promise.all([detail.boundingBox(),galaxy.locator('canvas').boundingBox()]);
+        assert.ok(sheet.x>=field.x&&sheet.x+sheet.width<=field.x+field.width&&sheet.y>=field.y,'The sheet lies on the field');
+      }
+      // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
+      assert.equal(await dial.getAttribute('role'),'slider');assert.equal(await angle(),55);
+      await dial.focus();for(let i=0;i<6;i++)await page.keyboard.press('ArrowUp');
+      assert.equal(await angle(),85,'The tilt stops at its limit, nearly edge-on');assert.equal(await dial.getAttribute('aria-valuetext'),'傾き85度');
       await page.keyboard.press('Home');assert.equal(await angle(),0);
       await dial.click();assert.equal(await angle(),15,'A press leans the field one step');
       // The fit button shows only away from the whole view, and brings it back.
@@ -334,10 +342,15 @@ try{
         // Only one of the legend and the opened sheet is shown.
         await info.click();assert.equal(await legend.isVisible(),true);assert.equal(await rest.isVisible(),false);
         await detail.locator('.galaxy-more').click();assert.equal(await legend.isVisible(),false);assert.equal(await rest.isVisible(),true);
-      }else assert.equal(await more.isVisible(),false);
+      }else{
+        // On a wide screen the sheet opens small too, with `この星から見る` kept in reach; its button opens the rest and the cross closes it.
+        assert.equal(await more.getAttribute('aria-expanded'),'false');assert.equal(await rest.isVisible(),true);
+        await more.click();assert.equal(await detail.locator('.galaxy-more').getAttribute('aria-expanded'),'true');
+        assert.equal(await detail.locator('.galaxy-close').getAttribute('aria-label'),'選んだ星を閉じる');
+      }
       await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
       await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
-      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);assert.equal(await info.isVisible(),false);
+      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);assert.equal(await info.isVisible(),true,'The legend is in reach on the page too');assert.equal(await legend.isVisible(),false);
       // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
       let streams=0;
       for(const query of ['の','a','e']){
@@ -351,6 +364,7 @@ try{
       }
       assert.ok(streams>1,'A galaxy made of several is found');
       assert.match(await detail.textContent(),/この銀河の本体に加わった星|に合流した銀河「.+」から来た星/);
+      if(await detail.locator('.galaxy-more').isVisible()&&await detail.locator('.galaxy-more').getAttribute('aria-expanded')==='false')await detail.locator('.galaxy-more').click();
       const stream=detail.locator('.galaxy-streams button').nth(1);
       assert.match(await stream.textContent(),/個の星.*に合流/);
       await stream.click();assert.equal(await detail.locator('.galaxy-streams button').nth(1).getAttribute('aria-pressed'),'true');
@@ -399,15 +413,29 @@ try{
     try{
       const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
       await page.goto(base+'/#strata');await ready(page,entry('strata'));
-      const strata=page.locator('#vivia-strata'),beds=strata.locator('.strata-bed'),rows=strata.locator('.strata-row'),scale=strata.locator('.strata-zoom button'),nearer=scale.nth(0),further=scale.nth(1),at=()=>strata.locator('.strata').getAttribute('data-scale');
+      const strata=page.locator('#vivia-strata'),beds=strata.locator('.strata-bed'),rows=strata.locator('.strata-row'),scale=strata.locator('.strata-zoom button'),at=()=>strata.locator('.strata').getAttribute('data-scale');
       await beds.first().waitFor();
       const count=async()=>({beds:await beds.count(),rows:await rows.count()});
       const section=await count(),pages=Number(/(\d+)ページ/.exec(await strata.locator('.strata-head p').textContent())[1]);
       // The section shows the 90-minute layers as one face and lists every page beside it.
       assert.ok(section.beds>1&&pages>section.beds);assert.equal(section.rows,pages);
-      // The scale is stepped with two icons and no text buttons; at the section there is nothing further out.
-      assert.equal(await scale.count(),2);assert.equal(await at(),'section');assert.equal(await further.isDisabled(),true);
-      assert.equal(await strata.locator('.strata-zoom').textContent(),'');assert.match(await nearer.getAttribute('aria-label'),/近づく.*標準/);
+      // The distance is one core in three parts and no text buttons; the part the view stands at is the pressed one.
+      const stands=()=>scale.evaluateAll(list=>list.map(b=>b.getAttribute('aria-pressed')).join());
+      assert.equal(await scale.count(),3);assert.equal(await at(),'section');assert.equal(await stands(),'true,false,false');
+      assert.equal(await strata.locator('.strata-zoom').textContent(),'');assert.match(await scale.nth(1).getAttribute('aria-label'),/回ごと.*90分/);
+      // The parts touch, so the three read as one core; the place stood at carries a mark besides its tone.
+      assert.equal(await scale.evaluateAll(list=>list.every((b,i)=>!i||Math.abs(b.getBoundingClientRect().left-list[i-1].getBoundingClientRect().right)<1)),true);
+      assert.equal(await scale.first().evaluate(b=>parseFloat(getComputedStyle(b,'::after').borderTopWidth)),2);
+      // On a phone the reading note is closed; ⓘ opens it right under itself, over the section, and a press outside closes it.
+      if(width<700){
+        const info=strata.locator('.strata-info'),note=strata.locator('.strata-note');
+        assert.equal(await note.isVisible(),false);await info.click();assert.equal(await info.getAttribute('aria-expanded'),'true');
+        const [i,n]=[await info.boundingBox(),await note.boundingBox()];
+        assert.ok(n.y>=i.y+i.height-1&&n.y-(i.y+i.height)<12&&n.x+n.width<=width&&n.x>=0,JSON.stringify([i,n]));
+        await page.mouse.click(20,n.y+n.height+60);assert.equal(await note.isVisible(),false);assert.equal(await info.getAttribute('aria-expanded'),'false');
+      }
+      // On a phone the sentence beside the core stays within two lines.
+      if(width<700)assert.ok(await strata.locator('.strata-head p').evaluate(n=>n.getBoundingClientRect().height)<=37);
       assert.equal(await scale.evaluateAll(list=>list.every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),true);
       assert.equal(await strata.locator('.strata-seam').count(),section.beds-1);
       // No drawn texture, no gold and no drifting titles: the section is tone and titles only.
@@ -437,7 +465,9 @@ try{
       const chosen=await rows.nth(3).locator('a').textContent();
       assert.equal(await strata.locator('.strata-name a').textContent(),chosen);
       // 標準: the same layers apart, with the selected layer's pages listed.
-      await nearer.click();const standard=await count();assert.equal(await at(),'90');
+      // Pressing a layer chooses it; pressing the chosen layer again comes nearer.
+      const held=strata.locator('.strata-select[aria-pressed="true"]');
+      await held.evaluate(b=>b.click());assert.equal(await at(),'90');assert.equal(await stands(),'false,true,false');const standard=await count();
       assert.match(await strata.locator('.strata-head p').textContent(),/90分あくと次の層/);
       assert.equal(standard.beds,section.beds);assert.ok(standard.rows>=1&&standard.rows<pages);
       assert.equal(await strata.locator('.strata-gap').count(),section.beds-1);
@@ -462,14 +492,17 @@ try{
       assert.ok(near.times.every(t=>!/^\d{4}\//.test(t)&&!/(\d\d:\d\d) – \1$/.test(t)));
       assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"] + a').textContent(),chosen);
       // 細部: a gap of fifteen minutes starts a new layer, so there are at least as many.
-      await nearer.click();const fine=await count();
-      assert.ok(fine.beds>=standard.beds);assert.equal(await at(),'15');assert.equal(await nearer.isDisabled(),true);
+      await page.waitForTimeout(500);await held.evaluate(b=>b.click());const fine=await count();
+      assert.ok(fine.beds>=standard.beds);assert.equal(await at(),'15');assert.equal(await stands(),'false,false,true');
+      // At the nearest there is nothing nearer: pressing the chosen layer again stays, and the keys step the same way.
+      await held.evaluate(b=>b.click());assert.equal(await at(),'15');
+      await scale.nth(2).focus();await page.keyboard.press('-');assert.equal(await at(),'90');await page.keyboard.press('+');assert.equal(await at(),'15');
       // The scale and the selection are kept across a tab change.
       await page.locator('#link-rail').click();await ready(page,entry('rail'));
       await page.locator('#link-strata').click();await ready(page,entry('strata'));
       assert.equal(await at(),'15');assert.deepEqual(await count(),fine);
-      // Further twice is the section again.
-      await further.click();await further.click();assert.equal(await at(),'section');assert.equal((await count()).beds,section.beds);
+      // Any part of the core is one press away: the section again.
+      await scale.first().click();assert.equal(await at(),'section');assert.equal((await count()).beds,section.beds);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
       console.log('READER_STRATA '+JSON.stringify({width,pages,layers:section.beds,fineLayers:fine.beds,scales:3,selectionKept:true,thoughts:thoughts.length,lanes:lanes.size}));
