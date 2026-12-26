@@ -243,15 +243,20 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
   let narrow=false,index=firstLamp(model),lamp=lampOn(model.slabs[index]),from=null,moved=0,t=reduce.matches?1:0,goal=1,began=0,span=0,origin=0,raf=0,opened=false,request=0;
   const glyphCanvas=doc.createElement('canvas');glyphCanvas.width=glyphCanvas.height=1024;
   // The circle's words as a picture: one square cell per character, set in the reading face.
-  function glyphs(text){
+  // The words flow round the doorway and the cloth of the lamp's own slab, as an inscription does round an opening.
+  function glyphs(text,slab=model.slabs[index],at=lamp){
     const g=glyphCanvas.getContext('2d'),S=1024,scale=S/(2*LAMP_RADIUS),cell=.318,chars=[...text];
     g.fillStyle='#000';g.fillRect(0,0,S,S);if(!chars.length)return null;
     g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='500 '+Math.round(cell*scale*.82)+'px '+(view.getComputedStyle(wrap).getPropertyValue('--vv-serif').trim()||'serif');
     // a short text sits in the middle of the circle, where the light is, not at its rim
     const all=circleRows(LAMP_RADIUS,cell);let skip=0;
     while(skip+1<all.length/2&&all.slice(skip+1,all.length-skip-1).reduce((sum,row)=>sum+row[1],0)>=chars.length)skip++;
+    const d=slab?.door,c=slab?.cloth,holes=[];
+    if(d)holes.push([d.x-Math.max(.3,d.ledge[0])-.15,d.y-.75,d.x+d.w+Math.max(.3,d.ledge[1])+.15,d.y+d.h+.8]);
+    if(c)holes.push([c.x-.15,c.y-.2,c.x+c.w+.15,c.y+c.h+.2]);
+    const hidden=(x,y)=>holes.some(h=>x>h[0]&&x<h[2]&&y>h[1]&&y<h[3]);
     let k=0;
-    for(const [y,n] of all.slice(skip))for(let j=0;j<n&&k<chars.length;j++,k++)g.fillText(chars[k],((j-n/2+.5)*cell+LAMP_RADIUS)*scale,(LAMP_RADIUS-y)*scale);
+    for(const [y,n] of all.slice(skip))for(let j=0;j<n&&k<chars.length;j++){if(hidden(at.u+(j-n/2+.5)*cell,at.v+at.eye+.1+y))continue;g.fillText(chars[k++],((j-n/2+.5)*cell+LAMP_RADIUS)*scale,(LAMP_RADIUS-y)*scale)}
     return glyphCanvas;
   }
   const viewAt=(i,at,time)=>camera(model,at,model.slabs[i],time,narrow);
@@ -276,8 +281,8 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
     const slab=model.slabs[i];if(shown&&i!==index){from=shown;moved=time}
     index=i;lamp=lampOn(slab);
     const fits=Math.min(READ,slab.chars),own=++request;
-    renderer?.setLamp(i,lamp,glyphs(circleText(slab.title,[slab.excerpt],fits)));
-    if(slab.body)readPage(slab.id,signal).then(page=>{if(own!==request||signal?.aborted||!Array.isArray(page?.lines))return;renderer?.setText(glyphs(circleText(slab.title,page.lines,fits)));paint()}).catch(()=>{});
+    renderer?.setLamp(i,lamp,glyphs(circleText(slab.title,[slab.excerpt],fits),slab,lamp));
+    if(slab.body)readPage(slab.id,signal).then(page=>{if(own!==request||signal?.aborted||!Array.isArray(page?.lines))return;renderer?.setText(glyphs(circleText(slab.title,page.lines,fits),slab,lamp));paint()}).catch(()=>{});
     const link=el('a','','原文');link.href=sourceURL(slab.title);link.target='_blank';link.rel='noopener';
     card.replaceChildren(el('b','',slab.title),el('span','',readingTime(slab.chars)),...(slab.body||!slab.excerpt?[]:[el('span','','輪の中は書き出しです')]),link);card.hidden=false;
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.index)===i));

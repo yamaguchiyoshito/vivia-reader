@@ -146,18 +146,18 @@ export function camera(model,lamp,slab,t,narrow=false){
   const L=[lamp.x,lamp.v+lamp.eye,lamp.u];
   const d=model.length-lamp.u>=lamp.u?1:-1;   // look along the longer part of the wall
   // Stepping back never leaves the wall's ends: near an end the eye stays beside the wall and looks down its whole length.
-  const stay=u=>model.length>160?Math.min(model.length-3,Math.max(3,u)):u;
+  const stay=u=>u;
   // Far: the eye never rises to where the top would show; the wall fills one side and the haze the other.
   const high=v=>Math.min(v,150);
   const far=narrow?[slab.r+60,high(lamp.v+20),stay(lamp.u-70*d)]:[slab.r+56,high(lamp.v+14),stay(lamp.u-95*d)],look1=narrow?[slab.r-13,high(lamp.v+10),lamp.u+45*d]:[slab.r-6,high(lamp.v+6),lamp.u+58*d];
-  // Near an end there is no room to step straight back. The eye then stays beside the end, closer to the wall,
-  // and looks down the wall's length with the lamp at the near edge of the frame: the step back slides along the wall.
-  const short=1-Math.abs(far[2]-lamp.u)/(narrow?70:95);
-  if(short>.25){
-    far[0]=slab.r+(narrow?34:40);far[1]=high(lamp.v+5);
-    const side=far[0]-lamp.x,along=Math.max(1,Math.abs(far[2]-lamp.u)),half=Math.atan(1/(2*(narrow?1.2:.95)));
-    const gaze=Math.max(.3,Math.atan2(side,along)-(narrow?.5:.8)*half);
-    look1[0]=far[0]-Math.sin(gaze)*100;look1[1]=high(lamp.v+(narrow?-9:3));look1[2]=far[2]+d*Math.cos(gaze)*100;
+  // Near an end there is no room to step straight back along the wall. The eye then goes out past the end and
+  // away from the wall, and looks down the wall's length at a shallow angle, placed so that the edge of the frame
+  // cuts the wall a little inside its end: the end is never in the picture, and the lamp is small near that edge.
+  const behind=lamp.u-(narrow?70:95)*d;
+  if(model.length>160&&(behind<3||behind>model.length-3)){
+    const half=Math.atan(1/(2*(narrow?1.2:.95))),gaze=.44,out=narrow?80:92,cut=(d>0?0:model.length)+d*14;
+    far[0]=slab.r+out;far[1]=high(lamp.v+(narrow?4:12));far[2]=cut-d*out/Math.tan(gaze+half);
+    look1[0]=far[0]-Math.sin(gaze)*100;look1[1]=high(lamp.v+(narrow?-12:4));look1[2]=far[2]+d*Math.cos(gaze)*100;
   }
   // Near: facing the circle, far enough that the whole circle and its words fit the frame.
   const near=[L[0]+(narrow?11:12.6),L[1]+.2,L[2]-1.2*d],look0=[L[0]-2,L[1],L[2]+.2*d];
