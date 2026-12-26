@@ -75,6 +75,7 @@ const snapshots=Object.freeze({
   catalog:{check:Array.isArray},shelf:{check:Array.isArray},
   railway:{check:x=>Array.isArray(x)&&x.every(page=>object(page)&&Array.isArray(page.links))},
   figures:{check:x=>object(x)&&x.schemaVersion===1&&object(x.images)},
+  volumes:{check:x=>object(x)&&x.schemaVersion===1&&object(x.chars)},
   strata:{check:x=>object(x)&&x.schemaVersion===1&&object(x.facts)},
   galaxy:{check:x=>object(x)&&x.schemaVersion===1&&[x.days,x.stars,x.lines,x.frames].every(Array.isArray)},
   'ship-plates':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.ships)},
