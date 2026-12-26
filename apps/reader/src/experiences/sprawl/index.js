@@ -61,7 +61,7 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   const deep=Math.max(.62,1-.085*depth),mist=mix(MIST,DARK,.1*Math.min(depth,4)),sky=mix(SKY,DARK,.09*Math.min(depth,4));
   const tone=(colour,distance,keep)=>{const k=haze(distance,reach,layout.radius),c=mix(colour,mist,k);return css3(mix(c,mist,1-keep).map(v=>v*deep+ (1-deep)*0))};
   const horizon=H/2+focal*fz[2]/Math.max(1e-6,Math.hypot(fz[0],fz[1]));
-  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.14),Math.min(1,(y-horizon)/(H*.5))**.6*(chosen===null?1:back));   // the ground between the houses is in shadow
+  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.14),Math.min(1,(y-horizon)/(H*.6))**1.4*(chosen===null?1:back));   // the ground between the houses is in shadow
   for(let i=0;i<=10;i++)air.addColorStop(i/10,css3(at(H*i/10).map(v=>v*deep)));
   g.fillStyle=air;g.fillRect(0,0,W,H);
 
@@ -81,7 +81,15 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   const fill=(points,style)=>{g.fillStyle=style;g.beginPath();g.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);g.closePath();g.fill()};
 
   const seen=[];let windowAt=null;
+  const front=plan?.front??null;
   function drawBox(b,distance,keep,owner){
+    // What stands between the eye and the floor it has come to is not drawn.
+    if(front&&b!==plan.box&&b.z1>front.floor-3.5&&b.z0<front.top-.1){
+      let out=-Infinity,left=Infinity,right=-Infinity;
+      for(const q of b.q){const dx=q[0]-front.x,dy=q[1]-front.y,side=dx*front.ny-dy*front.nx;out=Math.max(out,dx*front.nx+dy*front.ny);left=Math.min(left,side);right=Math.max(right,side)}
+      if(out>.35&&out<plan.far+front.wide+4&&left<front.wide*.75&&right>-front.wide*.75)return null;
+    }
+    const sunk=chosen===null?.55*Math.max(0,1-distance/30):0;
     const random=rng(b.seed),shade=.55+.45*Math.min(1,b.z1/12);   // dark near the ground, where no sky reaches
     let hit=null;
     for(let e=0;e<4;e++){
@@ -95,7 +103,9 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
       let base=mix(DARK,WALL,(.2+.8*lit)*(.82+.26*own)).map(v=>v*shade);
       if(b.kind==='s')base=mix(WALL,PAPER,.5);
       if(owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base)))base=mix(base,DARK,.66);   // the word looked at stands dark against the haze
-      const points=[a,c,d,f];fill(points,tone(base,distance,keep));
+      else if(owner)base=mix(base,DARK,.3);   // the other words stand out of the haze too: there are many
+      else base=mix(base,DARK,sunk);          // a roof right under the eye does not take the eye
+      const points=[a,c,d,f];fill(points,tone(base,owner?distance*.6:distance,keep));
       if(owner){hit=hit??[Infinity,Infinity,-Infinity,-Infinity];for(const p of points){hit[0]=Math.min(hit[0],p[0]);hit[1]=Math.min(hit[1],p[1]);hit[2]=Math.max(hit[2],p[0]);hit[3]=Math.max(hit[3],p[1])}}
       const pw=Math.hypot(c[0]-a[0],c[1]-a[1]),ph=Math.hypot(f[0]-a[0],f[1]-a[1]);
       if(b.kind!=='f'&&b.kind!=='h')continue;
@@ -120,17 +130,17 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
         const [u0,u1,v0,v1]=plan.window,at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
         const quad=(a0,a1,b0,b1)=>[at2(a0,b0),at2(a1,b0),at2(a1,b1),at2(a0,b1)],du=(u1-u0)*.045,dv=(v1-v0)*.07;
         windowAt=quad(u0,u1,v0,v1);
-        fill(quad(u0-du*.8,u1+du*.8,v0-dv*.8,v1+dv*.6),css3(mix(WALL,PAPER,.35)));       // the frame stands out from the wall
+        fill(quad(u0-du*.8,u1+du*.8,v0-dv*.8,v1+dv*.6),css3(mix(DARK,WALL,.4)));       // the frame stands out from the wall
         fill(windowAt,css3(mix(DARK,[0,0,0],.35)));                                       // the thickness of the wall
         const inner=quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v1-dv*.4);                          // the opening, set back up and to the left
         if(state.inset)lay(state.inset,0,0,state.inset.width,state.inset.height,...inner,1);
         fill(quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v0+dv*2.6),'rgba(10,18,14,.38)');          // the lintel's shadow on what is seen
-        fill(quad(u0-du*1.4,u1+du*1.4,v1+dv*.6,v1+dv*1.5),css3(mix(WALL,PAPER,.6)));      // the sill
+        fill(quad(u0-du*1.4,u1+du*1.4,v1+dv*.6,v1+dv*1.5),css3(mix(DARK,WALL,.55)));      // the sill
       }
     }
     if(eye[2]>b.z1){   // a roof is seen only from above
       const top=b.q.map(p=>proj(p[0],p[1],b.z1));
-      if(top.every(Boolean))fill(top,tone((b.kind==='s'?PAPER:mix(ROOF,DARK,owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base))?.45:0)).map(v=>v*(.75+.25*shade)),distance,keep));
+      if(top.every(Boolean))fill(top,tone((b.kind==='s'?PAPER:mix(ROOF,DARK,owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base))?.45:owner?.2:sunk)).map(v=>v*(.75+.25*shade)),owner?distance*.6:distance,keep));
     }else{   // from below, the underside: dark
       const under=b.q.map(p=>proj(p[0],p[1],b.z0));
       if(b.z0>eye[2]&&under.every(Boolean))fill(under,tone(mix(DARK,WALL,.12),distance,keep));
@@ -154,14 +164,15 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
     const scale=Math.hypot(head[0]-foot[0],head[1]-foot[1])/p.h;if(scale*p.h<6)return;
     g.strokeStyle=tone(mix(WIRE,WALL,.18),distance,keep);g.lineCap='butt';
     const mid=proj(p.x,p.y,p.h*.55);
-    g.lineWidth=Math.max(.8,scale*.2);g.beginPath();g.moveTo(foot[0],foot[1]);g.lineTo(mid[0],mid[1]);g.stroke();   // thick at the foot, thin at the head
-    g.lineWidth=Math.max(.7,scale*.14);g.beginPath();g.moveTo(mid[0],mid[1]);g.lineTo(head[0],head[1]);g.stroke();
+    const cap=5*H/700;   // a pole near the eye stays a pole, not a plank
+    g.lineWidth=Math.min(cap,Math.max(.8,scale*.2));g.beginPath();g.moveTo(foot[0],foot[1]);g.lineTo(mid[0],mid[1]);g.stroke();   // thick at the foot, thin at the head
+    g.lineWidth=Math.min(cap,Math.max(.7,scale*.14));g.beginPath();g.moveTo(mid[0],mid[1]);g.lineTo(head[0],head[1]);g.stroke();
     const arm=(half,down,turn=0)=>{const c=Math.cos(p.arm+turn)*half,s=Math.sin(p.arm+turn)*half,a=proj(p.x-c,p.y-s,p.h-down),b=proj(p.x+c,p.y+s,p.h-down);
-      if(a&&b){g.lineWidth=Math.max(.7,scale*.11);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}};
+      if(a&&b){g.lineWidth=Math.min(cap,Math.max(.7,scale*.11));g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}};
     arm(2.1,1.15);arm(1.7,3);arm(1.1,4.9,Math.PI/2);   // high voltage, low voltage, the thick lines below
     if(p.transformer&&scale>2.2){   // between the two arms, as it hangs on a real pole
       const c=Math.cos(p.arm+Math.PI/2)*.5,s=Math.sin(p.arm+Math.PI/2)*.5,a=proj(p.x+c,p.y+s,p.h-1.6),b=proj(p.x+c,p.y+s,p.h-2.7);
-      if(a&&b){g.lineWidth=Math.max(1.5,scale*.6);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+      if(a&&b){g.lineWidth=Math.min(cap*2.5,Math.max(1.5,scale*.6));g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
     }
     if(p.guy){const a=proj(p.x,p.y,p.h*.8),b=proj(p.guy[0],p.guy[1],0);if(a&&b){g.lineWidth=Math.max(.5,scale*.05);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
   }
@@ -177,11 +188,13 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   for(const [far,kind,thing] of things){
     const distance=Math.sqrt(far+(eye[2]*.6)**2);
     if(kind===3){drawWire(thing,chosen!==null&&thing.floor&&thing.pair.includes(chosen)?Math.max(others,.8):others);continue}   // the wires from the chosen word's own floors stay
-    if(kind===2){if(distance>9)drawPole(thing,distance,others);continue}   // a pole right at the eye is not drawn
+    if(kind===2){if(distance>15)drawPole(thing,distance,others);continue}   // a pole right at the eye is not drawn
     const mine=kind===0&&thing.index===chosen,keep=mine?1:others;
     if(kind===0&&!mine&&between(thing))continue;
     if(kind===1&&chosen!==null&&back<.6&&far<18*18)continue;   // nor the roofs right under the eye   // a tower standing between the eye and the chosen word is not drawn
-    const order=thing.boxes.length>1?[...thing.boxes].sort((a,b)=>d2(b.x,b.y)-d2(a.x,a.y)||a.z0-b.z0):thing.boxes;
+    let order=thing.boxes.length>1?[...thing.boxes].sort((a,b)=>d2(b.x,b.y)-d2(a.x,a.y)||a.z0-b.z0):thing.boxes;
+    // The floor the eye has come to goes last: the roof of the floor under it must not lie over its wall.
+    if(plan&&order.includes(plan.box)){const i=order.indexOf(plan.box);if(order===thing.boxes)order=[...order];order.push(...order.splice(i,1))}
     let hit=null;
     for(const b of order){const one=drawBox(b,distance,keep,kind===0?thing:null);if(one)hit=hit?[Math.min(hit[0],one[0]),Math.min(hit[1],one[1]),Math.max(hit[2],one[2]),Math.max(hit[3],one[3])]:one}
     if(kind===0&&hit){const top=proj(thing.x,thing.y,thing.h*.8);seen.push({index:thing.index,box:hit,spot:top?{x:top[0],y:top[1]}:{x:(hit[0]+hit[2])/2,y:(hit[1]+hit[3])/2}})}
@@ -214,7 +227,8 @@ const css=`
 .sprawl-window[hidden]{display:none}
 .sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible,.sprawl-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .sprawl-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
-.sprawl.narrow .sprawl-card{left:12px;right:12px;bottom:12px;width:auto;max-height:34%}
+.sprawl.narrow .sprawl-card{left:8px;right:8px;bottom:8px;width:auto;max-height:46%;padding:8px 44px 8px 12px}
+.sprawl.narrow .sprawl-card small,.sprawl.narrow .sprawl-card p{margin-top:2px;font-size:11px;line-height:1.55}
 .sprawl-card[hidden],.sprawl-legend[hidden]{display:none}
 .sprawl-card b{display:block;margin:0 0 2px;font:500 19px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
 .sprawl-card small,.sprawl-card p{display:block;margin:4px 0 0;font-size:12px;line-height:1.7;color:#263D30;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -285,7 +299,7 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
     titles.set(key,c);return c;
   }
   // On a narrow screen the card lies below: the eye looks lower, so that the wall and its window stand above it.
-  const nearPose=()=>narrow?{...plan.pose,fov:82,look:[plan.pose.look[0],plan.pose.look[1],plan.pose.look[2]-plan.far*.5]}:plan.pose;
+  const nearPose=()=>narrow?{...plan.pose,fov:82,look:[plan.pose.look[0],plan.pose.look[1],plan.pose.look[2]-plan.far*.75]}:plan.pose;
   const poseOf=()=>near&&plan?nearPose():chosen!==null?midPose(layout.towers[chosen]):words.length?widePose(layout.towers[base]):{eye:[0,-60,30],look:[0,0,4],fov:60};
   const target=()=>({pose:poseOf(),back:chosen===null?1:near?.26:.32});
   const size=()=>{const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1);return {box,ratio,W:Math.round(box.width*ratio),H:Math.round(box.height*ratio)}};
@@ -329,8 +343,8 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   // What is seen through the window: the valley of the other word, drawn small, one step darker.
   function lookThrough(){
     if(!plan){inset=null;return}
-    inset=doc.createElement('canvas');inset.width=480;inset.height=300;
-    render(inset.getContext('2d'),480,300,{pose:widePose(layout.towers[plan.target]),back:1,chosen:null,base:plan.target,plan:null,inset:null,depth:trail.length+1});
+    inset=doc.createElement('canvas');inset.width=1100;inset.height=460;   // the shape of the window, at the size it is seen
+    render(inset.getContext('2d'),1100,460,{pose:widePose(layout.towers[plan.target]),back:1,chosen:null,base:plan.target,plan:null,inset:null,depth:trail.length+1});
   }
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen!==null)choose(null)};
   function choose(index,closer=false){

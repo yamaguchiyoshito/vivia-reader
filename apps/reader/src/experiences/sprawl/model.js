@@ -128,7 +128,7 @@ export function cityLayout(model){
     if(degree[a]>=6||degree[b]>=6)continue;
     const shared=words[a].pages.filter(p=>onPage.get(p.id).includes(b));
     const age=ageOf(model,shared[0].created);   // the pair that came together early hangs dark, thick and slack
-    const P=poleFor(a),Q=poleFor(b),length=Math.hypot(P.x-Q.x,P.y-Q.y),parts=Math.max(1,Math.round(length/(CELL*1.5))),chain=[P];
+    const P=poleFor(a),Q=poleFor(b),length=Math.hypot(P.x-Q.x,P.y-Q.y),parts=Math.max(1,Math.round(length/(CELL*2.6))),chain=[P];
     for(let i=1;i<parts;i++){const u=i/parts;chain.push(pole(P.x+(Q.x-P.x)*u+R(-.9,.9),P.y+(Q.y-P.y)*u+R(-.9,.9),R(6,9)))}
     chain.push(Q);degree[a]++;degree[b]++;
     for(let i=0;i+1<chain.length;i++){
@@ -194,7 +194,7 @@ export function nearPlan(model,layout,index,skip=[]){
     for(let e=0;e<4;e++){
       const p0=b.q[e],p1=b.q[(e+1)%4],wide=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);
       if(wide<1.7)continue;
-      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=wide*.82+.7;
+      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=wide*.72+.6;
       // Fifteen lines of sight from the wall to where the eye will be: five across, three high.
       const ex=mx+nx*far,ey=my+ny*far,ez=mz+.25,reach=far+wide;let clear=8;
       const close=around.filter(x=>x!==b&&Math.hypot(x.x-mx,x.y-my)<reach+x.w+x.d);
@@ -209,8 +209,9 @@ export function nearPlan(model,layout,index,skip=[]){
   const {box:b,p0,p1,normal:[nx,ny],far}=best,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2;
   return {box:b,edge:best.edge,target:best.target,page:word.pages[b.page],
     // The window is the right part of the wall; the title is cut into the rest.
-    window:[.62,.95,.42,.92],far,
-    pose:{eye:[mx+nx*far,my+ny*far,mz+.25],look:[mx,my,mz],fov:50}};
+    window:[.5,.96,.44,.92],far,front:{x:mx,y:my,nx,ny,wide:Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),floor:b.z0,top:b.z1},
+    // The eye stands a little toward the window's side of the wall.
+    pose:{eye:[mx+(p1[0]-p0[0])*.1+nx*far,my+(p1[1]-p0[1])*.1+ny*far,mz+.25],look:[mx+(p1[0]-p0[0])*.1,my+(p1[1]-p0[1])*.1,mz],fov:50}};
 }
 // Where the view opens: low, under the arms of one of the word's own poles, looking up at the
 // tower past the wires. Several places; the view takes the one that leaves most sky.
