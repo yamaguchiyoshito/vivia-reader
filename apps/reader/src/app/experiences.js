@@ -72,6 +72,13 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
   const [landscape,rows]=await Promise.all([ctx.snapshot('landscape',signal),history]);
   return {landscape,history:Array.isArray(rows)?rows:null};
 });
+// 沖 (#offing) sets the town at the distance that the newest creation time in the shelf gives.
+// Links and topics only decide where the rooms stand: without them the town is still built.
+const offing=plan(['shelf','railway','landscape'],async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [books,rail,landscape]=await Promise.all([ctx.snapshot('shelf',signal),optional('railway'),optional('landscape')]);
+  return {books,rail,landscape};
+});
 // 名 (#towers): the words this library named, as towers. The words are a stored index built by
 // scripts/build-named-words.mjs; titles and times come from the shelf.
 const towerSources=['named-words','shelf'];
@@ -172,6 +179,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
+  experience('offing','沖','day',()=>import('../experiences/offing/index.js?v=offing1'),offing,
+    (m,panel,data,{signal,lifecycle})=>m.mountOffing(panel,data,{signal,lifecycle})),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
   experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1'),relations,mountScene),
   experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery4'),relations,mountScene),

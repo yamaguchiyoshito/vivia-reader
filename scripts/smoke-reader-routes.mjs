@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,15);
+      assert.equal((await tabs()).length,16);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,15);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,16);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -145,7 +145,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:12,nightTabs:11,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:16,nightTabs:11,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -320,6 +320,38 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
+    }finally{await page.close()}
+  }
+  // 沖 sets the town at the distance the time since the last page gives; only the water moves afterwards.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#offing');await ready(page,entry('offing'));
+      const offing=page.locator('#vivia-offing'),stage=offing.locator('.offing-stage');
+      await offing.locator('.offing-head p').waitFor();
+      assert.match(await offing.locator('.offing-head p').textContent(),/^(最後に書いてから \d+(分|時間(\d+分)?|日)。|書いた記録がありません。)$/);
+      assert.ok(await offing.locator('.offing-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      await page.waitForFunction(()=>document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.settled==='true',null,{timeout:20000});
+      const read=name=>stage.evaluate((node,key)=>Number(node.dataset[key]),name);
+      const far=await read('far');
+      assert.ok(far>=0&&far<=1);assert.equal(await read('shown'),far,'Reduced motion puts the town where it stops');
+      assert.equal(await read('clock'),0,'Reduced motion keeps the water still');
+      // The town is painted: some pixel above the horizon is darker than any sky.
+      const dark=await page.evaluate(()=>{const c=document.querySelector('#vivia-offing').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,Math.round(c.height*.56)).data;
+        let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<150&&d[i+1]<170)n++;return n});
+      assert.ok(dark>200,'The town is drawn above the horizon');
+      await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
+      const before=await read('clock');await page.waitForTimeout(700);
+      const after=await read('clock'),moved=after>before&&after-before<1.2;
+      assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The town stays where it stopped');
+      await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
+      assert.equal(await read('clock'),0,'Reduced motion puts the water back at rest');
+      const info=offing.locator('.offing-info'),legend=offing.locator('.offing-legend');
+      assert.equal(await legend.isVisible(),false);await info.click();assert.equal(await legend.isVisible(),true);
+      await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_OFFING '+JSON.stringify({width,far,dark:dark>200,moved}));
     }finally{await page.close()}
   }
   // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
