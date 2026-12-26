@@ -97,7 +97,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata7'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
-  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan2h'),zukan,
+  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan3'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
@@ -117,9 +117,9 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
-  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1'),relations,mountScene),
-  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1'),relations,mountScene),
-  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery3'),relations,mountScene),
+  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
+  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1'),relations,mountScene),
+  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery4'),relations,mountScene),
   experience('observe','観測','day',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);
