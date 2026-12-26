@@ -191,7 +191,7 @@ export function arrivals(model,sky){
 // has the thickness of its history and a star keeps its depth whatever day is shown. Seen
 // face-on nothing moves; tilting the field shows which neighbours are weeks apart. Past `soft` the
 // field goes on to nearly edge-on (`max`): the disc thins to a band and its thickness is the time.
-export const DEPTH=Object.freeze({initial:25,max:85,soft:60,step:15,thickness:.1,camera:2.4});
+export const DEPTH=Object.freeze({initial:55,max:85,soft:60,step:15,thickness:.1,camera:2.4});
 export function depths(model){
   const last=Math.max(1,lastEpoch(model)),span=DEPTH.thickness*model.height;
   return Float32Array.from(model.stars,star=>((last-star.epoch)/last-.5)*span);

@@ -213,7 +213,7 @@ test('the whole view of a leaning field is fitted as it stands: face-on as befor
   const m={width:400,height:400};
   assert.deepEqual(leanView(m,0,1200,500),fitView(m,1200,500));
   const flat=leanView(m,0,1200,500),initial=leanView(m,DEPTH.initial,1200,500),soft=leanView(m,DEPTH.soft,1200,500),edge=leanView(m,DEPTH.max,1200,500);
-  assert.ok(flat.scale<initial.scale&&initial.scale<soft.scale&&soft.scale<=edge.scale);
+  assert.ok(flat.scale<initial.scale&&initial.scale<=soft.scale&&soft.scale<=edge.scale);
   for(const [view,degrees] of [[initial,DEPTH.initial],[soft,DEPTH.soft],[edge,DEPTH.max]]){
     assert.equal(view.fit,view.scale);
     // Every point of the field's ellipse, old or new, stays inside the frame with its margin.
