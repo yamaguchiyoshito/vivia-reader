@@ -64,6 +64,8 @@ test('first run builds shelf, cited connections, landscape history and reviewed 
   assert.deepEqual(result.stats.strata,{known:3,decided:3,waiting:0});
   // The fixture list carries no image, so no figure is published.
   assert.deepEqual(result.figures,{schemaVersion:1,images:{}});assert.equal(result.stats.figures,0);
+  // The 壁 lengths come from the page list; the fixture list carries none, so none is stored.
+  assert.deepEqual(result.volumes,{schemaVersion:1,chars:{}});
 });
 
 test('堆層 facts wait for a later run beyond the per-run body limit',async()=>{
