@@ -46,11 +46,20 @@ const css=`
 .strata small,.strata-gap,.strata-day,.strata-meta,.strata-note{font-size:12px;color:var(--vv-subtle)}
 .strata-note{margin:10px 0 0;line-height:1.7;max-width:76ch}
 /* The scale is stepped with two icons, as in 銀河: nearer and further. Which scale it is stands in the heading line. */
-.strata-zoom{margin-left:auto;display:flex;align-self:center}
-.strata .strata-zoom button{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle)}
-.strata .strata-zoom button:hover:not(:disabled){background:var(--vv-field)}
-.strata .strata-zoom button:disabled{opacity:.32;cursor:default}
-.strata-zoom svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
+.strata-zoom{margin-left:auto;display:flex;align-self:center;gap:0}
+.strata .strata-zoom button{position:relative;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--vv-rule)}
+.strata .strata-zoom button:hover{color:var(--vv-subtle)}
+.strata .strata-zoom button[aria-pressed=true]{color:var(--vv-ink)}
+/* Not darkness alone: the place the view stands at also carries a short foot, which survives forced colours. */
+.strata .strata-zoom button[aria-pressed=true]::after{content:'';position:absolute;left:50%;bottom:7px;width:14px;margin-left:-7px;border-top:2px solid currentColor}
+.strata-zoom svg{width:44px;height:16px;fill:currentColor;display:block}
+@media(forced-colors:active){.strata .strata-zoom button{color:GrayText}.strata .strata-zoom button[aria-pressed=true]{color:CanvasText}}
+.strata .strata-info{display:none;width:44px;min-width:44px;height:44px;padding:0;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle);background:none}
+.strata-info svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
+.strata.big .strata-info{display:grid}
+.strata.big .strata-note{display:none}
+.strata.big.noted .strata-note{display:block;position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:min(34ch,calc(100% - 24px));margin:0;padding:12px 14px;border-radius:10px;background:var(--vv-paper);box-shadow:0 0 0 1px var(--vv-rule),0 8px 24px color-mix(in srgb,var(--vv-ink) 14%,transparent);color:var(--vv-ink)}
+.strata.big{position:relative}
 .strata-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px);height:clamp(300px,62svh,880px)}
 .strata-grid.wide{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 .strata-port{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scroll-behavior:auto;overflow-anchor:none}
@@ -114,6 +123,9 @@ const css=`
   /* The section takes what is left of the first screen under the heading, so that it is seen whole without scrolling. */
   .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 300px),560px) minmax(260px,44svh);height:auto}
   .strata-detail{padding:0;border:0}
+  .strata .strata-info{display:grid}.strata-note{display:none}.strata-count{display:none}.strata-head{column-gap:4px}
+  .strata.noted .strata-note{display:block}
+  .strata.big .strata-grid,.strata.big .strata-grid.wide{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);height:auto}
 }
 @media(pointer:coarse){
   .strata .strata-pin{min-height:44px}.strata .strata-name .strata-pin{width:44px}
@@ -160,7 +172,9 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   total.setAttribute('aria-live','polite');
   top.append(el('h2','堆層'),total,zooms,full);wrap.append(top);
   root.replaceChildren(style,wrap,expanded);
-  const summary=(n,isSection=false)=>{total.textContent=(isSection?'いまの考えは、何の上に立っているか · '+n+'回':scale+'分あくと次の層 · '+n+'層')+' · '+pages.length+'ページ'+(isSection?'':' · 作成日時順（日本時間）')+(missing?' · 作成日時不明 '+missing+'件':'')};
+  // On a phone the counts leave the sentence (CSS), so it stays within two lines beside the core; the list heading keeps the count.
+  const summary=(n,isSection=false)=>{total.textContent=isSection?'いまの考えは、何の上に立っているか':scale+'分あくと次の層';
+    total.append(make('span','strata-count',' · '+n+(isSection?'回':'層')+' · '+pages.length+'ページ'+(isSection?'':' · 作成日時順（日本時間）')+(missing?' · 作成日時不明 '+missing+'件':'')))};
   if(!pages.length){summary(0);wrap.append(el('p','作成日時のあるページがありません。'));return}
 
   let scale=groups.has(memory.scale)?memory.scale:SECTION;
@@ -238,9 +252,9 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
       const full=day(first)+' '+time(first)+(same?'':' – '+(day(first)===day(last)?'':day(last)+' ')+time(last));
       const when=short(first)+' '+time(first)+(same?'':' – '+(day(first)===day(last)?'':short(last)+' ')+time(last));
       const desc=full+' · '+g.pages.length+'件'+(gap==null?'':' · 前の層から '+interval(gap));
-      b.setAttribute('aria-controls',detail.id);b.title=desc;
+      b.setAttribute('aria-controls',detail.id);b.title=desc+(scale===15?'':' · 選んだ層をもう一度押すと近づく');
       b.setAttribute('aria-label',desc+'の層を選択');
-      b.onclick=()=>choose(g===active()?focus:first,'bed');
+      b.onclick=()=>{const next=order[order.indexOf(scale)+1];if(g===active()&&next!==undefined)zoom(next);else choose(first,'bed')};
       if(!wide)meta.append(el('span',when));
       meta.append(el('span',g.pages.length+'件'));
       bg.setAttribute('aria-hidden','true');
@@ -375,21 +389,36 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     }
     for(const [n,frames] of tasks)effects.push(n.animate(frames,{duration:340,easing:'cubic-bezier(.24,.68,.28,1)'}));
   }
-  // Two icons step through the scales: nearer splits the layers finer, further joins them into the section.
-  const order=scales.map(([m])=>m),names3=new Map(scales.map(([m,label,unit])=>[m,label+'（'+unit+'）']));
-  const stepper=(dir,label,path)=>{
-    const b=make('button','');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
-    b.onclick=()=>{const next=order[order.indexOf(scale)+dir];if(next!==undefined)zoom(next)};
-    controls.set(dir,{b,label});zooms.append(b);
-  };
-  stepper(1,'近づく','<path d="M12 6v12M6 12h12"/>');stepper(-1,'離れる','<path d="M6 12h12"/>');
+  // Three pictures of the section itself say how near the view stands, and pressing one goes there:
+  // one unbroken face, the sittings apart, each sitting opened. The filled one is where the view is.
+  const order=scales.map(([m])=>m);
+  const r=(x,y,w,h,o=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" opacity="'+o+'"/>';
+  // One core drawn from the section, lying on its side. Along it the record goes from one unbroken face,
+  // to sittings apart, to the thin layers inside a sitting. Each part is the button for that distance.
+  const art=new Map([
+    [SECTION,r(0,3,40,10,.5)+r(0,3,13,10,.35)+r(22,3,8,10,.5)],
+    [90,r(1,3,10,10)+r(15,3,13,10,.7)+r(32,3,7,10)],
+    [15,[2,7,11,17,21,26,31,35].map((x,k)=>r(x,3,k%3===1?3:2,10,k%2?.7:1)).join('')],
+  ]);
+  const says=new Map([[SECTION,'離れて全体を見る（断面）'],[90,'回ごとに分けて見る（90分あくと次の層）'],[15,'回の中まで見る（15分あくと次の層）']]);
+  for(const m of order){
+    const b=make('button','');b.type='button';b.innerHTML='<svg viewBox="0 0 40 16" aria-hidden="true" preserveAspectRatio="none">'+art.get(m)+'</svg>';
+    b.title=says.get(m);b.setAttribute('aria-label',b.title);b.onclick=()=>zoom(m);controls.set(m,b);zooms.append(b);
+  }
   function steps(){
     wrap.dataset.scale=String(scale);
-    for(const [dir,{b,label}] of controls){
-      const next=order[order.indexOf(scale)+dir];b.disabled=next===undefined;
-      b.title=next===undefined?label+'（ここまで）':label+'：'+names3.get(next);b.setAttribute('aria-label',b.title);
-    }
+    for(const [m,b] of controls)press(b,m===scale);
   }
+  // The same step from the keyboard, wherever the focus is inside the view.
+  wrap.addEventListener('keydown',e=>{
+    if(e.target.closest?.('input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+    const dir=e.key==='+'||e.key===';'?1:e.key==='-'?-1:0,next=order[order.indexOf(scale)+dir];
+    if(dir&&next!==undefined){e.preventDefault();zoom(next)}
+  },{signal});
+  const info=make('button','strata-info');info.type='button';info.setAttribute('aria-expanded','false');info.setAttribute('aria-label','この画面の読み方');info.title='この画面の読み方';
+  info.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
+  info.onclick=()=>{const open=!wrap.classList.contains('noted');wrap.classList.toggle('noted',open);info.setAttribute('aria-expanded',String(open))};
+  zooms.after(info);
   steps();remember();draw();drawRows();
   // The same layers, list, scale and selection in a larger frame: only the anchors are placed again.
   bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(){
