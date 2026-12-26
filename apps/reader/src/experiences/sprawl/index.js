@@ -5,7 +5,7 @@
 // is a colour mixed into each face by its distance.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {cityLayout,widePose,midPose,nearPlan,haze,rng,headline,saysWord,ageOf} from './model.js?v=sprawl1';
+import {cityLayout,widePose,midPose,nearPlan,introPoses,haze,rng,headline,saysWord,ageOf} from './model.js?v=sprawl1';
 
 // vivia greens. No gold (kept for candidates) and no lit window: this is a day view.
 const DARK=[27,40,34],WALL=[150,170,152],ROOF=[166,184,166],MIST=[226,231,221],SKY=[241,239,231],PAPER=[238,236,224],WIRE=[40,54,46];
@@ -15,14 +15,14 @@ const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(6*t-15)+10)};
 const lerp=(a,b,k)=>a+(b-a)*k;
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
-const LIGHT=[.52,.85];   // where the day comes from, on the ground plane
+const LIGHT=[.52,.85],CELLS=4.6*1.2;   // where the day comes from, on the ground plane
 
 // One sheet of walls, painted once: 16 x 16 bays of 32px. A row is an age: the lower the row,
 // the longer the wall has stood in the rain. Only darkness and a little light are painted, so
 // the sheet lies over a wall of any tone.
 function wallSheet(doc){
-  const sheet=doc.createElement('canvas');sheet.width=sheet.height=512;
-  const g=sheet.getContext('2d'),random=rng(11);
+  const sheet=doc.createElement('canvas');sheet.width=sheet.height=1024;   // painted at twice the size, so that a near wall stays sharp
+  const g=sheet.getContext('2d'),random=rng(11);g.scale(2,2);
   for(let row=0;row<16;row++)for(let col=0;col<16;col++){
     const x=col*32,y=row*32,old=row/15,kind=Math.floor(random()*12);
     const dark=a=>'rgba(12,22,18,'+a.toFixed(3)+')',pale=a=>'rgba(232,238,226,'+a.toFixed(3)+')';
@@ -61,7 +61,7 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   const deep=Math.max(.62,1-.085*depth),mist=mix(MIST,DARK,.1*Math.min(depth,4)),sky=mix(SKY,DARK,.09*Math.min(depth,4));
   const tone=(colour,distance,keep)=>{const k=haze(distance,reach,layout.radius),c=mix(colour,mist,k);return css3(mix(c,mist,1-keep).map(v=>v*deep+ (1-deep)*0))};
   const horizon=H/2+focal*fz[2]/Math.max(1e-6,Math.hypot(fz[0],fz[1]));
-  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.28),Math.min(1,(y-horizon)/(H*.55))**.7*(chosen===null?1:back));   // the ground between the houses is in shadow
+  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.14),Math.min(1,(y-horizon)/(H*.5))**.6*(chosen===null?1:back));   // the ground between the houses is in shadow
   for(let i=0;i<=10;i++)air.addColorStop(i/10,css3(at(H*i/10).map(v=>v*deep)));
   g.fillStyle=air;g.fillRect(0,0,W,H);
 
@@ -94,7 +94,7 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
       const lit=Math.max(0,nx*LIGHT[0]+ny*LIGHT[1]);
       let base=mix(DARK,WALL,(.2+.8*lit)*(.82+.26*own)).map(v=>v*shade);
       if(b.kind==='s')base=mix(WALL,PAPER,.5);
-      if(owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base)))base=mix(base,DARK,.5);   // the word looked at stands dark against the haze
+      if(owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base)))base=mix(base,DARK,.66);   // the word looked at stands dark against the haze
       const points=[a,c,d,f];fill(points,tone(base,distance,keep));
       if(owner){hit=hit??[Infinity,Infinity,-Infinity,-Infinity];for(const p of points){hit[0]=Math.min(hit[0],p[0]);hit[1]=Math.min(hit[1],p[1]);hit[2]=Math.max(hit[2],p[0]);hit[3]=Math.max(hit[3],p[1])}}
       const pw=Math.hypot(c[0]-a[0],c[1]-a[1]),ph=Math.hypot(f[0]-a[0],f[1]-a[1]);
@@ -103,22 +103,29 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
       const isPlan=plan&&plan.box===b&&plan.edge===e;
       // The title of the page, cut into the wall of the chosen word. Drawn at the size it is seen.
       const titled=owner&&owner.index===chosen&&b.kind==='f'&&ph>11&&pw>ph*2.2;
-      if(titled){
-        const u1=isPlan?plan.window[0]-.03:.96,title=titleOf(model.words[owner.index].pages[b.page],pw*(u1-.05),ph*.7);
-        const at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
-        if(title)lay(title,0,0,title.width,title.height,at2(.05,.15),at2(u1,.15),at2(u1,.85),at2(.05,.85),.9*clear+.1);
-      }else if(pw>(state.moving?34:14)&&ph>8&&clear>.08){   // while the eye moves, only the near walls keep their windows
+      if(pw>(state.moving?34:14)&&ph>8&&clear>.08){   // while the eye moves, only the near walls keep their windows
         const bays=Math.max(1,Math.min(8,Math.round(wide/1.15))),rows=b.kind==='h'?Math.max(1,Math.min(3,Math.round((b.z1-b.z0)/1.1))):1;
         const page=owner?model.words[owner.index].pages[b.page]:model.loose[b.page];
         const row=Math.min(16-rows,Math.floor(ageOf(model,page.created)*15.99)),col=Math.floor(own*(17-bays));
-        lay(sheet,col*32,row*32,bays*32,rows*32,a,c,d,f,clear);
+        lay(sheet,col*64,row*64,bays*64,rows*64,a,c,d,f,clear);
+      }
+      if(titled){   // the title is cut into the band above the windows, as a name over a shop
+        const at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
+        fill([at2(0,.03),at2(1,.03),at2(1,.37),at2(0,.37)],tone(mix(DARK,WALL,.1),distance,keep));
+        fill([at2(0,.37),at2(1,.37),at2(1,.4),at2(0,.4)],tone(mix(DARK,[0,0,0],.3),distance,keep));
+        const title=titleOf(model.words[owner.index].pages[b.page],pw*.92,ph*.26);
+        if(title)lay(title,0,0,title.width,title.height,at2(.04,.07),at2(.96,.07),at2(.96,.33),at2(.04,.33),.9*clear+.1);
       }
       if(isPlan){   // the window: a hole in the wall, and through it another part of the same city
         const [u0,u1,v0,v1]=plan.window,at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
-        windowAt=[at2(u0,v0),at2(u1,v0),at2(u1,v1),at2(u0,v1)];
-        fill(windowAt,css3(mix(DARK,[0,0,0],.25)));
-        if(state.inset)lay(state.inset,0,0,state.inset.width,state.inset.height,...windowAt,1);
-        const sill=at2(u0,v1+.05),sill2=at2(u1,v1+.05);fill([windowAt[3],windowAt[2],sill2,sill],css3(mix(WALL,PAPER,.4)));
+        const quad=(a0,a1,b0,b1)=>[at2(a0,b0),at2(a1,b0),at2(a1,b1),at2(a0,b1)],du=(u1-u0)*.045,dv=(v1-v0)*.07;
+        windowAt=quad(u0,u1,v0,v1);
+        fill(quad(u0-du*.8,u1+du*.8,v0-dv*.8,v1+dv*.6),css3(mix(WALL,PAPER,.35)));       // the frame stands out from the wall
+        fill(windowAt,css3(mix(DARK,[0,0,0],.35)));                                       // the thickness of the wall
+        const inner=quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v1-dv*.4);                          // the opening, set back up and to the left
+        if(state.inset)lay(state.inset,0,0,state.inset.width,state.inset.height,...inner,1);
+        fill(quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v0+dv*2.6),'rgba(10,18,14,.38)');          // the lintel's shadow on what is seen
+        fill(quad(u0-du*1.4,u1+du*1.4,v1+dv*.6,v1+dv*1.5),css3(mix(WALL,PAPER,.6)));      // the sill
       }
     }
     if(eye[2]>b.z1){   // a roof is seen only from above
@@ -165,12 +172,15 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   for(const p of layout.poles)things.push([d2(p.x,p.y),2,p]);
   for(const w of layout.wires)things.push([Math.max(d2(w.a[0],w.a[1]),d2(w.b[0],w.b[1])),3,w]);
   things.sort((a,b)=>b[0]-a[0]);
-  const others=chosen===null?1:back;
+  const others=chosen===null?1:back,mineAt=chosen===null?null:layout.towers[chosen];
+  const between=t=>{if(!mineAt)return false;const ax=mineAt.x-eye[0],ay=mineAt.y-eye[1],l=Math.hypot(ax,ay),tx=t.x-eye[0],ty=t.y-eye[1],along=(tx*ax+ty*ay)/l,off=Math.abs(tx*ay-ty*ax)/l;return along>0&&along<l-2&&off<CELLS+along*.22};
   for(const [far,kind,thing] of things){
     const distance=Math.sqrt(far+(eye[2]*.6)**2);
     if(kind===3){drawWire(thing,chosen!==null&&thing.floor&&thing.pair.includes(chosen)?Math.max(others,.8):others);continue}   // the wires from the chosen word's own floors stay
     if(kind===2){if(distance>9)drawPole(thing,distance,others);continue}   // a pole right at the eye is not drawn
     const mine=kind===0&&thing.index===chosen,keep=mine?1:others;
+    if(kind===0&&!mine&&between(thing))continue;
+    if(kind===1&&chosen!==null&&back<.6&&far<18*18)continue;   // nor the roofs right under the eye   // a tower standing between the eye and the chosen word is not drawn
     const order=thing.boxes.length>1?[...thing.boxes].sort((a,b)=>d2(b.x,b.y)-d2(a.x,a.y)||a.z0-b.z0):thing.boxes;
     let hit=null;
     for(const b of order){const one=drawBox(b,distance,keep,kind===0?thing:null);if(one)hit=hit?[Math.min(hit[0],one[0]),Math.min(hit[1],one[1]),Math.max(hit[2],one[2]),Math.max(hit[3],one[3])]:one}
@@ -204,7 +214,7 @@ const css=`
 .sprawl-window[hidden]{display:none}
 .sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible,.sprawl-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .sprawl-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
-.sprawl.narrow .sprawl-card{left:12px;right:12px;bottom:12px;width:auto;max-height:40%}
+.sprawl.narrow .sprawl-card{left:12px;right:12px;bottom:12px;width:auto;max-height:34%}
 .sprawl-card[hidden],.sprawl-legend[hidden]{display:none}
 .sprawl-card b{display:block;margin:0 0 2px;font:500 19px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
 .sprawl-card small,.sprawl-card p{display:block;margin:4px 0 0;font-size:12px;line-height:1.7;color:#263D30;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -216,7 +226,7 @@ const css=`
 .sprawl-legend dd{margin:0;color:#B9C8AE}
 @media(forced-colors:active){.sprawl-words button:focus-visible,.sprawl-info:focus-visible{outline-color:Highlight}}
 `;
-const MOVE=2000,BACK=450,ENTER=1700;
+const MOVE=2000,BACK=450,ENTER=1700,INTRO=6500;
 
 // model: cityModel(unnamed words, shelf). With no word the head says so and only houses stand.
 export function mountSprawl(panel,model,{signal,lifecycle}={}){
@@ -274,7 +284,9 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
     if(text&&row<lines)put();
     titles.set(key,c);return c;
   }
-  const poseOf=()=>near&&plan?plan.pose:chosen!==null?midPose(layout.towers[chosen]):words.length?widePose(layout.towers[base]):{eye:[0,-60,30],look:[0,0,4],fov:60};
+  // On a narrow screen the card lies below: the eye looks lower, so that the wall and its window stand above it.
+  const nearPose=()=>narrow?{...plan.pose,fov:82,look:[plan.pose.look[0],plan.pose.look[1],plan.pose.look[2]-plan.far*.5]}:plan.pose;
+  const poseOf=()=>near&&plan?nearPose():chosen!==null?midPose(layout.towers[chosen]):words.length?widePose(layout.towers[base]):{eye:[0,-60,30],look:[0,0,4],fov:60};
   const target=()=>({pose:poseOf(),back:chosen===null?1:near?.26:.32});
   const size=()=>{const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1);return {box,ratio,W:Math.round(box.width*ratio),H:Math.round(box.height*ratio)}};
   const render=(g,W,H,state)=>drawCity(g,W,H,layout,model,state,sheet,titleOf);
@@ -303,12 +315,12 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
     const passed=time-began,t=span?Math.min(1,passed/span):1;
     now={pose:blend(from.pose,goal.pose,ease(t)),back:lerp(from.back,goal.back,ease(Math.min(1,passed/BACK)))};
     paint();
-    if(t<1&&!signal?.aborted)raf=frames.request(frame);else{raf=0;now=goal;paint();say()}
+    if(t<1&&!signal?.aborted)raf=frames.request(frame);else{raf=0;delete canvas.dataset.intro;now=goal;paint();say()}
   }
   const still=()=>reduce.matches||lifecycle?.active===false||doc.hidden;
   // Go to what is chosen. With reduced motion, or while the view is not shown, at once.
   function go(){
-    frames.cancel(raf);raf=0;entering=null;
+    frames.cancel(raf);raf=0;entering=null;delete canvas.dataset.intro;
     goal=target();
     const moves=goal.pose.eye.some((v,i)=>Math.abs(v-now.pose.eye[i])>.05);
     if(still()){now=goal;paint();say();return}
@@ -373,6 +385,7 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   // near; the window goes through; anywhere else steps back.
   stage.addEventListener('click',event=>{
     if(event.target.closest('.sprawl-card,.sprawl-legend'))return;
+    if(raf&&canvas.dataset.intro){frames.cancel(raf);raf=0;delete canvas.dataset.intro;now=target();paint();return}
     if(raf)return;
     const {box,ratio}=size(),x=(event.clientX-box.left)*ratio,y=(event.clientY-box.top)*ratio;
     if(!legend.hidden){showLegend(false);return}
@@ -388,16 +401,36 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   },{signal});
   through.addEventListener('click',event=>{event.stopPropagation();enter()},{signal});
   info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
-  wrap.addEventListener('keydown',event=>{if(event.key==='Escape'&&!raf)stepBack()},{signal});
+  wrap.addEventListener('keydown',event=>{
+    if(raf&&canvas.dataset.intro){frames.cancel(raf);raf=0;delete canvas.dataset.intro;now=target();paint();return}
+    if(event.key==='Escape'&&!raf)stepBack();
+  },{signal});
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
     if(next!==narrow){narrow=next;wrap.classList.toggle('narrow',narrow)}
+    if(raf&&canvas.dataset.intro){goal=target();return}   // the opening goes on to the new place
     // A new size is a new standing place: no move is shown for it.
     frames.cancel(raf);raf=0;entering=null;now=target();paint();say();
   }
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
   reduce.addEventListener('change',()=>{if(raf){frames.cancel(raf);raf=0;entering=null;now=target();paint();say()}},{signal});
   signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf)},{once:true});
+  // The first showing opens low, among the wires of the largest word, and rises to its valley.
+  // Any touch ends it. With reduced motion the view opens on the valley.
+  function open(){
+    if(still()||!words.length||chosen!==null||trail.length||raf){paint();return}
+    const {W,H}=size(),small=doc.createElement('canvas');small.width=160;small.height=100;
+    const g=small.getContext('2d',{willReadFrequently:true});let best=null,most=.45;
+    for(const pose of introPoses(layout,base)){
+      render(g,160,100,{pose,back:1,chosen:null,base,plan:null,inset:null,depth:0,moving:true});
+      const d=g.getImageData(0,0,160,60).data;let sky=0;
+      for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>222*3)sky++;
+      const share=sky/(160*60);if(share>most&&share<.9){most=share;best=pose}
+    }
+    if(!best||!W||!H){paint();return}
+    from={pose:best,back:1};goal=target();now=from;span=INTRO;began=view.performance.now();canvas.dataset.intro='1';
+    raf=frames.request(frame);
+  }
   const start=lifecycle?.onActivate??(begin=>begin(signal));
-  now=target();compose();start(()=>paint());
+  now=target();compose();start(()=>open());
 }

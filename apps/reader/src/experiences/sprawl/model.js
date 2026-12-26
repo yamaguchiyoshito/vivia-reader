@@ -99,6 +99,8 @@ export function cityLayout(model){
       z+=h;x+=R(-.4,.4);y+=R(-.4,.4);w*=R(.55,.9);d*=R(.55,.9);
     }
     if(random()<.6)boxes.push(box(x+R(-.4,.4)*w,y+R(-.4,.4)*d,w*.25,d*.2,a,z,z+R(.2,.6),'g',-1,i));
+    // Sheds and lean-tos fill the gaps between the houses: the ground is alleys, not a table.
+    for(let j=0,n=2+Math.floor(R(0,3));j<n;j++){const t=R(0,Math.PI*2),r=CELL*R(.45,.78);boxes.push(box(x0+r*Math.cos(t),y0+r*Math.sin(t),CELL*R(.13,.26),CELL*R(.11,.22),a+R(-.5,.5),0,R(.5,1.25),'h',i,hash(p.id)+9+j))}
     return {x:x0,y:y0,h:z,boxes};
   });
 
@@ -113,7 +115,7 @@ export function cityLayout(model){
   // One pole carries two directions at most; a word with more partners gets more poles.
   const poleFor=i=>{
     const k=i+':'+Math.floor(degree[i]/2);
-    if(!poleOf.has(k)){const a=R(0,Math.PI*2),r=CELL*R(1.15,1.9);poleOf.set(k,pole(towers[i].x+r*Math.cos(a),towers[i].y+r*Math.sin(a),R(7,10.5)))}
+    if(!poleOf.has(k)){const a=R(0,Math.PI*2),r=CELL*R(1.15,1.9),one=pole(towers[i].x+r*Math.cos(a),towers[i].y+r*Math.sin(a),R(7,10.5));one.of=i;poleOf.set(k,one)}
     return poleOf.get(k);
   };
   const pairs=new Set();
@@ -167,10 +169,10 @@ export function widePose(tower){
   const [ox,oy]=outward(tower),far=Math.max(27,tower.h*1.15);
   return {eye:[tower.x+ox*far,tower.y+oy*far,Math.max(9,tower.h*.5)],look:[tower.x-ox*20,tower.y-oy*20,tower.h*.62],fov:62};
 }
-// A little above the tower, looking down its side.
+// From a little above the roofs around it, at a low angle: the sky stays behind the tower.
 export function midPose(tower){
-  const [ox,oy]=outward(tower),far=Math.max(16,tower.h*.8);
-  return {eye:[tower.x+ox*far,tower.y+oy*far,tower.h*1.05+6],look:[tower.x,tower.y,tower.h*.5],fov:56};
+  const [ox,oy]=outward(tower),far=Math.max(24,tower.h*1.25);
+  return {eye:[tower.x+ox*far,tower.y+oy*far,tower.h*.4+4],look:[tower.x,tower.y,tower.h*.56],fov:56};
 }
 const within=(b,x,y,z,grow=0)=>{
   if(z<b.z0-grow||z>b.z1+grow)return false;
@@ -180,6 +182,7 @@ const within=(b,x,y,z,grow=0)=>{
 // The floor to stand in front of: one whose page has another of the words (the window opens on
 // that word), with clear air in front of a wall. Returns null when the tower has none.
 // skip: words not to open on (the ones already walked through).
+const LINES=[-.44,-.22,0,.22,.44].flatMap(s=>[.1,.5,.9].map(v=>[s,v]));
 export function nearPlan(model,layout,index,skip=[]){
   const tower=layout.towers[index],word=model.words[index],others=new Map();
   model.words.forEach((w,i)=>{if(i!==index&&!skip.includes(i))for(const p of w.pages){if(!others.has(p.id))others.set(p.id,i)}});   // the largest other word of each page
@@ -191,21 +194,35 @@ export function nearPlan(model,layout,index,skip=[]){
     for(let e=0;e<4;e++){
       const p0=b.q[e],p1=b.q[(e+1)%4],wide=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);
       if(wide<1.7)continue;
-      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=wide*1.05+.9;
-      let clear=8;   // three lines of sight: the middle of the wall and both its quarters
-      for(const s of [0,-.3,.3]){let free=0;const sx=mx+(p1[0]-p0[0])*s,sy=my+(p1[1]-p0[1])*s;
-        for(let i=1;i<=8;i++){const u=i/8*far+.06;if(around.some(x=>x!==b&&within(x,sx+nx*u,sy+ny*u,mz,.12)))break;free++}
+      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=wide*.82+.7;
+      // Fifteen lines of sight from the wall to where the eye will be: five across, three high.
+      const ex=mx+nx*far,ey=my+ny*far,ez=mz+.25,reach=far+wide;let clear=8;
+      const close=around.filter(x=>x!==b&&Math.hypot(x.x-mx,x.y-my)<reach+x.w+x.d);
+      for(const [s,zz] of LINES.map(([s,v])=>[s,b.z0+(b.z1-b.z0)*v])){let free=0;const sx=mx+(p1[0]-p0[0])*s+nx*.06,sy=my+(p1[1]-p0[1])*s+ny*.06;
+        for(let i=1;i<=8;i++){const u=i/8;if(close.some(x=>within(x,sx+(ex-sx)*u,sy+(ey-sy)*u,zz+(ez-zz)*u,.1)))break;free++}
         clear=Math.min(clear,free)}
       const score=clear*10+Math.min(1,mz/Math.max(1,tower.h))*4+wide;
-      if(clear>=7&&(!best||score>best.score))best={score,box:b,edge:e,p0,p1,normal:[nx,ny],far,target:others.get(word.pages[b.page].id)};
+      if(clear>=8&&(!best||score>best.score))best={score,box:b,edge:e,p0,p1,normal:[nx,ny],far,target:others.get(word.pages[b.page].id)};
     }
   }
   if(!best)return null;
   const {box:b,p0,p1,normal:[nx,ny],far}=best,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2;
   return {box:b,edge:best.edge,target:best.target,page:word.pages[b.page],
     // The window is the right part of the wall; the title is cut into the rest.
-    window:[.64,.94,.16,.84],
+    window:[.62,.95,.42,.92],far,
     pose:{eye:[mx+nx*far,my+ny*far,mz+.25],look:[mx,my,mz],fov:50}};
+}
+// Where the view opens: low, under the arms of one of the word's own poles, looking up at the
+// tower past the wires. Several places; the view takes the one that leaves most sky.
+export function introPoses(layout,index){
+  const tower=layout.towers[index],out=[];
+  for(const p of layout.poles){
+    if(p.of!==index)continue;
+    const l=Math.hypot(p.x-tower.x,p.y-tower.y)||1,bx=(p.x-tower.x)/l,by=(p.y-tower.y)/l;
+    for(const side of [-3.2,3.2])for(const down of [5,8])
+      out.push({eye:[p.x+bx*4-by*side,p.y+by*4+bx*side,p.h-down],look:[tower.x,tower.y,tower.h*.8],fov:80});
+  }
+  return out;
 }
 // The air: 0 clear, towards 1 gone into the haze. reach is how far the eye is from what it looks at.
 export const haze=(distance,reach,radius)=>{const from=reach*.5,to=Math.max(reach*2.2,radius*.95);return clamp((distance-from)/(to-from),0,.93)**1.1};
