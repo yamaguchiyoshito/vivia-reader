@@ -1,11 +1,11 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
-import {POND_SPEC as spec,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050';
+import {POND_SPEC as spec,REACH_SPEC as REACH,reachIndex,linkedCompanion,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050-reach1';
 import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
 import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
-import {createDisturbanceScheduler,ringPerturbation,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
+import {createDisturbanceScheduler,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
 import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120-diurnal2';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {cutupPrompt} from './model/cutup.js?v=cutup1';
@@ -78,7 +78,7 @@ const markup=`<dialog id="expanded" aria-label="波紋の全画面表示"></dial
 export function mountRipple(panel,index,signal,lifecycle){
  const frames=frameScheduler.client('ripple',signal,()=>lifecycle?.active!==false);
  const graph=buildGraph(index.pages,index.connections);
- const selector=createSeedSelector(index,graph);
+ const selector=createSeedSelector(index,graph),reach=reachIndex(index.seeds);
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
  const $=id=>root.getElementById(id),pond=$('pond'),water=$('water'),rings=$('rings'),words=$('words');
@@ -89,7 +89,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),T=spec.timingSeconds,D=spec.display,R=spec.wave,P=spec.projection,E=spec.environment;
  const darkAppearance=()=>document.documentElement.dataset.appearance==='dark';
  const F=fragmentSpec.display,FT=fragmentSpec.timingSeconds;
- const clock=createAmbientClock(),ringLife=T.ringDuration+(R.count-1)*T.ringDelay;
+ const clock=createAmbientClock(),ringLife=T.ringDuration+REACH.swellTail;
  const history=new Map(),recent=[],recentArticles=[],recentKinds=[];
  const disturbance=createDisturbanceScheduler();let outside=null,wasOutside=false;
  let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
@@ -110,7 +110,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   return kind+' · '+source+' '+(seed.line+1)+'行目'+stamp;
  }
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
- $('scope').textContent=(index.mirror?'同一の公開版の予備データを使用。':'')+(index.mode==='bootstrap'?'初回同期前の固定スナップショット：':'Scrapbox同期版：')+index.pages.length+'記事・'+index.seeds.length+'文。基準日 '+new Date(index.asOf*1000).toLocaleDateString('ja-JP')+'。原文採集と明示播種のみ。リンク・共通タグや語・作成日の隔たり・偶然によって出会う。選択理由は文章間の意味や因果を示しません。';
+ $('scope').textContent=(index.mirror?'同一の公開版の予備データを使用。':'')+(index.mode==='bootstrap'?'初回同期前の固定スナップショット：':'Scrapbox同期版：')+index.pages.length+'記事・'+index.seeds.length+'文。基準日 '+new Date(index.asOf*1000).toLocaleDateString('ja-JP')+'。原文採集と明示播種のみ。波が届くのは、記事どうしが直接リンクでつながる文だけです。リンクは文章間の意味や因果を示しません。';
 
  // Environment: broad, low-contrast color washes only, on an independent clock.
  function hash(i){let v=Math.imul(i+1,0x9e3779b1);v=Math.imul(v^(v>>>16),0x7feb352d);return ((v^(v>>>15))>>>0)/4294967295}
@@ -141,30 +141,36 @@ export function mountRipple(panel,index,signal,lifecycle){
   }
   wasOutside=!!outside;
  }
+ // Physical layer: the swell is the slope of the water facing a low far light. No outline is drawn;
+ // the bright and the dark side appear where the surface tilts, and fade where it runs along the light.
+ let shade=null;
+ function shadeGrid(){
+  const q=REACH.shadeCell,cw=Math.ceil(W/q),ch=Math.ceil(H/q);
+  if(shade&&shade.cw===cw&&shade.ch===ch&&shade.W===W&&shade.H===H)return shade;
+  const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
+  const ctx=canvas.getContext('2d'),image=ctx.createImageData(cw,ch),xs=new Float32Array(cw*ch),zs=new Float32Array(cw*ch);
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const u=unprojectAt((i+.5)*q,(j+.5)*q);xs[j*cw+i]=u.x;zs[j*cw+i]=u.z}
+  return shade={canvas,ctx,image,xs,zs,cw,ch,W,H,q};
+ }
+ const frontRadius=age=>R.initialRadius+age*R.radiusPerSecond;
  function ringDraw(){
   if(!W||!H)return;const p=ringCtx;p.clearRect(0,0,W,H);
-  for(const e of events){
-   const age=t-e.born;
-   for(let i=0;i<R.count;i++){
-    const a=age-i*T.ringDelay;if(a<0||a>T.ringDuration)continue;
-    const rad=R.initialRadius+a*R.radiusPerSecond,fade=(1-smooth((a-1)/T.ringDuration))*smooth(a/.5);
-    p.lineWidth=clamp(R.widthBase+(e.z-.3)*R.widthDepthSlope,R.widthMin,R.widthMax);
-    p.strokeStyle=(darkAppearance()?'rgba(185,200,174,':'rgba(66,111,93,')+(R.alpha*fade*(1-i*.13))+')';
-    p.beginPath();let started=false;
-    for(let k=0;k<=100;k++){
-     const angle=k/100*Math.PI*2,z=e.z+rad*Math.sin(angle);
-     if(P.baseDepth-P.depthSlope*z<P.minDenominator){started=false;continue}
-     const s=projectAt(e.x+rad*Math.cos(angle),z);
-     const offset=ringPerturbation(outside,W,H,s.x,s.y);
-     if(!started){p.moveTo(s.x+offset.x,s.y+offset.y);started=true}else p.lineTo(s.x+offset.x,s.y+offset.y);
-    }
-    p.stroke();
+  const live=events.filter(e=>t>=e.born&&t-e.born<T.ringDuration+REACH.swellTail);if(!live.length)return;
+  const g=shadeGrid(),d=g.image.data,k=2*Math.PI/REACH.wavelength,sig=REACH.packetWidth,dark=darkAppearance();
+  const lit=dark?[205,218,196]:[255,255,244],shadow=dark?[6,14,10]:[38,61,48];
+  const fronts=live.map(e=>{const age=t-e.born;return{e,front:frontRadius(age),life:smooth(age/.7)*(1-smooth((age-3)/T.ringDuration))}});
+  for(let n=0,o=0;n<g.xs.length;n++,o+=4){
+   let slope=0;
+   for(const f of fronts){
+    const dx=g.xs[n]-f.e.x,dz=g.zs[n]-f.e.z,r=Math.hypot(dx,dz)+1e-4,a=(r-f.front+sig)/sig;
+    if(a<-2.3||a>2.3)continue;
+    const packet=Math.exp(-a*a)*f.life/Math.sqrt(1+r/REACH.spreadRadius);
+    slope+=packet*Math.sin(k*(r-f.front))*(dz/r*.9+dx/r*.3)*(.70+.30*Math.sin(Math.atan2(dz,dx)*3+f.e.born*1.7));
    }
-   if(age<2.2){
-    const s=projectAt(e.x,e.z);p.fillStyle=(darkAppearance()?'rgba(185,200,174,':'rgba(66,111,93,')+(.45*(1-smooth(age/2.2)))+')';
-    p.beginPath();p.arc(s.x,s.y,1.5,0,Math.PI*2);p.fill();
-   }
+   const c=slope>0?lit:shadow;
+   d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.min(255,slope>0?slope*REACH.lightGain:-slope*REACH.shadeGain);
   }
+  g.ctx.putImageData(g.image,0,0);p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';p.drawImage(g.canvas,0,0,g.cw*g.q,g.ch*g.q);
  }
  // Semantic layer and residue. A discovery retains its actual path(s) even when the visible label expires.
  function record(n,seen=false){
@@ -174,7 +180,13 @@ export function mountRipple(panel,index,signal,lifecycle){
   history.delete(key);history.set(key,entry);
   while(history.size>F.historyMax)history.delete(history.keys().next().value);
  }
- function wordOpacity(n){return n.pinned||n.frozen||paused||reduce.matches?1:fragmentOpacity(t-n.born,n.fragment.text)}
+ // A linked sentence lies under the surface until the swell reaches it; the second step stays paler.
+ function wordOpacity(n){
+  if(n.pinned||n.frozen||paused||reduce.matches)return 1;
+  const risen=fragmentOpacity(t-n.born,n.fragment.text)*(n.hop===2?REACH.secondStepOpacity:1);
+  const sunk=n.hop&&t<n.born+1.2?REACH.sunkOpacity*smooth((t-n.made)/REACH.sinkSeconds):0;
+  return Math.max(risen,sunk);
+ }
  function place(n){
   const p=projectAt(n.x,n.z);
   n.el.style.left=p.x+'px';n.el.style.top=p.y+'px';
@@ -277,12 +289,18 @@ export function mountRipple(panel,index,signal,lifecycle){
   }
   const count=Math.min(W<F.mobileBreakpoint?F.mobileRelated:F.desktopRelated,Math.max(0,limit()-nodes.length));
   const blocked=[id,...occupied()];
+  // Only an article link carries the swell on. A sentence with no linked article sends out its swell alone.
+  let first=null;const turn=random(0,Math.PI*2);
   for(let i=0;i<count;i++){
-   const choice=selector.companion(origin,blocked,recent,recentArticles,recentKinds);
+   let hop=1,choice=null;
+   if(i===1&&first){choice=linkedCompanion(reach,graph,first,blocked,[...recentArticles,origin.articleId]);if(choice)hop=2}
+   if(!choice)choice=linkedCompanion(reach,graph,origin,blocked,recentArticles);
    if(!choice)break;
-   const seed=choice.seed;blocked.push(seed.id);noteSeed(seed);
-   const a=random(0,Math.PI*2),r=.09+i*.075;
-   addWord({id:seed.id,fragment:seed,reason:choice.reason,paths:choice.paths},{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r},instant?immediate:T.relatedDelay+i*T.relatedStagger);
+   const seed=choice.seed;blocked.push(seed.id);noteSeed(seed);if(i===0)first=seed;
+   const a=turn+i*2.3,r=hop===2?REACH.secondStepRadius:REACH.firstStepRadius+i*.05;
+   const node=addWord({id:seed.id,fragment:seed,reason:choice.reason,paths:choice.paths,hop},{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r*.8},instant?immediate:0);
+   // It rises when the front has travelled the distance to where it was actually placed.
+   if(node&&!instant){node.made=t;node.ex=x;node.ez=z;node.born=t+clamp((Math.hypot(node.x-x,node.z-z)-R.initialRadius)/R.radiusPerSecond,REACH.minArrival,REACH.maxArrival)}
   }
   updateWords();ringDraw();
  }
@@ -292,6 +310,12 @@ export function mountRipple(panel,index,signal,lifecycle){
    const opacity=wordOpacity(n);
    n.el.style.opacity=opacity;n.el.disabled=opacity<.30&&!protectedWord(n);n.el.style.visibility=opacity<.025?'hidden':'visible';
    if(!n.recorded&&opacity>=.30){n.recorded=true;record(n,true)}
+   // The passing swell shifts what lies under it.
+   if(n.hop&&n.ex!=null&&!paused&&!reduce.matches){
+    const d=Math.hypot(n.x-n.ex,n.z-n.ez)-frontRadius(t-n.made),w=Math.exp(-d*d/.0030);
+    n.el.style.translate=(Math.sin(t*5.2)*1.5*w).toFixed(2)+'px '+(Math.cos(t*4.1)*2.4*w).toFixed(2)+'px';
+    n.el.style.filter=t<n.born+.6?'blur('+(1-.6*w).toFixed(2)+'px)':'none';
+   }else if(n.hop){n.el.style.translate='';n.el.style.filter=''}
   }
   if(pin)positionPanel(pin);
  }

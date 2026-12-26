@@ -4,7 +4,8 @@ export function installRasterCapture(){
  let raster=null;
  const noop=()=>{};
  const proxy=target=>new Proxy(target,{get(t,k){return k in t?t[k]:noop}});
- const context=proxy({drawImage(canvas){raster=canvas.raster}});
+ // Only the field layer carries pixels; the swell layer is drawn with strokes and has no raster.
+ const context=proxy({drawImage(canvas){if(canvas.raster)raster=canvas.raster}});
  globalThis.document={createElement(tag){
    if(tag!=='canvas')throw Error('Expected canvas');
    const canvas={width:0,height:0,raster:null};

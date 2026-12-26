@@ -410,8 +410,8 @@
         "publishedSpecifier": "./shoreline-memory-tokens.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "./model/shore.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline-model.js?v=vds0200-memory1"
+        "sourceSpecifier": "./model/shore.js?v=vds0200-memory1-wrack1",
+        "publishedSpecifier": "./shoreline-model.js?v=vds0200-memory1-wrack1"
       },
       {
         "sourceSpecifier": "./model/geometry.js?v=vds0200-memory1",
@@ -422,8 +422,8 @@
         "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1-r05a1"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1",
-        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2-diurnal1"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1-wrack1",
+        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2-diurnal1-wrack1"
       },
       {
         "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1",
@@ -586,8 +586,8 @@
         "publishedSpecifier": "./ripple-cutup.js?v=cutup1"
       },
       {
-        "sourceSpecifier": "./model/pond.js?v=vds050",
-        "publishedSpecifier": "./pond-model.js?v=vds050"
+        "sourceSpecifier": "./model/pond.js?v=vds050-reach1",
+        "publishedSpecifier": "./pond-model.js?v=vds050-reach1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030-diurnal1",
@@ -688,8 +688,8 @@
         "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2b-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2-diurnal1"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2-diurnal1-wrack1"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
@@ -708,8 +708,8 @@
         "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1-head1"
       },
       {
-        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1",
-        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a-diurnal2-cutup1"
+        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1",
+        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1"
       },
       {
         "sourceSpecifier": "../../../../packages/knowledge/seeds/model.js?v=vds0140",

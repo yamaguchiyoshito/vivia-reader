@@ -20,3 +20,7 @@
 
 /* The upper edge is the viewport boundary, not the source of a fade-in. */
 .world-stage[data-mode=shoreline]{overflow:hidden}
+/* 打ち上げ線: at night a title is writing left on the sand, not a label. */
+.world-stage[data-mode=shoreline] .shore-word{padding:5px 2px 0;line-height:1.5!important;text-wrap:balance}
+html[data-appearance=dark] .world-stage[data-mode=shoreline] .shore-word{background:transparent!important;box-shadow:none!important;color:#F1EEE5!important;text-shadow:0 1px 2px rgba(10,20,16,.7),0 0 10px rgba(10,20,16,.35)!important}
+html[data-appearance=dark] .world-stage[data-mode=shoreline] .shore-word:hover,html[data-appearance=dark] .world-stage[data-mode=shoreline] .shore-word:focus-visible{background:rgba(16,28,22,.42)!important}

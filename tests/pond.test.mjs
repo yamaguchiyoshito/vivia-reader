@@ -36,3 +36,19 @@ test('full snapshot origins and every sampled path resolve to existing articles'
   for(const n of r)for(const [a,b] of n.paths)assert.ok(g.adjacent.get(a).has(b));
  }
 });
+test('the swell reaches only sentences of linked articles, and nothing when there is no link',async()=>{
+ const {reachIndex,linkedCompanion}=await import('../apps/reader/src/experiences/ripple/model/pond.js');
+ const seeds=[{id:'s-a1',articleId:'a'},{id:'s-b1',articleId:'b'},{id:'s-b2',articleId:'b'},{id:'s-c1',articleId:'c'},{id:'s-d1',articleId:'d'}];
+ // a — b — c are linked in a row; d stands alone.
+ const graph={adjacent:new Map([['a',new Set(['b'])],['b',new Set(['a','c'])],['c',new Set(['b'])],['d',new Set()]])};
+ const index=reachIndex(seeds);
+ for(let i=0;i<40;i++){
+  const first=linkedCompanion(index,graph,seeds[0]);
+  assert.equal(first.seed.articleId,'b');assert.equal(first.reason.mode,'link');assert.deepEqual(first.paths,[['a','b']]);
+  // The second step goes on from what was reached, and prefers not to come straight back.
+  const second=linkedCompanion(index,graph,first.seed,['s-a1',first.seed.id],['a']);
+  assert.equal(second.seed.articleId,'c');
+ }
+ assert.equal(linkedCompanion(index,graph,seeds[4]),null);
+ assert.equal(linkedCompanion(index,graph,seeds[0],['s-b1','s-b2']),null);
+});

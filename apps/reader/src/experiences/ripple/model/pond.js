@@ -60,6 +60,13 @@ export const POND_SPEC = {
   "reducedMotion": "static-words",
   "semantic": "sample-direct-neighbors"
 };
+// 届くまでの間: Reader tuning for the swell and for what it reaches. Not part of the pinned VDS profile.
+// The radii are pond units like POND_SPEC.wave; none of them measures the articles.
+export const REACH_SPEC=Object.freeze({
+ firstStepRadius:.14,secondStepRadius:.27,minArrival:1.4,maxArrival:11,
+ sunkOpacity:.10,sinkSeconds:1.8,secondStepOpacity:.62,
+ shadeCell:4,wavelength:.034,packetWidth:.040,spreadRadius:.07,swellTail:3,lightGain:135,shadeGain:210
+});
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function smooth(v){const t=clamp(v,0,1);return t*t*(3-2*t)}
 export function project(W,H,x,z){
@@ -99,4 +106,19 @@ export function sampleRelated(graph,id,otherOrigins,occupied,limit,random=Math.r
  });
  // The intersection comes from graph edges, never from rendered ring overlap.
  return candidates.sort((a,b)=>Number(b.shared)-Number(a.shared)).slice(0,limit);
+}
+// 届くまでの間: the swell reaches only sentences of articles the anchor's article links to or is
+// linked from. Returns null when there is none; chance, shared words and dates are not used here.
+export function reachIndex(seeds){
+ const byArticle=new Map();
+ for(const seed of seeds){if(!byArticle.has(seed.articleId))byArticle.set(seed.articleId,[]);byArticle.get(seed.articleId).push(seed)}
+ return byArticle;
+}
+export function linkedCompanion(byArticle,graph,anchor,blocked=[],recentArticles=[],random=Math.random){
+ const skip=new Set(blocked),avoid=new Set(recentArticles);
+ const articles=[...(graph.adjacent.get(anchor.articleId)??[])].filter(id=>id!==anchor.articleId&&(byArticle.get(id)??[]).some(s=>!skip.has(s.id)));
+ if(!articles.length)return null;
+ const fresh=articles.filter(id=>!avoid.has(id)),article=shuffled(fresh.length?fresh:articles,random)[0];
+ const seed=shuffled(byArticle.get(article).filter(s=>!skip.has(s.id)),random)[0];
+ return {seed,reason:{mode:'link',anchorId:anchor.id,anchorArticleId:anchor.articleId,shared:[],gapDays:null},paths:[[anchor.articleId,seed.articleId]]};
 }

@@ -564,3 +564,32 @@ On `refactor/p02c-*` branches CI compares the staged site with the exact PR base
 ## View head — one quiet row for the nine day views
 
 Reader-owned; no VDS rule yet (a rule is proposed, not adopted). The tab already names the view, so 路線, 地図, 堆層, 図鑑, 庭, 書架, 道筋, 浮島 and 発見 no longer paint their name inside the view, as 雨景 never did. Each `h2` stays in the document for assistive technology and is clipped. Every view opens with the same row: 8px inset, 44px high, 8px before the content, no rule and no surface of its own; one sentence or count on the left in 12px/1.5 sans with tabular numerals and the muted ink; icon controls (堆層 ＋/− and full screen, 庭 full screen) on the right. The values live once in `styles/base.css` (`--vv-head-*`) and `tests/view-head.test.mjs` keeps the nine declarations identical. The wording of each summary is unchanged, including 堆層's stage sentence and 発見's 「まだ、出会っていない二つ。」. `data/relations.js` is a pinned module, so 道筋, 浮島 and 発見 override its heading from their own sheets. Not changed: the width of each view (堆層, 図鑑 and 庭 are narrower, so their row starts further right), the three sheet colours (#F5F5ED, #FFFEFA for 道筋/浮島/発見, #FFF for 図鑑), and the night views. Checked in Chromium at 1440 and 390 only; Safari, Firefox, a real phone and a screen reader are not verified.
+
+## 波紋 — until it arrives (candidate)
+
+Approved by ymgc on 2026-12-26 (「ok go」 after the moving samples). 波紋 means: the one point I touched reaches its surroundings late. It goes from inside to outside and happens once. Chance belongs to 発見 and 波際, not here.
+
+- **A swell reaches only linked sentences.** A companion sentence comes from an article that is directly linked, either way, with the article of the touched sentence. Tag, time and random companions are gone. Of the 580 articles that carry sentences, 246 have such a neighbour (2026-12-26); for the other 334 the swell crosses the water alone and nothing rises. That absence is the honest reading: nothing is linked.
+- **It rises when the swell arrives, where it arrives.** A companion lies 0.14 to 0.27 of the water away from the touched point, sunk at opacity 0.10. It rises when the front reaches it: (distance − initial radius) / radius per second, kept between 1.4 and 11 s. The former fixed delay of 2.6 s is gone.
+- **The second step is paler.** The second companion is linked with the first one, not with the touched sentence, and stays at 0.62 of the opacity. When the first has no neighbour of its own, the second is another neighbour of the touched sentence at full strength.
+- **No line draws the ring (ymgc: 「線を線として表現しないこと。線以外によって線を表現する」).** No stroke, arc or circle. The swell is a short packet of waves whose slope is shaded against one low, far light: the side facing it is lighter and the other side darker, cell by cell (4px), fading with distance and time. A sentence under a passing swell wavers and blurs slightly.
+- **What is said.** The scope line reads 「波が届くのは、記事どうしが直接リンクでつながる文だけです。リンクは文章間の意味や因果を示しません。」 A link is a fact; what it means is not claimed.
+- **Values** live in `REACH_SPEC` (`experiences/ripple/model/pond.js`). They are tuning, not rules.
+
+Measured on the built site, Chromium, 2026-12-26: three swells at once average 16.6 ms a frame at 1440px (21.9 ms with 3px cells, hence 4px) and 16.6 ms at 390px.
+
+Not verified: Safari and Firefox, real devices and touch, screen readers, forced colours, the day palette under real light, how often a visitor meets the swell with nothing rising in a row.
+
+## 波際 — the wrack line (candidate)
+
+Approved by ymgc on 2026-12-26 with 波紋. 波際 means: what comes from the other side is left at the boundary and taken away again. It goes from outside to inside and repeats.
+
+- **A title is left where a wave reached.** Titles are laid at 0.86 to 0.94 of the reach of the wave that just withdrew, so they gather near its upper edge.
+- **Water takes it, not a timer.** A laid title stays until the water front comes back to its height (0.010 past it), and fades over the last 0.012 as the water nears. The 19 s lifetime is gone. Over five seeds of ten minutes in the model: about 39 titles in ten minutes, median stay 14.5 s, a quarter under 4 s and a quarter over 40 s, no title on the sand 10% of the time (it was 68% in the public build before). A title shown with 「言葉を表示」 keeps its fixed time.
+- **Only what is picked up is kept.** 余韻 holds only titles that were opened and bottles that were received. Empty, it says 「まだ何も拾っていません。」
+- **The pairing is chance and says so.** The stage label reads that the titles a wave left stay until the next wave reaches them, and that their order is chance.
+- **How many.** A chance every 7 to 11 s, at most 7 at once (4 on narrow screens). `WRACK` in `experiences/shoreline/model/shore.js`.
+- **No line draws the swell.** The offshore swells were two thin strokes. They are now a broad light side and a broad shaded side, painted on a canvas an eighth of the size and enlarged, so the edge is soft without a canvas filter. Colours are the existing foam and water tokens by day, `#8DA58E` and `#101C16` at night.
+- **Titles on night sand.** No dark plate behind the title; paper `#F1EEE5` with a soft shadow. Lines balance (`text-wrap: balance`), which removes the stray fragment after 「…」 at 390px where it is supported.
+
+Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), real devices, screen readers, forced colours, contrast of a title lying half on wet sand, the day palette of the new swell. The night sand colours `#5C6250` and `#495342` are still outside the VDS tokens.
