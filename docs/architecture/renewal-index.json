@@ -67,7 +67,11 @@
         "tools/build/core-release.mjs",
         "tools/build/reader-graph.mjs",
         "tools/build/compare-graph.mjs",
-        "tests/reader-graph.test.mjs"
+        "tests/reader-graph.test.mjs",
+        "config/vivia-cosense.lock.json",
+        "tools/build/reader-cosense.mjs",
+        "tools/build/compare-public-reader.mjs",
+        "tests/reader-cosense.test.mjs"
       ]
     },
     {

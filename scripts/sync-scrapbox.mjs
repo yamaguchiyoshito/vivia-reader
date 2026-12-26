@@ -3,53 +3,11 @@ import {readFileSync,existsSync,writeFileSync,mkdirSync,renameSync,mkdtempSync,r
 import {dirname,resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {eligiblePage,extractPage,compileLibrary,POLICY_VERSION} from './seed-compiler.mjs';
-const BASE='https://scrapbox.io',PROJECT='vivia',delay=ms=>new Promise(r=>setTimeout(r,ms));
+import {fetchJSON,listPages,listLinks,seedDetailPath} from './public-cosense.mjs';
+export {fetchJSON,listPages,listLinks};
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const stable=p=>[p.id,p.title,p.created,p.updated,p.commitId??null].join('\0');
-const validMeta=p=>p&&/^[a-f0-9]{24}$/.test(p.id)&&typeof p.title==='string'&&p.title.trim()&&Number.isFinite(p.created)&&Number.isFinite(p.updated);
-export async function fetchJSON(path,fetcher=fetch){
- for(let attempt=0;attempt<4;attempt++){
-  let response;
-  try{
-   response=await fetcher(BASE+path,{headers:{Accept:'application/json','User-Agent':'vivia-reader-seed-sync/1.0'},redirect:'error',signal:AbortSignal.timeout(30000)});
-   if(response.ok)return {data:await response.json(),following:response.headers.get('X-Following-Id')};
-   if(response.status<500&&response.status!==429)throw Object.assign(Error('HTTP '+response.status+' '+path),{permanent:true});
-   const wait=Number(response.headers.get('Retry-After'));
-   if(attempt<3){await delay(wait>0?Math.min(wait*1000,60000):1000*2**attempt);continue}
-   throw Error('HTTP '+response.status+' '+path);
-  }catch(e){if(e.permanent||attempt===3)throw e;await delay(1000*2**attempt)}
- }
- throw Error('Unreachable');
-}
-export async function listPages(get=fetchJSON,wait=delay){
- const pages=new Map();let count=null,skip=0;
- for(let i=0;i<1000;i++){
-  const {data}=await get('/api/pages/'+PROJECT+'?sort=created&limit=100&skip='+skip);
-  if(!Number.isInteger(data?.count)||data.count<0||!Array.isArray(data.pages))throw Error('Invalid page-list response');
-  if(count!==null&&count!==data.count)throw Error('Page count changed during list');
-  count=data.count;
-  for(const p of data.pages){if(!validMeta(p)||pages.has(p.id))throw Error('Invalid/duplicate list page');pages.set(p.id,p)}
-  skip+=data.pages.length;if(skip===count)break;
-  if(!data.pages.length||skip>count)throw Error('Incomplete list');
-  await wait(350);
- }
- if(!count||pages.size!==count)throw Error('Incomplete/empty public list; refusing deletion');
- return pages;
-}
-export async function listLinks(get=fetchJSON,wait=delay){
- const result=new Map(),seen=new Set();let following=null;
- for(let i=0;i<1000;i++){
-  const {data,following:next}=await get('/api/pages/'+PROJECT+'/search/titles'+(following?'?followingId='+encodeURIComponent(following):''));
-  if(!Array.isArray(data))throw Error('Invalid title/link index');
-  for(const p of data){
-   if(!/^[a-f0-9]{24}$/.test(p.id)||typeof p.title!=='string'||!Array.isArray(p.links)||p.links.some(x=>typeof x!=='string')||result.has(p.id))throw Error('Invalid/duplicate title index page');
-   result.set(p.id,p);
-  }
-  if(!next)return result;
-  if(seen.has(next))throw Error('Title index cursor loop');seen.add(next);following=next;await wait(350);
- }
- throw Error('Incomplete title index');
-}
 export async function synchronize(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000)}={}){
  const list=await listPages(get,wait),links=await listLinks(get,wait),pages={},changed=[];
  // Never treat failed access or a mismatched list as a legitimate deletion.
@@ -64,7 +22,7 @@ export async function synchronize(previous,{get=fetchJSON,wait=delay,now=()=>Mat
  }
  // Sequential and throttled: no burst of hundreds of API requests.
  for(const p of changed){
-  const {data:detail}=await get('/api/pages/v2/'+PROJECT+'/'+encodeURIComponent(p.title));
+  const {data:detail}=await get(seedDetailPath(p.title));
   if(detail?.id!==p.id||detail.title!==p.title||!Array.isArray(detail.lines)||detail.updated!==p.updated||
      (p.commitId&&detail.commitId&&p.commitId!==detail.commitId))throw Error('Changed or inconsistent source '+p.id);
   pages[p.id]=extractPage(p,detail.lines,{links:links.get(p.id).links});

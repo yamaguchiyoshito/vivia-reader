@@ -212,3 +212,38 @@ The [comparison](../../tools/build/compare-graph.mjs) serializes Map and Set ite
 ### Rollback and upgrades
 
 Revert the P05C squash commit on a branch and rebuild with the same data. CI rehearses this by applying the reverse patch to a separate worktree and checking the entire tree and staged inventory. Preserve later library and seed snapshots. For an upgrade, verify both copied modules and their pin together. Reassess incremental citation reuse before adopting any change to link resolution or citation semantics.
+
+## P05D — anonymous Cosense reads
+
+[Core v0.4.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.4.0) supplies the two modules in [the Cosense pin](../../config/vivia-cosense.lock.json). The Reader keeps the existing excerpt, seed and graph versions. Both sync workflows verify tracked regular files, sizes and SHA-256 digests before running the sync entry points. An explicit release check compares downloaded bytes with the pinned commit. The modules are absent from the staged browser inventory.
+
+| Owner | Path | Contract |
+| --- | --- | --- |
+| Core | packages/knowledge/core/cosense/node/public-reader.mjs | Anonymous GET, timeouts, retry limits, page counts, ordered page and title indexes, duplicate and cursor checks |
+| Core | packages/knowledge/core/cosense/public-page.js | Encode the title as one path segment and validate public library detail responses |
+| Reader | [public-cosense.mjs](../../scripts/public-cosense.mjs) | Bind the public project, existing user agent and the two detail call patterns |
+| Reader | [sync-library.mjs](../../scripts/sync-library.mjs) | Catalog allowlist, private-line removal, article and texture budgets, history, snapshot comparison and library persistence |
+| Reader | [sync-scrapbox.mjs](../../scripts/sync-scrapbox.mjs) | Seed eligibility, source commit checks, reuse and removal, closing page scan, validated state replacement and compatibility exports |
+
+Only the three canonical public read paths for the configured project are accepted. Credentials are omitted and redirects are rejected. A request has a 30-second timeout and at most four attempts. HTTP 429, server failures and transient transport or JSON errors use waits of 1, 2 and 4 seconds unless a positive Retry-After in seconds overrides the wait, capped at 60 seconds. Other client errors stop immediately. Page and title scans each allow at most 1,000 batches with 350 ms between them. Reader retains its 300 ms detail throttle. The two sync jobs share the vivia-public-cosense-read concurrency group to avoid overlapping requests on a shared-code push. Their separate schedules, optimistic main writes and Pages workflow remain in place.
+
+The library requires matching page ID, title and update time and nonempty lines carrying text and line IDs. Seeds additionally check the commit if both versions specify it and can retain a null line ID. The two consumers own their distinct eligibility rules and compare a second list with the initial snapshot before writing. A rejected read leaves the previous published state in place. Capture authentication and publication are outside this dependency.
+
+### Verification
+
+Use Node 22 with a separate checkout of the pre-migration Reader. The [offline replay](../../tools/build/compare-public-reader.mjs) injects identical synthetic, paginated responses and clocks into both versions. Compare request and wait order, serialized results and persisted bytes. Each consumer runs 12 cases, including eight expected refusals. The scenarios cover initial, warm and incremental runs, deletions, missing or duplicate rows, missing links, cursor cycles, 403, changed detail, changes during collection and the two distinct detail rules. Core tests cover 429, retries and hard limits. [Reader tests](../../tests/reader-cosense.test.mjs) also invoke both CLIs against a simulated access denial in scratch directories.
+
+```sh
+git worktree add --detach ../read-base 67d49ed4d3c64742415069a7e2eab7c73bb2d431
+node tools/build/reader-cosense.mjs check
+node tools/build/reader-cosense.mjs verify-release
+node --test tests/*.test.mjs tools/build/*.test.mjs tools/persistence/*.test.mjs
+node tools/build/compare-public-reader.mjs ../read-base
+(cd ../read-base && node tools/build/stage-site.mjs ../read-old)
+node tools/build/stage-site.mjs ../read-new
+node tools/build/compare-sites.mjs ../read-old ../read-new
+```
+
+### Recovery
+
+For a future upgrade replace both local assets and their lock together. For a reversal of this migration, revert the P05D squash commit on a new branch and keep all subsequent library, seed and history snapshots. The migration CI reverses the isolated patch in a separate worktree, verifies its tree against the base and compares staged output offline. No operation on Cosense or on a prior Core release is required.

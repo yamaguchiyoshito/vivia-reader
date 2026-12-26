@@ -6,7 +6,7 @@
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {fetchJSON,listPages,listLinks} from './sync-scrapbox.mjs';
+import {fetchJSON,listPages,listLinks,libraryLines} from './public-cosense.mjs';
 import {buildShelf} from './build-shelf.mjs';
 import {buildConnections} from './build-connections.mjs';
 import {buildLandscape} from './build-landscape.mjs';
@@ -18,7 +18,7 @@ import {buildFigures,validFigures} from '../apps/reader/src/experiences/zukan/mo
 export const STATE_VERSION=1,HISTORY_VERSION=1;
 // Bodies read per run only to learn the two 堆層 texture facts of a page. The rest wait for a later run.
 export const STRATA_FETCH_LIMIT=60;
-const PROJECT='vivia',delay=ms=>new Promise(r=>setTimeout(r,ms));
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const articleId=/^[a-f0-9]{24}$/;
 const privateLine=/元のChatGPT会話|chatgpt\.com\/c\//i;
 const figure=/https:\/\/scrapbox\.io\/files\/[a-f0-9]+\.(?:png|jpe?g|webp|gif)\b/i;
@@ -45,13 +45,6 @@ export function appendHistory(history,entry){
   if(last&&structure(last)===structure(entry))return history;
   if(last&&last.asOf>=entry.asOf)throw Error('Landscape history must advance in time');
   return {...history,entries:[...history.entries,entry]};
-}
-
-async function fetchLines(p,get){
-  const {data:detail}=await get('/api/pages/v2/'+PROJECT+'/'+encodeURIComponent(p.title));
-  if(detail?.id!==p.id||detail.title!==p.title||detail.updated!==p.updated||!Array.isArray(detail.lines)||!detail.lines.length||
-     detail.lines.some(line=>typeof line?.id!=='string'||typeof line.text!=='string'))throw Error('Changed or inconsistent source '+p.id);
-  return detail.lines;
 }
 
 // previous: {state, shelf, connections, rail, strata, figures, catalog, articles:{id:body}, history, railHistory}
@@ -95,7 +88,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   for(const id of undecided)if(!needed.has(id)&&budget>0){needed.add(id);budget--}
   // Sequential and throttled: no burst of hundreds of API requests.
   const fetched=new Map();
-  for(const id of needed){fetched.set(id,await fetchLines(list.get(id),get));await wait(300)}
+  for(const id of needed){fetched.set(id,await libraryLines(list.get(id),get));await wait(300)}
   const final=await listPages(get,wait);
   if(final.size!==list.size||[...list].some(([id,p])=>!final.has(id)||!same(version(final.get(id)),version(p))))throw Error('Public snapshot changed during collection; keeping prior version');
 

@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/public-cosense.mjs'
+      - 'packages/knowledge/core/cosense/**'
+      - 'config/vivia-cosense.lock.json'
+      - 'tools/build/reader-cosense.mjs'
       - '.github/workflows/sync-scrapbox.yml'
       - 'scripts/sync-scrapbox.mjs'
       - 'scripts/seed-compiler.mjs'
@@ -25,6 +29,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    # The two scheduled jobs can also be triggered by a single shared-code push.
+    concurrency:
+      group: vivia-public-cosense-read
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -40,6 +48,7 @@ jobs:
           node-version: '22'
       - name: Validate deterministic extraction and sync
         run: |
+          node tools/build/reader-cosense.mjs check
           node tools/build/reader-knowledge.mjs check
           node --test tests/seeds.test.mjs
       - name: Fetch, compile once and persist validated seed state
