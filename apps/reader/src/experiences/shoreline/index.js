@@ -1,24 +1,24 @@
 import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './design/tokens.js?v=vds0200-memory1';
 import {MEMORY_WAVES as M} from './design/memory-tokens.js?v=vds0200-memory1';
-import {createShore} from './model/shore.js?v=vds0200-memory1';
+import {createShore,WRACK} from './model/shore.js?v=vds0200-memory1-wrack1';
 import {projectShore} from './model/geometry.js?v=vds0200-memory1';
 import {createSurfaceFields} from './model/residue.js?v=vds0200-memory1-r05a1';
-import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1';
+import {createShoreRenderer} from './rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1-wrack1';
 import {makeSurface,node,control,updateWord} from '../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1';
 import {clamp} from '../../runtime/world/encounter.js';
 import {createShoreDrift,BOTTLE_SVG,paintBottleForeground} from './model/drift.js?v=vds0200-memory1';
 export function mount(panel,world,signal,lifecycle){
  const ui=makeSurface(panel,'shoreline',world,signal,lifecycle),model=createShore(world),nodes=new Map(),renderer=createShoreRenderer();
- ui.stage.setAttribute('aria-label','波際：水が引くと、言葉に気づく。余韻から再び読めます');
- const limit=()=>ui.width<S.mobileBreakpoint?S.mobileMaxArticles:S.desktopMaxArticles;
- const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ波際に言葉は現れていません。'));
+ ui.stage.setAttribute('aria-label','波際：波が置いた題名は、次の波がそこへ届くまで残ります。並びは偶然で、記事どうしの関係を表しません。開いた記事は余韻から再び読めます');
+ const limit=()=>ui.width<S.mobileBreakpoint?WRACK.mobileMax:WRACK.desktopMax;
+ const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ何も拾っていません。'));
  ui.controls.append(history);
  const reveal=control('言葉を表示',null,()=>{model.add(ui.clock.seconds,limit(),true);ui.paint()});reveal.hidden=true;ui.bottom.append(reveal);
  const drift=createShoreDrift(world,model.waves,model.seed);
  const bottle=node('button','world-bottle shore-drift-bottle');bottle.type='button';bottle.setAttribute('aria-label','瓶を開封する');bottle.innerHTML=BOTTLE_SVG;bottle.hidden=true;const film=node('canvas','shore-bottle-film');film.setAttribute('aria-hidden','true');bottle.append(film);ui.words.append(bottle);
  let hover=false,focus=false;const hold=()=>drift.hold(hover||focus);
  bottle.addEventListener('pointerenter',()=>{hover=true;hold()},{signal});bottle.addEventListener('pointerleave',()=>{hover=false;hold()},{signal});bottle.addEventListener('focus',()=>{focus=true;hold()},{signal});bottle.addEventListener('blur',()=>{focus=false;hold()},{signal});
- const receive=()=>{const a=drift.receive(ui.clock.seconds,ui.staticMode);if(a)ui.article(a,bottle.hidden?staticReceive:bottle,'海へ戻す',()=>{drift.release(ui.clock.seconds,ui.staticMode);hover=false;focus=false;ui.paint()})};
+ const receive=()=>{const a=drift.receive(ui.clock.seconds,ui.staticMode);model.keep(a);if(a)ui.article(a,bottle.hidden?staticReceive:bottle,'海へ戻す',()=>{drift.release(ui.clock.seconds,ui.staticMode);hover=false;focus=false;ui.paint()})};
  const staticReceive=control('瓶を受け取る',null,receive);staticReceive.hidden=true;ui.bottom.append(staticReceive);bottle.addEventListener('click',receive,{signal});
  let field=null,frame=0,drawing=false;
  function draw({ctx,W,H,t,staticMode}){
@@ -58,7 +58,7 @@ export function mount(panel,world,signal,lifecycle){
     b.addEventListener('pointerleave',()=>{rec.hover=false;syncHold()},{signal});
     b.addEventListener('focus',()=>{rec.focus=true;syncHold()},{signal});
     b.addEventListener('blur',()=>{rec.focus=false;syncHold()},{signal});
-    b.addEventListener('click',()=>ui.article(a,b,'波際に戻る'),{signal});
+    b.addEventListener('click',()=>{model.keep(a);ui.article(a,b,'波際に戻る')},{signal});
     nodes.set(w.key,rec);ui.words.append(b)
    }
    present.add(w.key);rec.button.style.width=width+'px';updateWord(rec.button,p.x,p.y,size,o,o>=.95||w.held);

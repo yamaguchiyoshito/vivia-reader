@@ -596,6 +596,57 @@ On `refactor/p02c-*` branches CI compares the staged site with the exact PR base
 
 Reader-owned; no VDS rule yet (a rule is proposed, not adopted). The tab already names the view, so 路線, 地図, 堆層, 図鑑, 庭, 書架, 道筋, 浮島 and 発見 no longer paint their name inside the view, as 雨景 never did. Each `h2` stays in the document for assistive technology and is clipped. Every view opens with the same row: 8px inset, 44px high, 8px before the content, no rule and no surface of its own; one sentence or count on the left in 12px/1.5 sans with tabular numerals and the muted ink; icon controls (堆層 the distance core, ⓘ and full screen, 庭 full screen) on the right. The values live once in `styles/base.css` (`--vv-head-*`) and `tests/view-head.test.mjs` keeps the nine declarations identical. The wording of each summary is unchanged, including 堆層's stage sentence and 発見's 「まだ、出会っていない二つ。」. `data/relations.js` is a pinned module, so 道筋, 浮島 and 発見 override its heading from their own sheets. Not changed: the width of each view (堆層, 図鑑 and 庭 are narrower, so their row starts further right), the three sheet colours (#F5F5ED, #FFFEFA for 道筋/浮島/発見, #FFF for 図鑑), and the night views. Checked in Chromium at 1440 and 390 only; Safari, Firefox, a real phone and a screen reader are not verified.
 
+## 波紋 — until it arrives (candidate)
+
+Approved by ymgc on 2026-12-26 (「ok go」 after the moving samples). 波紋 means: the one point I touched reaches its surroundings late. It goes from inside to outside and happens once. Chance belongs to 発見 and 波際, not here.
+
+- **A swell reaches only linked sentences.** A companion sentence comes from an article that is directly linked, either way, with the article of the touched sentence. Tag, time and random companions are gone. Of the 580 articles that carry sentences, 246 have such a neighbour (2026-12-26); for the other 334 the swell crosses the water alone and nothing rises. That absence is the honest reading: nothing is linked.
+- **It rises when the swell arrives, where it arrives.** A companion lies 0.14 to 0.27 of the water away from the touched point, sunk at opacity 0.10. It rises when the front reaches it: (distance − initial radius) / radius per second, kept between 1.4 and 11 s. The former fixed delay of 2.6 s is gone.
+- **The second step is paler.** The second companion is linked with the first one, not with the touched sentence, and stays at 0.62 of the opacity. When the first has no neighbour of its own, the second is another neighbour of the touched sentence at full strength.
+- **No line draws the ring (ymgc: 「線を線として表現しないこと。線以外によって線を表現する」).** No stroke, arc or circle. The swell is a short packet of waves whose slope is shaded against one low, far light: the side facing it is lighter and the other side darker, cell by cell (4px), fading with distance and time. A sentence under a passing swell wavers and blurs slightly. The side turned from the light keeps 8% of the strength, so the swell reads as a crescent and not as stacked ovals; farther out it is broader and paler (width and wavelength grow with distance).
+- **The panel does not cover what the swell reached.** The panel of a chosen sentence takes, of below, above, right, left and the two edges of the water, the place that hides the least of the other sentences. Measured overlap was 0 in three openings at 1440px and seven at 390px; when the water is too full to leave room, it can still cover part of one.
+- **What is said.** The scope line reads 「波が届くのは、記事どうしが直接リンクでつながる文だけです。リンクは文章間の意味や因果を示しません。」 A link is a fact; what it means is not claimed.
+- **Values** live in `REACH_SPEC` (`experiences/ripple/model/pond.js`). They are tuning, not rules.
+
+Measured on the built site, Chromium, 2026-12-26: three swells at once average 16.6 ms a frame at 1440px (21.9 ms with 3px cells, hence 4px) and 16.6 ms at 390px.
+
+Not verified: Safari and Firefox, real devices and touch, screen readers, forced colours, how often a visitor meets the swell with nothing rising in a row.
+
+Both 波紋 and 波際 are night tabs, so the day palette is out of scope.
+
+### 波紋 — the lake at dawn (candidate)
+
+Decided by ymgc on 2026-12-26 in three steps: an image of a lake at dawn given in words (the text itself is not kept in this repository), then 「黒から緑から青ではどうでしょう？」 and 「ok.色の変化はok.次は周りのオブジェクト」, then the fuller of two sets of things around the lake. It applies to the night appearance; the light fallback keeps the former pond.
+
+- **Only moving water is there.** The stage starts black. The lake's own small waves and the swell of a touch are the first light; where a swell has passed, the water stays visible for about 26 s.
+- **Each touch opens the dawn a little.** Ten touches from black to dawn, eased, never by the clock: reading and the world becoming visible are the same act. It starts again from black on each visit.
+- **Black, ink grey, green, dull indigo.** Tone first, without colour; then green seeps into the mountain, the water and the sky in that order; then blue comes in from the eastern sky. The last colour is an indigo with ink in it and the green stays. Green first is a choice of vivia's colour, not physiology: the dark-adapted eye finds blue-green light brightest, but the first hue seen at dawn is blue (Purkinje effect, read through Wikipedia).
+- **Silver is not one colour.** From a dull light to moon white with the tilt of the wave, and it never rests.
+- **Things appear as differences of tone, never as outlines:** a far ridge, a nearer ridge, mist on the waterline, the near shore of the inlet as one continuous dark stand of trees with only its upper edge broken, and rarely a large bird low over the water (about every 96 s after the green stage; it means nothing). The former branch, grass and stone are not painted at night.
+- **They lie on the water.** The far side is reflected, and a passing swell breaks the reflection: the things are there to show the water.
+- **One thing counts something.** A light on the far shore for each sentence a swell has reached in this visit (at most 9), visible from the dark stages on.
+- **Sentences lie on the water,** below 31% of the stage height, never over the sky or the far shore.
+- **A touch makes room for what it reaches.** With the water full, a touch used to make room only for its own sentence, so linked sentences could not appear (0 of 20 touches at 3 s intervals). Now it makes room for them too. Measured after the change: a linked sentence appeared for 15 of 60 touches, about one in four; the rest are articles with no direct link, where the swell crosses alone. Linked articles are not preferred when choosing, so unlinked ones do not disappear from the water.
+- **Reduced motion.** Nothing eases and no swell runs, so the dawn is never left below 0.45: the lake is visible from the start.
+- **Values** are `DAWN_SPEC` (`experiences/ripple/model/pond.js`). Measured in Chromium: 17.0 ms a frame idle and 17.6 ms with three swells at 1440px, 16.6 ms at 390px (5px cells; the far side is repainted only when the dawn moves).
+
+Not verified: Safari and Firefox, real devices (frame time on a phone), screen readers, forced colours, contrast of a sentence over the brightest mist, whether ten touches is the right length. No photograph could be opened while making it; it was built from written sources.
+
+
+## 波際 — the wrack line (candidate)
+
+Approved by ymgc on 2026-12-26 with 波紋. 波際 means: what comes from the other side is left at the boundary and taken away again. It goes from outside to inside and repeats.
+
+- **A title is left where a wave reached.** Titles are laid at 0.86 to 0.94 of the reach of the wave that just withdrew, so they gather near its upper edge.
+- **Water takes it, not a timer.** A laid title stays until the water front comes back to its height (0.010 past it), and fades over the last 0.012 as the water nears. The 19 s lifetime is gone. Over five seeds of ten minutes in the model: about 39 titles in ten minutes, median stay 14.5 s, a quarter under 4 s and a quarter over 40 s, no title on the sand 10% of the time (it was 68% in the public build before). A title shown with 「言葉を表示」 keeps its fixed time.
+- **Only what is picked up is kept.** 余韻 holds only titles that were opened and bottles that were received. Empty, it says 「まだ何も拾っていません。」
+- **The pairing is chance and says so.** The stage label reads that the titles a wave left stay until the next wave reaches them, and that their order is chance.
+- **How many.** A chance every 7 to 11 s, at most 7 at once (4 on narrow screens). `WRACK` in `experiences/shoreline/model/shore.js`.
+- **No line draws the swell.** The offshore swells were two thin strokes. They are now a broad light side and a broad shaded side, painted on a canvas an eighth of the size and enlarged, so the edge is soft without a canvas filter. Colours are the existing foam and water tokens by day, `#8DA58E` and `#101C16` at night.
+- **Titles on night sand.** No dark plate behind the title; paper `#F1EEE5` with a soft shadow. Lines balance (`text-wrap: balance`), which removes the stray fragment after 「…」 at 390px where it is supported.
+
+Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), real devices, screen readers, forced colours, contrast of a title lying half on wet sand. The night sand colours `#5C6250` and `#495342` are still outside the VDS tokens.
+
 ## One sheet for the day views
 
 Reader-owned. 道筋, 浮島 and 発見 (#FFFEFA, from the pinned `data/relations.js`) and 図鑑 (#FFF) now sit on the same paper as the other five day views (`--vv-paper`, #F5F5ED). The three relation views take `--vivia-ui-sheet` for the sheet and `--vv-bg` for their fields from their own sheets, since the pinned module cannot change; 図鑑's text cards use `--vv-field` so they still read as tiles, and its figure cards and inputs stay white. This supersedes the "three sheet colours" note above. Checked in Chromium at 1440 and 390 only.
@@ -632,3 +683,21 @@ Reader-owned prototype; no VDS rule yet. ymgc asked on 2026-12-26 for a built-up
 
 Observed at 1440 and 390px (Chromium, staged site, 2026-12-26): painted, no page errors, the town stops at its distance, the water moves and rests with reduced motion, the legend opens and closes. Not reviewed: Safari, Firefox, a real device, a screen reader, forced colours, and performance on a slow device (about 86,000 faces are painted once on the main thread before the town appears, 0.5 s in this Chromium; not measured on a phone). Not reviewed either: a town of far fewer pages, and rooms cannot be chosen yet.
 
+## 梢 (#branches) — the words not yet written (day tab; the name 梢 is provisional)
+
+Reader-owned; no VDS rule yet. A prototype on a draft branch: the module, its data and its tests exist, but no tab opens it. Nothing here is adopted.
+
+**Meaning.** A page can link to a title that no page has. Those words — 191 of them, pointed at by 175 pages, 156 by one page only — are shown nowhere else in the reader. Here they are winter buds: each sits at the tip of a bare branch, and the place it would fill is the open sky the branches leave. The view shows what is waiting to be written, and who is waiting for it.
+
+- BRN-001 **The trees are scenery.** No tree, limb or twig stands for an article, and the view says so in words. Only two things carry data: a word's tip is higher the more pages point at it, and under one word, each page that points at it stands on one limb round the opening.
+- BRN-002 **No mark on a tip.** No dot, ring, glow or drawn line marks a word or a page. Until something is chosen, the grove is only a grove.
+- BRN-003 **Choosing by letting the rest draw back.** The chosen limb keeps the width and the ink it always had; the rest of the wood draws back toward the mist (the same tree most, the others a little). The limb stays from the root to the tip in about a second, and then the word is set beside the tip. Darkening the limb instead cannot work: the trunk is already the darkest thing on the stage.
+- BRN-004 **The stage is the control.** A touch reaches the nearest tip or limb well beyond its drawn width. Touching the chosen tip again, or its word, looks up. Every word and every page is also a button in a list that is not painted, so a keyboard and a screen reader reach them all; Escape steps back.
+- BRN-005 **Looking up is one move of the gaze.** The grove sinks out of sight and the sky closes in overhead, in one motion; it is not a change of page. The opening stays open on one side: a closed ring would read as a sign. With reduced motion the two pictures change places quietly and the chosen states appear at once.
+- BRN-006 **Wood is not a line with a width.** Limbs and trunks are continuous curved faces; twigs thin and pale into the sky (by distance, by thinness, by depth inside their own crown), and the bright sky takes about half a pixel off every dark edge. The outermost twigs of far trees are a tone before they are lines.
+- BRN-007 **The shapes are grown once.** `scripts/build-branch-shapes.mjs` grows the trees (`tools/branches/grow.mjs`: buds compete for free space and light, the thickest continuation is the axis, slender wood sags) and stores the living wood in `data/branch-shapes.json`. The reader only draws it. The file does not depend on the library and is not rebuilt by the sync.
+- BRN-008 **The sky is as crowded as the word has been reached for.** Looking up, a tree stands for each page that points at the word; the trees that carry no page draw back toward the mist, further the fewer pages there are (`emptiness`). One page: a wide sky and one limb. Thirteen: the opening is closed in. On a narrow stage a page stands on a limb that the stage holds.
+- BRN-009 **A finger may stay down.** While it moves over the grove the nearest tip follows it, with its limb and word there at once; the one under the finger when it lifts stays chosen, and lifting does not look up. The stage keeps vertical scrolling (`touch-action:pan-y`).
+- BRN-010 **Seven bytes a node.** A shape stores each node as its step from its parent, how far back the parent is, a logarithmic radius and flags; trees are stored depth first. In the sky, trees that carry no page lose their finest twigs. Limbs that turn back on themselves are cut where they begin to turn and the tree is finished again, so the cut tapers like any tip.
+
+Colours are the vivia greens with paper and ink; the view is a day view and has no night colours yet. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours. Known weak points: on a narrow stage the 191 tips are close together (a touch takes the nearest); the shapes file is about 1.2 MB (0.68 MB compressed); a few thin limbs still curl.

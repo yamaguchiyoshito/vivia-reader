@@ -26,6 +26,8 @@
     "apps/reader/src/experiences/offing/model.js": "offing-model.js",
     "apps/reader/src/experiences/offing/render.js": "offing-render.js",
     "apps/reader/src/experiences/town/index.js": "town.js",
+    "apps/reader/src/experiences/branches/index.js": "branches.js",
+    "apps/reader/src/experiences/branches/model.js": "branches-model.js",
     "apps/reader/src/experiences/town/model.js": "town-model.js",
     "apps/reader/src/experiences/garden/model.js": "garden-model.js",
     "apps/reader/src/experiences/zukan/model.js": "zukan-model.js",
@@ -105,7 +107,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -160,6 +162,16 @@
       {
         "sourceSpecifier": "./model.js?v=offing1",
         "publishedSpecifier": "./offing-model.js?v=offing1"
+      }
+    ],
+    "apps/reader/src/experiences/branches/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=branches1",
+        "publishedSpecifier": "./branches-model.js?v=branches1"
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
@@ -456,8 +468,8 @@
         "publishedSpecifier": "./shoreline-memory-tokens.js?v=vds0200-memory1"
       },
       {
-        "sourceSpecifier": "./model/shore.js?v=vds0200-memory1",
-        "publishedSpecifier": "./shoreline-model.js?v=vds0200-memory1"
+        "sourceSpecifier": "./model/shore.js?v=vds0200-memory1-wrack1",
+        "publishedSpecifier": "./shoreline-model.js?v=vds0200-memory1-wrack1"
       },
       {
         "sourceSpecifier": "./model/geometry.js?v=vds0200-memory1",
@@ -468,8 +480,8 @@
         "publishedSpecifier": "./shoreline-residue.js?v=vds0200-memory1-r05a1"
       },
       {
-        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1",
-        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2-diurnal1"
+        "sourceSpecifier": "./rendering/renderer.js?v=vds0200-memory1-r05a2-diurnal1-wrack1",
+        "publishedSpecifier": "./shoreline-renderer.js?v=vds0200-memory1-r05a2-diurnal1-wrack1"
       },
       {
         "sourceSpecifier": "../../runtime/world/surface.js?v=vds090-full1-r04e2a-diurnal1",
@@ -632,8 +644,8 @@
         "publishedSpecifier": "./ripple-cutup.js?v=cutup1"
       },
       {
-        "sourceSpecifier": "./model/pond.js?v=vds050",
-        "publishedSpecifier": "./pond-model.js?v=vds050"
+        "sourceSpecifier": "./model/pond.js?v=vds050-reach1",
+        "publishedSpecifier": "./pond-model.js?v=vds050-reach1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/ambient.js?v=vds030-diurnal1",
@@ -678,8 +690,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-offing1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-offing1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-offing1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-offing1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -734,8 +746,8 @@
         "publishedSpecifier": "./wandering.js?v=vds0150-landscape5-r04e2b-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1",
-        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2-diurnal1"
+        "sourceSpecifier": "../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1",
+        "publishedSpecifier": "./shoreline.js?v=vds0200-memory1-r05a2-diurnal1-wrack1"
       },
       {
         "sourceSpecifier": "../runtime/world/encounter.js",
@@ -754,8 +766,8 @@
         "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1-head1"
       },
       {
-        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1",
-        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a-diurnal2-cutup1"
+        "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1",
+        "publishedSpecifier": "./ripple.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1"
       },
       {
         "sourceSpecifier": "../../../../packages/knowledge/seeds/model.js?v=vds0140",
@@ -772,6 +784,14 @@
       {
         "sourceSpecifier": "../experiences/garden/index.js?v=garden4",
         "publishedSpecifier": "./garden.js?v=garden4"
+      },
+      {
+        "sourceSpecifier": "../experiences/branches/index.js?v=branches1",
+        "publishedSpecifier": "./branches.js?v=branches1"
+      },
+      {
+        "sourceSpecifier": "../experiences/branches/model.js?v=branches1",
+        "publishedSpecifier": "./branches-model.js?v=branches1"
       },
       {
         "sourceSpecifier": "../experiences/town/index.js?v=town1",

@@ -79,6 +79,14 @@ const offing=plan(['shelf','railway','landscape'],async(ctx,signal)=>{
   const [books,rail,landscape]=await Promise.all([ctx.snapshot('shelf',signal),optional('railway'),optional('landscape')]);
   return {books,rail,landscape};
 });
+// 梢 (#branches): the words that pages link to and nobody has written yet, at the tips of bare
+// branches. The trees are a stored picture; the words are counted here from the links.
+const branchSources=['railway','branch-shapes'];
+const branches=plan(branchSources,async(ctx,signal)=>{
+  const [model,railway,shapes]=await Promise.all([loadModule(()=>import('../experiences/branches/model.js?v=branches1')),
+    ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
+  return {words:model.unwrittenWords(railway),shapes};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -119,12 +127,12 @@ export const EXPERIENCES=freeze([
   // 雨景 is the same rain by day and by night, like 庭: it stays when the environment changes.
   experience('rain','雨景','shared',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1'),seeds,
+  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 水底 falls into one article: its sentences gather in the water, are read, and rise into the light.
   experience('dive','水底','night',()=>import('../experiences/dive/index.js?v=dive1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountDive(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
+  experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy12'),galaxy,
@@ -135,6 +143,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
+  experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1'),branches,
+    (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('offing','沖','day',()=>import('../experiences/offing/index.js?v=offing1'),offing,
