@@ -445,16 +445,19 @@ try{
         await first.focus();await page.keyboard.press('Enter');await card.waitFor();
         assert.match(await card.locator('time').textContent(),/^\d+月\d+日に名づけた$/);
         assert.match(await card.locator('small').textContent(),/^そのあと(、この言葉を使ったページはない| \d+ ページがこの言葉を使った)。$/);
-        assert.equal(await card.locator('a').count(),0);assert.equal(await view.locator('button[aria-pressed=true]').count(),1);
+        // The pages can be opened from the first sheet, each in a new tab.
+        assert.equal(await card.locator('p').count(),0);assert.ok(await card.locator('a').count()>=1);
+        for(const target of await card.locator('a').evaluateAll(nodes=>nodes.map(node=>node.target+' '+node.rel)))assert.equal(target,'_blank noopener');
+        assert.equal(await view.locator('.towers-words button[aria-pressed=true]').count(),1);
         assert.equal(await cam(),rest,'Choosing does not move the viewer');
-        await page.keyboard.press('Enter');await card.locator('a').first().waitFor();
+        await page.keyboard.press('Enter');await card.locator('p').waitFor();
         near=await cam()!==rest;assert.ok(near,'Choosing again stands in front of the tower');
         for(const href of await card.locator('a').evaluateAll(nodes=>nodes.map(node=>node.href)))assert.match(href,/^https:\/\/scrapbox\.io\/vivia\//);
         // Esc steps back once, then lets the word go.
         await page.keyboard.press('Escape');await page.waitForFunction(rest=>document.querySelector('#vivia-towers').shadowRoot.querySelector('canvas').dataset.cam===rest,rest);
-        assert.equal(await card.locator('a').count(),0);
+        assert.equal(await card.locator('p').count(),0);
         await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
-        assert.equal(await view.locator('button[aria-pressed=true]').count(),0);
+        assert.equal(await view.locator('.towers-words button[aria-pressed=true]').count(),0);
       }
       const info=view.locator('.towers-info'),legend=view.locator('.towers-legend');
       assert.equal(await legend.isVisible(),false);
