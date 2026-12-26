@@ -149,10 +149,10 @@
     {
       "id": "discovery",
       "title": "発見",
-      "summary": "直接のリンクがない二つの記事を並べ、あいだの問いを探す。",
-      "expression": "二つの紙面",
-      "component": "対照する記事",
-      "action": "片方を固定して読み比べ、新しい起点を選ぶ。",
+      "summary": "偶然並んだ二つの題名が近づき、ふれる直前で止まる。何が起きるかは、読む人に委ねる。",
+      "expression": "衝突の手前の余白",
+      "component": "二つの間のボタン",
+      "action": "「ぶつける」で問いの見本を表示します。クリップボードには書き込みません。",
       "source": "apps/reader/src/experiences/discovery/index.js"
     },
     {
