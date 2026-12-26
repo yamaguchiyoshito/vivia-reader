@@ -104,7 +104,7 @@ function painter(doc,serif){
 }
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
-const GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
+const GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg>';
 const TURN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M8 5.5l8 3.5v13l-8-3.5"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
 
@@ -137,11 +137,15 @@ const css=`
 .cities-words[data-kind=line] .cities-line{font-size:clamp(13px,1.5vw,22px)}
 .cities.narrow .cities-words:not([data-middle]){position:static;margin:12px 2px 0;color:var(--vv-ink)}
 .cities.narrow .cities-words:not([data-middle]) .cities-line{font-size:17px}
-.cities-go{position:absolute;right:8px;bottom:8px;display:flex;gap:2px;color:#263D30}
-.cities-go[data-ink=cream]{color:#F1EEE5}
-.cities-go .cities-icon{color:inherit}
-.cities-go [hidden]{display:none}
-.cities-back svg{transform:scaleX(-1)}
+.cities-icon[hidden]{display:none}
+.cities-icon:disabled{opacity:.32;cursor:default}
+.cities-back svg,.cities-prev svg{transform:scaleX(-1)}
+/* Leaving is at the two edges of the stage, at the height of the hand: a mark on a little of the base paper,
+   which is nothing on bare paper and a pale round on a dark sheet. */
+.cities-prev,.cities-next{position:absolute;z-index:1;top:50%;margin-top:-22px;color:#263D30;background:rgba(236,240,230,.72)}
+.cities-prev{left:8px}.cities-next{right:8px}
+.cities-prev svg,.cities-next svg{width:24px;height:24px;stroke-width:1.5}
+.cities-stage[data-moving] .cities-prev,.cities-stage[data-moving] .cities-next{opacity:.4}
 .cities-card{position:absolute;z-index:2;width:max-content;max-width:min(320px,calc(100% - 24px));padding:12px 44px 12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5}
 .cities-card[hidden],.cities-legend[hidden]{display:none}
 .cities-card b{display:block;font:500 16px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
@@ -166,13 +170,14 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
   const wrap=el('section','cities'),head=el('header','cities-head'),says=el('p'),info=icon('cities-info','凡例',INFO);
   const body=el('div','cities-body'),stage=el('div','cities-stage'),canvas=el('canvas'),list=el('ul','cities-pages');
   const words=el('div','cities-words'),hub=el('p','cities-hub'),line=el('a','cities-line');
-  const go=el('div','cities-go'),back=icon('cities-back','一折り戻る',TURN),turn=icon('cities-turn','一折り進む',TURN),next=icon('cities-next','次の街へ発つ',GO);
+  const back=icon('cities-back','一折り戻る',TURN),turn=icon('cities-turn','一折り進む',TURN);
+  const prev=icon('cities-prev','前の場所へ戻る',GO),next=icon('cities-next','次の街へ発つ',GO);
   const card=el('div','cities-card'),legend=el('dl','cities-legend');
   canvas.setAttribute('aria-hidden','true');says.setAttribute('aria-live','polite');card.hidden=true;card.setAttribute('role','status');
   info.setAttribute('aria-expanded','false');legend.hidden=true;legend.setAttribute('aria-label','凡例');
   line.target='_blank';line.rel='noopener';hub.setAttribute('aria-hidden','true');
-  words.append(hub,line);go.append(back,turn,next);stage.append(canvas,list,go,card,legend);body.append(stage,words);
-  head.append(el('h2','','街'),says,info);wrap.append(head,body);root.replaceChildren(el('style','',css),wrap);
+  words.append(hub,line);stage.append(canvas,list,prev,next,card,legend);body.append(stage,words);
+  head.append(el('h2','','街'),says,back,turn,info);wrap.append(head,body);root.replaceChildren(el('style','',css),wrap);
   attachFullscreen({scene:wrap,head,stage,root,signal,lifecycle,label:'街',doc});
 
   const model=cityModel(railway,shelf),order=journey(model.cities,random);
@@ -185,7 +190,7 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
   const paint=painter(doc,serif),motionCanvas=doc.createElement('canvas');
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('cities',signal,()=>lifecycle?.active!==false);
-  let narrow=null,at=0,chosen=null,scene=null,ground=null,move=null,raf=0,passages=0;
+  let narrow=null,at=0,chosen=null,scene=null,ground=null,move=null,raf=0,passages=0,gone=0;   // gone: places behind the traveller
   const stop=()=>stops[at],fold=new Map();   // where the traveller stands in each large city
   const foldOf=city=>fold.has(city)?fold.get(city):Math.floor(folds(city)/2);
   const build=(one,where)=>one.plain?null:cityScene(one.city,narrow,one.city.kind==='vast'?(where??foldOf(one.city)):undefined);
@@ -197,13 +202,13 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
     ['押し跡','紙が貼られていない形は、リンクされているのに、まだ書かれていない言葉です。'],
     ['野','街と街のあいだ。どの街にも入らない'+model.lone.length+'ページが、台紙に押されています。置かれているのは一部です。'],
     ['一文','その街のページの書き出しから、一文だけ。押すと原文を開きます。'],
-    ['順番','次に着く街は選べません。開くたびに順番が変わります。']
+    ['順番','次に着く街は選べません。開くたびに順番が変わります。来た道は、左の端から戻れます。']
   ].flatMap(([mark,text])=>[el('dt','',mark),el('dd','',text)]));
 
   // Everything that is not the picture: the sentence, the buttons on the pages, the head.
   function dress(){
     const one=stop();
-    if(!one){says.textContent='ページがありません。';words.hidden=true;go.hidden=true;list.replaceChildren();return}
+    if(!one){says.textContent='ページがありません。';words.hidden=true;prev.hidden=next.hidden=back.hidden=turn.hidden=true;list.replaceChildren();return}
     stage.dataset.kind=one.plain?'plain':one.city.kind;stage.dataset.stop=String(at);
     says.textContent=one.plain?'どの街にも入らない'+model.lone.length+'ページ。':citySays(one.city);
     const text=scene?.text,sentence=one.city?.sentence,middle=!!text?.middle;
@@ -219,8 +224,7 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
     const vast=one.city?.kind==='vast',here=vast?foldOf(one.city):0;
     turn.hidden=back.hidden=!vast;
     if(vast){turn.disabled=here>=folds(one.city)-1;back.disabled=here<=0}
-    go.dataset.ink=one.city&&['gather','line','unbuilt'].includes(one.city.kind)?'cream':'ink';
-    next.hidden=stops.length<2;
+    next.hidden=stops.length<2;prev.hidden=gone<1;
     const anchors=one.plain?ground.titles.map(title=>({...title,y:(title.top+title.y)/2})):scene.anchors,{W,H}=one.plain?ground:scene;
     list.replaceChildren(...anchors.map((anchor,i)=>{
       const item=el('li'),button=el('button','',anchor.word?anchor.word+'、まだ書かれていない言葉':anchor.title);
@@ -319,10 +323,10 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
     frames.cancel(raf);raf=frames.request(frame);
   }
   // Leaving for the next place. The plain passed on the way is the one that will be stopped at, when the next stop is the plain.
-  function depart(){
-    if(move||stops.length<2)return;
+  function depart(step=1){
+    if(move||stops.length<2||step<0&&gone<1)return;
     const from={one:stop(),scene},leavingPlain=!!stop().plain;
-    at=(at+1)%stops.length;passages++;
+    at=(at+step+stops.length)%stops.length;passages++;gone+=step;
     const to={one:stop(),scene:build(stop())};
     if(!leavingPlain)ground=plainFor(to.one.plain?at+1:1000+passages);
     const plan=passage(from.scene?.layers.length??0,to.scene?.layers.length??0);
@@ -345,12 +349,14 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
     const button=event.target.closest('button');if(!button)return;
     const index=Number(button.dataset.at);choose(chosen===index?null:index);
   },{signal});
-  next.addEventListener('click',depart,{signal});
+  next.addEventListener('click',()=>depart(1),{signal});prev.addEventListener('click',()=>depart(-1),{signal});
   turn.addEventListener('click',()=>turnFold(1),{signal});back.addEventListener('click',()=>turnFold(-1),{signal});
   info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
   wrap.addEventListener('keydown',event=>{
+    if((event.key==='ArrowRight'||event.key==='ArrowLeft')&&!event.target.closest?.('a,input')){event.preventDefault();depart(event.key==='ArrowRight'?1:-1);return}
     if(event.key!=='Escape')return;
-    if(!legend.hidden){showLegend(false);info.focus()}else if(chosen!==null)choose(null);
+    if(!legend.hidden){showLegend(false);info.focus()}else if(chosen!==null)choose(null);else return;
+    event.stopPropagation();   // what was open closes first; nothing outside the view answers the same key
   },{signal});
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
   const quiet=()=>{if(move&&still())settle()};
