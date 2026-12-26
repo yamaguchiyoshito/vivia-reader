@@ -76,7 +76,7 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
 // scripts/build-named-words.mjs; titles and times come from the shelf.
 const towerSources=['named-words','shelf'];
 const towers=plan(towerSources,async(ctx,signal)=>{
-  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers1')),
+  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers2')),
     ctx.snapshot('named-words',signal),ctx.snapshot('shelf',signal)]);
   return model.cityModel(named,books);
 });
@@ -106,6 +106,14 @@ const section=plan(sectionSources,async(ctx,signal)=>{
   const [model,landscape,books,rail,index]=await Promise.all([loadModule(()=>import('../experiences/section/model.js?v=section1')),
     ctx.snapshot('landscape',signal),ctx.snapshot('shelf',signal),optional('railway'),optional('strata')]);
   return model.sectionModel(landscape,books,rail,index?.facts??null);
+});
+// 街 (#cities): each cluster of linked pages is one city, shaped by its links. The excerpts only
+// add the one sentence a city says: without the shelf the cities are still drawn.
+const citySources=['railway','shelf'];
+const cities=plan(citySources,async(ctx,signal)=>{
+  const [railway,shelf]=await Promise.all([ctx.snapshot('railway',signal),
+    ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return {railway,shelf};
 });
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
@@ -161,7 +169,7 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
-  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers1'),towers,
+  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers2'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
@@ -169,6 +177,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
+  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities1'),cities,
+    (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('sprawl','増','day',()=>import('../experiences/sprawl/index.js?v=sprawl1'),sprawl,
     (m,panel,data,{signal,lifecycle})=>m.mountSprawl(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
