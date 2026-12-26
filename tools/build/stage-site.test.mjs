@@ -41,8 +41,9 @@ test('candidate public output matches declared public layout and legacy data gen
   try {
     legacy(old);stageSite(next);
     const actual=inventory(next),expected=inventory(old);
-    // Independent SHA-256 of each flat module from Reader e1fdd5a, before P05B.
+    // Frozen flat modules from Reader before each Core migration.
     const baseline={
+      'relations.js':'3a7917e7a564852e7d314ed2816d255c4e1fea7398a1cc5471e6cdda6c5562f1', // 104ac8e
       'fragments.js':'0b7160f7bf7bd8398bc800961fee881be2b5a36f37240f8222ac58558f360349',
       'seed-model.js':'7140a935ae638c5f257ad41194b31ec1b62a07a91c296e786a3f9d2dde779fd3'
     };

@@ -173,3 +173,42 @@ The fixed input contains 1,376 pages, 1,443 fragments and 1,716 bootstrap seeds.
 ### Rollback
 
 Revert the isolated P05B squash commit on a new branch with `git revert <P05B-squash-sha>`. The old Reader implementation and build scripts are self-contained. Leave editorial state, article data, P05A and UI pins intact. On the migration PR, CI reverses the diff in a separate worktree, checks the entire tree against the base, then stages and compares every file offline. On later rollbacks compare both implementations with the same data checkout and run the Reader smoke tests. No Core release removal or source write is required.
+
+## P05C — directed links and citation context
+
+[Core v0.3.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.3.0) supplies two graph modules. [An independent lock](../../config/vivia-graph.lock.json) pins their version, commit, manifest digest, sizes and content hashes. The excerpt and seed pins remain on v0.1.0 and v0.2.0 respectively. The shared [release verifier](../../tools/build/core-release.mjs) checks the tracked copies offline. Explicit release checks also compare the tag assets to the source at the pinned commit.
+
+| Core file under packages/knowledge/core/graph/ | Reader entry | Boundary |
+| --- | --- | --- |
+| relations.js | [relations.js](../../apps/reader/src/data/relations.js) | Core builds pages, the ID map, incoming membership and outgoing references. Reader keeps article access, fallback excerpts, images, ranking, session state and DOM. |
+| connections.js | [build-connections.mjs](../../scripts/build-connections.mjs) | Core resolves exact and unambiguous normalized titles and extracts the first matching context. Reader supplies lines, reads files, writes the output, and owns incremental reuse in sync-library.mjs. |
+
+The existing CLI arguments and citation and buildConnections exports are preserved. [The graph adapter](../../tools/build/reader-graph.mjs) verifies both copies and inlines the pinned relation construction into the flat browser module. The original digest is part of the staging test. Neither graph module is requested separately by the browser. The library workflow checks the pin before any external read. Existing citation semantics and the incremental state version are unchanged.
+
+### Equivalence
+
+Use Node 22 and a full checkout. The baseline for this migration includes the P05B seed refresh. Keep both worktrees separate.
+
+```sh
+git worktree add --detach ../graph-phase1 40feea4a030ff4900ac0cfc0f780475a6675e9e2
+git worktree add --detach ../graph-base 104ac8ef9b8d01ab13c5ac65f9cab1e0baeec891
+node tools/build/reader-graph.mjs check
+node tools/build/reader-graph.mjs verify-release
+node --test tests/*.test.mjs tools/build/*.test.mjs tools/persistence/*.test.mjs
+node tools/build/compare-graph.mjs ../graph-base ../graph-phase1/data
+node tools/build/compare-graph.mjs ../graph-base
+(cd ../graph-base && node tools/build/stage-site.mjs ../graph-old)
+node tools/build/stage-site.mjs ../graph-new
+node tools/build/compare-sites.mjs ../graph-old ../graph-new
+```
+
+| Snapshot | Books | Incoming IDs | Sources | Directed edges with saved citations | Contexts checked against public bodies | Source body unavailable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Phase 1 | 1,376 | 258 | 303 | 442 | 97 | 345 |
+| PR base | 1,395 | 261 | 306 | 447 | 97 | 350 |
+
+The [comparison](../../tools/build/compare-graph.mjs) serializes Map and Set iteration order, retaining every saved citation and original line ID. It rebuilds the topology using the published railway title index and linked membership. Public article files retain text without original line IDs. For both implementations the CLI comparison assigns synthetic line numbers to the same 75 bodies. Only available source contexts can be compared to the saved text. The other references retain their saved citation checks. The logs contain counts and hashes.
+
+### Rollback and upgrades
+
+Revert the P05C squash commit on a branch and rebuild with the same data. CI rehearses this by applying the reverse patch to a separate worktree and checking the entire tree and staged inventory. Preserve later library and seed snapshots. For an upgrade, verify both copied modules and their pin together. Reassess incremental citation reuse before adopting any change to link resolution or citation semantics.

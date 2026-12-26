@@ -40,6 +40,7 @@ test('fingerprints track each task independently, including source time, body ad
   const root=realpathSync(mkdtempSync(join(tmpdir(),'vivia-derived-inputs-')));
   try{
     const core={
+      'tools/build/core-release.mjs':['fragments','seeds'],
       'packages/knowledge/core/parser/fragments.js':['fragments'],
       'packages/knowledge/core/model/seeds.js':['seeds'],
       'packages/knowledge/core/parser/node/seed-compiler.mjs':['seeds'],

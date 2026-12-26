@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "repository": "yamaguchiyoshito/vivia-core",
+  "version": "0.3.0",
+  "commit": "fef6baa44f9c9df3bdf3c1c5e58f4075a3002021",
+  "manifestSha256": "a7d1febde547244e7ca55c4ce6cc5a77c31424bce4a9132d22f69dc13f2c32ba",
+  "assets": {
+    "relations.js": {
+      "bytes": 800,
+      "sha256": "9a34bf59af30ef79a0177d63ce2e729cc9c2345875e2da8624ba15b22cf012fd"
+    },
+    "connections.js": {
+      "bytes": 2561,
+      "sha256": "8a59ea0fc957c15f0a5d72789714970d0c3b4b2ab3ce449f037b40621078f5b5"
+    }
+  }
+}

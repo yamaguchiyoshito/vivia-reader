@@ -22,7 +22,7 @@ const implementation={
     'packages/knowledge/core/parser/node/seed-compiler.mjs','packages/knowledge/core/model/seeds.js','schemas/epistemic-seed.schema.json']
 };
 const excerptInputs=['config/vivia-core.lock.json','packages/knowledge/excerpt.js','tools/build/reader-excerpt.mjs'];
-const shared=['config/vivia-knowledge.lock.json','tools/build/reader-knowledge.mjs','tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json'];
+const shared=['tools/build/core-release.mjs','config/vivia-knowledge.lock.json','tools/build/reader-knowledge.mjs','tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json'];
 const rawBody=/^data\/[a-f0-9]{24}\.json$/;
 
 function regular(root,path){
