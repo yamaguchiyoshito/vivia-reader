@@ -1,4 +1,4 @@
-// 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–016).
+// 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–017).
 // The sand lies deep and clear round the stones the hand came back to; elsewhere it is nearly still.
 // No line is drawn in the sand: the furrows show as light on the relief and as gathered grains.
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
@@ -20,8 +20,10 @@ const rgba=(h,a)=>{const x=hex(h);return 'rgba('+x[0]+','+x[1]+','+x[2]+','+clam
 // that gather in the furrows and thin on the crests. Furrows waver and fade in places; they
 // are deep and whole only where the hand came back. It is worked out in small steps (each
 // `yield` is a place to stop), so that the page is never held while the sand is laid.
-function* sandSteps(L,night,q,doc){
-  const P=night?PALETTE.dark:PALETTE.light;
+function* sandSteps(L,night,q,key,doc){
+  const P=night?PALETTE.dark:PALETTE.light,fine=Math.min(3,Math.max(1,q*2));
+  // The stones first, nearest last, one at a time.
+  for(const s of L.stones){if(s.image?.key!==key)stoneImage(s,P,night,fine,key,doc);yield}
   if(L.field?.q!==q)L.field=yield* sandFieldSteps(L,q);
   const {cw,ch,phase,fresh,edge,depthAt}=L.field,{yFar}=L.frame;
   const canvas=doc.createElement('canvas');canvas.width=cw;canvas.height=ch;
@@ -51,6 +53,54 @@ function* sandSteps(L,night,q,doc){
   return canvas;
 }
 
+// A stone as an image, with no line on it. Its faces are flat tones; a ridge is only a quick
+// turn of tone between two of them, a few hundredths of the stone wide. The matter is slow
+// mottling and a grain finer and fainter than the sand's. The foot darkens where it meets
+// the ground, and the outline is the stone's own edge against the sand: nothing traces it.
+function stoneImage(s,P,night,k,key,doc){
+  const {A,B,C,D,E,F,M,M2,N}=s.shape,{x,y,w,h}=s,pad=w*.12,x0=x-w*.8,y0=y-h-pad,bw=w*1.6,bh=h+pad*1.5;
+  const cw=Math.ceil(bw*k),ch=Math.ceil(bh*k),canvas=doc.createElement('canvas');canvas.width=cw;canvas.height=ch;
+  const t=canvas.getContext('2d',{willReadFrequently:true}),path=points=>{t.beginPath();points.forEach((p,i)=>i?t.lineTo(p[0],p[1]):t.moveTo(p[0],p[1]));t.closePath()};
+  t.setTransform(k,0,0,k,-x0*k,-y0*k);
+  // By night the lit face is lifted and the shaded face dropped, so the stone stands off the sand.
+  // A small stone has little room for a turn of tone, so its two sides are set further apart.
+  const small=Math.max(0,Math.min(1,(46-w)/30));
+  const lit=night?mix(P.stone0,P.rim,.22+.2*small):mix(P.stone0,P.paper,.25+.3*small),dark=night?mix(P.stone1,P.shade,.55+.2*small):mix(P.stone1,P.shade,.3+.25*small);
+  path([A,B,C,D,E,F]);t.fillStyle=dark;t.strokeStyle=dark;t.lineWidth=w*.12;t.lineJoin='round';t.stroke();t.fill();
+  path([A,B,C,M,N]);{const l=t.createLinearGradient(0,y-h,0,y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,night?.45:.6));t.fillStyle=l;t.fill()}
+  path([C,D,M2,M]);t.fillStyle=mix(P.stone0,P.stone1,night?.42:.38);t.fill();
+  const image=t.getImageData(0,0,cw,ch),d=image.data;
+  // The turn of tone at a ridge: three passes of a short mean, along rows and then columns.
+  const radius=Math.round(w*.014*k),line=new Float32Array(Math.max(cw,ch));
+  const smooth=(start,step,count,c)=>{
+    for(let pass=0;pass<3;pass++){
+      for(let i=0;i<count;i++)line[i]=d[start+i*step+c];
+      let sum=0,n=0;
+      for(let i=0;i<=Math.min(radius,count-1);i++){sum+=line[i];n++}
+      for(let i=0;i<count;i++){
+        d[start+i*step+c]=sum/n;
+        const add=i+radius+1,drop=i-radius;
+        if(add<count){sum+=line[add];n++}
+        if(drop>=0){sum-=line[drop];n--}
+      }
+    }
+  };
+  if(radius)for(let c=0;c<3;c++){for(let j=0;j<ch;j++)smooth(j*cw*4,4,cw,c);for(let i=0;i<cw;i++)smooth(i*4,cw*4,ch,c)}
+  const r=rng(s.seed+91),sh=hex(P.shade),rm=hex(P.rim),yb=(y-y0)*k,foot=h*.2*k;
+  for(let j=0;j<ch;j++){
+    const ft=Math.max(0,Math.min(1,(j-(yb-foot))/foot)),weigh=ft*ft*(night?.5:.4),Y2=j/k+y0;
+    for(let i=0;i<cw;i++){
+      const q=(j*cw+i)*4,X=i/k+x0;
+      let v=(noise(X*.07+s.seed%97,Y2*.12)-.5)*.2+(noise(X*.3,Y2*.45+s.seed%13)-.5)*.1-weigh;
+      const u=r();if(u<.05)v-=.1+.16*r();else if(u>.965)v+=.08+.14*r();
+      const c=v>0?rm:sh,a=Math.min(1,Math.abs(v))*(v>0?(night?.3:.6):(night?.75:.55));
+      d[q]+=(c[0]-d[q])*a;d[q+1]+=(c[1]-d[q+1])*a;d[q+2]+=(c[2]-d[q+2])*a;d[q+3]=255}
+  }
+  t.putImageData(image,0,0);
+  t.globalCompositeOperation='destination-in';path([A,B,C,D,E,F]);t.fillStyle='#000';t.fill();
+  return s.image={key,canvas,x:x0,y:y0,w:bw,h:bh};
+}
+
 // Draws the whole scene. Everything is derived from the layout: the same input gives the same picture.
 export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   const P=night?PALETTE.dark:PALETTE.light,{W,H,yWall,yFar,yFloor,eave,Y,narrow}=L.frame;
@@ -78,7 +128,7 @@ export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   {const ws=g.createLinearGradient(0,yFar,0,yFar+22);ws.addColorStop(0,rgba(P.shade,night?.45:.16));ws.addColorStop(1,rgba(P.shade,0));g.fillStyle=ws;g.fillRect(0,yFar,W,22)}
   soft(W*.47,Y(.36),W*.33,narrow?120:84,P.light,night?.08:.6);
   // The sand (GDN-005), once it is laid. Until then the court is bare.
-  if(sand)g.drawImage(sand,0,yFar,W,yFloor-yFar);
+  if(sand)g.drawImage(sand.canvas,0,yFar,W,yFloor-yFar);
   // Moss: a collar of the same width at every foot. It says nothing about the pages (GDN-004).
   const mossFill=[0,1].map(d=>{const m=g.createLinearGradient(0,yFar,0,yFloor);m.addColorStop(0,mix(mix(P.moss0,P.haze,.35),P.leafOld,d*.12));m.addColorStop(.4,mix(P.moss0,P.moss1,d*.6));m.addColorStop(1,mix(P.moss1,P.leafOld,d*.45));return m});
   const blobs=[];
@@ -94,16 +144,17 @@ export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   g.fillStyle=rgba(P.shade,night?.4:.17);for(const b of blobs){g.save();g.translate(1.5,2.6);mpath(b.pts);g.fill();g.restore()}
   for(const b of blobs){mpath(b.pts);g.fillStyle=mossFill[b.dark];g.fill()}
   for(const b of blobs)if(b.rx>60){g.save();mpath(b.pts);g.clip();soft(b.x-b.rx*.3,b.y-b.ry*.5,b.rx*.7,b.ry*.45,night?P.leafNew:mix(P.moss0,P.paper,.45),night?.12:.32);g.restore()}
-  // Stones: one light for all of them, the foot sunk into moss (GDN-013).
+  // Stones: one light for all of them, the foot sunk into moss (GDN-013). Each is an image
+  // kept for a size and a light; no edge is drawn on it (GDN-017).
   for(const s of byDepth){
-    const {A,B,C,D,E,F,M,M2,N}=s.shape,{x,y,w,h}=s,all=[A,B,C,D,E,F];
-    soft(x+w*.55,y+1,w*1.25,w*.2,P.shade,night?.55:.3);
-    const lit=mix(P.stone0,P.paper,night?0:.25);
-    poly(all);g.fillStyle=mix(P.stone1,P.shade,night?.25:.3);g.fill();
-    poly([A,B,C,M,N]);{const l=g.createLinearGradient(0,y-h,0,y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,.6));g.fillStyle=l;g.fill()}
+    soft(s.x+s.w*.55,s.y+1,s.w*1.25,s.w*.2,P.shade,night?.55:.3);
+    const image=sand&&s.image?.key===sand.key?s.image:null;
+    if(image){g.drawImage(image.canvas,image.x,image.y,image.w,image.h);continue}
+    // Until its image is ready a stone is its three faces, flat.
+    const {A,B,C,D,E,F,M,M2,N}=s.shape,lit=mix(P.stone0,P.paper,night?0:.25);
+    poly([A,B,C,D,E,F]);g.fillStyle=mix(P.stone1,P.shade,night?.25:.3);g.fill();
+    poly([A,B,C,M,N]);{const l=g.createLinearGradient(0,s.y-s.h,0,s.y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,.6));g.fillStyle=l;g.fill()}
     poly([C,D,M2,M]);g.fillStyle=mix(P.stone0,P.stone1,night?.3:.38);g.fill();
-    g.strokeStyle=rgba(P.shade,night?.35:.13);g.lineWidth=.8;g.beginPath();g.moveTo(M[0],M[1]);g.lineTo(N[0],N[1]);g.moveTo(M2[0],M2[1]);g.lineTo(E[0]-w*.08,E[1]+h*.12);g.stroke();
-    if(night){g.strokeStyle=rgba(P.rim,.35);g.lineWidth=1;g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.lineTo(D[0],D[1]);g.stroke()}
   }
   // Air between here and the wall.
   {const a=g.createLinearGradient(0,yWall,0,Y(.3));a.addColorStop(0,rgba(P.haze,night?.3:.34));a.addColorStop(1,rgba(P.haze,0));g.fillStyle=a;g.fillRect(0,yWall-11,W,Y(.3)-yWall+11)}
@@ -190,15 +241,16 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===chosen));
     return stone;
   }
-  // The sand is laid after the stones are shown, a few milliseconds at a time, and is kept
+  // The sand and the grain of the stones are laid after the plain stones are shown, a few
+  // milliseconds at a time, and are kept
   // for a size and a light (in quarter steps of size, so a resize does not lay it at every
   // width). The scene is painted once without it and once more when it is ready.
   let laying=null;
   function laid(night,q){
     const key=(night?'n':'d')+q,at=L;
-    if(at.sand?.key===key)return at.sand.canvas;
+    if(at.sand?.key===key)return at.sand;
     if(laying?.key!==key||laying.at!==at){
-      const job=laying={key,at,steps:sandSteps(at,night,q,doc)};
+      const job=laying={key,at,steps:sandSteps(at,night,q,key,doc)};
       const work=()=>{
         if(laying!==job||signal?.aborted)return;
         const start=view.performance.now();let step;
