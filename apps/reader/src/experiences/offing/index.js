@@ -42,6 +42,17 @@ function breakWave(random,size){
     const vy=(5+3*random())*root*throwUp;
     parts.push({x:(random()*2-1)*half*.7,vx:1.6+1.8*random(),vy,wait:sweep+vy/GRAVITY*.9+random()*.3,r:(1+1.1*random())*root,a:.06+.04*random(),mist:1});
   }
+  // The air takes the speed out of the water: fastest as it leaves, soon dull; the smaller the
+  // drop, the sooner. Only the heavy water falls near a parabola. The throw allows for it, so
+  // that the height it reaches stays what it was. Along the shore the wall is highest where
+  // the wave struck first and lower toward the end it runs to.
+  for(const part of parts){
+    if(part.mist)continue;
+    const k=part.k=clamp(.1/(part.r/root),.22,1.15),want=Math.pow(part.vy*(1-.3*(part.x/half*from+1)/2),2)/(2*GRAVITY);
+    let low=part.vy*.5,high=part.vy*4;
+    for(let i=0;i<14;i++){const v=(low+high)/2;if(v/k-GRAVITY/(k*k)*Math.log(1+k*v/GRAVITY)<want)low=v;else high=v}
+    part.vy=(low+high)/2;
+  }
   return {half,parts,size};
 }
 
@@ -90,7 +101,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
   let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null,firm=null,shade=null;
-  const breaks=[],chance=rng(4211);let count=0;
+  const breaks=[],echoes=[],chance=rng(4211);let count=0;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
 
@@ -185,13 +196,16 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   // the side the town moves toward while it moves. A few stretches at once, no more.
   function surf(dt){
     for(let i=breaks.length-1;i>=0;i--){breaks[i].age+=dt;if(breaks[i].age>SPRAY_LIFE)breaks.splice(i,1)}
+    // What a large wave leaves comes back twice, smaller each time, and is quiet.
+    for(let i=echoes.length-1;i>=0;i--)if(clock>=echoes[i].at){const e=echoes.splice(i,1)[0];if(edge)breaks.push({column:e.column,age:0,...breakWave(chance,e.size)})}
     if(!edge||breaks.length>=8)return;
-    const rate=.45+6.5*stir*(heading>0?1:.3);
+    const rate=.2+6.8*stir*(heading>0?1:.3);
     if(chance()>rate*dt)return;
     const column=Math.floor(edge.length*(.06+.88*chance()));
     if(breaks.some(b=>Math.abs(b.column-column)<edge.length*.12&&b.age<1.6))return;
     // A few small breaks, then a large one: a house and a half for the small, four or five for the large.
-    const large=++count%3===0,size=(1+.5*chance())*(1+.5*stir)*(large?2.5:1);
+    const large=++count%3===0,size=(1+.5*chance())*(1+.5*stir)*(large?1+1.5*smooth(clamp(stir*1.5,0,1)):1);
+    if(size>2.2){echoes.push({column,at:clock+2.1,size:size*.42},{column,at:clock+3.9,size:size*.18})}
     breaks.push({column,age:0,...breakWave(chance,size)});
   }
   function spray(g,spot,far){
@@ -219,20 +233,25 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       }
       for(const part of b.parts){
         const t=b.age-part.wait;if(t<=0)continue;
-        let x=part.x+part.vx*t,y=part.vy*t-.5*GRAVITY*t*t,alpha=part.a,r=part.r;
+        let x=part.x,y=0,alpha=part.a,r=part.r;
         if(part.mist){   // carried off: it hangs where the top was, drifts and thins
           const top=part.vy*part.vy/(2*GRAVITY);
-          y=top*.85-.3*t;x+=.5*t*t*.12;
+          x+=part.vx*t;y=top*.85-.3*t;x+=.5*t*t*.12;
           alpha*=smooth(clamp(t/.6,0,1))*(1-smooth(clamp((t-1)/4,0,1)));r*=1+.3*t;
           if(alpha<=.004)continue;
           g.globalAlpha=alpha*seen;g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);continue;
         }
+        const k=part.k,gone=1-Math.exp(-k*t),fallSpeed=GRAVITY/k;
+        x+=part.vx*gone/k+(k>1?.5*(k-1)*t:0);y=(part.vy+fallSpeed)*gone/k-fallSpeed*t;
         if(y<0)continue;   // it ends where it lands, on the water or the rock
-        alpha*=smooth(clamp(t/.1,0,1));
-        const vy=part.vy-GRAVITY*t,sprite=part.kind===2?shade:firm;
+        const vy=(part.vy+fallSpeed)*(1-gone)-fallSpeed,vx=part.vx*(1-gone),sprite=part.kind===2?shade:firm;
+        // Thick and white at the root, finer and paler the higher it is; and as it falls it
+        // comes apart into finer water and thins.
+        const fallen=Math.max(0,t-Math.log(1+k*part.vy/GRAVITY)/k),high=clamp(y/(11*Math.sqrt(b.size)),0,1);
+        alpha*=smooth(clamp(t/.1,0,1))*(1-.45*high)/(1+(part.heavy?.9:1.8)*fallen);r*=(1-.3*high)/(1+.45*fallen);
         g.globalAlpha=alpha*seen;
         if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
-          const angle=Math.atan2(-vy,part.vx),long=r*(part.heavy?1.35+Math.hypot(part.vx,vy)*.08:1.1+Math.hypot(part.vx,vy)*.085);
+          const angle=Math.atan2(-vy,vx),long=r*(part.heavy?1.3+Math.hypot(vx,vy)*.07:1.1+Math.hypot(vx,vy)*.075);
           // the fine water between the drops, so that they read as one body torn at its edge
           const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13);g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
           g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(sprite,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
@@ -261,7 +280,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     raf=frames.request(frame);
   }
   // Reduced motion, or a view that is not shown: the town is where it stops and the water is still.
-  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;breaks.length=0;paint()}}
+  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;breaks.length=0;echoes.length=0;paint()}}
   function run(){
     frames.cancel(raf);raf=previous=0;
     rest();
