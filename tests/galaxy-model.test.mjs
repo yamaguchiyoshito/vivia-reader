@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,constellationDepths,timeShape}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -238,4 +238,17 @@ test('a constellation leans about its observer, with depth the age of a page in 
     const [x,y]=place(120+100*Math.cos(i*Math.PI/180),90+100*Math.sin(i*Math.PI/180),z),sx=x*leaning.scale+leaning.x,sy=y*leaning.scale+leaning.y;
     assert.ok(sx>=39.9&&sx<=860.1&&sy>=39.9&&sy<=460.1);
   }
+});
+
+test('the galaxy opens from inside: wider than the frame, with the whole view one step away',()=>{
+  const m={width:2400,height:2400};
+  for(const [width,height] of [[1296,560],[390,480]])for(const degrees of [0,DEPTH.initial,55]){
+    const open=openView(m,degrees,width,height),whole=leanView(m,degrees,width,height),{left,right}=leanBounds(m,degrees);
+    assert.equal(open.fit,whole.scale);assert.ok(open.scale>=whole.scale*OPEN.least-1e-9||open.scale===1.6);
+    // The disc reaches past both sides of the frame.
+    assert.ok(left*open.scale+open.x<0&&right*open.scale+open.x>width,width+' '+degrees);
+  }
+  // A given point of the field is set in the middle of the frame.
+  const aside=openView(m,DEPTH.initial,1296,560,[900,1300]);
+  assert.ok(Math.abs(900*aside.scale+aside.x-648)<1e-6&&Math.abs(1300*aside.scale+aside.y-280)<1e-6);
 });

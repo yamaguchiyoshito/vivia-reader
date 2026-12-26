@@ -342,10 +342,15 @@ try{
         // Only one of the legend and the opened sheet is shown.
         await info.click();assert.equal(await legend.isVisible(),true);assert.equal(await rest.isVisible(),false);
         await detail.locator('.galaxy-more').click();assert.equal(await legend.isVisible(),false);assert.equal(await rest.isVisible(),true);
-      }else assert.equal(await more.isVisible(),false);
+      }else{
+        // On a wide screen the sheet opens small too, with `この星から見る` kept in reach; its button opens the rest and the cross closes it.
+        assert.equal(await more.getAttribute('aria-expanded'),'false');assert.equal(await rest.isVisible(),true);
+        await more.click();assert.equal(await detail.locator('.galaxy-more').getAttribute('aria-expanded'),'true');
+        assert.equal(await detail.locator('.galaxy-close').getAttribute('aria-label'),'選んだ星を閉じる');
+      }
       await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
       await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
-      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);assert.equal(await info.isVisible(),false);
+      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);assert.equal(await info.isVisible(),true,'The legend is in reach on the page too');assert.equal(await legend.isVisible(),false);
       // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
       let streams=0;
       for(const query of ['の','a','e']){
@@ -359,6 +364,7 @@ try{
       }
       assert.ok(streams>1,'A galaxy made of several is found');
       assert.match(await detail.textContent(),/この銀河の本体に加わった星|に合流した銀河「.+」から来た星/);
+      if(await detail.locator('.galaxy-more').isVisible()&&await detail.locator('.galaxy-more').getAttribute('aria-expanded')==='false')await detail.locator('.galaxy-more').click();
       const stream=detail.locator('.galaxy-streams button').nth(1);
       assert.match(await stream.textContent(),/個の星.*に合流/);
       await stream.click();assert.equal(await detail.locator('.galaxy-streams button').nth(1).getAttribute('aria-pressed'),'true');

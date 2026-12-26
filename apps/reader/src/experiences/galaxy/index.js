@@ -1,6 +1,6 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,constellationDepths,timeShape} from './model.js?v=galaxy10';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,openView,constellationDepths,timeShape} from './model.js?v=galaxy10';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
@@ -37,12 +37,12 @@ button:hover{background:var(--vv-raised)}
 :focus-visible{outline:2px solid var(--vv-focus);outline-offset:2px}
 .galaxy-workspace{position:relative}
 .galaxy-map{position:relative;min-width:0}
-.galaxy-stage{position:relative;min-width:0;--bar:62px;color:${COLOR.ink}}
+.galaxy-stage{position:relative;min-width:0;scroll-margin-top:184px;--bar:62px;color:${COLOR.ink}}
 .galaxy-icon,.galaxy-dial{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid ${EDGE};border-radius:22px;background:${GLASS};color:${COLOR.ink};cursor:pointer}
 .galaxy-icon:hover,.galaxy-dial:hover{background:${LIFT}}
 .galaxy-stage :focus-visible{outline:2px solid ${COLOR.ink};outline-offset:2px}
 .galaxy-icon svg,.galaxy-dial svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.galaxy-find{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;max-width:calc(100% - 80px);border-radius:22px}
+.galaxy-find{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;border-radius:22px}
 .galaxy-find.open{background:rgba(16,28,22,.88);box-shadow:0 0 0 1px ${EDGE}}
 .galaxy-find.open:focus-within{box-shadow:0 0 0 2px ${COLOR.ink}}
 .galaxy-find.open .galaxy-icon{border-color:transparent;background:none}
@@ -51,10 +51,10 @@ button:hover{background:var(--vv-raised)}
 .galaxy-find input::placeholder{color:${COLOR.muted}}
 .galaxy-find input[hidden]{display:none}
 .galaxy-full{position:absolute;top:12px;right:12px;z-index:2}
-.galaxy-info,.galaxy-legend{display:none}
-.galaxy.big .galaxy-info{display:grid;position:absolute;top:12px;right:64px;z-index:2}
-.galaxy.big .galaxy-find{max-width:calc(100% - 132px)}
-.galaxy.big .galaxy-legend:not([hidden]){display:grid;gap:6px 12px;grid-template-columns:auto minmax(0,1fr);position:absolute;top:68px;left:12px;z-index:2;width:min(360px,calc(100% - 24px));max-height:calc(100% - 68px - var(--bar) - 30px);overflow:auto;margin:0;padding:14px 16px;border:1px solid ${EDGE};border-radius:12px;background:rgba(16,28,22,.94);font-size:13px;line-height:1.6}
+.galaxy-legend{display:none}
+.galaxy-info{position:absolute;top:12px;right:64px;z-index:2}
+.galaxy-find{max-width:calc(100% - 132px)}
+.galaxy-legend:not([hidden]){display:grid;gap:6px 12px;grid-template-columns:auto minmax(0,1fr);position:absolute;top:68px;left:12px;z-index:2;width:min(360px,calc(100% - 24px));max-height:calc(100% - 68px - var(--bar) - 30px);overflow:auto;margin:0;padding:14px 16px;border:1px solid ${EDGE};border-radius:12px;background:rgba(16,28,22,.94);font-size:13px;line-height:1.6}
 .galaxy-legend dt{color:${COLOR.ink};font-weight:600;white-space:nowrap}
 .galaxy-legend dd{margin:0;color:${COLOR.muted}}
 .galaxy-pad{position:absolute;right:12px;bottom:calc(var(--bar) + 20px);z-index:1;display:grid;gap:8px;justify-items:center}
@@ -89,7 +89,7 @@ button:hover{background:var(--vv-raised)}
 .galaxy-results button{width:100%;text-align:start;border:0;border-radius:8px;background:transparent;color:inherit}
 .galaxy-results button:hover{background:${LIFT}}
 .galaxy-results li:not(:has(button)){padding:8px 14px;color:${COLOR.muted}}
-canvas{display:block;width:100%;height:clamp(320px,64dvh,780px);background:${COLOR.field};outline:1px solid var(--vv-rule);border-radius:3px;touch-action:none;cursor:grab}
+canvas{display:block;width:100%;height:clamp(320px,72dvh,860px);background:${COLOR.field};outline:1px solid var(--vv-rule);border-radius:3px;touch-action:none;cursor:grab}
 canvas.dragging{cursor:grabbing}
 .galaxy-detail{display:grid;align-content:start;gap:12px;min-width:0;padding-inline-start:20px;border-inline-start:1px solid var(--vv-rule);overflow-wrap:anywhere}
 .galaxy-detail p{margin:0}
@@ -104,7 +104,7 @@ canvas.dragging{cursor:grabbing}
 .galaxy-streams small{display:block}
 .galaxy-streams button[aria-pressed=true] small{color:inherit}
 h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
-.galaxy-key{margin:0}
+.galaxy-key{margin:0;padding-top:14px;border-top:1px solid var(--vv-rule)}
 .galaxy-chronicle{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--vv-rule)}
 .galaxy-chronicle ol{display:grid;gap:14px;margin:0;padding:0;list-style:none}
 .galaxy-chronicle li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start}
@@ -113,8 +113,14 @@ h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
 /* On a wide page the field takes the whole width, so the galaxy is seen in its breadth; the chosen star's
    words are a sheet laid on the field, beside the controls, and nothing is shown until a star is chosen. */
 @media(min-width:701px){
-  .galaxy:not(.big) .galaxy-detail{position:absolute;z-index:1;top:calc(12px + var(--over,0px));right:68px;width:min(320px,calc(100% - 148px));max-height:calc(100% - 106px - var(--over,0px));overflow:auto;padding:16px;border:1px solid var(--vv-rule);border-radius:12px;background:var(--vv-paper)}
+  .galaxy:not(.big) .galaxy-detail{position:absolute;z-index:1;top:calc(68px + var(--over,0px));right:68px;width:min(320px,calc(100% - 148px));max-height:calc(100% - 162px - var(--over,0px));overflow:auto;padding:16px;border:1px solid var(--vv-rule);border-radius:12px;background:var(--vv-paper)}
   .galaxy:not(.big) .galaxy-detail.empty{display:none}
+  /* The sheet opens small: the title, the line of links and the button to stand on the star; its button opens the rest, and the cross closes it. */
+  .galaxy-detail:not(.open)>:not(h3,h3+small,.galaxy-stand,.galaxy-more,.galaxy-close){display:none}
+  .galaxy-detail>h3,.galaxy-detail>h3+small{padding-inline-end:80px}
+  .galaxy-detail .galaxy-more,.galaxy-detail .galaxy-close{display:grid;place-items:center;position:absolute;top:4px;right:4px;width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent}
+  .galaxy-detail .galaxy-more{right:48px}
+  .galaxy-detail .galaxy-more svg,.galaxy-detail .galaxy-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 }
 @media(max-width:700px){
   .galaxy-detail{padding:12px 0 0;border-inline-start:0;border-top:1px solid var(--vv-rule)}
@@ -135,14 +141,15 @@ h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
 .galaxy.big canvas{height:100%;outline:0;border-radius:0}
 .galaxy.big .galaxy-detail{position:absolute;z-index:1;top:calc(68px + var(--over,0px));right:12px;width:min(320px,calc(100% - 24px));max-height:calc(100% - 68px - var(--over,0px) - 300px);overflow:auto;padding:16px;border:1px solid var(--vv-rule);border-radius:12px;background:var(--vv-paper)}
 .galaxy.big .galaxy-detail.empty{display:none}
-.galaxy-more{display:none}
+.galaxy-more,.galaxy-close{display:none}
 @media(max-width:700px){
   .galaxy.big .galaxy-detail{top:auto;left:12px;right:68px;bottom:106px;width:auto;max-height:32%;padding:12px 16px}
   .galaxy.big .galaxy-detail.open{max-height:min(60%,calc(100% - 190px))}
-  .galaxy.big .galaxy-detail>h3,.galaxy.big .galaxy-detail>h3+small{padding-inline-end:44px}
-  .galaxy.big .galaxy-more{display:grid;place-items:center;position:absolute;top:4px;right:4px;width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent}
-  .galaxy.big .galaxy-more svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .galaxy.big .galaxy-detail:not(.open)>:not(h3,h3+small,.galaxy-more){display:none}
+  .galaxy.big .galaxy-detail>h3,.galaxy.big .galaxy-detail>h3+small{padding-inline-end:84px}
+  .galaxy.big .galaxy-more,.galaxy.big .galaxy-close{display:grid;place-items:center;position:absolute;top:4px;right:4px;width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent}
+  .galaxy.big .galaxy-more{right:48px}
+  .galaxy.big .galaxy-more svg,.galaxy.big .galaxy-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .galaxy.big .galaxy-detail:not(.open)>:not(h3,h3+small,.galaxy-more,.galaxy-close){display:none}
 }
 `;
 
@@ -200,8 +207,8 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     dial.innerHTML=drawn('<ellipse cx="12" cy="12" rx="7" ry="'+(7*Math.cos(turn)).toFixed(2)+'"/><path d="M1.5 12h3M19.5 12h3"/>');
   };
   const setTilt=(next,animate)=>{
-    const to=clampTilt(next);showTilt(to);follow=leaning?follow:atHome();
-    if(animate&&!reduced.matches){leanFrom=tilt;leanTo=to;leanStarted=view.performance.now();leaning=true}else{tilt=to;leaning=false;if(follow)camera=frameView()}
+    const to=clampTilt(next);showTilt(to);follow=leaning?follow:atHome()?'whole':atOpen()?'open':null;
+    if(animate&&!reduced.matches){leanFrom=tilt;leanTo=to;leanStarted=view.performance.now();leaning=true}else{tilt=to;leaning=false;hold()}
     drawSoon();
   };
   const aim=()=>leaning?leanTo:tilt;let turning=null;
@@ -259,7 +266,16 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   const frameView=()=>{const clear=Math.max(160,height-below);return seen?leanView(model,tilt,sheetBeside()?width-SHEET_ROOM:width,clear,40,seen):leanView(model,tilt,width,clear)};
   const atHome=()=>{if(!camera||!width)return false;const home=frameView();return Math.abs(camera.scale-home.scale)<1e-3&&Math.abs(camera.x-home.x)<1&&Math.abs(camera.y-home.y)<1};
   // A whole view stays the whole view while the field leans: it is fitted again at each angle.
-  let follow=false;
+  let follow=null;
+  // The galaxy opens from inside: wider than the frame, centred on the middle of its linked pages as they stand.
+  const opening=()=>{
+    const clear=Math.max(160,height-below),last=lastEpoch(model),at=model.frames[last],linked=skyAt(model,last).near,place=placer(tilt,model.width,model.height);
+    let sx=0,sy=0,count=0;
+    for(let i=0;2*i<at.length;i++)if(linked[i]?.length){const [x,y]=place(at[2*i],at[2*i+1],depth[i]);sx+=x;sy+=y;count++}
+    return openView(model,tilt,width,clear,count?[sx/count,sy/count]:undefined);
+  };
+  const atOpen=()=>{if(!camera||!width||seen)return false;const open=opening();return Math.abs(camera.scale-open.scale)<1e-3&&Math.abs(camera.x-open.x)<1&&Math.abs(camera.y-open.y)<1};
+  const hold=()=>{if(follow)camera=follow==='open'?opening():frameView()};
 
   function draw(){
     frame=0;if(!width||!height||!camera)return;
@@ -270,7 +286,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     }
     if(leaning){
       const progress=Math.min(1,(view.performance.now()-leanStarted)/GALAXY_MOTION.leanMs),eased=progress*(2-progress);
-      tilt=leanFrom+(leanTo-leanFrom)*eased;if(follow)camera=frameView();
+      tilt=leanFrom+(leanTo-leanFrom)*eased;hold();
       if(progress>=1)leaning=false;else if(!frame)frame=view.requestAnimationFrame(draw);
     }
     fit.hidden=atHome();
@@ -423,6 +439,8 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     if(star.reviewed)a.href='#shidoku/'+star.id;else{a.href=sourceURL(star.title);a.target='_blank';a.rel='noopener'}
     return a;
   }
+  // On a narrow page the sheet is under the field: standing on a star from there brings the field back into view, below the tabs.
+  const showField=()=>{const box=stage.getBoundingClientRect();if(box.top<0||box.bottom>view.innerHeight)stage.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'})};
   function describe(){
     // On a narrow screen in full screen the sheet opens small (title and links) and is opened by its button.
     if(selected!==sheetFor){sheetFor=selected;sheetOpen=false}
@@ -434,7 +452,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     const parts=[heading,el('small','',(facts.neighbours.length?facts.neighbours.length+'個の星と接続':'どの星とも結ばれていない')+' · 現れた日 '+facts.born)];
     if(seen&&selected!==observer)parts.push(el('p','',seen.hops[selected]>0?'観測点「'+model.stars[observer].title+'」からリンク'+seen.hops[selected]+'つ':
       seen.similar.includes(selected)?'観測点とリンクはなく、題名が似ている星':'観測点「'+model.stars[observer].title+'」からはリンクをたどっても届かない星'));
-    if(selected!==observer)parts.push(button('この星から見る',()=>observe(selected)));
+    if(selected!==observer)parts.push(button('この星から見る',()=>{observe(selected);showField()},'galaxy-stand'));
     if(facts.galaxy)parts.push(el('p','',facts.galaxy.isHub?'銀河「'+facts.galaxy.name+'」でいちばん明るい核（'+facts.galaxy.stars+'個の星）':'銀河「'+facts.galaxy.name+'」の星（'+facts.galaxy.stars+'個の星）'));
     if(star.excerpt)parts.push(el('p','galaxy-excerpt',star.excerpt));
     if(facts.galaxy){
@@ -460,7 +478,8 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     }
     const more=button('',()=>{sheetOpen=!sheetOpen;if(sheetOpen)showLegend(false);describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
     more.innerHTML=drawn(sheetOpen?'<path d="M6 9l6 6 6-6"/>':'<path d="M6 15l6-6 6 6"/>');more.title=label;more.setAttribute('aria-label',label);more.setAttribute('aria-expanded',String(sheetOpen));
-    detail.replaceChildren(...parts,more);
+    const close=button('',()=>{choose(-1,false);canvas.focus()},'galaxy-close');close.innerHTML=drawn('<path d="M7 7l10 10M17 7L7 17"/>');close.title='選んだ星を閉じる';close.setAttribute('aria-label','選んだ星を閉じる');
+    detail.replaceChildren(...parts,more,close);
   }
   // Standing on a star (or, with -1, back outside the galaxy): the same stars take other places.
   function look(){
@@ -589,20 +608,20 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   }
   if(!days.children.length)days.append(el('li','','まだ変遷はありません。'));
 
-  wrap.append(head,workspace,key,record);root.replaceChildren(el('style','',css),wrap,expanded);
+  wrap.append(head,workspace,record,key);root.replaceChildren(el('style','',css),wrap,expanded);
   // Full screen keeps the field, the search, time, the controls and the chosen star; the rest waits outside.
   const screen=signal?bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(big){if(!big)showLegend(false)}}):null;full.hidden=!screen;
 
   const resizer=new view.ResizeObserver(()=>{
     const nextW=canvas.clientWidth,nextH=canvas.clientHeight;if(!nextW||!nextH||(nextW===width&&nextH===height))return;
-    const fitted=!camera||Math.abs(camera.scale-camera.fit)<1e-4;
+    const fitted=camera&&Math.abs(camera.scale-camera.fit)<1e-4,opened=!seen&&(!camera||atOpen());
     // A view the reader has moved keeps its middle when the field changes size (as it does for full screen).
     const dx=width?(nextW-width)/2:0,dy=height?(nextH-height)/2:0;
     width=nextW;height=nextH;ratio=Math.min(view.devicePixelRatio||1,2);below=time.offsetHeight+20;
     wrap.style.setProperty('--over',(viewBar.hidden?0:viewBar.offsetHeight)+'px');
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     const home=frameView();
-    camera=fitted?home:{...camera,fit:home.fit,x:camera.x+dx,y:camera.y+dy};
+    camera=opened?opening():!camera||fitted?home:{...camera,fit:home.fit,x:camera.x+dx,y:camera.y+dy};
     draw();
   });
   resizer.observe(canvas);

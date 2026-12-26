@@ -332,14 +332,29 @@ export function fitView(model,width,height,margin=16){
 // A constellation is fitted the same way, as the circle of its outermost ring about its observer.
 export function leanView(model,degrees,width,height,margin=16,figure=null){
   if(!degrees)return figure?constellationView(figure,width,height,margin):fitView(model,width,height,margin);
+  const {left,right,top,bottom}=leanBounds(model,degrees,figure);
+  const scale=Math.max(.02,Math.min((width-2*margin)/Math.max(right-left,1),(height-2*margin)/Math.max(bottom-top,1),1.6));
+  return {scale,x:width/2-(left+right)/2*scale,y:height/2-(top+bottom)/2*scale,fit:scale};
+}
+// Where the leaning field (or figure) stands, in the units of the field.
+export function leanBounds(model,degrees,figure=null){
   const place=placer(degrees,model.width,model.height,figure?.centre),half=DEPTH.thickness*(figure?2*figure.radius:model.height)/2;
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(let i=0;i<48;i++){
     const turn=i*Math.PI/24,px=figure?figure.centre[0]+figure.radius*Math.cos(turn):model.width/2*(1+Math.cos(turn)),py=figure?figure.centre[1]+figure.radius*Math.sin(turn):model.height/2*(1+Math.sin(turn));
     for(const z of [-half,half]){const [x,y]=place(px,py,z);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
   }
-  const scale=Math.max(.02,Math.min((width-2*margin)/Math.max(right-left,1),(height-2*margin)/Math.max(bottom-top,1),1.6));
-  return {scale,x:width/2-(left+right)/2*scale,y:height/2-(top+bottom)/2*scale,fit:scale};
+  return {left,right,top,bottom};
+}
+// The view the galaxy opens in: from inside it. The disc is wider than the frame, so it goes on past both
+// sides, and the view is centred on a point of the leaning field (the middle of the linked pages) rather than
+// on the middle of the field. The whole view stays one press away (`fit` is its scale).
+export const OPEN=Object.freeze({breadth:1.25,least:1.5});
+export function openView(model,degrees,width,height,centre){
+  const whole=leanView(model,degrees,width,height),{left,right,top,bottom}=leanBounds(model,degrees);
+  const scale=Math.min(1.6,Math.max(whole.scale*OPEN.least,OPEN.breadth*width/Math.max(right-left,1)));
+  const [cx,cy]=centre??[(left+right)/2,(top+bottom)/2];
+  return {scale,x:width/2-cx*scale,y:height/2-cy*scale,fit:whole.scale};
 }
 export function zoomView(view,factor,x,y){
   const scale=Math.min(6,Math.max(view.fit/2,.02,view.scale*factor));
