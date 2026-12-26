@@ -1,6 +1,6 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt} from './model.js?v=galaxy6';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt} from './model.js?v=galaxy7';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
 // only a candidate: a star whose title resembles the observer's and that no link reaches.
@@ -110,7 +110,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   viewBar.append(viewText,button('銀河に戻る',()=>observe(-1)));
   map.append(tools,results,viewBar,canvas);workspace.append(map,detail);
   const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、輪一つがリンク一つ分で、遠い輪ほど間隔が詰まります。観測点が光源で、リンクが近い星ほど明るくなります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。';
-  const GALAXY_KEY='光はページ、線はページ間のリンク。線の多いページほど明るく、その日いちばん明るい五つに光条が付きます。輪のある光条は、ほかの銀河と一緒に合流してきたページです。暗い部分は、まだ結ばれていないページです。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。銀河が合流した日は、入ってきた星が前日の位置から光の筋を引きます。奥行きはページの古さで、奥ほど古く、手前ほど新しいページです。「傾ける」「起こす」か、Shiftを押しながらの上下ドラッグで傾きを変えられます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
+  const GALAXY_KEY='光はページ、線はページ間のリンク。線の多いページほど明るく、その日いちばん明るい五つに光条が付きます。淡い光の輪をまとう光条は、ほかの銀河と一緒に合流してきたページです。暗い部分は、まだ結ばれていないページです。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。銀河が合流した日は、入ってきた星が前日の位置から光の筋を引きます。奥行きはページの古さで、奥ほど古く、手前ほど新しいページです。「傾ける」「起こす」か、Shiftを押しながらの上下ドラッグで傾きを変えられます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
   const key=el('p','galaxy-key',GALAXY_KEY);
 
   let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
@@ -209,12 +209,17 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       const r=Math.max(.9,Math.min(3,1+Math.sqrt(degree)*.45)*near)*size[i]*(1-far[i]*.3);
       g.globalAlpha=1-far[i]*.45;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3):r,0,6.2832);g.fill();
     }
-    // Spikes mark the few brightest stars of the day, or the observer; a ring, a bright star that came from outside.
+    // Spikes mark the few brightest stars of the day, or the observer; a band of light, a bright star that came from outside.
     if(seen){if(X(observer)===X(observer))spikes(X(observer),Y(observer),12)}
     else for(const i of bright){
       const x=X(i),y=Y(i);if(!(x===x))continue;
       spikes(x,y,sky.near[i].length);
-      if(fromOutside(model,sky,i)){g.globalAlpha=.9;g.strokeStyle=COLOR.ink;g.lineWidth=1;g.beginPath();g.arc(x,y,Math.max(5,11*near),0,6.2832);g.stroke()}
+      if(fromOutside(model,sky,i)){
+        // A soft band of light, not a drawn ring: nearly unseen from afar, it rises as the reader comes near.
+        const reach=Math.max(9,22*near),band=g.createRadialGradient(x,y,reach*.45,x,y,reach);
+        band.addColorStop(0,'rgba(241,238,229,0)');band.addColorStop(.6,'rgba(241,238,229,.2)');band.addColorStop(1,'rgba(241,238,229,0)');
+        g.globalAlpha=1;g.fillStyle=band;g.beginPath();g.arc(x,y,reach,0,6.2832);g.fill();
+      }
     }
     if(marked){
       // The stars of the chosen stream carry a ring, and the lines among them are ink: shape, not colour alone.
