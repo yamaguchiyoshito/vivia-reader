@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { inlineExcerpt } from './reader-excerpt.mjs';
 import { verifyInterface } from './interface-css.mjs';
 import { verifyControls } from './reader-controls.mjs';
 import { verifyRuntime } from './reader-runtime.mjs';
@@ -59,6 +60,8 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
   if (existsSync(out)) throw Error('Output already exists: ' + out);
   const layout = readJSON(join(root, 'config/public-site-layout.json'));
   const entries = publicFiles(root, layout);
+  execFileSync('git',['ls-files','--error-unmatch','packages/knowledge/excerpt.js','config/vivia-core.lock.json'],{cwd:root,stdio:'pipe'});
+  if(!Object.hasOwn(layout.importRelocations ?? {}, 'apps/reader/src/data/articles.js'))throw Error('Missing articles bridge');
   for (const source of Object.keys(layout.importRelocations ?? {})) {
     if (!Object.hasOwn(layout.files, source)) throw Error('Unknown relocated source: ' + source);
   }
@@ -74,7 +77,9 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
       const to=join(temp,target);
       mkdirSync(dirname(to),{recursive:true});
       if (Object.hasOwn(layout.importRelocations ?? {}, source)) {
-        writeFileSync(to, relocateImports(readFileSync(join(root,source),'utf8'),source,layout));
+        const text=readFileSync(join(root,source),'utf8');
+        const content=source==='apps/reader/src/data/articles.js'?inlineExcerpt(root,text):text;
+        writeFileSync(to, relocateImports(content,source,layout));
       } else copyFileSync(join(root,source),to);
     }
     mkdirSync(join(temp,'analytics'),{recursive:true});

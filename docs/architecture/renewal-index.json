@@ -48,7 +48,12 @@
       "scope": [
         ".github/workflows/",
         "scripts/",
-        "pipelines/"
+        "pipelines/",
+        "packages/knowledge/excerpt.js",
+        "config/vivia-core.lock.json",
+        "tools/build/reader-excerpt.mjs",
+        "tools/build/compare-excerpts.mjs",
+        "tests/reader-excerpt.test.mjs"
       ]
     },
     {

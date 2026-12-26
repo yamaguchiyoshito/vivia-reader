@@ -102,3 +102,34 @@ Compared with the 2026-12-09 snapshot: all 546 earlier shelf entries are still p
 On a site staged from that output: `node --test tests/*.test.mjs` plus the staging tests passed, and `smoke-ripple.mjs` and `smoke-reader-routes.mjs` passed. `smoke-world.mjs` was not usable in that container: it fails on the unchanged data as well, with Playwright 1.63.0 instead of the pinned 1.51.1. Also verified with fixtures: `tests/library.test.mjs` and `tools/persistence/persist-main.test.mjs`.
 
 Not verified: the workflow itself on a GitHub runner, including the persisting push and the Observe run it triggers, and `smoke-world.mjs` on regenerated data.
+
+## P05A — shared excerpt parser
+
+[Core v0.1.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.1.0) owns the pure `routeExcerpt` transform. The Reader checkout includes [the pinned module](../../packages/knowledge/excerpt.js) and a [release lock](../../config/vivia-core.lock.json). Only explicit sync and release verification fetch code. No npm dependency, browser request to Core, extra public module or extra build checkout is required.
+
+| Consumer | Preserved Reader behavior |
+| --- | --- |
+| scripts/build-shelf.mjs | Remove title and private conversation lines, try the opening fallback, request 180 UTF-16 units and two lines. |
+| scripts/build-landscape.mjs | Keep page filtering, URL handling, categories and topic ranking here. Request 260 units and four lines. |
+| apps/reader/src/data/articles.js | Import and re-export the same function and keep it as the default preview formatter. Page reads, images, DOM and source URL handling stay here. |
+
+Staging replaces exactly one import and re-export pair with the verified source before relocating imports. This keeps the flat articles.js URL, its bytes and the offline Wandering preview parser intact. An invalid pin, modified module or missing bridge stops staging before publication. Library sync checks the module before access. Fragment and bootstrap seed cache keys include the parser, lock and verification tool. Synced seeds still depend on editorial state. The validation receipt covers tracked code and pins.
+
+### Verification and recovery
+
+Run from the Reader root with Node 22. For the initial equivalence test use a separate checkout of [795e7f0](https://github.com/yamaguchiyoshito/vivia-reader/commit/795e7f0743cfbf5e72f607a848ddc1b9bbc1ace2).
+
+```sh
+node tools/build/reader-excerpt.mjs check
+node --test tests/reader-excerpt.test.mjs tests/library.test.mjs tools/build/*.test.mjs
+node tools/build/compare-excerpts.mjs ../reader-before
+(cd ../reader-before && node tools/build/stage-site.mjs ../site-before)
+node tools/build/stage-site.mjs ../site-after
+node tools/build/compare-sites.mjs ../site-before ../site-after
+```
+
+The comparison uses the base's 75 public article bodies, both excerpt settings and both complete CLI outputs from the same Node/ICU runtime. Synthetic cases cover filtering and fallback behavior. Only counts, lengths and digests enter the log. The public staging check compares the complete inventory including generated files.
+
+- Offline recovery runs `node tools/build/reader-excerpt.mjs rollback`. It restores the checked-in Reader baseline from tools/build/baselines/reader-excerpt.txt and switches the lock to reader-baseline. The baseline is a frozen recovery fixture from the base commit, lines 9–27. Keep it independent of future releases.
+- Return to the pinned release with `node tools/build/reader-excerpt.mjs sync`. Both the release descriptor and module must match the exact commit and local digests before replacement. Use `verify-release` to check without writing. Re-run the comparisons and commit the provider change for a persistent switch.
+- This migration requires both providers to produce the original module bytes. Any change to the transform needs a separate compatibility review. Revert the isolated Reader PR to remove the wiring entirely. No article or publication ledger restoration is needed.

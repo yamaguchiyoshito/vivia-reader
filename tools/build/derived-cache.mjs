@@ -15,6 +15,7 @@ const implementation={
   fragments:['scripts/build-fragments.mjs','packages/knowledge/fragments/index.js'],
   seeds:['scripts/build-seeds.mjs','scripts/seed-compiler.mjs','packages/knowledge/seeds/model.js']
 };
+const excerptInputs=['config/vivia-core.lock.json','packages/knowledge/excerpt.js','tools/build/reader-excerpt.mjs'];
 const shared=['tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json'];
 const rawBody=/^data\/[a-f0-9]{24}\.json$/;
 
@@ -37,7 +38,9 @@ export function planDerived(root,entries,environment=runtimeIdentity()){
       return rawBody.test(e.target)||e.target==='data/landscape.json'||
         (name==='seeds'&&['data/shelf.json','data/connections.json'].includes(e.target));
     }).map(e=>({path:e.target,source:e.source,sha256:digest(regular(root,e.source))}));
-    const code=[...shared,...implementation[name],...(name==='seeds'&&synced?[state]:[])].map(path=>({path,sha256:digest(regular(root,path))}));
+    // Synced seeds come from editorial state, independent of shelf and landscape.
+    const dependencies=name==='seeds'&&synced?[state]:excerptInputs;
+    const code=[...shared,...implementation[name],...dependencies].map(path=>({path,sha256:digest(regular(root,path))}));
     const inputs=[...data,...code].sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
     const mode=name==='seeds'?(synced?'synced':'bootstrap'):'fixed-snapshot';
     tasks[name]={name,mode,key:digest(JSON.stringify({version,name,mode,environment,inputs})),outputs:outputs[name]};

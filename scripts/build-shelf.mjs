@@ -2,7 +2,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {routeExcerpt} from '../apps/reader/src/data/articles.js';
+import {routeExcerpt} from '../packages/knowledge/excerpt.js';
 
 function opening(title, lines = []) {
   const publicLines = lines.filter(t => typeof t === 'string' && t.trim() !== title &&
