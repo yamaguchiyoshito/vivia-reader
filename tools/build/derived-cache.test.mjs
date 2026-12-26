@@ -40,6 +40,7 @@ test('fingerprints track each task independently, including source time, body ad
   const root=realpathSync(mkdtempSync(join(tmpdir(),'vivia-derived-inputs-')));
   try{
     const paths=['tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json',
+      'config/vivia-core.lock.json','packages/knowledge/excerpt.js','tools/build/reader-excerpt.mjs',
       'scripts/build-fragments.mjs','packages/knowledge/fragments/index.js','scripts/build-seeds.mjs','scripts/seed-compiler.mjs','packages/knowledge/seeds/model.js',
       'editorial/seed-state.json','data/landscape.json','data/shelf.json','data/connections.json','analytics/latest.json'];
     for(const p of paths){mkdirSync(join(root,p,'..'),{recursive:true});writeFileSync(join(root,p),'fixture:'+p)}
@@ -54,6 +55,14 @@ test('fingerprints track each task independently, including source time, body ad
     writeFileSync(join(root,'scripts/seed-compiler.mjs'),'new implementation');const compiler=plan();
     assert.equal(compiler.fragments.key,landscape.fragments.key);assert.notEqual(compiler.seeds.key,landscape.seeds.key);
     rmSync(join(root,'editorial/seed-state.json'));const bootstrap=plan();assert.equal(bootstrap.seeds.mode,'bootstrap');
+    for(const path of ['packages/knowledge/excerpt.js','config/vivia-core.lock.json']){
+      const before=plan();
+      writeFileSync(join(root,path),'updated '+path);
+      const next=plan();
+      assert.notEqual(before.fragments.key,next.fragments.key);
+      assert.notEqual(before.seeds.key,next.seeds.key);
+      writeFileSync(join(root,path),'fixture:'+path);
+    }
     const body='data/000000000000000000000001.json';writeFileSync(join(root,body),'new body');entries.push({source:body,target:body});
     const added=plan();assert.notEqual(added.fragments.key,bootstrap.fragments.key);assert.notEqual(added.seeds.key,bootstrap.seeds.key);
     assert.notEqual(planDerived(root,entries,{node:'23.fixture'}).seeds.key,added.seeds.key);

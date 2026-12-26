@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {routeExcerpt} from '../apps/reader/src/data/articles.js';
+import {routeExcerpt} from '../packages/knowledge/excerpt.js';
 
 function classify(pages) {
 const clean = s => s.replace(/https?:\/\/[^\s\]]+|\x60[^\x60]*\x60/ig,' ').replace(/_/g,' ');

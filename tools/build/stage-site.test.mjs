@@ -21,7 +21,13 @@ function legacy(out) {
   const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
   for(const [source,target] of Object.entries(layout.files)) {
     const to=join(out,target);
-    if(Object.hasOwn(layout.importRelocations??{},source))writeFileSync(to,relocateImports(readFileSync(source,'utf8'),source,layout));
+    if(target==='articles.js'){
+      // Independent legacy oracle: reconstruct the inline function from the frozen Reader copy.
+      const text=readFileSync(source,'utf8').replace(
+        "import {routeExcerpt} from '../../../../packages/knowledge/excerpt.js';\nexport {routeExcerpt};\n",
+        ()=>readFileSync('tools/build/baselines/reader-excerpt.txt','utf8'));
+      writeFileSync(to,relocateImports(text,source,layout));
+    }else if(Object.hasOwn(layout.importRelocations??{},source))writeFileSync(to,relocateImports(readFileSync(source,'utf8'),source,layout));
     else cpSync(source,to);
   }
   for(const p of ['assets','data'])cpSync(p,join(out,p),{recursive:true});

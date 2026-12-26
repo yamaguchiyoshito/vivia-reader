@@ -14,6 +14,9 @@ on:
       - 'config/vivia-ui.lock.json'
       - 'config/vivia-runtime.lock.json'
       - 'config/vivia-controls.lock.json'
+      - 'config/vivia-core.lock.json'
+      - 'scripts/build-shelf.mjs'
+      - 'scripts/build-landscape.mjs'
       - 'scripts/smoke-world.mjs'
       - '.github/workflows/site-staging.yml'
       - '.github/workflows/observe.yml'
@@ -86,10 +89,20 @@ jobs:
           elif ! git diff --quiet "$BASE_SHA" HEAD -- "$pin"; then
             node tools/build/reader-controls.mjs verify-release
           fi
+      - name: Check the offline parser and verify changed release pins
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node tools/build/reader-excerpt.mjs check
+          if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-core.lock.json packages/knowledge/excerpt.js &&
+             [ "$(jq -r .active config/vivia-core.lock.json)" = vivia-core ]; then
+            node tools/build/reader-excerpt.mjs verify-release
+          fi
       - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
       - name: Compare mechanical relocation with exact base checkout
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
+        if: startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -100,6 +113,17 @@ jobs:
           if [ -d "$RUNNER_TEMP/rollback-site" ]; then
             node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/rollback-site"
           fi
+      - name: Compare excerpts, both CLI outputs, offline rollback and restored release
+        if: startsWith(github.head_ref, 'refactor/p05a-')
+        run: |
+          node tools/build/compare-excerpts.mjs "$RUNNER_TEMP/before-source"
+          node scripts/build-wandering-preview.mjs "$RUNNER_TEMP/after-site" "$RUNNER_TEMP/preview.html"
+          node tools/build/reader-excerpt.mjs rollback
+          node tools/build/compare-excerpts.mjs "$RUNNER_TEMP/before-source"
+          node tools/build/stage-site.mjs "$RUNNER_TEMP/rollback-site"
+          node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/rollback-site"
+          node tools/build/reader-excerpt.mjs sync
+          git diff --exit-code -- config/vivia-core.lock.json packages/knowledge/excerpt.js
       - name: Validate source JavaScript syntax
         run: |
           node tools/build/check-public-sources.mjs
@@ -109,7 +133,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
+        if: startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1

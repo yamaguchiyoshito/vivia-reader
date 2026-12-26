@@ -9,6 +9,9 @@ on:
     paths:
       - '.github/workflows/sync-library.yml'
       - 'scripts/sync-library.mjs'
+      - 'config/vivia-core.lock.json'
+      - 'packages/knowledge/excerpt.js'
+      - 'tools/build/reader-excerpt.mjs'
       - 'scripts/build-shelf.mjs'
       - 'scripts/build-connections.mjs'
       - 'scripts/build-landscape.mjs'
@@ -37,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify vendored parser before any library access
+        run: node tools/build/reader-excerpt.mjs check
       - name: Validate incremental regeneration
         run: node --test tests/library.test.mjs
       - name: Fetch, regenerate and persist the validated public library

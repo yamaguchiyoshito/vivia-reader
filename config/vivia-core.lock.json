@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "active": "vivia-core",
+  "repository": "yamaguchiyoshito/vivia-core",
+  "version": "0.1.0",
+  "commit": "4777c678ca04fc08aa18dfbc0ddd08a62db9fe77",
+  "manifestSha256": "bed440d74c6739d9dafac70e7897d8e4f6a60d328171fd2115249eeced59b7cc",
+  "file": "excerpt.js",
+  "sha256": "1188559c6c8f8134fc7aa667d464510d063e48a71fba38a8b21cbe6264046b42",
+  "readerBaseline": "795e7f0743cfbf5e72f607a848ddc1b9bbc1ace2"
+}
