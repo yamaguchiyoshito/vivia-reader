@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
 
 const root=resolve(process.argv[2]??'_site');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 const server=createServer((req,res)=>{
   try{
     const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname.replace(/^\/$/,'/index.html')));
@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',corner:'corner.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,13);
+      assert.equal((await tabs()).length,14);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -132,7 +132,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,13);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,14);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -385,6 +385,52 @@ try{
       await view.locator('#slip').click();assert.ok(await view.locator('#ride li').count()>=1);
       assert.deepEqual(errors,[]);
       console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
+    }finally{await page.close()}
+  }
+  // 角: the reader walks a tangled alley by hand; at the lit wall a sentence said to someone may wait, and it is the way to its page.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#corner');await ready(page,entry('corner'));
+      const view=page.locator('#vivia-corner'),stage=view.locator('#stage'),voice=view.locator('#voice'),next=view.locator('#next');
+      const data=name=>stage.getAttribute('data-corner-'+name);
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'night');
+      // Without motion the reader begins at the wall, and somebody is there.
+      await page.waitForFunction(()=>document.querySelector('#vivia-corner').shadowRoot.querySelector('#stage').dataset.cornerMet==='voice');
+      assert.ok(Number(await data('voices'))>=5);
+      assert.ok(await view.locator('h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      const said=await view.locator('#said').textContent();
+      assert.ok(said.length>=6&&said.length<=33,said);
+      assert.match(await voice.getAttribute('href'),/^https:\/\/scrapbox\.io\//);
+      assert.ok((await voice.textContent()).startsWith(said));
+      const box=await voice.evaluate(x=>{const r=x.getBoundingClientRect(),s=x.getRootNode().querySelector('#stage').getBoundingClientRect();return {w:r.width,h:r.height,inside:r.left>=s.left&&r.right<=s.right&&r.top>=s.top&&r.bottom<=s.bottom}});
+      assert.ok(box.w>=44&&box.h>=44&&box.inside,JSON.stringify(box));
+      for(const id of ['#skip','#next','#info'])for(const side of await view.locator(id).evaluate(x=>{const r=x.getBoundingClientRect();return [r.width,r.height]}))assert.ok(side>=44,id);
+      const tones=await page.evaluate(()=>{const c=document.querySelector('#vivia-corner').shadowRoot.querySelector('canvas'),o=document.createElement('canvas');o.width=64;o.height=40;
+        const g=o.getContext('2d');g.drawImage(c,0,0,64,40);const d=g.getImageData(0,0,64,40).data,seen=new Set();for(let i=0;i<d.length;i+=4)seen.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3));return seen.size});
+      assert.ok(tones>24,'The alley is drawn: '+tones);
+      // Another alley: a different sentence, still without motion.
+      await next.click();
+      await page.waitForFunction(before=>{const r=document.querySelector('#vivia-corner').shadowRoot;return r.querySelector('#stage').dataset.cornerMet==='voice'&&r.querySelector('#said').textContent!==before},said);
+      // With motion the walk begins in the dark alley, moves only by the reader's hand, and ends at the wall.
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.reload();await ready(page,entry('corner'));
+      await page.waitForFunction(()=>{const s=document.querySelector('#vivia-corner').shadowRoot.querySelector('#stage');return Number(s.dataset.cornerReady)>=Number(s.dataset.cornerCount)&&s.dataset.cornerFrame==='0'});
+      assert.equal(await data('met'),'');assert.ok(await voice.isHidden());
+      await page.waitForTimeout(400);assert.equal(await data('frame'),'0','Nothing moves while the reader stands');
+      await stage.focus();await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(()=>Number(document.querySelector('#vivia-corner').shadowRoot.querySelector('#stage').dataset.cornerFrame)>3);
+      const stepped=Number(await data('frame'));
+      await page.keyboard.press('End');
+      await page.waitForFunction(()=>['voice','nobody'].includes(document.querySelector('#vivia-corner').shadowRoot.querySelector('#stage').dataset.cornerMet),null,{timeout:20000});
+      const met=await data('met');
+      assert.equal(await voice.isVisible(),met==='voice');
+      if(met==='nobody')assert.equal(await view.locator('#said').textContent(),'この路地では、だれにも会いませんでした。');
+      await page.keyboard.press('Home');
+      await page.waitForFunction(()=>document.querySelector('#vivia-corner').shadowRoot.querySelector('#stage').dataset.cornerFrame==='0');
+      assert.ok(await voice.isHidden());
+      assert.deepEqual(errors,[]);
+      console.log('READER_CORNER '+JSON.stringify({width,set:await data('set'),voices:Number(await data('voices')),stepped,met,stillWithoutHand:true}));
     }finally{await page.close()}
   }
   // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
