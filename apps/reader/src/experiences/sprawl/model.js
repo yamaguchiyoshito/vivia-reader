@@ -37,6 +37,7 @@ const box=(x,y,w,d,a,z0,z1,kind,page=-1,seed=0)=>({x,y,w,d,a,z0,z1,kind,page,see
 
 // The city. towers[i] belongs to words[i]. Everything is decided by the words and the times of
 // their pages, with one fixed seed: the same library gives the same city.
+const BACKDROP=[[2.5,-4],[4,4.5],[5.5,-7],[7,2.5],[8,-3.5],[9.5,8],[10.5,-10],[12,-1],[13,5.5],[14.5,-6.5],[16,11],[17,1.5],[18.5,-12],[20,7]];
 export function cityLayout(model){
   const {words,loose}=model,T=words.length,N=T+loose.length,random=rng(7);
   const R=(a,b)=>a+(b-a)*random();
@@ -61,6 +62,17 @@ export function cityLayout(model){
     }else best=Math.min(...free);
     free.delete(best);place[i]=cell(best);
   });
+  // Where a tower stands is scenery, not data. The words with most floors are brought to where
+  // the first standing place sees them: behind the largest, to its left and right, near to far.
+  if(T>1){
+    const l=Math.hypot(place[0][0],place[0][1]),[ox,oy]=l>2?[place[0][0]/l,place[0][1]/l]:[Math.cos(-1.9),Math.sin(-1.9)];
+    BACKDROP.slice(0,T-1).forEach(([deep,side],k)=>{
+      const x=place[0][0]-ox*deep*CELL-oy*side*CELL,y=place[0][1]-oy*deep*CELL+ox*side*CELL;
+      let best=k+1,far=Infinity;
+      for(let j=k+1;j<T;j++){const d=(place[j][0]-x)**2+(place[j][1]-y)**2;if(d<far){far=d;best=j}}
+      [place[k+1],place[best]]=[place[best],place[k+1]];
+    });
+  }
   const taken=new Set(slots),houseCells=[];
   for(let i=0;i<N;i++)if(!taken.has(i))houseCells.push(i);
 
@@ -194,7 +206,7 @@ export function nearPlan(model,layout,index,skip=[]){
     for(let e=0;e<4;e++){
       const p0=b.q[e],p1=b.q[(e+1)%4],wide=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);
       if(wide<1.7)continue;
-      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=wide*.72+.6;
+      const nx=(p1[1]-p0[1])/wide,ny=-(p1[0]-p0[0])/wide,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2,far=(b.z1-b.z0)*2.4;
       // Fifteen lines of sight from the wall to where the eye will be: five across, three high.
       const ex=mx+nx*far,ey=my+ny*far,ez=mz+.25,reach=far+wide;let clear=8;
       const close=around.filter(x=>x!==b&&Math.hypot(x.x-mx,x.y-my)<reach+x.w+x.d);
@@ -207,11 +219,14 @@ export function nearPlan(model,layout,index,skip=[]){
   }
   if(!best)return null;
   const {box:b,p0,p1,normal:[nx,ny],far}=best,mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,mz=(b.z0+b.z1)/2;
+  // The window is three wide to two high, at the right of the wall. The eye sees about 1.5 x far of the wall.
+  const wide=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),high=b.z1-b.z0,span=Math.min(.6,1.5*.78*high/wide),u1=.95,u0=u1-span,seen=1.49*far/wide;
+  const at=Math.max(.5,Math.min(u0+span/2,.99-seen*.48))-.5,left=Math.max(.03,.5+at-seen*.42);
   return {box:b,edge:best.edge,target:best.target,page:word.pages[b.page],
     // The window is the right part of the wall; the title is cut into the rest.
-    window:[.5,.96,.44,.92],far,front:{x:mx,y:my,nx,ny,wide:Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),floor:b.z0,top:b.z1},
+    window:[u0,u1,.14,.92],title:[left,Math.max(left+.1,u0-.06)],far,shift:[(p1[0]-p0[0])*(u0+span/2-.5-at),(p1[1]-p0[1])*(u0+span/2-.5-at)],front:{x:mx,y:my,nx,ny,wide,floor:b.z0,top:b.z1},
     // The eye stands a little toward the window's side of the wall.
-    pose:{eye:[mx+(p1[0]-p0[0])*.1+nx*far,my+(p1[1]-p0[1])*.1+ny*far,mz+.25],look:[mx+(p1[0]-p0[0])*.1,my+(p1[1]-p0[1])*.1,mz],fov:50}};
+    pose:{eye:[mx+(p1[0]-p0[0])*at+nx*far,my+(p1[1]-p0[1])*at+ny*far,mz+.2],look:[mx+(p1[0]-p0[0])*at,my+(p1[1]-p0[1])*at,mz],fov:50}};
 }
 // Where the view opens: low, under the arms of one of the word's own poles, looking up at the
 // tower past the wires. Several places; the view takes the one that leaves most sky.

@@ -49,7 +49,7 @@ function wallSheet(doc){
 // how far the other things have gone into the haze), plan (the near plan, or null), inset (a
 // canvas for the window, or null), depth (how many windows deep)}.
 // Returns {towers:[{index,box:[x0,y0,x1,y1],spot:{x,y}}], window:[4 points]|null}.
-function drawCity(g,W,H,layout,model,state,sheet,titleOf){
+function drawCity(g,W,H,layout,model,state,sheet,titleOf,wornWall){
   const {pose,chosen,back,plan,depth}=state,{eye,look,fov}=pose;
   let fz=[look[0]-eye[0],look[1]-eye[1],look[2]-eye[2]];const reach=Math.hypot(...fz);fz=fz.map(v=>v/reach);
   let fx=[fz[1],-fz[0],0];const fl=Math.hypot(fx[0],fx[1])||1;fx=[fx[0]/fl,fx[1]/fl,0];
@@ -61,7 +61,7 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   const deep=Math.max(.62,1-.085*depth),mist=mix(MIST,DARK,.1*Math.min(depth,4)),sky=mix(SKY,DARK,.09*Math.min(depth,4));
   const tone=(colour,distance,keep)=>{const k=haze(distance,reach,layout.radius),c=mix(colour,mist,k);return css3(mix(c,mist,1-keep).map(v=>v*deep+ (1-deep)*0))};
   const horizon=H/2+focal*fz[2]/Math.max(1e-6,Math.hypot(fz[0],fz[1]));
-  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.14),Math.min(1,(y-horizon)/(H*.6))**1.4*(chosen===null?1:back));   // the ground between the houses is in shadow
+  const air=g.createLinearGradient(0,0,0,H),at=y=>y<horizon?mix(sky,mist,Math.max(0,1-(horizon-y)/(H*.45))**2):mix(mist,mix(DARK,MIST,.22),(t=>t*t*(3-2*t))(Math.min(1,(y-horizon)/(H*.3)))*(chosen===null?1:back));   // the ground between the houses is in shadow
   for(let i=0;i<=10;i++)air.addColorStop(i/10,css3(at(H*i/10).map(v=>v*deep)));
   g.fillStyle=air;g.fillRect(0,0,W,H);
 
@@ -84,7 +84,7 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
   const front=plan?.front??null;
   function drawBox(b,distance,keep,owner){
     // What stands between the eye and the floor it has come to is not drawn.
-    if(front&&b!==plan.box&&b.z1>front.floor-3.5&&b.z0<front.top-.1){
+    if(front&&b!==plan.box&&b.z1>front.floor-9&&b.z0<front.top-.1){
       let out=-Infinity,left=Infinity,right=-Infinity;
       for(const q of b.q){const dx=q[0]-front.x,dy=q[1]-front.y,side=dx*front.ny-dy*front.nx;out=Math.max(out,dx*front.nx+dy*front.ny);left=Math.min(left,side);right=Math.max(right,side)}
       if(out>.35&&out<plan.far+front.wide+4&&left<front.wide*.75&&right>-front.wide*.75)return null;
@@ -113,13 +113,18 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
       const isPlan=plan&&plan.box===b&&plan.edge===e;
       // The title of the page, cut into the wall of the chosen word. Drawn at the size it is seen.
       const titled=owner&&owner.index===chosen&&b.kind==='f'&&ph>11&&pw>ph*2.2;
-      if(pw>(state.moving?34:14)&&ph>8&&clear>.08){   // while the eye moves, only the near walls keep their windows
+      if(!isPlan&&pw>(state.moving?34:14)&&ph>8&&clear>.08){   // while the eye moves, only the near walls keep their windows
         const bays=Math.max(1,Math.min(8,Math.round(wide/1.15))),rows=b.kind==='h'?Math.max(1,Math.min(3,Math.round((b.z1-b.z0)/1.1))):1;
         const page=owner?model.words[owner.index].pages[b.page]:model.loose[b.page];
         const row=Math.min(16-rows,Math.floor(ageOf(model,page.created)*15.99)),col=Math.floor(own*(17-bays));
         lay(sheet,col*64,row*64,bays*64,rows*64,a,c,d,f,clear);
       }
-      if(titled){   // the title is cut into the band above the windows, as a name over a shop
+      if(titled&&plan){   // come to a floor: its title is cut straight into the wall, a little paler than the wall; the floors around it fade
+        const at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
+        if(isPlan){const worn=wornWall(b,pw,ph,ageOf(model,model.words[owner.index].pages[b.page].created));lay(worn,0,0,worn.width,worn.height,a,c,d,f,1)}
+        const [t0,t1]=isPlan?plan.title:[.05,.6],title=titleOf(model.words[owner.index].pages[b.page],pw*(t1-t0),ph*.17);
+        if(title)lay(title,0,0,title.width,title.height,at2(t0,.2),at2(t1,.2),at2(t1,.37),at2(t0,.37),isPlan?.5:.16);
+      }else if(titled){   // the title is cut into the band above the windows, as a name over a shop
         const at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
         fill([at2(0,.03),at2(1,.03),at2(1,.37),at2(0,.37)],tone(mix(DARK,WALL,.1),distance,keep));
         fill([at2(0,.37),at2(1,.37),at2(1,.4),at2(0,.4)],tone(mix(DARK,[0,0,0],.3),distance,keep));
@@ -128,13 +133,16 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf){
       }
       if(isPlan){   // the window: a hole in the wall, and through it another part of the same city
         const [u0,u1,v0,v1]=plan.window,at2=(u,v)=>[lerp(lerp(a[0],c[0],u),lerp(f[0],d[0],u),v),lerp(lerp(a[1],c[1],u),lerp(f[1],d[1],u),v)];
-        const quad=(a0,a1,b0,b1)=>[at2(a0,b0),at2(a1,b0),at2(a1,b1),at2(a0,b1)],du=(u1-u0)*.045,dv=(v1-v0)*.07;
+        const quad=(a0,a1,b0,b1)=>[at2(a0,b0),at2(a1,b0),at2(a1,b1),at2(a0,b1)],du=(u1-u0)*.04,dv=(v1-v0)*.045;
         windowAt=quad(u0,u1,v0,v1);
         fill(quad(u0-du*.8,u1+du*.8,v0-dv*.8,v1+dv*.6),css3(mix(DARK,WALL,.4)));       // the frame stands out from the wall
         fill(windowAt,css3(mix(DARK,[0,0,0],.35)));                                       // the thickness of the wall
         const inner=quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v1-dv*.4);                          // the opening, set back up and to the left
         if(state.inset)lay(state.inset,0,0,state.inset.width,state.inset.height,...inner,1);
+        fill(inner,'rgba(236,240,230,.14)');                                             // the air between here and there
         fill(quad(u0+du*1.6,u1-du*.5,v0+dv*1.5,v0+dv*2.6),'rgba(10,18,14,.38)');          // the lintel's shadow on what is seen
+        fill(quad(u1-du*.5,u1,v0+dv*1.5,v1-dv*.4),css3(mix(DARK,WALL,.75)));              // the day on the far side of the opening
+        fill(quad(u0+du*1.6,u1,v1-dv*.4,v1),css3(mix(WALL,PAPER,.25)));                  // and on its floor
         fill(quad(u0-du*1.4,u1+du*1.4,v1+dv*.6,v1+dv*1.5),css3(mix(DARK,WALL,.55)));      // the sill
       }
     }
@@ -299,11 +307,54 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
     titles.set(key,c);return c;
   }
   // On a narrow screen the card lies below: the eye looks lower, so that the wall and its window stand above it.
-  const nearPose=()=>narrow?{...plan.pose,fov:82,look:[plan.pose.look[0],plan.pose.look[1],plan.pose.look[2]-plan.far*.75]}:plan.pose;
+  const nearPose=()=>narrow?{fov:82,eye:[plan.pose.eye[0]+plan.shift[0],plan.pose.eye[1]+plan.shift[1],plan.pose.eye[2]],look:[plan.pose.look[0]+plan.shift[0],plan.pose.look[1]+plan.shift[1],plan.pose.look[2]-plan.far*.55]}:plan.pose;
   const poseOf=()=>near&&plan?nearPose():chosen!==null?midPose(layout.towers[chosen]):words.length?widePose(layout.towers[base]):{eye:[0,-60,30],look:[0,0,4],fov:60};
   const target=()=>({pose:poseOf(),back:chosen===null?1:near?.26:.32});
   const size=()=>{const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1);return {box,ratio,W:Math.round(box.width*ratio),H:Math.round(box.height*ratio)}};
-  const render=(g,W,H,state)=>drawCity(g,W,H,layout,model,state,sheet,titleOf);
+  // The wall of the floor the eye has come to, painted at the size it is seen: what the far sheet
+  // only hints at. Rain, patches, pipes and what people hung out; the older the page, the more.
+  const wornWalls=new Map();
+  function wornWall(box,width,height,old){
+    const w=Math.round(Math.min(2200,Math.max(200,width))),h=Math.round(Math.min(560,Math.max(60,height)));
+    const had=wornWalls.get(box);if(had&&Math.abs(had.width-w)<=w*.2)return had;
+    const c=had??doc.createElement('canvas');c.width=w;c.height=h;wornWalls.clear();wornWalls.set(box,c);
+    const g=c.getContext('2d'),random=rng(box.seed+3),R=(a,b)=>a+(b-a)*random(),u=h/100;
+    const dark=a=>'rgba(12,22,18,'+Math.max(0,a).toFixed(3)+')',pale=a=>'rgba(232,238,226,'+Math.max(0,a).toFixed(3)+')';
+    // Uneven tone: the wall was painted in parts, at different times.
+    for(let i=0,n=5+Math.floor(old*6);i<n;i++){g.fillStyle=random()<.6?dark(R(.03,.1)):pale(R(.02,.06));const x=R(0,w),pw=R(.08,.3)*w;g.fillRect(x-pw/2,0,pw,h)}
+    // Patches, squarer and newer than the wall around them.
+    for(let i=0,n=2+Math.floor(old*5);i<n;i++){g.fillStyle=random()<.5?pale(R(.05,.11)):dark(R(.06,.14));g.fillRect(R(0,w),R(.3,.8)*h,R(8,26)*u,R(6,18)*u)}
+    // The shadow under the eave of the floor above, and the damp at the foot.
+    let fall=g.createLinearGradient(0,0,0,h*.2);fall.addColorStop(0,dark(.5));fall.addColorStop(1,dark(0));g.fillStyle=fall;g.fillRect(0,0,w,h*.2);
+    fall=g.createLinearGradient(0,h*.8,0,h);fall.addColorStop(0,dark(0));fall.addColorStop(1,dark(.12+.25*old));g.fillStyle=fall;g.fillRect(0,h*.8,w,h*.2);
+    g.fillStyle=pale(.14);g.fillRect(0,h-2.2*u,w,2.2*u);
+    // Rain has run down from the eave: long on an old wall.
+    for(let i=0,n=Math.floor(w/(u*9)*(.35+old));i<n;i++){
+      const x=R(0,w),run=R(.12,.3+.6*old)*h,wd=R(.5,2.4)*u;fall=g.createLinearGradient(0,0,0,run);
+      fall.addColorStop(0,dark(R(.1,.2)+.2*old));fall.addColorStop(1,dark(0));g.fillStyle=fall;g.fillRect(x,0,wd,run);
+    }
+    // Small windows with their sills, a pipe with its brackets, a unit on its shelf, washing on a pole.
+    const pane=(x,y,pw,ph)=>{g.fillStyle=dark(.62);g.fillRect(x,y,pw,ph);g.fillStyle=dark(.3);g.fillRect(x-u,y-2.5*u,pw+2*u,2.5*u);g.fillStyle=pale(.2);g.fillRect(x-1.5*u,y+ph,pw+3*u,1.6*u);
+      g.fillStyle=pale(.1);g.fillRect(x+pw/2-.4*u,y,.8*u,ph);fall=g.createLinearGradient(0,y+ph,0,y+ph+16*u);fall.addColorStop(0,dark(.12+.2*old));fall.addColorStop(1,dark(0));g.fillStyle=fall;g.fillRect(x+R(0,pw*.6),y+ph+1.6*u,R(2,5)*u,16*u)};
+    const unit=(x,y)=>{g.fillStyle=dark(.3);g.fillRect(x-1.5*u,y+9*u,17*u,1.6*u);g.fillStyle=pale(.16);g.fillRect(x,y,14*u,9*u);g.fillStyle=dark(.34);g.beginPath();g.arc(x+4.6*u,y+4.5*u,3*u,0,7);g.fill();
+      g.fillStyle=dark(.2);for(let k=0;k<4;k++)g.fillRect(x+9*u,y+1.6*u+k*1.8*u,4*u,.7*u);g.fillStyle=dark(.3);g.fillRect(x+13*u,y-30*u,.9*u,32*u)};
+    const pipe=x=>{g.fillStyle=dark(.36);g.fillRect(x,0,1.7*u,h);g.fillStyle=pale(.1);g.fillRect(x,0,.5*u,h);g.fillStyle=dark(.42);for(const y of [.18,.52,.86])g.fillRect(x-1.2*u,y*h,4.1*u,1.3*u)};
+    const washing=(x,y,len)=>{g.fillStyle=dark(.4);g.fillRect(x,y,len,.7*u);for(let k=x+2*u;k<x+len-6*u;k+=R(6,10)*u){const cw=R(4,7)*u,ch=R(7,15)*u;g.fillStyle=random()<.65?pale(R(.2,.4)):dark(R(.2,.35));g.fillRect(k,y+.7*u,cw,ch)}};
+    const [u0,u1]=plan?.box===box?[plan.window[0]-.03,plan.window[1]+.03]:[2,2];
+    for(let x=R(4,14)*u;x<w-20*u;){
+      const kind=random(),inWindow=x/w>u0-.08&&x/w<u1;
+      if(inWindow){x=u1*w+R(2,6)*u;continue}
+      if(kind<.34){const pw=R(13,24)*u;pane(x,46*u,pw,R(26,34)*u);if(random()<.4)washing(x-3*u,84*u,pw+8*u);x+=pw+R(10,26)*u}
+      else if(kind<.5){pipe(x);x+=R(8,16)*u}
+      else if(kind<.72){unit(x,R(62,74)*u);x+=R(22,34)*u}
+      else if(kind<.86){washing(x,R(50,62)*u,R(26,44)*u);x+=R(34,52)*u}
+      else x+=R(14,30)*u;
+    }
+    // A line of cable stapled along the wall.
+    g.strokeStyle=dark(.4);g.lineWidth=.8*u;g.beginPath();let cy=R(40,44)*u;g.moveTo(0,cy);for(let x=0;x<=w;x+=30*u){cy+=R(-1,1)*u;g.lineTo(x,cy)}g.stroke();
+    return c;
+  }
+  const render=(g,W,H,state)=>drawCity(g,W,H,layout,model,state,sheet,titleOf,wornWall);
   function paint(){
     const {box,ratio,W,H}=size();if(!W||!H)return;
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
@@ -343,8 +394,8 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   // What is seen through the window: the valley of the other word, drawn small, one step darker.
   function lookThrough(){
     if(!plan){inset=null;return}
-    inset=doc.createElement('canvas');inset.width=1100;inset.height=460;   // the shape of the window, at the size it is seen
-    render(inset.getContext('2d'),1100,460,{pose:widePose(layout.towers[plan.target]),back:1,chosen:null,base:plan.target,plan:null,inset:null,depth:trail.length+1});
+    inset=doc.createElement('canvas');inset.width=960;inset.height=640;   // the shape of the window, at the size it is seen
+    render(inset.getContext('2d'),960,640,{pose:widePose(layout.towers[plan.target]),back:1,chosen:null,base:plan.target,plan:null,inset:null,depth:trail.length+1});
   }
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen!==null)choose(null)};
   function choose(index,closer=false){
