@@ -343,7 +343,7 @@ Applies VDS-MOT-001/002 and Ambient Temporality (VDS-MOT-101–108). The three l
 | Recognition | The stars of another sky appear; the sky itself is there at once | 300 ms |
 | Environment | Dark adaptation: the background stars go from the brightest 35% to all of them by light, each over 6 s; the Milky Way comes out with them | 75 s |
 | Environment | The steady background stars breathe in four groups, ±8% of their light, two-scale seeded noise | scales 47–113 s, not periods |
-| Environment | The 44 brightest background stars twinkle, each by itself: ±7.5% per air mass, at most ±45% near the ground | about 6 changes a second |
+| Environment | The 44 brightest background stars twinkle, each by itself: ±12% per air mass, at most ±45% near the ground | about 6 changes a second |
 | Environment | A veil (opacity 0.10–0.78) crosses the field above the dust and below lines and stars | scales 150–300 s |
 | Disturbance | A meteor: a one-pixel ink head with a short trail, descending | 0.7–1.2 s, 4–9 min apart |
 | Hour | The field is tinted by at most 6% toward #668C7C away from 01:00 in Japan; the base colours are the deepest night | wall clock, not animation |

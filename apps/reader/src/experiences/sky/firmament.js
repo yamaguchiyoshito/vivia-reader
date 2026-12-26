@@ -22,7 +22,7 @@ export const FIRMAMENT={
   // The Milky Way: a band that rises from the ground, passes overhead and comes down again.
   milkyWay:{blobs:700,width:.16,gather:1.2,floor:.35,alpha:.026,radius:[.02,.06],rift:{offset:.12,sway:.1,width:.13,keep:.15}},
   // Scintillation: only the brightest background stars, stronger the lower they stand.
-  twinkle:{stars:44,perAirmass:.075,max:.45,changesPerSecond:6,intervalMs:110},
+  twinkle:{stars:44,perAirmass:.12,max:.45,changesPerSecond:6,intervalMs:110},
   ground:{relief:.035,samplesPerCell:220,tree:{chance:.16,height:[.006,.03]}}
 };
 const TAU=2*Math.PI;
