@@ -293,6 +293,15 @@ export function constellationView(constellation,width,height,margin=40){
   return {scale,x:width/2-constellation.centre[0]*scale,y:height/2-constellation.centre[1]*scale,fit:scale};
 }
 
+// The shape of time: for each day, the pages born on it, the galaxies that joined on it, and the
+// day's light, which is the logarithm of its births against the fullest day (as a star's light is of its lines).
+export function timeShape(model,events=chronicle(model)){
+  const born=model.days.map((_,epoch)=>skyAt(model,epoch).newStars),joined=born.map(()=>0);
+  for(const event of events)joined[event.epoch]=event.merged.length;
+  const most=Math.log2(1+Math.max(1,...born));
+  return {born,joined,light:born.map(count=>Math.log2(1+count)/most)};
+}
+
 // Positions between two frames. A star with no place in `from` stands at its place in `to`;
 // a star with no place in `to` (NaN) is not drawn.
 export function tween(from,to,progress,out=new Float32Array(to.length)){

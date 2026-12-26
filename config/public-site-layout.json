@@ -155,8 +155,12 @@
     ],
     "apps/reader/src/experiences/galaxy/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=galaxy7",
-        "publishedSpecifier": "./galaxy-model.js?v=galaxy7"
+        "sourceSpecifier": "../../runtime/fullscreen/index.js?v=r04d2b2",
+        "publishedSpecifier": "./fullscreen.js?v=r04d2b2"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=galaxy9",
+        "publishedSpecifier": "./galaxy-model.js?v=galaxy9"
       }
     ],
     "apps/reader/src/experiences/zukan/model.js": [
@@ -719,12 +723,12 @@
         "publishedSpecifier": "./garden.js?v=garden1"
       },
       {
-        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy8",
-        "publishedSpecifier": "./galaxy.js?v=galaxy8"
+        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy9",
+        "publishedSpecifier": "./galaxy.js?v=galaxy9"
       },
       {
-        "sourceSpecifier": "../experiences/galaxy/model.js?v=galaxy7",
-        "publishedSpecifier": "./galaxy-model.js?v=galaxy7"
+        "sourceSpecifier": "../experiences/galaxy/model.js?v=galaxy9",
+        "publishedSpecifier": "./galaxy-model.js?v=galaxy9"
       },
       {
         "sourceSpecifier": "../experiences/zukan/index.js?v=zukan1",
