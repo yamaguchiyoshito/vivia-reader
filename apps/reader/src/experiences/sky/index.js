@@ -1,6 +1,7 @@
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {skyState,STILL_SKY,adaptationSpan,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js?v=sky8';
+import {skyState,STILL_SKY,speckVisibility,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js?v=sky8';
+import {FIRMAMENT,cellOf,cellStars,milkyWay,groundAt,scintillation} from './firmament.js?v=sky13';
 import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,galaxyDistances,galaxyNote,MAX_ARTICLE_STARS} from './model.js?v=sky6';
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -24,7 +25,8 @@ const lineDirection={forward:'前者から後者へ既存リンク',backward:'�
 const FACT_OFFSET_PX=4;
 // A turning control is 44 px wide at the edge; a star's 44 px target must not reach under it.
 const TURN_GUTTER_PX=70,TURN_BAND_PX=48;
-const NOT_A_MEASURE='星の位置・大きさ・明るさは、記事の近さや価値を表しません。';
+// Article stars are the steady, larger lights; a halo is what the observer has done. The rest is scenery.
+const NOT_A_MEASURE='星の位置は偶然で、記事の近さや価値を表しません。大きく、またたかない光が記事の星で、暈のある星はあなたが読んだ星です。小さな星と天の川は景色です。';
 function line(svg,a,b,className){
   const el=svg.ownerDocument.createElementNS(svgNS,'line');
   if(className)el.classList.add(className);
@@ -54,11 +56,12 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   window.addEventListener('pagehide',()=>{sky=null;views.clear();shared=null},signal?{signal}:undefined);
   function enlist(target,page){
     const random=target.random;
-    const star={page,point:3.4+random()*2,glimmer:.82+random()*.18,jx:random()-.5,jy:random()-.5,element:null};
+    // Every article star is the same steady light: size and brightness are not drawn by chance.
+    const star={page,jx:random()-.5,jy:random()-.5,element:null};
     target.stars.push(star);return star;
   }
   function createSky(random,night){
-    const created={night,random,slots:skySlots(random),stars:[],constellation:createConstellation(),candidate:null,hollowEndpoints:null,peek:null};
+    const created={night,random,slots:skySlots(random),stars:[],constellation:createConstellation(),candidate:null,hollowEndpoints:null,peek:null,read:new Set()};
     sampleSky(pages,random).forEach(page=>enlist(created,page));
     return created;
   }
@@ -86,6 +89,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     const hollow=append(field,'div','sky-hollow');hollow.hidden=true;hollow.setAttribute('aria-hidden','true');
     // The drawn lines are a picture; the same relations are always available as text.
     const described=append(scene,'p','sky-described');described.id='sky-lines-described';
+    const readNote=append(scene,'p','sky-read-note','一節を読んだ星');readNote.id='sky-read-described';
     field.setAttribute('aria-describedby',described.id);
     const dock=append(scene,'div','sky-dock');
     const detail=append(dock,'div','sky-detail');
@@ -127,19 +131,77 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     let compact=false;
     const pageOf=id=>sky.stars.find(s=>s.page.id===id)?.page;
 
-    // Decoration is not data. It is never interactive or a measure of article quality.
-    for(let i=0;i<250;i++){
-      const speck=append(dust,'span','sky-speck');
-      speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--o:'+(0.09+Math.random()*.34)+';--s:'+(0.6+Math.random()*1.4)+'px;--r:'+(i+.5)/250;
-      speck.classList.add('g'+i%4);
+    // The sky behind the article stars is scenery, drawn as it is seen from the ground: many faint stars
+    // for each bright one, fewer and dimmer toward the ground, the Milky Way, and the land as a silhouette.
+    // It is never interactive and never a measure of an article.
+    const firmament=append(dust,'canvas','sky-firmament'),flicker=append(dust,'canvas','sky-flicker');
+    let backdrop=null,drawnReach=null,drawnBreath='';
+    function prepare(){
+      const width=field.clientWidth,height=field.clientHeight;
+      if(!width||!height){backdrop=null;return}
+      const ratio=Math.min(window.devicePixelRatio||1,2),cell=cellOf(heading);
+      for(const canvas of [firmament,flicker]){canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)}
+      const stars=cellStars(cell).slice(0,Math.round(width*height/FIRMAMENT.areaPerStar));
+      const bright=[...stars].sort((a,b)=>b.flux-a.flux).slice(0,FIRMAMENT.twinkle.stars),twinkling=new Set(bright);
+      // The Milky Way's light is drawn once for this field and size, and laid under the stars. It is drawn at
+      // full size: enlarged, the renderer's dithering of faint gradients shows as a pattern.
+      const glow=field.ownerDocument.createElement('canvas'),scale=ratio;
+      glow.width=Math.max(1,Math.round(width*scale));glow.height=Math.max(1,Math.round(height*scale));
+      const g=glow.getContext('2d');g.scale(scale,scale);g.globalCompositeOperation='lighter';
+      for(const patch of milkyWay(cell)){
+        const x=patch.u*width,y=patch.v*height,r=patch.radius*Math.max(width,640),shade=g.createRadialGradient(x,y,0,x,y,r);
+        shade.addColorStop(0,'rgba(214,226,214,'+patch.alpha.toFixed(4)+')');shade.addColorStop(1,'rgba(214,226,214,0)');
+        g.fillStyle=shade;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+      }
+      const ground=new Path2D();ground.moveTo(0,height);
+      for(let x=0;x<=width;x+=2)ground.lineTo(x,groundAt(cell+x/width)*height);
+      ground.lineTo(width,height);ground.closePath();
+      backdrop={width,height,ratio,glow,ground,steady:stars.filter(star=>!twinkling.has(star)),bright,total:stars.length};
+      drawnReach=null;
+    }
+    // The steady part: redrawn only when the eye's reach or the slow breathing has changed.
+    function drawFirmament(state){
+      if(!backdrop)return;
+      const breath=state.twinkle.map(value=>value.toFixed(3)).join();
+      if(state.reach===drawnReach&&breath===drawnBreath)return;
+      drawnReach=state.reach;drawnBreath=breath;
+      const {width,height,ratio,glow,ground,steady,bright,total}=backdrop,g=firmament.getContext('2d');
+      g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,width,height);
+      // The Milky Way comes out as the eye adapts, as the faint stars do.
+      g.globalAlpha=Math.max(0,Math.min(1,(state.reach-SKY_MOTION.adaptation.from)/(1-SKY_MOTION.adaptation.from)));
+      g.drawImage(glow,0,0,width,height);
+      g.fillStyle='#F1EEE5';let seen=0;
+      steady.forEach((star,i)=>{
+        const visible=speckVisibility(star.rank,state.reach);if(visible>.01)seen++;else return;
+        g.globalAlpha=Math.min(1,star.alpha*visible*state.twinkle[i%4]);
+        const x=star.u*width,y=star.v*height;
+        if(star.radius<.8)g.fillRect(x-star.radius,y-star.radius,2*star.radius,2*star.radius);
+        else{g.beginPath();g.arc(x,y,star.radius,0,7);g.fill()}
+      });
+      g.globalAlpha=1;g.fillStyle='#070E0B';g.fill(ground);
+      field.dataset.seen=String(seen+bright.filter(star=>speckVisibility(star.rank,state.reach)>.01).length);
+      field.dataset.sky=String(total);
+    }
+    // The brightest background stars twinkle, more the lower they stand. Article stars never do.
+    function drawFlicker(state,seconds){
+      if(!backdrop)return;
+      const {width,height,ratio,bright}=backdrop,g=flicker.getContext('2d');
+      g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,width,height);g.fillStyle='#F1EEE5';
+      bright.forEach((star,i)=>{
+        const visible=speckVisibility(star.rank,state.reach);if(visible<=.01)return;
+        g.globalAlpha=Math.min(1,star.alpha*visible*(seconds===null?1:scintillation(seconds,i,star.v)));
+        g.beginPath();g.arc(star.u*width,star.v*height,star.radius,0,7);g.fill();
+      });
     }
     // Environment (VDS-MOT-101–108): only the dust and a veil change. Stars, titles and lines do not.
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const moving=()=>!reduced.matches&&(skyMotion?.state.enabled??true);
-    field.style.setProperty('--span',String(1/adaptationSpan()));
     function paint(state){
       field.style.setProperty('--reach',state.reach.toFixed(4));
       state.twinkle.forEach((value,i)=>field.style.setProperty('--tw'+i,value.toFixed(4)));
+      drawFirmament(state);
+      // Without motion the bright stars are drawn steady; the twinkling timer redraws them while it runs.
+      if(flickerTimer===null)drawFlicker(state,null);
       field.style.setProperty('--ha',state.haze.alpha.toFixed(4));
       field.style.setProperty('--hx',(state.haze.x*100).toFixed(2)+'%');
       field.style.setProperty('--hy',(state.haze.y*100).toFixed(2)+'%');
@@ -147,7 +209,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       field.style.setProperty('--tint',nightTint().toFixed(4));
     }
     // Reduced motion shows the settled sky. A sky stopped by the setting keeps the state it had.
-    let crossing=null,crossingFrame=0;
+    let crossing=null,crossingFrame=0,flickerTimer=null;
     function endMeteor(){
       if(crossingFrame){frames.cancel(crossingFrame);crossingFrame=0}
       crossing=null;meteor.style.visibility='hidden';
@@ -158,7 +220,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       if(!now||crossing?.index===now.index)return;
       const width=field.clientWidth,height=field.clientHeight;
       const stars=[...positions].filter(([id])=>id!=='hollow').map(([,p])=>({x:p.x*width/100,y:p.y*height/100}));
-      crossing={index:now.index,path:meteorPath(now.index,meteorSeed,width,height,stars,compact)};
+      // A meteor burns out above the land: its path ends in the sky.
+      crossing={index:now.index,path:meteorPath(now.index,meteorSeed,width,height*FIRMAMENT.articleSpan,stars,compact)};
       if(!crossing.path)return;
       field.dataset.meteors=String(Number(field.dataset.meteors??0)+1);
       const step=()=>{
@@ -179,7 +242,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
         clock.pause();clock.tick(performance.now());
         // Each tick checks the conditions itself, so stopping never depends on a change event arriving.
         timer=setInterval(()=>{if(!moving()){run();return}clock.tick(performance.now());paint(skyState(clock.seconds));watchMeteor()},SKY_MOTION.updateIntervalMs);
-      }else if(!on&&timer!==null){clearInterval(timer);timer=null;clock.pause();endMeteor()}
+        flickerTimer=setInterval(()=>{if(!moving())return;clock.tick(performance.now());drawFlicker(skyState(clock.seconds),clock.seconds)},FIRMAMENT.twinkle.intervalMs);
+      }else if(!on&&timer!==null){clearInterval(timer);timer=null;clearInterval(flickerTimer);flickerTimer=null;clock.pause();endMeteor()}
       paint(held());
     }
     // Response and recognition (VDS-MOT-001): the observer's line, the catalog's fact, the candidate.
@@ -210,8 +274,6 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       const element=append(starLayer,'button','sky-star');element.type='button';
       const page=star.page;
       element.setAttribute('aria-label',page.title);element.setAttribute('aria-pressed','false');element.dataset.starId=page.id;
-      element.style.setProperty('--point',String(star.point)+'px');
-      element.style.setProperty('--glimmer',String(star.glimmer));
       append(element,'span','sky-dot').setAttribute('aria-hidden','true');
       const label=append(element,'span','sky-star-label',page.title);label.setAttribute('aria-hidden','true');
       element.addEventListener('click',()=>touch(page.id));
@@ -227,15 +289,17 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     function layout(){
       compact=field.clientWidth<610;
       positions.clear();
-      const cellWidth=field.clientWidth/(compact?4:6),cellHeight=field.clientHeight/(compact?6:4);
+      // Article stars stand in the sky, above the land.
+      const cellWidth=field.clientWidth/(compact?4:6),cellHeight=field.clientHeight*FIRMAMENT.articleSpan/(compact?6:4);
+      const inSky=p=>({x:p.x,y:p.y*FIRMAMENT.articleSpan});
       const jitter=size=>Math.min(.86,Math.max(0,1-52/Math.max(1,size)));
       sky.stars.forEach((star,i)=>{
-        const p=clear(starPosition(sky.slots[i],compact,star.jx*jitter(cellWidth),star.jy*jitter(cellHeight)));
+        const p=clear(inSky(starPosition(sky.slots[i],compact,star.jx*jitter(cellWidth),star.jy*jitter(cellHeight))));
         positions.set(star.page.id,p);
         star.element.style.left=p.x+'%';star.element.style.top=p.y+'%';
         star.element.classList.toggle('label-left',p.x>65);
       });
-      const p=clear(starPosition(sky.slots[23],compact));
+      const p=clear(inSky(starPosition(sky.slots[23],compact)));
       hollow.style.left=p.x+'%';hollow.style.top=p.y+'%';positions.set('hollow',p);
       draw();
     }
@@ -268,6 +332,10 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       for(const star of sky.stars){
         const id=star.page.id,isSelected=constellation.selected.has(id);
         star.element.setAttribute('aria-pressed',String(isSelected));
+        // A star whose passage was opened carries a halo, and says so in words; its name stays its title.
+        const wasRead=sky.read.has(id);
+        star.element.classList.toggle('sky-lit',wasRead);
+        if(wasRead)star.element.setAttribute('aria-describedby',readNote.id);else star.element.removeAttribute('aria-describedby');
         star.element.classList.toggle('sky-current',id===constellation.current);
         star.element.classList.toggle('sky-peek',id===peek);
         star.element.classList.toggle('sky-candidate',candidate?.page.id===id&&!isSelected);
@@ -395,7 +463,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     // First touch only reveals the star; no line is drawn until the observer asks for one.
     function look(id){
       if(!pageOf(id))return;
-      sky.peek=id;draw();readPassages();
+      sky.peek=id;sky.read.add(id);draw();readPassages();
     }
     function connect(id){
       if(!pageOf(id))return;
@@ -426,7 +494,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     // Looking left or right from where the observer stands replaces the earlier "another sky" link.
     // The sky looked at is there at once and enters from the side the head turns to.
     function turn(step){
-      heading+=step;mount(viewAt(heading));
+      heading+=step;prepare();paint(held());mount(viewAt(heading));
       field.classList.remove('sky-arriving','sky-from-left','sky-from-right');
       if(!moving())return;
       void field.offsetWidth;field.classList.add(step<0?'sky-from-left':'sky-from-right');
@@ -450,7 +518,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     active.addEventListener('abort',()=>panel.replaceChildren(),{once:true});
     // A visit opens on a sky drawn by chance; tonight's shared sky is one press away.
     mount(sky??viewAt(heading));
-    const observer=new ResizeObserver(layout);observer.observe(field);
+    const observer=new ResizeObserver(()=>{prepare();paint(held());layout()});observer.observe(field);
     // The environment's time stops when the page is hidden, the field is out of view, motion is
     // reduced or switched off, and when the tab is left; it resumes without a jump (VDS-MOT-108).
     const view=new IntersectionObserver(entries=>{inView=entries.at(-1).isIntersecting;run()});view.observe(field);
@@ -460,7 +528,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     run();
     active.addEventListener('abort',()=>{
       observer.disconnect();view.disconnect();unsubscribe?.();bodyRequest?.abort();
-      if(timer!==null){clearInterval(timer);timer=null}clock.pause();
+      if(timer!==null){clearInterval(timer);timer=null}if(flickerTimer!==null){clearInterval(flickerTimer);flickerTimer=null}clock.pause();
     },{once:true});
   };
   if(lifecycle)lifecycle.onActivate(activate);else activate(signal);

@@ -106,7 +106,7 @@ export const EXPERIENCES=freeze([
   experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
-  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky12'),catalog,
+  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy7'),galaxy,
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),

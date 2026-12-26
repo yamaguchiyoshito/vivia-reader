@@ -6,14 +6,13 @@
 .sky-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--sky-muted);font:500 14px/1.4 var(--vv-sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sky-action:hover{color:var(--sky-ink);background:#263D30}
 .sky-scene :focus-visible{outline:2px solid var(--sky-candidate);outline-offset:2px}
-.sky-field{position:relative;isolation:isolate;height:clamp(336px,calc(100dvh - var(--vv-viewport-offset,135px) - 195px),680px);overflow:hidden;background:radial-gradient(ellipse at 28% 19%,#20332b 0%,#15271e 34%,#101c16 63%,#0d1915 100%)}
+.sky-field{position:relative;isolation:isolate;height:clamp(336px,calc(100dvh - var(--vv-viewport-offset,135px) - 195px),680px);overflow:hidden;background:linear-gradient(180deg,#0a1410 0%,#0d1914 45%,#111f18 76%,#172b20 91%,#1a3024 100%)}
+/* The sky is darkest overhead and faintly lit toward the ground (airglow); the land is drawn on the canvas as a silhouette. */
+.sky-dust canvas{position:absolute;inset:0;width:100%;height:100%}
 .sky-dust,.sky-stars,.sky-lines,.sky-meteor{position:absolute;inset:0;width:100%;height:100%}
 .sky-dust,.sky-lines,.sky-meteor{pointer-events:none}
 /* A meteor: ink, one pixel, a head with a short trail. It is not a line between stars and is never gold. */
 .sky-meteor line{stroke:#F1EEE5;stroke-width:1;stroke-linecap:round}
-.sky-speck{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#F1EEE5;opacity:calc(var(--o)*var(--tw,1)*clamp(0,(var(--reach,2) - var(--r))*var(--span,30),1))}
-/* Environment: dust breathes in four groups and is revealed by rank as the eye adapts. Without script values, all of it is shown and still. */
-.sky-speck.g0{--tw:var(--tw0,1)}.sky-speck.g1{--tw:var(--tw1,1)}.sky-speck.g2{--tw:var(--tw2,1)}.sky-speck.g3{--tw:var(--tw3,1)}
 /* The hour of the night lightens the field very slightly; the deepest night is the base colour. */
 .sky-field::before{content:"";position:absolute;inset:0;background:#668C7C;opacity:var(--tint,0);pointer-events:none}
 /* A veil over the dust only: lines and stars are drawn above it and keep their contrast. */
@@ -37,11 +36,13 @@
 /* A catalog link is a fact: solid ink under the observer's dashed gold, and always stated in words too. */
 .sky-lines line.sky-fact{stroke:#F1EEE5;stroke-opacity:.5;stroke-dasharray:none}
 .sky-star{position:absolute;display:grid;place-items:center;width:44px;height:44px;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--sky-ink)}
-.sky-dot{width:var(--point);height:var(--point);border-radius:50%;background:var(--sky-ink);opacity:var(--glimmer);box-shadow:0 0 7px rgba(241,238,229,.42)}
-.sky-star[aria-pressed=true] .sky-dot{width:6px;height:6px;opacity:1;box-shadow:0 0 0 7px #b9c8ae19,0 0 12px #F1EEE5}
+/* An article star is told from the scenery as a planet is told from the stars: larger, and steady. A halo is what the
+   observer has done: reading a star's passage gives it one, joining it by a line widens it. Scenery has no halo. */
+.sky-dot{width:4.6px;height:4.6px;border-radius:50%;background:var(--sky-ink)}
+.sky-star.sky-lit .sky-dot{box-shadow:0 0 4px 1px rgba(241,238,229,.8),0 0 20px 8px rgba(241,238,229,.16)}
+.sky-star[aria-pressed=true] .sky-dot{width:5.4px;height:5.4px;box-shadow:0 0 4px 1.5px rgba(241,238,229,.9),0 0 28px 11px rgba(241,238,229,.2)}
 /* Gold is the possibility accent: candidate and observer's line only. The current star is a fact of selection, in ink. */
-.sky-star.sky-current .sky-dot{box-shadow:0 0 0 5px var(--sky-field),0 0 0 6.5px var(--sky-ink)}
-.sky-star.sky-candidate .sky-dot{opacity:1}
+.sky-star.sky-current .sky-dot{box-shadow:0 0 0 5px #0d1914,0 0 0 6.5px var(--sky-ink),0 0 30px 13px rgba(241,238,229,.2)}
 .sky-star.sky-candidate::after{content:"";position:absolute;inset:11px;border:1px dashed var(--sky-candidate);border-radius:50%;pointer-events:none}
 .sky-star-label{position:absolute;z-index:2;left:34px;top:-8px;max-width:clamp(100px,22vw,260px);width:max-content;overflow-wrap:anywhere;text-align:left;padding:4px 7px;background:#192822ef;border-radius:4px;font:400 12px/1.5 var(--vv-sans);visibility:hidden;pointer-events:none}
 .sky-star.label-left .sky-star-label{left:auto;right:34px}
@@ -60,7 +61,7 @@
 .sky-galaxy-note{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font:400 13px/1.6 var(--vv-sans);color:var(--sky-muted);margin:0 0 6px;overflow-wrap:anywhere}
 .sky-galaxy-note[hidden]{display:none}.sky-galaxy-note .sky-action{padding-left:0}.sky-source{color:var(--sky-ink)}
 .sky-caption{font-size:12px;padding:0 20px 12px;background:var(--sky-paper)}
-.sky-described{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sky-described,.sky-read-note{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sky-drawn summary{display:inline-flex;list-style-position:inside}
 .sky-drawn-list{padding-left:20px}.sky-drawn-list li{margin-bottom:6px}
 .sky-drawn-fact{display:block}

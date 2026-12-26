@@ -746,9 +746,9 @@ try{
       await page.clock.install({time:new Date('2026-12-20T13:00:00Z')});
       await page.goto(base+'/#sky');await ready(page,entry('sky'));
       const read=()=>page.locator('#sky .sky-field').evaluate(f=>({reach:+f.style.getPropertyValue('--reach'),breath:f.style.getPropertyValue('--tw0'),
-        seen:[...f.querySelectorAll('.sky-speck')].filter(e=>+getComputedStyle(e).opacity>.01).length,stars:f.querySelectorAll('.sky-star').length}));
+        seen:Number(f.dataset.seen),sky:Number(f.dataset.sky),stars:f.querySelectorAll('.sky-star').length}));
       const first=await read();
-      assert.ok(first.reach<.4&&first.seen<250,'The dust is not all visible at first');
+      assert.ok(first.reach<.4&&first.sky>300&&first.seen<first.sky*.6,'The background stars are not all visible at first');
       await page.clock.runFor(5000);
       assert.ok(Math.abs((await read()).reach-first.reach)<.01,'Five seconds change little');
       const meteors=()=>page.locator('#sky .sky-field').evaluate(f=>Number(f.dataset.meteors??0));
@@ -756,7 +756,7 @@ try{
       assert.equal(await meteors(),0,'The first minute is quiet');
       await page.clock.runFor(125000);
       const adapted=await read();
-      assert.equal(adapted.seen,250);assert.equal(adapted.stars,first.stars);
+      assert.equal(adapted.seen,adapted.sky);assert.equal(adapted.stars,first.stars);
       // A meteor crosses within the first five minutes of visible time, below lines and stars, and is gone again.
       await page.clock.runFor(125000);
       const crossed=await meteors();
@@ -793,7 +793,7 @@ try{
       // Reduced motion shows the settled sky and no growth.
       await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(500);
       const still=await read();
-      assert.equal(still.breath,'1.0000');assert.equal(still.seen,250);
+      assert.equal(still.breath,'1.0000');assert.equal(still.seen,still.sky);
       const before=await meteors();await page.clock.runFor(700000);
       assert.equal(await meteors(),before,'No meteor with reduced motion');
       assert.deepEqual(errors,[]);
