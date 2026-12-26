@@ -285,7 +285,7 @@ A section below the rail overview lists how the rail changed between recorded sy
 
 Observed at 390 and 1440px with the three records available on 2026-12-20, in day appearance and (1440px) dark appearance, and with a synthetic 60-record history that includes a drop in stations: no page overflow, no page errors, no failed requests, keyboard selection works. Not reviewed: 768px, a record with many changes, forced colours, a screen reader, touch.
 
-## 堆層 — strata (candidate, revision 2)
+## 堆層 — strata (candidate, revision 3)
 
 Adoption basis: the 堆層 script of the vivia. project (`scrapbox.io/vivia/custom-scripts`, `strata.js`) for the layers and the three scales. Revision 2 (2026-12-26, decided by ymgc) replaces its texture and colours: fidelity to the record did not lead to meaning (「現実に則しすぎることでユーザーへの意味的な認知に繋がらない」), and a colour without a meaning has to come from the vivia. palette (「色に意味がないなら、vivia.の色系統で表現した方が良い」). Rules: VDS-WLD-233〜241 (0.28.0, proposed in vivia-design-system PR 11), VDS-COL-001/003/004, VDS-MOT-001/002.
 
@@ -303,7 +303,7 @@ A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down b
 - **Full screen.** The expand/collapse icon at the right of the heading uses the shared `fullscreen.js` (native Fullscreen API first, viewport dialog fallback), as in 星空 and 試読. The mounted view moves: layers, list, scale and selection are kept; the section is fitted again to the new height. Escape and the same icon exit; leaving the tab closes it. Safe-area insets and a 44px control apply; no new token.
 - **Memory.** The scale and the selection are kept in page memory only; nothing is stored or sent.
 - **What it does not show.** Rewrites and deleted pages; the length of the silences (a seam is the same wherever it falls); whether interest changed after a silence (the data does not support it: neighbouring layers are as alike after a long gap as after a short one). The upper layers carry few titles because recent writing has not been cited yet.
-- **Still text buttons.** The three scale buttons remain; replacing them is not part of this revision.
+- **Scale (revision 3, VDS-UIX-006).** Two icons in the heading row, 近づく (+) and 離れる (−), step through 広域 → 標準 (90分) → 細部 (15分); the three text buttons and their label are gone. An icon is disabled at its end. The scale in use is stated in the heading line (`90分あくと次の層`), which is announced politely, and each icon's name says where it leads. 44px targets; no new token. Wheel and pinch are not bound: the section does not scroll and the page must.
 
 Not verified: the published page, the night palette, forced colours, screen readers, touch devices (a one-page layer is about 3px high; the list is the way to reach it), and real-device serif rendering.
 

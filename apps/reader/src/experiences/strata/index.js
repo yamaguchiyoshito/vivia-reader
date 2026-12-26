@@ -34,21 +34,22 @@ const css=`
 .strata-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 10px}
 .strata-head h2{margin:0;font:500 20px/1.4 var(--vv-sans,system-ui)}
 .strata-head p{margin:0;font-size:12px;color:var(--vv-subtle)}
-.strata .strata-full{margin-left:auto;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle);align-self:center}
+.strata .strata-full{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle);align-self:center}
 .strata .strata-full:hover{background:var(--vv-field)}
 .strata-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .strata-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--vv-paper);overflow:hidden;overscroll-behavior:contain}
 .strata-expanded::backdrop{background:var(--vv-paper)}
 .strata.big{display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;margin:0;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-left))}
 .strata.big .strata-grid{flex:1;height:auto;min-height:0}
-.strata-tools,.strata-choices,.strata-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
-.strata-tools{margin-bottom:12px}
+.strata-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .strata small,.strata-gap,.strata-day,.strata-meta,.strata-note{font-size:12px;color:var(--vv-subtle)}
 .strata-note{margin:10px 0 0;line-height:1.7;max-width:76ch}
-.strata-choices{gap:0;flex-wrap:nowrap;max-width:100%;padding:3px;border:1px solid var(--vv-rule);border-radius:7px}
-.strata-choices button{border:none;min-width:0;padding:6px 12px}
-.strata-choices span{margin-left:6px;font-size:12px}
-.strata-choices [aria-pressed=true]{color:var(--vv-paper);background:var(--vv-accent)}
+/* The scale is stepped with two icons, as in 銀河: nearer and further. Which scale it is stands in the heading line. */
+.strata-zoom{margin-left:auto;display:flex;align-self:center}
+.strata .strata-zoom button{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle)}
+.strata .strata-zoom button:hover:not(:disabled){background:var(--vv-field)}
+.strata .strata-zoom button:disabled{opacity:.32;cursor:default}
+.strata-zoom svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .strata-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px);height:clamp(300px,62svh,880px)}
 .strata-grid.wide{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 .strata-port{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scroll-behavior:auto;overflow-anchor:none}
@@ -109,12 +110,11 @@ const css=`
   .strata-head p{order:3;flex-basis:100%}
   .strata-grid,.strata-grid.wide{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
   /* The section takes what is left of the first screen under the heading, so that it is seen whole without scrolling. */
-  .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 372px),560px) minmax(260px,44svh);height:auto}
-  .strata-detail{padding:0;border:0}.strata-tools{gap:5px}.strata-choices{width:100%}
-  .strata-choices button{flex:1;padding:4px 1px}.strata-choices span{display:block;margin:0}
+  .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 300px),560px) minmax(260px,44svh);height:auto}
+  .strata-detail{padding:0;border:0}
 }
 @media(pointer:coarse){
-  .strata-choices button,.strata .strata-pin{min-height:44px}.strata .strata-name .strata-pin{width:44px}
+  .strata .strata-pin{min-height:44px}.strata .strata-name .strata-pin{width:44px}
 }
 @media(forced-colors:active){
   .strata .strata-section-bed a.strata-thought{color:LinkText}
@@ -154,16 +154,15 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   // Full screen moves the mounted view (native Fullscreen API first, viewport dialog otherwise).
   const expanded=make('dialog','strata-expanded'),full=make('button','strata-full');
   expanded.setAttribute('aria-label','堆層の全画面表示');
-  top.append(el('h2','堆層'),total,full);wrap.append(top);
+  const zooms=make('div','strata-zoom');zooms.setAttribute('role','group');zooms.setAttribute('aria-label','堆層の表示スケール');
+  total.setAttribute('aria-live','polite');
+  top.append(el('h2','堆層'),total,zooms,full);wrap.append(top);
   root.replaceChildren(style,wrap,expanded);
-  const summary=(n,isSection=false)=>{total.textContent=(isSection?'いまの考えは、何の上に立っているか · '+n+'回':n+'層')+' · '+pages.length+'ページ'+(isSection?'':' · 作成日時順（日本時間）')+(missing?' · 作成日時不明 '+missing+'件':'')};
+  const summary=(n,isSection=false)=>{total.textContent=(isSection?'いまの考えは、何の上に立っているか · '+n+'回':scale+'分あくと次の層 · '+n+'層')+' · '+pages.length+'ページ'+(isSection?'':' · 作成日時順（日本時間）')+(missing?' · 作成日時不明 '+missing+'件':'')};
   if(!pages.length){summary(0);wrap.append(el('p','作成日時のあるページがありません。'));return}
 
   let scale=groups.has(memory.scale)?memory.scale:SECTION;
   let focus=pages.find(p=>key(p)===memory.focus)||groups.get(scale)[0].pages[0];
-  const tools=make('div','strata-tools'),choices=make('div','strata-choices');
-  choices.setAttribute('role','group');choices.setAttribute('aria-label','堆層の表示スケール');
-  tools.append(el('small','表示スケール'),choices);
   const grid=make('div','strata-grid'),left=make('div','strata-port'),beds=make('div','strata-content');
   const detail=make('section','strata-detail'),head=el('header'),heading=el('h3'),right=make('div','strata-port'),rows=make('ol','strata-content');
   detail.id='vivia-strata-selection';heading.setAttribute('aria-live','polite');
@@ -172,7 +171,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   grid.append(left,detail);
   // What the marks say, in words (VDS-ROL-003): shown with the section, where the marks are.
   const note=make('p','strata-note');
-  wrap.append(tools,grid,note);
+  wrap.append(grid,note);
   const controls=new Map(),bedsByGroup=new Map(),stripes=new Map(),names=new Map(),items=new Map();
   const reduce=view.matchMedia('(prefers-reduced-motion: reduce)');
   const active=()=>owners.get(focus)[scale];
@@ -224,7 +223,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     const layers=groups.get(scale),wide=scale===SECTION,stack=make('div','strata-stack'),ticks=[];
     let lastDay='',lastYear='';
     summary(layers.length,wide);
-    for(const [m,b] of controls)press(b,m===scale);
+
     note.hidden=!wide;grid.classList.toggle('wide',wide);
     unit=sectionFit(left.clientHeight-FOOT,layers.map(g=>g.pages.length));const place=new Map();let offset=0;
     layers.forEach((g,i)=>{
@@ -345,7 +344,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     const y=keep(left,leftAnchor()),r=keep(right,rightAnchor());
     const move=!reduce.matches&&typeof beds.animate==='function';
     const old=move?Array.from(stripes.values(),n=>[n,rect(n)]):[];
-    holdOuterScroll();stop();scale=m;remember();draw();drawRows();
+    holdOuterScroll();stop();scale=m;steps();remember();draw();drawRows();
     align(left,beds,leftAnchor(),y);align(right,rows,rightAnchor(),r);
     if(!move)return;
     const pane=rect(left),tasks=[];
@@ -361,12 +360,22 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     }
     for(const [n,frames] of tasks)effects.push(n.animate(frames,{duration:340,easing:'cubic-bezier(.24,.68,.28,1)'}));
   }
-  for(const [m,label,unit] of scales){
-    const b=make('button','',label);b.append(el('span',unit));
-    b.title=m===SECTION?'標準90分の層を一続きの断面に表示':'前の記事から'+unit+'以上空くと層を分ける';
-    b.onclick=()=>zoom(m);controls.set(m,b);choices.append(b);
+  // Two icons step through the scales: nearer splits the layers finer, further joins them into the section.
+  const order=scales.map(([m])=>m),names3=new Map(scales.map(([m,label,unit])=>[m,label+'（'+unit+'）']));
+  const stepper=(dir,label,path)=>{
+    const b=make('button','');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+    b.onclick=()=>{const next=order[order.indexOf(scale)+dir];if(next!==undefined)zoom(next)};
+    controls.set(dir,{b,label});zooms.append(b);
+  };
+  stepper(1,'近づく','<path d="M12 6v12M6 12h12"/>');stepper(-1,'離れる','<path d="M6 12h12"/>');
+  function steps(){
+    wrap.dataset.scale=String(scale);
+    for(const [dir,{b,label}] of controls){
+      const next=order[order.indexOf(scale)+dir];b.disabled=next===undefined;
+      b.title=next===undefined?label+'（ここまで）':label+'：'+names3.get(next);b.setAttribute('aria-label',b.title);
+    }
   }
-  remember();draw();drawRows();
+  steps();remember();draw();drawRows();
   // The same layers, list, scale and selection in a larger frame: only the anchors are placed again.
   bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(){
     if(!rect(left).height)return;
