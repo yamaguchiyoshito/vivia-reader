@@ -439,15 +439,29 @@ try{
     try{
       const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
       await page.goto(base+'/#strata');await ready(page,entry('strata'));
-      const strata=page.locator('#vivia-strata'),beds=strata.locator('.strata-bed'),rows=strata.locator('.strata-row'),scale=strata.locator('.strata-zoom button'),nearer=scale.nth(0),further=scale.nth(1),at=()=>strata.locator('.strata').getAttribute('data-scale');
+      const strata=page.locator('#vivia-strata'),beds=strata.locator('.strata-bed'),rows=strata.locator('.strata-row'),scale=strata.locator('.strata-zoom button'),at=()=>strata.locator('.strata').getAttribute('data-scale');
       await beds.first().waitFor();
       const count=async()=>({beds:await beds.count(),rows:await rows.count()});
       const section=await count(),pages=Number(/(\d+)ページ/.exec(await strata.locator('.strata-head p').textContent())[1]);
       // The section shows the 90-minute layers as one face and lists every page beside it.
       assert.ok(section.beds>1&&pages>section.beds);assert.equal(section.rows,pages);
-      // The scale is stepped with two icons and no text buttons; at the section there is nothing further out.
-      assert.equal(await scale.count(),2);assert.equal(await at(),'section');assert.equal(await further.isDisabled(),true);
-      assert.equal(await strata.locator('.strata-zoom').textContent(),'');assert.match(await nearer.getAttribute('aria-label'),/近づく.*標準/);
+      // The distance is one core in three parts and no text buttons; the part the view stands at is the pressed one.
+      const stands=()=>scale.evaluateAll(list=>list.map(b=>b.getAttribute('aria-pressed')).join());
+      assert.equal(await scale.count(),3);assert.equal(await at(),'section');assert.equal(await stands(),'true,false,false');
+      assert.equal(await strata.locator('.strata-zoom').textContent(),'');assert.match(await scale.nth(1).getAttribute('aria-label'),/回ごと.*90分/);
+      // The parts touch, so the three read as one core; the place stood at carries a mark besides its tone.
+      assert.equal(await scale.evaluateAll(list=>list.every((b,i)=>!i||Math.abs(b.getBoundingClientRect().left-list[i-1].getBoundingClientRect().right)<1)),true);
+      assert.equal(await scale.first().evaluate(b=>parseFloat(getComputedStyle(b,'::after').borderTopWidth)),2);
+      // On a phone the reading note is closed; ⓘ opens it right under itself, over the section, and a press outside closes it.
+      if(width<700){
+        const info=strata.locator('.strata-info'),note=strata.locator('.strata-note');
+        assert.equal(await note.isVisible(),false);await info.click();assert.equal(await info.getAttribute('aria-expanded'),'true');
+        const [i,n]=[await info.boundingBox(),await note.boundingBox()];
+        assert.ok(n.y>=i.y+i.height-1&&n.y-(i.y+i.height)<12&&n.x+n.width<=width&&n.x>=0,JSON.stringify([i,n]));
+        await page.mouse.click(20,n.y+n.height+60);assert.equal(await note.isVisible(),false);assert.equal(await info.getAttribute('aria-expanded'),'false');
+      }
+      // On a phone the sentence beside the core stays within two lines.
+      if(width<700)assert.ok(await strata.locator('.strata-head p').evaluate(n=>n.getBoundingClientRect().height)<=37);
       assert.equal(await scale.evaluateAll(list=>list.every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),true);
       assert.equal(await strata.locator('.strata-seam').count(),section.beds-1);
       // No drawn texture, no gold and no drifting titles: the section is tone and titles only.
@@ -477,7 +491,9 @@ try{
       const chosen=await rows.nth(3).locator('a').textContent();
       assert.equal(await strata.locator('.strata-name a').textContent(),chosen);
       // 標準: the same layers apart, with the selected layer's pages listed.
-      await nearer.click();const standard=await count();assert.equal(await at(),'90');
+      // Pressing a layer chooses it; pressing the chosen layer again comes nearer.
+      const held=strata.locator('.strata-select[aria-pressed="true"]');
+      await held.evaluate(b=>b.click());assert.equal(await at(),'90');assert.equal(await stands(),'false,true,false');const standard=await count();
       assert.match(await strata.locator('.strata-head p').textContent(),/90分あくと次の層/);
       assert.equal(standard.beds,section.beds);assert.ok(standard.rows>=1&&standard.rows<pages);
       assert.equal(await strata.locator('.strata-gap').count(),section.beds-1);
@@ -502,14 +518,17 @@ try{
       assert.ok(near.times.every(t=>!/^\d{4}\//.test(t)&&!/(\d\d:\d\d) – \1$/.test(t)));
       assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"] + a').textContent(),chosen);
       // 細部: a gap of fifteen minutes starts a new layer, so there are at least as many.
-      await nearer.click();const fine=await count();
-      assert.ok(fine.beds>=standard.beds);assert.equal(await at(),'15');assert.equal(await nearer.isDisabled(),true);
+      await page.waitForTimeout(500);await held.evaluate(b=>b.click());const fine=await count();
+      assert.ok(fine.beds>=standard.beds);assert.equal(await at(),'15');assert.equal(await stands(),'false,false,true');
+      // At the nearest there is nothing nearer: pressing the chosen layer again stays, and the keys step the same way.
+      await held.evaluate(b=>b.click());assert.equal(await at(),'15');
+      await scale.nth(2).focus();await page.keyboard.press('-');assert.equal(await at(),'90');await page.keyboard.press('+');assert.equal(await at(),'15');
       // The scale and the selection are kept across a tab change.
       await page.locator('#link-rail').click();await ready(page,entry('rail'));
       await page.locator('#link-strata').click();await ready(page,entry('strata'));
       assert.equal(await at(),'15');assert.deepEqual(await count(),fine);
-      // Further twice is the section again.
-      await further.click();await further.click();assert.equal(await at(),'section');assert.equal((await count()).beds,section.beds);
+      // Any part of the core is one press away: the section again.
+      await scale.first().click();assert.equal(await at(),'section');assert.equal((await count()).beds,section.beds);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
       console.log('READER_STRATA '+JSON.stringify({width,pages,layers:section.beds,fineLayers:fine.beds,scales:3,selectionKept:true,thoughts:thoughts.length,lanes:lanes.size}));
