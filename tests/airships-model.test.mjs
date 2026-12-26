@@ -46,6 +46,9 @@ test('the fleet takes titles from the shelf, counts what points at a ship and pu
   assert.equal(headline(model),'2隻の船。あとの日に張り替えた板は 3枚。');
   assert.equal(headline(fleetModel({schemaVersion:1,asOf:1,ships:[]},shelf,null,T0)),'あとの日に直したページは、まだありません。');
   assert.equal(dayOf(T0+5*DAY)-dayOf(T0),5);
+  // The ship that flies near has five or more later planks, even when another was mended after it.
+  const many=buildShipPlates([page(1,T0,[line('a',T0+4*DAY)]),page(2,T0,Array.from({length:5},(_,i)=>line('b'+i,T0+2*DAY)))],T0+5*DAY);
+  assert.deepEqual(fleetModel(many,shelf,null,T0+5*DAY).ships.map(s=>s.title),['二','One Ship']);
 });
 test('every line has one plank, in the order of the page, and each row is filled from end to end',()=>{
   const model=fleetModel(JSON.parse(readFileSync('data/ship-plates.json','utf8')),JSON.parse(readFileSync('data/shelf.json','utf8')),null,Date.now()/1000);

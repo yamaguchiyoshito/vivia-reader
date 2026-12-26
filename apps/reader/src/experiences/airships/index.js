@@ -34,7 +34,8 @@ const css=`
 .ships-list button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .ships-list button:focus-visible,.ships-card a:focus-visible,.ships-card button:focus-visible,.ships-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .ships-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
-.ships.narrow .ships-card{left:12px;right:12px;bottom:12px;width:auto;max-height:46%}
+.ships.narrow .ships-card{left:12px;right:12px;bottom:12px;width:auto;max-height:60%}
+.ships.narrow .ships-card q+q{display:none}
 .ships-card[hidden],.ships-legend[hidden]{display:none}
 .ships-card time,.ships-card small{display:block;font-size:12px;line-height:1.6;color:#46614C;font-variant-numeric:tabular-nums}
 .ships-card b{display:block;margin:2px 0;font:500 18px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
@@ -67,7 +68,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   const {ships}=model;
   const asOf=model.asOf?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'}).format(new Date(model.asOf*1000)):null;
   legend.replaceChildren(...[
-    ['船','書いた日より、あとの日に手を入れたページです。手前の一隻は、いちばん最近に直した船。航路の並びも直した順です。'],
+    ['船','書いた日より、あとの日に手を入れたページです。手前の一隻は、張り替えた板が5枚以上ある船のうち、いちばん最近に直した船。航路は直した順に並びます。'],
     ['板','船体の板の一枚が、ページの一行です。板の長さは行の長さ。'],
     ['白い板','あとの日に書いたか、直した行です。新しいほど白く、古びると船体の色に近づきます。いつ書き足したかと、いつ直したかは区別できません。'],
     ['船の形','長さは文字の量、翼は一行の長さ、気嚢の房は見出し、発動機と丸窓は画像、支柱は字下げの深さ、張り線は指されている数、積荷は引用した行です。'],

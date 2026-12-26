@@ -4,7 +4,7 @@
 // A plank is one line of the page; a pale plank is a line written or changed on a later day than
 // the page. This module is pure: the stored index, the fleet, the planking and the shapes.
 
-export const SCHEMA=1;
+export const SCHEMA=1,LEAD=5;
 const JST=9*3600;
 export const dayOf=seconds=>Math.floor((seconds+JST)/86400);
 export function rng(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -76,6 +76,10 @@ export function fleetModel(data,shelf,railway,now){
       mean:text.reduce((a,p)=>a+p.chars,0)/Math.max(1,text.length),lines:later.filter(p=>p.text).slice(0,2).map(p=>p.text)});
   }
   ships.sort((a,b)=>a.last-b.last||b.later-a.later||(a.id<b.id?-1:1));
+  // The ship that flies near is the one mended last among those with five or more later planks,
+  // so that the first picture shows what the view is about. The rest keep their order.
+  const lead=ships.findIndex(ship=>ship.later>=LEAD);
+  if(lead>0)ships.unshift(...ships.splice(lead,1));
   return {asOf:data?.asOf??null,ships,planks:ships.reduce((a,s)=>a+s.later,0),town:Math.max(0,books.size-ships.length)};
 }
 export const headline=model=>model.ships.length?model.ships.length+'隻の船。あとの日に張り替えた板は '+model.planks+'枚。':'あとの日に直したページは、まだありません。';
@@ -195,7 +199,7 @@ export function shipMesh(ship,detail=1){
     m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=(u-.5)*L;return t?[x,h.keel+h.dead,side*h.hb*.74]:[x,h.keel,0]},{col:mix(paint,INK.forest,.45)});
     m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=(u-.5)*L,w=h.hb*(.74+.26*Math.sin(Math.PI*.7));return t?[x,h.sheer+h.hb*.22,0]:[x,h.sheer,side*w]},{col:hex('#8D9686')});
   }
-  {const h=section(S,.48);m.box([(.48-.5)*L,h.keel+D*.02,0],[.08,D*.12,h.hb*1.7],INK.dark)}
+  {const h=section(S,.48);m.box([(.48-.5)*L,h.keel+h.dead*.5+D*.03,0],[.1,D*.1,h.hb*1.3],mix(paint,INK.forest,.6))}
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [(u-.5)*L,h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
   const cloth={col:INK.cloth,surface:2,glow:.42};
   // The wing: cloth over ribs, longer where the lines of the page are longer.
@@ -209,7 +213,7 @@ export function shipMesh(ship,detail=1){
   // Struts stop at a fitting under the wing; a deeper indent means more of them.
   for(let k=0;k<S.struts;k++)for(const side of [1,-1]){
     const z=span*(.16+.5*k/Math.max(1,S.struts-1)),top=onWing((k%2?-.3:.3)*chord,side*z,-.1);
-    m.rod(at(uw+.06-.12*(k%2),side*.96),top,.055);if(hi)m.ball(top,.11,INK.iron);
+    const foot=at(uw+.06-.12*(k%2),side*.9);m.rod(foot,top,.055);if(hi){m.ball(top,.11,INK.iron);m.ball(foot,.12,INK.iron)}
   }
   // Bracing wires: one for each page that points at this one (at most eight).
   if(detail)for(let k=0;k<S.wires;k++){
@@ -269,16 +273,17 @@ export function shipMesh(ship,detail=1){
     // Round windows: lit when the page was mended today or yesterday.
     if(hi||ship.lit)for(const side of [1,-1])for(const u of [.2,.25,.3]){
       const h=section(S,u),w=h.hb*(.74+.26*Math.sin(Math.PI*.7)),C=[(u-.5)*L,h.sheer+hh*rise(u)*.5,side*(w*(1-.05*rise(u))+.06)];
-      m.turned(add(C,[0,0,-side*.08]),add(C,[0,0,side*.05]),q=>.2*(1-q*.25),ship.lit?INK.ivory:INK.forest,{nu:2,nv:10,surface:ship.lit?5:0});
+      m.turned(add(C,[0,0,-side*.08]),add(C,[0,0,side*.03]),q=>.23,mix(wall,INK.forest,.45),{nu:1,nv:12});
+      m.turned(add(C,[0,0,-side*.08]),add(C,[0,0,side*.045]),q=>.15*(1-q*.2),ship.lit?[.6,.585,.5]:INK.forest,{nu:2,nv:12,surface:ship.lit?5:0});
     }
-    chimney=at(.2,.4,hh+1.2);m.rod(at(.2,.4,hh*.8),chimney,.07,INK.dark);
+    chimney=at(.2,.4,hh+.75);m.rod(at(.2,.4,hh*.2),chimney,.075,mix(paint,INK.forest,.5),6);
     if(hi)for(const side of [1,-1]){
       const rail=Array.from({length:7},(_,q)=>at(.42+.14*q/6,side*.97,.7));
       m.path(rail,.04,INK.spar);for(let q=0;q<7;q+=2)m.rod(at(.42+.14*q/6,side*.97,0),rail[q],.035);
     }
   }
   if(L>12){const x=at(.5,0,0)[0]-L*.04,mast=[x,top+1.6,0];
-    m.rod([x,top-.4,0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
+    m.rod([x,bag?top-.4:wc[1]+wingY(0,0),0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
     m.sheet(1,1,(s,t)=>[x-.05-s*1.4,top+1.4+t*.3,0],{col:INK.sage});
   }
   // An open cockpit forward and its screen.
@@ -296,8 +301,9 @@ export function shipMesh(ship,detail=1){
   let lamp=null;
   if(ship.lit&&detail){
     const foot=at(.47,.72,-.25);
-    m.turned(add(foot,[0,.12,0]),add(foot,[0,1.42,0]),q=>.15*Math.pow(Math.sin(Math.PI*clamp(q,.04,.96)),.4),INK.panel,{squash:[1,1.5]});
-    m.ball(add(foot,[.02,1.6,0]),.115,hex('#9AA890'));m.rod(add(foot,[.05,1.25,.2]),add(foot,[.4,1.05,.3]),.045,INK.panel);
+    // A small rounded shadow of a person, not a likeness.
+    m.turned(add(foot,[0,.05,0]),add(foot,[0,1.05,0]),q=>.13*Math.pow(Math.sin(Math.PI*clamp(q,.04,.96)),.45),INK.panel,{nu:8,nv:10,squash:[1,1.4]});
+    m.turned(add(foot,[.01,1.02,0]),add(foot,[.01,1.2,0]),q=>.09*Math.sin(Math.PI*clamp(q,.05,.95)),INK.panel,{nu:8,nv:10});
     lamp=at(.45,0,1.2);m.ball(lamp,.13,[1,.965,.86],{surface:5});
     const a=at(.44,.5,.4),b=add(a,[L*.12,1.1,0]);m.sag(a,b,.35,.018);
     const linen=[INK.ivory,INK.sage,hex('#D9D4C3'),INK.aline];
