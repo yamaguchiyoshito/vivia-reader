@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SECTION,articleFacts,previewFacts,linkIndex,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionUnit,SECTION_UNITS,SEAM,
+import {SECTION,articleFacts,previewFacts,linkIndex,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,SECTION_FIT,SEAM,
   groupStrata,anchorPlan,validStrata,strataRecords} from '../apps/reader/src/experiences/strata/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -65,13 +65,14 @@ test('a layer has a word only when its titles repeat it and it belongs to that l
   assert.equal(layerWords(spread.groups.get(SECTION),spread.pages).size,0);
 });
 test('display scales are bounded and monotonic',()=>{
-  assert.equal(sectionHeight(1),3+SECTION_UNITS.max);assert.ok(sectionHeight(100)>sectionHeight(10));
-  assert.equal(sectionHeight(4,1.5),6);
-  // The section is fitted to its room between a legible floor and a ceiling.
-  const counts=[1,4,9],fit=sectionUnit(25,counts);
-  assert.ok(Math.abs(counts.reduce((sum,n)=>sum+sectionHeight(n,fit),0)+SEAM*2-25)<1e-9);
-  assert.equal(sectionUnit(10,counts),SECTION_UNITS.min);assert.equal(sectionUnit(1e6,counts),SECTION_UNITS.max);
-  assert.equal(sectionUnit(0,counts),SECTION_UNITS.max);
+  assert.equal(sectionHeight(1),5.6);assert.ok(sectionHeight(100)>sectionHeight(10));
+  assert.equal(sectionHeight(4,.5),4.1);
+  // The section is fitted to its room: everything shrinks together down to a floor, and never grows.
+  const counts=[1,4,9],full=counts.reduce((sum,n)=>sum+sectionHeight(n),0)+SEAM*2,fit=sectionFit(full/2,counts);
+  assert.ok(Math.abs(fit-.5)<1e-9);
+  assert.ok(Math.abs(counts.reduce((sum,n)=>sum+sectionHeight(n,fit),0)+SEAM*fit*2-full/2)<1e-9);
+  assert.equal(sectionFit(1,counts),SECTION_FIT.min);assert.equal(sectionFit(1e6,counts),SECTION_FIT.max);
+  assert.equal(sectionFit(0,counts),SECTION_FIT.max);
   assert.equal(layerTone(0),4);assert.equal(layerTone(1),58);assert.equal(layerTone(9),58);assert.ok(layerTone(.5)>layerTone(.2));
   assert.equal(stratumDepth(4,0),.875);assert.equal(stratumDepth(4,3),.125);
   const up=anchorPlan(-12.4,100);assert.deepEqual([up.before,up.after,up.scroll],[12,0,0]);assert.ok(Math.abs(up.fraction-.4)<1e-9);

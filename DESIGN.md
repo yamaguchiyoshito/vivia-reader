@@ -296,7 +296,7 @@ A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down b
 - **Colour (VDS-COL-001).** One hue from existing tokens: `--vv-rule` mixed into `--vv-paper`, from 4% to 58%. Darkness means one thing — how much later layers stand on this one, `log1p(count) / log1p(max)` — and nothing else has a colour. The mineral hues and the foil are gone; gold stays reserved for candidates. Measured on the day palette: ink on the darkest layer 6.16:1, on the palest 10.33:1; the palest echoed title on the darkest layer 4.84:1. The night palette was not measured.
 - **Returning thoughts.** The four pages used by the most later layers (at least two) each keep one lane. The title is heavy (15px/600) in the layer where it was written and light (12px) in every later layer that used it, paler the further up; the eye joins them, so no line is drawn. An echo that would sit within 24px of the one below is left out; the list has every page. On narrow screens three lanes are shown.
 - **Words at the edge.** A layer gets a word in the left gutter only when its titles repeat it: at least three titles and 15% of the layer, and at least 40% of all titles with that word. This is a repeated word, not a judgement of theme, and the note under the section says so. The gutter otherwise carries only いま and はじまり; dates stay in the list, the tooltips and the two finer scales.
-- **Height.** The section is fitted to its frame so that it is read at once: a layer is `3 + u·√pages` px with `u` between 1.2 and 2.6, and a seam is 2px, a gradient between the two neighbouring tones. Thickness is roughly the amount written, never time; the note says so. Page counts appear only on hover or focus.
+- **Height.** The section is fitted to its frame so that いま and はじまり are seen together at every width: a layer is `fit · (3 + 2.6·√pages)` px and a seam `fit · 2` px, a gradient between the two neighbouring tones, with `fit` between 0.3 and 1. The section does not scroll; 10px are kept under the oldest layer so its title is not cut. Thickness is roughly the amount written, never time; the note says so. Page counts appear only on hover or focus.
 - **No chart vocabulary.** No rules, dots, ticks, bars or legends inside the section; no texture; no drifting titles.
 - **Motion (VDS-MOT-001/002).** Changing the scale moves the existing bands to their new place in 340 ms as an aid to understanding. Nothing else moves.
 - **Links.** A reviewed article opens in 試読 (`#shidoku/<id>`); every other page opens its public Cosense page in a new tab, marked `↗`.
@@ -305,7 +305,7 @@ A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down b
 - **What it does not show.** Rewrites and deleted pages; the length of the silences (a seam is the same wherever it falls); whether interest changed after a silence (the data does not support it: neighbouring layers are as alike after a long gap as after a short one). The upper layers carry few titles because recent writing has not been cited yet.
 - **Still text buttons.** The three scale buttons remain; replacing them is not part of this revision.
 
-Not verified: the published page, the night palette, forced colours, screen readers, touch devices (a one-page layer is 4–6px high; the list is the way to reach it), and real-device serif rendering.
+Not verified: the published page, the night palette, forced colours, screen readers, touch devices (a one-page layer is about 3px high; the list is the way to reach it), and real-device serif rendering.
 
 ## 図鑑 — zukan (candidate)
 

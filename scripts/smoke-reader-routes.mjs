@@ -404,6 +404,10 @@ try{
       // The layers are one hue; the darkest and the palest differ.
       const tones=await beds.evaluateAll(list=>list.map(n=>parseFloat(n.style.getPropertyValue('--tone'))));
       assert.ok(tones.every(t=>t>=4&&t<=58)&&Math.max(...tones)===58&&Math.min(...tones)===4);
+      // いま and はじまり are seen together: the section does not scroll, and the oldest layer is inside the frame.
+      assert.equal(await strata.locator('.strata-port').first().evaluate(n=>n.scrollHeight<=n.clientHeight+1),true);
+      const frame=await strata.locator('.strata-port').first().boundingBox(),oldest=await beds.last().boundingBox();
+      assert.ok(oldest.y+oldest.height<=frame.y+frame.height+1&&frame.y+frame.height<=(await page.evaluate(()=>innerHeight))+1);
       // A thought later sittings came back to: one heavy title where it was written, lighter ones above it, in one lane.
       const thoughts=await strata.locator('.strata-thought').evaluateAll(list=>list.filter(a=>a.getClientRects().length).map(a=>({lane:a.dataset.lane,origin:a.classList.contains('origin'),
         top:a.getBoundingClientRect().top,title:a.textContent,href:a.href})));

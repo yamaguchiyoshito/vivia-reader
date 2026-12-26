@@ -4,7 +4,7 @@
 // Ported from the vivia. project script (scrapbox.io/vivia/custom-scripts, strata.js).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {SECTION,SEAM,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionUnit,groupStrata,anchorPlan} from './model.js?v=strata2';
+import {SECTION,SEAM,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,groupStrata,anchorPlan} from './model.js?v=strata2';
 
 const scales=[[SECTION,'広域','断面'],[90,'標準','90分'],[15,'細部','15分']];
 const key=p=>p.id||p.title;
@@ -78,6 +78,7 @@ const css=`
 .strata-day{padding:6px}
 .strata{--axis:76px}
 .strata-stack{position:relative;margin-left:var(--axis)}
+.strata-grid.wide .strata-stack{padding-bottom:9px}
 .strata-axis-mark{position:absolute;left:calc(0px - var(--axis));width:var(--axis);pointer-events:none;display:flex;justify-content:flex-end;align-items:flex-start;gap:5px;padding-right:2px;color:var(--vv-subtle);z-index:2}
 .strata-axis-mark::after{content:'';width:7px;flex:none;border-top:1px solid var(--vv-rule)}
 .strata-axis-mark time{font:12px/1.2 var(--vv-sans,system-ui);font-variant-numeric:tabular-nums;text-align:right;transform:translateY(-1px);white-space:nowrap}
@@ -96,18 +97,19 @@ const css=`
 .strata-section-bed:has(.strata-select[aria-pressed=true]) .strata-labels:before{content:'';position:absolute;left:-13px;top:50%;transform:translateY(-50%);width:2px;height:14px;background:var(--vv-ink)}
 .strata{--lane-gap:24%;--lane-first:4%;--lane-width:22%}
 .strata .strata-section-bed a.strata-thought{position:absolute;z-index:3;left:calc(var(--lane-first) + var(--lane) * var(--lane-gap));max-width:var(--lane-width);top:var(--depth,50%);transform:translateY(-50%);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 12px/1.5 var(--vv-serif,serif);color:color-mix(in srgb,var(--vv-ink) var(--near,100%),var(--vv-subtle));text-decoration:none;padding:0;margin:0}
-.strata .strata-section-bed a.strata-thought.origin{font-weight:600;font-size:15px;color:var(--vv-ink)}
+.strata .strata-section-bed a.strata-thought.origin{font-weight:600;font-size:15px;color:var(--vv-ink);top:min(var(--depth,50%),calc(100% - 3px))}
 .strata .strata-thought:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 .strata-axis-mark.word{align-items:center;transform:translateY(-50%);font:11px/1.2 var(--vv-sans,system-ui);white-space:nowrap}
 .strata-axis-mark.edge{font:13px/1.2 var(--vv-serif,serif)}.strata-axis-mark.edge::after{display:none}
 .strata-axis-mark.edge.end{top:auto;bottom:0;align-items:flex-end}
 .strata-seam{height:var(--seam);background:linear-gradient(color-mix(in srgb,var(--vv-rule) var(--above),var(--vv-paper)),color-mix(in srgb,var(--vv-rule) var(--below),var(--vv-paper)));position:relative}
 @media(max-width:700px){
-  .strata{--axis:56px;--lane-gap:32%;--lane-first:3%;--lane-width:29%}.strata-axis-mark{gap:2px}.strata-axis-mark time,.strata-axis-mark.word{font-size:11px}
+  .strata{--axis:64px;--lane-gap:32%;--lane-first:3%;--lane-width:29%}.strata-axis-mark{gap:2px}.strata-axis-mark time{font-size:11px}.strata-axis-mark.word{font-size:10px}
   .strata .strata-section-bed a.strata-thought[data-lane='3']{display:none}
   .strata-head p{order:3;flex-basis:100%}
   .strata-grid,.strata-grid.wide{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
-  .strata-grid.wide{grid-template-rows:1.6fr 1fr;height:max(420px,74svh)}
+  /* The section takes what is left of the first screen under the heading, so that it is seen whole without scrolling. */
+  .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 372px),560px) minmax(260px,44svh);height:auto}
   .strata-detail{padding:0;border:0}.strata-tools{gap:5px}.strata-choices{width:100%}
   .strata-choices button{flex:1;padding:4px 1px}.strata-choices span{display:block;margin:0}
 }
@@ -186,7 +188,8 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     const room=Math.max(0,outer.scrollHeight-outer.scrollTop-outer.clientHeight);
     wrap.style.minHeight=Math.ceil(Math.max(0,rect(wrap).height-room))+'px';
   }
-  let unit=0;
+  // Room kept under the oldest layer, so that a title written there is not cut by the frame.
+  const FOOT=10;let unit=0;
   function remember(){memory.scale=scale;memory.focus=key(focus)}
   // Interrupt an in-flight zoom from the actual interpolated band positions.
   let effects=[];
@@ -223,7 +226,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     summary(layers.length,wide);
     for(const [m,b] of controls)press(b,m===scale);
     note.hidden=!wide;grid.classList.toggle('wide',wide);
-    unit=sectionUnit(left.clientHeight,layers.map(g=>g.pages.length));const place=new Map();let offset=0;
+    unit=sectionFit(left.clientHeight-FOOT,layers.map(g=>g.pages.length));const place=new Map();let offset=0;
     layers.forEach((g,i)=>{
       const first=g.pages[0],last=g.pages.at(-1),bed=make('div',wide?'strata-bed strata-section-bed':'strata-bed');
       const bg=make('div','strata-stripes'),meta=make('div','strata-meta'),box=make('div','strata-labels');
@@ -244,7 +247,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
         bg.append(n);
       }
       const tone=layerTone(stand.weight(g)),high=sectionHeight(g.pages.length,unit);
-      bed.style.setProperty('--tone',tone.toFixed(2)+'%');place.set(g,{top:offset,height:high,tone});offset+=high+SEAM;
+      bed.style.setProperty('--tone',tone.toFixed(2)+'%');place.set(g,{top:offset,height:high,tone});offset+=high+SEAM*unit;
       bed.style.setProperty(wide?'--height':'--thickness',(wide?high:Math.round(44+12*Math.log2(g.pages.length)))+'px');
       bed.append(bg,b,meta,box);bedsByGroup.set(g,{bed,button:b,box});labels(g);stack.append(bed);
       // The date axis does not cut a session, even if it crosses midnight.
@@ -266,7 +269,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
       }
       if(older){
         if(wide){
-          const seam=make('div','strata-seam');seam.style.setProperty('--seam',SEAM+'px');
+          const seam=make('div','strata-seam');seam.style.setProperty('--seam',(SEAM*unit).toFixed(2)+'px');
           seam.style.setProperty('--above',tone.toFixed(2)+'%');seam.style.setProperty('--below',layerTone(stand.weight(older)).toFixed(2)+'%');
           seam.title='作成間隔 '+interval(gap);seam.setAttribute('role','img');seam.setAttribute('aria-label',seam.title);
           stack.append(seam);
@@ -373,7 +376,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   // The section is drawn to the height it has; a new height (first showing, resize, full screen) draws it again.
   function refit(){
     if(scale!==SECTION||!left.clientHeight)return false;
-    if(Math.abs(sectionUnit(left.clientHeight,groups.get(SECTION).map(g=>g.pages.length))-unit)<.01)return false;
+    if(Math.abs(sectionFit(left.clientHeight-FOOT,groups.get(SECTION).map(g=>g.pages.length))-unit)<.002)return false;
     draw();return true;
   }
   const place=()=>{refit();align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null)};

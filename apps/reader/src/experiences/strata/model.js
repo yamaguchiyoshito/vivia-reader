@@ -134,16 +134,16 @@ export function layerWords(layers,pages){
 export const SEAM=2;
 export const stratumDepth=(count,i)=>(count-i-.5)/count;
 // This is a display scale, not an additional temporal partition.
-// The section is fitted to the height it is given, so that what a layer stands on is seen together:
-// a layer is 3px plus `unit` px per square root of its pages. The unit keeps titles legible at its floor.
-export const SECTION_UNITS=Object.freeze({min:1.2,max:2.6});
-export function sectionHeight(count,unit=SECTION_UNITS.max){return 3+unit*Math.sqrt(Math.max(1,count))}
-export function sectionUnit(room,counts,seam=SEAM){
-  const roots=counts.reduce((sum,n)=>sum+Math.sqrt(Math.max(1,n)),0);
-  if(!(room>0)||!roots)return SECTION_UNITS.max;
-  return Math.min(SECTION_UNITS.max,Math.max(SECTION_UNITS.min,(room-3*counts.length-seam*(counts.length-1))/roots));
+// The section is fitted to the height it is given, so that いま and はじまり are seen together: a layer is
+// `fit · (3 + 2.6·√pages)` px and a seam `fit · SEAM`, where fit is at most 1 and at least a floor that
+// keeps a one-page layer visible.
+export const SECTION_FIT=Object.freeze({min:.3,max:1});
+export function sectionHeight(count,fit=1){return fit*(3+2.6*Math.sqrt(Math.max(1,count)))}
+export function sectionFit(room,counts,seam=SEAM){
+  const full=counts.reduce((sum,n)=>sum+sectionHeight(n),0)+seam*Math.max(0,counts.length-1);
+  if(!(room>0)||!full)return SECTION_FIT.max;
+  return Math.min(SECTION_FIT.max,Math.max(SECTION_FIT.min,room/full));
 }
-// A new layer starts when the gap to the previous page reaches 90 minutes (or 15 at the fine scale).
 export function groupStrata(input){
   const pages=input.filter(p=>Number.isFinite(p.created)&&p.created>0)
     .sort((a,b)=>a.created-b.created||a.title.localeCompare(b.title,'ja'));
