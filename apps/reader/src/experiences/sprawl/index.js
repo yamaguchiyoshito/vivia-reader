@@ -148,7 +148,9 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf,wornWall){
     }
     if(eye[2]>b.z1){   // a roof is seen only from above
       const top=b.q.map(p=>proj(p[0],p[1],b.z1));
-      if(top.every(Boolean))fill(top,tone((b.kind==='s'?PAPER:mix(ROOF,DARK,owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base))?.45:owner?.2:sunk)).map(v=>v*(.75+.25*shade)),owner?distance*.6:distance,keep));
+      // Come to a floor, the roofs under it lie as dark as its wall: the wall and its window are what is looked at.
+      if(front&&b.z1<=front.floor+.05&&Math.hypot(b.x-front.x,b.y-front.y)<plan.far+front.wide+6){if(top.every(Boolean))fill(top,tone(mix(DARK,WALL,.16),distance,keep))}
+      else if(top.every(Boolean))fill(top,tone((b.kind==='s'?PAPER:mix(ROOF,DARK,owner&&(owner.index===chosen||(chosen===null&&owner.index===state.base))?.45:owner?.2:sunk)).map(v=>v*(.75+.25*shade)),owner?distance*.6:distance,keep));
     }else{   // from below, the underside: dark
       const under=b.q.map(p=>proj(p[0],p[1],b.z0));
       if(b.z0>eye[2]&&under.every(Boolean))fill(under,tone(mix(DARK,WALL,.12),distance,keep));
@@ -193,13 +195,15 @@ function drawCity(g,W,H,layout,model,state,sheet,titleOf,wornWall){
   things.sort((a,b)=>b[0]-a[0]);
   const others=chosen===null?1:back,mineAt=chosen===null?null:layout.towers[chosen];
   const between=t=>{if(!mineAt)return false;const ax=mineAt.x-eye[0],ay=mineAt.y-eye[1],l=Math.hypot(ax,ay),tx=t.x-eye[0],ty=t.y-eye[1],along=(tx*ax+ty*ay)/l,off=Math.abs(tx*ay-ty*ax)/l;return along>0&&along<l-2&&off<CELLS+along*.22};
+  const foot=layout.towers[state.base],inFront=t=>{if(!foot)return false;const ax=foot.x-eye[0],ay=foot.y-eye[1],l=Math.hypot(ax,ay)||1,tx=t.x-eye[0],ty=t.y-eye[1],along=(tx*ax+ty*ay)/l;return along>0&&along<l&&Math.abs(tx*ay-ty*ax)/l<CELLS*.9};
   for(const [far,kind,thing] of things){
     const distance=Math.sqrt(far+(eye[2]*.6)**2);
     if(kind===3){drawWire(thing,chosen!==null&&thing.floor&&thing.pair.includes(chosen)?Math.max(others,.8):others);continue}   // the wires from the chosen word's own floors stay
     if(kind===2){if(distance>15)drawPole(thing,distance,others);continue}   // a pole right at the eye is not drawn
     const mine=kind===0&&thing.index===chosen,keep=mine?1:others;
     if(kind===0&&!mine&&between(thing))continue;
-    if(kind===1&&chosen!==null&&back<.6&&far<18*18)continue;   // nor the roofs right under the eye   // a tower standing between the eye and the chosen word is not drawn
+    if(kind===1&&far<(chosen!==null&&back<.6?18*18:13*13))continue;
+    if((kind===1||(kind===0&&thing!==foot))&&chosen===null&&far<30*30&&inFront(thing))continue;   // nor the few houses that stand before the foot of the tower looked at   // nor the roofs right under the eye   // a tower standing between the eye and the chosen word is not drawn
     let order=thing.boxes.length>1?[...thing.boxes].sort((a,b)=>d2(b.x,b.y)-d2(a.x,a.y)||a.z0-b.z0):thing.boxes;
     // The floor the eye has come to goes last: the roof of the floor under it must not lie over its wall.
     if(plan&&order.includes(plan.box)){const i=order.indexOf(plan.box);if(order===thing.boxes)order=[...order];order.push(...order.splice(i,1))}
