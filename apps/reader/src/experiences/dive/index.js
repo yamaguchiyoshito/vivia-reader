@@ -1,6 +1,6 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt} from './model.js?v=dive1';
+import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt,leafWidth} from './model.js?v=dive1';
 import {createWater,createFlatWater} from './water.js?v=dive1';
 
 const styles=`
@@ -18,7 +18,7 @@ const styles=`
 .up:focus-visible{outline-offset:-6px}
 .hint{position:absolute;left:28px;bottom:22px;right:120px;z-index:3;margin:0;color:#dce4d4;font:13.5px/1.6 var(--sans);opacity:.86;pointer-events:none;transition:opacity 1.2s}
 .hint.quiet{opacity:0}
-.source{position:absolute;right:20px;bottom:10px;z-index:4;min-height:44px;display:inline-flex;align-items:center;padding:0 8px;color:#dce4d4;font:13px/1.6 var(--sans);text-underline-offset:4px}
+.source{position:absolute;right:14px;bottom:8px;z-index:4;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#dce4d4;opacity:.78}.source:hover,.source:focus-visible{opacity:1}.source svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .still{position:absolute;z-index:2;left:50%;top:26%;bottom:16%;transform:translateX(-50%);width:min(86%,36em);margin:0;padding:0;list-style:none;display:grid;align-content:space-evenly;gap:12px;overflow:auto;color:#f6f9f3;font:500 clamp(15.5px,1.4vw,20px)/1.65 var(--serif);text-align:center}
 .next{position:absolute;z-index:4;left:50%;bottom:54px;transform:translateX(-50%);min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#f5f5ed24;color:#f1f5ee;font:13px/1 var(--sans);cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -32,7 +32,7 @@ const markup=`<div class="lake" id="lake"><h2 class="sr">水底</h2>
 <ol class="still" id="still" hidden></ol>
 <button class="next" id="next" type="button" hidden>次の文へ</button>
 <section class="sr" id="text" aria-live="polite"><h3 id="article"></h3><ol id="lines"></ol></section>
-<p class="hint" id="hint"></p><a class="source" id="source" hidden>元の記事</a></div>`;
+<p class="hint" id="hint"></p><a class="source" id="source" aria-label="元の記事を開く" title="元の記事を開く" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6H6v12h12v-4M13 5h6v6M19 5l-8 8"/></svg></a></div>`;
 const HINT={surface:'題名を押すと、その一本の中に落ちる。',under:'水に触れると泡が立つ。文はほどけて光へ昇る。光を押すと水面へ。',still:'文は順に入れ替わる。上の光を押すと水面へ。'};
 const SLOTS={wide:[[.27,.3],[.67,.23],[.5,.52],[.23,.72],[.75,.74]],narrow:[[.38,.2],[.6,.36],[.5,.52],[.36,.68],[.62,.83]]};
 
@@ -193,43 +193,65 @@ export function mountDive(panel,library,signal,lifecycle){
     const sp=sprites.find(s=>s.p>=b.sz)??sprites.at(-1),d=sp.o.width*(b.sz/sp.p)/2,fl=clamp((b.sz-3)/12)*.3,q=fl*.5*Math.sin(T*11+b.wob);
     ctx.globalAlpha=.9;ctx.rotate(.25*Math.sin(T*(9-b.sz*.35)+b.wob));ctx.scale(1+fl+q,1-fl*.6-q);ctx.drawImage(sp.o,-d/2,-d/2,d,d);
   }
-  // waterweed: tufts of tape grass at the edges of sight, close to the eye, so only part of each is seen.
-  // The leaves are thin enough to let light through: dark against the dark, green where the light stands behind them.
+  // waterweed: tape grass in three distances. Near the eye one or two leaves pass as blurred shadow; in the middle the tufts
+  // are seen leaf by leaf; far off a patch dissolves into the colour of the water. Roots are below the frame.
   function growWeeds(){
     const r=mulberry(31),tuft=o=>createTuft(r,o);
-    ribbons=narrow?[...tuft({x:W*.0,y:H+50,leaves:6,length:H*.56,width:13,spread:.4,lean:-.12,layer:0}),...tuft({x:W*1.0,y:H+24,leaves:5,length:H*.42,width:7,spread:.4,lean:.1,layer:1})]
-      :[...tuft({x:W*.06,y:H+70,leaves:9,length:H*.95,width:19,spread:.5,lean:-.06,layer:0}),...tuft({x:W*.13,y:H+40,leaves:5,length:H*.5,width:9,spread:.45,lean:.04,layer:1}),
-        ...tuft({x:W*.93,y:H+36,leaves:8,length:H*.66,width:10,spread:.5,lean:.06,layer:1}),...tuft({x:W*.8,y:H+8,leaves:6,length:H*.26,width:4,spread:.5,lean:0,layer:2})];
-    for(let i=0;i<200;i++)for(const b of ribbons)stepBlade(b,still,1/60); // let them find how they stand in quiet water
+    ribbons=narrow?[...tuft({x:W*1.06,y:H+90,leaves:1,length:H*1.1,width:40,spread:.05,lean:-.45,layer:0,curl:.9}),
+        ...tuft({x:W*.08,y:H+40,leaves:12,length:H*.95,width:8,spread:.3,lean:.02,layer:1}),...tuft({x:W*.7,y:H+30,leaves:9,length:H*.7,width:7,spread:.3,lean:-.1,layer:1}),
+        ...tuft({x:W*.4,y:H+6,leaves:9,length:H*.2,width:2.2,spread:.4,layer:2}),...tuft({x:W*.62,y:H+6,leaves:7,length:H*.16,width:2,spread:.4,layer:2})]
+      :[...tuft({x:-W*.06,y:H+140,leaves:1,length:H*1.5,width:84,spread:.08,lean:-.1,layer:0,curl:.3}),...tuft({x:W*.97,y:H+120,leaves:1,length:H*1.2,width:66,spread:.08,lean:-.05,layer:0,curl:.3}),
+        ...tuft({x:W*.13,y:H+50,leaves:18,length:H*1.2,width:12,spread:.3,lean:.02,layer:1}),...tuft({x:W*.23,y:H+36,leaves:9,length:H*.62,width:9,spread:.34,lean:0,layer:1}),
+        ...tuft({x:W*.76,y:H+44,leaves:15,length:H*.95,width:11,spread:.3,lean:-.12,layer:1}),...tuft({x:W*.86,y:H+30,leaves:8,length:H*.6,width:8.5,spread:.3,lean:-.2,layer:1}),
+        ...tuft({x:W*.34,y:H+8,leaves:12,length:H*.24,width:2.6,spread:.4,layer:2}),...tuft({x:W*.47,y:H+8,leaves:9,length:H*.17,width:2.2,spread:.4,layer:2}),
+        ...tuft({x:W*.63,y:H+8,leaves:13,length:H*.26,width:2.6,spread:.4,layer:2}),...tuft({x:W*.71,y:H+8,leaves:8,length:H*.18,width:2.2,spread:.4,layer:2})];
+    for(let i=0;i<240;i++)for(const b of ribbons)stepBlade(b,quiet,1/30); // let them find how they lie in the lake's own drift
   }
-  const still=(x,y,out)=>{out[0]=0;out[1]=0;return out};
+  const quiet=(x,y,out)=>{out[0]=swellAt(x,0,W,(H-y)/H);out[1]=0;return out};
   function flowAt(x,y,out){
     if(state==='under'){velocityAt(vortices,x,y,T,Y0,out);out[0]*=.6;out[1]*=.6}else{out[0]=0;out[1]=0}
     out[0]+=swellAt(x,clock,W,(H-y)/H);return out;
   }
+  // the outline of one leaf: the chain of joints smoothed, with the width a ribbon shows as it twists
+  const SUB=3,edgeL=[],edgeR=[];
+  function outline(b,scale){
+    const n=b.th.length,m=n*SUB;edgeL.length=0;edgeR.length=0;
+    for(let i=0;i<=m;i++){
+      const s=i/m,f=s*n,j=Math.min(n-1,Math.floor(f)),u=f-j,x0=b.xs[Math.max(0,j-1)],x1=b.xs[j],x2=b.xs[j+1],x3=b.xs[Math.min(n,j+2)],y0=b.ys[Math.max(0,j-1)],y1=b.ys[j],y2=b.ys[j+1],y3=b.ys[Math.min(n,j+2)],u2=u*u,u3=u2*u;
+      const x=.5*(2*x1+(x2-x0)*u+(2*x0-5*x1+4*x2-x3)*u2+(3*x1-x0-3*x2+x3)*u3),y=.5*(2*y1+(y2-y0)*u+(2*y0-5*y1+4*y2-y3)*u2+(3*y1-y0-3*y2+y3)*u3);
+      let dx=.5*((x2-x0)+2*(2*x0-5*x1+4*x2-x3)*u+3*(3*x1-x0-3*x2+x3)*u2),dy=.5*((y2-y0)+2*(2*y0-5*y1+4*y2-y3)*u+3*(3*y1-y0-3*y2+y3)*u2);const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+      const half=b.w*leafWidth(s)*(.34+.66*Math.abs(faceAt(b,s,clock)))*scale/2;
+      edgeL.push(x+dy*half,y-dx*half);edgeR.push(x-dy*half,y+dx*half);
+    }
+  }
+  function leafPath(c){
+    c.beginPath();c.moveTo(edgeL[0],edgeL[1]);for(let i=2;i<edgeL.length;i+=2)c.lineTo(edgeL[i],edgeL[i+1]);
+    for(let i=edgeR.length-2;i>=0;i-=2)c.lineTo(edgeR[i],edgeR[i+1]);c.closePath();
+  }
+  // light through a leaf: the leaf is a few cells thick, so where the light stands behind it the leaf is green,
+  // brighter at the thin edge than along the middle. It never leaves the colour of the water.
+  const LEAF=[[4,13,10],[66,118,80]],EDGE=[[8,22,16],[112,160,118]],STOPS=6;
+  function leafFill(c,b,depth,lit,from,alpha){
+    const n=b.th.length,g=c.createLinearGradient(b.xs[0],b.ys[0],b.xs[n],b.ys[n]);
+    for(let i=0;i<STOPS;i++){
+      const s=i/(STOPS-1),j=Math.round(s*n),x=b.xs[j],y=b.ys[j],face=faceAt(b,s,clock),off=(x-W/2)/(W*.5);
+      const behind=smooth((H*.9-y)/(H*.75))*(.6+.4*Math.exp(-off*off)),gather=lit?smooth((focusAt(waves,(x-W/2)/W*4,.5+b.layer*.5,Math.max(depth-.4-(H-y)/500,.1),clock)-1.3)/1.8):0;
+      const k=clamp(behind*(face>0?1:.6)+gather*.22);
+      g.addColorStop(s,'rgba('+(lerp(from[0][0],from[1][0],k)|0)+','+(lerp(from[0][1],from[1][1],k)|0)+','+(lerp(from[0][2],from[1][2],k)+gather*8|0)+','+alpha+')');
+    }
+    c.fillStyle=g;c.fill();
+  }
   function weeds(depth,dt){
     if(!ribbons)growWeeds();
     if(dt>0)for(const b of ribbons)stepBlade(b,flowAt,dt);
-    const q=1/3,top=H*.05,sw=Math.ceil(W*q),sh=Math.ceil((H-top)*q);
+    const q=1/10,sw=Math.ceil(W*q),sh=Math.ceil(H*q),lit=state!=='still';
     if(!soft||soft.width!==sw||soft.height!==sh){soft=scratch(sw,sh);softCtx=soft.getContext('2d')}
-    softCtx.setTransform(q,0,0,q,0,-top*q);softCtx.clearRect(0,top,W,H-top);
-    const lit=state!=='still',n=ribbons[0].th.length;
-    for(const b of ribbons){
-      const c=b.layer?ctx:softCtx,far=b.layer===2?.5:1;let px=0,py=0,pw=0;
-      for(let i=0;i<=n;i++){
-        const s=i/n,j=Math.min(i,n-1),face=faceAt(b,s,clock),half=(b.w*(1-.35*s*s)*Math.abs(face)+.7)/2,nx=Math.cos(b.th[j]),ny=Math.sin(b.th[j]),x=b.xs[i],y=b.ys[i];
-        if(i&&y<H+4){
-          // light through the leaf: more of it the nearer the leaf stands to the light above, and where the surface gathers it
-          const glow=(.45+.55*smooth((H-y)/(H*.7)))*(face>0?1:.5),gather=lit?smooth((focusAt(waves,(x-W/2)/W*4,.5+b.layer*.5,Math.max(depth-.4-(H-y)/500,.1),clock)-1.3)/1.8):0,k=clamp(glow*.8+gather*.5);
-          c.fillStyle='rgba('+(lerp(4,104,k)+gather*34|0)+','+(lerp(11,146,k)+gather*8|0)+','+(lerp(9,106,k)+gather*52|0)+','+((.94-.3*k)*far).toFixed(3)+')';
-          c.beginPath();c.moveTo(px-pnx*pw,py-pny*pw);c.lineTo(x-nx*half,y-ny*half);c.lineTo(x+nx*half,y+ny*half);c.lineTo(px+pnx*pw,py+pny*pw);c.closePath();c.fill();
-        }
-        px=x;py=y;pw=half;pnx=nx;pny=ny;
-      }
-    }
-    ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(soft,0,top,W,H-top);
+    softCtx.setTransform(q,0,0,q,0,0);softCtx.clearRect(0,0,W,H);softCtx.fillStyle='rgba(2,8,6,.62)';
+    for(const b of ribbons)if(b.layer===2){outline(b,1);leafPath(ctx);leafFill(ctx,b,depth,lit,LEAF,.34)}
+    for(const b of ribbons)if(b.layer===1){outline(b,1);leafPath(ctx);leafFill(ctx,b,depth,lit,EDGE,.9);if(b.w>3){outline(b,.6);leafPath(ctx);leafFill(ctx,b,depth,lit,LEAF,.8)}}
+    for(const b of ribbons)if(b.layer===0){outline(b,1);leafPath(softCtx);softCtx.fill()}
+    ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(soft,0,0,W,H);
   }
-  let pnx=0,pny=0;
   function paint(){
     if(!W)return;
     if(frameNo++%every===0||state!=='under')waterFrame();

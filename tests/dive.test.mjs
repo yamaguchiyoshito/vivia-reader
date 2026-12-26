@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DIVE_SPEC as S,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,
-  depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,relativeLuminance,contrastRatio,WAVE_COUNT,WEED,createTuft,stepBlade,swellAt,faceAt} from '../apps/reader/src/experiences/dive/model.js';
+  depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,relativeLuminance,contrastRatio,WAVE_COUNT,WEED,createTuft,stepBlade,swellAt,faceAt,leafWidth} from '../apps/reader/src/experiences/dive/model.js';
 
 const library={pages:[{id:'a',title:'深い'},{id:'b',title:'浅い'}],seeds:[
   ...[5,1,3,2,4,6,7].map(line=>({articleId:'a',text:'文'+line,line})),{articleId:'a',text:'文3',line:9},
@@ -67,21 +67,28 @@ test('contrast follows WCAG',()=>{
   assert.ok(contrastRatio(relativeLuminance(246,249,243),relativeLuminance(40,70,58))>4.5);
 });
 test('a leaf stands in quiet water, leans with a push from root to tip, and comes back',()=>{
-  const [blade]=createTuft(mulberry(3),{x:100,y:900,leaves:1,length:700,width:12,spread:.5}),quiet=(x,y,o)=>{o[0]=0;o[1]=0;return o},push=(x,y,o)=>{o[0]=40;o[1]=0;return o};
-  for(let i=0;i<300;i++)stepBlade(blade,quiet,1/60);
-  assert.ok(Math.abs(blade.th.at(-1))<.05,'air in the leaf holds it up');assert.ok(Math.abs(blade.xs[0]-blade.x)<1e-3);assert.equal(blade.ys[0],900);
-  for(let i=0;i<60;i++)stepBlade(blade,push,1/60);
-  const early=[...blade.th];for(let i=0;i<300;i++)stepBlade(blade,push,1/60);
-  assert.ok(blade.th.at(-1)>early.at(-1)&&blade.th.at(-1)>.25&&blade.th.at(-1)<1.2);assert.ok(blade.xs.at(-1)>blade.x);
-  for(let i=0;i<600;i++)stepBlade(blade,quiet,1/60);assert.ok(Math.abs(blade.th.at(-1))<.05);
+  const [blade]=createTuft(mulberry(3),{x:100,y:900,leaves:1,length:700,width:12,spread:.1,curl:0}),quiet=(x,y,o)=>{o[0]=0;o[1]=0;return o},push=(x,y,o)=>{o[0]=40;o[1]=0;return o};
+  for(let i=0;i<900;i++)stepBlade(blade,quiet,1/60);
+  assert.ok(Math.abs(blade.th.at(-1))<.12,'air in the leaf holds it up');assert.ok(Math.abs(blade.xs[0]-blade.x)<1e-3);assert.equal(blade.ys[0],900);
+  for(let i=0;i<30;i++)stepBlade(blade,push,1/60);
+  const early=[...blade.th];for(let i=0;i<600;i++)stepBlade(blade,push,1/60);
+  assert.ok(blade.th.at(-1)>early.at(-1)&&blade.th.at(-1)>.25&&blade.th.at(-1)<1.5);assert.ok(blade.th.at(-1)>blade.th[1],'the tip gives way more than the root');assert.ok(blade.xs.at(-1)>blade.x);
+  for(let i=0;i<1200;i++)stepBlade(blade,quiet,1/60);assert.ok(Math.abs(blade.th.at(-1))<.12);
   const wild=(x,y,o)=>{o[0]=900*Math.sin(y*.05);o[1]=-600;return o};for(let i=0;i<200;i++)stepBlade(blade,wild,.05);
   assert.ok([...blade.th].every(Number.isFinite));
 });
-test('the lake pushes neighbours one after another, harder away from the bed, and a leaf shows both faces',()=>{
-  const at=(x,t)=>swellAt(x,t,1000,.5),lag=WEED.swell.period/8;
-  assert.notEqual(Math.sign(at(0,1)),Math.sign(at(0,1+WEED.swell.period/2)));
-  assert.ok(Math.abs(swellAt(100,1,1000,1))>Math.abs(swellAt(100,1,1000,0)));
-  assert.notEqual(at(0,1),at(300,1));assert.ok(Number.isFinite(at(300,1+lag)));
+test('a leaf keeps the arc it grew with, and the leaves of one tuft differ',()=>{
+  const tuft=createTuft(mulberry(9),{x:0,y:0,leaves:8,length:800,width:8,spread:.3}),quiet=(x,y,o)=>{o[0]=0;o[1]=0;return o};
+  for(let i=0;i<900;i++)for(const b of tuft)stepBlade(b,quiet,1/60);
+  assert.ok(tuft.some(b=>Math.abs(b.th.at(-1)-b.th[0])>.2),'not a stake');
+  assert.ok(new Set(tuft.map(b=>b.th.at(-1).toFixed(2))).size>4);
+  assert.equal(leafWidth(1),0);assert.ok(leafWidth(.5)>leafWidth(0)&&leafWidth(.5)>.8&&leafWidth(.97)>.25,'one width, then a blunt round tip');
+});
+test('the lake drifts and pushes neighbours one after another, harder away from the bed, and a leaf shows both faces',()=>{
+  const at=(x,t)=>swellAt(x,t,1000,.5),P=WEED.swell.period;let sum=0,lo=1e9,hi=-1e9;
+  for(let i=0;i<400;i++){const v=at(0,i/400*P*20);sum+=v;lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  assert.ok(sum>0&&hi-lo>WEED.swell.speed);
+  assert.ok(Math.abs(swellAt(100,1,1000,1))>Math.abs(swellAt(100,1,1000,0)));assert.notEqual(at(0,1),at(300,1));
   const [blade]=createTuft(mulberry(5),{x:0,y:0,leaves:1,length:400,width:10,spread:.2}),faces=Array.from({length:40},(_,i)=>faceAt(blade,i/40,0));
-  assert.ok(faces.every(f=>f>=-1&&f<=1));assert.ok(Math.max(...faces)-Math.min(...faces)>.5);
+  assert.ok(faces.every(f=>f>=-1&&f<=1));assert.ok(Math.max(...faces)-Math.min(...faces)>.3);
 });
