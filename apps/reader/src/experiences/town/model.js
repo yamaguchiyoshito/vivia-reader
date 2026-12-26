@@ -42,17 +42,19 @@ export const lampWhen=lamp=>lamp.hours<=24?'この1日に':lamp.hours<=48?'2日�
 
 // landscape: the map snapshot ({pages:[{id,title}], tags:[{name,ids:[page index]}]}).
 // A page stands in the first topic that names it; pages in no topic stand along the water.
-export function townLayout(landscape,narrow=false){
+export function townLayout(landscape){
   const pages=Array.isArray(landscape?.pages)?landscape.pages:[],tags=Array.isArray(landscape?.tags)?landscape.tags:[];
-  const W=narrow?780:1440,H=narrow?1040:900,water=Math.round(H*(narrow?.64:.7)),k=narrow?.82:1;
+  // One town for every width: a narrow screen looks at a part of it and moves along the shore.
+  // The slope fills the frame; the sky is the strip that is left above the ridge.
+  const W=1440,H=820,water=Math.round(H*.74),k=1.3;
   const r=rng(11),n1=valueNoise(21),n2=valueNoise(22),n3=valueNoise(23),f1=valueNoise(3),f2=valueNoise(4),tn=valueNoise(5);
-  const lift=x=>Math.max(0,1-x/(W*.6))*H*.14;
-  const nearAt=x=>Math.min(water-H*.06,water-H*.07-H*(narrow?.32:.4)*(n1(x/330)*.62+n2(x/112)*.27+n3(x/34)*.11)-lift(x));
-  const farAt=x=>water-H*.05-H*.13*(f1(x/360+9)*.65+f2(x/120+9)*.35);
+  const lift=x=>Math.max(0,1-x/(W*.6))*H*.1;
+  const nearAt=x=>Math.max(H*.09,Math.min(water-H*.06,water-H*.1-H*.56*(n1(x/330)*.62+n2(x/112)*.27+n3(x/34)*.11)-lift(x)));
+  const farAt=x=>water-H*.3-H*.3*(f1(x/360+9)*.65+f2(x/120+9)*.35);
   const STEP=4,near=[],far=[];
   for(let x=0;x<=W;x+=STEP){near.push(nearAt(x)-tn(x/5)*4-tn(x/17+50)*5);far.push(farAt(x))}
   // Lanes: bands with no house, which climb the slope and leave dark gaps.
-  const lanes=Array.from({length:narrow?3:5},()=>({x:(.08+.84*r())*W,lean:(r()-.5)*.9*W}));
+  const lanes=Array.from({length:5},()=>({x:(.08+.84*r())*W,lean:(r()-.5)*.9*W}));
   const onLane=(x,t)=>lanes.some(l=>Math.abs(x-(l.x+l.lean*t+Math.sin(t*9+l.x)*7))<7+5*(1-t));
   const span=x=>Math.max(30,water-nearAt(Math.min(W,Math.max(0,x)))-34);
   const seen=new Set(),topics=[];
@@ -73,7 +75,7 @@ export function townLayout(landscape,narrow=false){
   order.forEach((index,slot)=>{
     const topic=topics[index],count=topic.pages.length;
     const cx=W*.04+W*.92*(slot+.5)/order.length+(r()-.5)*.04*W,ct=.12+.44*r();
-    const sx=(23+count*.55)*(narrow?.75:1),st=.06+count*.0007;
+    const sx=(26+count*.6),st=.07+count*.0008;
     // Two standard deviations at most: no house stands alone far up the hill.
     const bound=v=>Math.max(-2,Math.min(2,v));
     for(const page of topic.pages)stand(page,topic.name,()=>[cx+bound(gauss(r))*sx,Math.abs(ct+bound(gauss(r))*st)]);
@@ -92,14 +94,14 @@ export function townLayout(landscape,narrow=false){
     items.push(house);houses.push(house);
   }
   // Tree shadows in the gaps: low, uneven crowns, wider than tall.
-  for(let i=0,count=narrow?70:150;i<count;i++){
+  for(let i=0,count=150;i<count;i++){
     const x=r()*W,t=.05+.6*r(),y=Math.max(nearAt(x)+18,water-3-t*span(x)),depth=Math.min(1,(water-y)/(H*.42)),s=(1-.52*depth)*k;
     const crown=[],lobes=9+Math.floor(r()*5),rx=(12+14*r())*s,ry=(7+7*r())*s;
     for(let j=0;j<lobes;j++){const a=Math.PI*(j/(lobes-1)),wob=.72+.5*r();crown.push([-Math.cos(a)*rx*wob,-Math.sin(a)*ry*wob*(1+.5*r())])}
     items.push({kind:'tree',x,y,s,depth,crown,foot:rx});
   }
   items.sort((a,b)=>a.y-b.y);
-  return {frame:{W,H,water,step:STEP,narrow},near,far,items,houses,topics:topics.map(t=>({name:t.name,pages:t.pages.length}))};
+  return {frame:{W,H,water,step:STEP},near,far,items,houses,topics:topics.map(t=>({name:t.name,pages:t.pages.length}))};
 }
 
 // The lit houses, with the place and size of each window, nearest last.
@@ -111,4 +113,28 @@ export function litHouses(layout,lamps){
     lit.push({house,lamp,w,h,x:house.x+win.dx*(house.w-w)*.8,y:house.y-house.h+(1.5+1.5*win.dy)*s+h/2,power:lamp.level*win.strength});
   }
   return lit;
+}
+
+// Each light broken down the water, as short dashes fixed for the light. Only their sideways
+// place moves when the view sways them (sway, phase); a dash never blinks.
+export function waterStreaks(layout,lit){
+  const {H,water}=layout.frame,depth=H-water,dashes=[];
+  for(const one of lit){
+    const q=rng(Math.round(one.x*13+one.y*7)),s=one.house.s,length=(85+180*one.power)*(.55+.45*s),phase=q()*6.283185307;
+    for(let d=(water-one.house.y)*.14;d<length&&d<depth-2;d+=(1+2.5*q())*(1+d/length*2)){
+      const f=d/length,alpha=one.power*Math.pow(1-f,1.5)*(.45+.55*s)*(.25+.75*q())*.85,w=(2+3*q())*(1+f*2.4)*s+1.5;
+      dashes.push({x:one.x+(q()-.5)*(3+f*18)-w/2,y:water+d,w,h:.8+f*1.3,alpha,sway:(.6+4.4*f)*s,phase:phase+d*.045});
+    }
+  }
+  return dashes;
+}
+// Where a view narrower than the town begins: the stretch of shore with the most light.
+export function brightestStretch(layout,lit,span){
+  const {W}=layout.frame;if(span>=W)return 0;
+  let best=(W-span)/2,most=-1;
+  for(let x=0;x<=W-span;x+=20){
+    let sum=0;for(const one of lit)if(one.x>=x+span*.08&&one.x<=x+span*.92)sum+=one.power;
+    if(sum>most){most=sum;best=x}
+  }
+  return most>0?best:(W-span)/2;
 }

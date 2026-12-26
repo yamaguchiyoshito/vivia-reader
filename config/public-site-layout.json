@@ -144,6 +144,10 @@
       {
         "sourceSpecifier": "./model.js?v=town1",
         "publishedSpecifier": "./town-model.js?v=town1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
     "apps/reader/src/experiences/garden/index.js": [

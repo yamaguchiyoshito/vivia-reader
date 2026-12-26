@@ -23,8 +23,8 @@ test('a page is lit for three days after its last counted opening, and dims by t
 const pages=Array.from({length:60},(_,i)=>({id:'p'+i,title:'page '+i}));
 const landscape={pages,tags:[{name:'a',ids:[0,1,2,3,4,5,6,7,8,9]},{name:'b',ids:[5,10,11,12,13,99]}]};
 test('every page is one house, inside the frame, on the slope between the ridge and the water',()=>{
-  for(const narrow of [false,true]){
-    const L=townLayout(landscape,narrow),{W,water,step}=L.frame;
+  {
+    const L=townLayout(landscape),{W,water,step}=L.frame;
     assert.equal(L.houses.length,60);assert.equal(new Set(L.houses.map(h=>h.id)).size,60);
     // A page named by two topics stands in the first; a page in no topic stands with no topic.
     assert.equal(L.houses.find(h=>h.id==='p5').topic,'a');assert.equal(L.houses.find(h=>h.id==='p20').topic,null);

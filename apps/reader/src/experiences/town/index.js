@@ -1,8 +1,10 @@
 // 町 (prototype): the town across the water at night (DESIGN.md, 町). The model places the
 // houses; this module paints them once for a size and puts one button on each lit window.
+// Only the lights lying on the water move, slowly; a window never blinks.
 // By day a city is its lines; at night no outline is drawn and the lights imply the houses.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {townLamps,townLayout,litHouses,lampWhen,rng,LIGHT_HOURS} from './model.js?v=town1';
+import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,brightestStretch,rng,LIGHT_HOURS} from './model.js?v=town1';
 
 const rgb=(c,a=1)=>'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+a+')';
 const scale=(c,f)=>c.map(v=>Math.max(0,Math.min(255,v*f)));
@@ -65,21 +67,21 @@ function drawLamp(g,lit){
   }
 }
 
-// The whole scene for one size, drawn once. Nothing in it moves.
+// The whole scene for one size, drawn once. The streaks on the water are drawn over it (drawStreaks).
 function sceneImage(L,lit,width,doc){
   const {W,H,water,step}=L.frame,k=width/W,canvas=doc.createElement('canvas');
   canvas.width=width;canvas.height=Math.round(H*k);
   const g=canvas.getContext('2d');g.setTransform(k,0,0,k,0,0);
   // Sky: dark above, with the light that is left lying along the ridge.
   const sky=g.createLinearGradient(0,0,0,water);
-  sky.addColorStop(0,'#16241f');sky.addColorStop(.42,'#22352e');sky.addColorStop(.74,'#3f5a4d');sky.addColorStop(1,'#73917b');
+  sky.addColorStop(0,'#1c2d27');sky.addColorStop(.3,'#2f463c');sky.addColorStop(.62,'#567361');sky.addColorStop(1,'#7f9c84');
   g.fillStyle=sky;g.fillRect(0,0,W,water);
   g.globalCompositeOperation='lighter';
   g.save();g.translate(W*.76,water-H*.04);g.scale(1,.42);glow(g,0,0,W*.5,.2,[150,170,128]);g.restore();
   g.globalCompositeOperation='source-over';
   const r=rng(77);
   for(let i=0;i<7;i++){   // long thin cloud, darker than the light behind it
-    const cx=r()*W,cy=water*(.3+.5*r()),rx=W*(.16+.2*r());
+    const cx=r()*W,cy=water*(.06+.4*r()),rx=W*(.16+.2*r());
     g.save();g.translate(cx,cy);g.scale(1,.05+.04*r());glow(g,0,0,rx,.26,[14,24,20]);g.restore();
   }
   ridgePath(g,L.far,step,water);g.fillStyle='#2c4036';g.fill();
@@ -113,15 +115,7 @@ function sceneImage(L,lit,width,doc){
     g.fillRect(x,y,len,.6+d);
   }
   g.globalCompositeOperation='lighter';
-  for(const one of lit){   // each light broken down the water
-    const q=rng(Math.round(one.x*13+one.y*7)),s=one.house.s,length=(85+180*one.power)*(.55+.45*s);
-    for(let d=(water-one.house.y)*.14;d<length&&d<depth-2;d+=(1+2.5*q())*(1+d/length*2)){
-      const f=d/length,a=one.power*Math.pow(1-f,1.5)*(.45+.55*s)*(.25+.75*q()),wide=(2+3*q())*(1+f*2.4)*s+1.5;
-      g.fillStyle=rgb([236,228,200],a*.85);
-      g.fillRect(one.x+(q()-.5)*(3+f*18)-wide/2,water+d,wide,.8+f*1.3);
-    }
-    g.save();g.translate(one.x,water);g.scale(1,3.2);glow(g,0,0,26*s,one.power*.06);g.restore();
-  }
+  for(const one of lit){g.save();g.translate(one.x,water);g.scale(1,3.2);glow(g,0,0,26*one.house.s,one.power*.06);g.restore()}
   g.globalCompositeOperation='source-over';
   g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,water-.75,W,1.5);
   const edge=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,Math.hypot(W/2,H*.6));
@@ -130,95 +124,159 @@ function sceneImage(L,lit,width,doc){
   return canvas;
 }
 
+// The streaks, swayed by the view's clock. t is in seconds; at 0 they are where the model put them.
+function drawStreaks(g,dashes,k,t){
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.setTransform(k,0,0,k,0,0);
+  for(const d of dashes){
+    g.fillStyle=rgb([236,228,200],d.alpha);
+    g.fillRect(d.x+d.sway*Math.sin(t*SWAY+d.phase),d.y,d.w,d.h);
+  }
+}
+const SWAY=6.283185307/8;   // one sway in eight seconds
+const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
+
 const css=`
 :host{display:block}
-.town{max-width:1440px;margin:0 auto;padding:var(--vv-padding,clamp(12px,2vw,26px));color:var(--vv-ink)}
+.town{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .town *{box-sizing:border-box}
-/* View head: the tab names the view; the view shows one quiet row. */
-.town-head{display:flex;align-items:center;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
+/* View head: the tab names the view; the view shows one quiet row, a sentence and an icon. */
+.town-head{display:flex;align-items:center;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
 .town-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .town-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
-.town-stage{position:relative;width:100%;aspect-ratio:var(--aspect,1440/900);border-radius:6px;overflow:hidden;background:#0d1612}
-.town-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.town-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
+.town-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
+.town-stage{position:relative;width:100%;aspect-ratio:1440/820;border-radius:6px;overflow:hidden;background:#0d1612}
+.town-scroll{position:absolute;inset:0;overflow:hidden}
+.town-plate{position:relative;height:100%;aspect-ratio:1440/820}
+.town-plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Narrow: the town keeps its size and the view moves along the shore. */
+.town.narrow .town-stage{aspect-ratio:3/4}
+.town.narrow .town-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.town.narrow .town-scroll::-webkit-scrollbar{display:none}
 .town-lamps{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .town-lamps button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-50%)}
-.town-lamps button:focus-visible,.town-card a:focus-visible,.town-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
-.town-card{position:absolute;z-index:2;max-width:min(320px,calc(100% - 24px));padding:12px 44px 12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5}
-.town-card[hidden]{display:none}
+.town-lamps button:focus-visible,.town-card a:focus-visible,.town-card button:focus-visible,.town-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.town-card{position:absolute;z-index:2;width:max-content;max-width:min(320px,calc(100% - 24px));padding:12px 44px 12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5}
+.town-card[hidden],.town-legend[hidden]{display:none}
 .town-card b{display:block;font:500 16px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
 .town-card span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#B9C8AE;font-variant-numeric:tabular-nums}
 .town-card a{display:inline-block;margin-top:6px;min-height:24px;font-size:12px;line-height:24px;color:#B9C8AE;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .town-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#B9C8AE;cursor:pointer}
 .town-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.town-key{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--vv-subtle)}
-@media(forced-colors:active){.town-lamps button:focus-visible{outline-color:Highlight}}
+.town-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
+.town-legend dt{font-weight:600;white-space:nowrap}
+.town-legend dd{margin:0;color:#B9C8AE}
+@media(forced-colors:active){.town-lamps button:focus-visible,.town-info:focus-visible{outline-color:Highlight}}
 `;
 
 // landscape: the map snapshot. history: the view-counter intervals, or null when they could
 // not be read — the town is still drawn, with no light in it.
-export function mountTown(panel,{landscape,history},{signal,now=Date.now()}={}){
+export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
   const host=doc.createElement('section');host.id='vivia-town';host.setAttribute('aria-label','町');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const style=el('style','',css),wrap=el('section','town'),head=el('header','town-head'),total=el('p');
-  const stage=el('div','town-stage'),canvas=el('canvas'),list=el('ul','town-lamps'),card=el('div','town-card'),key=el('p','town-key');
-  canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
-  head.append(el('h2','','町'),total);stage.append(canvas,list,card);wrap.append(head,stage,key);root.replaceChildren(style,wrap);
+  const style=el('style','',css),wrap=el('section','town'),head=el('header','town-head'),total=el('p'),info=el('button','town-info');
+  const stage=el('div','town-stage'),scroll=el('div','town-scroll'),plate=el('div','town-plate'),canvas=el('canvas'),waterCanvas=el('canvas','town-water');
+  const list=el('ul','town-lamps'),card=el('div','town-card'),legend=el('dl','town-legend');
+  canvas.setAttribute('aria-hidden','true');waterCanvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
+  info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
+  legend.hidden=true;legend.setAttribute('aria-label','凡例');
+  plate.append(canvas,waterCanvas,list);scroll.append(plate);stage.append(scroll,card,legend);
+  head.append(el('h2','','町'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
 
   const lamps=townLamps(history,now),days=LIGHT_HOURS/24;
-  let L=null,lit=[],narrow=null,chosen=null,scene=null;
-  key.textContent='家はページ、家のまとまりは地図の話題です。灯りは、この'+days+'日に閲覧数が増えたページで、日がたつと暗くなり、'+days+'日で消えます。だれが開いたかは分かりません。山、空、水、木は景色で、データではありません。';
+  const L=townLayout(landscape),lit=litHouses(L,lamps),dashes=waterStreaks(L,lit),{W,H}=L.frame;
+  const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
+  const frames=frameScheduler.client('town',signal,()=>lifecycle?.active!==false);
+  let narrow=null,chosen=null,scene=null,raf=0,previous=0,clock=0,drawn=-1;
+  legend.replaceChildren(...[
+    ['家','ページです。家のまとまりは、地図の話題です。'],
+    ['灯り','この'+days+'日に閲覧数が増えたページ。日がたつと暗くなり、'+days+'日で消えます。だれが開いたかは分かりません。'],
+    ['水面の灯り','灯りの映り込みです。ゆれは景色で、データではありません。'],
+    ['山、空、水、木','景色で、データではありません。']
+  ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
+  total.textContent=!L.houses.length?'地図のページがありません。':history?lit.length+'の部屋に灯り · この'+days+'日に、だれかが開いたページ':'閲覧の記録を読めないため、灯りは描いていません';
+  // Brightest first for reading order; each button names the page and when it was opened.
+  list.replaceChildren(...[...lit].sort((a,b)=>b.power-a.power).map(one=>{
+    const item=el('li'),button=el('button','',one.house.title+'、'+lampWhen(one.lamp)+'開かれました');
+    button.type='button';button.dataset.id=one.house.id;button.title=one.house.title;
+    button.style.cssText='left:'+(one.x/W*100)+'%;top:'+(one.y/H*100)+'%';
+    item.append(button);return item}));
+  // Only one of the legend and the card is shown, so that neither covers the other.
+  const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen){chosen=null;paint()}};
   function say(){
     const one=lit.find(l=>l.house.id===chosen);
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.id===chosen));
     if(!one){card.hidden=true;return}
-    const {W,H}=L.frame,link=el('a','','原文を開く'),close=el('button');
+    const link=el('a','','原文を開く'),close=el('button');
     link.href=sourceURL(one.house.title);link.target='_blank';link.rel='noopener';
     close.type='button';close.setAttribute('aria-label','閉じる');close.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
-    close.addEventListener('click',()=>{chosen=null;say();list.querySelector('button[data-id="'+one.house.id+'"]')?.focus()});
+    close.addEventListener('click',()=>{chosen=null;paint();list.querySelector('button[data-id="'+one.house.id+'"]')?.focus({preventScroll:true})});
     card.replaceChildren(el('b','',one.house.title),el('span','',lampWhen(one.lamp)+'開かれました · この'+days+'日で'+one.lamp.count+'回'),link,close);
     card.hidden=false;
-    // Beside the light, on the side with more room, and above it; in a narrow view, below the town.
-    const right=one.x<W*.5,high=one.y/H;
-    card.style.cssText=narrow?'left:12px;right:12px;bottom:12px':(right?'left:'+(one.x/W*100+1.4)+'%':'right:'+((1-one.x/W)*100+1.4)+'%')+';bottom:'+((1-high)*100+2.5)+'%';
+    // The card stays off the town. Narrow: on the water, under the part in view. Wide: in the
+    // sky over the light when the ridge leaves room there, otherwise on the water under it.
+    if(narrow){card.style.cssText='left:12px;right:12px;bottom:12px;width:auto;max-width:none';return}
+    card.style.cssText='left:0;top:0;visibility:hidden';
+    const box=stage.getBoundingClientRect(),k=box.width/W,cw=card.offsetWidth,ch=card.offsetHeight;
+    const left=Math.max(12,Math.min(box.width-cw-12,one.x*k-cw/2));
+    let ridge=Infinity;
+    for(let i=Math.max(0,Math.floor(left/k/L.frame.step)),end=Math.min(L.near.length-1,Math.ceil((left+cw)/k/L.frame.step));i<=end;i++)ridge=Math.min(ridge,L.near[i]);
+    card.style.cssText='left:'+left+'px;'+(12+ch+10<=ridge*k?'top:12px':'bottom:12px');
   }
   function paint(){
-    const box=stage.getBoundingClientRect();if(!box.width||!L)return;
-    const {W,H}=L.frame,ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
-    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
-    if(scene?.width!==width||scene.layout!==L){scene=sceneImage(L,lit,width,doc);scene.layout=L}
+    const box=plate.getBoundingClientRect();if(!box.width)return;
+    const ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=waterCanvas.width=width;canvas.height=waterCanvas.height=height;drawn=-1}
+    if(scene?.width!==width)scene=sceneImage(L,lit,width,doc);
     const g=canvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(scene,0,0);
     const one=lit.find(l=>l.house.id===chosen);
     if(one){   // the chosen light is a little fuller; no ring is drawn round it
       g.setTransform(width/W,0,0,width/W,0,0);g.globalCompositeOperation='lighter';
       glow(g,one.x,one.y,44*one.house.s,.3);g.globalCompositeOperation='source-over';
     }
+    if(drawn<0)water();
     say();
   }
-  // The town is laid out for a width class; only a change of class lays it out again.
+  function water(){drawStreaks(waterCanvas.getContext('2d'),dashes,waterCanvas.width/W,clock);drawn=clock}
+  // The water moves only while the view is shown and motion is not reduced; the clock stops with it.
+  const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&dashes.length>0&&!host.closest('[hidden]');
+  function frame(time){
+    if(!canMove()){raf=0;previous=0;return}
+    if(previous&&time-previous>=1000/30-1){clock+=Math.min(.1,(time-previous)/1000);previous=time;water()}
+    else if(!previous)previous=time;
+    raf=frames.request(frame);
+  }
+  function run(){
+    frames.cancel(raf);raf=previous=0;
+    if(reduce.matches&&clock){clock=0;water()}   // reduced motion: the streaks rest where the model put them
+    if(canMove())raf=frames.request(frame);
+  }
+  // A narrow view shows a part of the town and begins where the most light is.
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
-    if(next!==narrow||!L){
-      narrow=next;L=townLayout(landscape,narrow);lit=litHouses(L,lamps);
-      const {W,H}=L.frame;stage.style.setProperty('--aspect',W+'/'+H);
-      total.textContent=!L.houses.length?'地図のページがありません。':history?lit.length+'の部屋に灯り · この'+days+'日に、だれかが開いたページ':'閲覧の記録を読めないため、灯りは描いていません';
-      // Brightest first for reading order; each button names the page and when it was opened.
-      list.replaceChildren(...[...lit].sort((a,b)=>b.power-a.power).map(one=>{
-        const item=el('li'),button=el('button','',one.house.title+'、'+lampWhen(one.lamp)+'開かれました');
-        button.type='button';button.dataset.id=one.house.id;button.title=one.house.title;
-        button.style.cssText='left:'+(one.x/W*100)+'%;top:'+(one.y/H*100)+'%';
-        item.append(button);return item}));
+    if(next!==narrow){
+      narrow=next;wrap.classList.toggle('narrow',narrow);
+      const box=stage.getBoundingClientRect(),span=box.height?W*box.width/(box.height*W/H):W;
+      scroll.scrollLeft=narrow?brightestStretch(L,lit,span)*box.height/H:0;
     }
     paint();
   }
   list.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;
-    chosen=chosen===button.dataset.id?null:button.dataset.id;paint();
+    chosen=chosen===button.dataset.id?null:button.dataset.id;if(chosen)showLegend(false);paint();
   },{signal});
-  wrap.addEventListener('keydown',event=>{if(event.key==='Escape'&&chosen){chosen=null;paint()}},{signal});
+  info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
+  wrap.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    if(!legend.hidden){showLegend(false);info.focus()}else if(chosen){chosen=null;paint()}
+  },{signal});
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
-  signal?.addEventListener('abort',()=>observer.disconnect(),{once:true});
-  compose();
+  reduce.addEventListener('change',run,{signal});
+  doc.addEventListener('visibilitychange',run,{signal});
+  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf)},{once:true});
+  const start=lifecycle?.onActivate??(begin=>begin(signal));
+  compose();start(()=>run());
 }
