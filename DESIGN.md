@@ -2,7 +2,7 @@
 
 VDS 0.2.0 / baseline vivia-v0.4.18. Normative source: https://github.com/yamaguchiyoshito/vivia-design-system/tree/fbf37d8eac2874da4be4bc2165b1e512725a2dbc
 
-Brand: vivia identity + atlas paper/sage exploration palette. Artifact: interface / reading / GitHub Pages. LP rules do not govern the navigation and controls. The vendored vds-interface.css is generated from systems.interface of the pinned token JSON, without runtime network dependencies.
+Brand: vivia identity + atlas paper/sage exploration palette. Artifact: interface / reading / GitHub Pages. LP rules do not govern the navigation and controls. The historic 0.2.0 interface bytes are reproduced from the 0.26.0 distribution. See the CSS delivery contract below.
 
 - Contemplative: trial reading and rain — Mincho/serif for the passage, article content and rain titles. Sans for controls, prompts and settings.
 - Exploratory: rail, map, trails, islands — sans for labels and controls. Keep semantic visual geometry.
@@ -452,3 +452,28 @@ The day tab `#shoka` keeps its data, order and links; what changes is how one ti
 - **Contrast.** Print on cover, deep to paper: 森 6.21, 4.74, 6.87, 7.16; 鉄 5.67, 5.71, 6.93, 6.90; 藍 6.60, 5.45, 7.68, 7.59; 砂 5.00, 6.16, 6.07, 7.43; the label uses the same pair (computed from the fixed values, WCAG relative luminance; asserted in the model test). The band inverts the same pair.
 
 Observed on the staged site with Noto Serif CJK JP at 1440×1000, 768×900 and 390×844, day: all 1,336 books across 26 days measured with no title outside its spine, cover or flat book; the 152-book day opened in two steps; the slip following the scroll; arrow keys moving through 48 books in order; the short slip for a book without an excerpt; no page errors. With the shelf of 2026-12-24, 27 titles (2.0%) end in “…”; before the change 25% did. Not observed: the dark appearance, reduced motion, Yu Mincho and Hiragino metrics, and real devices.
+
+## P02A · CSS delivery contract
+
+[Design System](https://github.com/yamaguchiyoshito/vivia-design-system/releases/tag/v0.26.0) owns the rules. [vivia-ui](https://github.com/yamaguchiyoshito/vivia-ui/releases/tag/v0.1.0) distributes the 44 interface declarations. Reader tracks the verified asset in [interface.css](apps/reader/src/styles/interface.css) and the exact version, commit and SHA-256 digests in [the lock](config/vivia-ui.lock.json). The historical header is intentional. Do not load the full brand stylesheet or change the link order.
+
+The public URL stays `./vds-interface.css?v=020`. Staging validates the source, final CSS bytes and link offline before publishing the directory. No runtime dependency, external font or new public asset is introduced. The original [Reader baseline](https://github.com/yamaguchiyoshito/vivia-reader/blob/40feea4a030ff4900ac0cfc0f780475a6675e9e2/apps/reader/src/styles/interface.css) is the byte contract.
+
+### Release update
+
+Use Node 22 at the repository root. Prepare a clean branch named `refactor/p02a-<change>`. Review the new release and commit. Set the exact version, full commit and SHA-256 of manifest.json in the lock. Keep the frozen CSS digest. Never resolve latest. Different CSS requires a separate visual change outside P02A.
+
+```sh
+node tools/build/interface-css.mjs sync
+node tools/build/interface-css.mjs check
+node --test tests/interface-css.test.mjs
+git diff -- config/vivia-ui.lock.json apps/reader/src/styles/interface.css
+```
+
+Sync downloads only from the pinned project, checks the manifest against the commit and verifies bytes before replacement. A failed fetch leaves the current files untouched. Use `verify-release` to compare without writing. Commit the lock and CSS as a pair. On P02A pull requests CI exercises both providers, compares staged files against the exact PR base, and runs Chromium smoke tests. Normal builds never download CSS.
+
+### Offline rollback
+
+Run `node tools/build/interface-css.mjs rollback`, then `node tools/build/interface-css.mjs check`. Commit the lock change via a PR. The provider becomes `reader-baseline`; upstream verification stops. The local bytes already equal the original, so no CSS rewrite or network access is needed. To resume, run `sync` and review the lock diff. To return to a previous UI version, restore the last approved lock from Git and run `sync`.
+
+If the tracked CSS or lock is damaged, verification stops before overwriting local edits. Save those edits first. Restore the files from a known-good Reader commit containing the lock with `git restore --source=<good-reader-sha> -- config/vivia-ui.lock.json apps/reader/src/styles/interface.css`, then run the offline rollback. Do not reset unrelated files, rewrite tags or delete releases.

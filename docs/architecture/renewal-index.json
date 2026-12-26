@@ -157,7 +157,9 @@
         "REN-DOC"
       ],
       "scope": [
-        "apps/reader/"
+        "apps/reader/",
+        "config/vivia-ui.lock.json",
+        "tools/build/interface-css.mjs"
       ]
     }
   ]
