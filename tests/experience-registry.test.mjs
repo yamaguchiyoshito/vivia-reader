@@ -74,7 +74,7 @@ test('module errors require a fresh document while data failures retain existing
 
 test('diurnal navigation is a partition with shared reading and independent appearance',async()=>{
   const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
-  assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','strata','zukan','garden','shoka','trail','islands','discovery','observe']);
+  assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','strata','zukan','rain','garden','shoka','trail','islands','discovery','observe']);
   assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','shoreline','sky','galaxy','fog','garden']);
   assert.equal(environmentFor(get('shoreline'),'day'),'night');
   assert.equal(environmentFor(get('map'),'night'),'day');
@@ -83,7 +83,9 @@ test('diurnal navigation is a partition with shared reading and independent appe
   // 庭 is the same view by day and by night, like reading.
   assert.equal(environmentFor(get('garden'),'night'),'night');assert.equal(switchDestination(get('garden'),'night'),'garden');
   assert.equal(switchDestination(get('map'),'night'),'rain');
-  assert.equal(switchDestination(get('rain'),'day'),'map');
+  // 雨景 is the night default and is also open by day: it stays when the environment changes.
+  assert.equal(environmentFor(get('rain'),'day'),'day');assert.equal(switchDestination(get('rain'),'day'),'rain');
+  assert.equal(switchDestination(get('ripple'),'day'),'map');
   assert.equal(switchDestination(get('map'),'night',{night:'ripple'}),'ripple');
   assert.equal(switchDestination(get('map'),'night',{night:'observe'}),'rain');
   assert.equal(appearanceFor('night','auto'),'dark');
