@@ -100,7 +100,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null,firm=null,shade=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null,firm=null,shade=null,lean=0,cost=0,counted=0;
   const breaks=[],echoes=[],chance=rng(4211);let count=0;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
@@ -145,7 +145,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const band=alpha=>{const fall=g.createLinearGradient(0,hz-H*.09,0,hz+H*.07);
       fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+alpha+')');fall.addColorStop(1,'rgba('+MIST+',0)');return fall};
     // The sea is worked out small and drawn large; the town it mirrors is handed to it at the same size.
-    const sw=narrow?280:560,sh=Math.round(sw*(H-hz)/W*(narrow?.62:1)),across=(W/sw)/((H-hz)/sh);
+    const sw=Math.round((narrow?280:560)*(lean>1?.5:lean?.72:1)),sh=Math.round(sw*(H-hz)/W*(narrow?.62:1)),across=(W/sw)/((H-hz)/sh);
     if(!sea||sea.width!==sw||sea.height!==sh){
       sea=createSea(sw,sh,across);seaCanvas=doc.createElement('canvas');seaCanvas.width=sw;seaCanvas.height=sh;
       const full=Math.round(sh/(1-HORIZON));small=doc.createElement('canvas');small.width=sw;small.height=full;shoreRow=new Float32Array(sw);seaAt=-1;
@@ -231,7 +231,9 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
           g.globalAlpha=.3*(1-run)*smooth(clamp((b.age-1)/.3,0,1))*seen;g.drawImage(soft,rx-metre*.28,top,metre*.56,Math.min(long,oy-top));
         }
       }
+      let index=0;
       for(const part of b.parts){
+        if(lean>1&&!part.mist&&(index++&1))continue;
         const t=b.age-part.wait;if(t<=0)continue;
         let x=part.x,y=0,alpha=part.a,r=part.r;
         if(part.mist){   // carried off: it hangs where the top was, drifts and thins
@@ -276,7 +278,14 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   function frame(time){
     if(!canMove()){raf=0;previous=0;rest();return}
     if(!previous)previous=time;
-    else if(time-previous>=1000/30-1){const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);surf(dt);paint()}
+    else if(time-previous>=1000/30-1){
+      const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);surf(dt);
+      // A slow machine works the sea out smaller (and at the last step throws half the drops),
+      // so that the page stays answerable; the picture is the same picture, softer.
+      const began=view.performance.now();paint();
+      cost+=(view.performance.now()-began-cost)*.25;
+      if(++counted>=8&&cost>48&&lean<2){lean++;counted=0;cost=0;stage.dataset.lean=String(lean)}
+    }
     raf=frames.request(frame);
   }
   // Reduced motion, or a view that is not shown: the town is where it stops and the water is still.
