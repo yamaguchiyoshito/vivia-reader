@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "active": "vivia-ui",
+  "version": "0.1.0",
+  "commit": "8602fedf3c252e8fbf5f427b8cddb3b3bd698361",
+  "manifestSha256": "5a6a4e9f4eed4b15f67263f10834e95e4a091a4dec65c527a105ebd0b9761dc6",
+  "cssSha256": "9ea41b0e3a7eca4f9720f5bb2eef11110aa85cf9ee4d567f02bb7893c7e05a8b"
+}

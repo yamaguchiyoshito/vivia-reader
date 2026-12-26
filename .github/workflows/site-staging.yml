@@ -11,6 +11,7 @@ on:
       - 'scripts/seed-compiler.mjs'
       - 'scripts/smoke-reader-routes.mjs'
       - 'config/public-site-layout.json'
+      - 'config/vivia-ui.lock.json'
       - '.github/workflows/site-staging.yml'
       - '.github/workflows/observe.yml'
       - '.github/workflows/*preview.yml'
@@ -29,10 +30,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify changed release pins on other PR branches
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'refactor/p02a-')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-ui.lock.json; then
+            node tools/build/interface-css.mjs verify-release
+          fi
+      - name: Exercise the pinned release and offline fallback on P02A changes
+        if: startsWith(github.head_ref, 'refactor/p02a-')
+        run: |
+          node tools/build/interface-css.mjs check
+          if [ "$(jq -r .active config/vivia-ui.lock.json)" = vivia-ui ]; then
+            node tools/build/interface-css.mjs rollback
+            node tools/build/stage-site.mjs "$RUNNER_TEMP/rollback-site"
+            node tools/build/interface-css.mjs sync
+            git diff --exit-code -- config/vivia-ui.lock.json apps/reader/src/styles/interface.css
+          fi
       - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
       - name: Compare mechanical relocation with exact base checkout
-        if: startsWith(github.head_ref, 'refactor/02b-')
+        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02a-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -40,6 +59,9 @@ jobs:
           (cd "$RUNNER_TEMP/before-source" && node tools/build/stage-site.mjs "$RUNNER_TEMP/before-site")
           node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"
           node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/after-site"
+          if [ -d "$RUNNER_TEMP/rollback-site" ]; then
+            node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/rollback-site"
+          fi
       - name: Validate source JavaScript syntax
         run: |
           node tools/build/check-public-sources.mjs
@@ -49,7 +71,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
+        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1
