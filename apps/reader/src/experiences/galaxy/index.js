@@ -1,11 +1,12 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt} from './model.js?v=galaxy3';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals} from './model.js?v=galaxy4';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
 // only a candidate: a star whose title resembles the observer's and that no link reaches.
 const COLOR={field:'#101C16',ink:'#F1EEE5',muted:'#B9C8AE',rule:'#465A4B',candidate:'#C6AC73'};
-const LABELLED_NEIGHBOURS=16,LISTED_STREAMS=12;
+// Seen whole, only the largest galaxies are named, so that names do not cover the light.
+const FAR_NAMED_GALAXIES=3,LABELLED_NEIGHBOURS=16,LISTED_STREAMS=12;
 export const GALAXY_MOTION=Object.freeze({tweenMs:700,stepMs:1100});
 const NAMED_GALAXIES=8,NAMED_MIN_STARS=6,LISTED=8;
 
@@ -88,18 +89,26 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   const canvas=el('canvas');canvas.setAttribute('role','img');
   const detail=el('aside','galaxy-detail');detail.setAttribute('aria-live','polite');detail.setAttribute('aria-label','選んだ星');
   const context=canvas.getContext('2d');
+  // A star's light is two soft discs drawn once and reused: a steep core and a wide, faint halo.
+  const disc=stops=>{
+    const sprite=doc.createElement('canvas');sprite.width=sprite.height=128;
+    const paint=sprite.getContext('2d'),fall=paint.createRadialGradient(64,64,0,64,64,64);
+    for(const [at,alpha] of stops)fall.addColorStop(at,'rgba(241,238,229,'+alpha+')');
+    paint.fillStyle=fall;paint.fillRect(0,0,128,128);return sprite;
+  };
+  const CORE=disc([[0,1],[.25,.36],[1,0]]),HALO=disc([[0,1],[.5,.3],[1,0]]);
   tools.append(search,button('−',()=>zoom(.8),''),button('＋',()=>zoom(1.25),''),button('全体表示',()=>{camera=seen?constellationView(seen,width,height):fitView(model,width,height);draw()}));
   tools.children[1].setAttribute('aria-label','縮小');tools.children[2].setAttribute('aria-label','拡大');
   const viewBar=el('div','galaxy-view'),viewText=el('p');viewText.setAttribute('aria-live','polite');viewBar.hidden=true;
   viewBar.append(viewText,button('銀河に戻る',()=>observe(-1)));
   map.append(tools,results,viewBar,canvas);workspace.append(map,detail);
-  const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、輪一つがリンク一つ分で、遠い輪ほど間隔が詰まります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。';
-  const GALAXY_KEY='点はページ、線はページ間のリンク。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
+  const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、輪一つがリンク一つ分で、遠い輪ほど間隔が詰まります。観測点が光源で、リンクが近い星ほど明るくなります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。';
+  const GALAXY_KEY='光はページ、線はページ間のリンク。線の多いページほど明るく、その日いちばん明るい五つに光条が付きます。輪のある光条は、ほかの銀河と一緒に合流してきたページです。暗い部分は、まだ結ばれていないページです。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。銀河が合流した日は、入ってきた星が前日の位置から光の筋を引きます。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
   const key=el('p','galaxy-key',GALAXY_KEY);
 
   let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
   // The stream shown on the field: a body of the lineage, and which stars of the day belong to it.
-  let stream=-1,marked=null;
+  let stream=-1,marked=null,bright=brightest(sky),arrived=arrivals(model,sky);
   const mark=()=>{marked=stream<0?null:Uint8Array.from({length:sky.stars},(_,i)=>Number(streamOf(model,sky,i)===stream))};
   const target=()=>seen?seen.positions:model.frames[epoch];
   let width=0,height=0,ratio=1,camera=null,frame=0,timer=0,playing=false;
@@ -131,27 +140,67 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
       const far=line=>Math.max(seen.hops[line.a],seen.hops[line.b])>2;
       stroke(0,sky.lines,COLOR.muted,.4,1,line=>shown(line)&&!way(line));
       stroke(0,sky.lines,COLOR.ink,.5,1,line=>shown(line)&&way(line)&&far(line));stroke(0,sky.lines,COLOR.ink,.95,1.7,line=>shown(line)&&way(line)&&!far(line));
-    }else{stroke(0,older,COLOR.muted,.5,1);stroke(older,sky.lines,COLOR.ink,.95,1.6)}
+    }else{stroke(0,older,COLOR.muted,.24,.8);stroke(older,sky.lines,COLOR.ink,.8,1.2)}
     if(selected>=0&&selected<sky.stars)stroke(0,sky.lines,COLOR.ink,1,2,line=>shown(line)&&(line.a===selected||line.b===selected));
     // Seen from afar the stars are drawn smaller, so that the lines between them stay visible.
     const near=Math.max(.4,Math.min(1,scale*1.5));
+    // Light adds up where stars stand close, which gives a galaxy its body; the dark between is kept.
+    const glow=(x,y,lum)=>{
+      g.globalCompositeOperation='lighter';
+      let r=Math.max(16+lum*6,(34+lum*16)*scale);g.globalAlpha=Math.min(1,.02+lum*.009)*(scale<.5?1.7:1);g.drawImage(HALO,x-r,y-r,2*r,2*r);
+      r=Math.max(3,(5+lum*4.5)*scale);g.globalAlpha=Math.min(1,.5+lum*.1);g.drawImage(CORE,x-r,y-r,2*r,2*r);
+      g.globalCompositeOperation='source-over';
+    };
+    // A streak of light from where a star stood to where it stands, bright at the head.
+    const streak=(fromX,fromY,i,alpha)=>{
+      const x=X(i),y=Y(i);if(!(x===x&&fromX===fromX)||Math.hypot(x-fromX,y-fromY)<2)return;
+      const fade=g.createLinearGradient(fromX,fromY,x,y);fade.addColorStop(0,'rgba(241,238,229,0)');fade.addColorStop(1,'rgba(241,238,229,'+alpha+')');
+      g.globalAlpha=1;g.strokeStyle=fade;g.lineWidth=1.4;g.beginPath();g.moveTo(fromX,fromY);g.lineTo(x,y);g.stroke();
+    };
+    const spikes=(x,y,lines)=>{
+      const reach=Math.max(14,(10+lines*3.2)*1.6*Math.max(.5,Math.min(1.4,scale)));
+      g.globalAlpha=1;g.lineWidth=1.1;
+      for(const [dx,dy] of [[1,0],[0,1]]){
+        const ray=g.createLinearGradient(x-dx*reach,y-dy*reach,x+dx*reach,y+dy*reach);
+        ray.addColorStop(0,'rgba(241,238,229,0)');ray.addColorStop(.5,'rgba(241,238,229,.85)');ray.addColorStop(1,'rgba(241,238,229,0)');
+        g.strokeStyle=ray;g.beginPath();g.moveTo(x-dx*reach,y-dy*reach);g.lineTo(x+dx*reach,y+dy*reach);g.stroke();
+      }
+    };
+    if(!seen&&epoch>0){
+      // The stars whose galaxy joined on the day shown come in from where they stood the day before.
+      const before=model.frames[epoch-1];
+      for(const i of arrived)streak(before[2*i]*scale+ox,before[2*i+1]*scale+oy,i,.5);
+    }
     for(let i=0;i<sky.stars;i++){
-      const x=X(i),y=Y(i);if(!(x>=-8&&y>=-8&&x<=width+8&&y<=height+8))continue;
+      const x=X(i),y=Y(i);if(!(x>=-60&&y>=-60&&x<=width+60&&y<=height+60))continue;
       if(seen&&seen.hops[i]<0){
         // A candidate is a hollow gold ring: shape as well as colour (VDS-COL-003).
         g.globalAlpha=1;g.strokeStyle=COLOR.candidate;g.lineWidth=1.5;g.beginPath();g.arc(x,y,4.5,0,6.2832);g.stroke();continue;
       }
       if(seen){
-        // Seen from the observer, a nearer star is larger.
-        const r=i===observer?5.5:Math.max(1.3,(4.4-seen.hops[i]*.75)*Math.max(.6,near));
-        g.globalAlpha=1;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3.5):r,0,6.2832);g.fill();continue;
+        // The observer is the source of light: a star is brighter the fewer links away it stands.
+        glow(x,y,i===observer?4.6:Math.max(.5,3.4-(seen.hops[i]-1)*.55));
+        const r=i===observer?3:Math.max(1,(2.6-seen.hops[i]*.4)*Math.max(.6,near));
+        g.globalAlpha=1;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3):r,0,6.2832);g.fill();continue;
       }
-      const degree=sky.near[i].length,r=degree?Math.max(.9,Math.min(5,1.5+Math.sqrt(degree)*.75)*near):Math.max(.7,1.2*near);
-      g.globalAlpha=degree?1:.6;g.fillStyle=degree?COLOR.ink:COLOR.muted;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3.5):r,0,6.2832);g.fill();
+      const degree=sky.near[i].length;
+      if(!degree){g.globalAlpha=.5;g.fillStyle=COLOR.muted;g.beginPath();g.arc(x,y,i===selected?3:Math.max(.7,1.1*near),0,6.2832);g.fill();continue}
+      glow(x,y,luminosity(degree));
+      const r=Math.max(.9,Math.min(3,1+Math.sqrt(degree)*.45)*near);
+      g.globalAlpha=1;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3):r,0,6.2832);g.fill();
+    }
+    // Spikes mark the few brightest stars of the day, or the observer; a ring, a bright star that came from outside.
+    if(seen){if(X(observer)===X(observer))spikes(X(observer),Y(observer),12)}
+    else for(const i of bright){
+      const x=X(i),y=Y(i);if(!(x===x))continue;
+      spikes(x,y,sky.near[i].length);
+      if(fromOutside(model,sky,i)){g.globalAlpha=.9;g.strokeStyle=COLOR.ink;g.lineWidth=1;g.beginPath();g.arc(x,y,Math.max(5,11*near),0,6.2832);g.stroke()}
     }
     if(marked){
       // The stars of the chosen stream carry a ring, and the lines among them are ink: shape, not colour alone.
       stroke(0,sky.lines,COLOR.ink,.95,1.6,line=>shown(line)&&marked[line.a]&&marked[line.b]);
+      const joined=joinedEpoch(model,stream),before=joined!==null&&joined>0&&joined<=epoch&&joined!==epoch&&!seen?model.frames[joined-1]:null;
+      if(before)for(let i=0;2*i<before.length&&i<sky.stars;i++)if(marked[i])streak(before[2*i]*scale+ox,before[2*i+1]*scale+oy,i,.35);
       g.globalAlpha=1;g.strokeStyle=COLOR.ink;g.lineWidth=1;
       for(let i=0;i<sky.stars;i++){
         if(!marked[i])continue;
@@ -173,7 +222,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
         g.globalAlpha=.78;g.fillStyle=COLOR.field;g.fillRect(left-3,top-9,w+6,18);g.globalAlpha=1;g.fillStyle=i===observer?COLOR.ink:COLOR.muted;g.fillText(text,left,top);
       }
     }
-    for(const galaxy of seen?[]:sky.galaxies.slice(0,NAMED_GALAXIES)){
+    for(const galaxy of seen?[]:sky.galaxies.slice(0,near<.75?FAR_NAMED_GALAXIES:NAMED_GALAXIES)){
       if(galaxy.members.length<NAMED_MIN_STARS||galaxy.hub===selected)continue;
       const text=model.stars[galaxy.hub].title+' · '+galaxy.members.length,w=g.measureText(text).width;
       const left=Math.min(X(galaxy.hub)+8,width-w-6),top=Y(galaxy.hub)-10;
@@ -204,7 +253,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
     if(seen&&selected!==observer)parts.push(el('p','',seen.hops[selected]>0?'観測点「'+model.stars[observer].title+'」からリンク'+seen.hops[selected]+'つ':
       seen.similar.includes(selected)?'観測点とリンクはなく、題名が似ている星':'観測点「'+model.stars[observer].title+'」からはリンクをたどっても届かない星'));
     if(selected!==observer)parts.push(button('この星から見る',()=>observe(selected)));
-    if(facts.galaxy)parts.push(el('p','',facts.galaxy.isHub?'銀河「'+facts.galaxy.name+'」の中心（'+facts.galaxy.stars+'個の星）':'銀河「'+facts.galaxy.name+'」の星（'+facts.galaxy.stars+'個の星）'));
+    if(facts.galaxy)parts.push(el('p','',facts.galaxy.isHub?'銀河「'+facts.galaxy.name+'」でいちばん明るい核（'+facts.galaxy.stars+'個の星）':'銀河「'+facts.galaxy.name+'」の星（'+facts.galaxy.stars+'個の星）'));
     if(star.excerpt)parts.push(el('p','galaxy-excerpt',star.excerpt));
     if(facts.galaxy){
       // 銀河の成り立ち: the galaxy's own body and the galaxies it took in; one can be shown on the field.
@@ -256,7 +305,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   }
   function setEpoch(next,animate){
     const day=clampEpoch(model,next);if(day===epoch)return;
-    const had=Boolean(seen);epoch=day;sky=skyAt(model,epoch);mark();look();move(animate);
+    const had=Boolean(seen);epoch=day;sky=skyAt(model,epoch);bright=brightest(sky);arrived=arrivals(model,sky);mark();look();move(animate);
     if(had!==Boolean(seen)&&width)camera=seen?constellationView(seen,width,height):fitView(model,width,height);
     slider.value=String(epoch);shown.textContent=dayLabel(sky.day);slider.setAttribute('aria-valuetext',dayLabel(sky.day));
     total.textContent=summary(sky);canvas.setAttribute('aria-label',summary(sky)+'。星は検索から選べます。');
@@ -317,13 +366,13 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
 
   // 銀河の変遷: what joined, what changed its centre and what began, newest first.
   const record=el('section','galaxy-chronicle');record.setAttribute('aria-label','銀河の変遷');
-  const days=el('ol');record.append(el('h3','','銀河の変遷'),el('small','','銀河が合わさった日、中心が交代した日、新しい銀河が生まれた日。日付を選ぶと、その日の空に移ります。'),days);
+  const days=el('ol');record.append(el('h3','','銀河の変遷'),el('small','','銀河が合わさった日、いちばん明るい核が交代した日、新しい銀河が生まれた日。日付を選ぶと、その日の空に移ります。'),days);
   const listed=(items,say)=>{const lines=items.slice(0,LISTED).map(say);if(items.length>LISTED)lines.push('ほか'+(items.length-LISTED)+'件');return lines};
   for(const event of chronicle(model)){
     const item=el('li'),facts=el('ul');
     const add=(label,text)=>{const line=el('li');line.append(el('b','',label),' '+text);line.style.display='block';facts.append(line)};
     for(const text of listed(event.merged,m=>m.from.map(part=>'「'+part.name+'」（'+part.stars+'）').join('と')+'が合わさり、「'+m.into+'」（'+m.stars+'）になった'))add('合体',text);
-    for(const text of listed(event.recentred,r=>'「'+r.from+'」から「'+r.to+'」へ（'+r.stars+'個の星）'))add('中心の交代',text);
+    for(const text of listed(event.recentred,r=>'「'+r.from+'」から「'+r.to+'」へ（'+r.stars+'個の星）'))add('いちばん明るい核の交代',text);
     if(event.founded.length)add('新しい銀河',listed(event.founded,f=>'「'+f.name+'」（'+f.stars+'）').join('、'));
     item.append(button(dayLabel(event.day),()=>{stop();setEpoch(event.epoch,true);canvas.scrollIntoView({block:'nearest'})}),facts);days.append(item);
   }

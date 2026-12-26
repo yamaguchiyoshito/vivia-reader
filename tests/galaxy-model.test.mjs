@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -163,4 +163,20 @@ test('the published galaxy accounts for every linked star by one stream',()=>{
     assert.equal(streams.reduce((n,s)=>n+s.stars,0),galaxy.members.length);
     assert.equal(streams.filter(s=>s.own).length,1);assert.equal(streams[0].own,true);
   });
+});
+
+test('light follows the lines by their logarithm, and only the brightest few are singled out',()=>{
+  assert.equal(luminosity(0),0);assert.equal(luminosity(1),1);assert.equal(luminosity(7),3);
+  assert.ok(luminosity(18)/luminosity(1)<5,'Eighteen lines do not drown one');
+  const m=model(),last=skyAt(m,2);
+  // 時間, 認識 and 歴史 have two lines each on the last day; ties keep the order of birth, and 余白 has no light.
+  assert.deepEqual(brightest(last,3),[0,1,3]);assert.equal(brightest(last).length,LIGHT.spikes);
+  assert.ok(!brightest(last,9).includes(5));
+});
+test('the stars of a galaxy that joins arrive on that day only, and stay marked as from outside',()=>{
+  const m=model(),day=e=>skyAt(m,e),taken=streamOf(m,day(2),2);
+  assert.equal(joinedEpoch(m,taken),2);assert.equal(joinedEpoch(m,streamOf(m,day(2),0)),null);
+  assert.deepEqual(arrivals(m,day(2)),[2,3]);assert.deepEqual(arrivals(m,day(1)),[]);assert.deepEqual(arrivals(m,day(0)),[]);
+  assert.equal(fromOutside(m,day(2),3),true);assert.equal(fromOutside(m,day(1),3),false);
+  assert.equal(fromOutside(m,day(2),0),false);assert.equal(fromOutside(m,day(2),5),false);
 });
