@@ -4,7 +4,7 @@
 // darker band, and the mist is a colour laid over each wall by its height and distance.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers1';
+import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers2';
 
 // vivia greens. The lit room is cream; gold is kept for candidates and is not used.
 const FOREST=[25,40,34],PANEL=[38,61,48],MOSS=[70,97,76],SAGE=[132,152,137],FOG=[221,229,216],IVORY=[248,241,224];
@@ -169,6 +169,26 @@ function drawCity(g,view,layout,words,state,serif){
   // two tall windows side by side, and their light on the air.
   function rooms(tower,word,top,keep){
     const count=word.uses.length;if(!count)return;
+    // A tall, narrow stage sees the wall toward the void almost edge-on. There the rooms are on the
+    // front of the shaft, in one column on its void side, beside the name.
+    if(view.tall){
+      const x0=tower.x0-cam.x,x1=tower.x1-cam.x,z=tower.z0-cam.z,w=x1-x0;
+      if(z<NEAR)return;
+      const lit=tower.index===state.chosen||joined.has(tower.index),middle=tower.side<0?x1-w*.2:x0+w*.2,half=w*.105;
+      const box=(xa,xb,ya,yb)=>g.fillRect(px(xa,z),py(ya,z),px(xb,z)-px(xa,z),py(yb,z)-py(ya,z));
+      for(let i=0;i<count;i++){
+        const yc=top-30-half-i*half*2.55,k=1-(1-mist(yc+cam.y,z))*keep;if(k>.94)continue;
+        const on=lit&&i===count-1?state.lit:1,here=sky(Math.max(0,Math.min(H,py(yc,z)))),dark=times(FOREST,.62);
+        g.fillStyle=css3(mix(dark,here,k));box(middle-w*.125,middle+w*.125,yc+half*1.14,yc-half*1.1);
+        g.fillStyle=css3(mix(times(SAGE,1.02),here,k));box(middle-w*.14,middle+w*.14,yc-half*1.1,yc-half*1.22);
+        for(const pane of [-1,1]){
+          const xa=middle+pane*w*.06-w*.045;
+          g.fillStyle=css3(mix(mix(dark,IVORY,on),here,k));box(xa,xa+w*.09,yc+half,yc-half*.3);
+          g.fillStyle=css3(mix(mix(dark,times(IVORY,.84),on),here,k));box(xa,xa+w*.09,yc-half*.3,yc-half);
+        }
+      }
+      return;
+    }
     const x=tower.side<0?tower.x1-cam.x:tower.x0-cam.x,za=tower.z0-cam.z,deep=tower.z1-tower.z0;
     if(za<NEAR||(tower.side<0?x>0:x<0))return;
     const random=rng(tower.seed),slots=[];
@@ -311,7 +331,7 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
     ['灯りのない塔','名づけたあと、ほかのページに出てこない言葉です。'],
     ['回廊','名づけたページが、もう一つの名づけた言葉を使っています。'],
     ['景色','塔の形、高さ、並び、霞は景色で、データではありません。'],
-    ...(asOf?[['時点',asOf+' に拾った言葉です。同期では更新されません。']]:[])
+    ...(asOf?[['時点',asOf+' までに読んだページから拾っています。']]:[])
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   list.replaceChildren(...words.map((word,i)=>{
     const item=el('li'),button=el('button','',word.term+'、'+namedOn(word.created)+'。'+usedSince(word));
