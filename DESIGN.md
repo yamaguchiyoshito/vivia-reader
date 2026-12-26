@@ -308,6 +308,21 @@ A day tab between 地図 and 書架 (`#strata`). Every shelf page is laid down b
 
 Not verified: the published page, the night palette, forced colours, screen readers, touch devices (a one-page layer is about 3px high; the list is the way to reach it), and real-device serif rendering.
 
+## 発見 — before the collision (candidate)
+
+Decided by ymgc on 2026-12-26. 発見 is for 「意外な組み合わせとの出会い」: 「自分では接続を描かないものの強制的な衝突」. The collision itself is not the screen's to show: 「衝突は、ユーザの脳（とchatgptへのプロンプトコピーしてユーザの操作によって）行われることで、UIに表現することではない。むしろ衝突の前の予期や予備動作がUI側に欲しいもの。可能性や予感を与えなければいけない。」 The screen therefore stops just before it.
+
+- **The pair is by chance and is not chosen.** Two shelf pages with no direct link either way and a title bigram similarity under 0.15. On 2026-12-26 that was 99.9% of all 982,101 pairs of 1,402 pages, and 97.9% of them cannot be reached through links at all: the draw is in effect uniform, and that is the point. Choosing a starting article, the three candidates (`1 / 3`), reshuffling and 「この記事を起点に」 are gone; the article read last no longer seeds the pair.
+- **Approach and stop (the owner chose this over a still layout and a delayed arrival).** The two titles appear pale, 30px apart from their places (16px on narrow screens), come nearer and stop short of each other: one top left, one bottom right, with 96px (80px) left open between them. The first pair of a visit takes 2.4 s; later pairs 0.9 s, so the wait does not turn into irritation. After the stop nothing moves. Returning to the tab, or to a pair already met, shows it at rest. With `prefers-reduced-motion: reduce` every pair starts at rest.
+- **Not shown.** No suggestion of how the two connect, no explanation under them, no count, no line between them. The body is only its opening, cut at 44 characters before it concludes; a page without a body shows its title alone. Tags and quote marks are not shown as an opening.
+- **The space is the control.** The whole band between the two is one button (accessible name 「この二つをぶつける。ChatGPT用の文をコピーします」); its only mark is the word 「ぶつける」, which appears after the stop. Pressing it copies the text and changes the word to 「コピーしました。ChatGPT に貼ってください。」; the two titles do not move, because the collision happens where the text is pasted and in the reader. The result is also announced politely. If the clipboard is refused the text is shown for manual copying.
+- **The copied text asks for a collision, not a bridge.** It no longer asks what could be written between the two. It asks to read B through A and A through B, to name one point where they do not fit and leave it unfitted, and to give one question that neither article raises alone; reading and hypothesis are kept apart.
+- **Returning.** 前の組 and 次の組 (two icons, 44px) walk the pairs met in this tab (20 kept in session storage). Going back never draws again, so it does not weaken the chance.
+- **Titles.** Serif, as the thing recognised; they stay links to the public page, with the shared hover preview. A title breaks only between phrases (`Intl.Segmenter` words; trailing kana, katakana runs and short kanji compounds stay together), with `word-break: keep-all` and `<wbr>`; without a segmenter the browser breaks it as usual.
+- **Colour.** Existing tokens only (`--vv-ink`, `--vv-subtle`, `--vv-accent`, `--vv-field`); the amber accent of the former second card is gone because it meant nothing.
+
+Not verified: Safari and Firefox (phrase breaking, `text-wrap: balance`), real-device serif rendering, screen readers, touch devices, the night palette (発見 is a day tab), forced colours.
+
 ## 図鑑 — zukan (candidate)
 
 Adoption basis: the 図鑑 view of the vivia. project (`scrapbox.io/vivia/ymgc`, `script.js`: the grid controls, the white sheet and the order control), ported with its card grid, its defaults and its batch size. Rules consulted in VDS 0.20.0: VDS-COL-001/003/004 and VDS-MOT-002.
