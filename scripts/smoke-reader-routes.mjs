@@ -313,15 +313,23 @@ try{
       const full=galaxy.locator('.galaxy-full'),big=()=>page.evaluate(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
       assert.equal(await full.getAttribute('aria-label'),'全画面表示');await full.click();await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
       assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),false);assert.equal(await slider.isVisible(),true);assert.equal(await seek.isVisible(),true);
+      // In full screen the caption is outside, so a legend opens from its icon; Escape closes it and keeps the full screen.
+      const info=galaxy.locator('.galaxy-info'),legend=galaxy.locator('.galaxy-legend');
+      assert.equal(await info.getAttribute('aria-label'),'凡例');assert.equal(await legend.isVisible(),false);
+      await info.click();assert.match(await legend.textContent(),/闇まだ結ばれていないページ/);assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);assert.equal(await big(),true);
       // On a narrow screen the chosen star's sheet opens small in full screen, and its button opens the rest.
       const more=detail.locator('.galaxy-more'),rest=detail.locator('button',{hasText:'この星から見る'});
       if(width<=700){
         assert.equal(await more.getAttribute('aria-expanded'),'false');assert.equal(await rest.isVisible(),false);assert.equal(await detail.locator('h3').isVisible(),true);
         await more.click();assert.equal(await detail.locator('.galaxy-more').getAttribute('aria-expanded'),'true');assert.equal(await rest.isVisible(),true);
+        // Only one of the legend and the opened sheet is shown.
+        await info.click();assert.equal(await legend.isVisible(),true);assert.equal(await rest.isVisible(),false);
+        await detail.locator('.galaxy-more').click();assert.equal(await legend.isVisible(),false);assert.equal(await rest.isVisible(),true);
       }else assert.equal(await more.isVisible(),false);
       await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
       await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
-      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);
+      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);assert.equal(await info.isVisible(),false);
       // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
       let streams=0;
       for(const query of ['の','a','e']){

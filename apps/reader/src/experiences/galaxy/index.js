@@ -14,7 +14,10 @@ const NAMED_GALAXIES=8,NAMED_MIN_STARS=6,LISTED=8,TITLE_LENGTH=22;
 const SEIZA_ARC=[[46,.05],[26,.08],[12,.11]];
 // The controls lie on the field, which is the night material whatever the page's appearance.
 const GLASS='rgba(16,28,22,.72)',EDGE='rgba(185,200,174,.28)',LIFT='rgba(38,61,48,.9)';
-const ICON={search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',
+// What each mark says, in a few words: shown from its icon in full screen, where the caption is outside.
+const GALAXY_LEGEND=[['光','ページ。線の多いページほど明るい'],['線','ページ間のリンク'],['闇','まだ結ばれていないページ'],['光条','その日いちばん明るい五つ'],['奥行き','奥ほど古く、手前ほど新しいページ'],['近さ','リンクの引き合いで決まる配置。距離の尺度ではない'],['光の帯','時間。明るい日ほど多くのページが生まれ、小さな光は銀河が合流した日']];
+const SEIZA_LEGEND=[['中心','観測点。ここが光源'],['明るさ','観測点からリンクが近い星ほど明るい'],['弧','観測点からのリンクの数。星の立つところにだけ描く'],['明るい線','観測点からの最短の道。近い道ほど太い'],['金の輪','リンクはなく、題名が似た星'],['光の帯','時間。明るい日ほど多くのページが生まれ、小さな光は銀河が合流した日']];
+const ICON={info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',
   fit:'<circle cx="12" cy="12" r="5.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
   play:'<path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',pause:'<path d="M8 5v14M16 5v14"/>'};
 const drawn=paths=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths+'</svg>';
@@ -48,6 +51,12 @@ button:hover{background:var(--vv-raised)}
 .galaxy-find input::placeholder{color:${COLOR.muted}}
 .galaxy-find input[hidden]{display:none}
 .galaxy-full{position:absolute;top:12px;right:12px;z-index:2}
+.galaxy-info,.galaxy-legend{display:none}
+.galaxy.big .galaxy-info{display:grid;position:absolute;top:12px;right:64px;z-index:2}
+.galaxy.big .galaxy-find{max-width:calc(100% - 132px)}
+.galaxy.big .galaxy-legend:not([hidden]){display:grid;gap:6px 12px;grid-template-columns:auto minmax(0,1fr);position:absolute;top:68px;left:12px;z-index:2;width:min(360px,calc(100% - 24px));max-height:calc(100% - 68px - var(--bar) - 30px);overflow:auto;margin:0;padding:14px 16px;border:1px solid ${EDGE};border-radius:12px;background:rgba(16,28,22,.94);font-size:13px;line-height:1.6}
+.galaxy-legend dt{color:${COLOR.ink};font-weight:600;white-space:nowrap}
+.galaxy-legend dd{margin:0;color:${COLOR.muted}}
 .galaxy-pad{position:absolute;right:12px;bottom:calc(var(--bar) + 20px);z-index:1;display:grid;gap:8px;justify-items:center}
 .galaxy-zoom{display:grid;border:1px solid ${EDGE};border-radius:22px;background:${GLASS}}
 .galaxy-zoom .galaxy-icon{border:0;background:none}
@@ -209,7 +218,13 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   const fit=icon(ICON.fit,'全体に戻す',()=>{camera=frameView();draw()},'galaxy-fit'),zooms=el('div','galaxy-zoom'),pad=el('div','galaxy-pad');
   zooms.append(icon(ICON.plus,'拡大',()=>zoom(1.25)),icon(ICON.minus,'縮小',()=>zoom(.8)));pad.append(dial,zooms,fit);
   const full=button('',()=>{},'galaxy-icon galaxy-full'),expanded=el('dialog','galaxy-expanded');expanded.setAttribute('aria-label','銀河の全画面表示');
-  const stage=el('div','galaxy-stage');stage.append(canvas,find,results,full,pad,time);
+  const legend=el('dl','galaxy-legend');legend.hidden=true;legend.setAttribute('aria-label','凡例');
+  // Only one of the legend and the opened sheet is shown, so that on a narrow screen neither covers the other.
+  const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&sheetOpen){sheetOpen=false;describe()}};
+  const info=icon(ICON.info,'凡例',()=>showLegend(legend.hidden),'galaxy-info');info.setAttribute('aria-expanded','false');
+  // Escape closes the legend, not the full screen around it.
+  info.addEventListener('keydown',event=>{if(event.key==='Escape'&&!legend.hidden){event.stopPropagation();event.preventDefault();showLegend(false)}},{signal});
+  const stage=el('div','galaxy-stage');stage.append(canvas,find,results,info,full,legend,pad,time);
   const viewBar=el('div','galaxy-view'),viewText=el('p');viewText.setAttribute('aria-live','polite');viewBar.hidden=true;
   viewBar.append(viewText,button('銀河に戻る',()=>observe(-1)));
   map.append(viewBar,stage);workspace.append(map,detail);
@@ -427,7 +442,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       for(const next of facts.neighbours){const item=el('li');item.append(button(next.title,()=>choose(next.index,true)));list.append(item)}
       parts.push(list);
     }
-    const more=button('',()=>{sheetOpen=!sheetOpen;describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
+    const more=button('',()=>{sheetOpen=!sheetOpen;if(sheetOpen)showLegend(false);describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
     more.innerHTML=drawn(sheetOpen?'<path d="M6 9l6 6 6-6"/>':'<path d="M6 15l6-6 6 6"/>');more.title=label;more.setAttribute('aria-label',label);more.setAttribute('aria-expanded',String(sheetOpen));
     detail.replaceChildren(...parts,more);
   }
@@ -437,6 +452,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     viewBar.hidden=observer<0;dial.hidden=Boolean(seen);
     // In full screen the chosen star's sheet stands below the bar that names the observer.
     wrap.style.setProperty('--over',(viewBar.hidden?0:viewBar.offsetHeight)+'px');key.textContent=observer<0?GALAXY_KEY:SEIZA_KEY;
+    legend.replaceChildren(...(seen?SEIZA_LEGEND:GALAXY_LEGEND).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
     if(observer>=0)viewText.textContent=seen?'観測点「'+model.stars[observer].title+'」から見た星座　届く星 '+seen.reach+(seen.rings?' · 最も遠い星までリンク'+seen.rings+'つ':'')+(seen.similar.length?' · 題名が似た星 '+seen.similar.length:'')
       :'観測点「'+model.stars[observer].title+'」は'+dayLabel(sky.day)+'にはまだ現れていません。銀河を表示しています。';
   }
@@ -551,7 +567,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
 
   wrap.append(head,workspace,key,record);root.replaceChildren(el('style','',css),wrap,expanded);
   // Full screen keeps the field, the search, time, the controls and the chosen star; the rest waits outside.
-  const screen=signal?bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc}):null;full.hidden=!screen;
+  const screen=signal?bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(big){if(!big)showLegend(false)}}):null;full.hidden=!screen;
 
   const resizer=new view.ResizeObserver(()=>{
     const nextW=canvas.clientWidth,nextH=canvas.clientHeight;if(!nextW||!nextH||(nextW===width&&nextH===height))return;
@@ -569,7 +585,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stop()},{signal});
   signal?.addEventListener('abort',()=>{resizer.disconnect();stop();if(frame)view.cancelAnimationFrame(frame)},{once:true});
 
-  showTime();showPlay();showTilt(tilt);
+  showTime();showPlay();showTilt(tilt);look();
   describe();
   // Arriving from 星空 with two stars the observer joined there: stand on the one stood on there
   // and choose the other, on the latest day, so the links between them can be counted as rings.
