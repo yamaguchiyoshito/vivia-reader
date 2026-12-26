@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,13);
+      assert.equal((await tabs()).length,14);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,13);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,14);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -361,6 +361,50 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWERS '+JSON.stringify({width,words:count,chosen:count>0,near,legend:true}));
+    }finally{await page.close()}
+  }
+  // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#section');await ready(page,entry('section'));
+      const view=page.locator('#vivia-section'),say=view.locator('.section-head p'),stage=view.locator('.section-stage'),card=view.locator('.section-card'),back=view.locator('.section-back');
+      await say.waitFor();await view.locator('.section-marks button[data-word]').first().waitFor({state:'attached'});
+      assert.match(await say.textContent(),/^いまも使っている言葉 \d+ · 書くものは替わっても、替わらずに使っている言葉$/);
+      assert.ok(await view.locator('.section-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      // Reduced motion: the view opens on the whole section, with the newest box already in its place.
+      assert.equal(await stage.getAttribute('data-view'),'far');assert.equal(await back.isVisible(),false);
+      const colours=await page.evaluate(()=>{const c=document.querySelector('#vivia-section').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4*97)seen.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return seen.size});
+      assert.ok(colours>20,'Section canvas is painted');
+      const shafts=await view.locator('.section-marks button[data-word]').count();assert.ok(shafts>0);
+      await view.locator('.section-marks button[data-word]').first().evaluate(node=>node.click());
+      await view.locator('.section-marks button[data-page]').first().waitFor({state:'attached'});
+      assert.equal(await stage.getAttribute('data-view'),'near');assert.equal(await back.isVisible(),true);
+      assert.match(await say.textContent(),/^.+ · \d+日使った言葉 · \d+ページ$/);
+      const boxes=await view.locator('.section-marks button[data-page]').count();assert.ok(boxes>0);
+      await view.locator('.section-marks button[data-page]').first().evaluate(node=>node.click());
+      await card.waitFor({state:'visible'});
+      assert.equal(await view.locator('button[aria-pressed=true]').count(),1);
+      assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+      const fits=await card.evaluate(node=>{const a=node.getBoundingClientRect(),b=node.parentElement.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1});
+      assert.ok(fits,'Section card stays inside the stage');
+      await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
+      const info=view.locator('.section-info'),legend=view.locator('.section-legend');
+      await info.click();await legend.waitFor({state:'visible'});assert.equal(await legend.locator('dt').count(),7);
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      await back.click();await view.locator('.section-marks button[data-word]').first().waitFor({state:'attached'});
+      assert.equal(await stage.getAttribute('data-view'),'far');
+      // With motion allowed the view moves between far and near, and comes to rest.
+      await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(100);
+      await view.locator('.section-marks button[data-word]').first().evaluate(node=>node.click());
+      await page.waitForTimeout(300);const moving=await stage.getAttribute('data-view');
+      await view.locator('.section-marks button[data-page]').first().waitFor({state:'attached',timeout:8000});
+      const rested=await stage.getAttribute('data-view');assert.equal(rested,'near');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_SECTION '+JSON.stringify({width,shafts,boxes,moving,rested}));
     }finally{await page.close()}
   }
   // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.
