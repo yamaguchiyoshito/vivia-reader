@@ -117,12 +117,7 @@
     {
       "source": "assets",
       "target": "assets",
-      "pattern": "^(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg$"
-    },
-    {
-      "source": "apps/reader/media/corner",
-      "target": "media/corner",
-      "pattern": "^(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)$"
+      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp))$"
     },
     {
       "source": "data",

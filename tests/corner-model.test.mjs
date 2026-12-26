@@ -70,13 +70,13 @@ test('the wall of a frame becomes a transform that puts the wall\'s corners wher
   assert.equal(wallShown(record),.25);assert.equal(wallShown({v:[]}),0);
 });
 test('the rendered walk, when it is in the tree, matches what the view reads',()=>{
-  const url=new URL('../apps/reader/media/corner/walk.json',import.meta.url);
+  const url=new URL('../assets/corner/walk.json',import.meta.url);
   if(!existsSync(url))return;
   const plan=JSON.parse(readFileSync(url,'utf8'));
   for(const [name,set] of Object.entries(plan.sets)){
     const records=plan.frames[name];
     assert.equal(records.length,set.count);
-    for(let i=0;i<set.count;i++)assert.ok(existsSync(new URL('../apps/reader/media/corner/'+name+'/f'+String(i).padStart(3,'0')+'.webp',import.meta.url)),name+' '+i);
+    for(let i=0;i<set.count;i++)assert.ok(existsSync(new URL('../assets/corner/'+name+'/f'+String(i).padStart(3,'0')+'.webp',import.meta.url)),name+' '+i);
     // The wall is out of sight at the start and whole at the end.
     assert.equal(wallShown(records[0]),0);assert.equal(wallShown(records[set.count-1]),1);
     assert.ok(wallTransform(records[set.count-1],cover(set.w,set.h,set.w,set.h),240));

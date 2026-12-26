@@ -4,7 +4,7 @@
 import sys,glob,os,json,argparse,numpy as np
 from PIL import Image
 ap=argparse.ArgumentParser(); ap.add_argument('repo'); ap.add_argument('--set',action='append',required=True); ap.add_argument('--quality',type=int,default=76); ap.add_argument('--cap',type=float,default=9)
-A=ap.parse_args(); out=os.path.join(A.repo,'apps/reader/media/corner'); plan={'version':1,'sets':{},'frames':{}}
+A=ap.parse_args(); out=os.path.join(A.repo,'assets/corner'); plan={'version':1,'sets':{},'frames':{}}
 def load(f):
     img=np.load(f).astype(np.float32); w=f.replace('.h.npy','-wire.npy')
     return img*(1-.9*np.load(w)[...,None]) if os.path.exists(w) else img

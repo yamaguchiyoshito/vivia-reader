@@ -163,13 +163,13 @@ export function mountCorner(panel,data,{signal,lifecycle,random=Math.random,base
   // The frames: the lit wall first (it is where the walk ends, and where a reader who asked
   // for less motion begins), then the alley from its start.
   async function load(){
-    const response=await fetch(new URL('media/corner/walk.json',base),{signal});
+    const response=await fetch(new URL('assets/corner/walk.json',base),{signal});
     if(!response.ok)throw Error('walk.json '+response.status);
     const plan=await response.json(),box=stage.getBoundingClientRect();
     const name=plan.sets.n&&box.width/Math.max(1,box.height)<.85?'n':'w';
     set=plan.sets[name];records=plan.frames[name];
     if(!Array.isArray(records)||!records.length)throw Error('No frame');
-    const source=i=>new URL('media/corner/'+name+'/f'+String(i).padStart(3,'0')+'.webp',base).href;
+    const source=i=>new URL('assets/corner/'+name+'/f'+String(i).padStart(3,'0')+'.webp',base).href;
     const fetchFrame=i=>new Promise((resolve,reject)=>{
       const image=new Image();image.decoding='async';images[i]=image;
       image.onload=()=>resolve(image);image.onerror=()=>reject(Error('frame '+i));image.src=source(i);
