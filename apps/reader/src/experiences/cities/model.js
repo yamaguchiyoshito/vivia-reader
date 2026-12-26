@@ -259,7 +259,7 @@ function unbuilt(city,narrow){
   const ground=sheet(.98,9),edge=[[-40,base+6]];
   for(let t=0;t<=12;t++)edge.push([W*t/12,base-Math.sin(t/12*Math.PI)*H*.018+4]);
   edge.push([W+40,base+6],[W+40,H+80],[-40,H+80]);poly(ground,edge);layers.push(ground);
-  return {W,H,layers:layers.map(boxed),anchors,text:{x:narrow?16:40,y:narrow?10:86,w:narrow?300:620,ink:'ink'}};
+  return {W,H,layers:layers.map(boxed),anchors,text:{x:narrow?16:40,y:narrow?10:44,w:narrow?300:620,ink:'ink'}};
 }
 // 互いを指し合う街: the sheets lie over one another in a ring, and none of them is the top one.
 function ring(city,narrow){
@@ -332,7 +332,7 @@ function vast(city,narrow,at=Math.floor(folds(city)/2)){
     });
     layers.push(layer);
   }
-  return {W,H,layers:layers.map(boxed),anchors,text:{x:narrow?16:110,y:narrow?12:H*.22,w:narrow?300:400,ink:'ink'}};
+  return {W,H,layers:layers.map(boxed),anchors,text:{x:narrow?16:110,y:narrow?12:H*.12,w:narrow?300:330,ink:'ink'}};
 }
 // The plain between two cities: the base paper itself. The pages of no city are pressed into it,
 // a few near ones large and with their titles, the far ones shallower until the paper takes them.
@@ -350,13 +350,13 @@ export function plain(lone,narrow,seed=9){
     if(layer.shapes.length)layers.unshift(layer);
   }
   // the near ones are drawn from the whole plain, so a different few stand near on another passage;
-  // a title that fits beside its neighbours is preferred. Each is its own pressing, with its title.
+  // a title that fits beside its neighbours is preferred; titles stand clear below the pressings, on two rows by turns. Each is its own pressing, with its title.
   const fits=narrow?11:16,short=lone.filter(page=>page.title.length<=fits),pool=short.length>=near?short:lone;
   const picked=[];for(let i=0;i<near;i++){let j;do j=Math.floor(r()*pool.length);while(picked.includes(j));picked.push(j)}
   picked.forEach((j,i)=>{
     const half=Math.min(pool[j].title.length,fits+4)*(narrow?15:21)*.52+8;
-    const x=Math.min(W-half,Math.max(half,(.12+.76*(i+.5)/near+(r()*.04-.02))*W)),y=(narrow?.74:.8)*H+(i%2?.07*H:0),h=(.22+.18*r())*H;
-    const title={...pool[j],x,y:y+(narrow?10:16)},front=sheet(0,0,{press:true,depth:.2,title});
+    const x=Math.min(W-half,Math.max(half,(.12+.76*(i+.5)/near+(r()*.04-.02))*W)),y=(narrow?.74:.8)*H,h=(.22+.18*r())*H;
+    const title={...pool[j],x,y:y+(narrow?18:30)+(i%2?(narrow?26:38):0)},front=sheet(0,0,{press:true,depth:.2,title});
     mass(front,x,y,(90+40*r())*u,h,UP+(r()*.04-.02),r,{slits:false,style:'corbel'});
     layers.push(front);titles.push({...title,top:y-h});
   });

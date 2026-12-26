@@ -86,7 +86,6 @@ function painter(doc,serif){
     if(!at)return;
     const {rx,ry,w,h}=at,depth=(deep?.5:layer.depth)*strength,off=(deep?1.25:1)*k;
     room(A,w,h);A.setTransform(k,0,0,k,-rx,-ry);A.fillStyle=rgb(SHADE);A.fill(layer.path);
-    if(title){A.setTransform(1,0,0,1,0,0);A.font='500 '+size+'px '+serif;A.textAlign='center';A.textBaseline='top';A.fillText(title.title,title.x*k-rx,title.y*k-ry)}
     room(B,w,h);B.fillStyle='#000';B.fillRect(0,0,w,h);B.globalCompositeOperation='destination-out';B.drawImage(A.canvas,0,0,w,h,0,0,w,h);
     const edge=(colour,sx,sy,blur)=>{
       room(C,w,h);C.shadowColor=colour;C.shadowOffsetX=sx;C.shadowOffsetY=sy;C.shadowBlur=blur;C.drawImage(B.canvas,0,0,w,h,0,0,w,h);
@@ -97,6 +96,8 @@ function painter(doc,serif){
     g.globalAlpha=Math.min(1,(deep?.2:.045)*strength);g.drawImage(A.canvas,0,0,w,h,rx,ry,w,h);g.globalAlpha=1;
     edge(rgb(SHADE,Math.min(.85,depth*2.4)),3*off,4.5*off,6*off);
     edge('rgba(255,255,255,'+Math.min(.9,.6*strength)+')',-3*off,-4.5*off,6*off);
+    // a title is too fine to be pressed: its strokes are thinner than the shade. It is a quiet tone, deeper when touched.
+    if(title){g.font='500 '+size+'px '+serif;g.textAlign='center';g.textBaseline='top';g.fillStyle=rgb(SHADE,(deep?.82:.46)*strength);g.fillText(title.title,title.x*k,title.y*k)}
   }
   return {base,paper,press};
 }
