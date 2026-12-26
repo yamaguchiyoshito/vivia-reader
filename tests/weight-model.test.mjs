@@ -67,6 +67,19 @@ test('the shapes are built once: every house has a part to draw and a place to b
   const ground=built.chosen(built.houses.find(one=>one.house.id==='a'));
   assert.equal(ground.parts.length,3);assert.equal(strand(ground.ropes.index.length),2);
   assert.equal(built.shadows.position.length/18,4);
+  // Only the roped houses carry a swing, and the older rope swings more slowly.
+  assert.equal(built.meshes.moored.sway.length,built.meshes.moored.count*3);
+  assert.equal(built.meshes.town.sway,undefined);assert.equal(built.meshes.drift.sway,undefined);
+  const [aged,young]=model.moored;
+  assert.ok(aged.sway[1]>young.sway[1]&&young.sway[1]>4);
+  assert.equal(built.ropes.sway.length,built.ropes.position.length);
+});
+test('a house too far to show more is built as less, and stays a house to choose',()=>{
+  const whole=buildCity(city().model,{far:99,tiny:99}),less=buildCity(city().model,{far:5,tiny:99}),least=buildCity(city().model,{far:5,tiny:5});
+  const drift=built=>built.meshes.drift.count;
+  assert.ok(drift(whole)>drift(less)&&drift(less)>drift(least));
+  assert.equal(least.houses.length,whole.houses.length);
+  assert.equal(whole.meshes.town.count,least.meshes.town.count);assert.equal(whole.meshes.moored.count,least.meshes.moored.count);
 });
 test('the viewer starts on empty sky and ends at the standing place',()=>{
   const {layout}=city();

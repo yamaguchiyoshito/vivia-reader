@@ -114,6 +114,10 @@ function house(s,M0,key,w,floating){ const R=REC[key]||{day:0,ex:60,img:0,out:0,
   let bw=(1.7+hash(key,3)*1.3)*(.8+.34*k)*sz, bd=(1.5+hash(key,4)*.8)*(.8+.3*k)*sz, bh=(1.25+hash(key,5)*1.6)*(.9+.12*k)*sz, r=(.45+.35*pitch)*sz*(rstyle==3?1.15:1);
   const pl=hash(key,14), plan=pl<.34?0:pl<.58?1:pl<.72?2:pl<.86?3:4, mir=hash(key,15)<.5?1:-1;   // 0 一棟 1 L 2 T 3 U 4 段々
   if(plan==0&&hash(key,17)<.3){bw*=.7; bh*=1.6} else if(plan==0&&hash(key,17)<.55){bw*=1.5; bh*=.75}
+  // A house that is a few pixels in every view: one mass with its roof's colour on top, and a wedge of earth.
+  if(R.tiny){ const dep=.55+hash(key,200)*.9, P=(x,y,z)=>V(x,y,z).applyMatrix4(M), tip=P((hash(key,270)-.5)*bw*.2,-dep,(hash(key,271)-.5)*bd*.2), c=[P(-bw*.3,0,-bd*.3),P(bw*.3,0,-bd*.3),P(bw*.3,0,bd*.3),P(-bw*.3,0,bd*.3)];
+    box(s,M,-bw/2,0,-bd/2,bw/2,bh+r*.5,bd/2,wall,roof,true); for(let i=0;i<4;i++)s.tri(c[(i+1)%4],c[i],tip,EARTH[i%3]);
+    return {top:bh+r*.5, w:bw, d:bd, h:bh+r, dep} }
   let y0=0; if(!floating&&w>=3){const p=.25+.07*k; box(s,M,-bw/2-.5,0,-bd/2-.5,bw/2+.5,p,bd/2+.5,BASE,BASE,false); y0=p}
   let top, fw=bw, fd=bd;
   if(plan==4){ // 段々: 下を .4 か .6 で切り、上を .75〜.9 に縮めて載せる
@@ -150,10 +154,13 @@ function house(s,M0,key,w,floating){ const R=REC[key]||{day:0,ex:60,img:0,out:0,
   let dep=0;
   if(floating){ const P=(x,y,z)=>V(x,y,z).applyMatrix4(M); box(s,M,-bw/2-.12,-.14,-bd/2-.12,bw/2+.12,0,bd/2+.12,BASE,BASE,true);
     // 床下: 根太、大引、ちぎれた管、床の開口。浮いた家でいちばん見える面
+    // A house too far to show its underside keeps the plate and the earth only.
+    if(!R.far){
     const nj=Math.max(3,Math.floor(bw/.42)); for(let i=0;i<nj;i++){const jx=-bw/2+.1+i*(bw-.2)/(nj-1); box(s,M,jx-.035,-.27,-bd/2-.05,jx+.035,-.14,bd/2+.05,WALL[2],WALL[2],true)}
     for(const e of [-.3,.3])box(s,M,-bw/2-.08,-.36,e*bd-.05,bw/2+.08,-.27,e*bd+.05,BASE,BASE,true);
     for(let i=0;i<3;i++){ if(hash(key,190+i)<.4)continue; const px=(hash(key,191+i)-.5)*bw*.8, pz=(hash(key,192+i)-.5)*bd*.8, l=.3+.9*hash(key,193+i), sk=(hash(key,194+i)-.5)*.5; s.quad(P(px-.04,-.3,pz),P(px+.04,-.3,pz),P(px+.04+sk,-.3-l,pz+sk*.5),P(px-.04+sk,-.3-l,pz+sk*.5),EARTH[1]); s.quad(P(px+.04,-.3,pz),P(px-.04,-.3,pz),P(px-.04+sk,-.3-l,pz+sk*.5),P(px+.04+sk,-.3-l,pz+sk*.5),EARTH[1]); s.quad(P(px,-.3,pz-.04),P(px,-.3,pz+.04),P(px+sk,-.3-l,pz+.04+sk*.5),P(px+sk,-.3-l,pz-.04+sk*.5),EARTH[0]); s.quad(P(px,-.3,pz+.04),P(px,-.3,pz-.04),P(px+sk,-.3-l,pz-.04+sk*.5),P(px+sk,-.3-l,pz+.04+sk*.5),EARTH[0]) }
     if(hash(key,197)<.5){const ox=(hash(key,198)-.5)*bw*.5, oz=(hash(key,199)-.5)*bd*.5; s.quad(P(ox-.22,-.142,oz-.22),P(ox+.22,-.142,oz-.22),P(ox+.22,-.142,oz+.22),P(ox-.22,-.142,oz+.22),WIN)}
+    }
     dep=clod(s,M,key,bw,bd) }
   else if(w>=2){ box(s,M,-.16,top-.2,-.16,.16,top+.35,.16,BASE,BASE,false); top+=.35 }
   return {top, w:fw, d:fd, h:bh+r, dep}; }

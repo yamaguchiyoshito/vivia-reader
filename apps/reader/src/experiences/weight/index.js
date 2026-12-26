@@ -1,7 +1,8 @@
 // 重 (prototype): a town where weight comes from being pointed at (DESIGN.md, 重).
 // model.js reads the records and places the houses, city.js builds the shapes, and this module
-// draws them with WebGL2 and moves the viewer. Nothing moves but the viewer: the houses are built
-// once and a frame is drawn only when the standing place or the choice changes.
+// draws them with WebGL2 and moves the viewer. The houses are built once. Only the roped houses
+// move, a little, in the shader; with reduced motion a frame is drawn only when the standing place
+// or the choice changes.
 // No line is drawn: a rope is a thin solid with a lit and a shaded side, a shadow is a soft patch.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
@@ -20,10 +21,12 @@ const ROPE=colour('#8E9F93'),ROPE_CHOSEN=colour('#3F5549');
 
 const ENCODE='vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));}';
 const SOLID_VS=`#version 300 es
-in vec3 aPos;in vec3 aNor;in vec3 aCol;in vec2 aUv;
-uniform mat4 uVP,uView,uSun;
+in vec3 aPos;in vec3 aNor;in vec3 aCol;in vec2 aUv;in vec3 aSway;
+uniform mat4 uVP,uView,uSun;uniform vec3 uWind;uniform float uTime;
 out vec3 vNor,vCol;out vec2 vUv;out float vDepth;out vec4 vSun;
-void main(){vec4 p=vec4(aPos,1.);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
+// A roped house leans a little downwind and back, about the roof it is tied to: aSway is that roof's
+// height, the period and the phase. A longer rope has a longer period. Nothing else carries a period.
+void main(){vec4 p=vec4(aPos,1.);if(aSway.y>0.)p.xyz+=uWind*(aPos.y-aSway.x)*.016*sin(6.2832*uTime/aSway.y+aSway.z);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
 // Light from the sky and the ground on every face, and one sun. Only the ground and the town take
 // the town's shadow; a floating house drops a soft patch instead (the patch program below).
 const SOLID_FS=`#version 300 es
@@ -132,6 +135,7 @@ function renderer(gl,doc,city){
     for(const [name,data,size] of [['aPos',mesh.position,3],['aNor',mesh.normal,3],['aCol',mesh.color,3],['aUv',mesh.uv,2]]){
       buffer(data);gl.enableVertexAttribArray(solid.at[name]);gl.vertexAttribPointer(solid.at[name],size,gl.FLOAT,false,0,0);
     }
+    if(mesh.sway){buffer(mesh.sway);gl.enableVertexAttribArray(solid.at.aSway);gl.vertexAttribPointer(solid.at.aSway,3,gl.FLOAT,false,0,0)}
     return {vao,first:mesh.first,count:mesh.count};
   };
   const meshes={};
@@ -143,8 +147,9 @@ function renderer(gl,doc,city){
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     const position=buffer(arrays.position,gl.ARRAY_BUFFER,usage);gl.enableVertexAttribArray(solid.at.aPos);gl.vertexAttribPointer(solid.at.aPos,3,gl.FLOAT,false,0,0);
     const normal=buffer(arrays.normal,gl.ARRAY_BUFFER,usage);gl.enableVertexAttribArray(solid.at.aNor);gl.vertexAttribPointer(solid.at.aNor,3,gl.FLOAT,false,0,0);
+    const sway=buffer(arrays.sway,gl.ARRAY_BUFFER,usage);gl.enableVertexAttribArray(solid.at.aSway);gl.vertexAttribPointer(solid.at.aSway,3,gl.FLOAT,false,0,0);
     const index=buffer(arrays.index,gl.ELEMENT_ARRAY_BUFFER,usage);
-    return {vao,position,normal,index,count:arrays.index.length};
+    return {vao,position,normal,sway,index,count:arrays.index.length};
   };
   const ropes=ropeOf(city.ropes,gl.STATIC_DRAW);
   let chosenRopes=null;
@@ -172,7 +177,7 @@ function renderer(gl,doc,city){
 
   let triangles=0;
   const bind=(unit,texture)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture)};
-  function draw(pose,width,height,chosen){
+  function draw(pose,width,height,chosen,time=0){
     const view=lookAt(pose.eye,pose.at),vp=multiply(perspective(pose.fov,width/height,.5,8000),view.matrix),tan=Math.tan(pose.fov*Math.PI/360);
     triangles=0;
     gl.viewport(0,0,width,height);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -187,7 +192,7 @@ function renderer(gl,doc,city){
     gl.uniformMatrix4fv(solid.un.uVP,false,vp);gl.uniformMatrix4fv(solid.un.uView,false,view.matrix);gl.uniformMatrix4fv(solid.un.uSun,false,sunMatrix);
     gl.uniform3fv(solid.un.uSunDir,sunDir);gl.uniform3fv(solid.un.uSkyLight,SKY_LIGHT);gl.uniform3fv(solid.un.uGroundLight,GROUND_LIGHT);
     gl.uniform3fv(solid.un.uSunLight,SUN_LIGHT);gl.uniform3fv(solid.un.uHaze,HAZE);gl.uniform1f(solid.un.uDensity,pose.haze);
-    gl.uniform1i(solid.un.uMap,0);gl.uniform1i(solid.un.uShadow,1);bind(1,shadow);
+    gl.uniform3f(solid.un.uWind,.9982,0,-.0599);gl.uniform1f(solid.un.uTime,time);gl.uniform1i(solid.un.uMap,0);gl.uniform1i(solid.un.uShadow,1);bind(1,shadow);
     const pieces=(mesh,first,count,map,shaded)=>{
       if(!count)return;
       gl.uniform1f(solid.un.uShaded,shaded?1:0);bind(0,map);gl.bindVertexArray(mesh.vao);gl.drawArrays(gl.TRIANGLES,first,count);triangles+=count/3;
@@ -221,7 +226,7 @@ function renderer(gl,doc,city){
     return vp;
   }
   function choose(set){
-    if(chosenRopes){gl.deleteBuffer(chosenRopes.position);gl.deleteBuffer(chosenRopes.normal);gl.deleteBuffer(chosenRopes.index);gl.deleteVertexArray(chosenRopes.vao);chosenRopes=null}
+    if(chosenRopes){gl.deleteBuffer(chosenRopes.position);gl.deleteBuffer(chosenRopes.normal);gl.deleteBuffer(chosenRopes.sway);gl.deleteBuffer(chosenRopes.index);gl.deleteVertexArray(chosenRopes.vao);chosenRopes=null}
     if(set&&set.ropes.index.length)chosenRopes=ropeOf(set.ropes,gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
   }
@@ -244,7 +249,9 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   stage.append(canvas,list,card,legend);head.append(el('h2','','重'),total,down,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
 
-  const {street}=layoutCity(model),city=buildCity(model);
+  // On a narrow view the far houses are smaller still, so more of them are built as one mass.
+  const small=panel.getBoundingClientRect().width>0&&panel.getBoundingClientRect().width<620;
+  const {street}=layoutCity(model),city=buildCity(model,small?{far:3,tiny:6}:{});
   legend.replaceChildren(...[
     ['地に着いた家','ほかのページから指されているページです。指された数が多いほど大きい。'],
     ['綱の先の家','ほかのページを指していて、まだどこからも指されていないページです。綱の先が、指している相手。綱の長さは、作ってからの日数です（指した日は記録にありません）。'],
@@ -279,12 +286,15 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     const x=vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],y=vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],w=vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15];
     return w<=.5?null:{x:(x/w+1)/2*size.w,y:(1-y/w)/2*size.h,w};
   };
-  function paint(){
+  // The air: seconds since the view was shown. With reduced motion it stays at 0 and nothing sways.
+  const born=view.performance.now(),air=()=>reduce.matches?0:(view.performance.now()-born)/1000;
+  function paint(swayOnly=false){
     const box=stage.getBoundingClientRect();if(!box.width||!box.height||!pose)return;
     const ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(box.height*ratio);
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     size={w:box.width,h:box.height};
-    vp=scene.draw(pose,width,height,chosen&&!opening?chosen.set:null);
+    vp=scene.draw(pose,width,height,chosen&&!opening?chosen.set:null,air());
+    if(swayOnly)return;
     canvas.dataset.place=opening?'opening':raf?'moving':place;canvas.dataset.triangles=String(Math.round(scene.triangles));
     listed.forEach((one,i)=>{
       const spot=project(one.centre),on=spot&&spot.x>=0&&spot.x<=box.width&&spot.y>=0&&spot.y<=box.height;
@@ -292,7 +302,16 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
       buttons[i].setAttribute('aria-pressed',String(chosen?.one===one));
     });
   }
-  function settle(){raf=0;opening=false;pose=goal;paint();say()}
+  function settle(){raf=0;opening=false;pose=goal;paint();say();breathe()}
+  // While nothing else moves, the roped houses sway: at most 30 frames a second, and not at all with
+  // reduced motion or while the view is not shown.
+  let breath=0,last=0;
+  function sway(time){
+    breath=0;if(raf||reduce.matches||signal?.aborted)return;
+    if(time-last>=32){last=time;paint(true)}
+    breath=frames.request(sway);
+  }
+  function breathe(){if(!breath&&!raf&&!reduce.matches&&lifecycle?.active!==false&&!doc.hidden)breath=frames.request(sway)}
   function frame(time){
     const passed=time-began;
     if(opening)pose=openingPose(passed/1000,narrow);else pose=movePose(from,goal,passed/span);
@@ -369,8 +388,9 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     if(!opened&&lifecycle?.active!==false){opened=true;go(true)}else{goal=target();settle()}
   }
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
-  reduce.addEventListener('change',()=>{if(raf){frames.cancel(raf);goal=target();settle()}},{signal});
-  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf)},{once:true});
+  reduce.addEventListener('change',()=>{if(raf){frames.cancel(raf);goal=target();settle()}else{paint();breathe()}},{signal});
+  doc.addEventListener('visibilitychange',()=>breathe(),{signal});
+  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);frames.cancel(breath)},{once:true});
   const start=lifecycle?.onActivate??(begin=>begin(signal));
-  compose();start(()=>paint());
+  compose();start(()=>{paint();breathe()});
 }
