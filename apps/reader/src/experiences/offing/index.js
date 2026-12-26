@@ -11,6 +11,34 @@ const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" 
 const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far';
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+// One soft body of aerated water, with no edge; spray is built of many of these laid over each
+// other, never of round dots. Its tone is the sky's cream toward pale green, not white.
+function puff(doc){
+  const c=doc.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d'),fall=g.createRadialGradient(32,32,0,32,32,32);
+  fall.addColorStop(0,'rgba(238,240,228,1)');fall.addColorStop(.45,'rgba(232,237,222,.5)');fall.addColorStop(1,'rgba(226,234,216,0)');
+  g.fillStyle=fall;g.fillRect(0,0,64,64);return c;
+}
+const GRAVITY=9.8,SPRAY_LIFE=6;   // metres a second squared; seconds until the last foam is gone
+// A wave breaking on the rock at one stretch of shore. `size` 1 throws water about a house and
+// a half high: up in a second, down in a second. Everything is in metres from the stretch's middle.
+function breakWave(random,size){
+  const half=(4+7*random())*size,parts=[];
+  for(let i=0;i<34;i++){   // the sheet that stands up along the shore, thickest low down
+    const along=(random()*2-1),lift=(5.5+4.5*random())*Math.sqrt(size)*(1-.45*along*along);
+    parts.push({x:along*half,vx:along*1.6+(random()-.5)*1.2,vy:lift*(.45+.55*random()),wait:Math.abs(along)*.22+random()*.12,r:(1.1+1.7*random())*size,a:.2+.2*random(),mist:0});
+  }
+  for(let i=0;i<26;i++){   // the upper edge, torn off: smaller, faster, drawn out along its way
+    const along=(random()*2-1);
+    parts.push({x:along*half*.8,vx:along*2.6+(random()-.5)*2.4,vy:(8+4.5*random())*Math.sqrt(size),wait:.08+Math.abs(along)*.2+random()*.2,r:(.22+.34*random())*size,a:.5+.4*random(),mist:0,torn:1});
+  }
+  for(let i=0;i<7;i++){   // the fine mist that the air carries off
+    parts.push({x:(random()*2-1)*half*.8,vx:.9+1.1*random(),vy:(4.5+3*random())*Math.sqrt(size),wait:.25+random()*.3,r:(2.6+2.6*random())*size,a:.12+.08*random(),mist:1});
+  }
+  return {half,parts,size};
+}
+
 const css=`
 :host{display:block}
 .offing{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
@@ -48,14 +76,15 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと霞んで水平線へ遠ざかります。'+FAR_HOURS/24+'日で水平線に着き、その先は同じ遠さです。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
-    ['景色','岩、海、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
+    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.append(canvas,legend);head.append(el('h2','','沖'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null;
+  const breaks=[],chance=rng(4211);
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
 
@@ -131,10 +160,10 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     g.drawImage(seaCanvas,0,hz,W,H-hz);
     // The haze lying on the horizon, behind the town.
     g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
-    if(spot)g.drawImage(tinted.town,spot.x,spot.top);
+    if(spot){g.drawImage(tinted.town,spot.x,spot.top);spray(g,spot,far)}
     // Over the town the haze lies only as far as the town is away, so a near town is not cut by it.
     if(far>.02){g.fillStyle=band(.75*Math.pow(far,1.6));g.fillRect(0,hz-H*.09,W,H*.16)}
-    stage.dataset.stir=stir.toFixed(3);stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
+    stage.dataset.stir=stir.toFixed(3);stage.dataset.breaks=String(breaks.length);stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
   }
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
   function place(time){   // where the town is on its way in
@@ -143,6 +172,52 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const t=span?clamp((time-began)/span,0,1):1;
     shown=from+(state.far-from)*smooth(t);
     if(t>=1){shown=state.far;settled=true}
+  }
+  // Spray: where a wave breaks on the rock, water stands up along the shore, its upper edge
+  // tears into drops, and a fine mist is carried off; what falls back lies on the sea as foam
+  // for a few seconds. It is thrown up only now and then when the town is still, and along
+  // the side the town moves toward while it moves. A few stretches at once, no more.
+  function surf(dt){
+    for(let i=breaks.length-1;i>=0;i--){breaks[i].age+=dt;if(breaks[i].age>SPRAY_LIFE)breaks.splice(i,1)}
+    if(!edge||breaks.length>=5)return;
+    const rate=.14+3.6*stir*(heading>0?1:.2);
+    if(chance()>rate*dt)return;
+    const column=Math.floor(edge.length*(.06+.88*chance()));
+    if(breaks.some(b=>Math.abs(b.column-column)<edge.length*.12&&b.age<2.5))return;
+    breaks.push({column,age:0,...breakWave(chance,(.6+.4*chance())*(.75+.6*stir))});
+  }
+  function spray(g,spot,far){
+    if(!breaks.length)return;
+    if(!soft)soft=puff(doc);
+    const metre=town.width/124/1.2*tinted.scale,seen=1-.75*Math.pow(far,1.25);   // screen pixels to a metre
+    for(const b of breaks){
+      const ox=spot.x+b.column*tinted.scale,oy=spot.top+edge[b.column]*tinted.scale;
+      // The foam it leaves on the water: it spreads, drifts with the swell and thins.
+      const foam=smooth(clamp((b.age-.9)/1.2,0,1))*(1-smooth(clamp((b.age-2.2)/(SPRAY_LIFE-2.2),0,1)));
+      if(foam>0)for(let k=0;k<4;k++){
+        const w=b.half*(1.1+.5*k)*(1+.12*b.age)*metre,h=w*.16;
+        g.globalAlpha=.3*foam*seen;g.drawImage(soft,ox-w+(k-1.5)*b.half*.35*metre+Math.sin(clock*.7+k)*metre*.4,oy+(.6+k*.7)*metre*b.size-h*.5,w*2,h*2);
+      }
+      for(const part of b.parts){
+        const t=b.age-part.wait;if(t<=0)continue;
+        let x=part.x+part.vx*t,y=part.vy*t-.5*GRAVITY*t*t,alpha=part.a,r=part.r;
+        if(part.mist){   // carried off: it stops rising, drifts and thins
+          const top=part.vy*part.vy/(2*GRAVITY),rise=Math.min(t,part.vy/GRAVITY);
+          y=Math.min(top,part.vy*rise-.5*GRAVITY*rise*rise)*.8-.25*Math.max(0,t-part.vy/GRAVITY);
+          alpha*=smooth(clamp(t/.5,0,1))*(1-smooth(clamp((t-1.2)/3,0,1)));r*=1+.35*t;
+        }else{
+          if(y<0)continue;
+          alpha*=smooth(clamp(t/.15,0,1))*(part.torn?1:1-.5*smooth(clamp((t-.9)/.9,0,1)));r*=1+.25*t;
+        }
+        if(alpha<=.004)continue;
+        g.globalAlpha=alpha*seen;
+        if(part.torn){   // a drop drawn out along the way it flies
+          const vy=part.vy-GRAVITY*t,angle=Math.atan2(-vy,part.vx),long=r*(1.4+Math.hypot(part.vx,vy)*.16);
+          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(soft,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
+        }else g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);
+      }
+    }
+    g.globalAlpha=1;
   }
   // How hard the town is stirring the water: it rises with the town's speed and dies away
   // slowly after it stops, so the waves it made go on past it and settle.
@@ -157,11 +232,11 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   function frame(time){
     if(!canMove()){raf=0;previous=0;rest();return}
     if(!previous)previous=time;
-    else if(time-previous>=1000/30-1){const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);paint()}
+    else if(time-previous>=1000/30-1){const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);surf(dt);paint()}
     raf=frames.request(frame);
   }
   // Reduced motion, or a view that is not shown: the town is where it stops and the water is still.
-  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;paint()}}
+  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;breaks.length=0;paint()}}
   function run(){
     frames.cancel(raf);raf=previous=0;
     rest();
