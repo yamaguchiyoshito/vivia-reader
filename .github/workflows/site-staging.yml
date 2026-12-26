@@ -12,6 +12,7 @@ on:
       - 'scripts/smoke-reader-routes.mjs'
       - 'config/public-site-layout.json'
       - 'config/vivia-ui.lock.json'
+      - 'config/vivia-runtime.lock.json'
       - '.github/workflows/site-staging.yml'
       - '.github/workflows/observe.yml'
       - '.github/workflows/*preview.yml'
@@ -48,10 +49,30 @@ jobs:
             node tools/build/interface-css.mjs sync
             git diff --exit-code -- config/vivia-ui.lock.json apps/reader/src/styles/interface.css
           fi
+      - name: Check fixed runtime, offline rollback and component-by-component restoration
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node tools/build/reader-runtime.mjs check
+          pin=config/vivia-runtime.lock.json
+          if [[ "$GITHUB_HEAD_REF" == refactor/p02b-* ]]; then
+            cp "$pin" "$RUNNER_TEMP/original-pin.json"
+            node tools/build/reader-runtime.mjs rollback
+            node tools/build/stage-site.mjs "$RUNNER_TEMP/rollback-site"
+            for part in clock frames fullscreen; do
+              if jq -e --arg key "$part" '.providers[$key] == "vivia-ui"' "$RUNNER_TEMP/original-pin.json" >/dev/null; then
+                node tools/build/reader-runtime.mjs sync "$part"
+              fi
+            done
+            git diff --exit-code -- "$pin" apps/reader/src/runtime
+          elif ! git diff --quiet "$BASE_SHA" HEAD -- "$pin"; then
+            node tools/build/reader-runtime.mjs verify-release
+          fi
       - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
       - name: Compare mechanical relocation with exact base checkout
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02a-')
+        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -71,7 +92,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
+        if: startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1
