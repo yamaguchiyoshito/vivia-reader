@@ -72,6 +72,14 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
   const [landscape,rows]=await Promise.all([ctx.snapshot('landscape',signal),history]);
   return {landscape,history:Array.isArray(rows)?rows:null};
 });
+// 名 (#towers): the words this library named, as towers. The words are a stored index built by
+// scripts/build-named-words.mjs; titles and times come from the shelf.
+const towerSources=['named-words','shelf'];
+const towers=plan(towerSources,async(ctx,signal)=>{
+  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers1')),
+    ctx.snapshot('named-words',signal),ctx.snapshot('shelf',signal)]);
+  return model.cityModel(named,books);
+});
 // 梢 (#branches): the words that pages link to and nobody has written yet, at the tips of bare
 // branches. The trees are a stored picture; the words are counted here from the links.
 const branchSources=['railway','branch-shapes'];
@@ -79,6 +87,16 @@ const branches=plan(branchSources,async(ctx,signal)=>{
   const [model,railway,shapes]=await Promise.all([loadModule(()=>import('../experiences/branches/model.js?v=branches1')),
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
+});
+// 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
+// its word. Links and update times only add the empty places and the patches: without them the
+// shafts and the boxes are still drawn.
+const sectionSources=['landscape','shelf','railway','strata'];
+const section=plan(sectionSources,async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [model,landscape,books,rail,index]=await Promise.all([loadModule(()=>import('../experiences/section/model.js?v=section1')),
+    ctx.snapshot('landscape',signal),ctx.snapshot('shelf',signal),optional('railway'),optional('strata')]);
+  return model.sectionModel(landscape,books,rail,index?.facts??null);
 });
 // 壁 (#wall): every page as a slab whose area is its length. The lengths are a stored list; the
 // last edit and the pictures are the ones 堆層 and 図鑑 already read.
@@ -140,10 +158,14 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
+  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers1'),towers,
+    (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
+  experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
+    (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
   experience('wall','壁','day',()=>import('../experiences/wall/index.js?v=wall1'),wall,
     (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,

@@ -137,7 +137,7 @@ export function firstLamp(model){
     const band=lamp.v>28&&lamp.v<120;
     // room to step back along the wall and to see it run on
     const room=s.x>100&&s.x+s.w<model.length-150,words=Math.min(1,[...(s.excerpt??'')].length/180);
-    const value=(s.body?8:0)+(room?10:0)+6*words+(band?10:0)+(open?6:0)+(dim?2:0)+(wide?6:0)+(near?3:0)-(s.door?.lit?1.5:0)-s.age*.05-(s.x<8||s.x+s.w>model.length-8?5:0);
+    const value=(s.body?8:0)+(room?3:0)+6*words+(band?10:0)+(open?6:0)+(dim?2:0)+(wide?6:0)+(near?3:0)-(s.door?.lit?1.5:0)-s.age*.05-(s.x<8||s.x+s.w>model.length-8?5:0);
     if(value>score){score=value;best=i}});
   return best;
 }
@@ -146,13 +146,19 @@ export function camera(model,lamp,slab,t,narrow=false){
   const L=[lamp.x,lamp.v+lamp.eye,lamp.u];
   const d=model.length-lamp.u>=lamp.u?1:-1;   // look along the longer part of the wall
   // Stepping back never leaves the wall's ends: near an end the eye stays beside the wall and looks down its whole length.
-  const stay=u=>model.length>160?Math.min(model.length-8,Math.max(8,u)):u;
+  const stay=u=>model.length>160?Math.min(model.length-3,Math.max(3,u)):u;
   // Far: the eye never rises to where the top would show; the wall fills one side and the haze the other.
   const high=v=>Math.min(v,150);
   const far=narrow?[slab.r+60,high(lamp.v+20),stay(lamp.u-70*d)]:[slab.r+56,high(lamp.v+14),stay(lamp.u-95*d)],look1=narrow?[slab.r-13,high(lamp.v+10),lamp.u+45*d]:[slab.r-6,high(lamp.v+6),lamp.u+58*d];
-  // Near an end the eye has stayed closer to the lamp, so the gaze turns toward it to keep it in the frame.
-  const turned=1-Math.abs(far[2]-lamp.u)/(narrow?70:95);
-  for(let i=0;i<3;i++)look1[i]+=([slab.r,high(lamp.v),lamp.u][i]-look1[i])*.42*Math.max(0,turned);
+  // Near an end there is no room to step straight back. The eye then stays beside the end, closer to the wall,
+  // and looks down the wall's length with the lamp at the near edge of the frame: the step back slides along the wall.
+  const short=1-Math.abs(far[2]-lamp.u)/(narrow?70:95);
+  if(short>.25){
+    far[0]=slab.r+(narrow?34:40);far[1]=high(lamp.v+5);
+    const side=far[0]-lamp.x,along=Math.max(1,Math.abs(far[2]-lamp.u)),half=Math.atan(1/(2*(narrow?1.2:.95)));
+    const gaze=Math.max(.3,Math.atan2(side,along)-(narrow?.5:.8)*half);
+    look1[0]=far[0]-Math.sin(gaze)*100;look1[1]=high(lamp.v+(narrow?-9:3));look1[2]=far[2]+d*Math.cos(gaze)*100;
+  }
   // Near: facing the circle, far enough that the whole circle and its words fit the frame.
   const near=[L[0]+(narrow?11:12.6),L[1]+.2,L[2]-1.2*d],look0=[L[0]-2,L[1],L[2]+.2*d];
   const e=1-Math.pow(1-Math.min(1,Math.max(0,t)),2.2),g=(Math.exp(3.4*e)-1)/(Math.exp(3.4)-1),k=.3*e+.7*g;
