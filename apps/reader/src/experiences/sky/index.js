@@ -1,7 +1,7 @@
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {skyState,STILL_SKY,adaptationSpan,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js?v=sky8';
-import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,MAX_ARTICLE_STARS} from './model.js?v=sky5';
+import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,galaxyDistances,galaxyNote,MAX_ARTICLE_STARS} from './model.js?v=sky6';
 
 const svgNS='http://www.w3.org/2000/svg';
 const candidateReason=['偶然に出会う星・関係は未確定','既存リンクのある候補（片方）','既存リンクのある候補（両方）'];
@@ -33,7 +33,7 @@ function line(svg,a,b,className){
 }
 function span(el,a,b){for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y}))el.setAttribute(key,value)}
 
-export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL,skyMotion}){
+export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL,skyMotion,snapshot,galaxyFocus}){
   // The sky and its constellation live in this page's memory only: leaving the tab keeps them,
   // a reload or closing the page erases them. Nothing is stored or sent.
   let sky=null;
@@ -48,6 +48,9 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   // Turning the head: each direction looked in has its own sky, kept with its lines while the page
   // stays open, so looking back finds what was left there. Nothing is stored or sent.
   const views=new Map();let heading=0,shared=null;
+  // 銀河's links, read once and only after the observer has drawn a line. A failed read is asked again.
+  let galaxy=null;
+  const galaxyWay=()=>galaxy??=snapshot('galaxy').then(galaxyDistances).catch(error=>{galaxy=null;throw error});
   window.addEventListener('pagehide',()=>{sky=null;views.clear();shared=null},signal?{signal}:undefined);
   function enlist(target,page){
     const random=target.random;
@@ -111,6 +114,12 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     manual.setAttribute('aria-label','分析用プロンプト');
     const reading=append(dock,'div','sky-reading');reading.setAttribute('aria-live','polite');
     const pairNote=append(reading,'p','sky-pair-note','');pairNote.hidden=true;
+    // What 銀河 knows of the two joined stars, in words, and the way over to see it there.
+    const galaxyLine=append(reading,'p','sky-galaxy-note');galaxyLine.hidden=true;
+    const galaxyText=append(galaxyLine,'span','','');
+    const galaxyLink=append(galaxyLine,'a','sky-action','銀河で見る');galaxyLink.href='#galaxy';
+    let galaxyPair=null;
+    galaxyLink.addEventListener('click',()=>{if(galaxyFocus&&galaxyPair)galaxyFocus.pair=galaxyPair});
     const passages=append(reading,'div','sky-passages');
     const caption=append(scene,'p','sky-caption','');
     let bodyRequest=null;
@@ -313,6 +322,8 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       const list=shown(),pair=list.length===2;
       passages.replaceChildren();passages.classList.toggle('sky-pair',pair);
       pairNote.hidden=!pair;
+      galaxyLine.hidden=true;galaxyPair=null;
+      if(pair&&snapshot)tellGalaxy(list,work);
       if(pair){
         // Juxtaposition is the observer's act. Only a catalog link is stated as a relation.
         const direction=linkDirection(list[0],list[1]);
@@ -324,6 +335,18 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
         const cell=append(passages,'div','sky-passage');
         if(pair)append(cell,'p','sky-source',page.title);
         fill(page,cell,append(cell,'p','sky-excerpt'),work);
+      }
+    }
+    // Only a line the observer drew is looked up, and only its length in links is said.
+    async function tellGalaxy([earlier,later],work){
+      const say=(text,way)=>{galaxyText.textContent=text;galaxyLink.hidden=!way;galaxyLine.hidden=false};
+      try{
+        const text=galaxyNote((await galaxyWay())(earlier.id,later.id));
+        if(work.aborted||!text)return;
+        // In 銀河 the observer stands on the star stood on here and the other star is the chosen one.
+        galaxyPair=[later.id,earlier.id];say(text,true);
+      }catch{
+        if(!work.aborted)say('銀河での距離を読み込めませんでした。',false);
       }
     }
     function promptParts(){

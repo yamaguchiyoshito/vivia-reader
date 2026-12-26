@@ -77,3 +77,17 @@ test('analysis prompt keeps the observer\'s lines apart from catalog links',()=>
   const plain=analysisPrompt({articles:articles.slice(0,2),lines:[{from:'A',to:'B',direction:'both'}]});
   assert.match(plain,/既存リンク：相互/);assert.doesNotMatch(plain,/名前のない認識/);
 });
+test('galaxy distance counts the links between two joined stars and says it in words',async()=>{
+  const {galaxyDistances,galaxyNote}=await import('../apps/reader/src/experiences/sky/model.js');
+  // p - q - r - s is one galaxy, t - u another, v has no link. Lines carry [a,b,epoch,cited].
+  const data={stars:['p','q','r','s','t','u','v'].map(id=>[id,id.toUpperCase(),0]),lines:[[0,1,0,0],[1,2,0,1],[2,3,0,0],[4,5,0,0]]};
+  const between=galaxyDistances(data);
+  assert.equal(between('p','q'),1);assert.equal(between('s','p'),3);assert.equal(between('p','p'),0);
+  assert.equal(between('p','t'),null);assert.equal(between('v','p'),null);
+  assert.equal(between('p','missing'),undefined);
+  assert.equal(galaxyNote(1),'銀河では、この二つは直接リンクでつながっています。');
+  assert.equal(galaxyNote(3),'銀河では、この二つはリンク3本ぶん離れています。');
+  assert.equal(galaxyNote(null),'銀河では、この二つを結ぶリンクの道はありません。');
+  // Nothing is said of a star the galaxy data does not hold, or of a star and itself.
+  assert.equal(galaxyNote(undefined),'');assert.equal(galaxyNote(0),'');
+});

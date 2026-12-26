@@ -55,7 +55,10 @@
 .sky-passages{display:grid;gap:12px 40px}.sky-passages.sky-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sky-passage{min-width:0}
 .sky-pair-note,.sky-source,.sky-drawn-list,.sky-caption{font:400 13px/1.6 var(--vv-sans);color:var(--sky-muted);margin:0;overflow-wrap:anywhere}
-.sky-pair-note{margin:8px 0 10px}.sky-source{color:var(--sky-ink)}
+.sky-pair-note{margin:8px 0 10px}.sky-pair-note:has(+ .sky-galaxy-note:not([hidden])){margin-bottom:0}
+/* What 銀河 knows of the two joined stars, in words, with the way over. */
+.sky-galaxy-note{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font:400 13px/1.6 var(--vv-sans);color:var(--sky-muted);margin:0 0 6px;overflow-wrap:anywhere}
+.sky-galaxy-note[hidden]{display:none}.sky-galaxy-note .sky-action{padding-left:0}.sky-source{color:var(--sky-ink)}
 .sky-caption{font-size:12px;padding:0 20px 12px;background:var(--sky-paper)}
 .sky-described{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sky-drawn summary{display:inline-flex;list-style-position:inside}

@@ -65,7 +65,7 @@ h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
 }
 `;
 
-export function mountGalaxy(panel,model,{signal,sourceURL}={}){
+export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
   const host=doc.createElement('section');host.id='vivia-galaxy';host.setAttribute('aria-label','銀河');
   const root=host.attachShadow({mode:'open'});
@@ -417,4 +417,14 @@ export function mountGalaxy(panel,model,{signal,sourceURL}={}){
   slider.value=String(epoch);shown.textContent=dayLabel(sky.day);slider.setAttribute('aria-valuetext',dayLabel(sky.day));
   total.textContent=summary(sky);canvas.setAttribute('aria-label',summary(sky)+'。星は検索から選べます。');play.setAttribute('aria-pressed','false');
   describe();
+  // Arriving from 星空 with two stars the observer joined there: stand on the one stood on there
+  // and choose the other, on the latest day, so the links between them can be counted as rings.
+  const arrive=()=>{
+    const pair=galaxyFocus?.pair;if(!pair)return;
+    galaxyFocus.pair=null;
+    const [from,to]=pair.map(id=>model.stars.findIndex(star=>star.id===id));
+    if(from<0||to<0)return;
+    stop();setEpoch(lastEpoch(model),false);observe(from);choose(to,false);
+  };
+  if(lifecycle)lifecycle.onActivate(arrive);else arrive();
 }
