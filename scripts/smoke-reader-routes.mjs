@@ -305,12 +305,20 @@ try{
       await detail.locator('button',{hasText:'この星から見る'}).click();
       assert.match(await bar.locator('p').textContent(),/から見た星座　届く星 \d+/);
       assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
-      await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
-      // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
+      // 星座 leans too, and the angle is carried back to the galaxy.
       const dial=galaxy.locator('.galaxy-dial'),angle=async()=>Number(await dial.getAttribute('aria-valuenow'));
+      assert.equal(await dial.isVisible(),true,'The dial stays in 星座');await dial.focus();await page.keyboard.press('ArrowUp');assert.equal(await angle(),40);
+      await bar.locator('button').click();assert.equal(await bar.isVisible(),false);assert.equal(await angle(),40,'The tilt is kept between 星座 and the galaxy');
+      await dial.focus();await page.keyboard.press('ArrowDown');
+      // The chosen star's words lie on the field as a sheet on a wide page, so the field keeps the whole width.
+      if((await page.viewportSize()).width>700){
+        const [sheet,field]=await Promise.all([detail.boundingBox(),galaxy.locator('canvas').boundingBox()]);
+        assert.ok(sheet.x>=field.x&&sheet.x+sheet.width<=field.x+field.width&&sheet.y>=field.y,'The sheet lies on the field');
+      }
+      // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
       assert.equal(await dial.getAttribute('role'),'slider');assert.equal(await angle(),25);
-      await dial.focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowUp');
-      assert.equal(await angle(),60,'The tilt stops at its limit');assert.equal(await dial.getAttribute('aria-valuetext'),'傾き60度');
+      await dial.focus();for(let i=0;i<6;i++)await page.keyboard.press('ArrowUp');
+      assert.equal(await angle(),85,'The tilt stops at its limit, nearly edge-on');assert.equal(await dial.getAttribute('aria-valuetext'),'傾き85度');
       await page.keyboard.press('Home');assert.equal(await angle(),0);
       await dial.click();assert.equal(await angle(),15,'A press leans the field one step');
       // The fit button shows only away from the whole view, and brings it back.
