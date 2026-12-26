@@ -98,6 +98,15 @@ const weight=plan(weightSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('shelf',signal),optional('figures')]);
   return model.weightModel(rail,books,figures);
 });
+// 増 (#sprawl): the words this library keeps using without naming them, as a city that grows by
+// itself. The words are a stored index built by scripts/build-unnamed-words.py; titles and times
+// come from the shelf.
+const sprawlSources=['unnamed-words','shelf'];
+const sprawl=plan(sprawlSources,async(ctx,signal)=>{
+  const [model,unnamed,books]=await Promise.all([loadModule(()=>import('../experiences/sprawl/model.js?v=sprawl1')),
+    ctx.snapshot('unnamed-words',signal),ctx.snapshot('shelf',signal)]);
+  return model.cityModel(unnamed,books);
+});
 // 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
 // its word. Links and update times only add the empty places and the patches: without them the
 // shafts and the boxes are still drawn.
@@ -193,6 +202,8 @@ export const EXPERIENCES=freeze([
     (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),
   experience('wall','壁','day',()=>import('../experiences/wall/index.js?v=wall1'),wall,
     (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
+  experience('sprawl','増','day',()=>import('../experiences/sprawl/index.js?v=sprawl1'),sprawl,
+    (m,panel,data,{signal,lifecycle})=>m.mountSprawl(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
