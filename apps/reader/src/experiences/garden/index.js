@@ -106,11 +106,12 @@ export function drawGarden(g,L,{night=false,selected=null}={}){
 
 const css=`
 :host{display:block}
-.garden{box-sizing:border-box;width:100%;max-width:1184px;margin:0 auto 2rem;padding:16px var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui)}
+.garden{box-sizing:border-box;width:100%;max-width:1184px;margin:0 auto 2rem;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui)}
 .garden *{box-sizing:border-box}
-.garden-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px}
-.garden-head h2{margin:0;font:500 20px/1.4 var(--vv-sans,system-ui)}
-.garden-head p{margin:0;font-size:12px;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
+/* View head: the tab names the view; the view shows one quiet row. */
+.garden-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+.garden-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.garden-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
 .garden .garden-full{margin-left:auto;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--vv-subtle);align-self:center;cursor:pointer}
 .garden .garden-full:hover{background:var(--vv-field)}
 .garden-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}

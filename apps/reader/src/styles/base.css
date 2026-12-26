@@ -8,6 +8,9 @@
   --vv-forest:#192822;--vv-ivory:#F1EEE5;--vv-brand-muted:#B9C8AE;
   --vv-padding:var(--vds-interface-space-gutter);--vivia-ui-sheet:var(--vv-paper);
 }
+/* View head: the tab names the view, so each view opens with one quiet row —
+   a sentence or count on the left, icon controls on the right. Values are shared here. */
+:root{--vv-head-inset:8px;--vv-head-row:44px;--vv-head-gap:8px;--vv-head-text:12px/1.5 var(--vv-sans);--vv-head-ink:var(--vv-muted)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;color:var(--vv-ink);background:var(--vv-bg);font:var(--vds-interface-type-body)/1.6 var(--vv-sans)}
 a{color:inherit}

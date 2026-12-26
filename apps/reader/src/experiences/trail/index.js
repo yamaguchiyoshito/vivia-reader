@@ -103,6 +103,12 @@ function routePages(graph){
 }
 
 const routeCss=`
+/* View head: the tab names the view; the view shows one quiet row. */
+.view-heading{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+:host{padding-top:var(--vv-head-inset,8px);background:var(--vv-paper);border-radius:var(--vds-interface-radius-panel,16px)}
+.view-heading{margin-inline:var(--vv-padding)}
+.view-heading h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.view-heading span{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
   .route{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;padding:16px var(--vv-padding) 24px;background:var(--vv-paper);overflow-wrap:anywhere}
   .route [hidden]{display:none!important}
   .route-map{isolation:isolate;background-color:var(--vv-field);background-image:radial-gradient(color-mix(in srgb,var(--vv-accent) 15%,transparent) .8px,transparent .8px);background-size:12px 12px;border:1px solid var(--vv-rule);border-radius:var(--vds-interface-radius-panel,16px)}

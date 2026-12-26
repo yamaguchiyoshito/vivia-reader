@@ -18,6 +18,12 @@ function islandTitleSupported(title){
     !/^\s*(?:\/|#|https?:\/\/|[*/_~-]+\s)/i.test(title) && !/\.icon$/i.test(title);
 }
 const islandCss=`
+/* View head: the tab names the view; the view shows one quiet row. */
+.view-heading{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+:host{padding-top:var(--vv-head-inset,8px);background:var(--vv-paper);border-radius:var(--vds-interface-radius-panel,16px)}
+.view-heading{margin-inline:var(--vv-padding)}
+.view-heading h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.view-heading span{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
   .islands{box-sizing:border-box;width:100%;margin:auto;padding:16px var(--vv-padding) 28px;background:var(--vv-paper);overflow-wrap:anywhere}
   .island-grid{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.4fr);gap:clamp(16px,3vw,34px);align-items:start}
   .islands h3,.islands h4{margin:0;font:600 21px/1.5 var(--vv-serif)}.islands small{font:12px/1.6 var(--vv-sans);color:var(--vv-subtle)}
