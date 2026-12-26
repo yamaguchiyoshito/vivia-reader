@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',section:'section.js',airships:'airships.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,14);
+      assert.equal((await tabs()).length,15);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,14);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,15);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -405,6 +405,44 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_SECTION '+JSON.stringify({width,shafts,boxes,moving,rested}));
+    }finally{await page.close()}
+  }
+  // 船 flies one ship for each page mended on a later day; a plank is a line and a pale plank is a later line.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#airships');await ready(page,entry('airships'));
+      const view=page.locator('#vivia-ships'),say=view.locator('.ships-head p'),ships=view.locator('.ships-list button'),card=view.locator('.ships-card'),canvas=view.locator('canvas');
+      await say.waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'day');
+      assert.match(await say.textContent(),/^(\d+隻の船。あとの日に張り替えた板は \d+枚。|あとの日に直したページは、まだありません。)/);
+      assert.ok(await view.locator('.ships-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      await page.waitForFunction(()=>Number(document.querySelector('#vivia-ships').shadowRoot.querySelector('canvas').dataset.frame)>0);
+      const colours=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-ships').shadowRoot.querySelector('canvas'),gl=c.getContext('webgl2'),d=new Uint8Array(c.width*c.height*4),seen=new Set();
+        gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,d);for(let i=0;i<d.length;i+=4*997)seen.add(d[i]+','+d[i+1]+','+d[i+2]);return seen.size});
+      assert.ok(await colours()>40,'Ship canvas is painted');
+      const count=await ships.count(),cam=()=>canvas.getAttribute('data-cam');
+      let beside=false;
+      if(count){
+        // Choosing a ship stands the viewer beside it and gives its day, its planks and the source.
+        const rest=await cam(),first=ships.first();
+        await first.focus();await page.keyboard.press('Enter');await card.waitFor();
+        assert.match(await card.locator('time').textContent(),/^\d+月\d+日に組んだ船$/);
+        assert.match(await card.locator('p').textContent(),/^板 \d+枚のうち \d+枚を、あとの日に張り替えた。/);
+        assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+        assert.equal(await view.locator('.ships-list button[aria-pressed=true]').count(),1);
+        beside=await cam()!==rest;assert.ok(beside,'Choosing stands beside the ship');
+        assert.ok(await colours()>40,'The chosen ship is painted');
+        await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
+        assert.equal(await cam(),rest);assert.equal(await view.locator('.ships-list button[aria-pressed=true]').count(),0);
+      }
+      const info=view.locator('.ships-info'),legend=view.locator('.ships-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_AIRSHIPS '+JSON.stringify({width,ships:count,chosen:count>0,beside,legend:true}));
     }finally{await page.close()}
   }
   // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.

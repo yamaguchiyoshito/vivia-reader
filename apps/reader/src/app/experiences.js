@@ -88,6 +88,15 @@ const branches=plan(branchSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
 });
+// 船 (#airships): the pages mended on a later day, as ships in a sky that carries them. The planks
+// are a stored index built by scripts/build-ship-plates.mjs; titles come from the shelf and the
+// number of pages that point at a ship from the links. The clock is read here, once.
+const airshipSources=['ship-plates','shelf','railway'];
+const airships=plan(airshipSources,async(ctx,signal)=>{
+  const [model,plates,books,rail]=await Promise.all([loadModule(()=>import('../experiences/airships/model.js?v=airships1')),
+    ctx.snapshot('ship-plates',signal),ctx.snapshot('shelf',signal),ctx.snapshot('railway',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return model.fleetModel(plates,books,rail,Date.now()/1000);
+});
 // 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
 // its word. Links and update times only add the empty places and the patches: without them the
 // shafts and the boxes are still drawn.
@@ -160,6 +169,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
+  experience('airships','船','day',()=>import('../experiences/airships/index.js?v=airships1'),airships,
+    (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
