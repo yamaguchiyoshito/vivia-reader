@@ -88,6 +88,16 @@ const branches=plan(branchSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
 });
+// 重 (#weight): a town where weight comes from being pointed at. A page other pages link to stands
+// on the ground, a page that only links out floats on a rope, a page with neither leaves downwind.
+// Pictures only choose a house's ground-floor opening: without them the town is still built.
+const weightSources=['railway','shelf','figures'];
+const weight=plan(weightSources,async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [model,rail,books,figures]=await Promise.all([loadModule(()=>import('../experiences/weight/model.js?v=weight1')),
+    ctx.snapshot('railway',signal),ctx.snapshot('shelf',signal),optional('figures')]);
+  return model.weightModel(rail,books,figures);
+});
 // 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
 // its word. Links and update times only add the empty places and the patches: without them the
 // shafts and the boxes are still drawn.
@@ -105,6 +115,12 @@ const cities=plan(citySources,async(ctx,signal)=>{
   const [railway,shelf]=await Promise.all([ctx.snapshot('railway',signal),
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
   return {railway,shelf};
+});
+// 壁 (#wall): every page as a slab whose area is its length. The lengths are a stored list; the
+// last edit and the pictures are the ones 堆層 and 図鑑 already read.
+const wall=plan(['shelf','volumes','strata','figures','catalog'],async(ctx,signal)=>{
+  const [shelf,volumes,strata,figures,catalog]=await Promise.all(['shelf','volumes','strata','figures','catalog'].map(name=>ctx.snapshot(name,signal)));
+  return {shelf,volumes,strata,figures,catalog};
 });
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
@@ -177,6 +193,10 @@ export const EXPERIENCES=freeze([
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
   experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities1'),cities,
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
+  experience('weight','重','day',()=>import('../experiences/weight/index.js?v=weight1'),weight,
+    (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),
+  experience('wall','壁','day',()=>import('../experiences/wall/index.js?v=wall1'),wall,
+    (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798162139,
+  "sourceAsOf": 1798302375,
   "source": "editorial/seed-state.json",
   "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
   "contract": {
@@ -12,7 +12,7 @@
     "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
     "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
   },
-  "totalLoops": 52,
+  "totalLoops": 58,
   "loops": [
     {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
@@ -1009,6 +1009,626 @@
               "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
               "kind": "unclassified",
               "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"18bdfb7a651a642db85d59bc\",\"a805eb45a4f6a63932a5f555\"]",
+      "binding": "6cfe344c77d733654ffc79c5568e3990c64b8c02039f8d10a6dfbf6beaf6e4a3",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "18bdfb7a651a642db85d59bc",
+          "to": "a805eb45a4f6a63932a5f555",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "a805eb45a4f6a63932a5f555",
+          "to": "18bdfb7a651a642db85d59bc",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "18bdfb7a651a642db85d59bc",
+          "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
+          "seeds": [
+            {
+              "id": "seed-3f3df5ea96779e5ec271b10fe9a5219b",
+              "kind": "hypothesis",
+              "text": "以前も鳥には気づいていたなら、変わったのは発見の回数よりも、発見したもの同士の結びつきかもしれない。"
+            },
+            {
+              "id": "seed-99d0b048d3bc50e4bfdfc4ed0c54492b",
+              "kind": "unclassified",
+              "text": "今日は庭の実をついばむ鳥がいた。"
+            },
+            {
+              "id": "seed-d3cd548df36e43d8d50462178ae65ff0",
+              "kind": "unclassified",
+              "text": "どちらもヒヨドリだとわかると、「この鳥はどんな場所で何をしているのか」という問いが生まれる。"
+            },
+            {
+              "id": "seed-e781cbc4ebdff6095c454b0bf844cbac",
+              "kind": "unclassified",
+              "text": "名前があると、離れた時間と場所での目撃を、同じ種類についての観察として束ね直せる。"
+            },
+            {
+              "id": "seed-d53089bba292a2e1aeb1f379caded101",
+              "kind": "unclassified",
+              "text": "ここで区別したいのは、鳥の数、鳥に気づいた回数、ヒヨドリと見分けられた回数の三つである。"
+            },
+            {
+              "id": "seed-dea8428a6dd252114ff36b65587f1f26",
+              "kind": "unclassified",
+              "text": "目撃記録が増えても、個体数が増えたとは言えない。"
+            },
+            {
+              "id": "seed-efd55fbba4efdd1969cbcd4b2591aa97",
+              "kind": "unclassified",
+              "text": "旅行の写真を見返して、半年前にも同じ種類の鳥を撮っていたと気づく。"
+            },
+            {
+              "id": "seed-a52189f835ccdf1056b695486b98fc2b",
+              "kind": "unclassified",
+              "text": "名前を覚えた今日、過去の写真が観察記録に変わる。"
+            },
+            {
+              "id": "seed-fbc4b366f6fb2e8930c3a3086b60c1d2",
+              "kind": "unclassified",
+              "text": "ただし「鳥がいた」としか書き残していなければ、後から見分ける手掛かりがない。"
+            },
+            {
+              "id": "seed-d52cbc827a268784c6a474dd7e80c0cf",
+              "kind": "unclassified",
+              "text": "未知の対象を残すときには、仮の呼び名とともに、形や動き、場所の記録が効く。"
+            },
+            {
+              "id": "seed-09c4775770feb3999ad92cd4e5f10516",
+              "kind": "unclassified",
+              "text": "青緑は後から同じ種類と見分けた記録。"
+            },
+            {
+              "id": "seed-66a616e7134e1c205f9c47e069d84c7f",
+              "kind": "unclassified",
+              "text": "種類の一致から同一個体とは判断できない。"
+            }
+          ]
+        },
+        {
+          "id": "a805eb45a4f6a63932a5f555",
+          "title": "意図したずれが、いつもの線に紛れる",
+          "seeds": [
+            {
+              "id": "seed-09c54500c7025230a808854ba0e081a5",
+              "kind": "definition",
+              "text": "差を描き込むこと、差に気づいてもらうこと、差の理由を読み取ってもらうことは、三つの異なる仕事である。"
+            },
+            {
+              "id": "seed-cc7a311fd434ce1cb19d2ff890376ca2",
+              "kind": "unclassified",
+              "text": "双眼鏡で見た像を描くため、背景の縦線を少しずらした。"
+            },
+            {
+              "id": "seed-3a725fe7c2b6577adebe251e62cd4ea9",
+              "kind": "unclassified",
+              "text": "ところが、双眼鏡を通していない場面でも、そのくらい線は揺れている。"
+            },
+            {
+              "id": "seed-51551717dc9ae74f952efa488186de26",
+              "kind": "unclassified",
+              "text": "読者はずれに気づいても、そこに意味があるかどうかを判断できない。"
+            },
+            {
+              "id": "seed-c708c821ff9d38f7c5057b54a27a012d",
+              "kind": "unclassified",
+              "text": "別のインタビューでは、空気の抜けたボールを例に、普段から柔らかい線で描く人ほど、形を大きく崩さないと状態の違いが伝わりにくいと説明している。"
+            },
+            {
+              "id": "seed-db29ea39fbdc108103ab565abad5267c",
+              "kind": "unclassified",
+              "text": "この二例に共通するのは、読者が作品を読み進めるうちに、どのくらいの歪みまでが平常かを覚えていく、という見方である。"
+            },
+            {
+              "id": "seed-acc2732a96507db4d4081d87348e01c1",
+              "kind": "unclassified",
+              "text": "縦線の上半分と下半分をずらした記号を五つ並べる。"
+            },
+            {
+              "id": "seed-590716874f5cf59f837017da77233cc9",
+              "kind": "unclassified",
+              "text": "どちらの列も中央の線だけはまったく同じ形にする。"
+            },
+            {
+              "id": "seed-ee43083b9055af671ceb1db8617977ea",
+              "kind": "unclassified",
+              "text": "周りがまっすぐな列では中央に目が向く。"
+            },
+            {
+              "id": "seed-27a7b2613cdb0e6cfa4c4506c1b0a4f5",
+              "kind": "unclassified",
+              "text": "周りにも似たずれがある列では、中央だけに理由があるとは決めにくい。"
+            },
+            {
+              "id": "seed-13ba3127cfddac9bf084dc2255993817",
+              "kind": "unclassified",
+              "text": "凡例　上下とも左から三番目は同じ形。"
+            },
+            {
+              "id": "seed-70932e3d4036f3424cb196d9ad42909a",
+              "kind": "unclassified",
+              "text": "青緑の目印は比較位置を示す。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\"]",
+      "binding": "c789104cdb65b76dfe48e97cd35bf2e29a1ba86f77b518dcc83483e7656401f5",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "seeds": [
+            {
+              "id": "seed-95613776a74b58e155c49b783b733910",
+              "kind": "hypothesis",
+              "text": "そこから先は、図鑑がなくても同じ話が進むかもしれない。"
+            },
+            {
+              "id": "seed-78998960284af632f4d3b8d2e23a7522",
+              "kind": "inquiry",
+              "text": "深海魚を昼の運動場に置き換えても、同じ台詞、同じ対立、同じ決着で済むだろうか。"
+            },
+            {
+              "id": "seed-47809b7a829b17419a364babacdad9b6",
+              "kind": "unclassified",
+              "text": "巨大ロボットを描きたくなった。"
+            },
+            {
+              "id": "seed-de8500b01289730fbdf6e00d8280418a",
+              "kind": "unclassified",
+              "text": "舞台は高校で、昨日までロボットの存在を示す場面は一つもなかった。"
+            },
+            {
+              "id": "seed-0df9f6b117ace8db7acb7fab755e3f3e",
+              "kind": "unclassified",
+              "text": "ここで高校生たちがアニメを作っているなら、彼らが次に描く一枚にロボットを登場させられる。"
+            },
+            {
+              "id": "seed-6be3ba92b8d121489bafd065f52e589f",
+              "kind": "unclassified",
+              "text": "しかも、重そうに歩かせるには何枚の絵が要るか、という高校生たち自身の問題まで生まれる。"
+            },
+            {
+              "id": "seed-8e645afeb811ca9315ddbdae1c799fea",
+              "kind": "unclassified",
+              "text": "連載で繰り返す活動の選び方によって、将来持ち込める題材と、持ち込むために必要な説明が変わる。"
+            },
+            {
+              "id": "seed-614795c4b0a60a7464c4ebd3cb79e918",
+              "kind": "unclassified",
+              "text": "この発言から考えたいのは、まだ思いついていない短編のために、どこまで準備できるかである。"
+            },
+            {
+              "id": "seed-dbf64eb4c50c05f2ced07879ccb99643",
+              "kind": "unclassified",
+              "text": "先の題材を列挙する方法では、候補にないものを思いつくたびに計画を見直す。"
+            },
+            {
+              "id": "seed-3b84754a7c25f430c770df47e596fa1a",
+              "kind": "unclassified",
+              "text": "「登場人物が作品を作る」という活動を置いておけば、後で思いついた題材にも、それを誰が何のために扱うかという入口がある。"
+            },
+            {
+              "id": "seed-4a236f17e467905c26d8cf44d0990a6a",
+              "kind": "unclassified",
+              "text": "たとえば深海魚を描きたいとする。"
+            },
+            {
+              "id": "seed-db8b81ac312a18e67be538bd69e354ce",
+              "kind": "unclassified",
+              "text": "部室に図鑑を置けば一コマで描ける。"
+            }
+          ]
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "seeds": [
+            {
+              "id": "seed-1e27ef0bb71ce61457217fd8b047bc97",
+              "kind": "unclassified",
+              "text": "想像の世界に入り込んでいる人たちのそばで、一人だけ、その場の勢いに乗れない。"
+            },
+            {
+              "id": "seed-5b451c0ed06a2dfff5c666f4e6e2dbd9",
+              "kind": "unclassified",
+              "text": "ところが、その人の横にもヘルメットが一つ置いてある。"
+            },
+            {
+              "id": "seed-6a554e7a35b3f7f4038d2a77c0434a1f",
+              "kind": "unclassified",
+              "text": "今回参加しないという選択を尊重したまま、次に本人が動ける条件を残せる。"
+            },
+            {
+              "id": "seed-de49519a3f768fe135f92103c7a0a5ff",
+              "kind": "unclassified",
+              "text": "「いつでもどうぞ」と言われて一か月が過ぎた。"
+            },
+            {
+              "id": "seed-8213a5e9fc9aedf99d39899818516084",
+              "kind": "unclassified",
+              "text": "資料の場所は変わり、作業は先に進み、誰に何を聞けばよいかもわからない。"
+            },
+            {
+              "id": "seed-4244248826f5646959b3496058054ac1",
+              "kind": "unclassified",
+              "text": "招いた側の気持ちは変わっていない。"
+            },
+            {
+              "id": "seed-d04af4cbeb2490d8b987f211f8f2a3f0",
+              "kind": "unclassified",
+              "text": "それでも、入るにはもう一度、誰かに自分のための準備を頼まなければならない。"
+            },
+            {
+              "id": "seed-45b325b7d5beff844faf81d3419abf2a",
+              "kind": "unclassified",
+              "text": "申し出にくかった人には、最初と同じ壁が残る。"
+            },
+            {
+              "id": "seed-be1077468fb7bcbeb04d7dce86d0c560",
+              "kind": "unclassified",
+              "text": "入口の寿命は、招待した人の気持ちより短いことがある。"
+            },
+            {
+              "id": "seed-45c1ed7e987b94a8aa3dd7e9bd9f2df9",
+              "kind": "unclassified",
+              "text": "たとえば、途中から参加できる小さな自主制作の上映会を考える。"
+            },
+            {
+              "id": "seed-5621c61e645bcaeb17d135257eb19f37",
+              "kind": "unclassified",
+              "text": "場所がわかる　固定の案内ページに、現行の試写版と次の試写日がある。"
+            },
+            {
+              "id": "seed-5815fe601291ce8dcc0a4bc6ae0ce86f",
+              "kind": "unclassified",
+              "text": "最初の行為がわかる　気になった一場面の時刻だけを送れる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\"]",
+      "binding": "a37a6c1734798c8897e8c19f5c566469dbae781fcd89ba7d6c3c8452aa89cb67",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "seeds": [
+            {
+              "id": "seed-95613776a74b58e155c49b783b733910",
+              "kind": "hypothesis",
+              "text": "そこから先は、図鑑がなくても同じ話が進むかもしれない。"
+            },
+            {
+              "id": "seed-78998960284af632f4d3b8d2e23a7522",
+              "kind": "inquiry",
+              "text": "深海魚を昼の運動場に置き換えても、同じ台詞、同じ対立、同じ決着で済むだろうか。"
+            },
+            {
+              "id": "seed-47809b7a829b17419a364babacdad9b6",
+              "kind": "unclassified",
+              "text": "巨大ロボットを描きたくなった。"
+            },
+            {
+              "id": "seed-de8500b01289730fbdf6e00d8280418a",
+              "kind": "unclassified",
+              "text": "舞台は高校で、昨日までロボットの存在を示す場面は一つもなかった。"
+            },
+            {
+              "id": "seed-0df9f6b117ace8db7acb7fab755e3f3e",
+              "kind": "unclassified",
+              "text": "ここで高校生たちがアニメを作っているなら、彼らが次に描く一枚にロボットを登場させられる。"
+            },
+            {
+              "id": "seed-6be3ba92b8d121489bafd065f52e589f",
+              "kind": "unclassified",
+              "text": "しかも、重そうに歩かせるには何枚の絵が要るか、という高校生たち自身の問題まで生まれる。"
+            },
+            {
+              "id": "seed-8e645afeb811ca9315ddbdae1c799fea",
+              "kind": "unclassified",
+              "text": "連載で繰り返す活動の選び方によって、将来持ち込める題材と、持ち込むために必要な説明が変わる。"
+            },
+            {
+              "id": "seed-614795c4b0a60a7464c4ebd3cb79e918",
+              "kind": "unclassified",
+              "text": "この発言から考えたいのは、まだ思いついていない短編のために、どこまで準備できるかである。"
+            },
+            {
+              "id": "seed-dbf64eb4c50c05f2ced07879ccb99643",
+              "kind": "unclassified",
+              "text": "先の題材を列挙する方法では、候補にないものを思いつくたびに計画を見直す。"
+            },
+            {
+              "id": "seed-3b84754a7c25f430c770df47e596fa1a",
+              "kind": "unclassified",
+              "text": "「登場人物が作品を作る」という活動を置いておけば、後で思いついた題材にも、それを誰が何のために扱うかという入口がある。"
+            },
+            {
+              "id": "seed-4a236f17e467905c26d8cf44d0990a6a",
+              "kind": "unclassified",
+              "text": "たとえば深海魚を描きたいとする。"
+            },
+            {
+              "id": "seed-db8b81ac312a18e67be538bd69e354ce",
+              "kind": "unclassified",
+              "text": "部室に図鑑を置けば一コマで描ける。"
+            }
+          ]
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "seeds": [
+            {
+              "id": "seed-e6d025b74fed0d0eb5ff4929b3ceedc8",
+              "kind": "hypothesis",
+              "text": "全員が参加する場面だけを見ていたら、金森氏の働きは、空想場面を描くための漫画上の約束事に見えたかもしれない。"
+            },
+            {
+              "id": "seed-c6f129823aa56177d9306757b98a557a",
+              "kind": "unclassified",
+              "text": "二人目は最初の設定を作っていない。"
+            },
+            {
+              "id": "seed-0eba32f172ab0f670a931ab555f30123",
+              "kind": "unclassified",
+              "text": "それでも、この一言で、校舎には出航時刻が生まれ、通学の風景が動き始める。"
+            },
+            {
+              "id": "seed-242e26c9a8cbe09e6e47a81f9b21b0c8",
+              "kind": "unclassified",
+              "text": "は、元の案に潜んでいた未決定の部分を開く。"
+            },
+            {
+              "id": "seed-efbbe71788e897590e849bb4ecd68b22",
+              "kind": "unclassified",
+              "text": "どれも会話を助けうるが、三つ目の働きだけを観察したいなら、返答の後に元の想像へ戻れるかを見る。"
+            },
+            {
+              "id": "seed-7a3ac47dd52d85bfe870f87f9cfd1352",
+              "kind": "unclassified",
+              "text": "凡例　青緑は元の前提を使って生まれた問い。"
+            },
+            {
+              "id": "seed-a2426c22520791f2702b69714b962bc8",
+              "kind": "unclassified",
+              "text": "ほかの二つは相手の支持と案の変更。"
+            },
+            {
+              "id": "seed-a92fa1ccb90b7b1c0a6f086537198e93",
+              "kind": "unclassified",
+              "text": "応答の優劣や人物の能力を採点する図ではない。"
+            },
+            {
+              "id": "seed-4a826719574a3a8b9c7297e522b2b58a",
+              "kind": "unclassified",
+              "text": "自分の案を却下された直後には、別の人の案に乗りづらい。"
+            },
+            {
+              "id": "seed-57b86acb9d477d4d1c0df62753161ec3",
+              "kind": "unclassified",
+              "text": "評価を急ぐ役を任された人は、費用の穴から先に見る。"
+            },
+            {
+              "id": "seed-ab6d31e6ed5c730eb253d6e906e263d0",
+              "kind": "unclassified",
+              "text": "どちらも、その人が想像できる範囲を決める証拠にはならない。"
+            },
+            {
+              "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
+              "kind": "unclassified",
+              "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
+      "binding": "37f947997c266655d58bb490a94775e5d1986feb54122dd2d87edce91ca343f3",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "seeds": [
+            {
+              "id": "seed-1e27ef0bb71ce61457217fd8b047bc97",
+              "kind": "unclassified",
+              "text": "想像の世界に入り込んでいる人たちのそばで、一人だけ、その場の勢いに乗れない。"
+            },
+            {
+              "id": "seed-5b451c0ed06a2dfff5c666f4e6e2dbd9",
+              "kind": "unclassified",
+              "text": "ところが、その人の横にもヘルメットが一つ置いてある。"
+            },
+            {
+              "id": "seed-6a554e7a35b3f7f4038d2a77c0434a1f",
+              "kind": "unclassified",
+              "text": "今回参加しないという選択を尊重したまま、次に本人が動ける条件を残せる。"
+            },
+            {
+              "id": "seed-de49519a3f768fe135f92103c7a0a5ff",
+              "kind": "unclassified",
+              "text": "「いつでもどうぞ」と言われて一か月が過ぎた。"
+            },
+            {
+              "id": "seed-8213a5e9fc9aedf99d39899818516084",
+              "kind": "unclassified",
+              "text": "資料の場所は変わり、作業は先に進み、誰に何を聞けばよいかもわからない。"
+            },
+            {
+              "id": "seed-4244248826f5646959b3496058054ac1",
+              "kind": "unclassified",
+              "text": "招いた側の気持ちは変わっていない。"
+            },
+            {
+              "id": "seed-d04af4cbeb2490d8b987f211f8f2a3f0",
+              "kind": "unclassified",
+              "text": "それでも、入るにはもう一度、誰かに自分のための準備を頼まなければならない。"
+            },
+            {
+              "id": "seed-45b325b7d5beff844faf81d3419abf2a",
+              "kind": "unclassified",
+              "text": "申し出にくかった人には、最初と同じ壁が残る。"
+            },
+            {
+              "id": "seed-be1077468fb7bcbeb04d7dce86d0c560",
+              "kind": "unclassified",
+              "text": "入口の寿命は、招待した人の気持ちより短いことがある。"
+            },
+            {
+              "id": "seed-45c1ed7e987b94a8aa3dd7e9bd9f2df9",
+              "kind": "unclassified",
+              "text": "たとえば、途中から参加できる小さな自主制作の上映会を考える。"
+            },
+            {
+              "id": "seed-5621c61e645bcaeb17d135257eb19f37",
+              "kind": "unclassified",
+              "text": "場所がわかる　固定の案内ページに、現行の試写版と次の試写日がある。"
+            },
+            {
+              "id": "seed-5815fe601291ce8dcc0a4bc6ae0ce86f",
+              "kind": "unclassified",
+              "text": "最初の行為がわかる　気になった一場面の時刻だけを送れる。"
+            }
+          ]
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "seeds": [
+            {
+              "id": "seed-e6d025b74fed0d0eb5ff4929b3ceedc8",
+              "kind": "hypothesis",
+              "text": "全員が参加する場面だけを見ていたら、金森氏の働きは、空想場面を描くための漫画上の約束事に見えたかもしれない。"
+            },
+            {
+              "id": "seed-c6f129823aa56177d9306757b98a557a",
+              "kind": "unclassified",
+              "text": "二人目は最初の設定を作っていない。"
+            },
+            {
+              "id": "seed-0eba32f172ab0f670a931ab555f30123",
+              "kind": "unclassified",
+              "text": "それでも、この一言で、校舎には出航時刻が生まれ、通学の風景が動き始める。"
+            },
+            {
+              "id": "seed-242e26c9a8cbe09e6e47a81f9b21b0c8",
+              "kind": "unclassified",
+              "text": "は、元の案に潜んでいた未決定の部分を開く。"
+            },
+            {
+              "id": "seed-efbbe71788e897590e849bb4ecd68b22",
+              "kind": "unclassified",
+              "text": "どれも会話を助けうるが、三つ目の働きだけを観察したいなら、返答の後に元の想像へ戻れるかを見る。"
+            },
+            {
+              "id": "seed-7a3ac47dd52d85bfe870f87f9cfd1352",
+              "kind": "unclassified",
+              "text": "凡例　青緑は元の前提を使って生まれた問い。"
+            },
+            {
+              "id": "seed-a2426c22520791f2702b69714b962bc8",
+              "kind": "unclassified",
+              "text": "ほかの二つは相手の支持と案の変更。"
+            },
+            {
+              "id": "seed-a92fa1ccb90b7b1c0a6f086537198e93",
+              "kind": "unclassified",
+              "text": "応答の優劣や人物の能力を採点する図ではない。"
+            },
+            {
+              "id": "seed-4a826719574a3a8b9c7297e522b2b58a",
+              "kind": "unclassified",
+              "text": "自分の案を却下された直後には、別の人の案に乗りづらい。"
+            },
+            {
+              "id": "seed-57b86acb9d477d4d1c0df62753161ec3",
+              "kind": "unclassified",
+              "text": "評価を急ぐ役を任された人は、費用の穴から先に見る。"
+            },
+            {
+              "id": "seed-ab6d31e6ed5c730eb253d6e906e263d0",
+              "kind": "unclassified",
+              "text": "どちらも、その人が想像できる範囲を決める証拠にはならない。"
+            },
+            {
+              "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
+              "kind": "unclassified",
+              "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
             }
           ]
         }
@@ -3130,6 +3750,462 @@
       ]
     },
     {
+      "loop": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
+      "binding": "3515567d488bbb338f81dcd56f581761e1e0bae205b6eb449d889a1602a8245f",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "seeds": [
+            {
+              "id": "seed-95613776a74b58e155c49b783b733910",
+              "kind": "hypothesis",
+              "text": "そこから先は、図鑑がなくても同じ話が進むかもしれない。"
+            },
+            {
+              "id": "seed-78998960284af632f4d3b8d2e23a7522",
+              "kind": "inquiry",
+              "text": "深海魚を昼の運動場に置き換えても、同じ台詞、同じ対立、同じ決着で済むだろうか。"
+            },
+            {
+              "id": "seed-47809b7a829b17419a364babacdad9b6",
+              "kind": "unclassified",
+              "text": "巨大ロボットを描きたくなった。"
+            },
+            {
+              "id": "seed-de8500b01289730fbdf6e00d8280418a",
+              "kind": "unclassified",
+              "text": "舞台は高校で、昨日までロボットの存在を示す場面は一つもなかった。"
+            },
+            {
+              "id": "seed-0df9f6b117ace8db7acb7fab755e3f3e",
+              "kind": "unclassified",
+              "text": "ここで高校生たちがアニメを作っているなら、彼らが次に描く一枚にロボットを登場させられる。"
+            },
+            {
+              "id": "seed-6be3ba92b8d121489bafd065f52e589f",
+              "kind": "unclassified",
+              "text": "しかも、重そうに歩かせるには何枚の絵が要るか、という高校生たち自身の問題まで生まれる。"
+            },
+            {
+              "id": "seed-8e645afeb811ca9315ddbdae1c799fea",
+              "kind": "unclassified",
+              "text": "連載で繰り返す活動の選び方によって、将来持ち込める題材と、持ち込むために必要な説明が変わる。"
+            },
+            {
+              "id": "seed-614795c4b0a60a7464c4ebd3cb79e918",
+              "kind": "unclassified",
+              "text": "この発言から考えたいのは、まだ思いついていない短編のために、どこまで準備できるかである。"
+            },
+            {
+              "id": "seed-dbf64eb4c50c05f2ced07879ccb99643",
+              "kind": "unclassified",
+              "text": "先の題材を列挙する方法では、候補にないものを思いつくたびに計画を見直す。"
+            },
+            {
+              "id": "seed-3b84754a7c25f430c770df47e596fa1a",
+              "kind": "unclassified",
+              "text": "「登場人物が作品を作る」という活動を置いておけば、後で思いついた題材にも、それを誰が何のために扱うかという入口がある。"
+            },
+            {
+              "id": "seed-4a236f17e467905c26d8cf44d0990a6a",
+              "kind": "unclassified",
+              "text": "たとえば深海魚を描きたいとする。"
+            },
+            {
+              "id": "seed-db8b81ac312a18e67be538bd69e354ce",
+              "kind": "unclassified",
+              "text": "部室に図鑑を置けば一コマで描ける。"
+            }
+          ]
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "seeds": [
+            {
+              "id": "seed-1e27ef0bb71ce61457217fd8b047bc97",
+              "kind": "unclassified",
+              "text": "想像の世界に入り込んでいる人たちのそばで、一人だけ、その場の勢いに乗れない。"
+            },
+            {
+              "id": "seed-5b451c0ed06a2dfff5c666f4e6e2dbd9",
+              "kind": "unclassified",
+              "text": "ところが、その人の横にもヘルメットが一つ置いてある。"
+            },
+            {
+              "id": "seed-6a554e7a35b3f7f4038d2a77c0434a1f",
+              "kind": "unclassified",
+              "text": "今回参加しないという選択を尊重したまま、次に本人が動ける条件を残せる。"
+            },
+            {
+              "id": "seed-de49519a3f768fe135f92103c7a0a5ff",
+              "kind": "unclassified",
+              "text": "「いつでもどうぞ」と言われて一か月が過ぎた。"
+            },
+            {
+              "id": "seed-8213a5e9fc9aedf99d39899818516084",
+              "kind": "unclassified",
+              "text": "資料の場所は変わり、作業は先に進み、誰に何を聞けばよいかもわからない。"
+            },
+            {
+              "id": "seed-4244248826f5646959b3496058054ac1",
+              "kind": "unclassified",
+              "text": "招いた側の気持ちは変わっていない。"
+            },
+            {
+              "id": "seed-d04af4cbeb2490d8b987f211f8f2a3f0",
+              "kind": "unclassified",
+              "text": "それでも、入るにはもう一度、誰かに自分のための準備を頼まなければならない。"
+            },
+            {
+              "id": "seed-45b325b7d5beff844faf81d3419abf2a",
+              "kind": "unclassified",
+              "text": "申し出にくかった人には、最初と同じ壁が残る。"
+            },
+            {
+              "id": "seed-be1077468fb7bcbeb04d7dce86d0c560",
+              "kind": "unclassified",
+              "text": "入口の寿命は、招待した人の気持ちより短いことがある。"
+            },
+            {
+              "id": "seed-45c1ed7e987b94a8aa3dd7e9bd9f2df9",
+              "kind": "unclassified",
+              "text": "たとえば、途中から参加できる小さな自主制作の上映会を考える。"
+            },
+            {
+              "id": "seed-5621c61e645bcaeb17d135257eb19f37",
+              "kind": "unclassified",
+              "text": "場所がわかる　固定の案内ページに、現行の試写版と次の試写日がある。"
+            },
+            {
+              "id": "seed-5815fe601291ce8dcc0a4bc6ae0ce86f",
+              "kind": "unclassified",
+              "text": "最初の行為がわかる　気になった一場面の時刻だけを送れる。"
+            }
+          ]
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "seeds": [
+            {
+              "id": "seed-e6d025b74fed0d0eb5ff4929b3ceedc8",
+              "kind": "hypothesis",
+              "text": "全員が参加する場面だけを見ていたら、金森氏の働きは、空想場面を描くための漫画上の約束事に見えたかもしれない。"
+            },
+            {
+              "id": "seed-c6f129823aa56177d9306757b98a557a",
+              "kind": "unclassified",
+              "text": "二人目は最初の設定を作っていない。"
+            },
+            {
+              "id": "seed-0eba32f172ab0f670a931ab555f30123",
+              "kind": "unclassified",
+              "text": "それでも、この一言で、校舎には出航時刻が生まれ、通学の風景が動き始める。"
+            },
+            {
+              "id": "seed-242e26c9a8cbe09e6e47a81f9b21b0c8",
+              "kind": "unclassified",
+              "text": "は、元の案に潜んでいた未決定の部分を開く。"
+            },
+            {
+              "id": "seed-efbbe71788e897590e849bb4ecd68b22",
+              "kind": "unclassified",
+              "text": "どれも会話を助けうるが、三つ目の働きだけを観察したいなら、返答の後に元の想像へ戻れるかを見る。"
+            },
+            {
+              "id": "seed-7a3ac47dd52d85bfe870f87f9cfd1352",
+              "kind": "unclassified",
+              "text": "凡例　青緑は元の前提を使って生まれた問い。"
+            },
+            {
+              "id": "seed-a2426c22520791f2702b69714b962bc8",
+              "kind": "unclassified",
+              "text": "ほかの二つは相手の支持と案の変更。"
+            },
+            {
+              "id": "seed-a92fa1ccb90b7b1c0a6f086537198e93",
+              "kind": "unclassified",
+              "text": "応答の優劣や人物の能力を採点する図ではない。"
+            },
+            {
+              "id": "seed-4a826719574a3a8b9c7297e522b2b58a",
+              "kind": "unclassified",
+              "text": "自分の案を却下された直後には、別の人の案に乗りづらい。"
+            },
+            {
+              "id": "seed-57b86acb9d477d4d1c0df62753161ec3",
+              "kind": "unclassified",
+              "text": "評価を急ぐ役を任された人は、費用の穴から先に見る。"
+            },
+            {
+              "id": "seed-ab6d31e6ed5c730eb253d6e906e263d0",
+              "kind": "unclassified",
+              "text": "どちらも、その人が想像できる範囲を決める証拠にはならない。"
+            },
+            {
+              "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
+              "kind": "unclassified",
+              "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\",\"3d58b994663f8405eba2bb24\"]",
+      "binding": "17a402d9ec40a6593bc8ac3bf55a0e8270283a9ebdc8e41d0fe9fcfad4f107b2",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "seeds": [
+            {
+              "id": "seed-95613776a74b58e155c49b783b733910",
+              "kind": "hypothesis",
+              "text": "そこから先は、図鑑がなくても同じ話が進むかもしれない。"
+            },
+            {
+              "id": "seed-78998960284af632f4d3b8d2e23a7522",
+              "kind": "inquiry",
+              "text": "深海魚を昼の運動場に置き換えても、同じ台詞、同じ対立、同じ決着で済むだろうか。"
+            },
+            {
+              "id": "seed-47809b7a829b17419a364babacdad9b6",
+              "kind": "unclassified",
+              "text": "巨大ロボットを描きたくなった。"
+            },
+            {
+              "id": "seed-de8500b01289730fbdf6e00d8280418a",
+              "kind": "unclassified",
+              "text": "舞台は高校で、昨日までロボットの存在を示す場面は一つもなかった。"
+            },
+            {
+              "id": "seed-0df9f6b117ace8db7acb7fab755e3f3e",
+              "kind": "unclassified",
+              "text": "ここで高校生たちがアニメを作っているなら、彼らが次に描く一枚にロボットを登場させられる。"
+            },
+            {
+              "id": "seed-6be3ba92b8d121489bafd065f52e589f",
+              "kind": "unclassified",
+              "text": "しかも、重そうに歩かせるには何枚の絵が要るか、という高校生たち自身の問題まで生まれる。"
+            },
+            {
+              "id": "seed-8e645afeb811ca9315ddbdae1c799fea",
+              "kind": "unclassified",
+              "text": "連載で繰り返す活動の選び方によって、将来持ち込める題材と、持ち込むために必要な説明が変わる。"
+            },
+            {
+              "id": "seed-614795c4b0a60a7464c4ebd3cb79e918",
+              "kind": "unclassified",
+              "text": "この発言から考えたいのは、まだ思いついていない短編のために、どこまで準備できるかである。"
+            },
+            {
+              "id": "seed-dbf64eb4c50c05f2ced07879ccb99643",
+              "kind": "unclassified",
+              "text": "先の題材を列挙する方法では、候補にないものを思いつくたびに計画を見直す。"
+            },
+            {
+              "id": "seed-3b84754a7c25f430c770df47e596fa1a",
+              "kind": "unclassified",
+              "text": "「登場人物が作品を作る」という活動を置いておけば、後で思いついた題材にも、それを誰が何のために扱うかという入口がある。"
+            },
+            {
+              "id": "seed-4a236f17e467905c26d8cf44d0990a6a",
+              "kind": "unclassified",
+              "text": "たとえば深海魚を描きたいとする。"
+            },
+            {
+              "id": "seed-db8b81ac312a18e67be538bd69e354ce",
+              "kind": "unclassified",
+              "text": "部室に図鑑を置けば一コマで描ける。"
+            }
+          ]
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "seeds": [
+            {
+              "id": "seed-e6d025b74fed0d0eb5ff4929b3ceedc8",
+              "kind": "hypothesis",
+              "text": "全員が参加する場面だけを見ていたら、金森氏の働きは、空想場面を描くための漫画上の約束事に見えたかもしれない。"
+            },
+            {
+              "id": "seed-c6f129823aa56177d9306757b98a557a",
+              "kind": "unclassified",
+              "text": "二人目は最初の設定を作っていない。"
+            },
+            {
+              "id": "seed-0eba32f172ab0f670a931ab555f30123",
+              "kind": "unclassified",
+              "text": "それでも、この一言で、校舎には出航時刻が生まれ、通学の風景が動き始める。"
+            },
+            {
+              "id": "seed-242e26c9a8cbe09e6e47a81f9b21b0c8",
+              "kind": "unclassified",
+              "text": "は、元の案に潜んでいた未決定の部分を開く。"
+            },
+            {
+              "id": "seed-efbbe71788e897590e849bb4ecd68b22",
+              "kind": "unclassified",
+              "text": "どれも会話を助けうるが、三つ目の働きだけを観察したいなら、返答の後に元の想像へ戻れるかを見る。"
+            },
+            {
+              "id": "seed-7a3ac47dd52d85bfe870f87f9cfd1352",
+              "kind": "unclassified",
+              "text": "凡例　青緑は元の前提を使って生まれた問い。"
+            },
+            {
+              "id": "seed-a2426c22520791f2702b69714b962bc8",
+              "kind": "unclassified",
+              "text": "ほかの二つは相手の支持と案の変更。"
+            },
+            {
+              "id": "seed-a92fa1ccb90b7b1c0a6f086537198e93",
+              "kind": "unclassified",
+              "text": "応答の優劣や人物の能力を採点する図ではない。"
+            },
+            {
+              "id": "seed-4a826719574a3a8b9c7297e522b2b58a",
+              "kind": "unclassified",
+              "text": "自分の案を却下された直後には、別の人の案に乗りづらい。"
+            },
+            {
+              "id": "seed-57b86acb9d477d4d1c0df62753161ec3",
+              "kind": "unclassified",
+              "text": "評価を急ぐ役を任された人は、費用の穴から先に見る。"
+            },
+            {
+              "id": "seed-ab6d31e6ed5c730eb253d6e906e263d0",
+              "kind": "unclassified",
+              "text": "どちらも、その人が想像できる範囲を決める証拠にはならない。"
+            },
+            {
+              "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
+              "kind": "unclassified",
+              "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
+            }
+          ]
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "seeds": [
+            {
+              "id": "seed-1e27ef0bb71ce61457217fd8b047bc97",
+              "kind": "unclassified",
+              "text": "想像の世界に入り込んでいる人たちのそばで、一人だけ、その場の勢いに乗れない。"
+            },
+            {
+              "id": "seed-5b451c0ed06a2dfff5c666f4e6e2dbd9",
+              "kind": "unclassified",
+              "text": "ところが、その人の横にもヘルメットが一つ置いてある。"
+            },
+            {
+              "id": "seed-6a554e7a35b3f7f4038d2a77c0434a1f",
+              "kind": "unclassified",
+              "text": "今回参加しないという選択を尊重したまま、次に本人が動ける条件を残せる。"
+            },
+            {
+              "id": "seed-de49519a3f768fe135f92103c7a0a5ff",
+              "kind": "unclassified",
+              "text": "「いつでもどうぞ」と言われて一か月が過ぎた。"
+            },
+            {
+              "id": "seed-8213a5e9fc9aedf99d39899818516084",
+              "kind": "unclassified",
+              "text": "資料の場所は変わり、作業は先に進み、誰に何を聞けばよいかもわからない。"
+            },
+            {
+              "id": "seed-4244248826f5646959b3496058054ac1",
+              "kind": "unclassified",
+              "text": "招いた側の気持ちは変わっていない。"
+            },
+            {
+              "id": "seed-d04af4cbeb2490d8b987f211f8f2a3f0",
+              "kind": "unclassified",
+              "text": "それでも、入るにはもう一度、誰かに自分のための準備を頼まなければならない。"
+            },
+            {
+              "id": "seed-45b325b7d5beff844faf81d3419abf2a",
+              "kind": "unclassified",
+              "text": "申し出にくかった人には、最初と同じ壁が残る。"
+            },
+            {
+              "id": "seed-be1077468fb7bcbeb04d7dce86d0c560",
+              "kind": "unclassified",
+              "text": "入口の寿命は、招待した人の気持ちより短いことがある。"
+            },
+            {
+              "id": "seed-45c1ed7e987b94a8aa3dd7e9bd9f2df9",
+              "kind": "unclassified",
+              "text": "たとえば、途中から参加できる小さな自主制作の上映会を考える。"
+            },
+            {
+              "id": "seed-5621c61e645bcaeb17d135257eb19f37",
+              "kind": "unclassified",
+              "text": "場所がわかる　固定の案内ページに、現行の試写版と次の試写日がある。"
+            },
+            {
+              "id": "seed-5815fe601291ce8dcc0a4bc6ae0ce86f",
+              "kind": "unclassified",
+              "text": "最初の行為がわかる　気になった一場面の時刻だけを送れる。"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
       "binding": "c938248e5e34aae2460b16247554d87f6a9de4e627d8c5f321311c09b016158f",
       "kind": "reference",
@@ -3457,730 +4533,6 @@
               "id": "seed-f7759e0334b387215df3fba9f7050a79",
               "kind": "unclassified",
               "text": "過去の人間が残した未完の認識を受け取り、自分の経験によって展開し、さらに未完のまま未来の人間へ渡していく。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
-      "binding": "802d16ba9a7e824f5149f5241deb7641367855e861abe0c742c50fcfb29bf98b",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0baae51dd301b9dc3ff581",
-          "to": "6b0bab6126b2e8c9f60a05bd",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0bab6126b2e8c9f60a05bd",
-          "to": "6b0baba3e82831f30a283259",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0baba3e82831f30a283259",
-          "to": "6b0baae51dd301b9dc3ff581",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0baae51dd301b9dc3ff581",
-          "title": "違う時間のなかにいる",
-          "seeds": [
-            {
-              "id": "seed-2a1db1f7e49ff9c65ba968cdb6dad971",
-              "kind": "definition",
-              "text": "違う時間の中にいることと、存在しなくなることは、同じではない。"
-            },
-            {
-              "id": "seed-510776bbea91f88a7c3c2e043fe1ddbc",
-              "kind": "unclassified",
-              "text": "人間にとって山は静止した風景である。"
-            },
-            {
-              "id": "seed-7b2cae684ba7ee218ecf59f3db47745b",
-              "kind": "unclassified",
-              "text": "しかし、地質学的な時間尺度では、山も生成し、移動し、変形し、消滅する。"
-            },
-            {
-              "id": "seed-d7c7ea87946429260ec46a2e56eb39bd",
-              "kind": "unclassified",
-              "text": "静止しているのではない。"
-            },
-            {
-              "id": "seed-2ebfa723c049c8c4dbfcd209591f2afa",
-              "kind": "unclassified",
-              "text": "観測者の時間尺度では、その運動が認識できないのである。"
-            },
-            {
-              "id": "seed-db4df56c376dfafa7acfd7b640c44364",
-              "kind": "unclassified",
-              "text": "存在と、存在を知覚できることを分離する。"
-            },
-            {
-              "id": "seed-015c3e3a207f5da3107a1404758715d0",
-              "kind": "unclassified",
-              "text": "この分離によって、死についての新しい解釈が成立する。"
-            }
-          ]
-        },
-        {
-          "id": "6b0bab6126b2e8c9f60a05bd",
-          "title": "時間的共在",
-          "seeds": [
-            {
-              "id": "seed-0cefb10fefeb2a461a0bab416e0010cf",
-              "kind": "unclassified",
-              "text": "同じ時刻にいることと、同じ時間を生きていることは違う。"
-            },
-            {
-              "id": "seed-0b1fdf41034371344232319a0ce81535",
-              "kind": "unclassified",
-              "text": "同じ部屋にいても、互いの認識が交差しない人間がいる。"
-            },
-            {
-              "id": "seed-3d6026c9e605fe337c7359e0baef7107",
-              "kind": "unclassified",
-              "text": "一方で、何百年も前に亡くなった人間と、切実な問答を交わすことがある。"
-            }
-          ]
-        },
-        {
-          "id": "6b0baba3e82831f30a283259",
-          "title": "時間認識が異なる他者との対話",
-          "seeds": [
-            {
-              "id": "seed-f055fb3262681b97f79d04cb50d4efa4",
-              "kind": "hypothesis",
-              "text": "対話とは、情報の交換である以前に、異なる認識時間を一時的に同期させる行為なのではないか。"
-            },
-            {
-              "id": "seed-8b9a66ddd1d12bab280a45ae17211d2a",
-              "kind": "unclassified",
-              "text": "相手の応答が遅いのではない。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "binding": "3960dcb3ed69c6549f4a6c5cb2501eedb0d5ef634d47b3a0c35163d7b4a8840a",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0bbc02972f56e2e6f53780",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbc02972f56e2e6f53780",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0bbc02972f56e2e6f53780",
-          "title": "美しさの認識に必要な前提知識",
-          "seeds": [
-            {
-              "id": "seed-b3f8a342282c1ea90cc53a433d705303",
-              "kind": "unclassified",
-              "text": "もちろん、サッカーも専門知識によってさらに深い美しさが見える。"
-            },
-            {
-              "id": "seed-992ff47c38e5c8914e944e4de476fd2a",
-              "kind": "unclassified",
-              "text": "しかし、将棋では盤面の背後にある可能性空間を認識できなければ、一手の美しさそのものが知覚されにくい。"
-            }
-          ]
-        },
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "seeds": [
-            {
-              "id": "seed-2298c409af5e1834b1e28500ec390680",
-              "kind": "inquiry",
-              "text": "なぜその一手が予想外だったのか。"
-            },
-            {
-              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
-              "kind": "unclassified",
-              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
-            },
-            {
-              "id": "seed-d5ca7424497b27f3489b56678910c878",
-              "kind": "unclassified",
-              "text": "どのような選択肢が存在したのか。"
-            },
-            {
-              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
-              "kind": "unclassified",
-              "text": "通常ならどの手を選択するのか。"
-            },
-            {
-              "id": "seed-8db70def2caea9278dd8643ee74681f0",
-              "kind": "unclassified",
-              "text": "その一手がいかに局面の構造を変えたのか。"
-            },
-            {
-              "id": "seed-780b8f729a60bdc4f25507b58058a444",
-              "kind": "unclassified",
-              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
-            }
-          ]
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "seeds": [
-            {
-              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
-              "kind": "definition",
-              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
-            },
-            {
-              "id": "seed-3140255886bc9e4ac835177b01547e74",
-              "kind": "inversion",
-              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
-            },
-            {
-              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
-              "kind": "definition",
-              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
-            },
-            {
-              "id": "seed-c9e9e694a0545062680c258637908619",
-              "kind": "unclassified",
-              "text": "数式が短いこと自体が美しいのではない。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "binding": "42d24ec9ae1e0663b4e473cf769cf0f2b2a5e30ba7a015a8ddd8ac88df9686a3",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbc917b126ca9c2339acb",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0bbc917b126ca9c2339acb",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "seeds": [
-            {
-              "id": "seed-2298c409af5e1834b1e28500ec390680",
-              "kind": "inquiry",
-              "text": "なぜその一手が予想外だったのか。"
-            },
-            {
-              "id": "seed-6fee7572fe105918b3f58526bc333e7c",
-              "kind": "unclassified",
-              "text": "将棋の一手が美しいのは、駒の移動それ自体が美しいからではない。"
-            },
-            {
-              "id": "seed-d5ca7424497b27f3489b56678910c878",
-              "kind": "unclassified",
-              "text": "どのような選択肢が存在したのか。"
-            },
-            {
-              "id": "seed-136a440c7b7039ea4587a473e1ccc524",
-              "kind": "unclassified",
-              "text": "通常ならどの手を選択するのか。"
-            },
-            {
-              "id": "seed-8db70def2caea9278dd8643ee74681f0",
-              "kind": "unclassified",
-              "text": "その一手がいかに局面の構造を変えたのか。"
-            },
-            {
-              "id": "seed-780b8f729a60bdc4f25507b58058a444",
-              "kind": "unclassified",
-              "text": "こうした反実仮想的な可能性を認識して、初めて美しさが立ち現れる。"
-            }
-          ]
-        },
-        {
-          "id": "6b0bbc917b126ca9c2339acb",
-          "title": "美しいコード",
-          "seeds": [
-            {
-              "id": "seed-1f25555494d68dae6d851cb8cb8b6d30",
-              "kind": "unclassified",
-              "text": "美しいコードも、将棋の美しい一手と同じく、選択されなかった可能性を認識できる者にしか、その美しさの全貌は見えない。"
-            },
-            {
-              "id": "seed-3583a2336802f42dd42aaee73fe82864",
-              "kind": "unclassified",
-              "text": "問題の複雑さと、それを解決する表現の簡潔さとの関係に宿る。"
-            },
-            {
-              "id": "seed-39436357486ca6937b39b1efe24b7003",
-              "kind": "unclassified",
-              "text": "初学者と熟練者が同じコードを読んでも、見えているものは異なる。"
-            }
-          ]
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "seeds": [
-            {
-              "id": "seed-0af9fe28afb158e2d4e71245f9834e3e",
-              "kind": "definition",
-              "text": "美しい数式とは、複雑な現象の背後に存在していた必然性が、極めて簡潔な形式で露出したものである。"
-            },
-            {
-              "id": "seed-3140255886bc9e4ac835177b01547e74",
-              "kind": "inversion",
-              "text": "数式の美しさも、その表現単体ではなく、背後に存在する認識空間との関係によって成立する。"
-            },
-            {
-              "id": "seed-7d5832c38ff81e2b6ecb3329f9985a44",
-              "kind": "definition",
-              "text": "美しい数式とは、初見では予想できず、理解した後には必然に見える数式である。"
-            },
-            {
-              "id": "seed-c9e9e694a0545062680c258637908619",
-              "kind": "unclassified",
-              "text": "数式が短いこと自体が美しいのではない。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b1268871c7f0ca743aa746e\",\"6b126979cbd97c1141c38e5c\",\"6b12694331b0bfc36ae9f8fb\"]",
-      "binding": "0982baa4ba82432ef5a79591555e7af588a785f9ab6b37ef2eafe666afba1686",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b1268871c7f0ca743aa746e",
-          "to": "6b126979cbd97c1141c38e5c",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b126979cbd97c1141c38e5c",
-          "to": "6b12694331b0bfc36ae9f8fb",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b12694331b0bfc36ae9f8fb",
-          "to": "6b1268871c7f0ca743aa746e",
-          "layers": [
-            "reference",
-            "specialization"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b1268871c7f0ca743aa746e",
-          "title": "808",
-          "seeds": [
-            {
-              "id": "seed-1d9ada161c958bbeab058941730e7eaf",
-              "kind": "inversion",
-              "text": "技術革新は、開発者が意図した用途を高精度に実現することだけではない。"
-            },
-            {
-              "id": "seed-cdfad6a69487e12660316a5d52237327",
-              "kind": "unclassified",
-              "text": "特にヒップホップ、トラップ、エレクトロ、テクノの発展に決定的な影響を与えた。"
-            },
-            {
-              "id": "seed-e973c01c6979f1b5a6c4c3b408931d65",
-              "kind": "unclassified",
-              "text": "生ドラムの再現性では劣っていたが、その非現実的な音こそが新しい音楽文化の源泉になった。"
-            },
-            {
-              "id": "seed-af705005d1b3a32201b5366caaa96d95",
-              "kind": "unclassified",
-              "text": "808の最大の特徴は、キックドラムの減衰時間（Decay）を長くすると、打楽器が持続的な低音を発することにある。"
-            },
-            {
-              "id": "seed-1d08aee45d4b52bd22f98f0c5f1b75df",
-              "kind": "unclassified",
-              "text": "現代の音楽制作では、この音に音階を与えることで、ベース楽器としても使用する。"
-            },
-            {
-              "id": "seed-d8ed5ae8c32fff4c33270c458d3e09a3",
-              "kind": "unclassified",
-              "text": "808の歴史は、技術の欠点が文化的価値に反転する典型例である。"
-            },
-            {
-              "id": "seed-b6e35d52cdec43cd2ebbffd9bc3d3bc0",
-              "kind": "unclassified",
-              "text": "既存の価値基準における性能不足が、新しい価値基準における独占的性能になる。"
-            },
-            {
-              "id": "seed-c34a39f10c7d73e2a929431da3c71754",
-              "kind": "unclassified",
-              "text": "808はドラムを模倣する機械として登場し、ドラムでは実現できない音楽を生み出した。"
-            },
-            {
-              "id": "seed-ef61aeab38110bc9811f5fa1b616edbf",
-              "kind": "unclassified",
-              "text": "利用者が技術の意味を再定義することでも起こる。"
-            }
-          ]
-        },
-        {
-          "id": "6b126979cbd97c1141c38e5c",
-          "title": "偽物が本物を超える食材部門1位",
-          "seeds": []
-        },
-        {
-          "id": "6b12694331b0bfc36ae9f8fb",
-          "title": "カニカマと808",
-          "seeds": [
-            {
-              "id": "seed-a333edc747f7cd6a1307c97c91c85632",
-              "kind": "unclassified",
-              "text": "カニカマとRoland TR-808には、共通する技術史的な構造がある。"
-            },
-            {
-              "id": "seed-ddc93d80c5000b13f8fecffab52f469e",
-              "kind": "unclassified",
-              "text": "ただし、カニカマは発売直後からヒットし、808は商業的成功を収められず生産終了後に再評価された。"
-            },
-            {
-              "id": "seed-116ceee4f061e9c2c286017501851409",
-              "kind": "inversion",
-              "text": "ドラマーがいないから808を使うのではなく、ドラマーには出せない音が欲しいから808を使う。"
-            },
-            {
-              "id": "seed-1300bb778de5f47ca66649748282f1da",
-              "kind": "inversion",
-              "text": "カニが食べられないからカニカマを食べるのではなく、カニカマが食べたい。"
-            },
-            {
-              "id": "seed-15798f45782bd6e9d5a1a024d1e3d005",
-              "kind": "inversion",
-              "text": "代用品が本物の不在を埋めるものではなくなったとき、新しい文化が誕生する。"
-            },
-            {
-              "id": "seed-c5f698c5cf3388842689fbf25ddb0280",
-              "kind": "unclassified",
-              "text": "一方、カニカマは独立した食材になりながらも、本物への類似度を高める技術開発を続けている。"
-            },
-            {
-              "id": "seed-29c38f711f94522594d8cabb52dac9e8",
-              "kind": "unclassified",
-              "text": "模倣技術の成熟には、二つの方向がある。"
-            },
-            {
-              "id": "seed-9e7cc15d6916d742639954e3f276553c",
-              "kind": "unclassified",
-              "text": "後者では、技術の進歩だけでなく、利用者による評価軸の発明が必要になる。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "binding": "93b8bbca584c29800d69e664269dfbc3a7c627319c47ebeb839c1ea17b08c445",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db388bd1b18dfa1e8795",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19d80d32938d5874d25d77",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "seeds": [
-            {
-              "id": "seed-45f39def0582963628bc489870d7e013",
-              "kind": "inversion",
-              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
-            },
-            {
-              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
-              "kind": "inversion",
-              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
-            },
-            {
-              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
-              "kind": "inversion",
-              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
-            },
-            {
-              "id": "seed-370871ea0fec57aea162c2ecdb374986",
-              "kind": "unclassified",
-              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
-            },
-            {
-              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
-              "kind": "unclassified",
-              "text": "唐揚げは調理に時間がかかる。"
-            },
-            {
-              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
-              "kind": "unclassified",
-              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
-            },
-            {
-              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
-              "kind": "unclassified",
-              "text": "客はチャンジャをつまみながら酒を飲める。"
-            },
-            {
-              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
-              "kind": "unclassified",
-              "text": "総作業時間は変わっていない。"
-            },
-            {
-              "id": "seed-6143534af441181886abf17fd53176fe",
-              "kind": "unclassified",
-              "text": "作業者の処理能力も向上していない。"
-            },
-            {
-              "id": "seed-a4518d34b0776e208e58560a3019cce5",
-              "kind": "unclassified",
-              "text": "それでも、客が得られる体験価値は大きく向上している。"
-            },
-            {
-              "id": "seed-9bd070472a2688e9e8a89bd543a6ea94",
-              "kind": "unclassified",
-              "text": "共通するのは、自分の小さな作業によって、相手が時間を有効に使えるようになることである。"
-            },
-            {
-              "id": "seed-62a0776f33da688da35817d36f5cf846",
-              "kind": "unclassified",
-              "text": "GTDの2分ルールでは、2分以内に終わるタスクはその場で処理する。"
-            }
-          ]
-        },
-        {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "seeds": [
-            {
-              "id": "seed-27d5d4cf0293d0df6f375b191de7db9e",
-              "kind": "unclassified",
-              "text": "チャンジャは調理を必要とせず、盛り付けるだけで客に提供できる。"
-            },
-            {
-              "id": "seed-505d1685dfd8a151d518daba5d929626",
-              "kind": "unclassified",
-              "text": "すぐに価値を提供できるものを、わざわざ保留状態に移す必要はない。"
-            },
-            {
-              "id": "seed-c1300fa78f5dc63c2eaa6dd7e80eb88b",
-              "kind": "unclassified",
-              "text": "すぐに完了できるタスクを保留すると、次のコストが発生する。"
-            },
-            {
-              "id": "seed-8ae33bd4c6e5964f14419ea58015a330",
-              "kind": "unclassified",
-              "text": "受け手の後続作業が開始されない。"
-            },
-            {
-              "id": "seed-28091cfc604881d588db6507be4f9bb0",
-              "kind": "unclassified",
-              "text": "アイスボックスの管理を最適化するより、アイスボックスを経由しなくてよいタスクを識別する能力の方が重要である。"
-            }
-          ]
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "seeds": [
-            {
-              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
-              "kind": "unclassified",
-              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "binding": "f8ba58e163332094c4706aa4a54953d2ec818f0f80ee4ef784e534a330c77f37",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db47d291f8ad59829028",
-          "layers": [
-            "reference",
-            "specialization"
-          ]
-        },
-        {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19d80d32938d5874d25d77",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "seeds": [
-            {
-              "id": "seed-9290fab0aeb4fae517cc747931f8776d",
-              "kind": "unclassified",
-              "text": "同時に注文されたなら、チャンジャを先に提供すると良い。"
-            },
-            {
-              "id": "seed-c09cdedb0f1eca023e0cdd1f8361589f",
-              "kind": "unclassified",
-              "text": "客はチャンジャをつまみながら酒を飲める。"
-            },
-            {
-              "id": "seed-e214f02137441ece6e276e8dc10c2418",
-              "kind": "unclassified",
-              "text": "しかし、チャンジャの原則は、作業時間の短さだけを判断基準にしない。"
-            },
-            {
-              "id": "seed-bb86eceee83fdde8971db98f18b3c998",
-              "kind": "inversion",
-              "text": "これは既存の標準指標ではなく、チャンジャの原則を定量化するための提案である。"
-            },
-            {
-              "id": "seed-fab7198b811768e54cdbe5e8dab9d667",
-              "kind": "unclassified",
-              "text": "ただし、チャンジャばかり盛り付けていると、いつまでも唐揚げが完成しない。"
-            },
-            {
-              "id": "seed-8b0dd3bda35467eaf9b7b61b16edf8ed",
-              "kind": "inversion",
-              "text": "チャンジャの原則は、常に短い仕事を優先することではなく、短い仕事を適切なタイミングで処理することである。"
-            },
-            {
-              "id": "seed-45f39def0582963628bc489870d7e013",
-              "kind": "inversion",
-              "text": "唐揚げを待つ時間が、何も提供されていない時間ではなくなる。"
-            },
-            {
-              "id": "seed-370871ea0fec57aea162c2ecdb374986",
-              "kind": "unclassified",
-              "text": "居酒屋のキッチンで複数の注文が入ったとき、必ずしも注文順に料理を作ることが正しいわけではない。"
-            },
-            {
-              "id": "seed-7e4a6cdbb8b2d8313dcad8ad7c4b9ed0",
-              "kind": "unclassified",
-              "text": "唐揚げは調理に時間がかかる。"
-            },
-            {
-              "id": "seed-cb2af1ebae5a51c22e2b81cc999b7946",
-              "kind": "unclassified",
-              "text": "総作業時間は変わっていない。"
-            },
-            {
-              "id": "seed-6143534af441181886abf17fd53176fe",
-              "kind": "unclassified",
-              "text": "作業者の処理能力も向上していない。"
-            },
-            {
-              "id": "seed-a4518d34b0776e208e58560a3019cce5",
-              "kind": "unclassified",
-              "text": "それでも、客が得られる体験価値は大きく向上している。"
-            }
-          ]
-        },
-        {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "seeds": [
-            {
-              "id": "seed-3350571a910827b303bf67b0dc417676",
-              "kind": "definition",
-              "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
-            }
-          ]
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "seeds": [
-            {
-              "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
-              "kind": "unclassified",
-              "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
             }
           ]
         }

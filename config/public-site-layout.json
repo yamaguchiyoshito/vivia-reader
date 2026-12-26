@@ -30,6 +30,13 @@
     "apps/reader/src/experiences/section/model.js": "section-model.js",
     "apps/reader/src/experiences/cities/index.js": "cities.js",
     "apps/reader/src/experiences/cities/model.js": "cities-model.js",
+    "apps/reader/src/experiences/weight/index.js": "weight.js",
+    "apps/reader/src/experiences/weight/model.js": "weight-model.js",
+    "apps/reader/src/experiences/weight/city.js": "weight-city.js",
+    "apps/reader/src/experiences/weight/houses.js": "weight-houses.js",
+    "apps/reader/src/experiences/weight/pictures.js": "weight-pictures.js",
+    "apps/reader/src/experiences/wall/index.js": "wall.js",
+    "apps/reader/src/experiences/wall/model.js": "wall-model.js",
     "apps/reader/src/experiences/branches/model.js": "branches-model.js",
     "apps/reader/src/experiences/town/model.js": "town-model.js",
     "apps/reader/src/experiences/garden/model.js": "garden-model.js",
@@ -120,7 +127,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|named-words|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|named-words|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|volumes|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -185,6 +192,44 @@
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
+    "apps/reader/src/experiences/weight/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=weight1",
+        "publishedSpecifier": "./weight-model.js?v=weight1"
+      },
+      {
+        "sourceSpecifier": "./city.js?v=weight1",
+        "publishedSpecifier": "./weight-city.js?v=weight1"
+      },
+      {
+        "sourceSpecifier": "./pictures.js?v=weight1",
+        "publishedSpecifier": "./weight-pictures.js?v=weight1"
+      }
+    ],
+    "apps/reader/src/experiences/weight/model.js": [
+      {
+        "sourceSpecifier": "./houses.js?v=weight1",
+        "publishedSpecifier": "./weight-houses.js?v=weight1"
+      }
+    ],
+    "apps/reader/src/experiences/weight/city.js": [
+      {
+        "sourceSpecifier": "./houses.js?v=weight1",
+        "publishedSpecifier": "./weight-houses.js?v=weight1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=weight1",
+        "publishedSpecifier": "./weight-model.js?v=weight1"
+      }
+    ],
     "apps/reader/src/experiences/section/index.js": [
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
@@ -207,6 +252,20 @@
       {
         "sourceSpecifier": "./model.js?v=branches1",
         "publishedSpecifier": "./branches-model.js?v=branches1"
+      }
+    ],
+    "apps/reader/src/experiences/wall/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=wall1",
+        "publishedSpecifier": "./wall-model.js?v=wall1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
@@ -725,8 +784,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-corner1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-corner1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-weight1-wall1-corner1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform1-weight1-wall1-corner1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -829,8 +888,20 @@
         "publishedSpecifier": "./towers-model.js?v=towers2"
       },
       {
+        "sourceSpecifier": "../experiences/wall/index.js?v=wall1",
+        "publishedSpecifier": "./wall.js?v=wall1"
+      },
+      {
         "sourceSpecifier": "../experiences/branches/index.js?v=branches1",
         "publishedSpecifier": "./branches.js?v=branches1"
+      },
+      {
+        "sourceSpecifier": "../experiences/weight/index.js?v=weight1",
+        "publishedSpecifier": "./weight.js?v=weight1"
+      },
+      {
+        "sourceSpecifier": "../experiences/weight/model.js?v=weight1",
+        "publishedSpecifier": "./weight-model.js?v=weight1"
       },
       {
         "sourceSpecifier": "../experiences/section/index.js?v=section1",
