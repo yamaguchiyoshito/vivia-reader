@@ -156,14 +156,15 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   }
   const skyLimbs=()=>chosen<0?[]:ringLimbs(words[chosen].pages.length,S.paths.length);
 
-  function drawGrove(g,at){
-    groundAndSky(g,W,H,'grove');
+  // sink: how far the trees have dropped out of sight; the sky behind them stays where it is
+  function drawGrove(g,at,sink=0){
+    groundAndSky(g,W,H,'grove');g.save();g.translate(0,sink);
     if(chosen>=0&&chosen<G.tips.length){
       const dt=reduced()?1e9:at-chosenAt,a=ease(dt/TIMING.recede);
       g.globalAlpha=1-a;g.drawImage(G.base,0,0,W,H);g.globalAlpha=a;g.drawImage(groveBack(chosen),0,0,W,H);g.globalAlpha=1;
       paintLimb(g,grove,G.proj,VIEW.grove,grovePath(chosen),ease(dt/TIMING.reveal));
     }else g.drawImage(G.base,0,0,W,H);
-    mist(g,W,H,narrow?.78:.86);
+    mist(g,W,H,narrow?.78:.86);g.restore();
   }
   function drawSky(g,at){
     const view2=skyView();groundAndSky(g,W,H,'sky');
@@ -186,7 +187,7 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
     if(turning){
       // one move of the gaze: the grove sinks out of sight as the head tilts back, and the sky closes in overhead
       const up=turnFrom==='grove'?u:1-u,slide=reduced()?0:1;g.fillStyle=PAPER;g.fillRect(0,0,W,H);
-      g.save();g.globalAlpha=1-up;g.translate(0,up*H*.9*slide);drawGrove(g,at);g.restore();
+      g.save();g.globalAlpha=1-up;drawGrove(g,at,up*H*.9*slide);g.restore();
       g.save();g.globalAlpha=up;g.translate(W/2,H/2);g.scale(1+.12*(1-up)*slide,1+.12*(1-up)*slide);g.translate(-W/2,-H/2);drawSky(g,at);g.restore();
     }else if(mode==='sky')drawSky(g,at);else drawGrove(g,at);
     // words are set in the page, not in the picture
