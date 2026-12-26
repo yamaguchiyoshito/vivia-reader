@@ -144,6 +144,9 @@ export function sectionFit(room,counts,seam=SEAM){
   if(!(room>0)||!full)return SECTION_FIT.max;
   return Math.min(SECTION_FIT.max,Math.max(SECTION_FIT.min,room/full));
 }
+// Height of the gap between two separated layers, in px, from the seconds nobody wrote: long silences are
+// visibly longer (1.5 h ≈ 19, 7 h ≈ 36, 21 h ≈ 66), bounded so that a week away does not empty the screen.
+export function gapHeight(seconds){return Math.round(12+5.5*Math.pow(Math.min(Math.max(0,seconds),72*3600)/3600,.75))}
 export function groupStrata(input){
   const pages=input.filter(p=>Number.isFinite(p.created)&&p.created>0)
     .sort((a,b)=>a.created-b.created||a.title.localeCompare(b.title,'ja'));

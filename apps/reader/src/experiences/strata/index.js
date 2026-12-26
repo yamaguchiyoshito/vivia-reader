@@ -4,7 +4,7 @@
 // Ported from the vivia. project script (scrapbox.io/vivia/custom-scripts, strata.js).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {SECTION,SEAM,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,groupStrata,anchorPlan} from './model.js?v=strata2';
+import {SECTION,SEAM,gapHeight,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,groupStrata,anchorPlan} from './model.js?v=strata3';
 
 const scales=[[SECTION,'広域','断面'],[90,'標準','90分'],[15,'細部','15分']];
 const key=p=>p.id||p.title;
@@ -72,8 +72,9 @@ const css=`
 .strata .strata-row .strata-pin{width:70px;text-align:left;padding:7px 2px;font-variant-numeric:tabular-nums}
 .strata-pin[aria-pressed=true]::before{content:'◆ '}
 .strata-pin[aria-pressed=false]::before{content:'◇ '}
-.strata-gap{display:flex;align-items:center;padding-left:13px;gap:8px}
-.strata-gap::before{content:'';height:15px;border-left:1px dashed var(--vv-subtle)}
+/* The dashed thread runs the whole height of the gap, so a long silence is seen before its figure is read. */
+.strata-gap{display:flex;align-items:flex-start;padding-left:13px;gap:8px;margin:2px 0;line-height:1.3}
+.strata-gap::before{content:'';align-self:stretch;border-left:1px dashed var(--vv-subtle)}
 .strata-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px;border-top:1px solid var(--vv-rule);padding:3px 6px}
 .strata-row:has([aria-pressed=true]){background:var(--vv-field);box-shadow:inset 3px 0 var(--vv-accent)}
 .strata-day{padding:6px}
@@ -224,15 +225,18 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     let lastDay='',lastYear='';
     summary(layers.length,wide);
 
-    note.hidden=!wide;grid.classList.toggle('wide',wide);
+    note.hidden=false;if(!wide)note.textContent='濃い層ほど、あとの回から多く使われています。層のあいだの点線は、書かなかった時間の長さです。';grid.classList.toggle('wide',wide);
     unit=sectionFit(left.clientHeight-FOOT,layers.map(g=>g.pages.length));const place=new Map();let offset=0;
     layers.forEach((g,i)=>{
       const first=g.pages[0],last=g.pages.at(-1),bed=make('div',wide?'strata-bed strata-section-bed':'strata-bed');
       const bg=make('div','strata-stripes'),meta=make('div','strata-meta'),box=make('div','strata-labels');
       const b=make('button','strata-select'),older=layers[i+1];
       const gap=older?first.created-older.pages.at(-1).created:null;
-      const when=day(first)+' '+time(first)+(first===last?'':' – '+(day(first)===day(last)?'':day(last)+' ')+time(last));
-      const desc=when+' · '+g.pages.length+'件'+(gap==null?'':' · 前の層から '+interval(gap));
+      // In the layer the year is left to the date axis, and a layer written within one minute has one time.
+      const short=p=>day(p).slice(5),same=day(first)===day(last)&&time(first)===time(last);
+      const full=day(first)+' '+time(first)+(same?'':' – '+(day(first)===day(last)?'':day(last)+' ')+time(last));
+      const when=short(first)+' '+time(first)+(same?'':' – '+(day(first)===day(last)?'':short(last)+' ')+time(last));
+      const desc=full+' · '+g.pages.length+'件'+(gap==null?'':' · 前の層から '+interval(gap));
       b.setAttribute('aria-controls',detail.id);b.title=desc;
       b.setAttribute('aria-label',desc+'の層を選択');
       b.onclick=()=>choose(g===active()?focus:first,'bed');
@@ -274,7 +278,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
           stack.append(seam);
         }else{
           const space=make('div','strata-gap','作成間隔 '+interval(gap));
-          space.style.minHeight=Math.round(22+7*Math.log2(gap/(60*scale)))+'px';stack.append(space);
+          space.style.minHeight=gapHeight(gap)+'px';stack.append(space);
         }
       }
     });
@@ -345,7 +349,15 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     const move=!reduce.matches&&typeof beds.animate==='function';
     const old=move?Array.from(stripes.values(),n=>[n,rect(n)]):[];
     holdOuterScroll();stop();scale=m;steps();remember();draw();drawRows();
-    align(left,beds,leftAnchor(),y);align(right,rows,rightAnchor(),r);
+    align(left,beds,leftAnchor(),y);
+    // The chosen layer keeps its place only while it stays whole: its date is not cut by the frame.
+    const bed=bedsByGroup.get(active()).bed,over=rect(left).top-rect(bed).top;
+    if(m!==SECTION&&(over>0||rect(bed).bottom>rect(left).bottom)){
+      const room=left.clientHeight-rect(bed).height;
+      align(left,beds,bed,rect(left).top+Math.max(0,Math.min(12,room)));
+    }
+    // A layer's short list starts at its top; only the long list of the section keeps its place.
+    align(right,rows,rightAnchor(),m===SECTION?r:null);
     if(!move)return;
     const pane=rect(left),tasks=[];
     for(const [n,a] of old){
