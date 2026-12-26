@@ -1412,7 +1412,7 @@ try{
       assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
       // 発見: the pair is not chosen, the space between the two is the one control, and going back never redraws.
       assert.equal(names.length,2);assert.notEqual(names[0],names[1]);
-      assert.equal(await page.locator('#discovery .discovery-pick,#discovery .discovery-pivot,#discovery dialog').count(),0);
+      assert.equal(await page.locator('#discovery .discovery-pick,#discovery .discovery-pivot,#discovery dialog:not(.vv-full-expanded)').count(),0);
       const gap=page.locator('#discovery .discovery-gap');
       await page.waitForFunction(()=>!document.querySelector('#discovery').firstElementChild.shadowRoot.querySelector('.discovery-gap').disabled);
       assert.match(await gap.getAttribute('aria-label'),/ぶつける/);assert.equal((await gap.textContent()).trim(),'ぶつける');

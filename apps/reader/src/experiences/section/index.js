@@ -4,6 +4,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture,nearPoint} from './model.js?v=section1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PAPER=[245,245,237],INK=[38,61,48],RULE=[70,90,75],MID=[132,152,137],PALE=[185,200,174];
 // Cream for a lit box. Gold is kept for candidates and is not used.
@@ -289,6 +290,7 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   info.type=back.type='button';info.innerHTML=INFO;back.innerHTML=BACK;
   info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');back.setAttribute('aria-label','全体にもどる');
   stage.append(canvas,marks,card,legend);head.append(el('h2','','断面'),say,back,info);wrap.append(head,stage);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'断面',doc});
   legend.replaceChildren(...[
     ['井戸','地図の話題の言葉です。幅と深さは、その言葉を使った日の数。最後に使ってから7日で口が閉じます。'],
     ['井戸に出た部屋','言葉を使った日ごとの束です。上が新しい日で、数と張り出しはその日のページの数。'],

@@ -5,6 +5,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,brightestStretch,rng,LIGHT_HOURS} from './model.js?v=town1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const rgb=(c,a=1)=>'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+a+')';
 const scale=(c,f)=>c.map(v=>Math.max(0,Math.min(255,v*f)));
@@ -185,6 +186,7 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   plate.append(canvas,waterCanvas,list);scroll.append(plate);stage.append(scroll,card,legend);
   head.append(el('h2','','灯'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'灯',doc});
 
   const lamps=townLamps(history,now),days=LIGHT_HOURS/24;
   const L=townLayout(landscape),lit=litHouses(L,lamps),dashes=waterStreaks(L,lit),{W,H}=L.frame;

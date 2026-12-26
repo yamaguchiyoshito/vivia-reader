@@ -7,6 +7,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships1';
 import {paintSide,paintClouds} from './planks.js?v=airships1';
 import {createRenderer} from './render.js?v=airships1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
@@ -64,6 +65,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   stage.append(canvas,list,card,legend);head.append(el('h2','','船'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'船',doc});
 
   const {ships}=model;
   const asOf=model.asOf?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'}).format(new Date(model.asOf*1000)):null;

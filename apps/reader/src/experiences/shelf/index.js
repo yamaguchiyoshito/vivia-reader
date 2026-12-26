@@ -2,6 +2,7 @@ import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
 import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf3';
 import {tidyExcerpt} from '../zukan/model.js?v=zukan2';
+import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js?v=full1';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
 const zone='Asia/Tokyo';
@@ -81,6 +82,8 @@ export function mountShelf(body,pages,signal,lifecycle){
     const host=element('section','vivia-shoka');host.setAttribute('aria-label','書架');
     const root=host.attachShadow({mode:'open'});
     body.replaceChildren(host);
+    // The shelf is written again on every choice, so the switch is kept and put back into each new head.
+    const full=attachFullscreen({scene:host,head:null,root,signal,lifecycle,label:'書架',pad:false,sheet:true,styles:'outer'});
     const dayKeys=[...groups.keys()].reverse();
     const amount=[...groups.values()].reduce((total,day)=>total+day.length,0);
     const knownDays=groups.size-Number(groups.has(noDay));
@@ -96,9 +99,9 @@ export function mountShelf(body,pages,signal,lifecycle){
     selectedDay=linkedDay()??dayKeys[0];
     function render(){
       const prevScroll=root.querySelector('.dates')?.scrollTop||0;
-      root.innerHTML='<style>'+style+'</style>';
+      root.innerHTML='<style>'+style+FULLSCREEN_CSS+'</style>';
       const heading=element('header','shelf-heading');
-      heading.append(element('h2','','書架'),element('span','',summary));root.append(heading);
+      heading.append(element('h2','','書架'),element('span','',summary),full.button);root.append(heading);
       if(!dayKeys.length){
         root.append(element('p','empty','まだ登録された記事がありません。'));
         return;

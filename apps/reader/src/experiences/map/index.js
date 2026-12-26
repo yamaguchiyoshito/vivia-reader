@@ -2,6 +2,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {readerData} from '../../data/resources.js?v=r04c3';
 import {mountHistory} from './history.js?v=history1';
+import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js?v=full1';
 
 // Island geometry and camera motion are shared with the original vivia. map.
 export function mountMap(panel,record,signal,lifecycle){
@@ -10,6 +11,7 @@ const host=elem('div');host.id='vivia-project-topic-map';panel.replaceChildren(h
 const root=host.attachShadow({mode:'open'}), css=elem('style'),header=elem('header');
 const info=elem('small',record.pages.length+'記事のうち '+record.mappedCount+'記事');
 header.append(elem('h2','地図'),info);root.append(css,header);
+attachFullscreen({scene:host,head:header,root,signal,lifecycle,label:'地図',pad:false,sheet:true,styles:'outer'});
 // The record of how the islands changed is independent of the current view and survives its rebuilds.
 const history=elem('section');mountHistory(history,next=>readerData.snapshot('landscape-history',next),signal);
 const tags=record.tags.map(t=>({...t,ids:new Set(t.ids)}));
@@ -35,8 +37,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 select{border-radius:var(--vds-interface-radius-input,8px);padding:2px 8px;border:1px solid var(--vv-rule);background:var(--vv-paper);min-height:44px}
 a{display:block;color:var(--vv-ink);text-decoration:none;overflow-wrap:anywhere}
 [hidden]{display:none!important}
+/* Fullscreen: the islands take the height of the screen; the record of changes follows below. */
+:host(.big) #coastzoom div.view{height:max(330px,calc(100dvh - 150px));max-width:none}
 `;
-css.textContent=panelStyle;
+css.textContent=panelStyle+FULLSCREEN_CSS;
 function display(before,restore){
   controller?.abort();
   controller=new AbortController();

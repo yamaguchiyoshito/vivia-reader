@@ -1,6 +1,7 @@
 import {el, frame, iconButton, readState, routeArticlePreview, saveState} from '../../data/relations.js?v=r04d2b2';
 import {routeExcerpt, sourceURL as url} from '../../data/articles.js?v=r04c1';
 import {PARTING_MS, arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js?v=discovery2';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // The screen stops just before the collision: two titles approach, stop short, and leave the space
 // between them open. Pressing that space copies the text that starts the collision elsewhere.
@@ -175,6 +176,7 @@ function discoveryView(model,saved,remember,signal,lifecycle){
 
 export function mount(panel, model, signal,lifecycle) {
   const {body,setSummary} = frame(panel, '発見', discoveryCss);
+  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'発見',pad:false,sheet:true});}
   setSummary('まだ、出会っていない二つ。');
   const view = discoveryView(model, readState('discovery'), state => saveState('discovery', state),signal,lifecycle);
   body.append(view.wrapper);

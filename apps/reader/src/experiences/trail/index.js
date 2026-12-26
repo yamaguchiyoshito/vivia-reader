@@ -1,5 +1,6 @@
 import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js?v=r04d2b2';
 import {sourceURL as url} from '../../data/articles.js?v=r04c1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 function buildProjectGraph(records) {
   const nodes=[], edges=[], exact=new Map(), folded=new Map(), seenIds=new Set();
@@ -239,6 +240,7 @@ function projectRouteView(graph, model, setSummary,lifecycle){
 
 export function mount(panel, model, signal,lifecycle) {
   const {body, setSummary} = frame(panel, '道筋', routeCss);
+  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'道筋',pad:false,sheet:true});}
   const view = projectRouteView(buildProjectGraph(model.pages), model, setSummary,lifecycle);
   body.append(view.wrapper);
   signal.addEventListener('abort', () => view.dispose(), {once: true});

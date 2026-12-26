@@ -2,6 +2,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt,leafWidth} from './model.js?v=dive1';
 import {createWater,createFlatWater} from './water.js?v=dive1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#f1f5ee;font:14px/1.6 var(--sans)}
@@ -43,6 +44,7 @@ export function mountDive(panel,library,signal,lifecycle){
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),lake=$('lake'),ink=$('ink'),ctx=ink.getContext('2d');
+  attachFullscreen({scene:lake,root,signal,lifecycle,label:'水底',bleed:true,over:true});
   if(!ctx)throw Error('Canvas unavailable');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),random=Math.random,waves=createWaves(),L=S.letter,B=S.bubble,V=S.vortex,Q=S.quality;
   const gauss=()=>(random()+random()+random()+random()-2)*.87,u=[0,0,0];

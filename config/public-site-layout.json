@@ -90,6 +90,7 @@
     "apps/reader/src/experiences/wandering/rendering/renderer.js": "wandering-renderer.js",
     "apps/reader/src/runtime/animation/ambient.js": "ambient.js",
     "apps/reader/src/runtime/fullscreen/index.js": "fullscreen.js",
+    "apps/reader/src/runtime/fullscreen/view.js": "fullscreen-view.js",
     "apps/reader/src/runtime/world/encounter.js": "world-encounter.js",
     "apps/reader/src/runtime/world/surface.js": "world-surface.js",
     "apps/reader/src/runtime/world/tokens.js": "world-tokens.js",
@@ -145,6 +146,12 @@
     "data/seeds-fallback.json"
   ],
   "importRelocations": {
+    "apps/reader/src/runtime/fullscreen/view.js": [
+      {
+        "sourceSpecifier": "./index.js?v=r04d2b2",
+        "publishedSpecifier": "./fullscreen.js?v=r04d2b2"
+      }
+    ],
     "apps/reader/src/experiences/reading/index.js": [
       {
         "sourceSpecifier": "../../data/passages.js",
@@ -156,6 +163,10 @@
       }
     ],
     "apps/reader/src/experiences/rail/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -171,6 +182,10 @@
     ],
     "apps/reader/src/experiences/towers/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
@@ -184,6 +199,10 @@
       }
     ],
     "apps/reader/src/experiences/airships/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -219,6 +238,10 @@
     ],
     "apps/reader/src/experiences/cities/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
@@ -232,6 +255,10 @@
       }
     ],
     "apps/reader/src/experiences/weight/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -271,6 +298,10 @@
     ],
     "apps/reader/src/experiences/sprawl/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
@@ -284,6 +315,10 @@
       }
     ],
     "apps/reader/src/experiences/section/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -299,6 +334,10 @@
     ],
     "apps/reader/src/experiences/branches/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
@@ -308,6 +347,10 @@
       }
     ],
     "apps/reader/src/experiences/wall/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -322,6 +365,10 @@
       }
     ],
     "apps/reader/src/experiences/offing/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
@@ -346,6 +393,10 @@
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -374,6 +425,10 @@
       }
     ],
     "apps/reader/src/experiences/zukan/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -415,6 +470,10 @@
     ],
     "apps/reader/src/experiences/map/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
@@ -432,6 +491,10 @@
       }
     ],
     "apps/reader/src/experiences/shelf/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
@@ -465,6 +528,10 @@
     ],
     "apps/reader/src/experiences/trail/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/relations.js?v=r04d2b2",
         "publishedSpecifier": "./relations.js?v=r04d2b2"
       },
@@ -475,6 +542,10 @@
     ],
     "apps/reader/src/experiences/islands/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../data/relations.js?v=r04d2b2",
         "publishedSpecifier": "./relations.js?v=r04d2b2"
       },
@@ -484,6 +555,10 @@
       }
     ],
     "apps/reader/src/experiences/discovery/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../data/relations.js?v=r04d2b2",
         "publishedSpecifier": "./relations.js?v=r04d2b2"
@@ -861,8 +936,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers2-section1-cities1-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -897,16 +972,16 @@
     ],
     "apps/reader/src/app/experiences.js": [
       {
-        "sourceSpecifier": "../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1",
-        "publishedSpecifier": "./trail.js?v=vds020-r04d2b2-head1-sheet1"
+        "sourceSpecifier": "../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1-full1",
+        "publishedSpecifier": "./trail.js?v=vds020-r04d2b2-head1-sheet1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1",
-        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1-head1-sheet1"
+        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1",
+        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery4",
-        "publishedSpecifier": "./discovery.js?v=discovery4"
+        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery4-full1",
+        "publishedSpecifier": "./discovery.js?v=discovery4-full1"
       },
       {
         "sourceSpecifier": "../data/relations.js?v=r04d2b2",
@@ -929,12 +1004,12 @@
         "publishedSpecifier": "./observe.js?v=vds020-r04d1-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1",
-        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1-head1"
+        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1-full1",
+        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1-head1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1",
-        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1-head1"
+        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1-full1",
+        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1-head1-full1"
       },
       {
         "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1",
@@ -957,48 +1032,48 @@
         "publishedSpecifier": "./garden.js?v=garden4"
       },
       {
-        "sourceSpecifier": "../experiences/towers/index.js?v=towers2",
-        "publishedSpecifier": "./towers.js?v=towers2"
+        "sourceSpecifier": "../experiences/towers/index.js?v=towers2-full1",
+        "publishedSpecifier": "./towers.js?v=towers2-full1"
       },
       {
         "sourceSpecifier": "../experiences/towers/model.js?v=towers2",
         "publishedSpecifier": "./towers-model.js?v=towers2"
       },
       {
-        "sourceSpecifier": "../experiences/wall/index.js?v=wall1",
-        "publishedSpecifier": "./wall.js?v=wall1"
+        "sourceSpecifier": "../experiences/wall/index.js?v=wall1-full1",
+        "publishedSpecifier": "./wall.js?v=wall1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/branches/index.js?v=branches1",
-        "publishedSpecifier": "./branches.js?v=branches1"
+        "sourceSpecifier": "../experiences/branches/index.js?v=branches1-full1",
+        "publishedSpecifier": "./branches.js?v=branches1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/weight/index.js?v=weight1",
-        "publishedSpecifier": "./weight.js?v=weight1"
+        "sourceSpecifier": "../experiences/weight/index.js?v=weight1-full1",
+        "publishedSpecifier": "./weight.js?v=weight1-full1"
       },
       {
         "sourceSpecifier": "../experiences/weight/model.js?v=weight1",
         "publishedSpecifier": "./weight-model.js?v=weight1"
       },
       {
-        "sourceSpecifier": "../experiences/sprawl/index.js?v=sprawl1",
-        "publishedSpecifier": "./sprawl.js?v=sprawl1"
+        "sourceSpecifier": "../experiences/sprawl/index.js?v=sprawl1-full1",
+        "publishedSpecifier": "./sprawl.js?v=sprawl1-full1"
       },
       {
         "sourceSpecifier": "../experiences/sprawl/model.js?v=sprawl1",
         "publishedSpecifier": "./sprawl-model.js?v=sprawl1"
       },
       {
-        "sourceSpecifier": "../experiences/section/index.js?v=section1",
-        "publishedSpecifier": "./section.js?v=section1"
+        "sourceSpecifier": "../experiences/section/index.js?v=section1-full1",
+        "publishedSpecifier": "./section.js?v=section1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/cities/index.js?v=cities1",
-        "publishedSpecifier": "./cities.js?v=cities1"
+        "sourceSpecifier": "../experiences/cities/index.js?v=cities1-full1",
+        "publishedSpecifier": "./cities.js?v=cities1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/airships/index.js?v=airships1",
-        "publishedSpecifier": "./airships.js?v=airships1"
+        "sourceSpecifier": "../experiences/airships/index.js?v=airships1-full1",
+        "publishedSpecifier": "./airships.js?v=airships1-full1"
       },
       {
         "sourceSpecifier": "../experiences/airships/model.js?v=airships1",
@@ -1013,12 +1088,12 @@
         "publishedSpecifier": "./branches-model.js?v=branches1"
       },
       {
-        "sourceSpecifier": "../experiences/town/index.js?v=town1",
-        "publishedSpecifier": "./town.js?v=town1"
+        "sourceSpecifier": "../experiences/town/index.js?v=town1-full1",
+        "publishedSpecifier": "./town.js?v=town1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/offing/index.js?v=offing1",
-        "publishedSpecifier": "./offing.js?v=offing1"
+        "sourceSpecifier": "../experiences/offing/index.js?v=offing1-full1",
+        "publishedSpecifier": "./offing.js?v=offing1-full1"
       },
       {
         "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy12",
@@ -1029,8 +1104,8 @@
         "publishedSpecifier": "./galaxy-model.js?v=galaxy10"
       },
       {
-        "sourceSpecifier": "../experiences/zukan/index.js?v=zukan3",
-        "publishedSpecifier": "./zukan.js?v=zukan3"
+        "sourceSpecifier": "../experiences/zukan/index.js?v=zukan3-full1",
+        "publishedSpecifier": "./zukan.js?v=zukan3-full1"
       },
       {
         "sourceSpecifier": "../experiences/zukan/model.js?v=zukan1",
@@ -1045,28 +1120,28 @@
         "publishedSpecifier": "./strata-model.js?v=strata3"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1-full1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1-full1"
       },
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky13",
         "publishedSpecifier": "./sky.js?v=sky13"
       },
       {
-        "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
-        "publishedSpecifier": "./fog.js?v=situated2"
+        "sourceSpecifier": "../experiences/fog/index.js?v=situated2-full1",
+        "publishedSpecifier": "./fog.js?v=situated2-full1"
       },
       {
-        "sourceSpecifier": "../experiences/dive/index.js?v=dive1",
-        "publishedSpecifier": "./dive.js?v=dive1"
+        "sourceSpecifier": "../experiences/dive/index.js?v=dive1-full1",
+        "publishedSpecifier": "./dive.js?v=dive1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/platform/index.js?v=platform2",
-        "publishedSpecifier": "./platform.js?v=platform2"
+        "sourceSpecifier": "../experiences/platform/index.js?v=platform2-full1",
+        "publishedSpecifier": "./platform.js?v=platform2-full1"
       },
       {
-        "sourceSpecifier": "../experiences/corner/index.js?v=corner1",
-        "publishedSpecifier": "./corner.js?v=corner1"
+        "sourceSpecifier": "../experiences/corner/index.js?v=corner1-full1",
+        "publishedSpecifier": "./corner.js?v=corner1-full1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -1098,6 +1173,10 @@
       }
     ],
     "apps/reader/src/experiences/fog/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "./model.js?v=situated2",
         "publishedSpecifier": "./fog-model.js?v=situated2"
@@ -1139,6 +1218,10 @@
     ],
     "apps/reader/src/experiences/dive/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
@@ -1163,6 +1246,10 @@
     ],
     "apps/reader/src/experiences/corner/index.js": [
       {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
@@ -1176,6 +1263,10 @@
       }
     ],
     "apps/reader/src/experiences/platform/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
