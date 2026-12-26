@@ -296,9 +296,30 @@ try{
         assert.equal(await town.locator('button[aria-pressed=true]').count(),1);
         await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
       }
+      // The legend is behind the icon, and only the lights on the water move.
+      const info=town.locator('.town-info'),legend=town.locator('.town-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await town.locator('.town-key').count(),0);
+      const clock=async()=>Number(await town.locator('.town-water').getAttribute('data-clock'));
+      const scene=()=>page.evaluate(()=>document.querySelector('#vivia-town').shadowRoot.querySelector('canvas').toDataURL().length);
+      let moved=false,still=true;
+      if(count){
+        // The page starts with reduced motion: the water rests, moves when motion is allowed, and rests again.
+        assert.equal(await clock(),0,'Reduced motion keeps the water still');
+        await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
+        const before=await clock(),fixed=await scene();await page.waitForTimeout(700);
+        const after=await clock();moved=after>before&&after-before<1.2;still=fixed===await scene();
+        assert.ok(moved,'Water lights sway on the view clock');assert.ok(still,'Windows do not change');
+        await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
+        assert.equal(await clock(),0,'Reduced motion puts the water back at rest');
+      }
+      const scrolls=await town.locator('.town-scroll').evaluate(node=>node.scrollWidth>node.clientWidth+1);
+      assert.equal(scrolls,width<620,'Narrow view moves along the shore');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0}));
+      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.

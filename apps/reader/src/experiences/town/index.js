@@ -145,9 +145,9 @@ const css=`
 .town-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
 .town-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
 .town-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.town-stage{position:relative;width:100%;aspect-ratio:1440/820;border-radius:6px;overflow:hidden;background:#0d1612}
+.town-stage{position:relative;width:100%;aspect-ratio:1440/680;border-radius:6px;overflow:hidden;background:#0d1612}
 .town-scroll{position:absolute;inset:0;overflow:hidden}
-.town-plate{position:relative;height:100%;aspect-ratio:1440/820}
+.town-plate{position:relative;height:100%;aspect-ratio:1440/680}
 .town-plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Narrow: the town keeps its size and the view moves along the shore. */
 .town.narrow .town-stage{aspect-ratio:3/4}
@@ -195,7 +195,7 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
     ['家','ページです。家のまとまりは、地図の話題です。'],
     ['灯り','この'+days+'日に閲覧数が増えたページ。日がたつと暗くなり、'+days+'日で消えます。だれが開いたかは分かりません。'],
     ['水面の灯り','灯りの映り込みです。ゆれは景色で、データではありません。'],
-    ['山、空、水、木','景色で、データではありません。']
+    ['景色','山、空、水、木は景色で、データではありません。']
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   total.textContent=!L.houses.length?'地図のページがありません。':history?lit.length+'の部屋に灯り · この'+days+'日に、だれかが開いたページ':'閲覧の記録を読めないため、灯りは描いていません';
   // Brightest first for reading order; each button names the page and when it was opened.
@@ -240,18 +240,21 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
     if(drawn<0)water();
     say();
   }
-  function water(){drawStreaks(waterCanvas.getContext('2d'),dashes,waterCanvas.width/W,clock);drawn=clock}
+  // data-clock is the water's own time in seconds, for checks; 0 is the resting place.
+  function water(){drawStreaks(waterCanvas.getContext('2d'),dashes,waterCanvas.width/W,clock);drawn=clock;waterCanvas.dataset.clock=clock.toFixed(2)}
   // The water moves only while the view is shown and motion is not reduced; the clock stops with it.
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&dashes.length>0&&!host.closest('[hidden]');
+  // Reduced motion: the streaks go back to where the model put them.
+  function rest(){if(reduce.matches&&clock){clock=0;water()}}
   function frame(time){
-    if(!canMove()){raf=0;previous=0;return}
+    if(!canMove()){raf=0;previous=0;rest();return}
     if(previous&&time-previous>=1000/30-1){clock+=Math.min(.1,(time-previous)/1000);previous=time;water()}
     else if(!previous)previous=time;
     raf=frames.request(frame);
   }
   function run(){
     frames.cancel(raf);raf=previous=0;
-    if(reduce.matches&&clock){clock=0;water()}   // reduced motion: the streaks rest where the model put them
+    rest();
     if(canMove())raf=frames.request(frame);
   }
   // A narrow view shows a part of the town and begins where the most light is.

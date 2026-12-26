@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {townLamps,townLayout,litHouses,lampWhen,LIGHT_HOURS} from '../apps/reader/src/experiences/town/model.js';
+import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,brightestStretch,LIGHT_HOURS} from '../apps/reader/src/experiences/town/model.js';
 
 const now=Date.parse('2026-12-26T10:00:00Z'),ago=hours=>new Date(now-hours*3600000).toISOString();
 const history=[
@@ -44,4 +44,18 @@ test('the same data gives the same town, and only opened pages are lit',()=>{
   assert.ok(lit[0].power>0&&lit[0].power<=1);
   assert.ok(Math.abs(lit[0].x-lit[0].house.x)<=lit[0].house.w/2&&lit[0].y<lit[0].house.y);
   assert.deepEqual(townLayout(null).houses,[]);
+});
+test('a light lies on the water as dashes that only sway sideways, and a narrow view begins at the most light',()=>{
+  const L=townLayout(landscape),{W,H,water}=L.frame;
+  const lit=litHouses(L,new Map(L.houses.slice(0,6).map(h=>[h.id,{count:1,hours:3,level:1}])));
+  const dashes=waterStreaks(L,lit);
+  assert.ok(dashes.length>lit.length);
+  assert.deepEqual(dashes,waterStreaks(L,lit));
+  for(const d of dashes){assert.ok(d.y>=water&&d.y<H&&d.alpha>0&&d.alpha<=1&&d.w>0&&d.h>0);assert.ok(d.sway>=0&&d.sway<8)}
+  assert.deepEqual(waterStreaks(L,[]),[]);
+  const span=400,start=brightestStretch(L,lit,span);
+  assert.ok(start>=0&&start<=W-span);
+  const inside=x=>lit.filter(one=>one.x>=x&&one.x<=x+span).length;
+  assert.ok(inside(start)>=1);
+  assert.equal(brightestStretch(L,lit,W),0);assert.equal(brightestStretch(L,[],span),(W-span)/2);
 });

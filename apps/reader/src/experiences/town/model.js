@@ -46,10 +46,10 @@ export function townLayout(landscape){
   const pages=Array.isArray(landscape?.pages)?landscape.pages:[],tags=Array.isArray(landscape?.tags)?landscape.tags:[];
   // One town for every width: a narrow screen looks at a part of it and moves along the shore.
   // The slope fills the frame; the sky is the strip that is left above the ridge.
-  const W=1440,H=820,water=Math.round(H*.74),k=1.3;
+  const W=1440,H=680,water=Math.round(H*.74),k=1.5;
   const r=rng(11),n1=valueNoise(21),n2=valueNoise(22),n3=valueNoise(23),f1=valueNoise(3),f2=valueNoise(4),tn=valueNoise(5);
   const lift=x=>Math.max(0,1-x/(W*.6))*H*.1;
-  const nearAt=x=>Math.max(H*.09,Math.min(water-H*.06,water-H*.1-H*.56*(n1(x/330)*.62+n2(x/112)*.27+n3(x/34)*.11)-lift(x)));
+  const nearAt=x=>Math.max(H*.09,Math.min(water-H*.06,water-H*.14-H*.6*(n1(x/330)*.62+n2(x/112)*.27+n3(x/34)*.11)-lift(x)));
   const farAt=x=>water-H*.3-H*.3*(f1(x/360+9)*.65+f2(x/120+9)*.35);
   const STEP=4,near=[],far=[];
   for(let x=0;x<=W;x+=STEP){near.push(nearAt(x)-tn(x/5)*4-tn(x/17+50)*5);far.push(farAt(x))}
@@ -69,13 +69,13 @@ export function townLayout(landscape){
   const stand=(page,topic,pick)=>{
     // A few tries to keep off the lanes and off the bare upper slope; the last try stands.
     let x=0,t=0;
-    for(let i=0;i<40;i++){[x,t]=pick();if(x>12&&x<W-12&&t<.7&&!onLane(x,t))break}
-    spots.push({page,topic,x:Math.min(W-12,Math.max(12,x)),t:Math.min(.7,t)});
+    for(let i=0;i<40;i++){[x,t]=pick();if(x>12&&x<W-12&&t<.88&&!onLane(x,t))break}
+    spots.push({page,topic,x:Math.min(W-12,Math.max(12,x)),t:Math.min(.88,t)});
   };
   order.forEach((index,slot)=>{
     const topic=topics[index],count=topic.pages.length;
-    const cx=W*.04+W*.92*(slot+.5)/order.length+(r()-.5)*.04*W,ct=.12+.44*r();
-    const sx=(26+count*.6),st=.07+count*.0008;
+    const cx=W*.04+W*.92*(slot+.5)/order.length+(r()-.5)*.04*W,ct=.1+.62*r();
+    const sx=(30+count*.62),st=.09+count*.0009;
     // Two standard deviations at most: no house stands alone far up the hill.
     const bound=v=>Math.max(-2,Math.min(2,v));
     for(const page of topic.pages)stand(page,topic.name,()=>[cx+bound(gauss(r))*sx,Math.abs(ct+bound(gauss(r))*st)]);
@@ -95,7 +95,7 @@ export function townLayout(landscape){
   }
   // Tree shadows in the gaps: low, uneven crowns, wider than tall.
   for(let i=0,count=150;i<count;i++){
-    const x=r()*W,t=.05+.6*r(),y=Math.max(nearAt(x)+18,water-3-t*span(x)),depth=Math.min(1,(water-y)/(H*.42)),s=(1-.52*depth)*k;
+    const x=r()*W,t=.05+.85*r(),y=Math.max(nearAt(x)+18,water-3-t*span(x)),depth=Math.min(1,(water-y)/(H*.42)),s=(1-.52*depth)*k;
     const crown=[],lobes=9+Math.floor(r()*5),rx=(12+14*r())*s,ry=(7+7*r())*s;
     for(let j=0;j<lobes;j++){const a=Math.PI*(j/(lobes-1)),wob=.72+.5*r();crown.push([-Math.cos(a)*rx*wob,-Math.sin(a)*ry*wob*(1+.5*r())])}
     items.push({kind:'tree',x,y,s,depth,crown,foot:rx});
