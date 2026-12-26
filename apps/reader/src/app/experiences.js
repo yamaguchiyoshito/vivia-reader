@@ -47,13 +47,13 @@ const zukan=plan(zukanSources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('railway'),optional('strata'),optional('figures')]);
   return {records:model.zukanRecords(books,rail,facts,figures),reviewed:new Set(catalog.map(page=>page.id))};
 });
-// 庭 sets one stone for each map topic. The update times only add the state of the ground:
-// without them the stones are still drawn.
-const gardenSources=['landscape','strata'];
+// 庭 sets one stone for each map topic. The creation and update times only add where the hand
+// came back: without either of them the stones are still drawn, on still sand.
+const gardenSources=['landscape','strata','shelf'];
 const garden=plan(gardenSources,async(ctx,signal)=>{
-  const [landscape,index]=await Promise.all([ctx.snapshot('landscape',signal),
-    ctx.snapshot('strata',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
-  return {landscape,facts:index?.facts??null};
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [landscape,index,books]=await Promise.all([ctx.snapshot('landscape',signal),optional('strata'),optional('shelf')]);
+  return {landscape,facts:index?.facts??null,created:books?Object.fromEntries(books.map(book=>[book.id,book.created])):null};
 });
 // 銀河 draws every page and link with the day they appeared. Excerpts only add to a chosen star:
 // without the shelf the field is still drawn.
@@ -113,7 +113,7 @@ export const EXPERIENCES=freeze([
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden1'),garden,
+  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden3'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
