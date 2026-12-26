@@ -35,7 +35,8 @@ function cosense(pages,{mutate}={}){
 }
 const empty=()=>({state:null,shelf:null,connections:null,rail:null,history:{schemaVersion:1,entries:[]},railHistory:{schemaVersion:1,entries:[]},catalog:[{id:A,title:'時間の認識',station:true,links:[]}],articles:{}});
 const next=(result,previous)=>({...previous,state:result.state,shelf:result.shelf,connections:result.connections,rail:result.rail,strata:result.strata,figures:result.figures,history:result.history,railHistory:result.railHistory,articles:{...previous.articles,...result.articles}});
-const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now});
+// The named words are read by their own allowance; the tests of the rest keep it at zero.
+const options=(api,now=2000)=>({get:api.get,wait:async()=>{},now:()=>now,namedLimit:0});
 
 test('first run builds shelf, cited connections, landscape history and reviewed article bodies',async()=>{
   const api=cosense(corpus()),result=await synchronizeLibrary(empty(),options(api));
@@ -170,4 +171,27 @@ test('files round-trip through the repository layout',async()=>{
     const api=cosense(pages),second=await synchronizeLibrary(readPrevious(root),options(api,3000));
     assert.deepEqual(api.details(),[]);assert.equal(JSON.stringify(second.shelf),JSON.stringify(first.shelf));
   }finally{rmSync(root,{recursive:true,force:true})}
+});
+
+test('the named words follow the sync: changed pages are read, a few each run, and an unchanged run reads none',async()=>{
+  const pages=corpus();
+  pages.get(B).lines=['これを「遅れて届く理解」と呼びたい。'];pages.get(C).lines=['遅れて届く理解は #時間の認識 にも要る。'];
+  const run=(previous,limit,now)=>{const api=cosense(pages);return synchronizeLibrary(previous,{...options(api,now),namedLimit:limit}).then(result=>({result,api}))};
+  const carry=(result,previous)=>({...next(result,previous),named:result.named,namedState:result.namedState});
+  const first=await run(empty(),60,2000);
+  assert.deepEqual(first.result.named.words,[{term:'遅れて届く理解',en:'',sentence:'これを「遅れて届く理解」と呼びたい。',page:B,uses:[C]}]);
+  assert.deepEqual(first.result.stats.named,{words:1,used:1,read:3,waiting:0});
+  // The private line of the first page never reaches the stored state.
+  assert.doesNotMatch(JSON.stringify(first.result.namedState),/chatgpt/i);
+  const second=await run(carry(first.result,empty()),60,3000);
+  assert.deepEqual(second.api.details(),[]);assert.deepEqual(second.result.named.words,first.result.named.words);
+  assert.deepEqual(second.result.namedState,first.result.namedState);
+  // One page stops using the word; the page that named it is not read again.
+  pages.get(C).updated=500;pages.get(C).lines=['余白は #時間の認識 のための空間。'];
+  const third=await run(carry(second.result,empty()),60,4000);
+  assert.ok(third.api.details().includes('世界の余白')&&!third.api.details().includes('過去の認識'));assert.deepEqual(third.result.named.words[0].uses,[]);
+  // A body the sync reads for another reason costs the named words nothing: the page stops naming, the word goes.
+  pages.get(B).updated=600;pages.get(B).lines=['時間の認識から続く。'];
+  const last=await run(carry(third.result,empty()),0,5000);
+  assert.deepEqual(last.result.named.words,[]);assert.equal(last.result.stats.named.waiting,0);
 });

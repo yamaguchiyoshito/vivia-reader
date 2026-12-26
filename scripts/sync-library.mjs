@@ -15,6 +15,8 @@ import {buildGalaxy,validGalaxy} from './build-galaxy.mjs';
 import {articleFacts,previewFacts,validStrata,STRATA_VERSION} from '../apps/reader/src/experiences/strata/model.js';
 import {buildFigures,validFigures} from '../apps/reader/src/experiences/zukan/model.js';
 import {buildVolumes,validVolumes} from '../apps/reader/src/experiences/wall/model.js';
+import {validNamedWords} from '../apps/reader/src/experiences/towers/model.js';
+import {namedPlan,namedAdvance,validNamedState,NAMED_FETCH_LIMIT} from './build-named-words.mjs';
 
 export const STATE_VERSION=1,HISTORY_VERSION=1;
 // Bodies read per run only to learn the two 堆層 texture facts of a page. The rest wait for a later run.
@@ -48,8 +50,8 @@ export function appendHistory(history,entry){
   return {...history,entries:[...history.entries,entry]};
 }
 
-// previous: {state, shelf, connections, rail, strata, figures, catalog, articles:{id:body}, history, railHistory}
-export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000),strataLimit=STRATA_FETCH_LIMIT}={}){
+// previous: {state, shelf, connections, rail, strata, figures, named, namedState, catalog, articles:{id:body}, history, railHistory}
+export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=()=>Math.floor(Date.now()/1000),strataLimit=STRATA_FETCH_LIMIT,namedLimit=NAMED_FETCH_LIMIT}={}){
   const list=await listPages(get,wait),links=await listLinks(get,wait),pages=[...list.values()];
   const known=previous.state?.schemaVersion===STATE_VERSION?previous.state.pages:{};
   const unchanged=id=>same(known[id],version(list.get(id)));
@@ -87,6 +89,10 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   }
   let budget=strataLimit;
   for(const id of undecided)if(!needed.has(id)&&budget>0){needed.add(id);budget--}
+  // 名: the named words are read from the pages that changed since they were last read, a few each run.
+  const plan=namedPlan(previous.namedState,previous.named,draft,list);
+  let allowance=namedLimit;
+  for(const id of plan.wanted)if(!needed.has(id)&&allowance>0){needed.add(id);allowance--}
   // Sequential and throttled: no burst of hundreds of API requests.
   const fetched=new Map();
   for(const id of needed){fetched.set(id,await libraryLines(list.get(id),get));await wait(300)}
@@ -112,7 +118,9 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   const figures=buildFigures(shelf,list);
   // The length of every shelf page in characters, for the 壁. List only: no body is read for it.
   const volumes=buildVolumes(shelf,list);
-  const at=now(),history=appendHistory(previous.history,landscapeSummary(landscape,at));
+  const at=now();
+  const naming=namedAdvance(plan,shelf,list,new Map([...fetched].map(([id,lines])=>[id,lines.map(line=>line.text).filter(text=>!privateLine.test(text))])),at);
+  const history=appendHistory(previous.history,landscapeSummary(landscape,at));
   // The rail's change is described against the index published before this run.
   const railHistory=appendRailHistory(previous.railHistory,railSummary(rail,at,previous.rail));
   // Cosense can report a title that differs from the first body line; keep the prior body then.
@@ -124,7 +132,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   // The galaxies are rebuilt whole from the identifiers in the rail index and the cited lines.
   const galaxy=buildGalaxy(rail,connections,{created:new Map(pages.map(p=>[p.id,p.created])),updated:new Map(pages.map(p=>[p.id,p.updated]))});
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,history,railHistory,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named:naming.named,namedState:naming.state,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
@@ -133,10 +141,10 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
       recorded:history!==previous.history},
     rail:{pages:rail.length,links:rail.reduce((sum,page)=>sum+page.links.length,0),recorded:railHistory!==previous.railHistory},
     galaxy:{days:galaxy.days.length,stars:galaxy.stars.length,lines:galaxy.lines.length},
-    strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},figures:Object.keys(figures.images).length,articles}};
+    strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},named:naming.stats,figures:Object.keys(figures.images).length,articles}};
 }
 
-export function validateLibrary({shelf,connections,landscape,rail,strata,figures,volumes,galaxy,articles},catalog){
+export function validateLibrary({shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named,namedState,articles},catalog){
   const ids=new Set(shelf.map(book=>book.id));
   if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
   for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
@@ -149,6 +157,8 @@ export function validateLibrary({shelf,connections,landscape,rail,strata,figures
   if(strata!==undefined&&(!validStrata(strata)||Object.keys(strata.facts).some(id=>!ids.has(id))))throw Error('Invalid strata facts');
   if(volumes!==undefined&&(!validVolumes(volumes)||Object.keys(volumes.chars).some(id=>!ids.has(id))))throw Error('Invalid volumes');
   if(figures!==undefined&&(!validFigures(figures)||Object.keys(figures.images).some(id=>!ids.has(id))))throw Error('Invalid figures');
+  if(named!==undefined&&(!validNamedWords(named)||!validNamedState(namedState)||named.words.some(word=>!ids.has(word.page)||word.uses.some(id=>!ids.has(id)))||
+     named.words.some(word=>privateLine.test(word.sentence))))throw Error('Invalid named words');
   if(galaxy!==undefined&&(!validGalaxy(galaxy)||galaxy.stars.some(star=>!ids.has(star[0]))))throw Error('Invalid galaxy');
   const count=landscape.pages.length,tags=landscape.tags.length,used=landscape.groups.flat().sort((a,b)=>a-b);
   if(!count||landscape.tags.some(tag=>!tag.ids.length||tag.ids.some(i=>!Number.isInteger(i)||i<0||i>=count))||
@@ -163,13 +173,13 @@ const read=path=>JSON.parse(readFileSync(path,'utf8'));
 export function readPrevious(root){
   const optional=path=>existsSync(join(root,path))?read(join(root,path)):null;
   const catalog=read(join(root,'data/catalog.json'));
-  return {state:optional('editorial/library-state.json'),shelf:optional('data/shelf.json'),connections:optional('data/connections.json'),rail:optional('data/railway.json'),strata:optional('data/strata.json'),
+  return {state:optional('editorial/library-state.json'),shelf:optional('data/shelf.json'),connections:optional('data/connections.json'),rail:optional('data/railway.json'),strata:optional('data/strata.json'),named:optional('data/named-words.json'),namedState:optional('editorial/named-words-state.json'),
     history:read(join(root,'editorial/landscape-history.json')),railHistory:read(join(root,'editorial/railway-history.json')),catalog,
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,history,railHistory,articles}){
-  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),...(volumes?{'data/volumes.json':volumes}:{}),...(galaxy?{'data/galaxy.json':galaxy}:{}),
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named,namedState,history,railHistory,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),...(volumes?{'data/volumes.json':volumes}:{}),...(galaxy?{'data/galaxy.json':galaxy}:{}),...(named?{'data/named-words.json':named,'editorial/named-words-state.json':namedState}:{}),
     'editorial/library-state.json':state,'editorial/landscape-history.json':history,'editorial/railway-history.json':railHistory,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));
@@ -183,10 +193,12 @@ export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata
   }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  // Usage: node scripts/sync-library.mjs [repository-root] [output-root] [strata-fetch-limit]
+  // Usage: node scripts/sync-library.mjs [repository-root] [output-root] [strata-fetch-limit] [named-fetch-limit]
   const limit=process.argv[4]===undefined?STRATA_FETCH_LIMIT:Number(process.argv[4]);
   if(!Number.isSafeInteger(limit)||limit<0)throw Error('Invalid strata fetch limit');
-  const root=resolve(process.argv[2]??'.'),result=await synchronizeLibrary(readPrevious(root),{strataLimit:limit});
+  const namedLimit=process.argv[5]===undefined?NAMED_FETCH_LIMIT:Number(process.argv[5]);
+  if(!Number.isSafeInteger(namedLimit)||namedLimit<0)throw Error('Invalid named fetch limit');
+  const root=resolve(process.argv[2]??'.'),result=await synchronizeLibrary(readPrevious(root),{strataLimit:limit,namedLimit});
   writeLibrary(resolve(process.argv[3]??root),result);
   console.log('Cosense library sync',JSON.stringify(result.stats));
 }
