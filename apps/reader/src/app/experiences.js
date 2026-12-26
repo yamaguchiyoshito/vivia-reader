@@ -116,6 +116,12 @@ const cities=plan(citySources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
   return {railway,shelf};
 });
+// 壁 (#wall): every page as a slab whose area is its length. The lengths are a stored list; the
+// last edit and the pictures are the ones 堆層 and 図鑑 already read.
+const wall=plan(['shelf','volumes','strata','figures','catalog'],async(ctx,signal)=>{
+  const [shelf,volumes,strata,figures,catalog]=await Promise.all(['shelf','volumes','strata','figures','catalog'].map(name=>ctx.snapshot(name,signal)));
+  return {shelf,volumes,strata,figures,catalog};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -185,6 +191,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('weight','重','day',()=>import('../experiences/weight/index.js?v=weight1'),weight,
     (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),
+  experience('wall','壁','day',()=>import('../experiences/wall/index.js?v=wall1'),wall,
+    (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),

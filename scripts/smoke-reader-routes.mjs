@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',weight:'weight.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',weight:'weight.js',section:'section.js',wall:'wall.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,16);
+      assert.equal((await tabs()).length,17);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,16);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,17);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -145,7 +145,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:12,nightTabs:11,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:14,nightTabs:11,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -513,6 +513,44 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_SECTION '+JSON.stringify({width,shafts,boxes,moving,rested}));
+    }finally{await page.close()}
+  }
+  // 壁 is every page as a slab; the lamp's circle is one minute of reading and moves to the slab that is chosen.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#wall');await ready(page,entry('wall'));
+      const view=page.locator('#vivia-wall'),say=view.locator('.wall-head p'),stage=view.locator('.wall-stage'),card=view.locator('.wall-card'),step=view.locator('.wall-step'),info=view.locator('.wall-info'),legend=view.locator('.wall-legend');
+      await say.waitFor();await card.waitFor();
+      assert.match(await say.textContent(),/^灯りの輪は、一分で読めるぶん。壁は、その [\d,]+ 倍。$/);
+      assert.ok(await view.locator('.wall-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      assert.equal(await stage.getAttribute('data-mode'),'webgl2');
+      assert.ok((await stage.screenshot()).length>20000,'Wall is painted');
+      const pages=await view.locator('.wall-list button').count();assert.ok(pages>100);
+      // The page starts with reduced motion: the view rests far from the wall.
+      const t=async()=>Number(await stage.getAttribute('data-t'));
+      assert.equal(await t(),1);assert.equal(await step.getAttribute('aria-label'),'灯りへ近づく');
+      const first=await stage.getAttribute('data-lamp');
+      assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+      // Choosing a page moves the lamp there; the card names it and says how long it reads.
+      await view.locator('.wall-list button[aria-pressed=false]').first().evaluate(node=>node.click());
+      const second=await stage.getAttribute('data-lamp');assert.notEqual(second,first);
+      assert.equal(await view.locator('.wall-list button[aria-pressed=true]').count(),1);
+      assert.match(await card.locator('span').first().textContent(),/^(読み通すのに (\d+時間)?(\d+分)?|一分かからずに読めます)$/);
+      // The stage is the control: a press on the wall chooses the slab under it.
+      const box=await stage.boundingBox();await page.mouse.click(box.x+box.width*.3,box.y+box.height*.3);
+      assert.match(await stage.getAttribute('data-lamp'),/^[a-f0-9]{24}$/);
+      // With motion allowed, the step control walks toward the lamp and back.
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await step.click();await page.waitForFunction(()=>document.querySelector('#vivia-wall').shadowRoot.querySelector('.wall-stage').dataset.t==='0.000',null,{timeout:20000});
+      assert.equal(await step.getAttribute('aria-label'),'壁から離れる');
+      await page.emulateMedia({reducedMotion:'reduce'});await step.click();assert.equal(await t(),1);
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');assert.equal(await card.isVisible(),false);
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_WALL '+JSON.stringify({width,pages,moved:second!==first,stepped:true,legend:true}));
     }finally{await page.close()}
   }
   // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.
