@@ -14,10 +14,10 @@ const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 // One soft body of aerated water, with no edge; spray is built of many of these laid over each
 // other, never of round dots. Its tone is the sky's cream toward pale green, not white.
-function puff(doc,tone='238,240,228'){
+function puff(doc,tone='238,240,228',firm=0){
   const c=doc.createElement('canvas');c.width=c.height=64;
   const g=c.getContext('2d'),fall=g.createRadialGradient(32,32,0,32,32,32);
-  fall.addColorStop(0,'rgba('+tone+',1)');fall.addColorStop(.45,'rgba('+tone+',.5)');fall.addColorStop(1,'rgba('+tone+',0)');
+  fall.addColorStop(0,'rgba('+tone+',1)');if(firm)fall.addColorStop(.5,'rgba('+tone+',.8)');else fall.addColorStop(.45,'rgba('+tone+',.5)');fall.addColorStop(1,'rgba('+tone+',0)');
   g.fillStyle=fall;g.fillRect(0,0,64,64);return c;
 }
 const GRAVITY=9.8,SPRAY_LIFE=8.5;   // metres a second squared; seconds until the last foam is gone
@@ -25,17 +25,22 @@ const GRAVITY=9.8,SPRAY_LIFE=8.5;   // metres a second squared; seconds until th
 // a half high, and a large one (every third, while the town moves) four or five houses. Everything is in metres from the stretch's middle.
 function breakWave(random,size){
   // The wall of water runs along the shore: it stands up from one end to the other.
-  const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size);
-  for(let i=0,n=Math.round(40+48*size);i<n;i++){   // the sheet that stands up along the shore, thickest low down
-    const along=(random()*2-1),lift=(5.5+4.5*random())*Math.sqrt(size)*(1-.45*along*along);
-    parts.push({x:along*half,vx:along*1.6+(random()-.5)*1.2,vy:lift*(.45+.55*random()),wait:(along*from+1)*sweep+random()*.12,r:(.38+.55*random())*Math.sqrt(size),a:.34+.26*random(),mist:0});
+  // Water is thrown and falls; it does not swell and fade. Three sizes: a few heavy bodies,
+  // many drops, and the fine mist that comes off only after the top.
+  const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size),root=Math.sqrt(size);
+  const fingers=Array.from({length:3+Math.round(2*root)},()=>({at:random()*2-1,lift:.75+.25*random()}));
+  const reach=along=>{let best=.5;for(const f of fingers)best=Math.max(best,f.lift*Math.exp(-Math.pow((along-f.at)/.16,2)));return best*(1-.35*along*along)};
+  for(let i=0,n=Math.round(10+8*size);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
+    const along=random()*2-1;
+    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*reach(along)*(.4+.35*random()),wait:(along*from+1)*sweep+random()*.1,r:(.7+.6*random())*root,a:.8+.2*random(),kind:random()<.6?2:0});
   }
-  for(let i=0,n=Math.round(26+22*size);i<n;i++){   // the upper edge, torn off: smaller, faster, drawn out along its way
-    const along=(random()*2-1);
-    parts.push({x:along*half*.9,vx:along*.9+(random()-.5)*2.2,vy:(5.5+6.5*random()*random())*Math.sqrt(size),wait:.08+(along*from+1)*sweep+random()*.35,r:(.1+.24*random()*random())*Math.sqrt(size),a:.5+.4*random(),mist:0,torn:1});
+  for(let i=0,n=Math.round(80+90*size);i<n;i++){   // drops: thrown up in fingers, drawn out along the way they fly, they come down
+    const along=random()*2-1,up=.35+.65*random();
+    parts.push({x:along*half,vx:along*1.8+(random()-.5)*1.6,vy:(5.5+4.5*random())*root*reach(along)*up,wait:(along*from+1)*sweep+random()*.18,r:(.1+.34*random()*random()*random())*root,a:.55+.4*random(),kind:up<.55&&random()<.5?2:1,torn:1});
   }
-  for(let i=0,n=Math.round(6+6*size);i<n;i++){   // the fine mist that the air carries off
-    parts.push({x:(random()*2-1)*half*.8,vx:1.4+1.8*random(),vy:(4.5+3*random())*Math.sqrt(size),wait:.25+sweep+random()*.4,r:(1.1+1.2*random())*Math.sqrt(size),a:.07+.05*random(),mist:1});
+  for(let i=0,n=Math.round(5+5*size);i<n;i++){   // mist: off the top, down the wind
+    const vy=(5+3*random())*root;
+    parts.push({x:(random()*2-1)*half*.7,vx:1.6+1.8*random(),vy,wait:sweep+vy/GRAVITY*.9+random()*.3,r:(1+1.1*random())*root,a:.06+.04*random(),mist:1});
   }
   return {half,parts,size};
 }
@@ -84,7 +89,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null,firm=null,shade=null;
   const breaks=[],chance=rng(4211);let count=0;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
@@ -191,15 +196,15 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   function spray(g,spot,far){
     if(!breaks.length)return;
-    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48')}
+    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'168,198,184',1)}
     const metre=town.width/124/1.2*tinted.scale*2.6,seen=1-.75*Math.pow(far,1.25);   // screen pixels to a metre: a room is about three and a half metres high
     for(const b of breaks){
       const ox=spot.x+b.column*tinted.scale,oy=spot.top+edge[b.column]*tinted.scale;
       // The foam it leaves on the water: it spreads, drifts with the swell and thins.
       const foam=smooth(clamp((b.age-.9)/1.2,0,1))*(1-smooth(clamp((b.age-2.2)/(SPRAY_LIFE-2.2),0,1)));
-      if(foam>0)for(let k=0;k<4;k++){
-        const w=b.half*(1.1+.5*k)*(1+.12*b.age)*metre,h=w*.16;
-        g.globalAlpha=.2*foam*seen;g.drawImage(soft,ox-w+(k-1.5)*b.half*.35*metre+Math.sin(clock*.7+k)*metre*.4,oy+(.6+k*.7)*metre*b.size-h*.5,w*2,h*2);
+      if(foam>0)for(let k=0;k<3;k++){
+        const w=b.half*(.7+.3*k)*(1+.1*b.age)*metre,h=Math.max(1.5,w*.05);
+        g.globalAlpha=.42*foam*seen;g.drawImage(firm,ox-w+(k-1)*b.half*.3*metre+Math.sin(clock*.7+k)*metre*.3,oy+(.25+k*.5)*metre-h*.5,w*2,h*2);
       }
       // The rock it fell on is wet and dark for a while, and the water runs back down it in pale threads.
       const wet=smooth(clamp((b.age-.7)/.8,0,1))*(1-smooth(clamp((b.age-2.5)/(SPRAY_LIFE-2.5),0,1)));
@@ -215,20 +220,26 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       for(const part of b.parts){
         const t=b.age-part.wait;if(t<=0)continue;
         let x=part.x+part.vx*t,y=part.vy*t-.5*GRAVITY*t*t,alpha=part.a,r=part.r;
-        if(part.mist){   // carried off: it stops rising, drifts and thins
-          const top=part.vy*part.vy/(2*GRAVITY),rise=Math.min(t,part.vy/GRAVITY);
-          y=Math.min(top,part.vy*rise-.5*GRAVITY*rise*rise)*.8-.25*Math.max(0,t-part.vy/GRAVITY);
-          alpha*=smooth(clamp(t/.5,0,1))*(1-smooth(clamp((t-1.5)/4.5,0,1)));r*=1+.3*t;x+=.5*t*t*.12;   // it goes on down the wind over the town
-        }else{
-          if(y<0)continue;
-          alpha*=smooth(clamp(t/.15,0,1))*(part.torn?1-.85*smooth(clamp((t-.45)/.8,0,1)):1-.5*smooth(clamp((t-.9)/.9,0,1)));r*=1+(part.torn?.9:.25)*t;   // a drop thins into the mist as it flies
+        if(part.mist){   // carried off: it hangs where the top was, drifts and thins
+          const top=part.vy*part.vy/(2*GRAVITY);
+          y=top*.85-.3*t;x+=.5*t*t*.12;
+          alpha*=smooth(clamp(t/.6,0,1))*(1-smooth(clamp((t-1)/4,0,1)));r*=1+.3*t;
+          if(alpha<=.004)continue;
+          g.globalAlpha=alpha*seen;g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);continue;
         }
-        if(alpha<=.004)continue;
+        if(y<0)continue;   // it ends where it lands, on the water or the rock
+        alpha*=smooth(clamp(t/.1,0,1));
+        const vy=part.vy-GRAVITY*t,sprite=part.kind===2?shade:firm;
         g.globalAlpha=alpha*seen;
-        if(part.torn){   // a drop drawn out along the way it flies
-          const vy=part.vy-GRAVITY*t,angle=Math.atan2(-vy,part.vx),long=r*(1.1+Math.hypot(part.vx,vy)*.07);
-          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(soft,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
-        }else g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);
+        if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
+          const angle=Math.atan2(-vy,part.vx),long=r*(1.1+Math.hypot(part.vx,vy)*.085);
+          // the fine water between the drops, so that they read as one body torn at its edge
+          const veil=r*3.2;g.globalAlpha=alpha*seen*.13;g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
+          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(sprite,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
+        }else{   // a heavy body, taller than wide while it rises
+          const tall=r*(1+Math.abs(vy)*.07);
+          g.drawImage(sprite,ox+(x-r)*metre,oy-(y+tall)*metre,r*metre*2,tall*metre*2);
+        }
       }
     }
     g.globalAlpha=1;
