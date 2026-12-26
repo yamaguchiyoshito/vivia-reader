@@ -63,4 +63,9 @@ test('offing sea is a surface of waves: longer waves run faster and the water mo
   const at=(data,x,row)=>data[(row*80+x)*4+1];
   assert.ok(at(mirrored,40,16)<at(first,40,16)-20,'Under the town the water is darker');
   assert.equal(at(mirrored,5,16),at(first,5,16),'Away from the town the water is as it was');
+  // A town that moves stirs the water round it; one that stands still leaves it as it was.
+  const place={centre:40,half:10,foot:60},diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i+1]!==b[i+1])n++;return n};
+  const still=Uint8ClampedArray.from(sea.draw(0,{...town,...place,stir:0,heading:1},shore));
+  const moving=Uint8ClampedArray.from(sea.draw(0,{...town,...place,stir:1,heading:1},shore));
+  assert.equal(diff(still,mirrored),0);assert.ok(diff(moving,still)>60,'The water answers the town');
 });

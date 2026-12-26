@@ -55,7 +55,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
 
@@ -109,7 +109,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       const scale=Math.min(W*(narrow?1.5:.8)/town.width/(1+2.6*far),H*.84/town.height);
       if(Math.abs(far-tintFar)>.0015||!tinted)tint(scale,far);
       const tw=tinted.town.width,th=tinted.town.height,foot=hz+H*.26*Math.pow(1-far,1.3);
-      spot={x:Math.round((W-tw)/2),top:foot-th,tw,th};
+      // While the water is stirred the town rides it a little.
+      spot={x:Math.round((W-tw)/2),top:foot-th+Math.sin(clock*1.5)*stir*th*.006,tw,th};
     }
     const key=clock+':'+(spot?spot.top.toFixed(1)+':'+spot.tw:'');
     if(seaAt!==key){
@@ -120,7 +121,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         sg.drawImage(tinted.town,spot.x*kx,spot.top*ky,spot.tw*kx,spot.th*ky);
         for(let i=0;i<sw;i++){const lx=((i+.5)/kx-spot.x)/tinted.scale;shoreRow[i]=lx>=0&&lx<edge.length?(spot.top+edge[Math.floor(lx)]*tinted.scale)*ky:-1}
         mirrored={data:sg.getImageData(0,0,sw,small.height).data,width:sw,height:small.height,horizon:small.height-sh,
-          size:clamp(spot.th*ky/(small.height*.5),.12,1),seen:1-.8*Math.pow(far,1.25)};
+          size:clamp(spot.th*ky/(small.height*.5),.12,1),seen:1-.8*Math.pow(far,1.25),
+          stir,heading,centre:(spot.x+spot.tw/2)*kx,half:spot.tw*kx/2,foot:(spot.top+spot.th*.93)*ky};
       }
       sea.draw(clock,mirrored,shoreRow);
       seaCanvas.getContext('2d').putImageData(new view.ImageData(sea.data,sw,sh),0,0);seaAt=key;
@@ -132,7 +134,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(spot)g.drawImage(tinted.town,spot.x,spot.top);
     // Over the town the haze lies only as far as the town is away, so a near town is not cut by it.
     if(far>.02){g.fillStyle=band(.75*Math.pow(far,1.6));g.fillRect(0,hz-H*.09,W,H*.16)}
-    stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
+    stage.dataset.stir=stir.toFixed(3);stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
   }
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
   function place(time){   // where the town is on its way in
@@ -142,14 +144,24 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     shown=from+(state.far-from)*smooth(t);
     if(t>=1){shown=state.far;settled=true}
   }
+  // How hard the town is stirring the water: it rises with the town's speed and dies away
+  // slowly after it stops, so the waves it made go on past it and settle.
+  function churn(dt){
+    const speed=Math.abs(shown-before)/Math.max(dt,1e-3);
+    if(shown!==before)heading=shown<before?1:-1;
+    before=shown;
+    const want=clamp(speed*14,0,1);
+    stir+=(want-stir)*Math.min(1,dt/(want>stir?.7:3.2));
+    if(stir<.004&&!want)stir=0;
+  }
   function frame(time){
     if(!canMove()){raf=0;previous=0;rest();return}
     if(!previous)previous=time;
-    else if(time-previous>=1000/30-1){clock+=Math.min(.1,(time-previous)/1000);previous=time;place(time);paint()}
+    else if(time-previous>=1000/30-1){const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);paint()}
     raf=frames.request(frame);
   }
   // Reduced motion, or a view that is not shown: the town is where it stops and the water is still.
-  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=state.far;settled=true;clock=0;paint()}}
+  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;paint()}}
   function run(){
     frames.cancel(raf);raf=previous=0;
     rest();
@@ -177,7 +189,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     let seen=NaN;try{seen=Number(view.localStorage.getItem(KEY)??NaN)}catch{}
     from=seen>=0&&seen<=1?seen:1;
     const way=Math.abs(from-state.far);
-    span=reduce.matches||way<.02?0:(3+9*way)*1000;shown=span?from:state.far;settled=!span;
+    span=reduce.matches||way<.02?0:(3+9*way)*1000;shown=before=span?from:state.far;settled=!span;
     try{view.localStorage.setItem(KEY,state.far.toFixed(4))}catch{}
     run();
   },30);
