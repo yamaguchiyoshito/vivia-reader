@@ -47,13 +47,13 @@ const zukan=plan(zukanSources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('railway'),optional('strata'),optional('figures')]);
   return {records:model.zukanRecords(books,rail,facts,figures),reviewed:new Set(catalog.map(page=>page.id))};
 });
-// 庭 sets one stone for each map topic. The update times only add the state of the ground:
-// without them the stones are still drawn.
-const gardenSources=['landscape','strata'];
+// 庭 sets one stone for each map topic. The creation and update times only add where the hand
+// came back: without either of them the stones are still drawn, on still sand.
+const gardenSources=['landscape','strata','shelf'];
 const garden=plan(gardenSources,async(ctx,signal)=>{
-  const [landscape,index]=await Promise.all([ctx.snapshot('landscape',signal),
-    ctx.snapshot('strata',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
-  return {landscape,facts:index?.facts??null};
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [landscape,index,books]=await Promise.all([ctx.snapshot('landscape',signal),optional('strata'),optional('shelf')]);
+  return {landscape,facts:index?.facts??null,created:books?Object.fromEntries(books.map(book=>[book.id,book.created])):null};
 });
 // 銀河 draws every page and link with the day they appeared. Excerpts only add to a chosen star:
 // without the shelf the field is still drawn.
@@ -97,7 +97,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
   experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata7'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
-  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan2h'),zukan,
+  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan3'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
@@ -113,13 +113,13 @@ export const EXPERIENCES=freeze([
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden2'),garden,
+  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden3'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
-  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1'),relations,mountScene),
-  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1'),relations,mountScene),
-  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery3'),relations,mountScene),
+  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
+  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1'),relations,mountScene),
+  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery4'),relations,mountScene),
   experience('observe','観測','day',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);

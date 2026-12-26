@@ -29,7 +29,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.deepEqual([...get('galaxy').data.sources],['galaxy','shelf','catalog']);assert.equal(get('galaxy').environment,'night');
   assert.deepEqual([...get('strata').data.sources],['shelf','railway','strata','catalog']);assert.equal(get('strata').environment,'day');
   assert.deepEqual([...get('zukan').data.sources],['shelf','catalog','railway','strata','figures']);assert.equal(get('zukan').environment,'day');
-  assert.deepEqual([...get('garden').data.sources],['landscape','strata']);assert.equal(get('garden').environment,'shared');
+  assert.deepEqual([...get('garden').data.sources],['landscape','strata','shelf']);assert.equal(get('garden').environment,'shared');
   assert.deepEqual(get('ripple').data.sources,['seeds','seeds-fallback']);
   assert.deepEqual(get('observe').data.sources,['analytics/latest.json','analytics/history.json']);
   assert.ok(EXPERIENCES.every(e=>typeof e.load==='function'&&typeof e.mount==='function'&&typeof e.data.load==='function'));

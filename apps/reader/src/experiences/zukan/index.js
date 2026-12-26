@@ -8,7 +8,7 @@ import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,g
 const KEY='vivia-reader-zukan-v1',STEP=120;
 const css=`
 :host{display:block}
-.zukan{box-sizing:border-box;width:100%;max-width:1184px;margin:0 auto 2rem;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;background:#fff;color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui);--zk-ink:#263d30;--zk-subtle:#46614c}
+.zukan{box-sizing:border-box;width:100%;max-width:1184px;margin:0 auto 2rem;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;background:var(--vv-paper);color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui);--zk-ink:#263d30;--zk-subtle:#46614c}
 .zukan *{box-sizing:border-box}
 /* View head: the tab names the view; the view shows one quiet row. */
 .zukan-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
@@ -24,7 +24,7 @@ const css=`
 .zukan-grid{display:grid;grid-template-columns:var(--columns);gap:var(--gap);margin:0;padding:0;list-style:none}
 .zukan-card{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 .zukan-card::before{content:'';grid-area:1/1;align-self:start;width:100%;aspect-ratio:var(--ratio);pointer-events:none;visibility:hidden}
-.zukan-card>a{position:relative;grid-area:1/1;display:flex;flex-direction:column;min-width:0;padding:10px 11px 8px;overflow:hidden;border:1px solid transparent;border-radius:6px;background:var(--face);color:var(--zk-ink);text-decoration:none;--face:#f4f6ef}
+.zukan-card>a{position:relative;grid-area:1/1;display:flex;flex-direction:column;min-width:0;padding:10px 11px 8px;overflow:hidden;border:1px solid transparent;border-radius:6px;background:var(--face);color:var(--zk-ink);text-decoration:none;--face:var(--vv-field,#E9EEE3)}
 .zukan-card>a:hover{border-color:var(--zk-subtle)}
 .zukan-card .title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none;font:600 15px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
 .zukan-card :is(.figure,.description){flex:1;contain:size;min-height:0;overflow:hidden}

@@ -407,19 +407,20 @@ Owner's request and approval, 2026-12-26: the sky should feel like a night sky t
 
 Observed on the staged site at 1440 and 390 px: the field at 1 s and after 90 s of controlled time, read and joined stars, a turn to the right; the route smoke test passes with the adaptation, setting, tab-pause and reduced-motion checks reading the canvas counts. Not reviewed: real-time viewing of the twinkling on a real display (a recording is attached to the pull request), contrast of labels over the Milky Way by measurement, 768 px, a touch device, forced colours, a screen reader, frame cost on a low-power device.
 
-## 庭 — tended land (candidate)
+## 庭 — where the hand came back (candidate)
 
-The rules below were agreed in design review and the 庭 view follows them; what was built is described under Implementation. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002.
+The rules below were agreed in design review and the 庭 view follows them; what was built is described under Implementation. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002. GDN-001, 002, 004, 005, 011, 012 and 014 were rewritten on 2026-12-26: the garden no longer states how recently a page was updated (地図 and 銀河 already place pages in time) but where the writer came back to what was already written.
 
-Concept: neither city nor wilderness but 里 — ground that a hand keeps tending, continuous with ground the hand has left and that is returning. The form is a dry garden (枯山水) seen from the veranda. One stone stands for one map topic (`tags` in `data/landscape.json`).
+Concept: neither city nor wilderness but 里 — ground that a hand keeps coming back to. The form is a dry garden (枯山水) seen from the veranda. One stone stands for one map topic (`tags` in `data/landscape.json`). The view gives the place and the way out to the pages; it does not say what the return meant.
 
 Meaning
 
-- **GDN-001 — One Material, One Meaning / 一素材一義.** Raked gravel states how recent the tending is, moss states how long the hand has been away, a stone states that a topic exists. One state is never told by two materials.
-- **GDN-002 — Absolute Days / 絶対日数.** A page's stage is the number of days from its last update to the moment of viewing, with boundaries at 3, 21 and 90 days. Rank and relative share never decide a stage.
-- **GDN-003 — Stone Invariance / 石の不変.** Position, shape and size of a stone do not change with recency. Size follows the number of pages only. Moss may cover a stone; it never moves it.
-- **GDN-004 — Moss Is Departure / 苔は離れた手.** Every stone has a moss collar of the same width. Neglect is only the moss that has left the collar for the gravel: pale within 90 days, dark beyond.
-- **GDN-005 — Rake as Clock / 砂紋は時計.** The more recent the tending, the more closed and raised the rake lines. Older, they flatten, break, and vanish under moss. Rake lines are never added as ornament.
+- **GDN-001 — One Material, One Meaning / 一素材一義.** A stone states that a topic exists, and its size the number of pages. Sand states where the hand came back. Moss states nothing. One state is never told by two materials.
+- **GDN-002 — A Return Is a Later Day / 戻るとは後の日.** A page was returned to when its last update falls on a later calendar day (JST) than the day it was written. The sand of a topic is raised by the share of its pages that were returned to, compared with the share of the whole garden, never by their number, which only restates the size of the stone. A topic with fewer than five returned pages raises no sand. Rank never decides.
+- **GDN-003 — Stone Invariance / 石の不変.** Position, shape and size of a stone do not change with the returns. Size follows the number of pages only.
+- **GDN-004 — Moss Says Nothing / 苔は語らない.** Every stone has a moss collar of the same width, so that it is set in the ground and not laid on it. Moss never spreads, and no state of a page is read from it. The view names no neglect and asks for no tending.
+- **GDN-005 — Sand Holds the Hand / 砂は手を留める.** The furrows run straight and nearly still across the court. Beside a stone the hand came back to they turn aside round it and lie deep and whole; a third above the garden's share, deeper and wider. Between three and twenty-eight days after the last return they soften, as a raked groove does, and they do not vanish. Furrows are never added as ornament.
+- **GDN-016 — No Line for a Line / 線で線を描かない.** No stroke is drawn in the sand. A furrow is seen only as light falling from one side on the relief and as grains that gather in the hollows and thin on the crests. Furrows waver and fade in places. A drawn line reads as a sign; the garden shows ground.
 
 Composition
 
@@ -431,32 +432,31 @@ Composition
 
 Perception and colour
 
-- **GDN-011 — Perceptual Comfort / 知覚の安全.** Closed shapes of equal size are never packed together. Concentric rake lines belong to a group, not to each stone. No stipple, gloss or high-contrast stripes.
-- **GDN-012 — Three Minerals / 三つの鉱物.** Colour is the three minerals 堆層 used before its revision 2 — water, earth, leaf — mixed with paper and ink. Night is the same garden darker; it adds no hue.
+- **GDN-011 — Perceptual Comfort / 知覚の安全.** Closed shapes of equal size are never packed together. No rings round a stone, no gloss, no high-contrast stripes. Grain is sparse and low in contrast, and is the only texture.
+- **GDN-012 — One Family / 一つの系統.** No colour in the scene stands for a material or carries a meaning, so every colour is taken from the vivia greens, paper and ink. Earth browns are not used: the veranda was close to the gold kept for candidates. Night is the same garden darker; it adds no hue.
 - **GDN-013 — Soft Foot / 溶ける足元.** A stone's foot sinks into moss or gravel and shows no cut edge. Shadows fall from one direction for every stone.
 
 Reading and motion
 
-- **GDN-014 — Named on Request / 求められて名乗る.** A stone shows its name only when chosen. The choice states the topic name and the number of pages in each stage in figures; colour and shape alone carry no meaning.
-- **GDN-015 — Stillness First / 静止が基本.** Stones and rake lines do not move. Only the light may change, and with reduced motion nothing moves. Provisional: motion has not been designed.
-
-Known tension: the collar of GDN-004 means moss is not purely a sign of neglect (GDN-001). It is kept because a stone without it reads as laid on the gravel rather than set in it.
+- **GDN-014 — Named on Request / 求められて名乗る.** A stone shows its name only when chosen. The choice states in figures how many of the topic's pages were returned to, and lists the latest of them by title, each with the days from writing to the return and a link to the page itself. Shade and grain alone carry no meaning. The tab names the view; the view does not repeat the name.
+- **GDN-015 — Stillness First / 静止が基本.** Stones and sand do not move. Only the light may change, and with reduced motion nothing moves. Provisional: motion has not been designed.
 
 ### 庭 — implementation
 
 A tab shared by day and night (`#garden`), after 霧 and before 書架: like 試読 it stays when the environment changes, and night is the same garden darker (GDN-012).
 
-- **Data.** Topics and their pages from `tags` in `data/landscape.json`; each page's last update from `data/strata.json`. A page in several topics is counted in each. The update times are optional: without them the stones are set, the rake lines are drawn at a neutral depth, no moss leaves the collars, and the heading says the state is not drawn. A page with no published update time is counted as unknown, in no stage.
-- **Time.** Days are counted from the moment the view is mounted (GDN-002); the picture does not advance while it stays open.
+- **Data.** Topics and their pages from `tags` in `data/landscape.json`; each page's last update from `data/strata.json` and the time it was written from `data/shelf.json`. A page in several topics is counted in each; the figure in the heading counts each page once. Both times are optional: without either the stones are set on still sand and the heading says the returns are not drawn. A page with no published time is in no count.
+- **Time.** Days are calendar days in JST (GDN-002). The softening of GDN-005 is counted from the moment the view is mounted; the picture does not advance while it stays open.
 - **Composition.** `garden/model.js` fixes it from topic names and page counts alone (GDN-003, GDN-009): groups of 7·5·3·5·3·7·3·3 for the present 36 topics, the topic with most pages leading each group. Two compositions exist, one at 620 px of view width and above (1316×740) and one below (700×860); changing class lays the stones again, otherwise a resize only rescales.
-- **Reading (GDN-014).** Each stone is a button over the canvas, in order of page count, labelled with the topic name and its figures. Choosing one shows its name on the scene and the figures below; choosing it again withdraws them. The canvas itself is hidden from assistive technology.
+- **Sand (GDN-005, GDN-016).** `sandField` in `garden/model.js` keeps the rake as a phase field over the court: straight in depth, displaced round each tended stone, with how deep it lies and how it fades at the edges. `garden/index.js` turns it into one image — the slope of the phase against a light from the back left, plus sparse specks whose density follows the furrow — and keeps the image for a size and a light, so that choosing a stone does not compute it again. The stones are shown first on a bare court; the sand is then worked out a few milliseconds at a time, leaving the page free in between, and the scene is painted once more when it is ready. The image is computed at 0.5 to 1.5 device pixels per scene unit, in quarter steps. Values (depth, light, grain density) are implementation values, set by eye.
+- **Reading (GDN-014).** Each stone is a button over the canvas, in order of page count, labelled with the topic name and its figures. Choosing one shows its name on the scene and, below, the figures and up to three returned pages, latest first, with the number left over; choosing it again withdraws them. The canvas itself is hidden from assistive technology.
 - **Full screen.** The shared `fullscreen.js`; the scene is moved, not rebuilt.
 - **Motion (GDN-015).** None.
-- **Colour.** The scene's colours are fixed values in `garden/index.js`, mixed from the three minerals, paper and ink; the surrounding text uses the Reader tokens. Contrast was not measured.
+- **Colour.** The scene's colours are fixed values in `garden/index.js`; the surrounding text uses the Reader tokens. Contrast was not measured.
 
-Observed on the staged site at 1440×900 and 390×844, day and night: 36 stones, a painted canvas, choosing and withdrawing a stone, the view and the choice kept across the environment change, full screen entered and left, the missing-update-times case, no page errors. The empty ground of GDN-008 is checked only as "no stone within 5% of the width around 45%, nearer than depth 0.2" at the wide composition.
+Observed on the staged site at 1440×900 and 390×844, day and night, with the data of 2026-12-26: 36 stones, 109 pages returned to out of 1,402, a garden share of 17% over 1,579 memberships, 13 stones with raised sand of which 6 deeper; choosing and withdrawing a stone, links to the pages, the view and the choice kept across the environment change, full screen entered and left, the missing-times case, no page errors. Laying the sand takes about 0.4 s at 1440 px and 0.2 s at 390 px on the build machine, and about four times that with the processor slowed four times; it happens once on opening and once on a change of light, and it does not hold the page: with the processor slowed four times the longest single task on opening was about 0.1 s, which is the painting of the scene itself.
 
-Basis: static mock-ups at 1440 px compared by eye — the real data of 2026-12-20 (every page within 21 days, so no moss beyond the collars) and a simulated neglected state, day and night. Not designed or reviewed: the empty ground of GDN-008 by measurement of the space between stones, the 390 px composition by design review (it is a scaled rearrangement, compared by eye once), 768 px, motion, contrast by measurement, screen readers, forced colours, touch devices, small far stones as pointing targets.
+Not designed or reviewed: whether Cosense changes a page's update time for edits that are not the writer's (88 of the 155 returns fall on one day, 2026-12-20); bends that reach a neighbour inside a group; the 390 px sand, where the difference between raised and still sand is weaker; softening by age, which no stone shows yet; 768 px; contrast by measurement; screen readers; forced colours; touch devices; small far stones as pointing targets; the empty ground of GDN-008 beyond "no stone within 5% of the width around 45%, nearer than depth 0.2".
 
 ## 書架 — book forms (candidate)
 
@@ -593,3 +593,7 @@ Approved by ymgc on 2026-12-26 with 波紋. 波際 means: what comes from the ot
 - **Titles on night sand.** No dark plate behind the title; paper `#F1EEE5` with a soft shadow. Lines balance (`text-wrap: balance`), which removes the stray fragment after 「…」 at 390px where it is supported.
 
 Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), real devices, screen readers, forced colours, contrast of a title lying half on wet sand, the day palette of the new swell. The night sand colours `#5C6250` and `#495342` are still outside the VDS tokens.
+
+## One sheet for the day views
+
+Reader-owned. 道筋, 浮島 and 発見 (#FFFEFA, from the pinned `data/relations.js`) and 図鑑 (#FFF) now sit on the same paper as the other five day views (`--vv-paper`, #F5F5ED). The three relation views take `--vivia-ui-sheet` for the sheet and `--vv-bg` for their fields from their own sheets, since the pinned module cannot change; 図鑑's text cards use `--vv-field` so they still read as tiles, and its figure cards and inputs stay white. This supersedes the "three sheet colours" note above. Checked in Chromium at 1440 and 390 only.
