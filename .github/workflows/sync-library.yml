@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/public-cosense.mjs'
+      - 'packages/knowledge/core/cosense/**'
+      - 'config/vivia-cosense.lock.json'
+      - 'tools/build/reader-cosense.mjs'
       - '.github/workflows/sync-library.yml'
       - 'scripts/sync-library.mjs'
       - 'config/vivia-core.lock.json'
@@ -29,6 +33,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    # The two scheduled jobs can also be triggered by a single shared-code push.
+    concurrency:
+      group: vivia-public-cosense-read
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -44,6 +52,7 @@ jobs:
           node-version: '22'
       - name: Verify vendored parser before any library access
         run: |
+          node tools/build/reader-cosense.mjs check
           node tools/build/reader-excerpt.mjs check
           node tools/build/reader-graph.mjs check
       - name: Validate incremental regeneration

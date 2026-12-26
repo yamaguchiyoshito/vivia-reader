@@ -7,6 +7,12 @@ on:
       - 'packages/knowledge/**'
       - 'config/vivia-knowledge.lock.json'
       - 'config/vivia-graph.lock.json'
+      - 'config/vivia-cosense.lock.json'
+      - 'scripts/public-cosense.mjs'
+      - 'scripts/sync-library.mjs'
+      - 'scripts/sync-scrapbox.mjs'
+      - '.github/workflows/sync-library.yml'
+      - '.github/workflows/sync-scrapbox.yml'
       - 'scripts/build-connections.mjs'
       - 'schemas/epistemic-seed.schema.json'
       - 'tests/**'
@@ -98,6 +104,10 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          node tools/build/reader-cosense.mjs check
+          if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-cosense.lock.json packages/knowledge/core/cosense tools/build/core-release.mjs tools/build/reader-cosense.mjs; then
+            node tools/build/reader-cosense.mjs verify-release
+          fi
           node tools/build/reader-graph.mjs check
           if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-graph.lock.json packages/knowledge/core/graph tools/build/core-release.mjs; then
             node tools/build/reader-graph.mjs verify-release
@@ -114,7 +124,7 @@ jobs:
       - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
       - name: Compare mechanical relocation with exact base checkout
-        if: startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
+        if: startsWith(github.head_ref, 'refactor/p05d-') || startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -139,8 +149,11 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/phase1" 40feea4a030ff4900ac0cfc0f780475a6675e9e2
           node tools/build/compare-graph.mjs "$RUNNER_TEMP/before-source" "$RUNNER_TEMP/phase1/data"
           node tools/build/compare-graph.mjs "$RUNNER_TEMP/before-source"
+      - name: Replay the same anonymous library and seed reads through both checkouts
+        if: startsWith(github.head_ref, 'refactor/p05d-')
+        run: node tools/build/compare-public-reader.mjs "$RUNNER_TEMP/before-source"
       - name: Revert the isolated migration in a worktree and compare every published byte
-        if: startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-')
+        if: startsWith(github.head_ref, 'refactor/p05d-') || startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -169,7 +182,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
+        if: startsWith(github.head_ref, 'refactor/p05d-') || startsWith(github.head_ref, 'refactor/p05c-') || startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1
