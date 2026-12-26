@@ -1,14 +1,27 @@
 // 沖 (prototype): the built-up town seen from offshore (DESIGN.md, 沖). The model builds the
 // town, render.js paints it once, and this module sets it on the sea at the distance that the
-// time since the last page gives. On opening, the town comes in from the horizon and stops
-// there; after that only the water moves.
+// time since the last page gives. On opening, the town moves from the distance it had when
+// it was last seen (the first time, from the horizon) and stops; after that only the water moves.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {buildTown,offingState,FAR_HOURS} from './model.js?v=offing1';
 import {renderTown,reflectTown} from './render.js?v=offing1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
-const MIST='220,228,212',HORIZON=.56;
+const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far';
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// A patch of surface: smooth noise as the alpha of one tone. It repeats across, and its
+// patches are long across and grow from the horizon (the top) toward the viewer.
+function surface(doc,seed,tone){
+  const w=512,h=256,c=doc.createElement('canvas'),r=rng(seed);c.width=w;c.height=h;
+  const g=c.getContext('2d'),image=g.createImageData(w,h),cx=22,cy=46,grid=Float32Array.from({length:cx*(cy+2)},()=>r());
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const fx=x/w*cx,fy=(1-Math.pow(1-y/h,.42))*cy,xi=Math.floor(fx),yi=Math.floor(fy),tx=smooth(fx-xi),ty=smooth(fy-yi),xj=(xi+1)%cx;
+    const a=grid[yi*cx+xi],b=grid[yi*cx+xj],d=grid[(yi+1)*cx+xi],e=grid[(yi+1)*cx+xj];
+    const v=(a*(1-tx)+b*tx)*(1-ty)+(d*(1-tx)+e*tx)*ty,o=(y*w+x)*4;
+    image.data[o]=tone[0];image.data[o+1]=tone[1];image.data[o+2]=tone[2];image.data[o+3]=255*smooth(clamp((v-.42)/.42,0,1))*Math.min(1,y/h*5+.15);
+  }
+  g.putImageData(image,0,0);return c;
+}
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 
 const css=`
@@ -48,14 +61,14 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと霞んで水平線へ遠ざかります。'+FAR_HOURS/24+'日で水平線に着き、その先は同じ遠さです。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
-    ['景色','岩、海、屋根、窓、色は景色で、データではありません。沖から寄ってくる動きも景色で、止まった所が遠さです。']
+    ['景色','岩、海、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.append(canvas,legend);head.append(el('h2','','沖'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,mirror=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,ripples=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,swell=null;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
 
@@ -67,11 +80,21 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(!picture.width)return;
     const turned=reflectTown(picture),put=p=>{const c=doc.createElement('canvas');c.width=p.width;c.height=Math.max(1,p.height);
       if(p.height)c.getContext('2d').putImageData(new view.ImageData(p.data,p.width,p.height),0,0);return c};
-    town=put(picture);mirror={image:put(turned),top:turned.top};
-    // The reflection thins out downward, so it has no lower edge.
-    const g=mirror.image.getContext('2d'),fade=g.createLinearGradient(0,0,0,mirror.image.height);
-    fade.addColorStop(0,'rgba(0,0,0,.25)');fade.addColorStop(1,'rgba(0,0,0,1)');
-    g.globalCompositeOperation='destination-out';g.fillStyle=fade;g.fillRect(0,0,mirror.image.width,mirror.image.height);
+    town=put(picture);
+    // The reflection is not a second town: it is drawn small and large again so the detail
+    // goes, then laid over itself downward so it runs, and it thins out toward the viewer.
+    const whole=put(turned),small=doc.createElement('canvas'),run=doc.createElement('canvas');
+    small.width=Math.max(1,Math.round(whole.width/7));small.height=Math.max(1,Math.round(whole.height/3));
+    const sg=small.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(whole,0,0,small.width,small.height);
+    run.width=whole.width;run.height=Math.round(whole.height*1.35);
+    const g=run.getContext('2d'),reach=whole.height*.3,steps=14;
+    g.imageSmoothingQuality='high';
+    for(let i=0;i<steps;i++){g.globalAlpha=i?.16:1;g.drawImage(small,0,reach*i/steps,whole.width,whole.height)}
+    g.globalAlpha=1;
+    const fade=g.createLinearGradient(0,0,0,run.height);
+    fade.addColorStop(0,'rgba(0,0,0,.3)');fade.addColorStop(.55,'rgba(0,0,0,.72)');fade.addColorStop(1,'rgba(0,0,0,1)');
+    g.globalCompositeOperation='destination-out';g.fillStyle=fade;g.fillRect(0,0,run.width,run.height);
+    mirror={image:run,top:turned.top};
     tintFar=-1;
   }
   // Sky and sea for one size, drawn once.
@@ -88,8 +111,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const w=Math.max(1,Math.round(town.width*scale)),h=Math.max(1,Math.round(town.height*scale)),mh=Math.max(1,Math.round(mirror.image.height*scale));
     const make=(image,height,alpha)=>{const c=doc.createElement('canvas');c.width=w;c.height=height;const g=c.getContext('2d');
       g.imageSmoothingQuality='high';g.globalAlpha=alpha;g.drawImage(image,0,0,w,height);g.globalAlpha=1;
-      g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+MIST+','+(.06+.72*Math.pow(far,.8))+')';g.fillRect(0,0,w,height);return c};
-    tinted={town:make(town,h,1),mirror:make(mirror.image,mh,.62),scale};tintFar=far;
+      g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+MIST+','+(.78*Math.pow(far,1.25))+')';g.fillRect(0,0,w,height);return c};
+    tinted={town:make(town,h,1),mirror:make(mirror.image,mh,.8),scale};tintFar=far;
   }
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width)return;
@@ -102,12 +125,22 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const band=alpha=>{const fall=g.createLinearGradient(0,hz-H*.09,0,hz+H*.07);
       fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+alpha+')');fall.addColorStop(1,'rgba('+MIST+',0)');return fall};
     g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
+    // The water's surface: wide soft patches of lighter and darker tone that slide past each
+    // other, under the town and its reflection. No line of light is drawn.
+    if(!swell)swell=[surface(doc,301,[241,238,229]),surface(doc,907,[70,97,76])];
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    swell.forEach((image,layer)=>{
+      const wide=W*1.6,x=-(((clock*(layer?-9:14)*ratio+layer*wide*.37)%wide)+wide)%wide;
+      g.globalAlpha=layer?.17:.27;
+      g.drawImage(image,x,hz,wide,H-hz);g.drawImage(image,x+wide,hz,wide,H-hz);
+    });
+    g.globalAlpha=1;
     if(town){
       const scale=Math.min(W*(narrow?1.5:.8)/town.width/(1+2.6*far),H*.84/town.height);
       if(Math.abs(far-tintFar)>.0015||!tinted)tint(scale,far);
       const tw=tinted.town.width,th=tinted.town.height,foot=hz+H*.26*Math.pow(1-far,1.3),x=Math.round((W-tw)/2),top=foot-th;
       // The reflection, in thin rows that lean a little with the water's clock.
-      const m=tinted.mirror,my=top+mirror.top*tinted.scale,row=Math.max(2,Math.round(ratio*1.5)),sway=tw*.004;
+      const m=tinted.mirror,my=top+mirror.top*tinted.scale,row=Math.max(2,Math.round(ratio*1.5)),sway=tw*.007;
       for(let y=0;y<m.height;y+=row){
         const d=y/m.height,dx=Math.sin(clock*.9+y/row*.55)*sway*(.25+d)+Math.sin(clock*.37+y/row*.13)*sway*.8*d;
         g.drawImage(m,0,y,tw,Math.min(row,m.height-y),x+dx,my+y,tw,Math.min(row,m.height-y));
@@ -116,13 +149,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     }
     // Over the town the haze lies only as far as the town is away, so a near town is not cut by it.
     if(far>.02){g.fillStyle=band(.75*Math.pow(far,1.6));g.fillRect(0,hz-H*.09,W,H*.16)}
-    // Ripples: short lifts and falls of tone that drift, never a drawn line of light.
-    if(!ripples){const r=rng(301);ripples=Array.from({length:520},()=>({d:Math.pow(r(),1.5),x:r(),len:.008+.04*r(),light:r()<.5,a:.03+.07*r(),speed:.002+.006*r(),phase:r()*6.28}))}
-    for(const p of ripples){
-      const y=hz+(H-hz)*(.02+.98*p.d),len=W*p.len*(.35+1.5*p.d),px=((p.x+clock*p.speed*(.4+p.d))%1+1)%1*(W+len)-len;
-      g.fillStyle=p.light?'rgba(241,238,229,'+p.a*(.6+.4*Math.sin(clock*.5+p.phase))+')':'rgba(70,97,76,'+p.a*.8+')';
-      g.fillRect(px,y,len,Math.max(1,ratio*(.5+1.2*p.d)));
-    }
     stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
   }
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
@@ -163,7 +189,13 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const later=view.setTimeout(()=>{
     if(signal?.aborted)return;
     build();
-    from=1;span=reduce.matches?0:(4+7*(1-state.far))*1000;shown=span?from:state.far;settled=!span;
+    // From where it was when last seen; the first time, from the horizon. A distance that has
+    // not changed enough to see is not acted out.
+    let seen=NaN;try{seen=Number(view.localStorage.getItem(KEY)??NaN)}catch{}
+    from=seen>=0&&seen<=1?seen:1;
+    const way=Math.abs(from-state.far);
+    span=reduce.matches||way<.02?0:(3+9*way)*1000;shown=span?from:state.far;settled=!span;
+    try{view.localStorage.setItem(KEY,state.far.toFixed(4))}catch{}
     run();
   },30);
   signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);view.clearInterval(tick);view.clearTimeout(later)},{once:true});

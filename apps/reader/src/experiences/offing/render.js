@@ -12,7 +12,7 @@ function basis(direction){
   return [r,u,d];
 }
 export const SUN=norm([-.5,-.45,.74]);   // from the upper left, in front
-const MIST=[220,228,212],AMBIENT=[.40,.47,.46],SUNLIGHT=[1.12,1.05,.9];
+const MIST=[220,228,212],AMBIENT=[.31,.37,.37],SUNLIGHT=[1.2,1.12,.95];
 
 // Rows of a matrix that takes a world point to (x on the picture, y on the picture, depth).
 function frame(direction,flip){
@@ -118,7 +118,7 @@ export function renderTown(quads,width,{shadowSize=2048}={}){
     const shade=Math.min(1,Math.max(0,(open/taps.length-.2)/.6)),lambert=Math.max(0,dot(q.n,SUN))*shade,up=q.n[2]>.5?1.3:1;
     const ao=1-.55*Math.min(1,Math.max(0,(flat[i]-closeBlur[i])/1.6))-.4*Math.min(1,Math.max(0,(flat[i]-wideBlur[i])/7));
     const wet=.8+.2*Math.min(1,Math.max(0,(wz+.2)/1.4));   // darker where the rock meets the water
-    const haze=.3*Math.pow((depth[i]-near)/span,1.5);       // the far side of the town is a little paler
+    const haze=.16*Math.pow((depth[i]-near)/span,1.5);       // the far side of the town is a little paler
     r=r*(AMBIENT[0]*up+SUNLIGHT[0]*lambert)*ao*wet;g=g*(AMBIENT[1]*up+SUNLIGHT[1]*lambert)*ao*wet;b=b*(AMBIENT[2]*up+SUNLIGHT[2]*lambert)*ao*wet;
     const o=i*4;
     data[o]=r*(1-haze)+MIST[0]*haze;data[o+1]=g*(1-haze)+MIST[1]*haze;data[o+2]=b*(1-haze)+MIST[2]*haze;data[o+3]=255;
