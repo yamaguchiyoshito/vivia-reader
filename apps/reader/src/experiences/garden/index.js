@@ -1,20 +1,58 @@
-// 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–015).
-// Rake lines state how recent the tending is, moss how long the hand has been away.
+// 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–016).
+// The sand lies deep and clear round the stones the hand came back to; elsewhere it is nearly still.
+// No line is drawn in the sand: the furrows show as light on the relief and as gathered grains.
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {STAGES,gardenTopics,stageTotals,layout,rng} from './model.js?v=garden1';
+import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {gardenTopics,returnedPages,layout,sandFieldSteps,noise,rng} from './model.js?v=garden2';
 
-// Water, earth and leaf — the three 堆層 minerals — carried by paper and ink (GDN-012).
+// One family: the vivia greens with paper and ink (GDN-012). No colour stands for a material.
 const PALETTE={
-  dark:{paper:'#16231E',sky0:'#101b17',sky1:'#243631',haze:'#263a33',hill:'#1c2c27',wood:'#15221c',wall:'#46534a',wallLo:'#313c35',tile:'#0d1512',gravel0:'#3b4a43',gravel1:'#2a3832',moss0:'#2f4537',moss1:'#243629',leafNew:'#6a8a6f',leafOld:'#172a1f',bark:'#1b1a14',earth:'#5c5340',stone0:'#66746c',stone1:'#39453f',floor0:'#2c241a',floor1:'#17130d',ink:'#e6eadf',shade:'#040806',room:'#060a08',light:'#b6c6bb',rim:'#cfdcd2'},
-  light:{paper:'#F5F5ED',sky0:'#E2EAE5',sky1:'#F7F5EC',haze:'#F0F1E9',hill:'#B9C8C0',wood:'#8EA291',wall:'#F3F0E3',wallLo:'#DEDAC8',tile:'#48594F',gravel0:'#F4F2E6',gravel1:'#E0DDCB',moss0:'#B7C4A8',moss1:'#93A688',leafNew:'#B2C4A2',leafOld:'#375040',bark:'#5A4E3C',earth:'#b29d75',stone0:'#D5D8CE',stone1:'#A2A99F',floor0:'#C9B48A',floor1:'#A08C66',ink:'#263D30',shade:'#22362B',room:'#262C25',light:'#FFFEF6',rim:'#FFFFFA'}
+  dark:{paper:'#16231E',sky0:'#101b17',sky1:'#243631',haze:'#263a33',hill:'#1c2c27',wood:'#15221c',wall:'#46534a',wallLo:'#313c35',tile:'#0d1512',gravel0:'#3b4a43',gravel1:'#2a3832',moss0:'#2f4537',moss1:'#243629',leafNew:'#6a8a6f',leafOld:'#172a1f',bark:'#121c17',earth:'#31443a',stone0:'#66746c',stone1:'#39453f',floor0:'#1d2a24',floor1:'#101813',ink:'#e6eadf',shade:'#040806',room:'#060a08',light:'#b6c6bb',rim:'#cfdcd2'},
+  light:{paper:'#F5F5ED',sky0:'#E2EAE5',sky1:'#F7F5EC',haze:'#F0F1E9',hill:'#B9C8C0',wood:'#8EA291',wall:'#F3F0E3',wallLo:'#DEDAC8',tile:'#48594F',gravel0:'#F4F2E6',gravel1:'#E0DDCB',moss0:'#B7C4A8',moss1:'#93A688',leafNew:'#B2C4A2',leafOld:'#375040',bark:'#465A4B',earth:'#B9C8C0',stone0:'#D5D8CE',stone1:'#A2A99F',floor0:'#E6E4D4',floor1:'#CECCB9',ink:'#263D30',shade:'#22362B',room:'#262C25',light:'#FFFEF6',rim:'#FFFFFA'}
 };
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,f)=>{const x=hex(a),y=hex(b);f=clamp(f);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')};
 const rgba=(h,a)=>{const x=hex(h);return 'rgba('+x[0]+','+x[1]+','+x[2]+','+clamp(a)+')'};
 
+// The sand as an image, with no stroke in it. The rake is a phase field (model.js). It is
+// shown twice over: as one low light from the back left falling on the relief, and as grains
+// that gather in the furrows and thin on the crests. Furrows waver and fade in places; they
+// are deep and whole only where the hand came back. It is worked out in small steps (each
+// `yield` is a place to stop), so that the page is never held while the sand is laid.
+function* sandSteps(L,night,q,doc){
+  const P=night?PALETTE.dark:PALETTE.light;
+  if(L.field?.q!==q)L.field=yield* sandFieldSteps(L,q);
+  const {cw,ch,phase,fresh,edge,depthAt}=L.field,{yFar}=L.frame;
+  const canvas=doc.createElement('canvas');canvas.width=cw;canvas.height=ch;
+  const c=canvas.getContext('2d'),image=c.createImageData(cw,ch),D=image.data;
+  const lo=hex(P.shade),hi=hex(P.rim),lx=-.5,ly=-.866,r=rng(771),still=.2,aL=night?.16:.6,aS=night?.6:.3;
+  for(let y=1;y<ch-1;y++){
+    if(y%8===0)yield;
+    const z=depthAt(y/q+yFar),far=.4+.6*Math.min(1,z/.7),gz=.3+.7*Math.min(1,z/.6);let carry=0;
+    for(let x=1;x<cw-1;x++){
+      const i=y*cw+x,p=phase[i],w=phase[i-1],e=phase[i+1],n=phase[i-cw],s=phase[i+cw];let v=0,m=0;
+      if(p===p&&w===w&&e===e&&n===n&&s===s){
+        const gx=(e-w)/2,gy=(s-n)/2,gl=Math.hypot(gx,gy)||1e-6,k=fresh[i],X=x/q;
+        const pp=p+.16*(noise(X*.012,p*.9)-.5)+.5*(noise(X*.0035,p*.21)-.5);
+        let patch=Math.min(1,Math.max(0,(noise(X*.007+40,p*.33)-.2)*1.9));patch+=(1-patch)*Math.min(1,k*1.3);
+        const amp=(still+(1-still)*k)*far*edge[i]*patch*Math.max(0,Math.min(1,(.42-gl)/.22)),ang=6.2832*pp;
+        v=-Math.sin(ang)*(gx*lx+gy*ly)/gl*amp*.6;if(v<0)v*=1.15;
+        m=Math.max(-1,Math.min(1,amp*2.4*Math.cos(ang)))*.6;
+      }
+      if(carry){v+=carry;carry=0}
+      else{const u=r();
+        if(u<.085*(1-m)*(1-m*.5)*gz){const t=-(.3+.7*r())*.85;v+=t;if(r()<.45*gz)carry=t*.8}
+        else if(u>1-.075*(1+m)*gz){const t=(.3+.7*r())*.95;v+=t;if(r()<.45*gz)carry=t*.8}}
+      const col=v>0?hi:lo,j=i*4;D[j]=col[0];D[j+1]=col[1];D[j+2]=col[2];D[j+3]=Math.min(1,Math.abs(v))*(v>0?aL:aS)*255;
+    }
+  }
+  c.putImageData(image,0,0);
+  return canvas;
+}
+
 // Draws the whole scene. Everything is derived from the layout: the same input gives the same picture.
-export function drawGarden(g,L,{night=false,selected=null}={}){
+export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   const P=night?PALETTE.dark:PALETTE.light,{W,H,yWall,yFar,yFloor,eave,Y,narrow}=L.frame;
   g.lineCap='round';g.lineJoin='round';
   const soft=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(1,ry/rx);const w=g.createRadialGradient(0,0,0,0,0,rx);w.addColorStop(0,rgba(col,a));w.addColorStop(.55,rgba(col,a*.55));w.addColorStop(1,rgba(col,0));g.fillStyle=w;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()};
@@ -39,23 +77,9 @@ export function drawGarden(g,L,{night=false,selected=null}={}){
   g.fillStyle=ground;g.fillRect(0,yFar,W,yFloor-yFar);
   {const ws=g.createLinearGradient(0,yFar,0,yFar+22);ws.addColorStop(0,rgba(P.shade,night?.45:.16));ws.addColorStop(1,rgba(P.shade,0));g.fillStyle=ws;g.fillRect(0,yFar,W,22)}
   soft(W*.47,Y(.36),W*.33,narrow?120:84,P.light,night?.08:.6);
-  // The long rake, parallel to the veranda: only as deep as the last pass (GDN-005).
-  // Where no update time is published the lines are drawn at a neutral depth.
-  const depth=(fresh,kept,known)=>known?fresh+kept*.45:.5;
-  {const a=.035+.16*depth(L.fresh,L.kept,L.known),n=narrow?58:46;
-    for(let i=1;i<n;i++){const z=Math.pow(i/n,1.25)*(narrow?.97:.86),y=Y(z);if(y>yFloor-3)break;const lw=.5+1.1*z;
-      g.strokeStyle=rgba(P.shade,a*(.5+z));g.lineWidth=lw;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
-      g.strokeStyle=rgba(P.rim,(night?.1:.55)*(a/.15));g.beginPath();g.moveTo(0,y+lw+.4);g.lineTo(W,y+lw+.4);g.stroke()}}
-  // Around each group the rake turns: closed rings where tended, broken where the last pass is old.
-  // The rings belong to the group, never to one stone (GDN-011).
-  L.rings.forEach((G,i)=>{
-    const step=11*G.sc,n=4,R=n*step,cr=depth(G.fresh,G.kept,G.known),r=rng(400+i);
-    g.save();ell(G.cx,G.cy,G.rx+R+step*.6,G.ry+(R+step*.6)*.42);g.clip();g.fillStyle=ground;g.fillRect(0,yFar,W,H);soft(G.cx,G.cy,G.rx+R,G.ry+R*.42,P.light,night?.04:.3);g.restore();
-    for(let k=1;k<=n;k++){const rx=G.rx+k*step,ry=G.ry+k*step*.42,a=(.04+.2*cr)*(1-.1*k);
-      if(cr<.5){const len=(20+cr*160)*G.sc;g.setLineDash([len*(.5+r()),(1-cr)*46*G.sc*(.4+r())]);g.lineDashOffset=r()*200}
-      g.lineWidth=.6+.8*G.sc;g.strokeStyle=rgba(P.shade,a);ell(G.cx,G.cy,rx,ry);g.stroke();
-      g.strokeStyle=rgba(P.rim,(night?.12:.6)*(a/.2));ell(G.cx,G.cy+g.lineWidth+.4,rx,ry);g.stroke();g.setLineDash([])}});
-  // Moss: a collar at every foot; let go, it leaves the collar and takes the gravel (GDN-004).
+  // The sand (GDN-005), once it is laid. Until then the court is bare.
+  if(sand)g.drawImage(sand,0,yFar,W,yFloor-yFar);
+  // Moss: a collar of the same width at every foot. It says nothing about the pages (GDN-004).
   const mossFill=[0,1].map(d=>{const m=g.createLinearGradient(0,yFar,0,yFloor);m.addColorStop(0,mix(mix(P.moss0,P.haze,.35),P.leafOld,d*.12));m.addColorStop(.4,mix(P.moss0,P.moss1,d*.6));m.addColorStop(1,mix(P.moss1,P.leafOld,d*.45));return m});
   const blobs=[];
   const moss=(x,y,rx,ry,seed,dark)=>{y=Math.min(y,yFloor-14-ry*1.25);const r=rng(seed),n=17,pts=[];
@@ -64,8 +88,6 @@ export function drawGarden(g,L,{night=false,selected=null}={}){
     for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()};
   const byDepth=[...L.stones].sort((a,b)=>a.z-b.z);
   for(const s of byDepth){
-    if(s.f[2]+s.f[3]*1.6>.03){const rx=s.w*(.9+2.3*s.f[2]+4.6*s.f[3]),ry=rx*(.2+.16*s.z);moss(s.x+s.w*.25*(s.seed%2?1:-1),s.y+ry*.2,rx,ry,s.seed,s.f[3]>.3?1:0);
-      if(s.f[3]>.3)for(let k=0;k<3;k++){const r=rng(s.seed+k+3);moss(s.x+(r()-.5)*rx*2.9,s.y+(r()-.2)*ry*2.4,rx*(.16+r()*.2),ry*(.2+r()*.2),s.seed+k*7,1)}}
     moss(s.x,s.y+s.w*.03,s.w*.78,s.w*(.13+.07*s.z),s.seed+1,0);
   }
   blobs.sort((a,b)=>a.dark-b.dark);
@@ -74,19 +96,14 @@ export function drawGarden(g,L,{night=false,selected=null}={}){
   for(const b of blobs)if(b.rx>60){g.save();mpath(b.pts);g.clip();soft(b.x-b.rx*.3,b.y-b.ry*.5,b.rx*.7,b.ry*.45,night?P.leafNew:mix(P.moss0,P.paper,.45),night?.12:.32);g.restore()}
   // Stones: one light for all of them, the foot sunk into moss (GDN-013).
   for(const s of byDepth){
-    const {A,B,C,D,E,F,M,M2,N}=s.shape,{x,y,w,h}=s,wild=clamp(s.f[2]*.7+s.f[3]*1.5),all=[A,B,C,D,E,F];
+    const {A,B,C,D,E,F,M,M2,N}=s.shape,{x,y,w,h}=s,all=[A,B,C,D,E,F];
     soft(x+w*.55,y+1,w*1.25,w*.2,P.shade,night?.55:.3);
     const lit=mix(P.stone0,P.paper,night?0:.25);
     poly(all);g.fillStyle=mix(P.stone1,P.shade,night?.25:.3);g.fill();
     poly([A,B,C,M,N]);{const l=g.createLinearGradient(0,y-h,0,y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,.6));g.fillStyle=l;g.fill()}
     poly([C,D,M2,M]);g.fillStyle=mix(P.stone0,P.stone1,night?.3:.38);g.fill();
     g.strokeStyle=rgba(P.shade,night?.35:.13);g.lineWidth=.8;g.beginPath();g.moveTo(M[0],M[1]);g.lineTo(N[0],N[1]);g.moveTo(M2[0],M2[1]);g.lineTo(E[0]-w*.08,E[1]+h*.12);g.stroke();
-    if(wild>.05){g.save();poly(all);g.clip();
-      const top=y-h*clamp(wild*.95,0,.9),m=g.createLinearGradient(0,top,0,y);m.addColorStop(0,rgba(P.moss1,0));m.addColorStop(.55,rgba(mix(P.moss1,P.leafOld,.3),.8*clamp(wild*1.6)));m.addColorStop(1,rgba(mix(P.moss1,P.leafOld,.45),.95));
-      g.fillStyle=m;g.fillRect(x-w,top,w*2,h);
-      if(s.f[3]>.25)soft(s.top[0],y-h,w*.5,h*.3,mix(P.moss0,P.moss1,.5),.85*clamp(s.f[3]*1.5));g.restore()}
-    const edge=night?.35:.7*s.f[0];
-    if(night||s.f[0]>.3){g.strokeStyle=rgba(P.rim,edge);g.lineWidth=1;g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.lineTo(D[0],D[1]);g.stroke()}
+    if(night){g.strokeStyle=rgba(P.rim,.35);g.lineWidth=1;g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.lineTo(D[0],D[1]);g.stroke()}
   }
   // Air between here and the wall.
   {const a=g.createLinearGradient(0,yWall,0,Y(.3));a.addColorStop(0,rgba(P.haze,night?.3:.34));a.addColorStop(1,rgba(P.haze,0));g.fillStyle=a;g.fillRect(0,yWall-11,W,Y(.3)-yWall+11)}
@@ -122,6 +139,11 @@ const css=`
 .garden-stones button:focus-visible,.garden .garden-full:focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
 .garden-note{margin:10px 0 0;min-height:1.6em;font-size:13px;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
 .garden-note b{margin-right:8px;color:var(--vv-ink);font-weight:600}
+.garden-returned{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.garden-returned li{display:flex;gap:14px;align-items:baseline;min-height:28px}
+.garden-returned a{color:var(--vv-ink);font:15px/1.6 var(--vv-serif,serif);text-decoration:underline;text-decoration-color:var(--vv-rule,currentColor);text-decoration-thickness:1px;text-underline-offset:4px}
+.garden-returned a:focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
+.garden-returned span{white-space:nowrap;font-size:12px;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
 .garden-key{margin:4px 0 0;font-size:12px;color:var(--vv-subtle)}
 .garden-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--vv-paper);overflow:hidden;overscroll-behavior:contain}
 .garden-expanded::backdrop{background:var(--vv-paper)}
@@ -130,9 +152,10 @@ const css=`
 @media(forced-colors:active){.garden-stones button:focus-visible{outline-color:Highlight}}
 `;
 
-// landscape: the map snapshot (pages and topic tags). facts: update times by page id, or null
-// when that snapshot could not be read — the stones are still drawn, without their state.
-export function mountGarden(panel,{landscape,facts},{signal,lifecycle,now=Date.now()}={}){
+// landscape: the map snapshot (pages and topic tags). facts: update times by page id.
+// created: creation times by page id. Either may be null when its snapshot could not be
+// read — the stones are still drawn, on still sand.
+export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,now=Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
   const host=doc.createElement('section');host.id='vivia-garden';host.setAttribute('aria-label','庭');
   const root=host.attachShadow({mode:'open'});
@@ -144,25 +167,56 @@ export function mountGarden(panel,{landscape,facts},{signal,lifecycle,now=Date.n
   full.type='button';canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');
   head.append(el('h2','','庭'),total,full);stage.append(canvas,list);wrap.append(head,stage,note,key);root.replaceChildren(style,wrap,expanded);
 
-  const topics=gardenTopics(landscape,facts,now),totals=stageTotals(topics),known=totals.some(Boolean);
-  total.textContent=topics.length+'の石'+(known?' · '+STAGES.map((label,i)=>label+' '+totals[i]).join(' · '):' · 更新日時を読めないため、手入れの状態は描いていません');
-  key.textContent='石は地図のトピック、大きさはページ数。砂紋は手入れの新しさ、苔は手が離れた時間を表します。日数は今この時点から数えます。';
+  const topics=gardenTopics(landscape,facts,created,now),known=topics.some(topic=>topic.known>0),SHOWN=3;
+  total.textContent=topics.length+'の石 · '+(known?returnedPages(topics)+'ページに、書いたあとで手が戻っています':'書いた日時か更新日時を読めないため、戻った手は描いていません');
+  key.textContent=known?'石は地図の話題、大きさはページ数。砂が石の際で深く波立っているのは、書いたあとで、よく手が戻っている話題です。':'石は地図の話題、大きさはページ数。';
   if(!topics.length){stage.remove();note.textContent='地図のトピックがありません。';return}
-  const prompt='石を選ぶと、トピックとページ数を表示します。';
+  const prompt=known?'石を選ぶと、手が戻ったページを表示します。':'石を選ぶと、話題とページ数を表示します。';
   let L=null,narrow=null,chosen=null;
-  const describe=topic=>topic.pages+'ページ'+(topic.pages>topic.unknown?'　'+STAGES.map((label,i)=>label+' '+topic.c[i]).join('・'):'')+(topic.unknown?'　更新日時不明 '+topic.unknown:'');
+  const describe=topic=>!topic.known?topic.pages+'ページ':topic.returned.length?topic.pages+'ページのうち '+topic.returned.length+'ページに手が戻っています':topic.pages+'ページ。書いたあとで手が戻ったページは、まだありません';
   function say(){
     const stone=L.stones.find(s=>s.topic.name===chosen);
-    if(stone)note.replaceChildren(el('b','',stone.topic.name),describe(stone.topic));else note.textContent=prompt;
+    if(stone){
+      const {returned}=stone.topic,parts=[el('b','',stone.topic.name),describe(stone.topic)];
+      if(returned.length){
+        const listed=el('ul','garden-returned');
+        for(const page of returned.slice(0,SHOWN)){
+          const item=el('li'),link=el('a','',page.title);link.href=sourceURL(page.title);link.target='_blank';link.rel='noopener';
+          item.append(link,el('span','','書いて'+page.after+'日後'));listed.append(item)}
+        if(returned.length>SHOWN){const more=el('li');more.append(el('span','','ほか '+(returned.length-SHOWN)));listed.append(more)}
+        parts.push(listed)}
+      note.replaceChildren(...parts);
+    }else note.textContent=prompt;
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===chosen));
     return stone;
+  }
+  // The sand is laid after the stones are shown, a few milliseconds at a time, and is kept
+  // for a size and a light (in quarter steps of size, so a resize does not lay it at every
+  // width). The scene is painted once without it and once more when it is ready.
+  let laying=null;
+  function laid(night,q){
+    const key=(night?'n':'d')+q,at=L;
+    if(at.sand?.key===key)return at.sand.canvas;
+    if(laying?.key!==key||laying.at!==at){
+      const job=laying={key,at,steps:sandSteps(at,night,q,doc)};
+      const work=()=>{
+        if(laying!==job||signal?.aborted)return;
+        const start=view.performance.now();let step;
+        do step=job.steps.next();while(!step.done&&view.performance.now()-start<6);
+        if(!step.done){view.setTimeout(work,0);return}
+        at.sand={key,canvas:step.value};laying=null;if(L===at)paint();
+      };
+      view.setTimeout(work,0);
+    }
+    return null;
   }
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!L)return;
     const {W,H}=L.frame,ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     const g=canvas.getContext('2d');g.setTransform(width/W,0,0,width/W,0,0);g.clearRect(0,0,W,H);
-    drawGarden(g,L,{night:doc.documentElement.dataset.appearance==='dark',selected:say()??null});
+    const night=doc.documentElement.dataset.appearance==='dark';
+    drawGarden(g,L,{night,selected:say()??null,sand:laid(night,Math.min(1.5,Math.max(.5,Math.round(width/W*4)/4)))});
   }
   // The composition is fixed for a width class; only a change of class lays the stones again.
   function compose(){

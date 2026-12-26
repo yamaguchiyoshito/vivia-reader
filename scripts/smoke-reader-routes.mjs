@@ -233,7 +233,9 @@ try{
       const garden=page.locator('#vivia-garden'),stones=garden.locator('.garden-stones button'),note=garden.locator('.garden-note');
       await stones.first().waitFor({state:'attached'});
       const count=await stones.count(),total=await garden.locator('.garden-head p').textContent();
-      assert.ok(count>0);assert.match(total,new RegExp('^'+count+'の石 · 3日以内 \\d+ · 21日以内 \\d+ · 90日以内 \\d+ · それ以前 \\d+$'));
+      assert.ok(count>0);assert.match(total,new RegExp('^'+count+'の石 · \\d+ページに、書いたあとで手が戻っています$'));
+      // The tab names the view: the heading is kept for assistive technology and not shown.
+      assert.ok(await garden.locator('.garden-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
       // The scene is painted: the canvas holds more than one colour.
       const paint=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-garden').shadowRoot.querySelector('canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;
         const seen=new Set();for(let i=0;i<d.length;i+=4*997)seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);return {colours:seen.size,middle:[...g.getImageData(c.width>>1,c.height>>1,1,1).data].join(',')}});
@@ -243,7 +245,13 @@ try{
       const first=stones.first(),name=await first.getAttribute('data-topic');
       await first.click({force:true});
       assert.ok((await note.textContent()).startsWith(name));
-      assert.match(await note.textContent(),/\d+ページ　3日以内 \d+・21日以内 \d+・90日以内 \d+・それ以前 \d+/);
+      assert.match(await note.textContent(),/\d+ページ(のうち \d+ページに手が戻っています|。書いたあとで手が戻ったページは、まだありません)/);
+      // The way out is the page itself: each returned page links to its source, with the days in figures.
+      const links=note.locator('.garden-returned a'),shown=await links.count();
+      assert.ok(shown<=3);
+      if(shown){assert.match(await links.first().getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);assert.match(await note.locator('.garden-returned span').first().textContent(),/^書いて\d+日後$/)}
+      // The sand is an image, not strokes: nothing in the view speaks of lines or of neglect.
+      assert.doesNotMatch(await garden.evaluate(node=>node.shadowRoot.querySelector('.garden').textContent),/線|放置|手入れを/);
       assert.equal(await first.getAttribute('aria-pressed'),'true');assert.equal(await garden.locator('button[aria-pressed=true]').count(),1);
       // Night is the same garden, darker: the tab, the view and the choice are kept.
       await page.evaluate(()=>{window.__garden=document.querySelector('#vivia-garden')});
@@ -368,7 +376,7 @@ try{
       await page.route('**/data/strata.json*',route=>route.fulfill({status:404,body:''}));
       await page.goto(base+'/#garden');await ready(page,entry('garden'));
       const garden=page.locator('#vivia-garden');await garden.locator('.garden-stones button').first().waitFor({state:'attached'});
-      assert.match(await garden.locator('.garden-head p').textContent(),/更新日時を読めないため/);
+      assert.match(await garden.locator('.garden-head p').textContent(),/更新日時を読めないため、戻った手は描いていません$/);
       assert.ok(await garden.locator('.garden-stones button').count()>0);assert.deepEqual(errors,[]);
       console.log('READER_GARDEN_NO_TIMES '+JSON.stringify({stones:true,stated:true}));
     }finally{await page.close()}
