@@ -387,6 +387,38 @@ try{
       console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
     }finally{await page.close()}
   }
+  // 沖 sets the town at the distance the time since the last page gives; only the water moves afterwards.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#offing');await ready(page,entry('offing'));
+      const offing=page.locator('#vivia-offing'),stage=offing.locator('.offing-stage');
+      await offing.locator('.offing-head p').waitFor();
+      assert.match(await offing.locator('.offing-head p').textContent(),/^(最後に書いてから \d+(分|時間(\d+分)?|日)。|書いた記録がありません。)$/);
+      assert.ok(await offing.locator('.offing-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      await page.waitForFunction(()=>document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.settled==='true',null,{timeout:20000});
+      const read=name=>stage.evaluate((node,key)=>Number(node.dataset[key]),name);
+      const far=await read('far');
+      assert.ok(far>=0&&far<=1);assert.equal(await read('shown'),far,'Reduced motion puts the town where it stops');
+      assert.equal(await read('clock'),0,'Reduced motion keeps the water still');
+      // The town is painted: some pixel above the horizon is darker than any sky.
+      const dark=await page.evaluate(()=>{const c=document.querySelector('#vivia-offing').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,Math.round(c.height*.56)).data;
+        let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<150&&d[i+1]<170)n++;return n});
+      assert.ok(dark>200,'The town is drawn above the horizon');
+      await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
+      const before=await read('clock');await page.waitForTimeout(700);
+      const after=await read('clock'),moved=after>before&&after-before<1.2;
+      assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The town stays where it stopped');
+      await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
+      assert.equal(await read('clock'),0,'Reduced motion puts the water back at rest');
+      const info=offing.locator('.offing-info'),legend=offing.locator('.offing-legend');
+      assert.equal(await legend.isVisible(),false);await info.click();assert.equal(await legend.isVisible(),true);
+      await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_OFFING '+JSON.stringify({width,far,dark:dark>200,moved}));
+    }finally{await page.close()}
+  }
   // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
