@@ -14,10 +14,10 @@ const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 // One soft body of aerated water, with no edge; spray is built of many of these laid over each
 // other, never of round dots. Its tone is the sky's cream toward pale green, not white.
-function puff(doc){
+function puff(doc,tone='238,240,228'){
   const c=doc.createElement('canvas');c.width=c.height=64;
   const g=c.getContext('2d'),fall=g.createRadialGradient(32,32,0,32,32,32);
-  fall.addColorStop(0,'rgba(238,240,228,1)');fall.addColorStop(.45,'rgba(232,237,222,.5)');fall.addColorStop(1,'rgba(226,234,216,0)');
+  fall.addColorStop(0,'rgba('+tone+',1)');fall.addColorStop(.45,'rgba('+tone+',.5)');fall.addColorStop(1,'rgba('+tone+',0)');
   g.fillStyle=fall;g.fillRect(0,0,64,64);return c;
 }
 const GRAVITY=9.8,SPRAY_LIFE=6;   // metres a second squared; seconds until the last foam is gone
@@ -31,7 +31,7 @@ function breakWave(random,size){
   }
   for(let i=0;i<26;i++){   // the upper edge, torn off: smaller, faster, drawn out along its way
     const along=(random()*2-1);
-    parts.push({x:along*half*.8,vx:along*2.6+(random()-.5)*2.4,vy:(8+4.5*random())*Math.sqrt(size),wait:.08+Math.abs(along)*.2+random()*.2,r:(.22+.34*random())*size,a:.5+.4*random(),mist:0,torn:1});
+    parts.push({x:along*half*.9,vx:along*.9+(random()-.5)*2.2,vy:(5.5+6.5*random()*random())*Math.sqrt(size),wait:.08+Math.abs(along)*.2+random()*.35,r:(.18+.46*random()*random())*size,a:.5+.4*random(),mist:0,torn:1});
   }
   for(let i=0;i<7;i++){   // the fine mist that the air carries off
     parts.push({x:(random()*2-1)*half*.8,vx:.9+1.1*random(),vy:(4.5+3*random())*Math.sqrt(size),wait:.25+random()*.3,r:(2.6+2.6*random())*size,a:.12+.08*random(),mist:1});
@@ -83,7 +83,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null;
   const breaks=[],chance=rng(4211);
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
@@ -188,7 +188,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   function spray(g,spot,far){
     if(!breaks.length)return;
-    if(!soft)soft=puff(doc);
+    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48')}
     const metre=town.width/124/1.2*tinted.scale,seen=1-.75*Math.pow(far,1.25);   // screen pixels to a metre
     for(const b of breaks){
       const ox=spot.x+b.column*tinted.scale,oy=spot.top+edge[b.column]*tinted.scale;
@@ -197,6 +197,17 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       if(foam>0)for(let k=0;k<4;k++){
         const w=b.half*(1.1+.5*k)*(1+.12*b.age)*metre,h=w*.16;
         g.globalAlpha=.3*foam*seen;g.drawImage(soft,ox-w+(k-1.5)*b.half*.35*metre+Math.sin(clock*.7+k)*metre*.4,oy+(.6+k*.7)*metre*b.size-h*.5,w*2,h*2);
+      }
+      // The rock it fell on is wet and dark for a while, and the water runs back down it in pale threads.
+      const wet=smooth(clamp((b.age-.7)/.8,0,1))*(1-smooth(clamp((b.age-2.5)/(SPRAY_LIFE-2.5),0,1)));
+      if(wet>0){
+        const w=b.half*1.1*metre,h=2.6*b.size*metre;
+        g.globalAlpha=.34*wet*seen;g.drawImage(dark,ox-w,oy-h*1.25,w*2,h*1.6);
+        const run=clamp((b.age-1)/2.2,0,1);
+        if(run<1)for(let k=0;k<5;k++){
+          const rx=ox+(k/4-.5)*b.half*1.5*metre+Math.sin(k*7.3+b.column)*metre,top=oy-h*(.95-.25*(k%2))*(1-run*.8),long=h*(.35+.25*(k%3));
+          g.globalAlpha=.3*(1-run)*smooth(clamp((b.age-1)/.3,0,1))*seen;g.drawImage(soft,rx-metre*.28,top,metre*.56,Math.min(long,oy-top));
+        }
       }
       for(const part of b.parts){
         const t=b.age-part.wait;if(t<=0)continue;
@@ -207,12 +218,12 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
           alpha*=smooth(clamp(t/.5,0,1))*(1-smooth(clamp((t-1.2)/3,0,1)));r*=1+.35*t;
         }else{
           if(y<0)continue;
-          alpha*=smooth(clamp(t/.15,0,1))*(part.torn?1:1-.5*smooth(clamp((t-.9)/.9,0,1)));r*=1+.25*t;
+          alpha*=smooth(clamp(t/.15,0,1))*(part.torn?1-.85*smooth(clamp((t-.45)/.8,0,1)):1-.5*smooth(clamp((t-.9)/.9,0,1)));r*=1+(part.torn?.9:.25)*t;   // a drop thins into the mist as it flies
         }
         if(alpha<=.004)continue;
         g.globalAlpha=alpha*seen;
         if(part.torn){   // a drop drawn out along the way it flies
-          const vy=part.vy-GRAVITY*t,angle=Math.atan2(-vy,part.vx),long=r*(1.4+Math.hypot(part.vx,vy)*.16);
+          const vy=part.vy-GRAVITY*t,angle=Math.atan2(-vy,part.vx),long=r*(1.1+Math.hypot(part.vx,vy)*.07);
           g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(soft,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
         }else g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);
       }
