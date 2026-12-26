@@ -785,6 +785,28 @@ try{
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       await page.evaluate(()=>location.hash='discovery');await ready(page,entry('discovery'));
       assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
+      // 発見: the pair is not chosen, the space between the two is the one control, and going back never redraws.
+      assert.equal(names.length,2);assert.notEqual(names[0],names[1]);
+      assert.equal(await page.locator('#discovery .discovery-pick,#discovery .discovery-pivot,#discovery dialog').count(),0);
+      const gap=page.locator('#discovery .discovery-gap');
+      await page.waitForFunction(()=>!document.querySelector('#discovery').firstElementChild.shadowRoot.querySelector('.discovery-gap').disabled);
+      assert.match(await gap.getAttribute('aria-label'),/ぶつける/);assert.equal((await gap.textContent()).trim(),'ぶつける');
+      const gapBox=await gap.boundingBox();assert.ok(gapBox.height>=44&&gapBox.width>=44);
+      await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text}}})});
+      await gap.click();
+      await page.waitForFunction(()=>document.querySelector('#discovery').firstElementChild.shadowRoot.querySelector('.discovery-word').textContent.startsWith('コピーしました'));
+      const copied=await page.evaluate(()=>window.__copied);
+      assert.match(copied,/二つをぶつけてください/);assert.ok(copied.includes('記事A「'+names[0]+'」')&&copied.includes('記事B「'+names[1]+'」'));
+      assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
+      const [previousPair,nextPair]=[page.locator('#discovery .discovery-nav button').nth(0),page.locator('#discovery .discovery-nav button').nth(1)];
+      assert.equal(await previousPair.isDisabled(),true);
+      await nextPair.click();
+      const later=await page.locator('#discovery .discovery-page h3').allTextContents();
+      assert.notDeepEqual(later,names);assert.equal((await gap.textContent()).trim(),'ぶつける');
+      await previousPair.click();
+      assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),names);
+      await nextPair.click();
+      assert.deepEqual(await page.locator('#discovery .discovery-page h3').allTextContents(),later);
       await page.evaluate(()=>location.hash='shoreline');await ready(page,entry('shoreline'));
       const button=page.locator('#shoreline .world-fullscreen');
       await button.click();
