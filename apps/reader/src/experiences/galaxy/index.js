@@ -121,8 +121,14 @@ h4{margin:6px 0 0;font:600 14px/1.5 var(--vv-sans)}
 .galaxy.big canvas{height:100%;outline:0;border-radius:0}
 .galaxy.big .galaxy-detail{position:absolute;z-index:1;top:calc(68px + var(--over,0px));right:12px;width:min(320px,calc(100% - 24px));max-height:calc(100% - 68px - var(--over,0px) - 300px);overflow:auto;padding:16px;border:1px solid var(--vv-rule);border-radius:12px;background:var(--vv-paper)}
 .galaxy.big .galaxy-detail.empty{display:none}
+.galaxy-more{display:none}
 @media(max-width:700px){
-  .galaxy.big .galaxy-detail{top:auto;left:12px;right:68px;bottom:106px;width:auto;max-height:32%}
+  .galaxy.big .galaxy-detail{top:auto;left:12px;right:68px;bottom:106px;width:auto;max-height:32%;padding:12px 16px}
+  .galaxy.big .galaxy-detail.open{max-height:min(60%,calc(100% - 190px))}
+  .galaxy.big .galaxy-detail>h3,.galaxy.big .galaxy-detail>h3+small{padding-inline-end:44px}
+  .galaxy.big .galaxy-more{display:grid;place-items:center;position:absolute;top:4px;right:4px;width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:transparent}
+  .galaxy.big .galaxy-more svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .galaxy.big .galaxy-detail:not(.open)>:not(h3,h3+small,.galaxy-more){display:none}
 }
 `;
 
@@ -213,6 +219,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
 
   let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
   // The stream shown on the field: a body of the lineage, and which stars of the day belong to it.
+  let sheetFor=-1,sheetOpen=false;
   let stream=-1,marked=null,bright=brightest(sky),arrived=arrivals(model,sky);
   const mark=()=>{marked=stream<0?null:Uint8Array.from({length:sky.stars},(_,i)=>Number(streamOf(model,sky,i)===stream))};
   const target=()=>seen?seen.positions:model.frames[epoch];
@@ -386,7 +393,9 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     return a;
   }
   function describe(){
-    detail.classList.toggle('empty',selected<0);
+    // On a narrow screen in full screen the sheet opens small (title and links) and is opened by its button.
+    if(selected!==sheetFor){sheetFor=selected;sheetOpen=false}
+    detail.classList.toggle('empty',selected<0);detail.classList.toggle('open',sheetOpen);
     if(selected<0){detail.replaceChildren(el('small','','星を選ぶか、ページ名を検索してください。'));return}
     const star=model.stars[selected],heading=el('h3');heading.append(link(star));
     const facts=describeStar(model,sky,selected);
@@ -418,7 +427,9 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       for(const next of facts.neighbours){const item=el('li');item.append(button(next.title,()=>choose(next.index,true)));list.append(item)}
       parts.push(list);
     }
-    detail.replaceChildren(...parts);
+    const more=button('',()=>{sheetOpen=!sheetOpen;describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
+    more.innerHTML=drawn(sheetOpen?'<path d="M6 9l6 6 6-6"/>':'<path d="M6 15l6-6 6 6"/>');more.title=label;more.setAttribute('aria-label',label);more.setAttribute('aria-expanded',String(sheetOpen));
+    detail.replaceChildren(...parts,more);
   }
   // Standing on a star (or, with -1, back outside the galaxy): the same stars take other places.
   function look(){

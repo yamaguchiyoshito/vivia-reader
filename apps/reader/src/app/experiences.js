@@ -109,7 +109,7 @@ export const EXPERIENCES=freeze([
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
-  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy9'),galaxy,
+  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy10'),galaxy,
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
