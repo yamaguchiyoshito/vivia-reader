@@ -27,19 +27,19 @@ function breakWave(random,size){
   // The wall of water runs along the shore: it stands up from one end to the other.
   // Water is thrown and falls; it does not swell and fade. Three sizes: a few heavy bodies,
   // many drops, and the fine mist that comes off only after the top.
-  const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size),root=Math.sqrt(size);
+  const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size),root=Math.sqrt(size),large=size>2.2,throwUp=large?1.32:1,more=large?1.6:1;   // the large one goes four or five houses up, and is thicker for it
   const fingers=Array.from({length:3+Math.round(2*root)},()=>({at:random()*2-1,lift:.75+.25*random()}));
   const reach=along=>{let best=.5;for(const f of fingers)best=Math.max(best,f.lift*Math.exp(-Math.pow((along-f.at)/.16,2)));return best*(1-.35*along*along)};
-  for(let i=0,n=Math.round(10+8*size);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
+  for(let i=0,n=Math.round((10+8*size)*more);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
     const along=random()*2-1;
-    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*reach(along)*(.4+.35*random()),wait:(along*from+1)*sweep+random()*.1,r:(.7+.6*random())*root,a:.8+.2*random(),kind:random()<.6?2:0});
+    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*throwUp*reach(along)*(.4+.35*random()),wait:(along*from+1)*sweep+random()*.1,r:(.7+.6*random())*root*(large?1.25:1),a:.8+.2*random(),kind:random()<.6?2:0});
   }
-  for(let i=0,n=Math.round(80+90*size);i<n;i++){   // drops: thrown up in fingers, drawn out along the way they fly, they come down
+  for(let i=0,n=Math.round((80+90*size)*more);i<n;i++){   // drops: thrown up in fingers, drawn out along the way they fly, they come down
     const along=random()*2-1,up=.35+.65*random();
-    parts.push({x:along*half,vx:along*1.8+(random()-.5)*1.6,vy:(5.5+4.5*random())*root*reach(along)*up,wait:(along*from+1)*sweep+random()*.18,r:(.1+.34*random()*random()*random())*root,a:.55+.4*random(),kind:up<.55&&random()<.5?2:1,torn:1});
+    parts.push({x:along*half,vx:along*1.8+(random()-.5)*1.6,vy:(5.5+4.5*random())*root*throwUp*reach(along)*up,wait:(along*from+1)*sweep+random()*.18,r:(.1+.34*random()*random()*random())*root,a:.55+.4*random(),kind:up<.55&&random()<.5?2:1,torn:1});
   }
   for(let i=0,n=Math.round(5+5*size);i<n;i++){   // mist: off the top, down the wind
-    const vy=(5+3*random())*root;
+    const vy=(5+3*random())*root*throwUp;
     parts.push({x:(random()*2-1)*half*.7,vx:1.6+1.8*random(),vy,wait:sweep+vy/GRAVITY*.9+random()*.3,r:(1+1.1*random())*root,a:.06+.04*random(),mist:1});
   }
   return {half,parts,size};
@@ -234,7 +234,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
           const angle=Math.atan2(-vy,part.vx),long=r*(1.1+Math.hypot(part.vx,vy)*.085);
           // the fine water between the drops, so that they read as one body torn at its edge
-          const veil=r*3.2;g.globalAlpha=alpha*seen*.13;g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
+          const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13);g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
           g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(sprite,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
         }else{   // a heavy body, taller than wide while it rises
           const tall=r*(1+Math.abs(vy)*.07);
