@@ -9,18 +9,33 @@ import {renderTown,reflectTown} from './render.js?v=offing1';
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far';
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// A patch of surface: smooth noise as the alpha of one tone. It repeats across, and its
-// patches are long across and grow from the horizon (the top) toward the viewer.
-function surface(doc,seed,tone){
-  const w=512,h=256,c=doc.createElement('canvas'),r=rng(seed);c.width=w;c.height=h;
-  const g=c.getContext('2d'),image=g.createImageData(w,h),cx=22,cy=46,grid=Float32Array.from({length:cx*(cy+2)},()=>r());
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const fx=x/w*cx,fy=(1-Math.pow(1-y/h,.42))*cy,xi=Math.floor(fx),yi=Math.floor(fy),tx=smooth(fx-xi),ty=smooth(fy-yi),xj=(xi+1)%cx;
-    const a=grid[yi*cx+xi],b=grid[yi*cx+xj],d=grid[(yi+1)*cx+xi],e=grid[(yi+1)*cx+xj];
-    const v=(a*(1-tx)+b*tx)*(1-ty)+(d*(1-tx)+e*tx)*ty,o=(y*w+x)*4;
-    image.data[o]=tone[0];image.data[o+1]=tone[1];image.data[o+2]=tone[2];image.data[o+3]=255*smooth(clamp((v-.42)/.42,0,1))*Math.min(1,y/h*5+.15);
-  }
-  g.putImageData(image,0,0);return c;
+// The water's surface as it lies under the eye: smooth noise on the plane of the sea, seen
+// in perspective, so that the swell is wide near the viewer and close-set toward the horizon.
+// Two fields slide past each other. The result is one tone lifted or lowered a little; no edge.
+const SW=320,SH=132,TABLE=128;
+function seaSurface(doc){
+  const r=rng(301),table=Float32Array.from({length:TABLE*TABLE},()=>r()),c=doc.createElement('canvas');c.width=SW;c.height=SH;
+  const g=c.getContext('2d'),image=g.createImageData(SW,SH),data=image.data;
+  const at=(u,v)=>{   // value noise, repeating every TABLE cells
+    const ui=Math.floor(u),vi=Math.floor(v),tu=smooth(u-ui),tv=smooth(v-vi),x0=ui&127,x1=ui+1&127,y0=(vi&127)*TABLE,y1=(vi+1&127)*TABLE;
+    return (table[y0+x0]*(1-tu)+table[y0+x1]*tu)*(1-tv)+(table[y1+x0]*(1-tu)+table[y1+x1]*tu)*tv;
+  };
+  // Where each pixel lies on the sea: row 0 is the horizon.
+  const far=new Float32Array(SH),wide=new Float32Array(SH),fade=new Float32Array(SH);
+  for(let y=0;y<SH;y++){const t=(y+.5)/SH,z=1/(t*.94+.06);far[y]=z*5.2;wide[y]=z*1.15;fade[y]=Math.min(1,t*3+.08)}
+  return {canvas:c,draw(clock){
+    const d1=clock*.11,d2=-clock*.07;
+    for(let y=0,o=0;y<SH;y++){
+      const v=far[y],w=wide[y],k=fade[y];
+      for(let x=0;x<SW;x++,o+=4){
+        const u=(x/SW-.5)*w*9;
+        const n=(at(u+d1+40,v*1.9)+at(u*.55+d2+90,v*.9+17)+.5*at(u*2.1-d1*1.6+7,v*3.6+50))/2.5-.5;   // about -.3 to .3
+        if(n>0){data[o]=241;data[o+1]=238;data[o+2]=229;data[o+3]=255*Math.min(1,n*1.25)*k}
+        else{data[o]=70;data[o+1]=97;data[o+2]=76;data[o+3]=255*Math.min(1,-n*.85)*k}
+      }
+    }
+    g.putImageData(image,0,0);
+  }};
 }
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 
@@ -68,7 +83,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let state=offingState(books,now()),narrow=false,town=null,mirror=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,swell=null;
+  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,swell=null,swellAt=-1;
   const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
   say();
 
@@ -125,16 +140,11 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const band=alpha=>{const fall=g.createLinearGradient(0,hz-H*.09,0,hz+H*.07);
       fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+alpha+')');fall.addColorStop(1,'rgba('+MIST+',0)');return fall};
     g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
-    // The water's surface: wide soft patches of lighter and darker tone that slide past each
-    // other, under the town and its reflection. No line of light is drawn.
-    if(!swell)swell=[surface(doc,301,[241,238,229]),surface(doc,907,[70,97,76])];
+    // The water's surface, under the town and its reflection. No line of light is drawn.
+    if(!swell)swell=seaSurface(doc);
+    if(swellAt!==clock){swell.draw(clock);swellAt=clock}
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    swell.forEach((image,layer)=>{
-      const wide=W*1.6,x=-(((clock*(layer?-9:14)*ratio+layer*wide*.37)%wide)+wide)%wide;
-      g.globalAlpha=layer?.17:.27;
-      g.drawImage(image,x,hz,wide,H-hz);g.drawImage(image,x+wide,hz,wide,H-hz);
-    });
-    g.globalAlpha=1;
+    g.drawImage(swell.canvas,0,hz,W,H-hz);
     if(town){
       const scale=Math.min(W*(narrow?1.5:.8)/town.width/(1+2.6*far),H*.84/town.height);
       if(Math.abs(far-tintFar)>.0015||!tinted)tint(scale,far);
