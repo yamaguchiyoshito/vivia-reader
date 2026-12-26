@@ -18,7 +18,7 @@ test('Reader scenes resolve the same scheduler instance before and after URL rel
       assert.equal(publishedSpecifier, './frame-scheduler.js?v=r04e2a');
     }
   }
-  assert.equal(consumers.size, 14);
+  assert.equal(consumers.size, 15);
 });
 
 test('route changes share one frame queue and suspended scenes cannot redraw', async () => {
