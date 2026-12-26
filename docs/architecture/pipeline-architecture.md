@@ -133,3 +133,43 @@ The comparison uses the base's 75 public article bodies, both excerpt settings a
 - Offline recovery runs `node tools/build/reader-excerpt.mjs rollback`. It restores the checked-in Reader baseline from tools/build/baselines/reader-excerpt.txt and switches the lock to reader-baseline. The baseline is a frozen recovery fixture from the base commit, lines 9–27. Keep it independent of future releases.
 - Return to the pinned release with `node tools/build/reader-excerpt.mjs sync`. Both the release descriptor and module must match the exact commit and local digests before replacement. Use `verify-release` to check without writing. Re-run the comparisons and commit the provider change for a persistent switch.
 - This migration requires both providers to produce the original module bytes. Any change to the transform needs a separate compatibility review. Revert the isolated Reader PR to remove the wiring entirely. No article or publication ledger restoration is needed.
+
+## P05B — fragment and seed processing
+
+[Core v0.2.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.2.0) owns the following four inputs. [The Reader pin](../../config/vivia-knowledge.lock.json) locks the version, commit, manifest digest, sizes and SHA-256 digests. The excerpt pin stays on v0.1.0. Neither staging nor the browser fetches code.
+
+| Core source under packages/ | Checked-in Reader copy | Responsibility |
+| --- | --- | --- |
+| parser/fragments.js | packages/knowledge/core/parser/fragments.js | Japanese segmentation, exact original spans and IDs, index validation, excerpt recovery |
+| model/seeds.js | packages/knowledge/core/model/seeds.js | Normalization, character count, classification and library integrity |
+| parser/node/seed-compiler.mjs | packages/knowledge/core/parser/node/seed-compiler.mjs | Node-only extraction, provenance, deduplication and compilation |
+| model/schemas/epistemic-seed.schema.json | schemas/epistemic-seed.schema.json | Individual seed v1 contract at its existing Reader path |
+
+Reader injects the permitted ranges, kinds and origins. The original fragment and seed entries own selection, timing, age bands, recent history, loading and recovery. [The compiler adapter](../../scripts/seed-compiler.mjs) owns exclusions, opt-out tags, the explicit seed page and policy version. Unchanged extraction rules retain policy version 1. Bump it when extraction semantics change so incremental sync revisits unchanged pages. The schema constrains seed and article ID syntax more strictly than runtime validation. The library validator also checks unique normalized text, valid pages and edges, source mode and UTF-16 spans. Core tests exercise both contracts.
+
+[Staging](../../tools/build/stage-site.mjs) verifies the local assets and replaces the exact adapter imports with marked Core source regions in fragments.js and seed-model.js. The two original flat file digests are frozen in stage-site.test.mjs. Node code and the schema stay outside the published inventory. Changes to bridge syntax or Core regions require review against the pre-change site.
+
+### Cache and verification
+
+Fragment keys include the parser. Seed keys include the model, schema and Node compiler in both modes. A pin or verifier update invalidates both keys. Synced seeds depend on the saved editorial state. Bootstrap uses the public snapshot. The lock and all four regular, tracked files must pass verification even on a cache hit.
+
+Use Node 22 in a full checkout. For a later upgrade, copy the four assets from a single release to the paths above and update the pin in the same PR. Verify the tag and exact commit against the local digests before adoption. Keep the previous checkout in a separate worktree. For the initial migration use the following commands.
+
+```sh
+git worktree add --detach ../phase1 40feea4a030ff4900ac0cfc0f780475a6675e9e2
+git worktree add --detach ../before-p05b e1fdd5a8f263777612879620cca0b260d8eace30
+node tools/build/reader-knowledge.mjs check
+node tools/build/reader-knowledge.mjs verify-release
+node --test tests/*.test.mjs tools/build/*.test.mjs tools/persistence/*.test.mjs
+node tools/build/compare-knowledge.mjs ../before-p05b ../phase1/data --phase1
+node tools/build/compare-knowledge.mjs ../before-p05b
+(cd ../before-p05b && node tools/build/stage-site.mjs ../old-site)
+node tools/build/stage-site.mjs ../new-site
+node tools/build/compare-sites.mjs ../old-site ../new-site
+```
+
+The fixed input contains 1,376 pages, 1,443 fragments and 1,716 bootstrap seeds. The PR base contains 1,395 pages, 1,456 fragments and 1,731 bootstrap seeds. Compare original slices, IDs, fallback with and without Intl.Segmenter, order, CLI bytes and mirror. In both comparisons the synced path uses the same pre-migration records (11,145 seeds) and checks their provenance. The saved state omits the original full bodies. Routine synchronization may change output counts and timestamps after deployment.
+
+### Rollback
+
+Revert the isolated P05B squash commit on a new branch with `git revert <P05B-squash-sha>`. The old Reader implementation and build scripts are self-contained. Leave editorial state, article data, P05A and UI pins intact. On the migration PR, CI reverses the diff in a separate worktree, checks the entire tree against the base, then stages and compares every file offline. On later rollbacks compare both implementations with the same data checkout and run the Reader smoke tests. No Core release removal or source write is required.

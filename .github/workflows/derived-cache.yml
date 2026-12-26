@@ -7,6 +7,8 @@ on:
       - 'scripts/build-seeds.mjs'
       - 'scripts/seed-compiler.mjs'
       - 'packages/knowledge/**'
+      - 'config/vivia-knowledge.lock.json'
+      - 'schemas/epistemic-seed.schema.json'
       - 'config/public-site-layout.json'
       - '.github/workflows/derived-cache.yml'
       - '.github/workflows/observe.yml'

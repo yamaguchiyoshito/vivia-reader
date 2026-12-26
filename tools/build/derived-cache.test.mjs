@@ -39,7 +39,15 @@ test('cold, warm, corrupt and missing caches produce identical complete public a
 test('fingerprints track each task independently, including source time, body additions and implementation changes',()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'vivia-derived-inputs-')));
   try{
-    const paths=['tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json',
+    const core={
+      'packages/knowledge/core/parser/fragments.js':['fragments'],
+      'packages/knowledge/core/model/seeds.js':['seeds'],
+      'packages/knowledge/core/parser/node/seed-compiler.mjs':['seeds'],
+      'schemas/epistemic-seed.schema.json':['seeds'],
+      'config/vivia-knowledge.lock.json':['fragments','seeds'],
+      'tools/build/reader-knowledge.mjs':['fragments','seeds']
+    };
+    const paths=[...Object.keys(core),'tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json',
       'config/vivia-core.lock.json','packages/knowledge/excerpt.js','tools/build/reader-excerpt.mjs',
       'scripts/build-fragments.mjs','packages/knowledge/fragments/index.js','scripts/build-seeds.mjs','scripts/seed-compiler.mjs','packages/knowledge/seeds/model.js',
       'editorial/seed-state.json','data/landscape.json','data/shelf.json','data/connections.json','analytics/latest.json'];
@@ -54,7 +62,17 @@ test('fingerprints track each task independently, including source time, body ad
     assert.notEqual(landscape.fragments.key,seedChange.fragments.key);assert.equal(landscape.seeds.key,seedChange.seeds.key);
     writeFileSync(join(root,'scripts/seed-compiler.mjs'),'new implementation');const compiler=plan();
     assert.equal(compiler.fragments.key,landscape.fragments.key);assert.notEqual(compiler.seeds.key,landscape.seeds.key);
-    rmSync(join(root,'editorial/seed-state.json'));const bootstrap=plan();assert.equal(bootstrap.seeds.mode,'bootstrap');
+    function verifyCoreKeys(){
+      for(const [path,affected] of Object.entries(core)){
+        const before=plan();
+        writeFileSync(join(root,path),'changed '+path);
+        const next=plan();
+        assert.deepEqual(Object.keys(next).filter(k=>before[k].key!==next[k].key),affected,path);
+        writeFileSync(join(root,path),'fixture:'+path);
+      }
+    }
+    verifyCoreKeys();
+    rmSync(join(root,'editorial/seed-state.json'));verifyCoreKeys();const bootstrap=plan();assert.equal(bootstrap.seeds.mode,'bootstrap');
     for(const path of ['packages/knowledge/excerpt.js','config/vivia-core.lock.json']){
       const before=plan();
       writeFileSync(join(root,path),'updated '+path);
