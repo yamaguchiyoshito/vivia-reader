@@ -44,3 +44,23 @@ test('offing picture is painted from the faces and turned over at the shore',()=
   assert.ok(mirrored>painted*.3);
   assert.deepEqual(renderTown([],240),{width:0,height:0,data:new Uint8ClampedArray(0)});
 });
+test('offing sea is a surface of waves: longer waves run faster and the water moves with the clock',async()=>{
+  const {createSea,SEA_WAVES}=await import('../apps/reader/src/experiences/offing/sea.js');
+  const byLength=[...SEA_WAVES].sort((a,b)=>a.length-b.length);
+  for(let i=1;i<byLength.length;i++)assert.ok(byLength[i].speed>byLength[i-1].speed,'Deep water: a longer wave is faster');
+  const sea=createSea(80,40),first=Uint8ClampedArray.from(sea.draw(0)),again=Uint8ClampedArray.from(sea.draw(0)),later=Uint8ClampedArray.from(sea.draw(1.5));
+  assert.equal(first.length,80*40*4);assert.deepEqual(first,again,'The same clock gives the same sea');
+  let changed=0,opaque=0;for(let i=0;i<first.length;i+=4){if(first[i]!==later[i])changed++;if(first[i+3]===255)opaque++}
+  assert.equal(opaque,80*40);assert.ok(changed>80*40*.2);
+  // Toward the horizon the water takes the tone of the haze; near the viewer it is darker.
+  const tone=(data,row)=>{let sum=0;for(let x=0;x<80;x++)sum+=data[(row*80+x)*4+1];return sum/80};
+  assert.ok(tone(first,0)>tone(first,39)+15);
+  // A town standing in the water is mirrored under its shore and nowhere else.
+  const town={width:80,height:90,horizon:50,data:new Uint8ClampedArray(80*90*4)},shore=new Float32Array(80).fill(-1);
+  for(let y=20;y<60;y++)for(let x=30;x<50;x++){const o=(y*80+x)*4;town.data[o]=20;town.data[o+1]=30;town.data[o+2]=25;town.data[o+3]=255}
+  for(let x=30;x<50;x++)shore[x]=60;
+  const mirrored=Uint8ClampedArray.from(sea.draw(0,town,shore));
+  const at=(data,x,row)=>data[(row*80+x)*4+1];
+  assert.ok(at(mirrored,40,16)<at(first,40,16)-20,'Under the town the water is darker');
+  assert.equal(at(mirrored,5,16),at(first,5,16),'Away from the town the water is as it was');
+});

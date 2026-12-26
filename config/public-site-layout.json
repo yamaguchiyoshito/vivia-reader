@@ -25,6 +25,7 @@
     "apps/reader/src/experiences/offing/index.js": "offing.js",
     "apps/reader/src/experiences/offing/model.js": "offing-model.js",
     "apps/reader/src/experiences/offing/render.js": "offing-render.js",
+    "apps/reader/src/experiences/offing/sea.js": "offing-sea.js",
     "apps/reader/src/experiences/town/index.js": "town.js",
     "apps/reader/src/experiences/branches/index.js": "branches.js",
     "apps/reader/src/experiences/branches/model.js": "branches-model.js",
@@ -156,6 +157,10 @@
       {
         "sourceSpecifier": "./render.js?v=offing1",
         "publishedSpecifier": "./offing-render.js?v=offing1"
+      },
+      {
+        "sourceSpecifier": "./sea.js?v=offing1",
+        "publishedSpecifier": "./offing-sea.js?v=offing1"
       }
     ],
     "apps/reader/src/experiences/offing/render.js": [
