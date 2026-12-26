@@ -636,8 +636,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden3-galaxy8-rain1-discovery2",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden3-galaxy8-rain1-discovery2"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden3-galaxy8-rain1-discovery2-head1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden3-galaxy8-rain1-discovery2-head1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -672,16 +672,16 @@
     ],
     "apps/reader/src/app/experiences.js": [
       {
-        "sourceSpecifier": "../experiences/trail/index.js?v=vds020-r04d2b2",
-        "publishedSpecifier": "./trail.js?v=vds020-r04d2b2"
+        "sourceSpecifier": "../experiences/trail/index.js?v=vds020-r04d2b2-head1",
+        "publishedSpecifier": "./trail.js?v=vds020-r04d2b2-head1"
       },
       {
-        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1",
-        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1"
+        "sourceSpecifier": "../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1",
+        "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1-head1"
       },
       {
-        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery2",
-        "publishedSpecifier": "./discovery.js?v=discovery2"
+        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery3",
+        "publishedSpecifier": "./discovery.js?v=discovery3"
       },
       {
         "sourceSpecifier": "../data/relations.js?v=r04d2b2",
@@ -704,12 +704,12 @@
         "publishedSpecifier": "./observe.js?v=vds020-r04d1-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1",
-        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1"
+        "sourceSpecifier": "../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1",
+        "publishedSpecifier": "./shelf.js?v=vds020-r04d2b2-diurnal1-head1"
       },
       {
-        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1",
-        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1"
+        "sourceSpecifier": "../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1",
+        "publishedSpecifier": "./map.js?v=vds020-r04e2a-diurnal1-history1-head1"
       },
       {
         "sourceSpecifier": "../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1",
@@ -740,24 +740,24 @@
         "publishedSpecifier": "./galaxy-model.js?v=galaxy9"
       },
       {
-        "sourceSpecifier": "../experiences/zukan/index.js?v=zukan1",
-        "publishedSpecifier": "./zukan.js?v=zukan1"
+        "sourceSpecifier": "../experiences/zukan/index.js?v=zukan2h",
+        "publishedSpecifier": "./zukan.js?v=zukan2h"
       },
       {
         "sourceSpecifier": "../experiences/zukan/model.js?v=zukan1",
         "publishedSpecifier": "./zukan-model.js?v=zukan1"
       },
       {
-        "sourceSpecifier": "../experiences/strata/index.js?v=strata6",
-        "publishedSpecifier": "./strata.js?v=strata6"
+        "sourceSpecifier": "../experiences/strata/index.js?v=strata7",
+        "publishedSpecifier": "./strata.js?v=strata7"
       },
       {
         "sourceSpecifier": "../experiences/strata/model.js?v=strata3",
         "publishedSpecifier": "./strata-model.js?v=strata3"
       },
       {
-        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2",
-        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2"
+        "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1",
+        "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1"
       },
       {
         "sourceSpecifier": "../experiences/sky/index.js?v=sky13",
