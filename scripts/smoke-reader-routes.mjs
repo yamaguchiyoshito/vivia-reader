@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',section:'section.js',weight:'weight.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',weight:'weight.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,15);
+      assert.equal((await tabs()).length,16);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,15);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,16);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -496,6 +496,44 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_BRANCHES '+JSON.stringify({width,words:total,pages,few,ink:{grove:groveInk,crowded,open}}));
+    }finally{await page.close()}
+  }
+  // 街 shows one cluster of linked pages at a time as a city of cut paper; the shape of the links is the shape of the city.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#cities');await ready(page,entry('cities'));
+      const view=page.locator('#vivia-cities'),say=view.locator('.cities-head p'),stage=view.locator('.cities-stage');
+      await stage.locator('canvas[data-painted]').waitFor({state:'attached'});
+      assert.ok(await view.locator('.cities-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      const ink=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-cities').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]<560)n++;return n});
+      const kinds=new Set(),said=new Set();let paper=0,pressed=0,folded=false,opened=false;
+      for(let i=0;i<70&&kinds.size<7;i++){
+        const kind=await stage.getAttribute('data-kind');
+        if(!kinds.has(kind)){
+          kinds.add(kind);said.add(await say.textContent());
+          if(kind==='plain')pressed=await view.locator('.cities-pages button').count();else paper=Math.max(paper,await ink());
+          if(kind==='vast'){
+            const before=await stage.getAttribute('data-stop');
+            await view.locator('.cities-turn').click();await page.waitForTimeout(150);
+            folded=await stage.locator('canvas').evaluate(node=>!!node.dataset.painted)&&before===await stage.getAttribute('data-stop');
+          }
+          if(!opened&&kind!=='plain'&&await view.locator('.cities-pages button').count()){
+            await view.locator('.cities-pages button').first().evaluate(node=>{node.focus();node.click()});
+            await view.locator('.cities-card').waitFor({state:'visible'});
+            await page.keyboard.press('Escape');await view.locator('.cities-card').waitFor({state:'hidden'});opened=true;
+          }
+        }
+        await view.locator('.cities-next').click();await page.waitForTimeout(40);
+      }
+      assert.ok(kinds.has('plain')&&kinds.size>=3,'cities and the plain between them are reached');
+      assert.equal(said.size,kinds.size);assert.ok(paper>0&&pressed>0&&opened);
+      if(kinds.has('vast'))assert.ok(folded);
+      await view.locator('.cities-info').click();await view.locator('.cities-legend').waitFor({state:'visible'});
+      await page.keyboard.press('Escape');await view.locator('.cities-legend').waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_CITIES '+JSON.stringify({width,kinds:[...kinds],paper,pressed,folded}));
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.

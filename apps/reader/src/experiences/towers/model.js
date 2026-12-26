@@ -153,7 +153,7 @@ export function viewOf(width,height){
 // upper part of the stage, far enough to the side that its wall toward the void can be seen.
 export function nearPose(tower,view){
   const d=view.tall?250:210,middle=(tower.x0+tower.x1)/2;
-  const aside=(view.tall?.32:.34)*view.W*d/view.F*tower.side;       // a left tower sits left of the middle
+  const aside=(view.tall?.12:.34)*view.W*d/view.F*tower.side;       // a left tower sits left of the middle
   return {x:middle-aside,y:tower.shape[0][0]-d*(view.tall?.56:.44)*view.H/view.F,z:tower.z0-d};
 }
 // Mist: more with distance, and it lies in the void below. y is the height above the standing
