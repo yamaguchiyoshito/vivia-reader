@@ -23,10 +23,12 @@ const empty=()=>({focus:null});
 let path=[empty()],controller,activeSignal,activateView;
 signal.addEventListener('abort',()=>controller?.abort(),{once:true});
 const panelStyle=`
-:host{display:block;margin:auto;width:100%;box-sizing:border-box;color:var(--vv-ink);background:var(--vv-paper);font:15px/1.6 var(--vv-sans);padding:var(--vv-padding) var(--vv-padding) 30px}
+:host{display:block;margin:auto;width:100%;box-sizing:border-box;color:var(--vv-ink);background:var(--vv-paper);font:15px/1.6 var(--vv-sans);padding:var(--vv-head-inset,8px) var(--vv-padding) 30px}
 *{box-sizing:border-box}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;border-bottom:1px solid var(--vv-rule)}
-h2{margin:0;font:600 22px/1.5 var(--vv-serif);white-space:nowrap}
+/* View head: the tab names the view; the view shows one quiet row. */
+:host>header{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+:host>header>h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:host>header>small{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
 small{color:var(--vv-subtle);font-size:13px}
 button,select,summary{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--vv-accent);outline-offset:2px}

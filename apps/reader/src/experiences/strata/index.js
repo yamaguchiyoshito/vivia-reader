@@ -26,14 +26,15 @@ function align(port,content,node,y){
 
 const css=`
 :host{display:block}
-.strata{box-sizing:border-box;width:100%;max-width:1180px;margin:0 auto 2rem;padding:12px var(--vv-padding,clamp(12px,2vw,26px)) 20px;background:var(--vv-paper);color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui);overflow-anchor:none;font-variant-numeric:tabular-nums}
+.strata{box-sizing:border-box;width:100%;max-width:1180px;margin:0 auto 2rem;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 20px;background:var(--vv-paper);color:var(--vv-ink);font:15px/1.6 var(--vv-sans,system-ui);overflow-anchor:none;font-variant-numeric:tabular-nums}
 .strata *{box-sizing:border-box}
 .strata a{color:inherit}
 .strata button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--vv-rule);background:none;border-radius:5px}
 .strata :is(a,button):focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
-.strata-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 10px}
-.strata-head h2{margin:0;font:500 20px/1.4 var(--vv-sans,system-ui)}
-.strata-head p{margin:0;font-size:12px;color:var(--vv-subtle)}
+/* View head: the tab names the view; the view shows one quiet row. */
+.strata-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+.strata-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.strata-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
 .strata .strata-full{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:var(--vv-subtle);align-self:center}
 .strata .strata-full:hover{background:var(--vv-field)}
 .strata-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -109,7 +110,6 @@ const css=`
 @media(max-width:700px){
   .strata{--axis:64px;--lane-gap:32%;--lane-first:3%;--lane-width:29%}.strata-axis-mark{gap:2px}.strata-axis-mark time{font-size:11px}.strata-axis-mark.word{font-size:10px}
   .strata .strata-section-bed a.strata-thought[data-lane='3']{display:none}
-  .strata-head p{order:3;flex-basis:100%}
   .strata-grid,.strata-grid.wide{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
   /* The section takes what is left of the first screen under the heading, so that it is seen whole without scrolling. */
   .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 300px),560px) minmax(260px,44svh);height:auto}

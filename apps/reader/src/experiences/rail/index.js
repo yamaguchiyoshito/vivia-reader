@@ -147,28 +147,17 @@ const outlying=[
 /* vivia. shared heading / rail controls */
 :host(#vivia-project-rail) { width: min(1184px, calc(100vw - 32px), 100%); }
 :host #vv-fullnet section {
---head-bg: var(--vivia-ui-sheet, #f5f5ed);
---head-line: color-mix(in srgb, var(--vivia-ui-line, #849889) 42%, var(--head-bg));
 --pad: var(--vv-padding, clamp(12px,2vw,26px));
-padding: var(--pad) var(--pad) 22px;
+padding: var(--vv-head-inset,8px) var(--pad) 22px;
 border: 0; border-radius: 0;
 }
-:host #vv-fullnet header {
-position: relative; isolation: isolate;
-align-items: baseline; justify-content: space-between;
-gap: 4px 16px; min-height: 45px; padding-bottom: 10px;
-background: var(--head-bg); border-bottom: 1px solid var(--head-line);
-}
-:host #vv-fullnet header::before {
-content: ""; position: absolute; z-index: -1; pointer-events: none;
-inset: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
-background: var(--head-bg);
-}
-:host #vv-fullnet h2 { margin: 0; font: 500 20px/1.4 var(--vv-sans,system-ui); }
-:host #vv-fullnet .total { margin: 0; font: 12px/1.5 var(--vv-sans,system-ui); font-variant-numeric: tabular-nums; }
+/* View head: the tab names the view; the view shows one quiet row. */
+:host #vv-fullnet header { display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none }
+:host #vv-fullnet h2 { position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+:host #vv-fullnet .total { flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left }
 :host #vv-fullnet .rail-tools {
 display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-padding: 12px 0; border-bottom: 1px solid var(--rule);
+padding: 0 0 12px; border-bottom: 1px solid var(--rule);
 }
 :host #vv-fullnet .rail-tools nav:not(:empty) { display: flex; align-items: center; gap: 3px; }
 :host #vv-fullnet .rail-tools button { border-radius: var(--vds-interface-radius-tab,999px); min-height: 44px; }
@@ -180,11 +169,9 @@ padding: 12px 0; border-bottom: 1px solid var(--rule);
 :host #vv-fullnet .rail-tools :is(button, select):focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 :host #vv-fullnet .body > div { min-width: 0; }
 @media(max-width:700px) {
-:host #vv-fullnet header { min-height: 42px; }
-:host #vv-fullnet .rail-tools { padding: 8px 0; }
+:host #vv-fullnet .rail-tools { padding: 0 0 8px; }
 }
 @media(max-width:560px) {
-:host #vv-fullnet header { display: grid; grid-template-rows: auto minmax(18px,auto); gap: 2px; }
 :host #vv-fullnet .rail-tools { gap: 6px; }
 :host #vv-fullnet .selectors { gap: 4px; }
 }

@@ -227,10 +227,11 @@ const style = `:host{--ink:#233d31;--muted:#637167;--rule:#d9dfd5;--bg:#fafaf7;-
 
 *{box-sizing:border-box}
 
-:host{--row:${ROW}px;display:block;min-width:0;padding:var(--vv-padding,16px);font:16px var(--sans);color:var(--ink)}
-.shelf-heading{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
-.shelf-heading h2{margin:0;font:600 22px/1.4 var(--serif)}
-.shelf-heading>span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+:host{--row:${ROW}px;display:block;min-width:0;padding:var(--vv-head-inset,8px) var(--vv-padding,16px) var(--vv-padding,16px);font:16px var(--sans);color:var(--ink)}
+/* View head: the tab names the view; the view shows one quiet row. */
+.shelf-heading{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
+.shelf-heading h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.shelf-heading>span{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
 .slip-links{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
 [hidden]{display:none!important}
 
