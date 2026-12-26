@@ -149,12 +149,7 @@ export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   for(const s of byDepth){
     soft(s.x+s.w*.55,s.y+1,s.w*1.25,s.w*.2,P.shade,night?.55:.3);
     const image=sand&&s.image?.key===sand.key?s.image:null;
-    if(image){g.drawImage(image.canvas,image.x,image.y,image.w,image.h);continue}
-    // Until its image is ready a stone is its three faces, flat.
-    const {A,B,C,D,E,F,M,M2,N}=s.shape,lit=mix(P.stone0,P.paper,night?0:.25);
-    poly([A,B,C,D,E,F]);g.fillStyle=mix(P.stone1,P.shade,night?.25:.3);g.fill();
-    poly([A,B,C,M,N]);{const l=g.createLinearGradient(0,s.y-s.h,0,s.y);l.addColorStop(0,lit);l.addColorStop(1,mix(lit,P.stone1,.6));g.fillStyle=l;g.fill()}
-    poly([C,D,M2,M]);g.fillStyle=mix(P.stone0,P.stone1,night?.3:.38);g.fill();
+    if(image)g.drawImage(image.canvas,image.x,image.y,image.w,image.h);
   }
   // Air between here and the wall.
   {const a=g.createLinearGradient(0,yWall,0,Y(.3));a.addColorStop(0,rgba(P.haze,night?.3:.34));a.addColorStop(1,rgba(P.haze,0));g.fillStyle=a;g.fillRect(0,yWall-11,W,Y(.3)-yWall+11)}
@@ -184,7 +179,11 @@ const css=`
 .garden .garden-full:hover{background:var(--vv-field)}
 .garden-full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .garden-stage{position:relative;width:100%;margin:0 auto;aspect-ratio:var(--aspect,1316/740);border-radius:6px;overflow:hidden;background:var(--vv-field)}
-.garden-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.garden-stage{background:var(--garden-ground,var(--vv-field))}
+/* The picture is shown only when it is whole: it comes up once out of the colour of the sand. */
+.garden-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s ease}
+.garden-stage.laid canvas{opacity:1}
+@media (prefers-reduced-motion:reduce){.garden-stage canvas{transition:none}}
 .garden-stones{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .garden-stones button{position:absolute;min-width:24px;min-height:24px;padding:0;border:0;border-radius:6px;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-100%)}
 .garden-stones button:focus-visible,.garden .garden-full:focus-visible{outline:2px solid var(--vv-focus,var(--vv-accent));outline-offset:2px}
@@ -241,10 +240,10 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===chosen));
     return stone;
   }
-  // The sand and the grain of the stones are laid after the plain stones are shown, a few
-  // milliseconds at a time, and are kept
-  // for a size and a light (in quarter steps of size, so a resize does not lay it at every
-  // width). The scene is painted once without it and once more when it is ready.
+  // The sand and the stones are worked out a few milliseconds at a time, so the page is never
+  // held, and are kept for a size and a light (in quarter steps of size, so a resize does not
+  // lay them at every width). Nothing half-made is shown: until the picture is whole the stage
+  // is the colour of the sand, and the picture then comes up once (GDN-018).
   let laying=null;
   function laid(night,q){
     const key=(night?'n':'d')+q,at=L;
@@ -254,7 +253,7 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
       const work=()=>{
         if(laying!==job||signal?.aborted)return;
         const start=view.performance.now();let step;
-        do step=job.steps.next();while(!step.done&&view.performance.now()-start<6);
+        do step=job.steps.next();while(!step.done&&view.performance.now()-start<10);
         if(!step.done){view.setTimeout(work,0);return}
         at.sand={key,canvas:step.value};laying=null;if(L===at)paint();
       };
@@ -262,13 +261,23 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
     }
     return null;
   }
+  let shown=null;
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!L)return;
     const {W,H}=L.frame,ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
+    const night=doc.documentElement.dataset.appearance==='dark',selected=say()??null;
+    const sand=laid(night,Math.min(1.5,Math.max(.5,Math.round(width/W*4)/4)));
+    stage.style.setProperty('--garden-ground',(night?PALETTE.dark:PALETTE.light).gravel0);
+    if(!sand){
+      // The picture for this size is on its way: the one on show stays, stretched, unless it
+      // is of another light or another composition, in which case it sinks into the sand.
+      if(shown&&(shown.night!==night||shown.at!==L)){stage.classList.remove('laid');shown=null}
+      return;
+    }
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     const g=canvas.getContext('2d');g.setTransform(width/W,0,0,width/W,0,0);g.clearRect(0,0,W,H);
-    const night=doc.documentElement.dataset.appearance==='dark';
-    drawGarden(g,L,{night,selected:say()??null,sand:laid(night,Math.min(1.5,Math.max(.5,Math.round(width/W*4)/4)))});
+    drawGarden(g,L,{night,selected,sand});
+    shown={night,at:L};stage.dataset.light=night?'night':'day';stage.classList.add('laid');
   }
   // The composition is fixed for a width class; only a change of class lays the stones again.
   function compose(){

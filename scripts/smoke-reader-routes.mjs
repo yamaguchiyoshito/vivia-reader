@@ -239,6 +239,8 @@ try{
       // The scene is painted: the canvas holds more than one colour.
       const paint=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-garden').shadowRoot.querySelector('canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;
         const seen=new Set();for(let i=0;i<d.length;i+=4*997)seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);return {colours:seen.size,middle:[...g.getImageData(c.width>>1,c.height>>1,1,1).data].join(',')}});
+      // The picture is shown only when it is whole (GDN-018): until then the canvas is not on show.
+      await garden.locator('.garden-stage.laid').waitFor();
       const day=await paint();assert.ok(day.colours>20,'Garden canvas is painted');
       // A stone names itself only when chosen, in figures; choosing it again withdraws the name.
       assert.match(await note.textContent(),/^石を選ぶと/);
@@ -260,6 +262,7 @@ try{
       assert.equal(await page.evaluate(()=>location.hash),'#garden');
       assert.ok(await page.evaluate(()=>window.__garden===document.querySelector('#vivia-garden')));
       assert.equal(await first.getAttribute('aria-pressed'),'true');
+      await garden.locator('.garden-stage.laid[data-light=night]').waitFor();
       assert.notEqual((await paint()).middle,day.middle);
       await page.locator('[data-environment-choice=day]').click();
       await page.waitForFunction(()=>document.documentElement.dataset.appearance==='light');
