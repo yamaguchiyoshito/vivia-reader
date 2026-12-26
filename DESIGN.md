@@ -15,3 +15,20 @@ Reader-owned prototype; no VDS rule yet. It is the second view of the 異界 pac
 - **Head and legend.** One row (VDS-UIX-007). What a shaft, a box, a patch, an unlit room, a black place and the scenery are is said in the legend behind the icon.
 
 Observed at 1440 and 390px (Chromium, staged site, 2026-12-27): painted, a shaft leads near, a box names its page and links to the source, the legend opens, the view comes back. Not reviewed: Safari, Firefox, a real device, touch, a screen reader, a slow device, the pictures from their own host (they were seen only from a local copy, because this workspace's browser is refused), a library with few pages or no topics.
+
+## 増 — the city that grows by itself (prototype, candidate)
+
+Reader-owned prototype; no VDS rule yet. It is the first view of the 異界 pack that ymgc asked for on 2026-12-26 (「高密度・自己増殖する都市」), drafted from stills and a film ymgc answered 「良い」 and 「ok go」 to. The tab name 増 is provisional.
+
+- **Question.** 名づけていないのに、くり返し使っている言葉は何か. 名 shows the words this library named; this view shows the ones it never named and keeps using. It differs from 建て増しの街 (rooms joined by links) in that nothing here was linked by anybody.
+- **Meaning.** A tower is a word found in the title or first lines of three pages or more, far more often here than in general Japanese, that no page has as its title and no page links to (`data/unnamed-words.json`, built by `scripts/build-unnamed-words.py`; stored, not rebuilt by the sync). A floor is a page that has the word, oldest at the bottom. Pages written within two hours are one clump, which grips the tower in its upper part and climbs; three days of silence leave a seam. The older the page, the more the rain has marked its wall. A low house is a page with none of the words.
+- **Wires.** The same page is a floor in two towers: a wire joins those two floors, wall to wall. Words that share three pages or more are also joined along poles by a bundle; its strands are the pages they share (six at most). The pair that came together early hangs dark, thick and slack. Nobody drew these links. A pole carries two directions; one with more has a transformer, between the high and the low arm as on a real pole.
+- **Window.** In front of a floor, a window opens on another unnamed word of the same page. Going through stands the viewer in that word's valley, one step darker; there is no end to it, and Esc comes back out one window at a time.
+- **Not drawn.** How often a word occurs inside a page (only titles and first lines are read). Deletion. Lit rooms: this is a day view.
+- **One geometry.** One projection and one far-to-near order for every distance. Walls are one painted sheet of windows used again and again; a wall under 14px keeps only its tone.
+- **Line.** A wire is a thing with weight (it sags, thickens when near, goes into the haze), not a ruled mark. Poles and their arms are thin strokes and are scenery.
+- **Space.** The clutter is kept low; the sky above the towers is left empty.
+- **Motion.** Nothing moves until the viewer chooses. Choosing a tower goes above it in 2 s; choosing it again goes to a floor; the window grows to the whole view in 1.7 s. With reduced motion every step is immediate.
+- **Head and legend.** One row (VDS-UIX-007). What a tower, a floor, a window, a wire, a low house and the scenery are is said in the legend behind the icon.
+
+Observed at 1440 and 390px (Chromium, staged site, 2026-12-27): painted, a tower leads above and then to a floor, the floor names its page and links to the source, the window leads to another word and Esc comes back, the legend opens. One still frame took 27 to 91 ms to paint in headless Chromium (software rendering). Not reviewed: Safari, Firefox, a real device, touch, a screen reader, a slow device, the frame rate while moving on a real GPU, a library with few pages. Known weak points: a floor can be partly hidden by a nearer clump; on a narrow screen the card can cover the window; walls go soft when seen from very near.

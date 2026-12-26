@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',sprawl:'sprawl.js',branches:'branches.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,14);
+      assert.equal((await tabs()).length,15);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,14);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,15);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -361,6 +361,57 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWERS '+JSON.stringify({width,words:count,chosen:count>0,near,legend:true}));
+    }finally{await page.close()}
+  }
+  // 増 stands one tower for each word the library keeps using without naming it. A floor is a page; a window leads to another word of that page.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#sprawl');await ready(page,entry('sprawl'));
+      const view=page.locator('#vivia-sprawl'),say=view.locator('.sprawl-head p'),words=view.locator('.sprawl-words button'),card=view.locator('.sprawl-card'),through=view.locator('.sprawl-window');
+      await say.waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'day');
+      assert.match(await say.textContent(),/^(名づけないまま増えた言葉 \d+。|名づけないまま増えた言葉は、まだありません。)$/);
+      assert.ok(await view.locator('.sprawl-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      const colours=await page.evaluate(()=>{const c=document.querySelector('#vivia-sprawl').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4*997)seen.add(d[i]+','+d[i+1]+','+d[i+2]);return seen.size});
+      assert.ok(colours>20,'Sprawl canvas is painted');
+      const count=await words.count(),canvas=view.locator('canvas'),cam=()=>canvas.getAttribute('data-cam');
+      const ms=Number(await canvas.getAttribute('data-ms'));
+      let near=false,entered=false;
+      if(count){
+        // Choosing a word goes above its tower and says how many pages have it; choosing it again stands before a floor.
+        const rest=await cam(),first=words.first();
+        await first.focus();await page.keyboard.press('Enter');await card.waitFor();
+        assert.match(await card.locator('small').textContent(),/^\d+ ページに出てきます。この題のページはありません。$/);
+        assert.equal(await card.locator('a').count(),0);assert.equal(await view.locator('.sprawl-words button[aria-pressed=true]').count(),1);
+        const above=await cam();assert.notEqual(above,rest,'Choosing goes to the tower');
+        await page.keyboard.press('Enter');
+        near=await card.locator('a').count()===1;
+        if(near){
+          assert.notEqual(await cam(),above);
+          assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+          // Through the window: another valley, one step deeper, and the head says so. Esc comes back out.
+          assert.match(await through.textContent(),/^窓へ。「.+」の塔が見えます。$/);
+          await through.evaluate(node=>node.click());
+          await page.waitForFunction(()=>document.querySelector('#vivia-sprawl').shadowRoot.querySelector('canvas').dataset.depth==='1');
+          assert.match(await say.textContent(),/ 窓を 1 回くぐりました。$/);assert.equal(await card.isVisible(),false);
+          entered=true;
+          await view.locator('.sprawl-stage').focus();await page.keyboard.press('Escape');
+          await page.waitForFunction(()=>document.querySelector('#vivia-sprawl').shadowRoot.querySelector('canvas').dataset.depth==='0');
+          assert.equal(await cam(),rest);
+        }else{
+          await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});assert.equal(await cam(),rest);
+        }
+        assert.equal(await view.locator('.sprawl-words button[aria-pressed=true]').count(),0);
+      }
+      const info=view.locator('.sprawl-info'),legend=view.locator('.sprawl-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_SPRAWL '+JSON.stringify({width,words:count,near,entered,legend:true,paintMs:ms}));
     }finally{await page.close()}
   }
   // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
