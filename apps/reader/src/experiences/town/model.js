@@ -123,10 +123,27 @@ export function waterStreaks(layout,lit){
     const q=rng(Math.round(one.x*13+one.y*7)),s=one.house.s,length=(85+180*one.power)*(.55+.45*s),phase=q()*6.283185307;
     for(let d=(water-one.house.y)*.14;d<length&&d<depth-2;d+=(1+2.5*q())*(1+d/length*2)){
       const f=d/length,alpha=one.power*Math.pow(1-f,1.5)*(.45+.55*s)*(.25+.75*q())*.85,w=(2+3*q())*(1+f*2.4)*s+1.5;
-      dashes.push({x:one.x+(q()-.5)*(3+f*18)-w/2,y:water+d,w,h:.8+f*1.3,alpha,sway:(.6+4.4*f)*s,phase:phase+d*.045});
+      // glint: when and how often this dash catches the light for a moment (a period of 3 to 10 seconds).
+      dashes.push({x:one.x+(q()-.5)*(3+f*18)-w/2,y:water+d,w,h:.8+f*1.3,alpha,sway:(.6+4.4*f)*s,phase:phase+d*.045,
+        far:f,glint:q()*6.283185307,every:3+7*q(),spark:Math.min(1,(.35+.65*q())*one.power*(.45+.55*s))});
     }
   }
   return dashes;
+}
+// One dash at the water's time t (seconds). Three things move, and none of them is data:
+// the dash sways sideways (as before), its light swells and sinks as a slow wave crosses the
+// water toward the shore, and now and then it catches the light for a fraction of a second
+// (the glint). The glint is the only quick change, and it is short, small and never a flash
+// of the whole streak. t === null is the resting water: no wave and no glint.
+const TAU=6.283185307;
+export const WATER={sway:TAU/8,wave:TAU/5.5,waveDown:.085,waveAcross:.011,dim:.42,glintPower:60,glintGain:.85,glintWide:.35};
+export function streakAt(d,t){
+  if(t===null)return {x:d.x,w:d.w,alpha:d.alpha};
+  const wave=.5+.5*Math.sin(t*WATER.wave+d.y*WATER.waveDown+d.x*WATER.waveAcross+d.phase);
+  const catchLight=Math.pow(Math.max(0,Math.sin(t*TAU/d.every+d.glint)),WATER.glintPower);
+  const alpha=Math.min(1,d.alpha*(WATER.dim+(1-WATER.dim)*wave)+catchLight*d.spark*WATER.glintGain*(1-.5*d.far));
+  const w=d.w*(1+WATER.glintWide*catchLight);
+  return {x:d.x+d.sway*Math.sin(t*WATER.sway+d.phase)-(w-d.w)/2,w,alpha};
 }
 // Where a view narrower than the town begins: the stretch of shore with the most light.
 export function brightestStretch(layout,lit,span){

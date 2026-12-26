@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,brightestStretch,LIGHT_HOURS} from '../apps/reader/src/experiences/town/model.js';
+import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,streakAt,brightestStretch,WATER,LIGHT_HOURS} from '../apps/reader/src/experiences/town/model.js';
 
 const now=Date.parse('2026-12-26T10:00:00Z'),ago=hours=>new Date(now-hours*3600000).toISOString();
 const history=[
@@ -58,4 +58,25 @@ test('a light lies on the water as dashes that only sway sideways, and a narrow 
   const inside=x=>lit.filter(one=>one.x>=x&&one.x<=x+span).length;
   assert.ok(inside(start)>=1);
   assert.equal(brightestStretch(L,lit,W),0);assert.equal(brightestStretch(L,[],span),(W-span)/2);
+});
+test('the water sways, swells and catches the light for a moment; at rest it does none of these',()=>{
+  const L=townLayout(landscape);
+  const lit=litHouses(L,new Map(L.houses.slice(0,12).map(h=>[h.id,{count:1,hours:3,level:1}])));
+  const dashes=waterStreaks(L,lit);
+  for(const d of dashes){
+    assert.deepEqual(streakAt(d,null),{x:d.x,w:d.w,alpha:d.alpha});
+    assert.ok(d.every>=3&&d.every<=10&&d.spark>0&&d.spark<=1);
+  }
+  // Over a minute: never brighter than full, never gone, and no dash is caught by the light for long.
+  let glints=0,samples=0,least=1;
+  for(const d of dashes)for(let t=.05;t<60;t+=.05){
+    const now=streakAt(d,t);samples++;
+    assert.ok(now.alpha>0&&now.alpha<=1&&now.w>=d.w&&now.w<=d.w*(1+WATER.glintWide)+1e-9);
+    assert.ok(Math.abs(now.x+now.w/2-(d.x+d.w/2))<=d.sway+1e-9,'the middle of a dash only sways');
+    least=Math.min(least,now.alpha/d.alpha);
+    if(now.w>d.w*(1+WATER.glintWide*.5))glints++;
+  }
+  assert.ok(least>=WATER.dim-1e-9,'a dash dims but does not go out');
+  assert.ok(glints>0&&glints/samples<.06,'glints are rare: '+glints/samples);
+  assert.deepEqual(streakAt(dashes[0],7.3),streakAt(dashes[0],7.3));
 });
