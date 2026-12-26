@@ -103,6 +103,13 @@ try{
    assert.equal(await anchor.getAttribute('data-shore-anchor'),fixed);
    assert.equal(await shore.getAttribute('data-shore-grid'),grid);
    assert.equal(await shore.getAttribute('data-shore-time'),frozen);
+   // Only a title that was picked up enters 余韻.
+   await shore.getByRole('button',{name:'余韻'}).click();
+   await page.locator('#shoreline .world-dialog[open]').waitFor({state:'visible'});
+   assert.equal(await page.locator('#shoreline .world-dialog[open] .world-list button').count(),0);
+   await page.locator('#shoreline .world-dialog').getByRole('button',{name:'閉じる',exact:true}).click();
+   await anchor.click();await page.locator('#shoreline .world-dialog[open] h2').waitFor({state:'visible'});
+   await page.locator('#shoreline .world-dialog').getByRole('button',{name:'戻る',exact:false}).click();
    await shore.getByRole('button',{name:'余韻'}).click();
    const history=page.locator('#shoreline .world-dialog[open] .world-list button').first();
    await history.waitFor({state:'visible'});await history.click();

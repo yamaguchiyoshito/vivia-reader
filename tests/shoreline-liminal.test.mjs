@@ -4,7 +4,7 @@ import {LIMINAL_SPEC as L,SHORE_SPEC as S} from '../apps/reader/src/experiences/
 import {coastBase,perspective,projectShore,unprojectShore,localDelay,createWaveClock,runupShape} from '../apps/reader/src/experiences/shoreline/model/geometry.js';
 import {createSurfaceFields,decayFor,foamVisibility} from '../apps/reader/src/experiences/shoreline/model/residue.js';
 import {surfacePigment} from '../apps/reader/src/experiences/shoreline/rendering/renderer.js';
-import {createShore,shoreOpacity} from '../apps/reader/src/experiences/shoreline/model/shore.js';
+import {createShore,shoreOpacity,WRACK} from '../apps/reader/src/experiences/shoreline/model/shore.js';
 const pages=Array.from({length:64},(_,i)=>({id:String(i),title:'波際 '+i,excerpt:'原文 '+i}));
 const world={pages,byId:new Map(pages.map(p=>[p.id,p]))};
 test('100 seeds: asymmetric wave recurrence, continuity, perspective and exposure',()=>{
@@ -93,7 +93,28 @@ test('natural words originate at exposed places, retain anchors and independent 
    assert.ok(world.byId.has(w.id));
   }
  }
- assert.ok(natural>4);assert.ok(m.history.size>0);
+ assert.ok(natural>4);
+ // 打ち上げ線: nothing enters the residue until the visitor picks it up.
+ assert.equal(m.history.size,0);m.keep(world.pages[0]);m.keep(world.pages[0]);assert.equal(m.history.size,1);
+});
+test('a laid title stays until the water reaches it again, with no fixed lifetime',()=>{
+ const m=createShore(world,42);let longest=0,checked=0;const born=new Map(),last=new Map();
+ for(let t=0;t<=600;t+=.25){
+  m.tick(t,WRACK.desktopMax);
+  for(const w of m.words){
+   if(!born.has(w.key))born.set(w.key,t);last.set(w.key,t);
+   // Whatever is still lying there is not under water, and it is fully faded before it is covered.
+   const front=m.waves.sample(w.s,t).front;
+   assert.ok(front<w.n+WRACK.coverMargin);assert.ok(m.opacity(w,t)>=0&&m.opacity(w,t)<=1);
+   if(front>=w.n+WRACK.coverMargin-1e-4)assert.ok(m.opacity(w,t)<.05);
+   checked++;
+  }
+  assert.ok(m.words.length<=WRACK.desktopMax);
+ }
+ for(const [key,start] of born)longest=Math.max(longest,last.get(key)-start);
+ // Some titles outlast the 19 seconds they used to be given.
+ assert.ok(checked>0&&longest>19);
+ console.log('WRACK_MEASURE '+JSON.stringify({titles:born.size,longestSeconds:longest,medianSeconds:[...born].map(([k,v])=>last.get(k)-v).sort((a,b)=>a-b)[Math.floor(born.size/2)]}));
 });
 test('empty content never affects physical waves',()=>{
  const m=createShore({pages:[],byId:new Map()},12);assert.equal(m.add(0,3,true),null);

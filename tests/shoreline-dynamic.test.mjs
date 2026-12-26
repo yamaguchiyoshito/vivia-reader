@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {MEMORY_WAVES as D} from '../apps/reader/src/experiences/shoreline/design/memory-tokens.js';
 import {createWaveClock,travelDistance,propagationSpeed,pulseShape} from '../apps/reader/src/experiences/shoreline/model/waves.js';
 import {projectShore} from '../apps/reader/src/experiences/shoreline/model/geometry.js';
-import {createShore} from '../apps/reader/src/experiences/shoreline/model/shore.js';
+import {createShore,WRACK} from '../apps/reader/src/experiences/shoreline/model/shore.js';
 import {createShoreDrift} from '../apps/reader/src/experiences/shoreline/model/drift.js';
 const pages=Array.from({length:90},(_,i)=>({id:String(i),title:'word '+i}));
 const world={pages,byId:new Map(pages.map(p=>[p.id,p])),oldIds:new Set(),visited:new Set(),last:null};
@@ -68,8 +68,9 @@ test('independent encounter intervals and actual exposure remain stable',()=>{
   for(const w of m.words)if(!seen.has(w.key)){seen.add(w.key);count++;assert.ok(m.waves.sample(w.s,w.born).front<=w.n-.006+1e-6)}
  }
  const times=m.encounterTimes;
- assert.ok(times.length>=24&&times.length<=38);assert.ok(count>=5&&count<=times.length*2);
- for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]>=16-1e-9&&times[i]-times[i-1]<=24+1e-9);
+ const [low,high]=WRACK.intervalSeconds;
+ assert.ok(times.length>=Math.floor(590/high)&&times.length<=Math.ceil(600/low)+1);assert.ok(count>=5&&count<=times.length*2);
+ for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]>=low-1e-9&&times[i]-times[i-1]<=high+1e-9);
 });
 test('bottle retains identity through wet grounding and refloat',()=>{
  let refloat=0,ground=0;

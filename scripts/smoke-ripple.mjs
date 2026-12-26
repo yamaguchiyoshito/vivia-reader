@@ -53,9 +53,11 @@ try{
       if(a[i+k]!==z[i+k])restoreDiff++;
      }
     }
-    return {left:inspect(air,'left'),right:inspect(air,'right'),center:inspect(air,'center'),contained,leftDiff,rightDiff,restoreDiff,pointerEvents:getComputedStyle(air).pointerEvents};
+    return {dark:document.documentElement.dataset.appearance==='dark',wordsOnWater:visibleWords.every(n=>n.getBoundingClientRect().top>=rect.top+rect.height*.3),left:inspect(air,'left'),right:inspect(air,'right'),center:inspect(air,'center'),contained,leftDiff,rightDiff,restoreDiff,pointerEvents:getComputedStyle(air).pointerEvents};
    });
-   assert.ok(edgeCheck.left>0&&edgeCheck.right>0,JSON.stringify(edgeCheck));
+   // At night the pond is the lake at dawn: no painted bank, and sentences lie on the water, below the far shore.
+   if(edgeCheck.dark){assert.equal(edgeCheck.left+edgeCheck.right,0,JSON.stringify(edgeCheck));assert.ok(edgeCheck.wordsOnWater,JSON.stringify(edgeCheck))}
+   else assert.ok(edgeCheck.left>0&&edgeCheck.right>0,JSON.stringify(edgeCheck));
    assert.equal(edgeCheck.center,0,JSON.stringify(edgeCheck));
    assert.ok(edgeCheck.contained,JSON.stringify(edgeCheck));
    assert.ok(edgeCheck.leftDiff>0,JSON.stringify(edgeCheck));
