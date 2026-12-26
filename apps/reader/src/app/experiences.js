@@ -95,7 +95,7 @@ export const EXPERIENCES=freeze([
   }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata5'),strata,
+  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata6'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan1'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),

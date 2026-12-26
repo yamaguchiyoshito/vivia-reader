@@ -74,6 +74,7 @@ const css=`
 .strata-pin[aria-pressed=false]::before{content:'◇ '}
 /* The dashed thread runs the whole height of the gap, so a long silence is seen before its figure is read. */
 .strata-gap{display:flex;align-items:flex-start;padding-left:13px;gap:8px;margin:2px 0;line-height:1.3}
+.strata-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .strata-gap::before{content:'';align-self:stretch;border-left:1px dashed var(--vv-subtle)}
 .strata-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px;border-top:1px solid var(--vv-rule);padding:3px 6px}
 .strata-row:has([aria-pressed=true]){background:var(--vv-field);box-shadow:inset 3px 0 var(--vv-accent)}
@@ -277,7 +278,9 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
           seam.title='作成間隔 '+interval(gap);seam.setAttribute('role','img');seam.setAttribute('aria-label',seam.title);
           stack.append(seam);
         }else{
-          const space=make('div','strata-gap','作成間隔 '+interval(gap));
+          // The figure alone is shown; the words stay for assistive technology and the tooltip.
+          const space=make('div','strata-gap'),said=make('span','strata-said','作成間隔 ');
+          space.append(said,el('span',interval(gap)));space.title='作成間隔 '+interval(gap);
           space.style.minHeight=gapHeight(gap)+'px';stack.append(space);
         }
       }
