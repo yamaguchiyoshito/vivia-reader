@@ -264,8 +264,8 @@
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "./model.js?v=discovery1",
-        "publishedSpecifier": "./discovery-model.js?v=discovery1"
+        "sourceSpecifier": "./model.js?v=discovery2",
+        "publishedSpecifier": "./discovery-model.js?v=discovery2"
       }
     ],
     "apps/reader/src/experiences/wandering/index.js": [
@@ -632,8 +632,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden1-galaxy8-rain1-discovery1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden1-galaxy8-rain1-discovery1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden1-galaxy8-rain1-discovery2",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata7-zukan1-garden1-galaxy8-rain1-discovery2"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -676,8 +676,8 @@
         "publishedSpecifier": "./islands.js?v=vds020-r04d2b2-diurnal1"
       },
       {
-        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery1",
-        "publishedSpecifier": "./discovery.js?v=discovery1"
+        "sourceSpecifier": "../experiences/discovery/index.js?v=discovery2",
+        "publishedSpecifier": "./discovery.js?v=discovery2"
       },
       {
         "sourceSpecifier": "../data/relations.js?v=r04d2b2",

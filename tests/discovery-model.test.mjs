@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ARRIVAL,FRAGMENT_CHARS,HISTORY_LIMIT,PHRASE_LIMIT,arrival,collisionPrompt,drawPair,fragment,restoreHistory,stepHistory,titlePhrases,titleSimilarity,unjoined}
+import {ARRIVAL,PARTING_MS,FRAGMENT_CHARS,HISTORY_LIMIT,PHRASE_LIMIT,arrival,collisionPrompt,drawPair,fragment,restoreHistory,stepHistory,titlePhrases,titleSimilarity,unjoined}
   from '../apps/reader/src/experiences/discovery/model.js';
 
 const page=(id,title,links=[])=>({id,title,links});
@@ -74,8 +74,17 @@ test('the first pair takes its time, later pairs do not, and reduced motion star
   assert.ok(ARRIVAL.first.settleMs>ARRIVAL.later.settleMs);
   assert.ok(ARRIVAL.first.wordDelayMs>=ARRIVAL.first.settleMs);assert.ok(ARRIVAL.later.wordDelayMs>=ARRIVAL.later.settleMs);
   assert.equal(arrival('first',false),ARRIVAL.first);assert.equal(arrival('later',false),ARRIVAL.later);
-  assert.deepEqual(arrival('first',true),{settleMs:0,wordDelayMs:0});
+  assert.deepEqual(arrival('first',true),{settleMs:0,wordDelayMs:0});assert.deepEqual(arrival('still',true),{settleMs:0,wordDelayMs:0});
   assert.deepEqual(arrival('still',false),{settleMs:0,wordDelayMs:0});assert.deepEqual(arrival('unknown',false),{settleMs:0,wordDelayMs:0});
+});
+test('a pair met before returns sooner and from nearer, and parting is shorter than any approach',()=>{
+  assert.equal(arrival('again',false),ARRIVAL.again);assert.equal(ARRIVAL.again.near,true);assert.ok(!ARRIVAL.later.near);
+  assert.ok(ARRIVAL.again.settleMs<ARRIVAL.later.settleMs);assert.ok(ARRIVAL.again.wordDelayMs<ARRIVAL.later.wordDelayMs);
+  assert.ok(PARTING_MS<ARRIVAL.again.settleMs);
+});
+test('reduced motion changes pairs with a fade and without movement',()=>{
+  for(const kind of ['later','again','fade']){const pace=arrival(kind,true);assert.equal(pace.settleMs,0);assert.ok(pace.fadeMs>0&&pace.fadeMs<=200);}
+  assert.equal(arrival('still',true).fadeMs,undefined);assert.equal(arrival('first',true).fadeMs,undefined);
 });
 test('the copied text asks for a collision in both directions, not for a bridge',()=>{
   const text=collisionPrompt({title:'A題',url:'https://example.test/a',body:'Aの抜粋'},{title:'B題',url:'https://example.test/b',body:''});

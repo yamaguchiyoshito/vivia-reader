@@ -1,23 +1,28 @@
 import {el, frame, iconButton, readState, routeArticlePreview, saveState} from '../../data/relations.js?v=r04d2b2';
 import {routeExcerpt, sourceURL as url} from '../../data/articles.js?v=r04c1';
-import {arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js?v=discovery1';
+import {PARTING_MS, arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js?v=discovery2';
 
 // The screen stops just before the collision: two titles approach, stop short, and leave the space
 // between them open. Pressing that space copies the text that starts the collision elsewhere.
 const discoveryCss=`
   .discovery{box-sizing:border-box;width:100%;margin:0 auto;padding:10px var(--vv-padding) 18px;background:var(--vv-paper);color:var(--vv-ink)}
   .discovery [hidden]{display:none!important}
-  .discovery-stage{--approach:30px;--settle:0ms;--word-delay:0ms;display:grid;grid-template-rows:auto auto auto;align-content:center;box-sizing:border-box;max-width:56rem;min-height:clamp(340px,calc(100svh - 330px),520px);margin:0 auto;padding:26px 0 8px}
+  .discovery-stage{--reach:30px;--approach:var(--reach);--part:calc(var(--reach)*.5);--leave:0ms;--settle:0ms;--word-delay:0ms;display:grid;grid-template-rows:1fr auto 1fr;box-sizing:border-box;max-width:56rem;min-height:clamp(340px,calc(100svh - 330px),520px);margin:0 auto;padding:26px 0 8px}
   .discovery-page{min-width:0;max-width:64%;transition:transform var(--settle) cubic-bezier(.16,1,.3,1),opacity calc(var(--settle)*.4) ease-out}
-  .discovery-peer{justify-self:end;text-align:right}
+  .discovery-seed{align-self:end}
+  .discovery-peer{align-self:start;justify-self:end;text-align:right}
   .discovery-far .discovery-page{opacity:0;transform:translate(calc(var(--approach)*-1),calc(var(--approach)*-.35))}
   .discovery-far .discovery-peer{transform:translate(var(--approach),calc(var(--approach)*.35))}
+  .discovery-placing .discovery-page{transition:none}
+  .discovery-leaving .discovery-page{opacity:0;transform:translate(calc(var(--part)*-1),calc(var(--part)*-.35));transition:transform var(--leave) cubic-bezier(.4,0,1,1),opacity var(--leave) ease-in}
+  .discovery-leaving .discovery-peer{transform:translate(var(--part),calc(var(--part)*.35))}
+  .discovery-stage.discovery-leaving .discovery-gap .discovery-word{opacity:0;transition:opacity calc(var(--leave)*.6) ease-in}
   .discovery h3{margin:0;font:600 clamp(23px,2.7vw,34px)/1.5 var(--vv-serif);word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
   .discovery h3 a{color:var(--vv-ink);text-decoration:none}
   .discovery h3 a:hover{text-decoration:underline;text-decoration-color:var(--vv-rule);text-underline-offset:.2em}
-  .discovery-copy{max-width:30em;margin:10px 0 0;font:14px/1.85 var(--vv-sans);color:var(--vv-subtle)}
+  .discovery-copy{max-width:30em;margin:10px 0 0;font:14px/1.85 var(--vv-sans);color:var(--vv-subtle);min-height:1.85em;transition:opacity .5s ease-out}
+  .discovery-copy:empty{opacity:0}
   .discovery-peer .discovery-copy{margin-left:auto}
-  .discovery-copy:empty{display:none}
   .discovery .discovery-gap{display:grid;place-items:center;box-sizing:border-box;width:100%;min-height:96px;margin:6px 0;padding:0 12px;border:0;border-radius:var(--vds-interface-radius-panel,16px);background:transparent;color:var(--vv-accent);font:13px/1.6 var(--vv-sans);text-align:center;cursor:pointer;transition:background-color .3s}
   .discovery .discovery-gap:disabled{cursor:default}
   .discovery .discovery-gap:hover:enabled,.discovery .discovery-gap:focus-visible{background:var(--vv-field)}
@@ -33,8 +38,8 @@ const discoveryCss=`
   .discovery-manual p{margin:0 0 6px;font:13px/1.6 var(--vv-sans);color:var(--vv-subtle)}
   .discovery-manual textarea{box-sizing:border-box;width:100%;min-height:9em;padding:8px;font:14px/1.6 var(--vv-sans)}
   .discovery-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  @media(max-width:700px){.discovery-stage{--approach:16px;min-height:clamp(380px,calc(100svh - 300px),560px);padding-top:18px}.discovery-page{max-width:92%}.discovery-copy{font-size:13px}.discovery .discovery-gap{min-height:80px}}
-  @media(prefers-reduced-motion:reduce){.discovery-page,.discovery-word,.discovery .discovery-gap{transition:none!important}}
+  @media(max-width:700px){.discovery-stage{--reach:16px;min-height:clamp(380px,calc(100svh - 300px),560px);padding-top:18px}.discovery-page{max-width:92%}.discovery-copy{font-size:13px;min-height:3.7em}.discovery .discovery-gap{min-height:80px}}
+  @media(prefers-reduced-motion:reduce){.discovery-word,.discovery .discovery-gap,.discovery-copy{transition:none!important}.discovery-page{transform:none!important;transition:opacity var(--leave) linear!important}}
 `;
 const copyName='この二つをぶつける。ChatGPT用の文をコピーします';
 function discoveryView(model,saved,remember,signal,lifecycle){
@@ -50,7 +55,7 @@ function discoveryView(model,saved,remember,signal,lifecycle){
 
   const stage=el('div');stage.className='discovery-stage';
   const preview=routeArticlePreview(wrapper,model.readArticle,'discovery-preview',lifecycle);
-  const articles=new Map();let disposed=false,version=0,readyPrompt='';
+  const articles=new Map();let disposed=false,version=0,readyPrompt='',leaving=null;
   const activeSignal=()=>lifecycle?.activationSignal??signal;
   function readArticle(page){
     const workSignal=activeSignal();
@@ -95,10 +100,12 @@ function discoveryView(model,saved,remember,signal,lifecycle){
   function settle(kind){
     const pace=arrival(kind,Boolean(reduce?.matches));
     stage.style.setProperty('--settle',pace.settleMs+'ms');stage.style.setProperty('--word-delay',pace.wordDelayMs+'ms');
-    if(!pace.settleMs){stage.classList.remove('discovery-far');return;}
-    stage.classList.add('discovery-far');
-    // Two frames: the far position has to be painted before the approach starts.
-    view.requestAnimationFrame(()=>view.requestAnimationFrame(()=>{if(!disposed)stage.classList.remove('discovery-far');}));
+    stage.style.setProperty('--approach',pace.near?'var(--part)':'var(--reach)');
+    stage.classList.remove('discovery-leaving');
+    if(!pace.settleMs&&!pace.fadeMs){stage.classList.remove('discovery-far');return;}
+    // Placed far without a transition, so the approach starts from the far position.
+    stage.classList.add('discovery-far','discovery-placing');void stage.offsetWidth;
+    stage.classList.remove('discovery-far','discovery-placing');
   }
   function show(kind){
     preview.close();const current=++version,[a,b]=history.pairs[history.at].map(id=>byId.get(id));
@@ -118,7 +125,15 @@ function discoveryView(model,saved,remember,signal,lifecycle){
   function move(step){
     const next=stepHistory(history,step,draw);
     if(next===history)return;
-    history=next;show('later');
+    history=next;
+    const pace=arrival(step<0?'again':'later',Boolean(reduce?.matches)),kind=pace.fadeMs?'fade':step<0?'again':'later';
+    if(leaving){leaving.kind=kind;return;}
+    // The pair on screen parts without having met. Presses during the parting only change what arrives.
+    preview.close();version++;gap.disabled=true;
+    const partingMs=pace.fadeMs||PARTING_MS;
+    stage.style.setProperty('--leave',partingMs+'ms');stage.classList.add('discovery-leaving');
+    leaving={kind};
+    leaving.timer=view.setTimeout(()=>{const k=leaving.kind;leaving=null;if(!disposed)show(k);},partingMs);
   }
   gap.addEventListener('click',async()=>{
     if(!readyPrompt)return;
@@ -142,6 +157,8 @@ function discoveryView(model,saved,remember,signal,lifecycle){
     activated=true;
     workSignal.addEventListener('abort',()=>{
       version++;preview.close();
+      // Leaving the tab while a pair parts: the next pair is found at rest on return.
+      if(leaving){view.clearTimeout(leaving.timer);leaving=null;stage.classList.remove('discovery-leaving');}
       for(const [id,record] of articles)if(!record.done)articles.delete(id);
     },{once:true});
   });
