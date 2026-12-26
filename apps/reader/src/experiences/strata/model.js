@@ -85,52 +85,65 @@ export function linkIndex(records){
   }
   return out;
 }
-export function textureModel(pages,lookup,links){
-  const grains=[],lines=[],targets=new Map();let run=[];
-  const flush=()=>{if(run.length>=3)for(const i of run)lines.push(i);run=[]};
-  for(let i=0;i<pages.length;i++){
-    const p=pages[i],f=lookup(p);
-    if(f?.image)grains.push(i);
-    if(f?.short)run.push(i);else flush();
-    for(const to of links?.get(p.id)||[]){if(!targets.has(to))targets.set(to,[]);targets.get(to).push(i)}
-  }
-  flush();return {grains,lines,targets};
-}
-export function traceIndex(records,pages,owners){
-  const links=linkIndex(records),byTarget=new Map();
-  for(let i=pages.length-1;i>=0;i--){
-    const p=pages[i];
+// What later writing stands on. A page is cited once for each later layer that links to it, however many
+// pages of that layer do; a layer's count is the sum over its pages. Links inside one layer and links
+// from an older layer to a newer page (a later edit) are not counted.
+export function standing(records,pages,owners,limit=5){
+  const links=linkIndex(records),byId=new Map(pages.map(p=>[p.id,p])),cites=new Map();
+  for(const p of pages){
+    const from=owners.get(p)[90];
     for(const id of links.get(p.id)||[]){
-      if(!byTarget.has(id))byTarget.set(id,{sources:[],beds:new Set()});
-      const hit=byTarget.get(id);hit.sources.push(p);hit.beds.add(owners.get(p)[90]);
+      const target=byId.get(id);if(!target)continue;
+      if(from.index>owners.get(target)[90].index){if(!cites.has(target))cites.set(target,new Set());cites.get(target).add(from)}
     }
   }
-  return {links,byTarget};
+  const cited=new Map();let total=0;
+  for(const [page,layers] of cites){const g=owners.get(page)[90];cited.set(g,(cited.get(g)||0)+layers.size);total+=layers.size}
+  const max=Math.max(0,...cited.values());
+  // Returning thoughts: used again by at least two later layers; most layers first, then oldest.
+  const returning=[...cites].filter(([,layers])=>layers.size>=2)
+    .sort(([a,x],[b,y])=>y.size-x.size||a.created-b.created||a.title.localeCompare(b.title,'ja')).slice(0,limit)
+    .map(([page,layers])=>({page,layers:[...layers].sort((x,y)=>x.index-y.index)}));
+  return {cited,max,total,citedPages:cites.size,returning,weight:g=>max?Math.log1p(cited.get(g)||0)/Math.log1p(max):0};
 }
-export function createTitlePicker(random=Math.random){
-  const usedBeds=new Set(),usedPages=new WeakMap();let previousBed=null,previousPage=null;
-  const take=(all,used,previous)=>{
-    let fresh=all.filter(x=>!used.has(x));if(!fresh.length){used.clear();fresh=all}
-    if(fresh.length>1&&fresh.includes(previous))fresh=fresh.filter(x=>x!==previous);
-    const x=fresh[Math.floor(random()*fresh.length)];used.add(x);return x;
-  };
-  return options=>{
-    if(!options.size)return null;
-    const g=take([...options.keys()],usedBeds,previousBed);
-    if(!usedPages.has(g))usedPages.set(g,new Set());
-    const p=take(options.get(g),usedPages.get(g),previousPage);
-    previousBed=g;previousPage=p;return [g,p];
-  };
+// A layer has a word only when its titles keep saying it: at least three titles and 15% of the layer, and
+// at least 40% of all the titles that say it are here. This is a repeated word, not a judgement of theme.
+function titleWords(title){
+  const out=new Set(),text=String(title??'').normalize('NFKC');
+  for(const run of text.match(/\p{Script=Han}+/gu)||[])for(let n=2;n<=Math.min(6,run.length);n++)for(let i=0;i+n<=run.length;i++)out.add(run.slice(i,i+n));
+  for(const run of text.match(/[\p{Script=Katakana}ー]{3,}/gu)||[])out.add(run);
+  for(const run of text.match(/[A-Za-z]{3,}/g)||[])out.add(run.toLowerCase());
+  return out;
 }
+export function layerWords(layers,pages){
+  const words=new Map(pages.map(p=>[p,titleWords(p.title)])),all=new Map(),out=new Map();
+  for(const set of words.values())for(const w of set)all.set(w,(all.get(w)||0)+1);
+  for(const g of layers){
+    const here=new Map();for(const p of g.pages)for(const w of words.get(p))here.set(w,(here.get(w)||0)+1);
+    let best=null;
+    for(const [word,count] of here){
+      if(count<3||count/g.pages.length<.15||count/all.get(word)<.4)continue;
+      const score=count*count/all.get(word)*(1+word.length*.15);
+      if(!best||score>best.score||score===best.score&&word<best.word)best={word,count,score};
+    }
+    if(best)out.set(g,{word:best.word,count:best.count});
+  }
+  return out;
+}
+// Seam between two layers of the section, in px.
+export const SEAM=2;
 export const stratumDepth=(count,i)=>(count-i-.5)/count;
-export const MINERALS=Object.freeze(['#809886','#b29d75','#849ba0']);
 // This is a display scale, not an additional temporal partition.
-export function sectionHeight(count){return 22+9*Math.sqrt(Math.max(1,count))}
-export function seamStrength(seconds){
-  const ratio=Math.max(1,seconds/5400);
-  return .14+.80*(1-Math.pow(ratio,-1/2.7));
+// The section is fitted to the height it is given, so that いま and はじまり are seen together: a layer is
+// `fit · (3 + 2.6·√pages)` px and a seam `fit · SEAM`, where fit is at most 1 and at least a floor that
+// keeps a one-page layer visible.
+export const SECTION_FIT=Object.freeze({min:.3,max:1});
+export function sectionHeight(count,fit=1){return fit*(3+2.6*Math.sqrt(Math.max(1,count)))}
+export function sectionFit(room,counts,seam=SEAM){
+  const full=counts.reduce((sum,n)=>sum+sectionHeight(n),0)+seam*Math.max(0,counts.length-1);
+  if(!(room>0)||!full)return SECTION_FIT.max;
+  return Math.min(SECTION_FIT.max,Math.max(SECTION_FIT.min,room/full));
 }
-// A new layer starts when the gap to the previous page reaches 90 minutes (or 15 at the fine scale).
 export function groupStrata(input){
   const pages=input.filter(p=>Number.isFinite(p.created)&&p.created>0)
     .sort((a,b)=>a.created-b.created||a.title.localeCompare(b.title,'ja'));
@@ -142,7 +155,7 @@ export function groupStrata(input){
       owner[m]=layers.at(-1);owner[m].pages.push(p);
     }
     if(gap>=900){
-      const band={color:MINERALS[owner[90].index%3],pages:owner[15].pages};
+      const band={pages:owner[15].pages};
       owner[90].bands.push(band);owner[15].bands.push(band);
     }
     owner[SECTION]=owner[90];owners.set(p,owner);
@@ -156,6 +169,9 @@ export function anchorPlan(delta,room){
   const shift=Math.round(delta);
   return {before:Math.max(0,-shift),after:Math.max(0,shift-room),scroll:Math.max(0,shift),fraction:shift-delta};
 }
+
+// The tone of a layer: percent of the rule colour in paper.
+export const layerTone=weight=>4+54*Math.max(0,Math.min(1,weight));
 
 // Published facts index: {schemaVersion, facts:{id:[updated, image 0|1, short 0|1]}}.
 export const STRATA_VERSION=1;

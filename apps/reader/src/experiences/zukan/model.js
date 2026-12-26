@@ -1,6 +1,6 @@
 // 図鑑 (zukan): every shelf page as a card. Ported from the vivia. project user script
 // (the 図鑑 tab: card grid, grid controls, sort order). Pure and safe to import from Node.
-import {linkIndex} from '../strata/model.js?v=strata1';
+import {linkIndex} from '../strata/model.js?v=strata2';
 
 export const FIGURES_VERSION=1;
 // An image is published only as an https URL, without credentials, on a host the project's
