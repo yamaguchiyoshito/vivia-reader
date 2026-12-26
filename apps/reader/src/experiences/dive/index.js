@@ -1,6 +1,6 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede} from './model.js?v=dive1';
+import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt} from './model.js?v=dive1';
 import {createWater,createFlatWater} from './water.js?v=dive1';
 
 const styles=`
@@ -51,7 +51,7 @@ export function mountDive(panel,library,signal,lifecycle){
   lake.dataset.diveWater=water.mode;if(water.reason)lake.dataset.diveReason=water.reason;
   let W=0,H=0,dpr=1,narrow=false,Y0=0,X0=0,serif='serif',tanV=1;
   let state='surface',clock=0,T=0,fall=0,plungeAt=-99,last=null,raf=0,visible=false,active=false,quality=0,every=1,frameNo=0,slow=[],seen=new Set();
-  let started=false,soft=null,softCtx=null,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
+  let started=false,weedDt=0,soft=null,softCtx=null,article=null,groups=[],group=0,groupAt=0,cursor=0,taken=0,chars=[],words=[],sents=[],bubbles=[],vortices=[],fore=[],pops=[],lastPop=0,ribbons=null,drag=null,sprites=[];
   const inkMemo=new Map();let inkMax=0;
   function scratch(w,h){if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c}
   function inkRaw(ch,font){const o=scratch(28,28),c=o.getContext('2d',{willReadFrequently:true});c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,14,14);const d=c.getImageData(0,0,28,28).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i];return s}
@@ -193,32 +193,50 @@ export function mountDive(panel,library,signal,lifecycle){
     const sp=sprites.find(s=>s.p>=b.sz)??sprites.at(-1),d=sp.o.width*(b.sz/sp.p)/2,fl=clamp((b.sz-3)/12)*.3,q=fl*.5*Math.sin(T*11+b.wob);
     ctx.globalAlpha=.9;ctx.rotate(.25*Math.sin(T*(9-b.sz*.35)+b.wob));ctx.scale(1+fl+q,1-fl*.6-q);ctx.drawImage(sp.o,-d/2,-d/2,d,d);
   }
-  // waterweed: thin strands that fork, rooted below the frame and close to the eye. They are soft shadows;
-  // the one colour outside the green family shows only on the stretch a shaft of light is crossing.
-  function weeds(depth){
-    const q=1/3,top=H*.36,sw=Math.ceil(W*q),sh=Math.ceil((H-top)*q);
-    if(!ribbons){ribbons=[];const r=mulberry(31);for(const side of[0,1])for(let i=0,n=narrow?5:8;i<n;i++){const g=r(),len=H*(narrow?.24:.34)*(.4+r());
-      ribbons.push({x:side?W*(1.03-.15*g*g):W*(-.03+.15*g*g),len,w:1.4+3.2*r()*r(),lean:(side?-1:1)*(.06+.34*r())+(r()-.5)*.3,p:r()*6.28,p2:r()*6.28,z:.4+r()*1.2,
-        forks:Array.from({length:r()<.7?1+(r()<.4?1:0):0},()=>({at:.25+.45*r(),len:len*(.3+.35*r()),turn:(r()-.5)*1.1,p:r()*6.28,p2:r()*6.28}))})}}
+  // waterweed: tufts of tape grass at the edges of sight, close to the eye, so only part of each is seen.
+  // The leaves are thin enough to let light through: dark against the dark, green where the light stands behind them.
+  function growWeeds(){
+    const r=mulberry(31),tuft=o=>createTuft(r,o);
+    ribbons=narrow?[...tuft({x:W*.0,y:H+50,leaves:6,length:H*.56,width:13,spread:.4,lean:-.12,layer:0}),...tuft({x:W*1.0,y:H+24,leaves:5,length:H*.42,width:7,spread:.4,lean:.1,layer:1})]
+      :[...tuft({x:W*.06,y:H+70,leaves:9,length:H*.95,width:19,spread:.5,lean:-.06,layer:0}),...tuft({x:W*.13,y:H+40,leaves:5,length:H*.5,width:9,spread:.45,lean:.04,layer:1}),
+        ...tuft({x:W*.93,y:H+36,leaves:8,length:H*.66,width:10,spread:.5,lean:.06,layer:1}),...tuft({x:W*.8,y:H+8,leaves:6,length:H*.26,width:4,spread:.5,lean:0,layer:2})];
+    for(let i=0;i<200;i++)for(const b of ribbons)stepBlade(b,still,1/60); // let them find how they stand in quiet water
+  }
+  const still=(x,y,out)=>{out[0]=0;out[1]=0;return out};
+  function flowAt(x,y,out){
+    if(state==='under'){velocityAt(vortices,x,y,T,Y0,out);out[0]*=.6;out[1]*=.6}else{out[0]=0;out[1]=0}
+    out[0]+=swellAt(x,clock,W,(H-y)/H);return out;
+  }
+  function weeds(depth,dt){
+    if(!ribbons)growWeeds();
+    if(dt>0)for(const b of ribbons)stepBlade(b,flowAt,dt);
+    const q=1/3,top=H*.05,sw=Math.ceil(W*q),sh=Math.ceil((H-top)*q);
     if(!soft||soft.width!==sw||soft.height!==sh){soft=scratch(sw,sh);softCtx=soft.getContext('2d')}
-    const c=softCtx,t=state==='still'?0:clock,N=14;c.setTransform(q,0,0,q,0,-top*q);c.clearRect(0,top,W,H-top);c.lineCap='round';
-    const strand=(x,y,len,lean,turn,p,p2,w,z,forks)=>{
-      for(let i=0;i<N;i++){const s=i/N,ang=turn+lean*(.4+s)+.55*s*Math.sin(t*.45+p+s*2.3)+.14*s*Math.sin(t*1.05+p2+s*5.1),nx=x+Math.sin(ang)*len/N,ny=y-Math.cos(ang)*len/N;
-        c.lineWidth=w*(1-.72*s)+.5;c.strokeStyle='rgba(5,12,10,'+(.86-.4*s)+')';c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();
-        if(state!=='still'&&ny<H){const lit=smooth((focusAt(waves,(nx-W/2)/W*4,z+s*.3,Math.max(depth-.5-(H-ny)/500,.1),clock)-1.45)/1.6);
-          if(lit>.04){c.strokeStyle='rgba(124,120,172,'+(lit*.5).toFixed(3)+')';c.stroke()}}
-        for(const f of forks)if(f.at>=s&&f.at<s+1/N)strand(nx,ny,f.len,lean,ang-lean*(.4+s)+f.turn,f.p,f.p2,c.lineWidth*.8,z,[]);
-        x=nx;y=ny}};
-    for(const k of ribbons)strand(k.x,H+14,k.len,k.lean,0,k.p,k.p2,k.w,k.z,k.forks);
+    softCtx.setTransform(q,0,0,q,0,-top*q);softCtx.clearRect(0,top,W,H-top);
+    const lit=state!=='still',n=ribbons[0].th.length;
+    for(const b of ribbons){
+      const c=b.layer?ctx:softCtx,far=b.layer===2?.5:1;let px=0,py=0,pw=0;
+      for(let i=0;i<=n;i++){
+        const s=i/n,j=Math.min(i,n-1),face=faceAt(b,s,clock),half=(b.w*(1-.35*s*s)*Math.abs(face)+.7)/2,nx=Math.cos(b.th[j]),ny=Math.sin(b.th[j]),x=b.xs[i],y=b.ys[i];
+        if(i&&y<H+4){
+          // light through the leaf: more of it the nearer the leaf stands to the light above, and where the surface gathers it
+          const glow=(.45+.55*smooth((H-y)/(H*.7)))*(face>0?1:.5),gather=lit?smooth((focusAt(waves,(x-W/2)/W*4,.5+b.layer*.5,Math.max(depth-.4-(H-y)/500,.1),clock)-1.3)/1.8):0,k=clamp(glow*.8+gather*.5);
+          c.fillStyle='rgba('+(lerp(4,104,k)+gather*34|0)+','+(lerp(11,146,k)+gather*8|0)+','+(lerp(9,106,k)+gather*52|0)+','+((.94-.3*k)*far).toFixed(3)+')';
+          c.beginPath();c.moveTo(px-pnx*pw,py-pny*pw);c.lineTo(x-nx*half,y-ny*half);c.lineTo(x+nx*half,y+ny*half);c.lineTo(px+pnx*pw,py+pny*pw);c.closePath();c.fill();
+        }
+        px=x;py=y;pw=half;pnx=nx;pny=ny;
+      }
+    }
     ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(soft,0,top,W,H-top);
   }
+  let pnx=0,pny=0;
   function paint(){
     if(!W)return;
     if(frameNo++%every===0||state!=='under')waterFrame();
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
     if(state==='surface'||state==='falling')return;
     const t=state==='still'?30:T,zenY=H*zenithAt(t);
-    weeds(depthAt(t));
+    weeds(depthAt(t),weedDt);weedDt=0;
     if(state==='still')return;
     ctx.fillStyle='#eef7f0';
     for(const b of bubbles){if(!b.live||b.dead)continue;ctx.save();ctx.translate(b.x,b.y);drawBubble(b);ctx.restore()}
@@ -245,13 +263,13 @@ export function mountDive(panel,library,signal,lifecycle){
   }
   function frame(now){
     raf=0;if(!canRun())return;
-    const dt=last===null?0:Math.min(.05,(now-last)/1000);if(last!==null)tune(now-last);last=now;clock+=dt;
+    const dt=last===null?0:Math.min(.05,(now-last)/1000);if(last!==null)tune(now-last);last=now;clock+=dt;weedDt+=dt;
     if(state==='falling'){fall+=dt;if(fall>=.3)enter()}
     else if(state==='under'){const target=T+dt;while(T+S.step<=target+1e-9)step(S.step)}
     paint();lake.dataset.diveTime=clock.toFixed(2);raf=frames.request(frame);
   }
   // The smoke test and review films step the same clock by hand, so that slow machines show the same dive.
-  host.advance=seconds=>{for(let left=seconds;left>1e-9;left-=1/30){const dt=Math.min(1/30,left);clock+=dt;
+  host.advance=seconds=>{for(let left=seconds;left>1e-9;left-=1/30){const dt=Math.min(1/30,left);clock+=dt;weedDt+=dt;
     if(state==='falling'){fall+=dt;if(fall>=.3)enter()}else if(state==='under'){const target=T+dt;while(T+S.step<=target+1e-9)step(S.step)}}
     frameNo=0;paint();lake.dataset.diveTime=clock.toFixed(2)};
   function canRun(){return active&&!signal.aborted&&lifecycle?.active!==false&&visible&&!panel.hidden&&!document.hidden&&!reduce.matches&&state!=='still'}

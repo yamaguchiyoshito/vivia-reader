@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DIVE_SPEC as S,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,
-  depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,relativeLuminance,contrastRatio,WAVE_COUNT} from '../apps/reader/src/experiences/dive/model.js';
+  depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,relativeLuminance,contrastRatio,WAVE_COUNT,WEED,createTuft,stepBlade,swellAt,faceAt} from '../apps/reader/src/experiences/dive/model.js';
 
 const library={pages:[{id:'a',title:'深い'},{id:'b',title:'浅い'}],seeds:[
   ...[5,1,3,2,4,6,7].map(line=>({articleId:'a',text:'文'+line,line})),{articleId:'a',text:'文3',line:9},
@@ -65,4 +65,23 @@ test('what has not let go stays where it is read; what rises grows smaller and n
 test('contrast follows WCAG',()=>{
   assert.ok(Math.abs(contrastRatio(relativeLuminance(255,255,255),relativeLuminance(0,0,0))-21)<1e-9);
   assert.ok(contrastRatio(relativeLuminance(246,249,243),relativeLuminance(40,70,58))>4.5);
+});
+test('a leaf stands in quiet water, leans with a push from root to tip, and comes back',()=>{
+  const [blade]=createTuft(mulberry(3),{x:100,y:900,leaves:1,length:700,width:12,spread:.5}),quiet=(x,y,o)=>{o[0]=0;o[1]=0;return o},push=(x,y,o)=>{o[0]=40;o[1]=0;return o};
+  for(let i=0;i<300;i++)stepBlade(blade,quiet,1/60);
+  assert.ok(Math.abs(blade.th.at(-1))<.05,'air in the leaf holds it up');assert.ok(Math.abs(blade.xs[0]-blade.x)<1e-3);assert.equal(blade.ys[0],900);
+  for(let i=0;i<60;i++)stepBlade(blade,push,1/60);
+  const early=[...blade.th];for(let i=0;i<300;i++)stepBlade(blade,push,1/60);
+  assert.ok(blade.th.at(-1)>early.at(-1)&&blade.th.at(-1)>.25&&blade.th.at(-1)<1.2);assert.ok(blade.xs.at(-1)>blade.x);
+  for(let i=0;i<600;i++)stepBlade(blade,quiet,1/60);assert.ok(Math.abs(blade.th.at(-1))<.05);
+  const wild=(x,y,o)=>{o[0]=900*Math.sin(y*.05);o[1]=-600;return o};for(let i=0;i<200;i++)stepBlade(blade,wild,.05);
+  assert.ok([...blade.th].every(Number.isFinite));
+});
+test('the lake pushes neighbours one after another, harder away from the bed, and a leaf shows both faces',()=>{
+  const at=(x,t)=>swellAt(x,t,1000,.5),lag=WEED.swell.period/8;
+  assert.notEqual(Math.sign(at(0,1)),Math.sign(at(0,1+WEED.swell.period/2)));
+  assert.ok(Math.abs(swellAt(100,1,1000,1))>Math.abs(swellAt(100,1,1000,0)));
+  assert.notEqual(at(0,1),at(300,1));assert.ok(Number.isFinite(at(300,1+lag)));
+  const [blade]=createTuft(mulberry(5),{x:0,y:0,leaves:1,length:400,width:10,spread:.2}),faces=Array.from({length:40},(_,i)=>faceAt(blade,i/40,0));
+  assert.ok(faces.every(f=>f>=-1&&f<=1));assert.ok(Math.max(...faces)-Math.min(...faces)>.5);
 });

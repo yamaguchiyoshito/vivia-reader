@@ -137,3 +137,53 @@ export function relativeLuminance(r,g,b){
   return .2126*f(r)+.7152*f(g)+.0722*f(b);
 }
 export function contrastRatio(a,b){const hi=Math.max(a,b),lo=Math.min(a,b);return(hi+.05)/(lo+.05)}
+
+// --- waterweed: tape grass (セキショウモ). Ribbon leaves rise in a tuft from one root; air in the leaf holds them up,
+// the water pushes them over, and they come back. Angles are from the vertical, positive to the right; y grows downward.
+export const WEED=Object.freeze({joints:16,buoyancy:66,stiffness:26000,lagSegments:1.5,gain:3,substep:1/120,twistFlow:.006,
+  swell:Object.freeze({speed:30,period:5.6,lengths:1.5,second:.45,shear:1,lag:1.1})});
+export function createTuft(random,{x,y,leaves,length,width,spread,lean=0,layer=0}){
+  const out=[];
+  for(let i=0;i<leaves;i++){
+    const n=WEED.joints,len=length*(.55+.45*random()),rest=lean+(random()+random()-1)*spread;
+    out.push({x:x+(random()-.5)*width*3,y,seg:len/n,rest,th:new Float32Array(n).fill(rest),xs:new Float32Array(n+1),ys:new Float32Array(n+1),
+      w:width*(.75+.5*random()),twist:random()*6.283,turns:.25+.8*random(),drift:.1+.2*random(),layer,flow:0});
+  }
+  return out;
+}
+export function tracePoints(blade){
+  let x=blade.x,y=blade.y;blade.xs[0]=x;blade.ys[0]=y;
+  for(let i=0;i<blade.th.length;i++){x+=Math.sin(blade.th[i])*blade.seg;y-=Math.cos(blade.th[i])*blade.seg;blade.xs[i+1]=x;blade.ys[i+1]=y}
+  return blade;
+}
+// One blade in the water for dt seconds. flow(x,y,out) gives the water's velocity in px/s.
+// Only the push across the blade counts: a ribbon lying along the flow lets it pass.
+export function stepBlade(blade,flow,dt,W=WEED){
+  const n=blade.th.length,fx=new Float32Array(n),fy=new Float32Array(n),u=[0,0,0];
+  for(let left=dt;left>1e-9;left-=W.substep){
+    const h=Math.min(W.substep,left);tracePoints(blade);let speed=0;
+    for(let j=0;j<n;j++){
+      const mx=(blade.xs[j]+blade.xs[j+1])/2,my=(blade.ys[j]+blade.ys[j+1])/2,nx=Math.cos(blade.th[j]),ny=Math.sin(blade.th[j]);
+      flow(mx,my,u);const push=u[0]*nx+u[1]*ny;speed+=Math.abs(push);
+      fx[j]=push*nx;fy[j]=push*ny-W.buoyancy;
+    }
+    blade.flow+=(speed/n-blade.flow)*Math.min(1,h*2);
+    let tx=0,ty=0,moment=0; // forces and their moment about the origin, summed from the tip inward
+    for(let i=n-1;i>=0;i--){
+      const mx=(blade.xs[i]+blade.xs[i+1])/2,my=(blade.ys[i]+blade.ys[i+1])/2;
+      tx+=fx[i];ty+=fy[i];moment+=mx*fy[i]-my*fx[i];
+      const torque=moment-(blade.xs[i]*ty-blade.ys[i]*tx),before=i?blade.th[i-1]:blade.rest,after=i<n-1?blade.th[i+1]:blade.th[i];
+      const reach=(n-i+W.lagSegments)*blade.seg,rate=(torque*blade.seg+W.stiffness*(after-2*blade.th[i]+before))/(reach*reach*reach/3)*W.gain;
+      blade.th[i]=clamp(blade.th[i]+clamp(rate*h,-.2,.2),-2.6,2.6);
+    }
+  }
+  return tracePoints(blade);
+}
+// The slow push of the lake itself: a bending that travels through the patch, so neighbours lean one after another.
+// Near the bed the water is slowed, so the push grows with height and reaches the tips a little later than the roots.
+export function swellAt(x,t,width,height=0,W=WEED.swell){
+  const k=2*Math.PI/(width*W.lengths),om=2*Math.PI/W.period,h=clamp(height);
+  return W.speed*(.25+W.shear*Math.sqrt(h))*(Math.sin(k*x-om*t-W.lag*h)+W.second*Math.sin(2.3*k*x-.61*om*t+1.7-W.lag*h));
+}
+// How much of the ribbon's face is turned to the eye (−1..1; the sign is which face).
+export function faceAt(blade,s,t,W=WEED){return Math.cos(blade.twist+blade.turns*2*Math.PI*s+blade.flow*W.twistFlow*s*6+blade.drift*t)}
