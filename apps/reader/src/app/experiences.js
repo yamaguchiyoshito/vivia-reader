@@ -202,7 +202,7 @@ export const EXPERIENCES=freeze([
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
   // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
-  experience('platform','ホーム','night',()=>import('../experiences/platform/index.js?v=platform1'),shelf,
+  experience('platform','ホーム','night',()=>import('../experiences/platform/index.js?v=platform2'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 角 (#corner): alleys walked by hand; at the end a lit wall where a sentence written to someone
   // may be waiting. The alley is rendered ahead; only the sentence comes from the shelf.

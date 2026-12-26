@@ -76,6 +76,7 @@ function createScene(canvas){
   const U=Object.fromEntries(['R','XH','LEN','NSLOT','T','YAW','FOC','DIM','DOOR','NIGHT','AGE','BOB','CAMP','TXT'].map(n=>[n,gl.getUniformLocation(program,n)]));
   texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+  const pixel=new Uint8Array(4);
   return {
     // The blind: the title of the last page, written once for each train.
     blind(text,serif){
@@ -99,6 +100,9 @@ function createScene(canvas){
       gl.uniform3f(U.CAMP,v.narrow?.6:1.6,1.6,v.narrow?-2.0:-2.9);gl.uniform1f(U.BOB,v.head===null?0:v.bob);gl.uniform1f(U.T,v.t);
       gl.uniform1f(U.YAW,v.narrow?-1.12:-.84);gl.uniform1f(U.FOC,v.narrow?.80:.92);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      // A draw call returns before the picture is made. Reading one pixel waits for it, so the time is
+      // the real cost and a slow machine is never handed frames faster than it can finish them.
+      if(v.wait)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
     },
     lost:()=>gl.isContextLost(),
     dispose(){gl.deleteTexture(texture);gl.deleteBuffer(buffer);gl.deleteProgram(program)}
@@ -112,7 +116,7 @@ export function mountPlatform(panel,books,signal,lifecycle){
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.id='vivia-platform';
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),stage=$('stage'),canvas=$('scene'),slip=$('slip'),ride=$('ride'),legend=$('legend'),info=$('info');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),Q=[1,.75,.5,.4,.33];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),Q=[1,.75,.5,.4,.33,.25];
   let scene=createScene(canvas);
   if(!scene||scene.failed){stage.dataset.platformReason=scene?.failed??'webgl unavailable';scene=null;canvas.hidden=true}
   stage.dataset.platformPicture=scene?'webgl':'none';
@@ -153,10 +157,12 @@ export function mountPlatform(panel,books,signal,lifecycle){
     if(slip.hidden!==(shown<=0)){slip.hidden=shown<=0;if(slip.hidden&&boarded)board(false)}
     if(scene&&dirty&&W&&H&&!scene.lost()){
       // A picture that will stay is drawn once at full size; a moving one at the size the machine keeps up with.
-      const scale=!still()&&movingAt(t,line)?Q[quality]:1,head=headAt(t,line,stopAt(narrow,form.slots));
+      // Where the machine had to go below half size, the still picture is held to twice the moving one.
+      const moving=!still()&&movingAt(t,line),scale=moving?Q[quality]:dropped?Math.min(1,Q[quality]*2):1,head=headAt(t,line,stopAt(narrow,form.slots));
+      const began=performance.now();
       scene.resize(Math.max(2,Math.round(W*scale)),Math.max(2,Math.round(H*scale)));stage.dataset.platformScale=String(scale);
-      scene.draw({head,length:form.length,slots:form.slots,dark,night:row.tag==='終電'?.35:1,door:doorAt(t,line),age:row.age,bob:settleAt(t,line),t,narrow});
-      dirty=false;
+      scene.draw({head,length:form.length,slots:form.slots,dark,night:row.tag==='終電'?.35:1,door:doorAt(t,line),age:row.age,bob:settleAt(t,line),t,narrow,wait:moving});
+      dirty=false;if(moving)tune(performance.now()-began);
     }
     stage.dataset.platformTime=t.toFixed(2);
   }
@@ -166,22 +172,26 @@ export function mountPlatform(panel,books,signal,lifecycle){
     if(t>=line.end){show(index+1,0);return}
     const moving=movingAt(t,line);if(moving||wasMoving)dirty=true;wasMoving=moving;
   }
-  function tune(dt){
-    // The picture is drawn smaller on a machine that cannot keep up; it is made larger once, never back and forth.
-    if(!movingAt(t,line))return;
-    slow.push(dt);if(slow.length<12)return;
-    const m=[...slow].sort((a,b)=>a-b)[6];slow=[];
-    if(m>.042&&quality<Q.length-1){quality++;dropped=true;calm=0;resize(true)}
-    else if(m<.019&&!dropped&&quality>0&&++calm>=3){quality--;calm=0;resize(true)}
+  function tune(ms){
+    // The picture is drawn smaller on a machine that cannot keep up: at once after one very slow
+    // frame, otherwise after four slow ones. It is made larger only while it never had to go down.
+    stage.dataset.platformCost=ms.toFixed(0);
+    if(ms>120&&quality<Q.length-1){quality++;dropped=true;slow=[];calm=0;return}
+    slow.push(ms);if(slow.length<4)return;
+    const m=[...slow].sort((a,b)=>a-b)[2];slow=[];
+    if(m>42&&quality<Q.length-1){quality++;dropped=true;calm=0}
+    else if(m<10&&!dropped&&quality>0&&++calm>=9){quality--;calm=0}
   }
   function frame(now){
     raf=0;if(!canRun())return;
     const dt=last===null?0:Math.min(.1,(now-last)/1000);last=now;
-    if(dt>0){tune(dt);step(dt)}
+    if(dt>0)step(dt);
     paint();raf=frames.request(frame);
   }
   // The smoke test and review films step the same clock by hand.
   host.advance=seconds=>{for(let left=seconds;left>1e-9;left-=1/30)step(Math.min(1/30,left));dirty=true;paint()};
+  // The smoke test asks for the longest train, the heaviest picture, whatever the hour it runs at.
+  host.trains=()=>rows.map(r=>r.pages.length);host.arrive=i=>{show(i,0);run()};
   function canRun(){return active&&!signal.aborted&&lifecycle?.active!==false&&visible&&!panel.hidden&&!document.hidden&&!still()}
   function run(){if(raf){frames.cancel(raf);raf=0}last=null;slow=[];if(canRun())raf=frames.request(frame)}
   function resize(force){

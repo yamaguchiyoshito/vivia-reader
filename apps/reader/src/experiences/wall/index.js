@@ -280,6 +280,8 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
     if(i<0||i>=model.slabs.length)return;
     const slab=model.slabs[i];if(shown&&i!==index){from=shown;moved=time}
     index=i;lamp=lampOn(slab);
+    // said at once, not on the next painted frame: the lamp has moved even when no frame is drawn (a hidden tab, a slow machine)
+    stage.dataset.lamp=slab.id;
     const fits=Math.min(READ,slab.chars),own=++request;
     renderer?.setLamp(i,lamp,glyphs(circleText(slab.title,[slab.excerpt],fits),slab,lamp));
     if(slab.body)readPage(slab.id,signal).then(page=>{if(own!==request||signal?.aborted||!Array.isArray(page?.lines))return;renderer?.setText(glyphs(circleText(slab.title,page.lines,fits),slab,lamp));paint()}).catch(()=>{});
