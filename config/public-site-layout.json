@@ -27,6 +27,8 @@
     "apps/reader/src/experiences/offing/render.js": "offing-render.js",
     "apps/reader/src/experiences/offing/sea.js": "offing-sea.js",
     "apps/reader/src/experiences/town/index.js": "town.js",
+    "apps/reader/src/experiences/towers/index.js": "towers.js",
+    "apps/reader/src/experiences/towers/model.js": "towers-model.js",
     "apps/reader/src/experiences/branches/index.js": "branches.js",
     "apps/reader/src/experiences/branches/model.js": "branches-model.js",
     "apps/reader/src/experiences/town/model.js": "town-model.js",
@@ -108,7 +110,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|named-words|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -145,6 +147,30 @@
         "publishedSpecifier": "./rail-history.js?v=history2"
       }
     ],
+    "apps/reader/src/experiences/towers/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=towers1",
+        "publishedSpecifier": "./towers-model.js?v=towers1"
+      }
+    ],
+    "apps/reader/src/experiences/branches/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=branches1",
+        "publishedSpecifier": "./branches-model.js?v=branches1"
+      }
+    ],
     "apps/reader/src/experiences/offing/index.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
@@ -167,16 +193,6 @@
       {
         "sourceSpecifier": "./model.js?v=offing1",
         "publishedSpecifier": "./offing-model.js?v=offing1"
-      }
-    ],
-    "apps/reader/src/experiences/branches/index.js": [
-      {
-        "sourceSpecifier": "../../data/articles.js?v=r04c1",
-        "publishedSpecifier": "./articles.js?v=r04c1"
-      },
-      {
-        "sourceSpecifier": "./model.js?v=branches1",
-        "publishedSpecifier": "./branches-model.js?v=branches1"
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
@@ -695,8 +711,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-offing1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-offing1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers1-offing1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden4-galaxy8-rain1-discovery2-head1-sheet1-town1-branches1-towers1-offing1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -789,6 +805,14 @@
       {
         "sourceSpecifier": "../experiences/garden/index.js?v=garden4",
         "publishedSpecifier": "./garden.js?v=garden4"
+      },
+      {
+        "sourceSpecifier": "../experiences/towers/index.js?v=towers1",
+        "publishedSpecifier": "./towers.js?v=towers1"
+      },
+      {
+        "sourceSpecifier": "../experiences/towers/model.js?v=towers1",
+        "publishedSpecifier": "./towers-model.js?v=towers1"
       },
       {
         "sourceSpecifier": "../experiences/branches/index.js?v=branches1",

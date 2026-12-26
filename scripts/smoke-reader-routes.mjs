@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',branches:'branches.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,11);
+      assert.equal((await tabs()).length,12);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -132,7 +132,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,11);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,12);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -352,6 +352,47 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_OFFING '+JSON.stringify({width,far,dark:dark>200,moved}));
+    }finally{await page.close()}
+  }
+  // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#towers');await ready(page,entry('towers'));
+      const view=page.locator('#vivia-towers'),say=view.locator('.towers-head p'),words=view.locator('.towers-words button'),card=view.locator('.towers-card');
+      await say.waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'night');
+      assert.match(await say.textContent(),/^(名づけた言葉は \d+。そのあと使われたのは \d+。|名づけた言葉は、まだ見つかっていません。)$/);
+      assert.ok(await view.locator('.towers-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      const colours=await page.evaluate(()=>{const c=document.querySelector('#vivia-towers').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4*997)seen.add(d[i]+','+d[i+1]+','+d[i+2]);return seen.size});
+      assert.ok(colours>20,'Tower canvas is painted');
+      const count=await words.count(),cam=()=>view.locator('canvas').getAttribute('data-cam');
+      let near=false;
+      if(count){
+        // Choosing a word shows its name and count only; choosing it again goes near and gives the sentence and the source.
+        const rest=await cam(),first=words.first();
+        await first.focus();await page.keyboard.press('Enter');await card.waitFor();
+        assert.match(await card.locator('time').textContent(),/^\d+月\d+日に名づけた$/);
+        assert.match(await card.locator('small').textContent(),/^そのあと(、この言葉を使ったページはない| \d+ ページがこの言葉を使った)。$/);
+        assert.equal(await card.locator('a').count(),0);assert.equal(await view.locator('button[aria-pressed=true]').count(),1);
+        assert.equal(await cam(),rest,'Choosing does not move the viewer');
+        await page.keyboard.press('Enter');await card.locator('a').first().waitFor();
+        near=await cam()!==rest;assert.ok(near,'Choosing again stands in front of the tower');
+        for(const href of await card.locator('a').evaluateAll(nodes=>nodes.map(node=>node.href)))assert.match(href,/^https:\/\/scrapbox\.io\/vivia\//);
+        // Esc steps back once, then lets the word go.
+        await page.keyboard.press('Escape');await page.waitForFunction(rest=>document.querySelector('#vivia-towers').shadowRoot.querySelector('canvas').dataset.cam===rest,rest);
+        assert.equal(await card.locator('a').count(),0);
+        await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
+        assert.equal(await view.locator('button[aria-pressed=true]').count(),0);
+      }
+      const info=view.locator('.towers-info'),legend=view.locator('.towers-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_TOWERS '+JSON.stringify({width,words:count,chosen:count>0,near,legend:true}));
     }finally{await page.close()}
   }
   // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.
