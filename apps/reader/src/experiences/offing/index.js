@@ -30,9 +30,9 @@ function breakWave(random,size){
   const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size),root=Math.sqrt(size),large=size>2.2,throwUp=large?1.32:1,more=large?1.6:1;   // the large one goes four or five houses up, and is thicker for it
   const fingers=Array.from({length:3+Math.round(2*root)},()=>({at:random()*2-1,lift:.75+.25*random()}));
   const reach=along=>{let best=.5;for(const f of fingers)best=Math.max(best,f.lift*Math.exp(-Math.pow((along-f.at)/.16,2)));return best*(1-.35*along*along)};
-  for(let i=0,n=Math.round((10+8*size)*more);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
+  for(let i=0,n=Math.round((26+20*size)*more);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
     const along=random()*2-1;
-    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*throwUp*reach(along)*(.4+.35*random()),wait:(along*from+1)*sweep+random()*.1,r:(.7+.6*random())*root*(large?1.25:1),a:.8+.2*random(),kind:random()<.6?2:0});
+    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*throwUp*(.55+.45*reach(along))*(.35+.4*random()),wait:(along*from+1)*sweep+random()*.1,r:(.28+.5*random()*random())*root*(large?1.25:1),a:.75+.25*random(),kind:random()<.55?2:0,torn:1,heavy:1});
   }
   for(let i=0,n=Math.round((80+90*size)*more);i<n;i++){   // drops: thrown up in fingers, drawn out along the way they fly, they come down
     const along=random()*2-1,up=.35+.65*random();
@@ -196,7 +196,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   function spray(g,spot,far){
     if(!breaks.length)return;
-    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'168,198,184',1)}
+    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
     const metre=town.width/124/1.2*tinted.scale*2.6,seen=1-.75*Math.pow(far,1.25);   // screen pixels to a metre: a room is about three and a half metres high
     for(const b of breaks){
       const ox=spot.x+b.column*tinted.scale,oy=spot.top+edge[b.column]*tinted.scale;
@@ -232,7 +232,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         const vy=part.vy-GRAVITY*t,sprite=part.kind===2?shade:firm;
         g.globalAlpha=alpha*seen;
         if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
-          const angle=Math.atan2(-vy,part.vx),long=r*(1.1+Math.hypot(part.vx,vy)*.085);
+          const angle=Math.atan2(-vy,part.vx),long=r*(part.heavy?1.35+Math.hypot(part.vx,vy)*.08:1.1+Math.hypot(part.vx,vy)*.085);
           // the fine water between the drops, so that they read as one body torn at its edge
           const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13);g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
           g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(sprite,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
