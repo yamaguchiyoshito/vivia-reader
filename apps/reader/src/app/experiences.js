@@ -199,7 +199,7 @@ export const EXPERIENCES=freeze([
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
+  experience('town','灯','night',()=>import('../experiences/town/index.js?v=town2'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
   // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
   experience('platform','ホーム','night',()=>import('../experiences/platform/index.js?v=platform2'),shelf,
