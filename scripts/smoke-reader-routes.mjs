@@ -317,9 +317,12 @@ try{
       }
       const scrolls=await town.locator('.town-scroll').evaluate(node=>node.scrollWidth>node.clientWidth+1);
       assert.equal(scrolls,width<620,'Narrow view moves along the shore');
+      // The water reports what a frame cost and how large it is drawn.
+      const stageData=await town.locator('.town-stage').evaluate(node=>({cost:node.dataset.townCost,water:Number(node.dataset.townWater)}));
+      assert.ok(stageData.water>0&&stageData.water<=1);if(count)assert.ok(Number(stageData.cost)>=0,'Water frame cost is measured');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
+      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls,waterCost:stageData.cost,waterScale:stageData.water}));
     }finally{await page.close()}
   }
   // ホーム: a train is one sitting. Without motion it stands with its doors open; boarding lists its pages in the order written.
@@ -411,8 +414,12 @@ try{
         let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<150&&d[i+1]<170)n++;return n});
       assert.ok(dark>200,'The town is drawn above the horizon');
       await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
-      const before=await read('clock');await page.waitForTimeout(700);
-      const after=await read('clock'),moved=after>before&&after-before<1.2;
+      // The clock is read together with the page's own time, so that a slow machine is not
+      // mistaken for a fast clock: the water moves, and never faster than time does.
+      const tick=()=>page.evaluate(()=>[Number(document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.clock),performance.now()/1000]);
+      const [before,beforeAt]=await tick();
+      await page.waitForFunction(from=>Number(document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.clock)>from+.2,before,{timeout:20000});
+      const [after,afterAt]=await tick(),moved=after>before&&after-before<=afterAt-beforeAt+.11;
       assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The town stays where it stopped');
       await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
       assert.equal(await read('clock'),0,'Reduced motion puts the water back at rest');

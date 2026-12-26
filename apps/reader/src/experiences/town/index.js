@@ -1,10 +1,11 @@
 // 町 (prototype): the town across the water at night (DESIGN.md, 町). The model places the
 // houses; this module paints them once for a size and puts one button on each lit window.
-// Only the lights lying on the water move, slowly; a window never blinks.
+// Only the lights lying on the water move: they sway, swell and sink, and now and then a
+// dash catches the light. A window never blinks.
 // By day a city is its lines; at night no outline is drawn and the lights imply the houses.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,brightestStretch,rng,LIGHT_HOURS} from './model.js?v=town1';
+import {townLamps,townLayout,litHouses,lampWhen,waterStreaks,streakAt,brightestStretch,rng,LIGHT_HOURS} from './model.js?v=town2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const rgb=(c,a=1)=>'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+a+')';
@@ -125,15 +126,19 @@ function sceneImage(L,lit,width,doc){
   return canvas;
 }
 
-// The streaks, swayed by the view's clock. t is in seconds; at 0 they are where the model put them.
-function drawStreaks(g,dashes,k,t){
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.setTransform(k,0,0,k,0,0);
+// The streaks at the water's time t (seconds; null is the resting water). The canvas covers
+// the water only; top is where the water begins, in town units.
+function drawStreaks(g,dashes,k,t,top){
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.setTransform(k,0,0,k,0,-top*k);
+  g.fillStyle='rgb(236,228,200)';
   for(const d of dashes){
-    g.fillStyle=rgb([236,228,200],d.alpha);
-    g.fillRect(d.x+d.sway*Math.sin(t*SWAY+d.phase),d.y,d.w,d.h);
+    const now=streakAt(d,t);
+    g.globalAlpha=now.alpha;g.fillRect(now.x,d.y,now.w,d.h);
   }
+  g.globalAlpha=1;
 }
-const SWAY=6.283185307/8;   // one sway in eight seconds
+// The water is drawn smaller on a machine that cannot keep up (tune).
+const QUALITY=[1,.66,.5,.33];
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 
 const css=`
@@ -150,6 +155,7 @@ const css=`
 .town-scroll{position:absolute;inset:0;overflow:hidden}
 .town-plate{position:relative;height:100%;aspect-ratio:1440/680}
 .town-plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.town-plate canvas.town-water{top:var(--water-top,74%);height:auto;bottom:0}
 /* Narrow: the town keeps its size and the view moves along the shore. */
 .town.narrow .town-stage{aspect-ratio:3/4}
 .town.narrow .town-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -189,10 +195,11 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
   attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'灯',doc});
 
   const lamps=townLamps(history,now),days=LIGHT_HOURS/24;
-  const L=townLayout(landscape),lit=litHouses(L,lamps),dashes=waterStreaks(L,lit),{W,H}=L.frame;
+  const L=townLayout(landscape),lit=litHouses(L,lamps),dashes=waterStreaks(L,lit),{W,H,water:shore}=L.frame;
+  stage.style.setProperty('--water-top',(shore/H*100)+'%');
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('town',signal,()=>lifecycle?.active!==false);
-  let narrow=null,chosen=null,scene=null,raf=0,previous=0,clock=0,drawn=-1;
+  let narrow=null,chosen=null,scene=null,raf=0,previous=0,clock=0,drawn=false,quality=0,slow=[],sized=0;
   legend.replaceChildren(...[
     ['家','ページです。家のまとまりは、地図の話題です。'],
     ['灯り','この'+days+'日に閲覧数が増えたページ。日がたつと暗くなり、'+days+'日で消えます。だれが開いたかは分かりません。'],
@@ -231,7 +238,8 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
   function paint(){
     const box=plate.getBoundingClientRect();if(!box.width)return;
     const ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
-    if(canvas.width!==width||canvas.height!==height){canvas.width=waterCanvas.width=width;canvas.height=waterCanvas.height=height;drawn=-1}
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;sized=0}
+    fitWater();
     if(scene?.width!==width)scene=sceneImage(L,lit,width,doc);
     const g=canvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(scene,0,0);
     const one=lit.find(l=>l.house.id===chosen);
@@ -239,11 +247,35 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
       g.setTransform(width/W,0,0,width/W,0,0);g.globalCompositeOperation='lighter';
       glow(g,one.x,one.y,44*one.house.s,.3);g.globalCompositeOperation='source-over';
     }
-    if(drawn<0)water();
+    if(!drawn)water();
     say();
   }
-  // data-clock is the water's own time in seconds, for checks; 0 is the resting place.
-  function water(){drawStreaks(waterCanvas.getContext('2d'),dashes,waterCanvas.width/W,clock);drawn=clock;waterCanvas.dataset.clock=clock.toFixed(2)}
+  // The water has its own canvas over the water only, at the scene's size or smaller (quality).
+  function fitWater(){
+    const width=Math.max(1,Math.round(canvas.width*QUALITY[quality])),height=Math.max(1,Math.round(width*(H-shore)/W));
+    if(sized===width)return;
+    sized=width;waterCanvas.width=width;waterCanvas.height=height;drawn=false;
+    stage.dataset.townWater=String(QUALITY[quality]);
+  }
+  // willReadFrequently keeps this small canvas in memory, so that drawing it is finished when the
+  // call returns and the time taken is the real cost (tune).
+  const waterContext=waterCanvas.getContext('2d',{willReadFrequently:true});
+  // data-clock is the water's own time in seconds, for checks; 0 is the resting water.
+  function water(){
+    const moving=clock>0&&!reduce.matches,began=view.performance.now();
+    drawStreaks(waterContext,dashes,waterCanvas.width/W,moving?clock:null,shore);
+    drawn=true;waterCanvas.dataset.clock=clock.toFixed(2);
+    if(moving)tune(view.performance.now()-began);
+  }
+  // Smaller at once after one very slow frame, otherwise after four slow ones; never larger again.
+  function tune(ms){
+    stage.dataset.townCost=ms.toFixed(1);
+    if(quality>=QUALITY.length-1)return;
+    if(ms>60){quality++;slow=[];fitWater();return}
+    slow.push(ms);if(slow.length<4)return;
+    const middle=[...slow].sort((a,b)=>a-b)[2];slow=[];
+    if(middle>14){quality++;fitWater()}
+  }
   // The water moves only while the view is shown and motion is not reduced; the clock stops with it.
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&dashes.length>0&&!host.closest('[hidden]');
   // Reduced motion: the streaks go back to where the model put them.
@@ -260,12 +292,14 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
     if(canMove())raf=frames.request(frame);
   }
   // A narrow view shows a part of the town and begins where the most light is.
+  function place(){
+    const box=stage.getBoundingClientRect(),span=box.height?W*box.width/(box.height*W/H):W;
+    scroll.scrollLeft=narrow?brightestStretch(L,lit,Math.min(W,span))*box.height/H:0;
+  }
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
     if(next!==narrow){
-      narrow=next;wrap.classList.toggle('narrow',narrow);
-      const box=stage.getBoundingClientRect(),span=box.height?W*box.width/(box.height*W/H):W;
-      scroll.scrollLeft=narrow?brightestStretch(L,lit,span)*box.height/H:0;
+      narrow=next;wrap.classList.toggle('narrow',narrow);place();
     }
     paint();
   }
