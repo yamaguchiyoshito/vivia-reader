@@ -59,7 +59,7 @@ const garden=plan(gardenSources,async(ctx,signal)=>{
 // without the shelf the field is still drawn.
 const galaxySources=['galaxy','shelf','catalog'];
 const galaxy=plan(galaxySources,async(ctx,signal)=>{
-  const [model,words,data,books,catalog]=await Promise.all([loadModule(()=>import('../experiences/galaxy/model.js?v=galaxy6')),
+  const [model,words,data,books,catalog]=await Promise.all([loadModule(()=>import('../experiences/galaxy/model.js?v=galaxy7')),
     loadModule(zukanModel),ctx.snapshot('galaxy',signal),
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null}),ctx.snapshot('catalog',signal)]);
   return model.galaxyModel(data,books,new Set(catalog.map(page=>page.id)),words.tidyExcerpt);
@@ -101,14 +101,15 @@ export const EXPERIENCES=freeze([
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
   experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  experience('rain','雨景','night',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
+  // 雨景 is the same rain by day and by night, like 庭: it stays when the environment changes.
+  experience('rain','雨景','shared',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1'),world,mountScene),
   experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
-  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy7'),galaxy,
+  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy8'),galaxy,
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
