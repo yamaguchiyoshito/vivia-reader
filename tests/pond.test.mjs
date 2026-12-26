@@ -52,3 +52,15 @@ test('the swell reaches only sentences of linked articles, and nothing when ther
  assert.equal(linkedCompanion(index,graph,seeds[4]),null);
  assert.equal(linkedCompanion(index,graph,seeds[0],['s-b1','s-b2']),null);
 });
+
+test('the dawn opens by touch and keeps sentences on the water',async()=>{
+ const {DAWN_SPEC:D}=await import('../apps/reader/src/experiences/ripple/model/pond.js');
+ assert.ok(Object.isFrozen(D));assert.ok(D.touches>=6&&D.touches<=16);
+ // Sentences start below the waterline, and the far shore stays in the upper part of the stage.
+ assert.ok(D.horizon>.15&&D.horizon<.35&&D.wordTop>D.horizon+.04);
+ // The dark is ink, not a colour, and the indigo is duller than the green is dark: no channel of it stands out.
+ assert.ok(Math.max(...D.ink)<10);
+ for(const c of Object.values(D.indigo))assert.ok(c[2]-c[0]<=40,'indigo must stay dull: '+c);
+ for(const c of Object.values(D.green))assert.ok(c[1]>=c[0]&&c[1]>=c[2],'green family: '+c);
+ assert.ok(D.reducedMotionFloor>.3&&D.reducedMotionFloor<1);
+});

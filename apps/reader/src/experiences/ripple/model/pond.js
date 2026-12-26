@@ -62,6 +62,14 @@ export const POND_SPEC = {
 };
 // 届くまでの間: Reader tuning for the swell and for what it reaches. Not part of the pinned VDS profile.
 // The radii are pond units like POND_SPEC.wave; none of them measures the articles.
+// The lake at dawn (night appearance). Values are tuning, not rules; the order of what appears is the rule.
+export const DAWN_SPEC=Object.freeze({
+ touches:10,easePerSecond:.22,revealSeconds:26,cell:5,horizon:.245,wordTop:.31,reducedMotionFloor:.45,
+ ink:Object.freeze([4,6,6]),moon:Object.freeze([234,244,252]),dull:Object.freeze([112,124,120]),paper:Object.freeze([241,238,229]),
+ green:Object.freeze({skyTop:[38,61,48],skyLow:[112,134,114],mtn:[25,40,34],water:[32,51,41],far:[72,96,80]}),
+ indigo:Object.freeze({skyTop:[38,58,74],skyLow:[100,120,134],mtn:[26,42,50],water:[30,52,62],far:[66,92,104]}),
+ maxLights:9,birdEverySeconds:96,birdCrossSeconds:11
+});
 export const REACH_SPEC=Object.freeze({
  firstStepRadius:.14,secondStepRadius:.27,minArrival:1.4,maxArrival:11,
  sunkOpacity:.10,sinkSeconds:1.8,secondStepOpacity:.62,

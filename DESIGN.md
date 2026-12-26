@@ -583,6 +583,25 @@ Not verified: Safari and Firefox, real devices and touch, screen readers, forced
 
 Both 波紋 and 波際 are night tabs, so the day palette is out of scope.
 
+### 波紋 — the lake at dawn (candidate)
+
+Decided by ymgc on 2026-12-26 in three steps: an image of a lake at dawn given in words (the text itself is not kept in this repository), then 「黒から緑から青ではどうでしょう？」 and 「ok.色の変化はok.次は周りのオブジェクト」, then the fuller of two sets of things around the lake. It applies to the night appearance; the light fallback keeps the former pond.
+
+- **Only moving water is there.** The stage starts black. The lake's own small waves and the swell of a touch are the first light; where a swell has passed, the water stays visible for about 26 s.
+- **Each touch opens the dawn a little.** Ten touches from black to dawn, eased, never by the clock: reading and the world becoming visible are the same act. It starts again from black on each visit.
+- **Black, ink grey, green, dull indigo.** Tone first, without colour; then green seeps into the mountain, the water and the sky in that order; then blue comes in from the eastern sky. The last colour is an indigo with ink in it and the green stays. Green first is a choice of vivia's colour, not physiology: the dark-adapted eye finds blue-green light brightest, but the first hue seen at dawn is blue (Purkinje effect, read through Wikipedia).
+- **Silver is not one colour.** From a dull light to moon white with the tilt of the wave, and it never rests.
+- **Things appear as differences of tone, never as outlines:** a far ridge, a nearer ridge, mist on the waterline, the near shore of the inlet as one continuous dark stand of trees with only its upper edge broken, and rarely a large bird low over the water (about every 96 s after the green stage; it means nothing). The former branch, grass and stone are not painted at night.
+- **They lie on the water.** The far side is reflected, and a passing swell breaks the reflection: the things are there to show the water.
+- **One thing counts something.** A light on the far shore for each sentence a swell has reached in this visit (at most 9), visible from the dark stages on.
+- **Sentences lie on the water,** below 31% of the stage height, never over the sky or the far shore.
+- **A touch makes room for what it reaches.** With the water full, a touch used to make room only for its own sentence, so linked sentences could not appear (0 of 20 touches at 3 s intervals). Now it makes room for them too. Measured after the change: a linked sentence appeared for 15 of 60 touches, about one in four; the rest are articles with no direct link, where the swell crosses alone. Linked articles are not preferred when choosing, so unlinked ones do not disappear from the water.
+- **Reduced motion.** Nothing eases and no swell runs, so the dawn is never left below 0.45: the lake is visible from the start.
+- **Values** are `DAWN_SPEC` (`experiences/ripple/model/pond.js`). Measured in Chromium: 17.0 ms a frame idle and 17.6 ms with three swells at 1440px, 16.6 ms at 390px (5px cells; the far side is repainted only when the dawn moves).
+
+Not verified: Safari and Firefox, real devices (frame time on a phone), screen readers, forced colours, contrast of a sentence over the brightest mist, whether ten touches is the right length. No photograph could be opened while making it; it was built from written sources.
+
+
 ## 波際 — the wrack line (candidate)
 
 Approved by ymgc on 2026-12-26 with 波紋. 波際 means: what comes from the other side is left at the boundary and taken away again. It goes from outside to inside and repeats.

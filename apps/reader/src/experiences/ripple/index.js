@@ -1,6 +1,6 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {buildGraph,formatPath} from './model/graph.js?v=vds040';
-import {POND_SPEC as spec,REACH_SPEC as REACH,reachIndex,linkedCompanion,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050-reach1';
+import {POND_SPEC as spec,REACH_SPEC as REACH,DAWN_SPEC as DS,reachIndex,linkedCompanion,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050-reach1';
 import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
@@ -119,6 +119,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  function color(a,b,v){return 'rgb('+rgb(a).map((n,i)=>Math.round(n+(rgb(b)[i]-n)*v)).join(',')+')'}
  function background(force=false){
   const now=clock.seconds;if(!W||!H||(!force&&(now-lastBg)*1000<E.updateMs))return;
+  if(darkAppearance()){lastBg=now;if(force)waterCtx.clearRect(0,0,W,H);return}
   lastBg=now;const p=waterCtx,phase=noise(now/E.toneSeconds+3,7),light=noise(now/E.lightSeconds+2,9);
   const grad=p.createLinearGradient(0,0,0,H);
   const dark=darkAppearance();
@@ -134,6 +135,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  // Physical layer: project actual circles on the water plane, not ellipses attached to text.
  function drawDisturbances(force=false){
   if(!W||!H)return;
+  if(darkAppearance()){if(force){disturbanceWaterCtx.clearRect(0,0,W,H);disturbanceAirCtx.clearRect(0,0,W,H)}wasOutside=false;return}
   if(force||outside||wasOutside){
    const state=reduce.matches?null:outside;
    paintDisturbance(disturbanceWaterCtx,disturbanceAirCtx,W,H,state,{stillGrass:false,drawGrass:false});
@@ -145,15 +147,126 @@ export function mountRipple(panel,index,signal,lifecycle){
  // the bright and the dark side appear where the surface tilts, and fade where it runs along the light.
  let shade=null;
  function shadeGrid(){
-  const q=REACH.shadeCell,cw=Math.ceil(W/q),ch=Math.ceil(H/q);
-  if(shade&&shade.cw===cw&&shade.ch===ch&&shade.W===W&&shade.H===H)return shade;
+  const q=darkAppearance()?DS.cell:REACH.shadeCell,cw=Math.ceil(W/q),ch=Math.ceil(H/q);
+  if(shade&&shade.q===q&&shade.cw===cw&&shade.ch===ch&&shade.W===W&&shade.H===H)return shade;
   const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
   const ctx=canvas.getContext('2d'),image=ctx.createImageData(cw,ch),xs=new Float32Array(cw*ch),zs=new Float32Array(cw*ch);
   for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const u=unprojectAt((i+.5)*q,(j+.5)*q);xs[j*cw+i]=u.x;zs[j*cw+i]=u.z}
   return shade={canvas,ctx,image,xs,zs,cw,ch,W,H,q};
  }
  const frontRadius=age=>R.initialRadius+age*R.radiusPerSecond;
- function ringDraw(){
+
+ // The lake at dawn. It starts black: only moving water is there at all. Each touch opens the dawn a little,
+ // black → ink grey → green → dull indigo. Nothing has an outline; things appear as differences of tone,
+ // lie on the water as reflections, and a passing swell breaks them.
+ const dawn={touch:0,lights:0,d:0,last:null,reveal:null,scene:null,sceneH:0,sceneD:-1};
+ const mixc=(a,b,v)=>[a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v,a[2]+(b[2]-a[2])*v];
+ const grayOf=c=>{const y=.3*c[0]+.59*c[1]+.11*c[2];return[y*.98,y,y*.99]};
+ const HZ=DS.horizon;
+ const farRidge=u=>.128-.034*Math.sin(u*2.3+2.2)-.016*Math.sin(u*5.9+.7)-.008*Math.sin(u*13.1);
+ const midRidge=u=>.186-.036*Math.sin(u*3.1+.6)-.018*Math.sin(u*7.3+1.9)-.009*Math.sin(u*15.7+.4)-.022*smooth((u-.6)/.4);
+ // The near shore of the inlet: one continuous dark stand of trees, uneven in height, only its upper edge broken.
+ function shoreTop(u){
+  const reach=smooth((.52-u)/.42);if(reach<=0)return 9;
+  return HZ-(.008+.026+.04*noise(u*7.3,31)+.014*noise(u*61,17)+.007*noise(u*147,5))*Math.pow(reach,.7);
+ }
+ function dawnScene(g,C){
+  const cw=g.cw,sh=Math.ceil(g.ch*(HZ+.02)),buf=dawn.scene&&dawn.scene.length===cw*sh*3?dawn.scene:new Float32Array(cw*sh*3);
+  for(let j=0,o=0;j<sh;j++){const v=Math.min(HZ,(j+.5)/g.ch);for(let i=0;i<cw;i++,o+=3){
+   const u=(i+.5)/cw,east=smooth((u-.35)/.65);
+   const sky=mixc(C.skyTop,mixc(C.skyLow,[C.skyLow[0]+22,C.skyLow[1]+20,C.skyLow[2]+12],east*C.chroma),Math.pow(Math.min(1,v/HZ),1.6));
+   let c=mixc(DS.ink,sky,C.skyV);
+   c=mixc(c,mixc(DS.ink,mixc(C.mtn,C.skyLow,.62),C.farV),smooth((v-farRidge(u))/(.03+.012*Math.sin(u*17))));
+   const haze=smooth((v-(HZ-.08))/.08)*.5*C.mistV;
+   c=mixc(c,mixc(DS.ink,mixc(C.mtn,C.far,haze),C.mtnV),smooth((v-midRidge(u))/(.03+.012*Math.sin(u*23+v*9))));
+   const st=shoreTop(u);
+   if(st<1)c=mixc(c,mixc(DS.ink,[C.mtn[0]*.55,C.mtn[1]*.6,C.mtn[2]*.58],C.shoreV),smooth((v-st+.004)/.014)*smooth((.52-u)/.06));
+   buf[o]=c[0];buf[o+1]=c[1];buf[o+2]=c[2];
+  }}
+  dawn.scene=buf;dawn.sceneH=sh;
+ }
+ function dawnDraw(){
+  if(!W||!H)return;const p=ringCtx,g=shadeGrid(),d8=g.image.data,cw=g.cw,ch=g.ch,now=clock.seconds,still=reduce.matches;
+  if(!dawn.reveal||dawn.reveal.length!==cw*ch){dawn.reveal=new Float32Array(cw*ch);dawn.sceneD=-1}
+  const dt=dawn.last==null?0:Math.min(.1,Math.max(0,now-dawn.last));dawn.last=now;
+  const target=Math.min(1,dawn.touch/DS.touches);
+  // With reduced motion nothing eases and no swell reveals the water, so the lake is never left in the dark.
+  dawn.d=still?Math.max(DS.reducedMotionFloor,target):dawn.d+(target-dawn.d)*Math.min(1,dt*DS.easePerSecond);
+  const d=dawn.d,P=DS.indigo,G=DS.green,decay=Math.exp(-dt/DS.revealSeconds);
+  const chroma=smooth((d-.62)/.36),gM=smooth((d-.26)/.3),gW=smooth((d-.34)/.3),gS=.55*smooth((d-.42)/.3);
+  const tone=(c,gr,gc,k)=>mixc(mixc(grayOf(gc),gc,gr),c,chroma*k);
+  const C={chroma,skyV:.04+.96*smooth((d-.14)/.6),mtnV:.02+.98*smooth((d-.2)/.6),farV:.02+.98*smooth((d-.3)/.6),shoreV:.02+.98*smooth((d-.36)/.55),mistV:smooth((d-.3)/.5),
+   skyTop:tone(P.skyTop,gS,G.skyTop,.85),skyLow:tone(P.skyLow,gS,G.skyLow,.9),mtn:tone(P.mtn,gM,G.mtn,.4),far:tone(P.far,gW,G.far,.65)};
+  const wat=tone(P.water,gW,G.water,.6),far=C.far,waterV=.03+.6*smooth((d-.3)/.7),skyLow=C.skyLow,mistTone=Math.max(C.skyV,C.mtnV);
+  if(dawn.sceneD<0||Math.abs(d-dawn.sceneD)>.002){dawnScene(g,C);dawn.sceneD=d}
+  const sc=dawn.scene,sh=dawn.sceneH,rev=dawn.reveal,j0=Math.max(0,Math.floor((HZ-.035)*ch));
+  const fronts=still?[]:events.filter(e=>t>=e.born&&t-e.born<ringLife).map(e=>{const age=t-e.born;return{e,front:frontRadius(age),life:smooth(age/.7)*(1-smooth((age-3)/T.ringDuration))}});
+  // Scalars only below: this loop runs for every cell of every frame.
+  const I0=DS.ink[0],I1=DS.ink[1],I2=DS.ink[2],wn0=wat[0],wn1=wat[1],wn2=wat[2],fr0=far[0],fr1=far[1],fr2=far[2];
+  const m0=I0+(far[0]+22-I0)*mistTone,m1=I1+(far[1]+24-I1)*mistTone,m2=I2+(far[2]+24-I2)*mistTone,tint=.25*Math.max(chroma,gW),glintGain=.07+.20*d,revGain=.34+.3*d;
+  const D0=DS.dull[0],D1=DS.dull[1],D2=DS.dull[2],M0=DS.moon[0]-D0,M1=DS.moon[1]-D1,M2=DS.moon[2]-D2;
+  for(let j=0,n=0,o=0;j<ch;j++){
+   const v=(j+.5)/ch,inScene=j<sh,inWater=j>=j0,nearLine=Math.abs(v-HZ)<.13;
+   const depth=1-smooth((v-HZ)/.75),below=smooth((v-HZ+.03)/.075),rwBase=smooth((HZ+.34-v)/.34)*.72,glintDepth=glintGain*(.3+.7*depth);
+   for(let i=0;i<cw;i++,n++,o+=4){
+    let c0=0,c1=0,c2=0;
+    if(inScene){const q3=(j*cw+i)*3;c0=sc[q3];c1=sc[q3+1];c2=sc[q3+2]}
+    if(inWater){
+     const x=g.xs[n],z=g.zs[n];let slope=0,pass=0;
+     for(let k=0;k<fronts.length;k++){
+      const f=fronts[k],dx=x-f.e.x,dz=z-f.e.z,r=Math.sqrt(dx*dx+dz*dz)+1e-4,wide=1+r/REACH.broadenRadius,sig=REACH.packetWidth*wide,a=(r-f.front+sig)/sig;
+      if(a<-2.3||a>2.3)continue;
+      const toward=(dz/r*.9+dx/r*.3)/.95,facing=REACH.lee+(1-REACH.lee)*Math.pow(.5+.5*toward,1.6);
+      const packet=Math.exp(-a*a)*f.life/Math.sqrt((1+r/REACH.spreadRadius)*wide);
+      if(packet>pass)pass=packet;
+      slope+=packet*Math.sin(2*Math.PI*(r-f.front)/(REACH.wavelength*wide))*facing*(.70+.30*Math.sin(Math.atan2(dz,dx)*3+f.e.born*1.7));
+     }
+     const rv0=rev[n]*decay,rvn=pass*3.2>rv0?Math.min(1,pass*3.2):rv0;rev[n]=rvn;
+     // The lake's own small waves never stop: that the water moves is how it is known to be there.
+     const amb=.6*Math.sin(z*38-now*.5+Math.sin(x*6+now*.13)*2.2)+.4*Math.sin(z*71+x*5-now*.33+Math.sin(x*11-now*.09)*1.4);
+     const glint=amb>0?Math.pow(amb,2.2)*glintDepth:0;
+     // What stands on the far side lies on the water; a swell that passes breaks it.
+     const rv=HZ-(v-HZ)*.72-amb*.006-slope*.085,ru=(i+.5)/cw+slope*.03+amb*.002;
+     let rj=Math.floor(rv*ch),ri=Math.floor(ru*cw);if(rj<0)rj=0;else if(rj>=sh)rj=sh-1;if(ri<0)ri=0;else if(ri>=cw)ri=cw-1;
+     const q3=(rj*cw+ri)*3,seen=Math.min(1,waterV+rvn*revGain),rw=rv>0?rwBase*(.55+.45*Math.min(1,waterV*1.6+rvn)):0,dm=depth*.5;
+     let w0=I0+(wn0+(fr0-wn0)*dm-I0)*seen,w1=I1+(wn1+(fr1-wn1)*dm-I1)*seen,w2=I2+(wn2+(fr2-wn2)*dm-I2)*seen;
+     w0+=(sc[q3]-w0)*rw;w1+=(sc[q3+1]-w1)*rw;w2+=(sc[q3+2]-w2)*rw;
+     if(slope<0){const sd=Math.min(.8,-slope*.9);w0+=(I0-w0)*sd;w1+=(I1-w1)*sd;w2+=(I2-w2)*sd}
+     const lit=Math.min(1,(slope>0?slope*.62:0)+glint);
+     if(lit>.002){
+      // Silver is never one colour: from a dull light to moon white with the tilt of the wave.
+      const sn=Math.sin(now*.37+x*31+z*19),sv=Math.min(1,Math.abs(slope)*2.6+.35*sn*sn);
+      let s0=D0+M0*sv,s1=D1+M1*sv,s2=D2+M2*sv;s0+=(skyLow[0]-s0)*tint;s1+=(skyLow[1]-s1)*tint;s2+=(skyLow[2]-s2)*tint;
+      w0+=(s0-w0)*lit;w1+=(s1-w1)*lit;w2+=(s2-w2)*lit;
+     }
+     if(inScene){c0+=(w0-c0)*below;c1+=(w1-c1)*below;c2+=(w2-c2)*below}else{c0=w0;c1=w1;c2=w2}
+    }
+    if(nearLine){
+     // Mist lies on the waterline and drifts.
+     const u=(i+.5)/cw,e=(v-HZ-.004)/(.034+.014*Math.sin(u*5+now*.02)),mist=Math.exp(-e*e)*(.30+.22*Math.sin(u*9-now*.035+Math.sin(u*3.3)*2))*C.mistV;
+     if(mist>.004){c0+=(m0-c0)*mist;c1+=(m1-c1)*mist;c2+=(m2-c2)*mist}
+    }
+    d8[o]=c0;d8[o+1]=c1;d8[o+2]=c2;d8[o+3]=255;
+   }
+  }
+  g.ctx.putImageData(g.image,0,0);p.globalAlpha=1;p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';p.drawImage(g.canvas,0,0,g.cw*g.q,g.ch*g.q);
+  // Far-shore lights: one for each sentence a swell has reached in this visit. The only thing here that counts something.
+  const paper=DS.paper.join(','),la=dawn.lights?.5+.5*smooth((d-.3)/.5):0;
+  for(let i=0;i<Math.min(DS.maxLights,dawn.lights);i++){
+   const x=(.5+.42*hash(i*7+3))*W,y=(HZ-.004-.01*hash(i+50))*H,a=la*(.42+.3*(still?.5:.5+.5*Math.sin(now*.6+i*2.1)));
+   const gr=p.createRadialGradient(x,y,0,x,y,7);gr.addColorStop(0,'rgba('+paper+','+a+')');gr.addColorStop(1,'rgba('+paper+',0)');p.fillStyle=gr;p.fillRect(x-7,y-7,14,14);
+   p.save();p.translate(x,y+16);p.scale(2.2,1);const g2=p.createRadialGradient(0,0,0,0,0,12);g2.addColorStop(0,'rgba('+paper+','+a*.2+')');g2.addColorStop(1,'rgba('+paper+',0)');p.fillStyle=g2;p.fillRect(-12,-12,24,24);p.restore();
+  }
+  // A large bird low over the water, rarely. It means nothing.
+  const ph=((now+DS.birdEverySeconds*.6)%DS.birdEverySeconds)/DS.birdCrossSeconds;
+  if(!still&&d>.6&&ph<1){
+   const bx=(1.06-ph*1.12)*W,by=(HZ+.07+.012*Math.sin(ph*9))*H,flap=Math.sin(now*5.2),sz=Math.max(9,W*.011),al=.5*smooth((d-.6)/.2);
+   const blob=(x,y,rx,ry,rot,a)=>{p.save();p.translate(x,y);p.rotate(rot);p.scale(rx,ry);const q=p.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'rgba(6,10,10,'+a+')');q.addColorStop(.6,'rgba(6,10,10,'+a*.7+')');q.addColorStop(1,'rgba(6,10,10,0)');p.fillStyle=q;p.fillRect(-1,-1,2,2);p.restore()};
+   blob(bx,by,sz*.75,sz*.24,0,al);blob(bx-sz*.1,by-flap*sz*.34,sz*1.05,sz*.2,.5*flap,al);blob(bx+sz*.25,by-flap*sz*.3,sz*.95,sz*.18,-.45*flap,al);blob(bx,by+sz*2.6,sz*1.3,sz*.2,0,al*.25);
+  }
+ }
+ function ringDraw(){if(darkAppearance())dawnDraw();else swellDraw()}
+ function swellDraw(){
   if(!W||!H)return;const p=ringCtx;p.clearRect(0,0,W,H);
   const live=events.filter(e=>t>=e.born&&t-e.born<T.ringDuration+REACH.swellTail);if(!live.length)return;
   const g=shadeGrid(),d=g.image.data,dark=darkAppearance();
@@ -203,18 +316,18 @@ export function mountRipple(panel,index,signal,lifecycle){
   place(n);
   for(const [x,y] of targets){
    const marginX=n.el.offsetWidth/2+wordInset,marginY=n.el.offsetHeight/2+10;
-   if(W<2*marginX||H<64+2*marginY)continue;
-   const pt=unprojectAt(clamp(x,marginX,W-marginX),clamp(y,64+marginY,H-marginY));
+   const top=darkAppearance()?Math.max(64,H*DS.wordTop):64;if(W<2*marginX||H<top+2*marginY)continue;
+   const pt=unprojectAt(clamp(x,marginX,W-marginX),clamp(y,top+marginY,H-marginY));
    n.x=pt.x;n.z=pt.z;place(n);const rect=n.el.getBoundingClientRect();
-   if(rect.left<bounds.left+wordInset-1||rect.right>bounds.right-wordInset+1||rect.top<bounds.top+64||rect.bottom>bounds.bottom-8||others.some(o=>overlaps(rect,o.el.getBoundingClientRect())))continue;
+   if(rect.left<bounds.left+wordInset-1||rect.right>bounds.right-wordInset+1||rect.top<bounds.top+top||rect.bottom>bounds.bottom-8||others.some(o=>overlaps(rect,o.el.getBoundingClientRect())))continue;
    return true;
   }
   return false;
  }
  const protectedWord=n=>n.pinned||n.frozen||root.activeElement===n.el;
  function removeNode(n){n.el.remove();nodes=nodes.filter(o=>o!==n)}
- function makeRoom(){
-  if(nodes.length<limit())return true;
+ function makeRoom(force=false){
+  if(!force&&nodes.length<limit())return true;
   const old=nodes.find(n=>!protectedWord(n));
   if(!old)return false;
   removeNode(old);return true;
@@ -284,6 +397,7 @@ export function mountRipple(panel,index,signal,lifecycle){
  }
  function impact(x,z,id=null,selected=false,manual=false){
   if(!W||!H)return;
+  if(manual)dawn.touch++;
   const occupied=()=>nodes.map(n=>n.id);
   const origin=selector.byId.get(id)??selector.origin(occupied(),recent,recentArticles,recentKinds);
   if(!origin)return;
@@ -291,7 +405,8 @@ export function mountRipple(panel,index,signal,lifecycle){
   if(!paused&&!reduce.matches){events.push({x,z,id,born:t});if(events.length>12)events=events.slice(-12)}
   const instant=paused||reduce.matches,immediate=-FT.fadeIn;
   if(!selected){
-   if(manual)makeRoom();
+   // A touch needs room for what it reaches as well as for itself; otherwise full water shows no arrival.
+   if(manual)for(let i=0,need=1+(W<F.mobileBreakpoint?F.mobileRelated:F.desktopRelated);i<need&&nodes.length>limit()-need;i++)if(!makeRoom(true))break;
    const candidate={id,fragment:origin,reason:{mode:'random'},paths:[]};
    noteSeed(origin);
    if(nodes.length<limit())addWord(candidate,{x,z},instant?immediate:T.originDelay);
@@ -310,6 +425,7 @@ export function mountRipple(panel,index,signal,lifecycle){
    const a=turn+i*2.3,r=hop===2?REACH.secondStepRadius:REACH.firstStepRadius+i*.05;
    const node=addWord({id:seed.id,fragment:seed,reason:choice.reason,paths:choice.paths,hop},{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r*.8},instant?immediate:0);
    // It rises when the front has travelled the distance to where it was actually placed.
+   if(node)dawn.lights++;
    if(node&&!instant){node.made=t;node.ex=x;node.ez=z;node.born=t+clamp((Math.hypot(node.x-x,node.z-z)-R.initialRadius)/R.radiusPerSecond,REACH.minArrival,REACH.maxArrival)}
   }
   updateWords();ringDraw();
