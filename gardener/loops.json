@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798162139,
+  "sourceAsOf": 1798302375,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,16 +10,16 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1346,
+    "articles": 1415,
     "layerEdges": {
-      "reference": 423,
-      "specialization": 47
+      "reference": 447,
+      "specialization": 50
     },
-    "knots": 24,
-    "knottedArticles": 71,
+    "knots": 26,
+    "knottedArticles": 76,
     "largestKnot": 6,
-    "loops": 52,
-    "referenceLoops": 41,
+    "loops": 58,
+    "referenceLoops": 47,
     "tangledLoops": 11,
     "enumerationTruncated": false,
     "lengthLimited": false
@@ -207,6 +207,27 @@
       "loops": 6
     },
     {
+      "id": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "created": 1798226922
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "created": 1798226930
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "created": 1798226919
+        }
+      ],
+      "loops": 5
+    },
+    {
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
       "articles": [
         {
@@ -328,6 +349,22 @@
           "id": "6b1cbb66e7f4cd04aa5028e4",
           "title": "未来の仕事をチャンジャに変換し続けている人",
           "created": 1797045102
+        }
+      ],
+      "loops": 1
+    },
+    {
+      "id": "[\"18bdfb7a651a642db85d59bc\",\"a805eb45a4f6a63932a5f555\"]",
+      "articles": [
+        {
+          "id": "18bdfb7a651a642db85d59bc",
+          "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
+          "created": 1798226934
+        },
+        {
+          "id": "a805eb45a4f6a63932a5f555",
+          "title": "意図したずれが、いつもの線に紛れる",
+          "created": 1798226926
         }
       ],
       "loops": 1
@@ -567,7 +604,7 @@
       "id": "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 14,
+      "knot": 16,
       "articles": [
         {
           "id": "6b0bc34d7c7e5fef3994604c",
@@ -604,7 +641,7 @@
       "id": "[\"6b0bc56f0c9e9447c081a2cb\",\"6b0bc5c3f1990fee5d614a60\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 15,
+      "knot": 17,
       "articles": [
         {
           "id": "6b0bc56f0c9e9447c081a2cb",
@@ -641,7 +678,7 @@
       "id": "[\"6b0bc723691297327b18c8d3\",\"6b0bc7c756f2532fd3db4626\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 9,
+      "knot": 10,
       "articles": [
         {
           "id": "6b0bc723691297327b18c8d3",
@@ -678,7 +715,7 @@
       "id": "[\"6b127104992fa010722c7afb\",\"6b278c2f192574eae9706077\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 16,
+      "knot": 18,
       "articles": [
         {
           "id": "6b127104992fa010722c7afb",
@@ -715,7 +752,7 @@
       "id": "[\"6b13599fa1335ebc8d8fcbcc\",\"6b1bbdbc40d3e527f4a073d8\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 17,
+      "knot": 19,
       "articles": [
         {
           "id": "6b13599fa1335ebc8d8fcbcc",
@@ -752,7 +789,7 @@
       "id": "[\"6b14d1831b763e522343ef73\",\"6b2769be3c83607570ff770a\"]",
       "kind": "tangled",
       "length": 2,
-      "knot": 19,
+      "knot": 21,
       "articles": [
         {
           "id": "6b14d1831b763e522343ef73",
@@ -999,10 +1036,158 @@
       "retroactiveSteps": 3
     },
     {
+      "id": "[\"18bdfb7a651a642db85d59bc\",\"a805eb45a4f6a63932a5f555\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 13,
+      "articles": [
+        {
+          "id": "18bdfb7a651a642db85d59bc",
+          "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
+          "created": 1798226934
+        },
+        {
+          "id": "a805eb45a4f6a63932a5f555",
+          "title": "意図したずれが、いつもの線に紛れる",
+          "created": 1798226926
+        }
+      ],
+      "steps": [
+        {
+          "from": "18bdfb7a651a642db85d59bc",
+          "to": "a805eb45a4f6a63932a5f555",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "a805eb45a4f6a63932a5f555",
+          "to": "18bdfb7a651a642db85d59bc",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "created": 1798226922
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "created": 1798226930
+        }
+      ],
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "created": 1798226922
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "created": 1798226919
+        }
+      ],
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
+      "kind": "reference",
+      "length": 2,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "created": 1798226930
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "created": 1798226919
+        }
+      ],
+      "steps": [
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
       "id": "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 12,
+      "knot": 14,
       "articles": [
         {
           "id": "6b0b7516af7592bf5c17d1f6",
@@ -1039,7 +1224,7 @@
       "id": "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 13,
+      "knot": 15,
       "articles": [
         {
           "id": "6b0b951307428ddd5ac9a5ea",
@@ -1113,7 +1298,7 @@
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 6,
+      "knot": 7,
       "articles": [
         {
           "id": "6b0b99d42d037ac3273f1cef",
@@ -1151,7 +1336,7 @@
       "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 7,
+      "knot": 8,
       "articles": [
         {
           "id": "6b0ba8206c8cc48e8fb40eb2",
@@ -1188,7 +1373,7 @@
       "id": "[\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 7,
+      "knot": 8,
       "articles": [
         {
           "id": "6b0ba86d2a69b9014a2954ec",
@@ -1299,7 +1484,7 @@
       "id": "[\"6b0bc653712fef20e925e748\",\"6b0bc723691297327b18c8d3\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 9,
+      "knot": 10,
       "articles": [
         {
           "id": "6b0bc653712fef20e925e748",
@@ -1336,7 +1521,7 @@
       "id": "[\"6b136d2f305e188070873cdc\",\"6b136dd0e42d4b220efe2692\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 18,
+      "knot": 20,
       "articles": [
         {
           "id": "6b136d2f305e188070873cdc",
@@ -1373,7 +1558,7 @@
       "id": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 20,
+      "knot": 22,
       "articles": [
         {
           "id": "6b153c266f97ffad3ad9529c",
@@ -1410,7 +1595,7 @@
       "id": "[\"6b15a567b7784ad35ec7c3f3\",\"6b15a587c973fdc8a3db7fa7\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 21,
+      "knot": 23,
       "articles": [
         {
           "id": "6b15a567b7784ad35ec7c3f3",
@@ -1523,7 +1708,7 @@
       "id": "[\"6b27346f94f0b6638f918b16\",\"6b27874dd5013f45accfdcd6\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 22,
+      "knot": 24,
       "articles": [
         {
           "id": "6b27346f94f0b6638f918b16",
@@ -1708,7 +1893,7 @@
       "id": "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
       "kind": "reference",
       "length": 2,
-      "knot": 23,
+      "knot": 25,
       "articles": [
         {
           "id": "6b2af2a15192a8f1a16d99c1",
@@ -1736,6 +1921,106 @@
           "layers": [
             "reference",
             "specialization"
+          ],
+          "retroactive": false
+        }
+      ],
+      "retroactiveSteps": 1
+    },
+    {
+      "id": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "created": 1798226922
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "created": 1798226930
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "created": 1798226919
+        }
+      ],
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        }
+      ],
+      "retroactiveSteps": 2
+    },
+    {
+      "id": "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\",\"3d58b994663f8405eba2bb24\"]",
+      "kind": "reference",
+      "length": 3,
+      "knot": 6,
+      "articles": [
+        {
+          "id": "1cfda780ec4d94afe111136a",
+          "title": "連載の中に、次に描きたくなるものの居場所を作る",
+          "created": 1798226922
+        },
+        {
+          "id": "d75f630dd5225397e87e8da6",
+          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
+          "created": 1798226919
+        },
+        {
+          "id": "3d58b994663f8405eba2bb24",
+          "title": "参加しなかった人のために、次の入口を残す",
+          "created": 1798226930
+        }
+      ],
+      "steps": [
+        {
+          "from": "1cfda780ec4d94afe111136a",
+          "to": "d75f630dd5225397e87e8da6",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": false
+        },
+        {
+          "from": "d75f630dd5225397e87e8da6",
+          "to": "3d58b994663f8405eba2bb24",
+          "layers": [
+            "reference"
+          ],
+          "retroactive": true
+        },
+        {
+          "from": "3d58b994663f8405eba2bb24",
+          "to": "1cfda780ec4d94afe111136a",
+          "layers": [
+            "reference"
           ],
           "retroactive": false
         }
@@ -1796,7 +2081,7 @@
       "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 6,
+      "knot": 7,
       "articles": [
         {
           "id": "6b0b99d42d037ac3273f1cef",
@@ -1846,7 +2131,7 @@
       "id": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
       "kind": "reference",
       "length": 3,
-      "knot": 7,
+      "knot": 8,
       "articles": [
         {
           "id": "6b0ba8206c8cc48e8fb40eb2",
@@ -1884,308 +2169,6 @@
         {
           "from": "6b0ba8fb0f93b92c6654b2ff",
           "to": "6b0ba8206c8cc48e8fb40eb2",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b0baae51dd301b9dc3ff581\",\"6b0bab6126b2e8c9f60a05bd\",\"6b0baba3e82831f30a283259\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 8,
-      "articles": [
-        {
-          "id": "6b0baae51dd301b9dc3ff581",
-          "title": "違う時間のなかにいる",
-          "created": 1795926758
-        },
-        {
-          "id": "6b0bab6126b2e8c9f60a05bd",
-          "title": "時間的共在",
-          "created": 1795926884
-        },
-        {
-          "id": "6b0baba3e82831f30a283259",
-          "title": "時間認識が異なる他者との対話",
-          "created": 1795926949
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0baae51dd301b9dc3ff581",
-          "to": "6b0bab6126b2e8c9f60a05bd",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bab6126b2e8c9f60a05bd",
-          "to": "6b0baba3e82831f30a283259",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0baba3e82831f30a283259",
-          "to": "6b0baae51dd301b9dc3ff581",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b0bbc02972f56e2e6f53780\",\"6b0bbc5074669cbb616550b7\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 2,
-      "articles": [
-        {
-          "id": "6b0bbc02972f56e2e6f53780",
-          "title": "美しさの認識に必要な前提知識",
-          "created": 1795931140
-        },
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "created": 1795931219
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "created": 1795931430
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0bbc02972f56e2e6f53780",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbc02972f56e2e6f53780",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b0bbc5074669cbb616550b7\",\"6b0bbc917b126ca9c2339acb\",\"6b0bbd21b051bcafd5d2324c\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 2,
-      "articles": [
-        {
-          "id": "6b0bbc5074669cbb616550b7",
-          "title": "美しさとは、選択されなかった可能性との関係",
-          "created": 1795931219
-        },
-        {
-          "id": "6b0bbc917b126ca9c2339acb",
-          "title": "美しいコード",
-          "created": 1795931297
-        },
-        {
-          "id": "6b0bbd21b051bcafd5d2324c",
-          "title": "美しい数式",
-          "created": 1795931430
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b0bbc5074669cbb616550b7",
-          "to": "6b0bbc917b126ca9c2339acb",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbc917b126ca9c2339acb",
-          "to": "6b0bbd21b051bcafd5d2324c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b0bbd21b051bcafd5d2324c",
-          "to": "6b0bbc5074669cbb616550b7",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b1268871c7f0ca743aa746e\",\"6b126979cbd97c1141c38e5c\",\"6b12694331b0bfc36ae9f8fb\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 10,
-      "articles": [
-        {
-          "id": "6b1268871c7f0ca743aa746e",
-          "title": "808",
-          "created": 1796368533
-        },
-        {
-          "id": "6b126979cbd97c1141c38e5c",
-          "title": "偽物が本物を超える食材部門1位",
-          "created": 1796368763
-        },
-        {
-          "id": "6b12694331b0bfc36ae9f8fb",
-          "title": "カニカマと808",
-          "created": 1796368722
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b1268871c7f0ca743aa746e",
-          "to": "6b126979cbd97c1141c38e5c",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b126979cbd97c1141c38e5c",
-          "to": "6b12694331b0bfc36ae9f8fb",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        },
-        {
-          "from": "6b12694331b0bfc36ae9f8fb",
-          "to": "6b1268871c7f0ca743aa746e",
-          "layers": [
-            "reference",
-            "specialization"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 1
-    },
-    {
-      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 4,
-      "articles": [
-        {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "created": 1796855830
-        },
-        {
-          "id": "6b19db388bd1b18dfa1e8795",
-          "title": "チャンジャをアイスボックスに入れない",
-          "created": 1796856639
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "created": 1796973249
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db388bd1b18dfa1e8795",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b19db388bd1b18dfa1e8795",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19d80d32938d5874d25d77",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": false
-        }
-      ],
-      "retroactiveSteps": 2
-    },
-    {
-      "id": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "kind": "reference",
-      "length": 3,
-      "knot": 4,
-      "articles": [
-        {
-          "id": "6b19d80d32938d5874d25d77",
-          "title": "チャンジャは早く出すと良い",
-          "created": 1796855830
-        },
-        {
-          "id": "6b19db47d291f8ad59829028",
-          "title": "チャンジャ",
-          "created": 1796856648
-        },
-        {
-          "id": "6b1ba2bbb3c8f50ddabdac15",
-          "title": "わたしにとってのチャンジャが誰かにとってはチキン南蛮",
-          "created": 1796973249
-        }
-      ],
-      "steps": [
-        {
-          "from": "6b19d80d32938d5874d25d77",
-          "to": "6b19db47d291f8ad59829028",
-          "layers": [
-            "reference",
-            "specialization"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b19db47d291f8ad59829028",
-          "to": "6b1ba2bbb3c8f50ddabdac15",
-          "layers": [
-            "reference"
-          ],
-          "retroactive": true
-        },
-        {
-          "from": "6b1ba2bbb3c8f50ddabdac15",
-          "to": "6b19d80d32938d5874d25d77",
           "layers": [
             "reference"
           ],

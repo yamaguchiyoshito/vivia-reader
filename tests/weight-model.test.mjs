@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {weightModel,layoutCity,headline,sentence,normalize,restPose,streetPose,openingPose,OPENING,STREET,RISE,DRIFT} from '../apps/reader/src/experiences/weight/model.js';
+import {buildCity} from '../apps/reader/src/experiences/weight/city.js';
+
+const DAY=86400,T0=1796000000;
+const page=(id,title,links=[])=>({id,title,links});
+const book=(id,title,day,excerpt='')=>({id,title,created:T0+day*DAY,excerpt});
+// a is pointed at by b, c and d; b is pointed at by a; c points at a and b; d points at a; e, f stand alone.
+const railway=[page('a','Alpha One',['beta']),page('b','Beta',['alpha_one','Beta','nowhere']),page('c','Gamma',['ALPHA ONE','Beta','alpha one']),
+  page('d','Delta',['Alpha One']),page('e','Epsilon'),page('f','Zeta'),page('x','Not on the shelf',['Epsilon'])];
+const shelf=[book('a','Alpha One',0,'first'),book('b','Beta',1),book('c','Gamma',2,'  some words  '),book('d','Delta',9),book('e','Epsilon',4),book('f','Zeta',10)];
+const figures={schemaVersion:1,images:{c:'https://scrapbox.io/files/x.png'}};
+const city=()=>{const model=weightModel(railway,shelf,figures);return {model,layout:layoutCity(model)}};
+
+test('weight is the number of other pages that point at a page; titles are compared as Cosense compares them',()=>{
+  const model=weightModel(railway,shelf,figures);
+  assert.equal(normalize('Alpha_One  x'),'alphaonex');
+  assert.deepEqual(model.ground.map(h=>[h.id,h.w]),[['a',3],['b',2]]);
+  assert.deepEqual(model.moored.map(h=>[h.id,h.to]),[['c',[0,1]],['d',[0]]]);
+  assert.deepEqual(model.drift.map(h=>h.id),['e','f']);
+  // A link to itself, a repeated link and a link to a page nobody wrote do not count; a page not on the shelf is left out.
+  assert.deepEqual(model.ground[1].to,[0]);
+  assert.equal(model.hidden,1);
+  assert.deepEqual(model.ground.map(h=>h.by),[2,1]);
+  assert.equal(model.moored[0].img,1);assert.equal(model.moored[0].ex,10);assert.deepEqual(model.moored[0].td,[0,1]);
+  assert.equal(model.drift[0].age,6);assert.equal(model.drift[1].age,0);
+});
+test('the head and the sheet say only what the records hold',()=>{
+  const model=weightModel(railway,shelf,figures);
+  assert.equal(headline(model),'地に着いた 2。繋がれている 2。離れていく 2。');
+  assert.equal(headline(weightModel([],[],null)),'まだ、家がありません。');
+  assert.equal(sentence(model,model.ground[0]),'3 のページから指されています。そのうち 2 軒が、ここに繋がれて浮いています。');
+  assert.equal(sentence(model,model.moored[0]),'「Alpha One」と、ほか 1 に繋がれています。まだ、どこからも指されていません。');
+  assert.equal(sentence(model,model.moored[1]),'「Alpha One」に繋がれています。まだ、どこからも指されていません。');
+  assert.equal(sentence(model,model.drift[0]),'作ってから 6 日。どこも指さず、どこからも指されていません。');
+});
+test('a house leaving goes up and downwind by its days; a rope is as long as its days; the street stays open',()=>{
+  const {model,layout}=city(),[old,fresh]=model.drift;
+  assert.ok(old.pos[1]>fresh.pos[1]+RISE*3,'older is higher');
+  assert.ok(old.pos[0]>fresh.pos[0]+DRIFT*3,'older is further downwind');
+  const [aged,young]=model.moored;
+  assert.ok(aged.length>young.length+8,'the older rope is longer');
+  for(const house of model.moored)assert.ok(Math.abs(Math.hypot(...house.dir)-1)<1e-9&&house.dir[1]>.8,'a roped house is almost over its page');
+  for(const house of model.ground)assert.ok(Math.abs(house.z-layout.street.z)>=STREET-1e-9,'no house stands in the street');
+  // The same records give the same town.
+  assert.deepEqual(city().model.ground.map(h=>[h.x,h.z]),model.ground.map(h=>[h.x,h.z]));
+});
+test('the shapes are built once: every house has a part to draw and a place to be chosen',()=>{
+  const {model}=city(),built=buildCity(model);
+  assert.equal(built.houses.length,6);
+  for(const one of built.houses){
+    assert.ok(one.part.count>0&&one.radius>0&&one.centre.every(Number.isFinite));
+    const mesh=built.meshes[one.part.mesh];
+    assert.ok(one.part.first+one.part.count<=mesh.first,'walls come before windows');
+  }
+  for(const mesh of Object.values(built.meshes)){
+    assert.equal(mesh.position.length,mesh.count*3);assert.equal(mesh.uv.length,mesh.count*2);
+    assert.ok(mesh.position.every(Number.isFinite));
+  }
+  // One rope a house until it is chosen: c shows its rope to a; chosen, it has its rope to b too.
+  const strand=n=>n/(26*5*6);
+  assert.equal(strand(built.ropes.index.length),2);
+  const chosen=built.chosen(built.houses.find(one=>one.house.id==='c'));
+  assert.equal(strand(chosen.ropes.index.length),2);assert.equal(chosen.parts.length,3);
+  // Choosing a page on the ground shows every house roped to it.
+  const ground=built.chosen(built.houses.find(one=>one.house.id==='a'));
+  assert.equal(ground.parts.length,3);assert.equal(strand(ground.ropes.index.length),2);
+  assert.equal(built.shadows.position.length/18,4);
+  // Only the roped houses carry a swing, and the older rope swings more slowly.
+  assert.equal(built.meshes.moored.sway.length,built.meshes.moored.count*3);
+  assert.equal(built.meshes.town.sway,undefined);assert.equal(built.meshes.drift.sway,undefined);
+  const [aged,young]=model.moored;
+  assert.ok(aged.sway[1]>young.sway[1]&&young.sway[1]>4);
+  assert.equal(built.ropes.sway.length,built.ropes.position.length);
+});
+test('a house too far to show more is built as less, and stays a house to choose',()=>{
+  const whole=buildCity(city().model,{far:99,tiny:99}),less=buildCity(city().model,{far:5,tiny:99}),least=buildCity(city().model,{far:5,tiny:5});
+  const drift=built=>built.meshes.drift.count;
+  assert.ok(drift(whole)>drift(less)&&drift(less)>drift(least));
+  assert.equal(least.houses.length,whole.houses.length);
+  assert.equal(whole.meshes.town.count,least.meshes.town.count);assert.equal(whole.meshes.moored.count,least.meshes.moored.count);
+});
+test('the viewer starts on empty sky and ends at the standing place',()=>{
+  const {layout}=city();
+  for(const portrait of [false,true]){
+    const first=openingPose(0,portrait),last=openingPose(OPENING,portrait);
+    assert.ok(first.at[0]<-500,'the opening looks upwind first, where nothing is');
+    assert.deepEqual(last,restPose(portrait));
+  }
+  const stand=streetPose(layout.street);
+  assert.equal(stand.eye[2],layout.street.z);assert.ok(stand.at[1]>stand.eye[1]+20,'in the street the viewer looks up');
+});

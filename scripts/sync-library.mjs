@@ -14,6 +14,7 @@ import {appendRailHistory,railSummary} from './build-rail-history.mjs';
 import {buildGalaxy,validGalaxy} from './build-galaxy.mjs';
 import {articleFacts,previewFacts,validStrata,STRATA_VERSION} from '../apps/reader/src/experiences/strata/model.js';
 import {buildFigures,validFigures} from '../apps/reader/src/experiences/zukan/model.js';
+import {buildVolumes,validVolumes} from '../apps/reader/src/experiences/wall/model.js';
 import {validNamedWords} from '../apps/reader/src/experiences/towers/model.js';
 import {namedPlan,namedAdvance,validNamedState,NAMED_FETCH_LIMIT} from './build-named-words.mjs';
 
@@ -115,6 +116,8 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   const rail=index.map(({id,title,links})=>({id,title,links:[...new Set(links)]}));
   // The list image of every shelf page, for the 図鑑 cards. List only: no body is read for it.
   const figures=buildFigures(shelf,list);
+  // The length of every shelf page in characters, for the 壁. List only: no body is read for it.
+  const volumes=buildVolumes(shelf,list);
   const at=now();
   const naming=namedAdvance(plan,shelf,list,new Map([...fetched].map(([id,lines])=>[id,lines.map(line=>line.text).filter(text=>!privateLine.test(text))])),at);
   const history=appendHistory(previous.history,landscapeSummary(landscape,at));
@@ -129,7 +132,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
   // The galaxies are rebuilt whole from the identifiers in the rail index and the cited lines.
   const galaxy=buildGalaxy(rail,connections,{created:new Map(pages.map(p=>[p.id,p.created])),updated:new Map(pages.map(p=>[p.id,p.updated]))});
   const state={schemaVersion:STATE_VERSION,pages:Object.fromEntries(pages.map(p=>[p.id,version(p)]).sort(([a],[b])=>a.localeCompare(b)))};
-  const result={state,shelf,connections,landscape,rail,strata,figures,galaxy,named:naming.named,namedState:naming.state,history,railHistory,articles:bodies};
+  const result={state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named:naming.named,namedState:naming.state,history,railHistory,articles:bodies};
   validateLibrary(result,previous.catalog);
   const cited=Object.values(connections.edges).flatMap(Object.values);
   return {...result,stats:{pages:pages.length,shelf:shelf.length,fetched:fetched.size,
@@ -141,7 +144,7 @@ export async function synchronizeLibrary(previous,{get=fetchJSON,wait=delay,now=
     strata:{known:Object.keys(facts).length,decided,waiting:undecided.length-decided},named:naming.stats,figures:Object.keys(figures.images).length,articles}};
 }
 
-export function validateLibrary({shelf,connections,landscape,rail,strata,figures,galaxy,named,namedState,articles},catalog){
+export function validateLibrary({shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named,namedState,articles},catalog){
   const ids=new Set(shelf.map(book=>book.id));
   if(!shelf.length||ids.size!==shelf.length||shelf.some(book=>!articleId.test(book.id)||!book.title||typeof book.excerpt!=='string'))throw Error('Invalid shelf');
   for(const [from,targets] of Object.entries(connections.edges))for(const [to,citation] of Object.entries(targets)){
@@ -152,6 +155,7 @@ export function validateLibrary({shelf,connections,landscape,rail,strata,figures
   if(!Array.isArray(rail)||rail.length!==shelf.length||rail.some((page,i)=>page.id!==shelf[i].id||page.title!==shelf[i].title||
      !Array.isArray(page.links)||page.links.some(link=>typeof link!=='string')))throw Error('Invalid rail index');
   if(strata!==undefined&&(!validStrata(strata)||Object.keys(strata.facts).some(id=>!ids.has(id))))throw Error('Invalid strata facts');
+  if(volumes!==undefined&&(!validVolumes(volumes)||Object.keys(volumes.chars).some(id=>!ids.has(id))))throw Error('Invalid volumes');
   if(figures!==undefined&&(!validFigures(figures)||Object.keys(figures.images).some(id=>!ids.has(id))))throw Error('Invalid figures');
   if(named!==undefined&&(!validNamedWords(named)||!validNamedState(namedState)||named.words.some(word=>!ids.has(word.page)||word.uses.some(id=>!ids.has(id)))||
      named.words.some(word=>privateLine.test(word.sentence))))throw Error('Invalid named words');
@@ -174,8 +178,8 @@ export function readPrevious(root){
     articles:Object.fromEntries(catalog.map(entry=>[entry.id,optional('data/'+entry.id+'.json')]).filter(([,body])=>body))};
 }
 // Write every file to a temporary directory first, then rename into place.
-export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,galaxy,named,namedState,history,railHistory,articles}){
-  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),...(galaxy?{'data/galaxy.json':galaxy}:{}),...(named?{'data/named-words.json':named,'editorial/named-words-state.json':namedState}:{}),
+export function writeLibrary(root,{state,shelf,connections,landscape,rail,strata,figures,volumes,galaxy,named,namedState,history,railHistory,articles}){
+  const files={'data/shelf.json':shelf,'data/connections.json':connections,'data/landscape.json':landscape,'data/railway.json':rail,...(strata?{'data/strata.json':strata}:{}),...(figures?{'data/figures.json':figures}:{}),...(volumes?{'data/volumes.json':volumes}:{}),...(galaxy?{'data/galaxy.json':galaxy}:{}),...(named?{'data/named-words.json':named,'editorial/named-words-state.json':namedState}:{}),
     'editorial/library-state.json':state,'editorial/landscape-history.json':history,'editorial/railway-history.json':railHistory,
     ...Object.fromEntries(Object.entries(articles).map(([id,body])=>['data/'+id+'.json',body]))};
   mkdirSync(root,{recursive:true});const temp=mkdtempSync(join(root,'.library-'));
