@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {townLamps,townLayout,litHouses,lampWhen,LIGHT_HOURS} from '../apps/reader/src/experiences/town/model.js';
+
+const now=Date.parse('2026-12-26T10:00:00Z'),ago=hours=>new Date(now-hours*3600000).toISOString();
+const history=[
+  {end:ago(100),changes:[{id:'old',delta:5},{id:'twice',delta:1}]},
+  {end:ago(60),changes:[{id:'third',delta:1},{id:'twice',delta:2}]},
+  {end:ago(30),changes:[{id:'second',delta:1}]},
+  {end:ago(5),changes:[{id:'first',delta:1},{id:'twice',delta:1},{id:'none',delta:0}]},
+  {end:ago(-2),changes:[{id:'future',delta:1}]}
+];
+test('a page is lit for three days after its last counted opening, and dims by the day',()=>{
+  const lamps=townLamps(history,now);
+  assert.deepEqual([...lamps.keys()].sort(),['first','second','third','twice']);
+  assert.equal(lamps.get('first').level,1);assert.equal(lamps.get('second').level,.62);assert.equal(lamps.get('third').level,.36);
+  // The count is of the three days only, and the light follows the latest opening.
+  assert.equal(lamps.get('twice').count,3);assert.equal(lamps.get('twice').level,1);
+  assert.equal(lampWhen(lamps.get('first')),'この1日に');assert.equal(lampWhen(lamps.get('third')),'3日前ごろに');
+  assert.equal(townLamps(history.slice(0,4),now+LIGHT_HOURS*3600000).size,0);
+  for(const bad of [null,undefined,{},[{}],[{end:'x',changes:[]}]])assert.equal(townLamps(bad,now).size,0);
+});
+const pages=Array.from({length:60},(_,i)=>({id:'p'+i,title:'page '+i}));
+const landscape={pages,tags:[{name:'a',ids:[0,1,2,3,4,5,6,7,8,9]},{name:'b',ids:[5,10,11,12,13,99]}]};
+test('every page is one house, inside the frame, on the slope between the ridge and the water',()=>{
+  for(const narrow of [false,true]){
+    const L=townLayout(landscape,narrow),{W,water,step}=L.frame;
+    assert.equal(L.houses.length,60);assert.equal(new Set(L.houses.map(h=>h.id)).size,60);
+    // A page named by two topics stands in the first; a page in no topic stands with no topic.
+    assert.equal(L.houses.find(h=>h.id==='p5').topic,'a');assert.equal(L.houses.find(h=>h.id==='p20').topic,null);
+    assert.deepEqual(L.topics,[{name:'a',pages:10},{name:'b',pages:4}]);
+    for(const h of L.houses){
+      assert.ok(h.x>=12&&h.x<=W-12&&h.y<=water,'inside');
+      assert.ok(h.y>L.near[Math.round(h.x/step)]+8,'below the ridge');
+    }
+    assert.ok(L.items.every((item,i,all)=>!i||all[i-1].y<=item.y),'far to near');
+  }
+});
+test('the same data gives the same town, and only opened pages are lit',()=>{
+  assert.deepEqual(townLayout(landscape),townLayout(landscape));
+  const L=townLayout(landscape),lamps=new Map([['p3',{count:2,hours:3,level:1}],['gone',{count:1,hours:3,level:1}]]);
+  const lit=litHouses(L,lamps);
+  assert.equal(lit.length,1);assert.equal(lit[0].house.id,'p3');
+  assert.ok(lit[0].power>0&&lit[0].power<=1);
+  assert.ok(Math.abs(lit[0].x-lit[0].house.x)<=lit[0].house.w/2&&lit[0].y<lit[0].house.y);
+  assert.deepEqual(townLayout(null).houses,[]);
+});

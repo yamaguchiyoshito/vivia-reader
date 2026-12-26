@@ -570,3 +570,16 @@ Reader-owned; no VDS rule yet (a rule is proposed, not adopted). The tab already
 ## One sheet for the day views
 
 Reader-owned. 道筋, 浮島 and 発見 (#FFFEFA, from the pinned `data/relations.js`) and 図鑑 (#FFF) now sit on the same paper as the other five day views (`--vv-paper`, #F5F5ED). The three relation views take `--vivia-ui-sheet` for the sheet and `--vv-bg` for their fields from their own sheets, since the pinned module cannot change; 図鑑's text cards use `--vv-field` so they still read as tiles, and its figure cards and inputs stay white. This supersedes the "three sheet colours" note above. Checked in Chromium at 1440 and 390 only.
+
+## 町 — the lit town (prototype, candidate)
+
+Reader-owned prototype; no VDS rule yet. It is the first view of the city at night, from a direction ymgc agreed to on 2026-12-26 (「都市・人工物のモチーフと自然のモチーフの２面」「それぞれで昼・夜は異なる顔を持つ」): by day a city shows how it is put together, at night only where somebody is. A night tab after 霧 (`#town`). The model is `apps/reader/src/experiences/town/model.js` (pure, `tests/town-model.test.mjs`); `index.js` paints it.
+
+- **Meaning.** A house is a page and a cluster of houses is a map topic (`data/landscape.json`; a page stands in the first topic that names it, and pages in no topic stand along the water). A lit window is a page whose public view counter rose in the last three days (`analytics/history.json`): full for a day, lower on the second, lowest on the third, then out. Most of the town stays dark. Nothing else is data: the hills, the sky, the trees, the lanes and the water are scenery, and the key under the view says so.
+- **What it does not say.** The counters do not tell the writer's own visits from anyone else's, and an interval between two readings can be many hours, so the view says "だれかが" and gives days, never an hour. No ranking, no total, no word that asks for more readers.
+- **No outline at night.** By day a city may draw the lines people drew (the rail, the shelf). Here no line is drawn: a house is two or three flat tones, and a window with its fall of light implies the wall round it. A curtained window has no edge at all. Each light reaches the water as a broken streak; the dark town is mirrored soft.
+- **Colour.** The night greens of the Diurnal palette; the light is cream a little to the warm side (#FAF0D6–#E8F0E0). Gold stays the focus and candidate colour and is not used for a light.
+- **Choosing.** Each lit window is a 44px button named by its page. Choosing one fills its light a little and shows a small sheet: the title in serif, when it was opened and how often in the three days, and the link to the source. Esc, the cross or the same window closes it. No ring is drawn round a chosen light.
+- **Still.** Nothing moves. The scene is drawn once for a size; the town is laid out again only when the width class changes (620px). Without the counters the town is drawn dark and the head says so.
+
+Observed at 1440 and 390px (Chromium, staged site, 2026-12-26): painted, no page errors, a light can be chosen and closed. Not reviewed: Safari, Firefox, a real device, a screen reader, forced colours, contrast of the sheet, performance on a slow device (about 1,400 houses are drawn once), and whether the town holds with far fewer pages.
