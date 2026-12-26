@@ -433,7 +433,25 @@ try{
       assert.match(await strata.locator('.strata-head p').textContent(),/90分あくと次の層/);
       assert.equal(standard.beds,section.beds);assert.ok(standard.rows>=1&&standard.rows<pages);
       assert.equal(await strata.locator('.strata-gap').count(),section.beds-1);
-      assert.equal(await strata.locator('.strata-thought').count(),0);assert.equal(await strata.locator('.strata-note').isVisible(),false);
+      assert.equal(await strata.locator('.strata-thought').count(),0);
+      assert.match(await strata.locator('.strata-note').textContent(),/点線は、書かなかった時間の長さ/);
+      // Coming nearer keeps the chosen layer whole inside its frame and starts its list at the top.
+      await page.waitForTimeout(500);
+      const near=await strata.evaluate(host=>{
+        const root=host.shadowRoot,ports=root.querySelectorAll('.strata-port'),box=n=>n.getBoundingClientRect();
+        const bed=root.querySelector('.strata-select[aria-pressed="true"]').closest('.strata-bed'),row=root.querySelector('.strata-row');
+        const gaps=[...root.querySelectorAll('.strata-gap')].map(n=>{const t=/作成間隔 (?:(\d+)日)?(?:(\d+)時間)?(?:(\d+)分)?/.exec(n.textContent);
+          return {minutes:(+t[1]||0)*1440+(+t[2]||0)*60+(+t[3]||0),height:box(n).height}});
+        return {bedTop:box(bed).top-box(ports[0]).top,bedBottom:box(ports[0]).bottom-box(bed).bottom,rowTop:box(row).top-box(ports[1]).top,chosen:(r=>r.top>=box(ports[1]).top-1&&r.bottom<=box(ports[1]).bottom+1)(box(root.querySelector('.strata-row .strata-pin[aria-pressed="true"]'))),gaps,
+          times:[...root.querySelectorAll('.strata-bed .strata-meta span:first-child')].map(n=>n.textContent)};
+      });
+      assert.ok(near.bedTop>=-1&&near.bedBottom>=-1,JSON.stringify(near));// No blank space above the list, and the chosen page is in view.
+      assert.ok(near.rowTop<70&&near.chosen,JSON.stringify(near));
+      // The longest gap is at least twice as tall as the shortest, and no layer repeats one time as a range or carries the year.
+      const byLength=near.gaps.slice().sort((a,b)=>a.minutes-b.minutes);
+      assert.ok(byLength.at(-1).height>=2*byLength[0].height);
+      assert.ok(byLength.every((g,i)=>!i||g.height>=byLength[i-1].height-1));
+      assert.ok(near.times.every(t=>!/^\d{4}\//.test(t)&&!/(\d\d:\d\d) – \1$/.test(t)));
       assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"] + a').textContent(),chosen);
       // 細部: a gap of fifteen minutes starts a new layer, so there are at least as many.
       await nearer.click();const fine=await count();

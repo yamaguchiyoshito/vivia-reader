@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SECTION,articleFacts,previewFacts,linkIndex,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,SECTION_FIT,SEAM,
+import {SECTION,articleFacts,previewFacts,linkIndex,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,gapHeight,SECTION_FIT,SEAM,
   groupStrata,anchorPlan,validStrata,strataRecords} from '../apps/reader/src/experiences/strata/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -73,6 +73,9 @@ test('display scales are bounded and monotonic',()=>{
   assert.ok(Math.abs(counts.reduce((sum,n)=>sum+sectionHeight(n,fit),0)+SEAM*fit*2-full/2)<1e-9);
   assert.equal(sectionFit(1,counts),SECTION_FIT.min);assert.equal(sectionFit(1e6,counts),SECTION_FIT.max);
   assert.equal(sectionFit(0,counts),SECTION_FIT.max);
+  // A long silence is visibly longer than a short one, and bounded.
+  assert.equal(gapHeight(0),12);assert.ok(gapHeight(21*3600)>=3*gapHeight(1.5*3600));
+  assert.ok(gapHeight(7*3600)>gapHeight(3*3600));assert.equal(gapHeight(1e9),gapHeight(72*3600));
   assert.equal(layerTone(0),4);assert.equal(layerTone(1),58);assert.equal(layerTone(9),58);assert.ok(layerTone(.5)>layerTone(.2));
   assert.equal(stratumDepth(4,0),.875);assert.equal(stratumDepth(4,3),.125);
   const up=anchorPlan(-12.4,100);assert.deepEqual([up.before,up.after,up.scroll],[12,0,0]);assert.ok(Math.abs(up.fraction-.4)<1e-9);

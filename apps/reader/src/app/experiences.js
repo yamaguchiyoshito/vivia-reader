@@ -30,7 +30,7 @@ const railway=plan(railSources,(ctx,signal)=>Promise.all(railSources.map(name=>c
 // two texture facts from the strata index. Reviewed articles open in 試読.
 const strataSources=['shelf','railway','strata','catalog'];
 const strata=plan(strataSources,async(ctx,signal)=>{
-  const [model,...data]=await Promise.all([loadModule(()=>import('../experiences/strata/model.js?v=strata2')),...strataSources.map(name=>
+  const [model,...data]=await Promise.all([loadModule(()=>import('../experiences/strata/model.js?v=strata3')),...strataSources.map(name=>
     // The facts only add texture: without them the layers are still drawn.
     name==='strata'?ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null}):ctx.snapshot(name,signal))]);
   const [books,rail,index,catalog]=data;
@@ -95,7 +95,7 @@ export const EXPERIENCES=freeze([
   }),
   experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata4'),strata,
+  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata6'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan1'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
