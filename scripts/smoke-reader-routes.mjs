@@ -317,9 +317,12 @@ try{
       }
       const scrolls=await town.locator('.town-scroll').evaluate(node=>node.scrollWidth>node.clientWidth+1);
       assert.equal(scrolls,width<620,'Narrow view moves along the shore');
+      // The water reports what a frame cost and how large it is drawn.
+      const stageData=await town.locator('.town-stage').evaluate(node=>({cost:node.dataset.townCost,water:Number(node.dataset.townWater)}));
+      assert.ok(stageData.water>0&&stageData.water<=1);if(count)assert.ok(Number(stageData.cost)>=0,'Water frame cost is measured');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
+      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls,waterCost:stageData.cost,waterScale:stageData.water}));
     }finally{await page.close()}
   }
   // ホーム: a train is one sitting. Without motion it stands with its doors open; boarding lists its pages in the order written.
