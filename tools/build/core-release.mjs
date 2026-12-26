@@ -34,9 +34,15 @@ export function verifyCore(root,{lock,paths}){
   return {pin,assets};
 }
 
-async function download(url){
+async function download(url,alternate){
   for(let attempt=0; ;attempt++){
-    const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    // On persistent raw-host gateway failures, read the same immutable
+    // commit and path through the Contents API. Never fall back to a branch.
+    const api=attempt===2&&alternate;
+    const response=await fetch(api||url,{
+      signal:AbortSignal.timeout(30000),
+      headers:api?{Accept:'application/vnd.github.raw+json'}:{}
+    });
     if(response.ok)return Buffer.from(await response.arrayBuffer());
     await response.body?.cancel();
     if(attempt>=2||![502,503,504].includes(response.status))throw Error('HTTP '+response.status+' for '+url);
@@ -49,7 +55,8 @@ export async function verifyCoreRelease(root,distribution,get=download){
   const tag='https://github.com/'+repository+'/releases/download/v'+pin.version+'/';
   const fixed='https://raw.githubusercontent.com/'+repository+'/'+pin.commit+'/';
   async function compare(name,path,digest){
-    const [release,source]=await Promise.all([get(tag+name),get(fixed+path)]);
+    const api='https://api.github.com/repos/'+repository+'/contents/'+path+'?ref='+pin.commit;
+    const [release,source]=await Promise.all([get(tag+name),get(fixed+path,api)]);
     assert.equal(sha(release),digest,name+' release mismatch');
     assert.ok(release.equals(source),name+' commit mismatch');
     return release;

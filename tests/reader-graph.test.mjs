@@ -64,3 +64,20 @@ test('release verification retries a temporary gateway error and fails closed on
   await assert.rejects(verifyGraphRelease(process.cwd()),/manifest.json release mismatch/);
   assert.deepEqual([...calls.values()].sort(),[1,2]);
 });
+
+test('persistent 503 uses the same commit and path via the API and still verifies its bytes',async t=>{
+  const {pin}=verifyGraph(process.cwd());
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    calls.push(url);
+    if(url.startsWith('https://raw.githubusercontent.com/'))return new Response('',{status:503});
+    if(url.startsWith('https://api.github.com/')){
+      assert.equal(options.headers.Accept,'application/vnd.github.raw+json');
+      assert.equal(url,'https://api.github.com/repos/'+pin.repository+'/contents/manifest.json?ref='+pin.commit);
+    }
+    return new Response('corrupt');
+  });
+  await assert.rejects(verifyGraphRelease(process.cwd()),/manifest.json release mismatch/);
+  assert.equal(calls.filter(url=>url.startsWith('https://api.github.com/')).length,1);
+  assert.equal(calls.filter(url=>url.startsWith('https://raw.githubusercontent.com/')).length,2);
+});

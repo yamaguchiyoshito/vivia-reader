@@ -176,7 +176,7 @@ Revert the isolated P05B squash commit on a new branch with `git revert <P05B-sq
 
 ## P05C — directed links and citation context
 
-[Core v0.3.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.3.0) supplies two graph modules. [An independent lock](../../config/vivia-graph.lock.json) pins their version, commit, manifest digest, sizes and content hashes. The excerpt and seed pins remain on v0.1.0 and v0.2.0 respectively. The shared [release verifier](../../tools/build/core-release.mjs) checks the tracked copies offline. Explicit release checks also compare the tag assets to the source at the pinned commit.
+[Core v0.3.0](https://github.com/yamaguchiyoshito/vivia-core/releases/tag/v0.3.0) supplies two graph modules. [An independent lock](../../config/vivia-graph.lock.json) pins their version, commit, manifest digest, sizes and content hashes. The excerpt and seed pins remain on v0.1.0 and v0.2.0 respectively. The shared [release verifier](../../tools/build/core-release.mjs) checks the tracked copies offline. Explicit release checks also compare the tag assets to the source at the pinned commit. If the raw host returns 502, 503 or 504 twice, the last attempt uses the GitHub Contents API with the same commit and path. A digest mismatch always fails the check.
 
 | Core file under packages/knowledge/core/graph/ | Reader entry | Boundary |
 | --- | --- | --- |
