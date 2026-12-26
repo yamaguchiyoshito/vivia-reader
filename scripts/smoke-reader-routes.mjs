@@ -323,6 +323,9 @@ try{
       if(width<=700){
         assert.equal(await more.getAttribute('aria-expanded'),'false');assert.equal(await rest.isVisible(),false);assert.equal(await detail.locator('h3').isVisible(),true);
         await more.click();assert.equal(await detail.locator('.galaxy-more').getAttribute('aria-expanded'),'true');assert.equal(await rest.isVisible(),true);
+        // Only one of the legend and the opened sheet is shown.
+        await info.click();assert.equal(await legend.isVisible(),true);assert.equal(await rest.isVisible(),false);
+        await detail.locator('.galaxy-more').click();assert.equal(await legend.isVisible(),false);assert.equal(await rest.isVisible(),true);
       }else assert.equal(await more.isVisible(),false);
       await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
       await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));

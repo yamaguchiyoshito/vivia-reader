@@ -219,7 +219,8 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   zooms.append(icon(ICON.plus,'拡大',()=>zoom(1.25)),icon(ICON.minus,'縮小',()=>zoom(.8)));pad.append(dial,zooms,fit);
   const full=button('',()=>{},'galaxy-icon galaxy-full'),expanded=el('dialog','galaxy-expanded');expanded.setAttribute('aria-label','銀河の全画面表示');
   const legend=el('dl','galaxy-legend');legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open))};
+  // Only one of the legend and the opened sheet is shown, so that on a narrow screen neither covers the other.
+  const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&sheetOpen){sheetOpen=false;describe()}};
   const info=icon(ICON.info,'凡例',()=>showLegend(legend.hidden),'galaxy-info');info.setAttribute('aria-expanded','false');
   // Escape closes the legend, not the full screen around it.
   info.addEventListener('keydown',event=>{if(event.key==='Escape'&&!legend.hidden){event.stopPropagation();event.preventDefault();showLegend(false)}},{signal});
@@ -441,7 +442,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       for(const next of facts.neighbours){const item=el('li');item.append(button(next.title,()=>choose(next.index,true)));list.append(item)}
       parts.push(list);
     }
-    const more=button('',()=>{sheetOpen=!sheetOpen;describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
+    const more=button('',()=>{sheetOpen=!sheetOpen;if(sheetOpen)showLegend(false);describe();detail.querySelector('.galaxy-more')?.focus()},'galaxy-more'),label=sheetOpen?'説明を閉じる':'説明を開く';
     more.innerHTML=drawn(sheetOpen?'<path d="M6 9l6 6 6-6"/>':'<path d="M6 15l6-6 6 6"/>');more.title=label;more.setAttribute('aria-label',label);more.setAttribute('aria-expanded',String(sheetOpen));
     detail.replaceChildren(...parts,more);
   }
