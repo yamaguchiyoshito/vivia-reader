@@ -373,7 +373,7 @@ try{
       console.log('READER_GARDEN_NO_TIMES '+JSON.stringify({stones:true,stated:true}));
     }finally{await page.close()}
   }
-  // Without the facts index 堆層 still draws its layers, with links only as texture.
+  // Without the facts index 堆層 still draws its layers and what they stand on, which needs only links.
   {
     const {page,errors}=await createPage(1440);
     try{
@@ -381,8 +381,8 @@ try{
       await page.goto(base+'/#strata');await ready(page,entry('strata'));
       const strata=page.locator('#vivia-strata');await strata.locator('.strata-bed').first().waitFor();
       assert.ok(await strata.locator('.strata-bed').count()>1);
-      assert.equal(await strata.locator('.sf-grain,.sf-line').count(),0);assert.ok(await strata.locator('.sf-vein').count()>0);
-      console.log('READER_STRATA_FACTS_MISSING '+JSON.stringify({layers:true,texture:'links-only',errors:errors.length}));
+      assert.ok(await strata.locator('.strata-thought.origin').count()>0);
+      console.log('READER_STRATA_FACTS_MISSING '+JSON.stringify({layers:true,standing:'links-only',errors:errors.length}));
     }finally{await page.close()}
   }
   // 堆層 lays every shelf page down by creation time at three display scales.
@@ -399,14 +399,22 @@ try{
       assert.ok(section.beds>1&&pages>section.beds);assert.equal(section.rows,pages);
       assert.equal(await scale.nth(0).getAttribute('aria-pressed'),'true');
       assert.equal(await strata.locator('.strata-seam').count(),section.beds-1);
-      assert.equal(await strata.locator('svg.strata-fabric').count(),section.beds);
-      // Texture never claims more than the published facts: grains and lines need a known page.
-      const texture=await strata.locator('svg.strata-fabric').evaluateAll(list=>list.map(svg=>({known:Number(svg.dataset.known),total:Number(svg.dataset.total),
-        marks:svg.querySelectorAll('.sf-grain,.sf-line').length})));
-      assert.ok(texture.every(t=>t.known<=t.total&&(t.known>0||t.marks===0)));
-      // Reduced motion (the smoke default) surfaces no drifting titles.
-      await page.waitForTimeout(1200);assert.equal(await strata.locator('.strata-float').count(),0);
-      assert.equal(await strata.locator('.strata-drift').isVisible(),false);
+      // No drawn texture, no gold and no drifting titles: the section is tone and titles only.
+      assert.equal(await strata.locator('svg.strata-fabric,.strata-float,.strata-drift').count(),0);
+      // The layers are one hue; the darkest and the palest differ.
+      const tones=await beds.evaluateAll(list=>list.map(n=>parseFloat(n.style.getPropertyValue('--tone'))));
+      assert.ok(tones.every(t=>t>=4&&t<=58)&&Math.max(...tones)===58&&Math.min(...tones)===4);
+      // A thought later sittings came back to: one heavy title where it was written, lighter ones above it, in one lane.
+      const thoughts=await strata.locator('.strata-thought').evaluateAll(list=>list.filter(a=>a.getClientRects().length).map(a=>({lane:a.dataset.lane,origin:a.classList.contains('origin'),
+        top:a.getBoundingClientRect().top,title:a.textContent,href:a.href})));
+      // A narrow screen shows three lanes.
+      const lanes=new Set(thoughts.map(t=>t.lane));assert.ok(lanes.size>=1&&lanes.size<=(width<700?3:4));
+      for(const lane of lanes){
+        const own=thoughts.filter(t=>t.lane===lane),origin=own.filter(t=>t.origin);
+        assert.equal(origin.length,1);assert.ok(own.length>1);
+        assert.ok(own.every(t=>t.origin||t.top<origin[0].top&&t.title===origin[0].title&&t.href===origin[0].href));
+      }
+      assert.match(await strata.locator('.strata-note').textContent(),/主題の断定ではありません/);
       // Choosing a time in the list moves the selection without changing the scale.
       const pin=rows.nth(3).locator('.strata-pin');await pin.click();
       assert.equal(await pin.getAttribute('aria-pressed'),'true');
@@ -417,6 +425,7 @@ try{
       await scale.nth(1).click();const standard=await count();
       assert.equal(standard.beds,section.beds);assert.ok(standard.rows>=1&&standard.rows<pages);
       assert.equal(await strata.locator('.strata-gap').count(),section.beds-1);
+      assert.equal(await strata.locator('.strata-thought').count(),0);assert.equal(await strata.locator('.strata-note').isVisible(),false);
       assert.equal(await strata.locator('.strata-row .strata-pin[aria-pressed="true"] + a').textContent(),chosen);
       // 細部: a gap of fifteen minutes starts a new layer, so there are at least as many.
       await scale.nth(2).click();const fine=await count();
@@ -427,7 +436,7 @@ try{
       assert.equal(await scale.nth(2).getAttribute('aria-pressed'),'true');assert.deepEqual(await count(),fine);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);
-      console.log('READER_STRATA '+JSON.stringify({width,pages,layers:section.beds,fineLayers:fine.beds,scales:3,selectionKept:true,reducedTitles:0}));
+      console.log('READER_STRATA '+JSON.stringify({width,pages,layers:section.beds,fineLayers:fine.beds,scales:3,selectionKept:true,thoughts:thoughts.length,lanes:lanes.size}));
     }finally{await page.close()}
   }
 

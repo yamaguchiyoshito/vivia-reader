@@ -1,54 +1,16 @@
-// 堆層: every shelf page as a layer of the day it was written, newest on top.
+// 堆層: what today's thinking stands on. Every shelf page lies in the layer of the sitting it was written in,
+// newest on top; a layer is darker the more later sittings link back into it, and the thoughts used again
+// most often show their titles where they were written and where they returned.
 // Ported from the vivia. project script (scrapbox.io/vivia/custom-scripts, strata.js).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {SECTION,MINERALS,hashKey,textureModel,traceIndex,createTitlePicker,stratumDepth,sectionHeight,seamStrength,groupStrata,anchorPlan} from './model.js?v=strata1';
+import {SECTION,SEAM,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionUnit,groupStrata,anchorPlan} from './model.js?v=strata2';
 
-const svgNS='http://www.w3.org/2000/svg';
 const scales=[[SECTION,'広域','断面'],[90,'標準','90分'],[15,'細部','15分']];
 const key=p=>p.id||p.title;
 // Page memory only: the scale and the selected page survive a tab change, not a reload.
-const memory={scale:SECTION,focus:null,titles:true};
+const memory={scale:SECTION,focus:null};
 
-function applyLight(svg,target){
-  if(!svg)return;
-  for(const path of svg.querySelectorAll('[data-dest]')){
-    const on=!!target&&path.dataset.dest===target;
-    path.classList.toggle('sf-lit',on);
-    if(on){
-      const x=Number(path.dataset.lane);
-      if(path.dataset.source!=null){
-        const d=path.dataset.normal||(path.dataset.normal=path.getAttribute('d'));
-        path.setAttribute('d',d.replace(/^M[^ ]+/,'M'+(x-10)));
-      }
-      path.setAttribute('transform','translate('+(379-x)+' 0)');
-    }else{
-      if(path.dataset.normal){path.setAttribute('d',path.dataset.normal);delete path.dataset.normal}
-      path.removeAttribute('transform');
-    }
-  }
-}
-function texturePaths(svg,g,model){
-  const H=sectionHeight(g.pages.length),N=g.pages.length,frag=document.createDocumentFragment();
-  svg.setAttribute('viewBox','0 0 500 '+H);
-  const round=n=>Math.round(n*1000)/1000,y=i=>round((N-i-.5)*H/N);
-  const add=(kind,d,i,dst,lane)=>{
-    const p=document.createElementNS(svgNS,'path');p.setAttribute('class','sf-'+kind);
-    p.setAttribute('d',d);p.setAttribute('vector-effect','non-scaling-stroke');
-    if(i!=null)p.dataset.source=String(i);
-    if(dst!=null){p.dataset.dest=dst;p.dataset.lane=String(lane)}
-    frag.append(p);
-  };
-  for(const i of model.grains){const x=8+hashKey(key(g.pages[i]))%3*6;add('grain','M'+x+' '+y(i)+'h5',i)}
-  for(const i of model.lines)add('line','M39 '+y(i)+'h54',i);
-  const groups=[...model.targets].sort(([a],[b])=>a<b?-1:a>b?1:0);
-  groups.forEach(([dst,indices],j)=>{
-    const slot=53/groups.length,x=round(392+slot*(j+.75)),w=round(Math.min(5.5,slot*.58));
-    for(const i of indices)add('vein','M'+round(x-w)+' '+y(i)+'H'+x,i,dst,x);
-    if(indices.length>1)add('trunk','M'+x+' '+y(indices.at(-1))+'V'+y(indices[0]),null,dst,x);
-  });
-  svg.replaceChildren(frag);
-}
 function align(port,content,node,y){
   content.style.paddingTop=content.style.paddingBottom=content.style.top='0px';
   port.scrollTop=0;
@@ -81,15 +43,14 @@ const css=`
 .strata.big .strata-grid{flex:1;height:auto;min-height:0}
 .strata-tools,.strata-choices,.strata-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .strata-tools{margin-bottom:12px}
-.strata-drift{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--vv-subtle);min-height:32px}
-.strata-drift[hidden]{display:none}
-.strata-drift input{accent-color:var(--vv-accent);margin:0}
-.strata small,.strata-gap,.strata-day,.strata-meta{font-size:12px;color:var(--vv-subtle)}
+.strata small,.strata-gap,.strata-day,.strata-meta,.strata-note{font-size:12px;color:var(--vv-subtle)}
+.strata-note{margin:10px 0 0;line-height:1.7;max-width:76ch}
 .strata-choices{gap:0;flex-wrap:nowrap;max-width:100%;padding:3px;border:1px solid var(--vv-rule);border-radius:7px}
 .strata-choices button{border:none;min-width:0;padding:6px 12px}
 .strata-choices span{margin-left:6px;font-size:12px}
 .strata-choices [aria-pressed=true]{color:var(--vv-paper);background:var(--vv-accent)}
 .strata-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px);height:clamp(300px,62svh,880px)}
+.strata-grid.wide{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 .strata-port{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scroll-behavior:auto;overflow-anchor:none}
 .strata-content{position:relative;display:flow-root;isolation:isolate;margin:0;padding:0;list-style:none}
 .strata-detail{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--vv-rule);padding-left:18px}
@@ -98,7 +59,7 @@ const css=`
 .strata h3{font:600 17px/1.6 var(--vv-serif,serif);margin:0}
 .strata-bed{position:relative;display:flex;flex-direction:column;justify-content:center;padding:9px 13px;min-height:var(--thickness)}
 .strata-stripes{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
-.strata-stripe{flex-basis:0;min-height:0;transform-origin:top;position:relative;z-index:-1;background:radial-gradient(140% 90% at 18% 130%,color-mix(in srgb,var(--mineral) 20%,transparent) 90%,transparent 91%),radial-gradient(90% 60% at 80% 105%,color-mix(in srgb,var(--mineral) 17%,transparent) 98%,transparent 100%),color-mix(in srgb,var(--mineral) 21%,var(--vv-paper))}
+.strata-stripe{flex-basis:0;min-height:0;transform-origin:top;position:relative;z-index:-1;background:color-mix(in srgb,var(--vv-rule) var(--tone,4%),var(--vv-paper))}
 .strata .strata-select{position:absolute;inset:0;border:0;background:none;border-radius:0;width:100%}
 .strata .strata-select:hover{background:color-mix(in srgb,var(--vv-accent) 7%,transparent)}
 .strata-select[aria-pressed=true]{box-shadow:inset 4px 0 var(--vv-accent)}
@@ -115,7 +76,7 @@ const css=`
 .strata-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px;border-top:1px solid var(--vv-rule);padding:3px 6px}
 .strata-row:has([aria-pressed=true]){background:var(--vv-field);box-shadow:inset 3px 0 var(--vv-accent)}
 .strata-day{padding:6px}
-.strata{--axis:68px}
+.strata{--axis:76px}
 .strata-stack{position:relative;margin-left:var(--axis)}
 .strata-axis-mark{position:absolute;left:calc(0px - var(--axis));width:var(--axis);pointer-events:none;display:flex;justify-content:flex-end;align-items:flex-start;gap:5px;padding-right:2px;color:var(--vv-subtle);z-index:2}
 .strata-axis-mark::after{content:'';width:7px;flex:none;border-top:1px solid var(--vv-rule)}
@@ -124,42 +85,38 @@ const css=`
 .strata-axis-mark.skip time{visibility:hidden}
 .strata .strata-section-bed{padding:0;display:block;min-height:0;height:var(--height)}
 .strata-section-bed .strata-select{z-index:1}
-.strata-section-bed .strata-meta{position:absolute;right:7px;top:50%;transform:translateY(-50%);pointer-events:none;z-index:2;color:var(--vv-ink);font-size:11px}
-.strata-section-bed .strata-labels{position:absolute;z-index:2;left:13px;right:28%;top:clamp(14px,var(--pos,50%),calc(100% - 14px));transform:translateY(-50%);pointer-events:none}
+.strata-section-bed .strata-meta{position:absolute;right:7px;top:50%;transform:translateY(-50%);pointer-events:none;z-index:4;color:var(--vv-ink);font-size:11px;visibility:hidden}
+.strata-section-bed:is(:hover,:focus-within) .strata-meta{visibility:visible}
+.strata-section-bed .strata-labels{position:absolute;z-index:5;left:13px;right:28%;top:clamp(14px,var(--pos,50%),calc(100% - 14px));transform:translateY(-50%);pointer-events:none}
 .strata-section-bed .strata-name{margin:0;white-space:nowrap;align-items:center}
-.strata-section-bed .strata-name a{display:block;pointer-events:auto;overflow:hidden;text-overflow:ellipsis;background:transparent;border-radius:2px}
+.strata-section-bed .strata-name a{display:block;pointer-events:auto;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--vv-paper) 86%,transparent);border-radius:2px;padding:0 4px}
 .strata-section-bed .strata-name .strata-pin{pointer-events:auto}
-.strata-section-bed .strata-stripe{background:linear-gradient(90deg,color-mix(in srgb,var(--mineral) 29%,var(--vv-paper)),color-mix(in srgb,var(--mineral) 19%,var(--vv-paper)) 78%,color-mix(in srgb,var(--mineral) 26%,var(--vv-paper)))}
-.strata-section-bed::after{content:'';position:absolute;top:0;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--vv-paper) 55%,transparent);pointer-events:none}
 .strata-labels{padding-inline-start:clamp(8px,1.5vw,22px)}
 .strata-section-bed .strata-select[aria-pressed=true]{box-shadow:none}
 .strata-section-bed:has(.strata-select[aria-pressed=true]) .strata-labels:before{content:'';position:absolute;left:-13px;top:50%;transform:translateY(-50%);width:2px;height:14px;background:var(--vv-ink)}
-.strata-fabric{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;color:color-mix(in srgb,var(--vv-ink) 73%,var(--vv-accent));z-index:0}
-.strata-fabric :is(.sf-grain,.sf-line,.sf-vein,.sf-trunk){fill:none;stroke:currentColor;stroke-linecap:butt}
-.strata-fabric .sf-grain{stroke-width:1.6;opacity:.66}
-.strata-fabric .sf-line{stroke-width:.9;opacity:.55}
-.strata-fabric :is(.sf-vein,.sf-trunk){stroke-width:1px;opacity:.62}
-.strata{--sf-foil:color-mix(in srgb,#ab792e 65%,var(--vv-ink))}
-.strata-fabric .sf-lit{stroke:var(--sf-foil);stroke-width:2.3;opacity:1}
-.strata-fabric .sf-trunk.sf-lit{stroke-width:1.1}
-.strata .strata-section-bed a.strata-float{position:absolute;z-index:3;left:clamp(54px,6vw,83px);max-width:calc(72% - clamp(54px,6vw,83px));top:var(--depth);transform:translateY(-50%);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 15px/1.42 var(--vv-serif,serif);color:color-mix(in srgb,var(--vv-ink) 72%,var(--vv-paper));background:transparent;text-decoration:none;padding:0;margin:0}
-.strata .strata-float:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-.strata-seam{height:2px;background:color-mix(in srgb,var(--vv-ink) var(--strength),var(--vv-paper));position:relative}
-@media(prefers-reduced-motion:reduce){.strata .strata-float,.strata-drift{display:none}}
+.strata{--lane-gap:24%;--lane-first:4%;--lane-width:22%}
+.strata .strata-section-bed a.strata-thought{position:absolute;z-index:3;left:calc(var(--lane-first) + var(--lane) * var(--lane-gap));max-width:var(--lane-width);top:var(--depth,50%);transform:translateY(-50%);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 12px/1.5 var(--vv-serif,serif);color:color-mix(in srgb,var(--vv-ink) var(--near,100%),var(--vv-subtle));text-decoration:none;padding:0;margin:0}
+.strata .strata-section-bed a.strata-thought.origin{font-weight:600;font-size:15px;color:var(--vv-ink)}
+.strata .strata-thought:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.strata-axis-mark.word{align-items:center;transform:translateY(-50%);font:11px/1.2 var(--vv-sans,system-ui);white-space:nowrap}
+.strata-axis-mark.edge{font:13px/1.2 var(--vv-serif,serif)}.strata-axis-mark.edge::after{display:none}
+.strata-axis-mark.edge.end{top:auto;bottom:0;align-items:flex-end}
+.strata-seam{height:var(--seam);background:linear-gradient(color-mix(in srgb,var(--vv-rule) var(--above),var(--vv-paper)),color-mix(in srgb,var(--vv-rule) var(--below),var(--vv-paper)));position:relative}
 @media(max-width:700px){
-  .strata{--axis:44px}.strata-axis-mark{gap:2px}.strata-axis-mark time{font-size:11px}
+  .strata{--axis:56px;--lane-gap:32%;--lane-first:3%;--lane-width:29%}.strata-axis-mark{gap:2px}.strata-axis-mark time,.strata-axis-mark.word{font-size:11px}
+  .strata .strata-section-bed a.strata-thought[data-lane='3']{display:none}
   .strata-head p{order:3;flex-basis:100%}
-  .strata-grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
+  .strata-grid,.strata-grid.wide{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;height:max(340px,61svh)}
+  .strata-grid.wide{grid-template-rows:1.6fr 1fr;height:max(420px,74svh)}
   .strata-detail{padding:0;border:0}.strata-tools{gap:5px}.strata-choices{width:100%}
   .strata-choices button{flex:1;padding:4px 1px}.strata-choices span{display:block;margin:0}
 }
 @media(pointer:coarse){
-  .strata .strata-section-bed{height:calc(var(--height) + 14px)}
-  .strata-choices button,.strata .strata-pin,.strata-drift{min-height:44px}.strata .strata-name .strata-pin{width:44px}
+  .strata-choices button,.strata .strata-pin{min-height:44px}.strata .strata-name .strata-pin{width:44px}
 }
 @media(forced-colors:active){
-  .strata-fabric .sf-lit{stroke:Highlight}.strata .strata-section-bed a.strata-float{color:LinkText}
-  .strata-seam{background:CanvasText}.strata-axis-mark::after{border-color:CanvasText}
+  .strata .strata-section-bed a.strata-thought{color:LinkText}
+  .strata-bed{border-top:1px solid CanvasText}.strata-axis-mark::after{border-color:CanvasText}
   .strata [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
 }
 `;
@@ -197,7 +154,7 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   expanded.setAttribute('aria-label','堆層の全画面表示');
   top.append(el('h2','堆層'),total,full);wrap.append(top);
   root.replaceChildren(style,wrap,expanded);
-  const summary=(n,isSection=false)=>{total.textContent=(isSection?'断面 · 標準':'')+n+'層 · '+pages.length+'ページ · 作成日時順（日本時間）'+(missing?' · 作成日時不明 '+missing+'件':'')};
+  const summary=(n,isSection=false)=>{total.textContent=(isSection?'いまの考えは、何の上に立っているか · '+n+'回':n+'層')+' · '+pages.length+'ページ'+(isSection?'':' · 作成日時順（日本時間）')+(missing?' · 作成日時不明 '+missing+'件':'')};
   if(!pages.length){summary(0);wrap.append(el('p','作成日時のあるページがありません。'));return}
 
   let scale=groups.has(memory.scale)?memory.scale:SECTION;
@@ -205,16 +162,15 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   const tools=make('div','strata-tools'),choices=make('div','strata-choices');
   choices.setAttribute('role','group');choices.setAttribute('aria-label','堆層の表示スケール');
   tools.append(el('small','表示スケール'),choices);
-  // The drifting titles are ambience (VDS-MOT-002): they can be stopped here and stay stopped.
-  const drift=make('label','strata-drift'),driftBox=el('input');
-  driftBox.type='checkbox';driftBox.checked=memory.titles;drift.append(driftBox,'題名を浮かべる');tools.append(drift);
-  driftBox.onchange=()=>{memory.titles=driftBox.checked;if(memory.titles)startTitles();else endTitles()};
   const grid=make('div','strata-grid'),left=make('div','strata-port'),beds=make('div','strata-content');
   const detail=make('section','strata-detail'),head=el('header'),heading=el('h3'),right=make('div','strata-port'),rows=make('ol','strata-content');
   detail.id='vivia-strata-selection';heading.setAttribute('aria-live','polite');
   head.append(heading,el('small','◇ 時刻で記事を選択'));
   right.append(rows);left.append(beds);detail.append(head,right);
-  grid.append(left,detail);wrap.append(tools,grid);
+  grid.append(left,detail);
+  // What the marks say, in words (VDS-ROL-003): shown with the section, where the marks are.
+  const note=make('p','strata-note');
+  wrap.append(tools,grid,note);
   const controls=new Map(),bedsByGroup=new Map(),stripes=new Map(),names=new Map(),items=new Map();
   const reduce=view.matchMedia('(prefers-reduced-motion: reduce)');
   const active=()=>owners.get(focus)[scale];
@@ -222,112 +178,22 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   const press=(b,on)=>b.setAttribute('aria-pressed',String(on));
   const rect=n=>n.getBoundingClientRect();
   const visible=(a,b)=>a.bottom>b.top&&a.top<b.bottom;
-  const fact=p=>p.facts;
-  const catalog=traceIndex(records,pages,owners);
-  const pickTitle=createTitlePicker();
-  let foil=null,floatSession=null,activation=null;
-  // One unambiguous shared reference retains its common gold mark. It never
-  // causes another article title to appear, and the random title never changes it.
-  function updateFoil(){
-    const shared=[...(catalog.links.get(focus.id)||[])].filter(id=>(catalog.byTarget.get(id)?.sources.length||0)>1);
-    foil=shared.length===1?shared[0]:null;
-    for(const {svg} of bedsByGroup.values())if(svg)applyLight(svg,foil);
-  }
-  function endTitles(){floatSession?.close();floatSession=null}
-  // Up to three titles surface in the visible beds, one change every two seconds. Decorative:
-  // they stop with reduced motion, a hidden page, an offscreen view or a suspended tab.
-  function startTitles(){
-    if(floatSession||!memory.titles||!activation||activation.aborted||scale!==SECTION)return;
-    const ac=new AbortController(),opts={passive:true,signal:ac.signal};
-    const here=new Set(),byNode=new WeakMap(),slots=Array(3).fill(null);
-    const beatMs=2000,fadeMs=550;
-    let timer=0,turn=0,viewport=false;
-    const runnable=()=>!ac.signal.aborted&&!reduce.matches&&!doc.hidden&&viewport&&wrap.isConnected&&lifecycle?.active!==false;
-    function stopFX(s){if(s?.fx){s.fx.onfinish=null;s.fx.cancel();s.fx=null}}
-    function clearSlot(i){const s=slots[i];if(!s)return;slots[i]=null;stopFX(s);s.link.remove()}
-    function cancel(){clearTimeout(timer);timer=0;turn=0;slots.forEach((_,i)=>clearSlot(i))}
-    function arm(ms){
-      if(timer||!runnable())return;
-      timer=setTimeout(()=>{
-        timer=0;if(!runnable())return;renew(turn);
-        if(slots.some(Boolean)){turn=(turn+1)%slots.length;arm(beatMs)}else turn=0;
-      },ms);
-    }
-    function reset(){cancel();arm(850)}
-    function candidate(i){
-      const l=rect(left),top=Math.max(l.top,0),bottom=Math.min(l.bottom,view.innerHeight);
-      if(bottom-top<24)return null;
-      const anchor=names.get(focus)?.lastElementChild,occupied=[];
-      if(anchor)occupied.push(rect(anchor));
-      slots.forEach((s,j)=>{if(s&&j!==i)occupied.push(rect(s.link))});
-      const pool=new Map();
-      for(const g of here){
-        const item=bedsByGroup.get(g);if(!item)continue;
-        const r=rect(item.bed);if(r.bottom<=top||r.top>=bottom)continue;
-        const n=g.pages.length,options=g.pages.filter((p,j)=>{
-          const y=r.top+r.height*stratumDepth(n,j);
-          return p!==focus&&!slots.some(s=>s?.p===p)&&y>=top+12&&y<=bottom-12&&occupied.every(b=>y+14<b.top||y-14>b.bottom);
-        });
-        if(options.length)pool.set(g,options);
-      }
-      return pickTitle(pool);
-    }
-    function display(i,[g,p]){
-      const link=articleLink(p);link.classList.add('strata-float');link.title=p.title;
-      link.style.setProperty('--depth',(stratumDepth(g.pages.length,g.pages.indexOf(p))*100)+'%');
-      bedsByGroup.get(g).bed.append(link);
-      const s=slots[i]={p,link,fx:null,leaving:false};
-      const hold=()=>{if(slots[i]===s){stopFX(s);s.leaving=false}};
-      link.addEventListener('pointerenter',hold);link.addEventListener('focus',hold);
-      if(!link.matches(':hover,:focus'))s.fx=link.animate([{opacity:0},{opacity:1}],{duration:fadeMs,easing:'ease-out'});
-    }
-    function renew(i){
-      const s=slots[i];if(slots.some(v=>v?.leaving)||s?.link.matches(':hover,:focus'))return;
-      const hit=candidate(i);if(!hit)return;
-      if(!s){display(i,hit);return}
-      stopFX(s);s.leaving=true;
-      const fx=s.fx=s.link.animate([{opacity:1},{opacity:0}],{duration:fadeMs,easing:'ease-in',fill:'forwards'});
-      fx.onfinish=()=>{
-        if(slots[i]!==s||s.fx!==fx||!runnable())return;
-        if(s.link.matches(':hover,:focus')){stopFX(s);s.leaving=false;return}
-        clearSlot(i);display(i,hit);
-      };
-    }
-    const viewIO=new view.IntersectionObserver(([entry])=>{viewport=entry.isIntersecting;reset()});
-    const bedIO=new view.IntersectionObserver(entries=>{
-      for(const e of entries){const g=byNode.get(e.target);if(e.isIntersecting)here.add(g);else here.delete(g)}
-      if(!slots.some(Boolean)&&!timer)arm(850);
-    },{root:left});
-    viewIO.observe(left);
-    for(const [g,{bed}] of bedsByGroup){byNode.set(bed,g);bedIO.observe(bed)}
-    wrap.addEventListener('scroll',reset,{...opts,capture:true});
-    view.addEventListener('scroll',reset,opts);view.addEventListener('resize',reset,opts);
-    doc.addEventListener('visibilitychange',reset,opts);reduce.addEventListener('change',reset,opts);
-    floatSession={reset,close(){ac.abort();viewIO.disconnect();bedIO.disconnect();cancel()}};
-  }
+  const stand=standing(records,pages,owners,4),words=layerWords(groups.get(SECTION),pages);
+  const month=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'});
   function holdOuterScroll(){
     const outer=doc.scrollingElement;
     if(!outer||!outer.scrollTop){wrap.style.minHeight='';return}
     const room=Math.max(0,outer.scrollHeight-outer.scrollTop-outer.clientHeight);
     wrap.style.minHeight=Math.ceil(Math.max(0,rect(wrap).height-room))+'px';
   }
-  // Texture is decorative: image pages as grains, runs of three or more one-sentence pages as
-  // lines, links as veins. A page whose facts are not published yet has veins only.
-  function drawFabric(){
-    for(const [g,{svg}] of bedsByGroup){
-      if(!svg)continue;
-      texturePaths(svg,g,textureModel(g.pages,fact,catalog.links));
-      svg.dataset.known=String(g.pages.reduce((n,p)=>n+Number(!!fact(p)),0));svg.dataset.total=String(g.pages.length);
-    }
-    if(foil)for(const {svg} of bedsByGroup.values())applyLight(svg,foil);
-  }
+  let unit=0;
   function remember(){memory.scale=scale;memory.focus=key(focus)}
   // Interrupt an in-flight zoom from the actual interpolated band positions.
   let effects=[];
   function stop(){for(const a of effects)a.cancel();effects=[]}
   function motionChanged(){if(reduce.matches)stop()}
   reduce.addEventListener('change',motionChanged,{signal});
-  signal?.addEventListener('abort',()=>{endTitles();stop()},{once:true});
+  signal?.addEventListener('abort',stop,{once:true});
   function pin(p,isRow){
     const b=make('button','strata-pin',isRow?time(p):'');
     press(b,p===focus);b.setAttribute('aria-label',p.title+'を選択');
@@ -351,12 +217,13 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     }
   }
   function draw(){
-    endTitles();bedsByGroup.clear();names.clear();
+    bedsByGroup.clear();names.clear();
     const layers=groups.get(scale),wide=scale===SECTION,stack=make('div','strata-stack'),ticks=[];
     let lastDay='',lastYear='';
     summary(layers.length,wide);
     for(const [m,b] of controls)press(b,m===scale);
-    drift.hidden=!wide;
+    note.hidden=!wide;grid.classList.toggle('wide',wide);
+    unit=sectionUnit(left.clientHeight,layers.map(g=>g.pages.length));const place=new Map();let offset=0;
     layers.forEach((g,i)=>{
       const first=g.pages[0],last=g.pages.at(-1),bed=make('div',wide?'strata-bed strata-section-bed':'strata-bed');
       const bg=make('div','strata-stripes'),meta=make('div','strata-meta'),box=make('div','strata-labels');
@@ -372,20 +239,22 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
       bg.setAttribute('aria-hidden','true');
       for(const band of g.bands.slice().reverse()){
         let n=stripes.get(band);
-        if(!n){n=make('div','strata-stripe');n.style.setProperty('--mineral',band.color);stripes.set(band,n)}
+        if(!n){n=make('div','strata-stripe');stripes.set(band,n)}
         n.style.flexGrow=String(wide?band.pages.length:1+Math.log2(band.pages.length));
         bg.append(n);
       }
-      bed.style.setProperty(wide?'--height':'--thickness',(wide?sectionHeight(g.pages.length):Math.round(44+12*Math.log2(g.pages.length)))+'px');
-      let svg=null;
-      bed.append(bg);
-      if(wide){
-        svg=doc.createElementNS(svgNS,'svg');svg.classList.add('strata-fabric');
-        svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','none');bed.append(svg);
-      }
-      bed.append(b,meta,box);bedsByGroup.set(g,{bed,button:b,box,svg});labels(g);stack.append(bed);
+      const tone=layerTone(stand.weight(g)),high=sectionHeight(g.pages.length,unit);
+      bed.style.setProperty('--tone',tone.toFixed(2)+'%');place.set(g,{top:offset,height:high,tone});offset+=high+SEAM;
+      bed.style.setProperty(wide?'--height':'--thickness',(wide?high:Math.round(44+12*Math.log2(g.pages.length)))+'px');
+      bed.append(bg,b,meta,box);bedsByGroup.set(g,{bed,button:b,box});labels(g);stack.append(bed);
       // The date axis does not cut a session, even if it crosses midnight.
-      const samples=wide?g.pages:[first];
+      const word=wide&&words.get(g);
+      if(word&&i&&i<layers.length-1){
+        const mark=make('div','strata-axis-mark word',word.word);mark.style.top='50%';
+        mark.title='題名に「'+word.word+'」が'+word.count+'つ（'+g.pages.length+'ページ中）';bed.append(mark);
+      }
+      if(wide&&(i===0||i===layers.length-1)){const edge=make('div','strata-axis-mark edge'+(i?' end':''),i?'はじまり':'いま');if(!i)edge.style.top='0';bed.append(edge)}
+      const samples=wide?[]:[first];
       for(let j=samples.length-1;j>=0;j--){
         const p=samples[j],d=day(p);
         if(d===lastDay)continue;lastDay=d;
@@ -397,7 +266,8 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
       }
       if(older){
         if(wide){
-          const seam=make('div','strata-seam');seam.style.setProperty('--strength',(seamStrength(gap)*100).toFixed(3)+'%');
+          const seam=make('div','strata-seam');seam.style.setProperty('--seam',SEAM+'px');
+          seam.style.setProperty('--above',tone.toFixed(2)+'%');seam.style.setProperty('--below',layerTone(stand.weight(older)).toFixed(2)+'%');
           seam.title='作成間隔 '+interval(gap);seam.setAttribute('role','img');seam.setAttribute('aria-label',seam.title);
           stack.append(seam);
         }else{
@@ -407,9 +277,33 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
       }
     });
     beds.replaceChildren(stack);
-    if(wide){updateFoil();drawFabric();startTitles()}
+    if(wide)drawThoughts(place);
     const bounds=ticks.map(t=>rect(t.firstElementChild));let end=-Infinity;
     ticks.forEach((t,i)=>{if(bounds[i].top<end+2)t.classList.add('skip');else end=bounds[i].bottom});
+  }
+  // The thoughts later sittings came back to most: a heavy title where each was written, a lighter one in
+  // every later layer that used it again, paler the further up. Each keeps one lane, so the eye joins
+  // them without a drawn line. A title that would sit on the one below it is left out; the list has all.
+  function drawThoughts(place){
+    stand.returning.forEach(({page,layers},lane)=>{
+      const home=owners.get(page)[SECTION],spot=place.get(home),depth=stratumDepth(home.pages.length,home.pages.indexOf(page));
+      const add=(g,cls,top,near,title)=>{
+        const link=articleLink(page);link.className='strata-thought'+cls;link.dataset.lane=String(lane);link.title=title;
+        link.style.setProperty('--lane',String(lane));link.style.setProperty('--depth',top+'%');
+        if(near!=null)link.style.setProperty('--near',near+'%');
+        bedsByGroup.get(g).bed.append(link);
+      };
+      add(home,' origin',depth*100,null,page.title+'　'+month.format(page.created*1000)+'に書いた。あとの'+layers.length+'回で使われた');
+      let last=spot.top+spot.height*depth;
+      layers.forEach((g,step)=>{
+        const at=place.get(g),y=at.top+at.height/2;
+        if(last-y<24)return;last=y;
+        add(g,'',50,Math.max(55,100-12*(step+1)),page.title+'　'+month.format(g.pages[0].created*1000)+'の回でもう一度使われた');
+      });
+    });
+    const most=stand.returning[0];
+    note.textContent='濃い層ほど、あとの回から多く引かれています（引かれたページ '+stand.citedPages+'）。大きな題名は書いた回、小さな題名はその考えがもう一度使われた回です'+
+      (most?'（多い順に'+stand.returning.length+'つ）':'')+'。左の言葉は、題名に同じ言葉が続いた回で、主題の断定ではありません。上ほど新しく、厚さはおおよその量で、時間の長さではありません。書き直しと削除されたページは現れません。';
   }
   function drawRows(){
     const wide=scale===SECTION,g=active(),listed=wide?pages:g.pages,frag=doc.createDocumentFragment();
@@ -433,12 +327,10 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
     focus=p;remember();
     if(g!==old)labels(old);
     labels(g);
-    floatSession?.reset();
     if(g===old||scale===SECTION){
       press(items.get(oldFocus).firstElementChild,false);
       press(items.get(p).firstElementChild,true);
     }else drawRows();
-    if(scale===SECTION)updateFoil();
     if(from==='bed')align(left,beds,bedsByGroup.get(g).bed,y);
     else align(left,beds,leftAnchor(),from==='row'&&!visible(rect(leftAnchor()),rect(left))?null:y);
     if(from!=='row'&&(old!==g||!visible(rect(rightAnchor()),rect(right))))align(right,rows,rightAnchor(),null);
@@ -475,16 +367,21 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   // The same layers, list, scale and selection in a larger frame: only the anchors are placed again.
   bindFullscreen({scene:wrap,root,expanded,button:full,signal,lifecycle,doc,onChange(){
     if(!rect(left).height)return;
-    stop();align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null);floatSession?.reset();
+    stop();refit();align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null);
   }});
   // The panel must be laid out before the anchors can be placed; a hidden panel has no geometry.
-  const place=()=>{align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null)};
+  // The section is drawn to the height it has; a new height (first showing, resize, full screen) draws it again.
+  function refit(){
+    if(scale!==SECTION||!left.clientHeight)return false;
+    if(Math.abs(sectionUnit(left.clientHeight,groups.get(SECTION).map(g=>g.pages.length))-unit)<.01)return false;
+    draw();return true;
+  }
+  const place=()=>{refit();align(left,beds,leftAnchor(),null);align(right,rows,rightAnchor(),null)};
+  view.addEventListener('resize',()=>{if(rect(left).height&&refit())place()},{passive:true,signal});
   let placed=false;
   const onActivate=lifecycle?.onActivate??(start=>start(signal));
   onActivate(live=>{
-    activation=live;
     if(!placed&&rect(left).height){placed=true;place()}
-    startTitles();
-    live?.addEventListener('abort',()=>{endTitles();stop()},{once:true});
+    live?.addEventListener('abort',stop,{once:true});
   });
 }

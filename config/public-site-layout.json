@@ -165,8 +165,8 @@
     ],
     "apps/reader/src/experiences/zukan/model.js": [
       {
-        "sourceSpecifier": "../strata/model.js?v=strata1",
-        "publishedSpecifier": "./strata-model.js?v=strata1"
+        "sourceSpecifier": "../strata/model.js?v=strata2",
+        "publishedSpecifier": "./strata-model.js?v=strata2"
       }
     ],
     "apps/reader/src/experiences/strata/index.js": [
@@ -179,8 +179,8 @@
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
-        "sourceSpecifier": "./model.js?v=strata1",
-        "publishedSpecifier": "./strata-model.js?v=strata1"
+        "sourceSpecifier": "./model.js?v=strata2",
+        "publishedSpecifier": "./strata-model.js?v=strata2"
       }
     ],
     "apps/reader/src/experiences/map/index.js": [
@@ -627,8 +627,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy8-rain1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy8-rain1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata4-zukan1-garden1-galaxy8-rain1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata4-zukan1-garden1-galaxy8-rain1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -739,12 +739,12 @@
         "publishedSpecifier": "./zukan-model.js?v=zukan1"
       },
       {
-        "sourceSpecifier": "../experiences/strata/index.js?v=strata2",
-        "publishedSpecifier": "./strata.js?v=strata2"
+        "sourceSpecifier": "../experiences/strata/index.js?v=strata3",
+        "publishedSpecifier": "./strata.js?v=strata3"
       },
       {
-        "sourceSpecifier": "../experiences/strata/model.js?v=strata1",
-        "publishedSpecifier": "./strata-model.js?v=strata1"
+        "sourceSpecifier": "../experiences/strata/model.js?v=strata2",
+        "publishedSpecifier": "./strata-model.js?v=strata2"
       },
       {
         "sourceSpecifier": "../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2",
