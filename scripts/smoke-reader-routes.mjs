@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,11);
+      assert.equal((await tabs()).length,12);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -116,6 +116,16 @@ try{
       await choose('night');await ready(page,entry('rain'));
       assert.equal(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
       await page.screenshot({path:'review-diurnal/night-rain-'+width+'.png'});
+      // 雨景 is open by day too: the same mounted rain stays and only the light changes.
+      await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
+      await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
+      assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
+      assert.equal((await tabs()).length,12);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
+      assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
+      assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
+      await page.screenshot({path:'review-diurnal/day-rain-'+width+'.png'});
+      await choose('night');await page.waitForFunction(()=>document.documentElement.dataset.environment==='night');
       // There is no appearance choice: appearance follows the environment, and a value
       // stored by an earlier version is ignored. The header menu belongs to the fog tab only.
       assert.equal(await page.locator('#appearance-choice').count(),0);
