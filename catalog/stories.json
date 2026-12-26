@@ -143,7 +143,7 @@
       "summary": "孤立した記事と、そこに結べそうな記事との関係を考える。",
       "expression": "孤島と接続候補",
       "component": "接続の仮置き",
-      "action": "候補を替えて点線を結ぶ。作例の外には保存されない。",
+      "action": "「次へ」で記事を送り、接続候補を選びます。",
       "source": "apps/reader/src/experiences/islands/index.js"
     },
     {
@@ -152,7 +152,7 @@
       "summary": "偶然並んだ二つの題名が近づき、ふれる直前で止まる。何が起きるかは、読む人に委ねる。",
       "expression": "衝突の手前の余白",
       "component": "二つの間のボタン",
-      "action": "「ぶつける」で問いの見本を表示します。クリップボードには書き込みません。",
+      "action": "二つの題名が止まったら「ぶつける」で問いをコピーします。前の組にも戻れます。",
       "source": "apps/reader/src/experiences/discovery/index.js"
     },
     {
@@ -161,7 +161,7 @@
       "summary": "ある期間の閲覧増分を、日ごとに読み比べる。",
       "expression": "日別の横棒",
       "component": "観測期間の切替",
-      "action": "期間を切り替えて、合成した集計の違いを確認する。",
+      "action": "期間を切り替えて、公開された集計の違いを確認します。",
       "source": "apps/reader/src/experiences/observe/index.js"
     }
   ]
