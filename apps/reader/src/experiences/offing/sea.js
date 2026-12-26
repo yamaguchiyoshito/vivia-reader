@@ -13,8 +13,9 @@ const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // length in metres, height as a part of the length, bearing in degrees off straight toward
 // the viewer, and whether the crest is sharpened (a swell) or left round (a wind wave).
 const WAVES=[
-  [46,.008,-22,1],[29,.009,31,1],[17.5,.009,-52,1],[11,.010,12,1],
-  [6.4,.013,-64,0],[4.1,.014,44,0],[2.7,.014,-33,0],[1.8,.014,68,0],[1.15,.013,-12,0],[.75,.012,56,0]
+  [46,.008,-22,1],[36,.006,58,1],[29,.009,31,1],[22,.007,-71,1],[17.5,.009,-52,1],[11,.010,12,1],
+  [6.4,.013,-64,0],[4.1,.014,44,0],[2.7,.014,-33,0],[1.8,.014,68,0],[1.15,.013,-12,0],[.75,.012,56,0],
+  [.5,.013,-70,0],[.36,.013,29,0],[.27,.012,-41,0],[.2,.011,76,0]   // hand-sized ripples, seen only near
 ].map(([length,steep,bearing,sharp],i)=>{
   const k=2*Math.PI/length,a=bearing*Math.PI/180;
   return {k,amp:length*steep,kx:k*Math.sin(a),ky:k*Math.cos(a),omega:Math.sqrt(G*k),sharp,phase:i*1.731,wind:sharp?0:1,length};
@@ -34,7 +35,7 @@ export function createSea(width,height,across=1){
   for(let j=0;j<height;j++){
     const angle=(j+.5)/height*REACH+.0035,z=EYE/Math.tan(angle);dist[j]=z;
     const tall=focal*EYE/(z*z);   // samples per metre along the line of sight
-    WAVES.forEach((w,n)=>{keep[j*WAVES.length+n]=smooth(clamp((w.length*tall-1.2)/3,0,1))});
+    WAVES.forEach((w,n)=>{keep[j*WAVES.length+n]=smooth(clamp((w.length*tall-1.6)/4,0,1))/(1+z/300)});
   }
   // clock: seconds. town: {data,width,height,horizon} — the picture of the stage at the sea's
   // sample size with the horizon at row `horizon`, how large the town stands in it (`size`, 1 when
@@ -79,7 +80,9 @@ export function createSea(width,height,across=1){
                 r+=(town.data[q]-r)*a;g+=(town.data[q+1]-g)*a;b+=(town.data[q+2]-b)*a;
               }
               // Where the swell lifts against the rock the water whitens, unevenly, and falls back.
-              if(below<3.5)wash=clamp(.25+lift*1.4,0,1)*smooth(clamp(noise(i*.21+3,clock*.45+i*.02)*2-.55,0,1))*(1-below/3.5);
+              // It comes in, stands a moment and draws back, each stretch of shore in its own time.
+              const beat=clock*.8+noise(i*.07+5,2)*9,reach=1.2+4.3*smooth((Math.sin(beat)+1)/2);
+              if(below<reach)wash=clamp(.3+lift*1.4,0,1)*(.3+.7*smooth((Math.cos(beat)+1)/2))*smooth(clamp(noise(i*.21+3,clock*.3+i*.02)*2-.45,0,1))*(1-below/reach);
             }
           }
         }
