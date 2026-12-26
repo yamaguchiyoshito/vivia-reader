@@ -4,19 +4,25 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { validateFragmentIndex } from '../../packages/knowledge/fragments/index.js';
-import { validateSeedLibrary } from '../../packages/knowledge/seeds/model.js';
+import { fileURLToPath } from 'node:url';
+import { verifyKnowledge } from './reader-knowledge.mjs';
+
+// Check the local distribution before loading either validator, even on a cache hit.
+verifyKnowledge(fileURLToPath(new URL('../../',import.meta.url)));
+const { validateFragmentIndex }=await import('../../packages/knowledge/fragments/index.js');
+const { validateSeedLibrary }=await import('../../packages/knowledge/seeds/model.js');
 
 const version=1;
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const readJSON=path=>JSON.parse(readFileSync(path,'utf8'));
 const outputs={fragments:['fragments.json'],seeds:['seeds.json','seeds-fallback.json']};
 const implementation={
-  fragments:['scripts/build-fragments.mjs','packages/knowledge/fragments/index.js'],
-  seeds:['scripts/build-seeds.mjs','scripts/seed-compiler.mjs','packages/knowledge/seeds/model.js']
+  fragments:['scripts/build-fragments.mjs','packages/knowledge/fragments/index.js','packages/knowledge/core/parser/fragments.js'],
+  seeds:['scripts/build-seeds.mjs','scripts/seed-compiler.mjs','packages/knowledge/seeds/model.js',
+    'packages/knowledge/core/parser/node/seed-compiler.mjs','packages/knowledge/core/model/seeds.js','schemas/epistemic-seed.schema.json']
 };
 const excerptInputs=['config/vivia-core.lock.json','packages/knowledge/excerpt.js','tools/build/reader-excerpt.mjs'];
-const shared=['tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json'];
+const shared=['config/vivia-knowledge.lock.json','tools/build/reader-knowledge.mjs','tools/build/derived-cache.mjs','tools/build/stage-site.mjs','config/public-site-layout.json'];
 const rawBody=/^data\/[a-f0-9]{24}\.json$/;
 
 function regular(root,path){

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "repository": "yamaguchiyoshito/vivia-core",
+  "version": "0.2.0",
+  "commit": "d47a813c84d4ea636643becae357f4f8f02adb69",
+  "manifestSha256": "c34061ffac28276cbd11328c3ad1f0d88632bf5e467d7718f80966442595b9ce",
+  "assets": {
+    "fragments.js": {
+      "bytes": 5488,
+      "sha256": "4879999d83174525dde7d6fc6fbec46d96beb7e023a6f62776a64050201351f6"
+    },
+    "seeds.js": {
+      "bytes": 2812,
+      "sha256": "d64667a644903b10c6f41b4232761fa4c65616a86341ead054ae2c947e1e84b2"
+    },
+    "seed-compiler.mjs": {
+      "bytes": 7230,
+      "sha256": "d45bb691eab792bca8c17e15da7acdccd4c04085d4a9cde7cbc8d350c65f6bc2"
+    },
+    "epistemic-seed.schema.json": {
+      "bytes": 1490,
+      "sha256": "a62120fbfdb14835c74f9172dd2d3a84c8acb4ec4943b1a1f9d062164304ea90"
+    }
+  }
+}

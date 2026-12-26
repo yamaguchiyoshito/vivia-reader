@@ -5,6 +5,8 @@ on:
       - 'tools/build/**'
       - 'apps/reader/**'
       - 'packages/knowledge/**'
+      - 'config/vivia-knowledge.lock.json'
+      - 'schemas/epistemic-seed.schema.json'
       - 'tests/**'
       - 'scripts/build-fragments.mjs'
       - 'scripts/build-seeds.mjs'
@@ -94,6 +96,10 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          node tools/build/reader-knowledge.mjs check
+          if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-knowledge.lock.json packages/knowledge/core schemas/epistemic-seed.schema.json; then
+            node tools/build/reader-knowledge.mjs verify-release
+          fi
           node tools/build/reader-excerpt.mjs check
           if ! git diff --quiet "$BASE_SHA" HEAD -- config/vivia-core.lock.json packages/knowledge/excerpt.js &&
              [ "$(jq -r .active config/vivia-core.lock.json)" = vivia-core ]; then
@@ -102,7 +108,7 @@ jobs:
       - name: Validate public layout and staging
         run: node --test tools/build/stage-site.test.mjs
       - name: Compare mechanical relocation with exact base checkout
-        if: startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
+        if: startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -113,6 +119,19 @@ jobs:
           if [ -d "$RUNNER_TEMP/rollback-site" ]; then
             node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/rollback-site"
           fi
+      - name: Compare original slices, IDs, ordering, CLI output and offline rollback
+        if: startsWith(github.head_ref, 'refactor/p05b-')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/phase1" 40feea4a030ff4900ac0cfc0f780475a6675e9e2
+          node tools/build/compare-knowledge.mjs "$RUNNER_TEMP/before-source" "$RUNNER_TEMP/phase1/data" --phase1
+          node tools/build/compare-knowledge.mjs "$RUNNER_TEMP/before-source"
+          git worktree add --detach "$RUNNER_TEMP/rollback" HEAD
+          git diff --binary "$BASE_SHA" HEAD | git -C "$RUNNER_TEMP/rollback" apply --index --reverse
+          git -C "$RUNNER_TEMP/rollback" diff --exit-code "$BASE_SHA" --
+          (cd "$RUNNER_TEMP/rollback" && node tools/build/stage-site.mjs "$RUNNER_TEMP/rollback-site")
+          node tools/build/compare-sites.mjs "$RUNNER_TEMP/before-site" "$RUNNER_TEMP/rollback-site"
       - name: Compare excerpts, both CLI outputs, offline rollback and restored release
         if: startsWith(github.head_ref, 'refactor/p05a-')
         run: |
@@ -133,7 +152,7 @@ jobs:
       - name: Verify registry-generated accessible markup
         run: node tools/build/sync-experience-markup.mjs
       - name: Browser smoke test of public artifact
-        if: startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
+        if: startsWith(github.head_ref, 'refactor/p05b-') || startsWith(github.head_ref, 'refactor/p05a-') || startsWith(github.head_ref, 'refactor/02b-') || startsWith(github.head_ref, 'refactor/p02c-') || startsWith(github.head_ref, 'refactor/p02b-') || startsWith(github.head_ref, 'refactor/p02a-') || startsWith(github.head_ref, 'refactor/04') || startsWith(github.head_ref, 'refactor/05')
         run: |
           if [ ! -d "$RUNNER_TEMP/after-site" ]; then node tools/build/stage-site.mjs "$RUNNER_TEMP/after-site"; fi
           npm install --no-save --package-lock=false playwright@1.51.1

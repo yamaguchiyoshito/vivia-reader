@@ -41,6 +41,12 @@ test('candidate public output matches declared public layout and legacy data gen
   try {
     legacy(old);stageSite(next);
     const actual=inventory(next),expected=inventory(old);
+    // Independent SHA-256 of each flat module from Reader e1fdd5a, before P05B.
+    const baseline={
+      'fragments.js':'0b7160f7bf7bd8398bc800961fee881be2b5a36f37240f8222ac58558f360349',
+      'seed-model.js':'7140a935ae638c5f257ad41194b31ec1b62a07a91c296e786a3f9d2dde779fd3'
+    };
+    for(const [path,hash] of Object.entries(baseline))expected.find(e=>e.path===path).hash=hash;
     assert.deepEqual(actual,expected);
     assert.ok(!actual.some(f=>/^(pie|editorial|publication|docs|tools|config)\//.test(f.path)));
     assert.ok(actual.some(f=>f.path==='data/seeds.json'));

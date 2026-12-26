@@ -11,6 +11,10 @@ on:
       - 'scripts/sync-scrapbox.mjs'
       - 'scripts/seed-compiler.mjs'
       - 'packages/knowledge/seeds/**'
+      - 'packages/knowledge/core/parser/node/seed-compiler.mjs'
+      - 'packages/knowledge/core/model/seeds.js'
+      - 'schemas/epistemic-seed.schema.json'
+      - 'config/vivia-knowledge.lock.json'
       - 'tests/seeds.test.mjs'
       - 'scripts/build-seeds.mjs'
       - 'tools/persistence/persist-main.mjs'
@@ -35,7 +39,9 @@ jobs:
         with:
           node-version: '22'
       - name: Validate deterministic extraction and sync
-        run: node --test tests/seeds.test.mjs
+        run: |
+          node tools/build/reader-knowledge.mjs check
+          node --test tests/seeds.test.mjs
       - name: Fetch, compile once and persist validated seed state
         run: |
           base="$(git rev-parse HEAD)"
