@@ -412,6 +412,14 @@ try{
       // The parts touch, so the three read as one core; the place stood at carries a mark besides its tone.
       assert.equal(await scale.evaluateAll(list=>list.every((b,i)=>!i||Math.abs(b.getBoundingClientRect().left-list[i-1].getBoundingClientRect().right)<1)),true);
       assert.equal(await scale.first().evaluate(b=>parseFloat(getComputedStyle(b,'::after').borderTopWidth)),2);
+      // On a phone the reading note is closed; ⓘ opens it right under itself, over the section, and a press outside closes it.
+      if(width<700){
+        const info=strata.locator('.strata-info'),note=strata.locator('.strata-note');
+        assert.equal(await note.isVisible(),false);await info.click();assert.equal(await info.getAttribute('aria-expanded'),'true');
+        const [i,n]=[await info.boundingBox(),await note.boundingBox()];
+        assert.ok(n.y>=i.y+i.height-1&&n.y-(i.y+i.height)<12&&n.x+n.width<=width&&n.x>=0,JSON.stringify([i,n]));
+        await page.mouse.click(20,n.y+n.height+60);assert.equal(await note.isVisible(),false);assert.equal(await info.getAttribute('aria-expanded'),'false');
+      }
       // On a phone the sentence beside the core stays within two lines.
       if(width<700)assert.ok(await strata.locator('.strata-head p').evaluate(n=>n.getBoundingClientRect().height)<=37);
       assert.equal(await scale.evaluateAll(list=>list.every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),true);

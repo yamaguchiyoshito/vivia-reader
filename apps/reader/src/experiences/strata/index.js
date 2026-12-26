@@ -58,6 +58,7 @@ const css=`
 .strata-info svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .strata.big .strata-info{display:grid}
 .strata.big .strata-note{display:none}
+/* Where the note is closed it opens as one small sheet right under the ⓘ, over the section. */
 .strata.big.noted .strata-note{display:block;position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:min(34ch,calc(100% - 24px));margin:0;padding:12px 14px;border-radius:10px;background:var(--vv-paper);box-shadow:0 0 0 1px var(--vv-rule),0 8px 24px color-mix(in srgb,var(--vv-ink) 14%,transparent);color:var(--vv-ink)}
 .strata.big{position:relative}
 .strata-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px);height:clamp(300px,62svh,880px)}
@@ -124,7 +125,8 @@ const css=`
   .strata-grid.wide{grid-template-rows:clamp(280px,calc(100svh - 300px),560px) minmax(260px,44svh);height:auto}
   .strata-detail{padding:0;border:0}
   .strata .strata-info{display:grid}.strata-note{display:none}.strata-count{display:none}.strata-head{column-gap:4px}
-  .strata.noted .strata-note{display:block}
+  .strata{position:relative}
+  .strata.noted .strata-note{display:block;position:absolute;z-index:8;right:var(--vv-padding,12px);top:calc(var(--vv-head-inset,8px) + 48px);width:min(34ch,calc(100% - 24px));margin:0;padding:12px 14px;border-radius:10px;background:var(--vv-paper);box-shadow:0 0 0 1px var(--vv-rule),0 8px 24px color-mix(in srgb,var(--vv-ink) 14%,transparent);color:var(--vv-ink)}
   .strata.big .strata-grid,.strata.big .strata-grid.wide{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);height:auto}
 }
 @media(pointer:coarse){
@@ -417,7 +419,11 @@ export function mountStrata(panel,records,{signal,lifecycle,reviewed=new Set()}=
   },{signal});
   const info=make('button','strata-info');info.type='button';info.setAttribute('aria-expanded','false');info.setAttribute('aria-label','この画面の読み方');info.title='この画面の読み方';
   info.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
-  info.onclick=()=>{const open=!wrap.classList.contains('noted');wrap.classList.toggle('noted',open);info.setAttribute('aria-expanded',String(open))};
+  const noted=open=>{wrap.classList.toggle('noted',open);info.setAttribute('aria-expanded',String(open))};
+  info.onclick=()=>noted(!wrap.classList.contains('noted'));
+  // Pressing outside the note, or Escape, closes it again.
+  root.addEventListener('pointerdown',e=>{if(wrap.classList.contains('noted')&&!e.composedPath().some(n=>n===note||n===info))noted(false)},{signal});
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('noted')){noted(false);info.focus()}},{signal});
   zooms.after(info);
   steps();remember();draw();drawRows();
   // The same layers, list, scale and selection in a larger frame: only the anchors are placed again.
