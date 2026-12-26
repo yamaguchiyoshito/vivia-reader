@@ -814,6 +814,15 @@ try{
         }
         await view.locator('.cities-next').click();await page.waitForTimeout(40);
       }
+      // leaving is at the two edges of the stage, at mid height; the way back is there once a place is behind
+      const edge=async name=>view.locator('.cities-'+name).evaluate((node,left)=>{const b=node.getBoundingClientRect(),s=node.closest('.cities-stage').getBoundingClientRect();return {side:left?b.left-s.left:s.right-b.right,mid:Math.abs((b.top+b.bottom)/2-(s.top+s.bottom)/2),size:Math.min(b.width,b.height)}},name==='prev');
+      for(const name of ['prev','next']){const e=await edge(name);assert.ok(e.side>=0&&e.side<=16&&e.mid<=2&&e.size>=44,name+' '+JSON.stringify(e))}
+      const here=await stage.getAttribute('data-stop');
+      await view.locator('.cities-prev').click();await page.waitForTimeout(40);
+      const behind=await stage.getAttribute('data-stop');assert.notEqual(behind,here);
+      await page.keyboard.press('ArrowRight');await page.waitForTimeout(40);
+      assert.equal(await stage.getAttribute('data-stop'),here);
+      assert.equal(await view.locator('.cities-go').count(),0);
       assert.ok(kinds.has('plain')&&kinds.size>=3,'cities and the plain between them are reached');
       assert.equal(said.size,kinds.size);assert.ok(paper>0&&pressed>0&&opened);
       if(kinds.has('vast'))assert.ok(folded);

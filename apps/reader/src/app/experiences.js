@@ -216,7 +216,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
-  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities1'),cities,
+  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities2'),cities,
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('airships','船','day',()=>import('../experiences/airships/index.js?v=airships1'),airships,
     (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
