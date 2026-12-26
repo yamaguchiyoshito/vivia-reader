@@ -9,7 +9,7 @@ export const outputs=Object.freeze({
   seeds:Object.freeze(['editorial/seed-state.json']),
   gardener:Object.freeze(['gardener/snapshot.json','gardener/latest.json','gardener/analysis-receipt.json','gardener/loops.json','gardener/loop-brief.json']),
   publication:Object.freeze(['publication/ledger.json']),
-  library:Object.freeze(['data/shelf.json','data/connections.json','data/landscape.json','data/railway.json','data/strata.json','data/figures.json','data/galaxy.json','editorial/library-state.json','editorial/landscape-history.json','editorial/railway-history.json'])
+  library:Object.freeze(['data/shelf.json','data/connections.json','data/landscape.json','data/railway.json','data/strata.json','data/figures.json','data/galaxy.json','data/named-words.json','editorial/named-words-state.json','editorial/library-state.json','editorial/landscape-history.json','editorial/railway-history.json'])
 });
 // The library writer also refreshes the bodies of already tracked trial-reading articles.
 const articleBody=/^data\/[a-f0-9]{24}\.json$/;
