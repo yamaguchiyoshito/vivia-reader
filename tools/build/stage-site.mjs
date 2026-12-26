@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSy
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bridges, inlineKnowledge, verifyKnowledge } from './reader-knowledge.mjs';
+import { verifyGraph, inlineRelations, relationsSource } from './reader-graph.mjs';
 import { inlineExcerpt } from './reader-excerpt.mjs';
 import { verifyInterface } from './interface-css.mjs';
 import { verifyControls } from './reader-controls.mjs';
@@ -62,6 +63,10 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
   const layout = readJSON(join(root, 'config/public-site-layout.json'));
   const entries = publicFiles(root, layout);
   const {assets}=verifyKnowledge(root);
+  const graph=verifyGraph(root);
+  if(layout.files[relationsSource]!=='relations.js'||Object.hasOwn(layout.importRelocations??{},relationsSource)){
+    throw Error('Invalid relations bridge');
+  }
   for(const [source,target] of Object.entries(bridges)){
     if(layout.files[source]!==target || Object.hasOwn(layout.importRelocations??{},source))throw Error('Invalid knowledge bridge: '+source);
   }
@@ -81,7 +86,9 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
     for (const {source,target} of entries) {
       const to=join(temp,target);
       mkdirSync(dirname(to),{recursive:true});
-      if (Object.hasOwn(bridges,source)) {
+      if (source===relationsSource) {
+        writeFileSync(to,inlineRelations(readFileSync(join(root,source),'utf8'),graph.assets));
+      } else if (Object.hasOwn(bridges,source)) {
         writeFileSync(to,inlineKnowledge(source,readFileSync(join(root,source),'utf8'),assets));
       } else if (Object.hasOwn(layout.importRelocations ?? {}, source)) {
         const text=readFileSync(join(root,source),'utf8');

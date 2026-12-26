@@ -1,3 +1,4 @@
+import {buildRelations} from '../../../../packages/knowledge/core/graph/relations.js';
 import { articlePreviewBody, readPage, sourceURL as url } from './articles.js?v=r04c1';
 
 export const normalize = value => String(value ?? '').replace(/_/g, ' ').normalize('NFKC').toLowerCase().trim();
@@ -21,22 +22,7 @@ export function saveState(key, value) {
 }
 
 export function relationModel(books, connections, catalog, illustrations) {
-  const pages = books.map(book => ({...book, links: []}));
-  const byId = new Map(pages.map(page => [page.id, page]));
-  const outgoing = new Map(), incoming = new Set(connections.linked);
-  for (const [from, targets] of Object.entries(connections.edges)) {
-    const source = byId.get(from);
-    if (!source) continue;
-    const refs = new Map();
-    for (const [to, citation] of Object.entries(targets)) {
-      const target = byId.get(to);
-      if (!target) continue;
-      source.links.push(target.title);
-      incoming.add(to);
-      refs.set(to, citation);
-    }
-    outgoing.set(from, refs);
-  }
+  const {pages, byId, incoming, outgoing} = buildRelations(books, connections);
   const fullText = new Set(catalog.map(page => page.id));
   const images = new Map(illustrations.filter(page => page.image).map(page => [page.id, page.image]));
   async function readArticle(node,signal) {

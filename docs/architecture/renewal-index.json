@@ -61,7 +61,13 @@
         "config/vivia-knowledge.lock.json",
         "tools/build/reader-knowledge.mjs",
         "tools/build/compare-knowledge.mjs",
-        "tests/reader-knowledge.test.mjs"
+        "tests/reader-knowledge.test.mjs",
+        "apps/reader/src/data/relations.js",
+        "config/vivia-graph.lock.json",
+        "tools/build/core-release.mjs",
+        "tools/build/reader-graph.mjs",
+        "tools/build/compare-graph.mjs",
+        "tests/reader-graph.test.mjs"
       ]
     },
     {

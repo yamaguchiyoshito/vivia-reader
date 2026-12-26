@@ -14,6 +14,8 @@ on:
       - 'tools/build/reader-excerpt.mjs'
       - 'scripts/build-shelf.mjs'
       - 'scripts/build-connections.mjs'
+      - 'packages/knowledge/core/graph/connections.js'
+      - 'config/vivia-graph.lock.json'
       - 'scripts/build-landscape.mjs'
       - 'scripts/build-rail-history.mjs'
       - 'scripts/build-galaxy.mjs'
@@ -41,7 +43,9 @@ jobs:
         with:
           node-version: '22'
       - name: Verify vendored parser before any library access
-        run: node tools/build/reader-excerpt.mjs check
+        run: |
+          node tools/build/reader-excerpt.mjs check
+          node tools/build/reader-graph.mjs check
       - name: Validate incremental regeneration
         run: node --test tests/library.test.mjs
       - name: Fetch, regenerate and persist the validated public library
