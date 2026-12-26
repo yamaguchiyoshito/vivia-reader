@@ -313,6 +313,12 @@ try{
       const full=galaxy.locator('.galaxy-full'),big=()=>page.evaluate(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
       assert.equal(await full.getAttribute('aria-label'),'全画面表示');await full.click();await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
       assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),false);assert.equal(await slider.isVisible(),true);assert.equal(await seek.isVisible(),true);
+      // On a narrow screen the chosen star's sheet opens small in full screen, and its button opens the rest.
+      const more=detail.locator('.galaxy-more'),rest=detail.locator('button',{hasText:'この星から見る'});
+      if(width<=700){
+        assert.equal(await more.getAttribute('aria-expanded'),'false');assert.equal(await rest.isVisible(),false);assert.equal(await detail.locator('h3').isVisible(),true);
+        await more.click();assert.equal(await detail.locator('.galaxy-more').getAttribute('aria-expanded'),'true');assert.equal(await rest.isVisible(),true);
+      }else assert.equal(await more.isVisible(),false);
       await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
       await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
       assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);
