@@ -355,10 +355,15 @@ try{
       // with motion: the clock is stepped by hand, so that slow machines see the same train
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.waitForFunction(()=>document.querySelector('#vivia-platform').shadowRoot.querySelector('#stage').dataset.platformState!=='standing');
+      // the longest train is the heaviest picture: the check does not depend on the hour it runs at
+      const longest=await page.evaluate(()=>{const host=document.querySelector('#vivia-platform'),n=host.trains(),i=n.indexOf(Math.max(...n));host.arrive(i);return n[i]});
+      assert.equal(Number(await data('pages')),longest);
       assert.equal(await slip.isVisible(),false);assert.match(await line.innerText(),/^つぎは \d\d:\d\d/);
       const step=async seconds=>page.evaluate(s=>document.querySelector('#vivia-platform').advance(s),seconds);
       for(let i=0;i<30&&await data('state')!=='standing';i++)await step(1);
       assert.equal(await data('state'),'standing');await step(3);await slip.waitFor({state:'visible'});
+      // every moving frame was waited for, so its cost is known and no frame is left queued behind the screenshot
+      const cost=Number(await data('cost')),scale=Number(await data('scale'));assert.ok(Number.isFinite(cost)&&cost>=0);assert.ok(scale>0&&scale<=1);
       await page.screenshot({path:'review-diurnal/platform-standing-'+width+'.png'});
       // a boarded train waits; getting off lets it leave and the next one is announced
       await slip.click();await step(60);assert.equal(await data('state'),'standing');
@@ -367,7 +372,7 @@ try{
       assert.notEqual(await data('train'),before);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_PLATFORM '+JSON.stringify({width,picture:'webgl',pages,boarded:true,waits:true,next:true}));
+      console.log('READER_PLATFORM '+JSON.stringify({width,picture:'webgl',movingFrameMs:cost,stillScale:scale,pages,longest,boarded:true,waits:true,next:true}));
     }finally{await page.close()}
   }
   {
