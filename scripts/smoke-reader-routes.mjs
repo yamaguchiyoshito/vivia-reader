@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',airships:'airships.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',towers:'towers.js',branches:'branches.js',cities:'cities.js',airships:'airships.js',section:'section.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,12);
+      assert.equal((await tabs()).length,13);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -132,7 +132,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,12);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,13);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -320,6 +320,71 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
+    }finally{await page.close()}
+  }
+  // ホーム: a train is one sitting. Without motion it stands with its doors open; boarding lists its pages in the order written.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.addInitScript(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'})));
+      await page.goto(base+'/#platform');await ready(page,entry('platform'));
+      const view=page.locator('#vivia-platform'),stage=view.locator('#stage'),slip=view.locator('#slip'),ride=view.locator('#ride'),line=view.locator('#line');
+      const data=name=>stage.getAttribute('data-platform-'+name);
+      await slip.waitFor({state:'visible'});
+      assert.equal(await data('picture'),'webgl','SwiftShader should draw the platform: '+await data('reason'));
+      assert.equal(await data('state'),'standing');assert.equal(await data('scale'),'1');
+      assert.ok(await view.locator('h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      assert.match(await line.innerText(),/^\d\d:\d\d　\d+月\d+日、/);
+      for(const id of ['#pass','#info','#slip'])for(const side of await view.locator(id).evaluate(x=>{const r=x.getBoundingClientRect();return [r.width,r.height]}))assert.ok(side>=44,id);
+      // the picture is not one flat colour
+      const tones=await page.evaluate(async()=>{const c=document.querySelector('#vivia-platform').shadowRoot.querySelector('canvas');document.querySelector('#vivia-platform').advance(0);
+        const o=document.createElement('canvas');o.width=64;o.height=32;const g=o.getContext('2d');g.drawImage(c,0,0,64,32);const d=g.getImageData(0,0,64,32).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4)seen.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3));return seen.size});
+      assert.ok(tones>12,'The platform is drawn: '+tones);
+      // boarding: as many pages as the sitting, each a way back to the original
+      const pages=Number(await data('pages'));assert.ok(pages>=1);
+      await slip.click();assert.equal(await data('boarded'),'true');assert.equal(await slip.getAttribute('aria-expanded'),'true');
+      assert.equal(await slip.isVisible(),false,'The slip does not show through the list');
+      assert.equal(await ride.locator('li').count(),pages);
+      assert.ok((await ride.locator('a').first().getAttribute('href')).startsWith('https://scrapbox.io/vivia/'));
+      await page.screenshot({path:'review-diurnal/platform-ride-'+width+'.png'});
+      await page.keyboard.press('Escape');assert.equal(await data('boarded'),'false');assert.equal(await ride.isVisible(),false);
+      // つぎの電車へ: without motion the next train is simply there
+      const train=await data('train');await view.locator('#pass').click();assert.notEqual(await data('train'),train);assert.equal(await data('state'),'standing');
+      await view.locator('#info').click();assert.ok(await view.locator('#legend').isVisible());await page.keyboard.press('Escape');assert.equal(await view.locator('#legend').isVisible(),false);
+      // with motion: the clock is stepped by hand, so that slow machines see the same train
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.waitForFunction(()=>document.querySelector('#vivia-platform').shadowRoot.querySelector('#stage').dataset.platformState!=='standing');
+      assert.equal(await slip.isVisible(),false);assert.match(await line.innerText(),/^つぎは \d\d:\d\d/);
+      const step=async seconds=>page.evaluate(s=>document.querySelector('#vivia-platform').advance(s),seconds);
+      for(let i=0;i<30&&await data('state')!=='standing';i++)await step(1);
+      assert.equal(await data('state'),'standing');await step(3);await slip.waitFor({state:'visible'});
+      await page.screenshot({path:'review-diurnal/platform-standing-'+width+'.png'});
+      // a boarded train waits; getting off lets it leave and the next one is announced
+      await slip.click();await step(60);assert.equal(await data('state'),'standing');
+      await view.locator('#off').click();const before=await data('train');
+      for(let i=0;i<60&&await data('train')===before;i++)await step(1);
+      assert.notEqual(await data('train'),before);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_PLATFORM '+JSON.stringify({width,picture:'webgl',pages,boarded:true,waits:true,next:true}));
+    }finally{await page.close()}
+  }
+  {
+    const {page,errors}=await createPage(390);
+    try{
+      await page.addInitScript(()=>{
+        localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'}));
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:original.call(this,type,...args)};
+      });
+      await page.goto(base+'/#platform');await ready(page,entry('platform'));
+      const view=page.locator('#vivia-platform'),stage=view.locator('#stage');
+      await view.locator('#slip').waitFor({state:'visible'});
+      assert.equal(await stage.getAttribute('data-platform-picture'),'none');
+      await view.locator('#slip').click();assert.ok(await view.locator('#ride li').count()>=1);
+      assert.deepEqual(errors,[]);
+      console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
     }finally{await page.close()}
   }
   // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
