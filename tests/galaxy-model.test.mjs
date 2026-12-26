@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,timeShape}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -195,4 +195,11 @@ test('depth is the age of a page: face-on nothing moves, tilted the old stand ba
   assert.ok(old[1]<50&&young[1]>50);assert.ok(old[2]<1&&young[2]>1);assert.equal(old[0],100);
   assert.deepEqual(placer(0,200,100)(30,40,10),[30,40,1]);
   assert.equal(clampTilt(-5),0);assert.equal(clampTilt(90),DEPTH.max);assert.ok(DEPTH.initial>0&&DEPTH.initial<DEPTH.max);
+});
+
+test('the shape of time: births, joinings and the light of each day',()=>{
+  const shape=timeShape(model());
+  assert.deepEqual(shape.born,[4,1,1]);assert.deepEqual(shape.joined,[0,0,1]);
+  // The fullest day is the brightest; a day's light is the logarithm of its births.
+  assert.equal(shape.light[0],1);assert.equal(shape.light[1],Math.log2(2)/Math.log2(5));assert.equal(shape.light[2],shape.light[1]);
 });

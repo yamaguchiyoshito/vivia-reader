@@ -275,6 +275,11 @@ try{
       const galaxy=page.locator('#vivia-galaxy'),total=galaxy.locator('.galaxy-head p'),detail=galaxy.locator('.galaxy-detail'),slider=galaxy.locator('input[type=range]');
       await galaxy.locator('canvas').waitFor();
       const count=async()=>Number((await total.textContent()).match(/星 (\d+)/)[1]);
+      // The search opens from its icon; every control on the field is an icon with an accessible name.
+      const input=galaxy.locator('input[type=search]'),seek=galaxy.locator('.galaxy-find button');
+      const find=async text=>{if(!(await input.isVisible()))await seek.click();await input.fill(text)};
+      assert.equal(await seek.getAttribute('aria-label'),'ページ名で検索');assert.equal(await input.isVisible(),false);
+      for(const control of await galaxy.locator('.galaxy-stage .galaxy-icon').all())assert.ok(await control.getAttribute('aria-label'),'An icon has a name');
       const latest=await count(),days=Number(await slider.getAttribute('max'))+1;
       assert.ok(latest>0&&days>1);
       // The field is painted: it holds more than its ground colour.
@@ -285,7 +290,7 @@ try{
       // A star is found by its title on the day shown, and its links are offered as buttons.
       const centre=(await galaxy.locator('.galaxy-chronicle ol > li').count())>0;assert.ok(centre,'The chronicle lists days');
       await slider.fill(String(days-1));
-      await galaxy.locator('input[type=search]').fill('a');await galaxy.locator('.galaxy-results button').first().click();
+      await find('a');assert.equal(await seek.getAttribute('aria-expanded'),'true');await galaxy.locator('.galaxy-results button').first().click();
       assert.ok((await detail.locator('h3 a').getAttribute('href')));assert.match(await detail.locator('small').textContent(),/現れた日/);
       // 星座: standing on the chosen star sets the same stars by links from it; 銀河に戻る leaves it.
       const bar=galaxy.locator('.galaxy-view');assert.equal(await bar.isVisible(),false);
@@ -294,18 +299,30 @@ try{
       assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
       await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
       // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
-      const leanMore=galaxy.locator('.galaxy-tools button',{hasText:'傾ける'}),leanLess=galaxy.locator('.galaxy-tools button',{hasText:'起こす'});
-      assert.equal(await leanMore.isEnabled(),true);await leanMore.click();await leanMore.click();await leanMore.click();
-      assert.equal(await leanMore.isDisabled(),true,'The tilt stops at its limit');
-      for(let i=0;i<5&&await leanLess.isEnabled();i++)await leanLess.click();
-      assert.equal(await leanLess.isDisabled(),true);await leanMore.click();
+      const dial=galaxy.locator('.galaxy-dial'),angle=async()=>Number(await dial.getAttribute('aria-valuenow'));
+      assert.equal(await dial.getAttribute('role'),'slider');assert.equal(await angle(),25);
+      await dial.focus();for(let i=0;i<4;i++)await page.keyboard.press('ArrowUp');
+      assert.equal(await angle(),60,'The tilt stops at its limit');assert.equal(await dial.getAttribute('aria-valuetext'),'傾き60度');
+      await page.keyboard.press('Home');assert.equal(await angle(),0);
+      await dial.click();assert.equal(await angle(),15,'A press leans the field one step');
+      // The fit button shows only away from the whole view, and brings it back.
+      const fit=galaxy.locator('.galaxy-fit');assert.equal(await fit.isVisible(),false);
+      await galaxy.locator('.galaxy-zoom button[aria-label=拡大]').click();await fit.waitFor();await fit.click();
+      await page.waitForFunction(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-fit').hidden);
+      // Full screen keeps the field, the search and time, and leaves the chronicle outside.
+      const full=galaxy.locator('.galaxy-full'),big=()=>page.evaluate(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
+      assert.equal(await full.getAttribute('aria-label'),'全画面表示');await full.click();await page.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
+      assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),false);assert.equal(await slider.isVisible(),true);assert.equal(await seek.isVisible(),true);
+      await page.evaluate(()=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('.galaxy-full').click());
+      await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('#vivia-galaxy').shadowRoot.querySelector('dialog[open]'));
+      assert.equal(await big(),false);assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),true);
       // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
       let streams=0;
       for(const query of ['の','a','e']){
-        await galaxy.locator('input[type=search]').fill(query);
+        await find(query);
         const found=await galaxy.locator('.galaxy-results button').count();
         for(let i=0;i<found&&!streams;i++){
-          await galaxy.locator('input[type=search]').fill(query);await galaxy.locator('.galaxy-results button').nth(i).click();
+          await find(query);await galaxy.locator('.galaxy-results button').nth(i).click();
           streams=await detail.locator('.galaxy-streams button').count();
         }
         if(streams)break;
@@ -322,12 +339,12 @@ try{
       assert.equal(await galaxy.locator('output').textContent(),await day.textContent());
       // Playing advances the day and can be stopped.
       const play=galaxy.locator('.galaxy-time button'),before=await slider.inputValue();
-      await play.click();assert.equal(await play.getAttribute('aria-pressed'),'true');
+      assert.equal(await play.getAttribute('aria-label'),'再生');await play.click();assert.equal(await play.getAttribute('aria-pressed'),'true');assert.equal(await play.getAttribute('aria-label'),'停止');
       await page.waitForFunction(value=>document.querySelector('#vivia-galaxy').shadowRoot.querySelector('input[type=range]').value!==value,before);
       await play.click();assert.equal(await play.getAttribute('aria-pressed'),'false');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,constellation:true,streams,chronicle:true,played:true}));
+      console.log('READER_GALAXY '+JSON.stringify({width,stars:latest,days,searched:true,constellation:true,tilted:true,fullscreen:true,streams,chronicle:true,played:true}));
     }finally{await page.close()}
   }
   // Without the update times the stones are still set, and the view says the state is not drawn.
