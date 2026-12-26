@@ -511,3 +511,30 @@ node tools/build/reader-runtime.mjs sync frames
 ```
 
 For an update, set the verified release version, immutable commit and runtime.json SHA-256 in the lock. Use `sync` with the desired parts. The default is all three. No remote code is executed. The download must match the committed descriptor, frozen hashes and the existing contents before any write. Local edits or corruption stop the operation. Preserve edits separately and restore damaged files from a known-good Reader checkout before retrying. On `refactor/p02b-*` PRs, CI tests offline fallback, syncs selected modules individually and compares both staged sites against the PR base before browser checks.
+
+## P02C · Controls pilot
+
+The [vivia-ui v0.3.0 release](https://github.com/yamaguchiyoshito/vivia-ui/releases/tag/v0.3.0) ships the same button code as [Reader after P02B](https://github.com/yamaguchiyoshito/vivia-reader/tree/876cce524c90bb0e578a0f8c34dabb8d657f34db). The [control lock](config/vivia-controls.lock.json) records the version, commit, controls.json digest and provider for the pair. The CSS token and motion locks are independent.
+
+| Release asset | Local boundary | Ownership |
+| --- | --- | --- |
+| control.js | [surface.js](apps/reader/src/runtime/world/surface.js) from the icon table through setIcon | Shared icon paths, node, control and setIcon. Reader keeps makeSurface, history, placement and lifecycle. |
+| control.css | [world.css](apps/reader/src/styles/world.css) button states and control rules, with scene rules between them | Shared 44px target, icon styling, 2px focus ring and .45 disabled opacity. Reader keeps the original cascade, dialog layout, narrow screens and night colors. |
+| controls.css | [Design System v0.26.0 examples](https://github.com/yamaguchiyoshito/vivia-design-system/blob/365191509b722c933cf92eeb88f39dc805ffa4ad/examples/common.css) | Opt-in form classes with a 3px ring and .55 disabled opacity. Used in the [isolated example](https://github.com/yamaguchiyoshito/vivia-ui/blob/v0.3.0/examples/controls.html) only. |
+
+Retain the local embedded blocks until another product confirms the API. Staging checks both source and published blocks offline after import relocation. Keep the world-surface.js and world.css URLs, original order and import graph. The standalone example exercises independent use. It does not establish adoption by another product.
+
+Run from the repository root with Node 22.
+
+```sh
+node tools/build/reader-controls.mjs check
+node tools/build/reader-controls.mjs verify-release
+node --test tests/reader-controls.test.mjs
+node tools/build/reader-controls.mjs rollback
+git diff -- config/vivia-controls.lock.json
+node tools/build/reader-controls.mjs sync
+```
+
+Rollback selects the tracked Reader baseline offline for both parts. Sync checks the pinned release manifest against the immutable commit, then compares both downloaded assets with the approved local bytes before switching the lock. Neither command rewrites application files. If local files have drifted, preserve edits and restore only the affected blocks from a known-good Reader checkout first. Update the lock only after reviewing a new release. Changes to frozen bytes require a separate compatibility review.
+
+On `refactor/p02c-*` branches CI compares the staged site with the exact PR base and, when the release is active, repeats the comparison with the fallback. Browser smoke tests exercise the actual button at three widths in the night scene and probe the light CSS fallback without changing saved preferences.

@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSy
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { verifyInterface } from './interface-css.mjs';
+import { verifyControls } from './reader-controls.mjs';
 import { verifyRuntime } from './reader-runtime.mjs';
 import { relocateImports } from './relocate-imports.mjs';
 import { planDerived, runDerived } from './derived-cache.mjs';
@@ -82,6 +83,7 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
     for (const name of layout.generated) if (!lstatSync(join(temp,name)).isFile()) throw Error('Missing generated file: '+name);
     verifyInterface(root,temp);
     verifyRuntime(root,temp);
+    verifyControls(root,temp);
     renameSync(temp,out);
     return {copied:entries.length,generated:layout.generated.length,tasks};
   } finally { rmSync(temp,{recursive:true,force:true}); }

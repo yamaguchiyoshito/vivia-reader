@@ -120,6 +120,29 @@ try{
    assert.equal(await place(),initial);
    assert.equal(await page.locator('nav.tabs a').count(),EXPERIENCES.length);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   // 散策 belongs to night. Probe the light fallback on the same live button
+   // without changing routes, preferences or the scene's lifecycle.
+   await page.mouse.move(0,0);
+   await options.focus();
+   await page.keyboard.press('Shift+Tab');
+   const nearby=walk.getByRole('button',{name:'近くの言葉',exact:true});
+   const box=await nearby.boundingBox();
+   assert.ok(box?.width>=44&&box.height>=44,JSON.stringify(box));
+   const colors=await nearby.evaluate(button=>{
+    const root=document.documentElement;
+    const snapshot=()=>{
+     const css=getComputedStyle(button);
+     return [root.dataset.appearance,button.matches('.world-control:focus-visible'),
+       css.outlineStyle,css.outlineWidth,css.outlineOffset,css.outlineColor,css.color,css.backgroundColor];
+    };
+    const night=snapshot();
+    try{root.dataset.appearance='light';return [night,snapshot()]}
+    finally{root.dataset.appearance=night[0]}
+   });
+   assert.deepEqual(colors,[
+    ['dark',true,'solid','2px','2px','rgb(198, 172, 115)','rgb(241, 238, 229)','rgb(25, 40, 34)'],
+    ['light',true,'solid','2px','2px','rgb(70, 97, 76)','rgb(38, 61, 48)','rgb(245, 245, 237)']
+   ]);
    assert.deepEqual(errors,[]);
    console.log('World browser smoke PASS',width);
   }finally{await page.close()}
