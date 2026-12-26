@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,slotOf,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,wordsFor,clockLabel} from '../apps/reader/src/experiences/platform/model.js';
+import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,slotOf,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,stopAt,wordsFor,clockLabel} from '../apps/reader/src/experiences/platform/model.js';
 import {fragmentSource} from '../apps/reader/src/experiences/platform/shader.js';
 
 // Clock times below are Asia/Tokyo; the model is given the zone so the test does not depend on the machine.
@@ -64,6 +64,9 @@ test('a sitting written slowly comes in slowly; the train is drawn only while it
   assert.ok(headAt(5,line,1.4)<-200);assert.equal(headAt(17,line,1.4),1.4);assert.equal(headAt(30,line,1.4),1.4);assert.ok(headAt(40,line,1.4)>1.4);
   // It never passes its stopping place on the way in.
   for(let t=5;t<17;t+=.1)assert.ok(headAt(t,line,1.4)<=1.4+1e-9);
+  // A one-door train stops further in on a narrow view, so that its open door is in sight.
+  assert.equal(stopAt(false,2),1.4);assert.equal(stopAt(false,16),1.4);assert.equal(stopAt(true,16),.6);assert.equal(stopAt(true,6),.6);
+  for(const n of [1,2,3])assert.equal(stopAt(true,formation(n).slots),.6-S.narrowShort);
   assert.equal(doorAt(17,line),0);assert.equal(doorAt(20,line),1);assert.equal(doorAt(36.5,line),0);
   assert.ok(Math.abs(settleAt(16,line))<1e-12);assert.ok(settleAt(17.4,line)<-.029);assert.ok(Math.abs(settleAt(19,line))<1e-12);
   assert.equal(movingAt(2,line),false);assert.equal(movingAt(10,line),true);assert.equal(movingAt(18,line),true);

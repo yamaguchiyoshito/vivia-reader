@@ -10,6 +10,7 @@ export const PLATFORM_SPEC=freeze({
   arrive:freeze({base:7,perMinute:.6,min:7,max:16}),
   age:freeze({floor:.3,span:.7}),
   time:freeze({wait:5,doorDelay:.6,door:1.2,stand:20,leave:10,settle:1.3}),
+  narrowShort:3.0,      // metres a one-door train stops further in, in a narrow view
   lastTrainGap:120      // minutes with no departure that make a last and a first train
 });
 const S=PLATFORM_SPEC;
@@ -88,6 +89,9 @@ export function timeline(arrive,stand=S.time.stand){
   const a0=S.time.wait,a1=a0+arrive,s1=a1+stand;
   return {a0,a1,s1,end:s1+S.time.leave};
 }
+// Where the head stops. A train of up to three pages has one door, at its head: in a narrow view
+// it stops further in, so that the open door is in sight.
+export const stopAt=(narrow,slots)=>narrow?.6-(slots<=4?S.narrowShort:0):1.4;
 // Where the head of the train is; null while it is out of sight.
 export function headAt(t,line,stop){
   if(t<line.a0||t>=line.end)return null;

@@ -344,6 +344,7 @@ try{
       // boarding: as many pages as the sitting, each a way back to the original
       const pages=Number(await data('pages'));assert.ok(pages>=1);
       await slip.click();assert.equal(await data('boarded'),'true');assert.equal(await slip.getAttribute('aria-expanded'),'true');
+      assert.equal(await slip.isVisible(),false,'The slip does not show through the list');
       assert.equal(await ride.locator('li').count(),pages);
       assert.ok((await ride.locator('a').first().getAttribute('href')).startsWith('https://scrapbox.io/vivia/'));
       await page.screenshot({path:'review-diurnal/platform-ride-'+width+'.png'});

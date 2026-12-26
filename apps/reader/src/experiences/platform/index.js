@@ -4,7 +4,7 @@
 // The picture is drawn small and stretched, and it is not drawn again while nothing moves.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,wordsFor,clockLabel} from './model.js?v=platform1';
+import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,stopAt,wordsFor,clockLabel} from './model.js?v=platform1';
 import {VERTEX,fragmentSource} from './shader.js?v=platform1';
 
 const styles=`
@@ -25,7 +25,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ride{position:absolute;z-index:4;left:20px;bottom:20px;width:min(440px,calc(100% - 40px));max-height:calc(100% - 84px);display:flex;flex-direction:column;border-radius:14px;background:#0f1815eb;box-shadow:0 12px 40px #0008}
 .ride header{display:flex;align-items:center;gap:8px;padding:4px 4px 0 18px}
 .ride header p{flex:1;margin:0;font:12px/1.5 var(--sans);color:#e9ecdfa8;font-variant-numeric:tabular-nums}
-.ride ol{margin:0;padding:4px 18px 16px;list-style:none;overflow:auto;overscroll-behavior:contain}
+.ride ol{margin:0;padding:4px 18px 40px;list-style:none;overflow:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+.boarded .slip{visibility:hidden}
 .ride li{display:grid;grid-template-columns:3.4em 1fr;align-items:baseline;gap:10px}
 .ride time{font:12px/1.5 var(--sans);color:#e9ecdf8f;font-variant-numeric:tabular-nums}
 .ride a{display:block;min-height:44px;padding:9px 0;color:#f4f1e2;font:500 16px/1.6 var(--serif);text-decoration:none}
@@ -123,8 +124,9 @@ export function mountPlatform(panel,books,signal,lifecycle){
   const standing=()=>line.a1+S.time.doorDelay+S.time.door+.2;
   function board(open){
     boarded=open&&!slip.hidden;ride.hidden=!boarded;slip.setAttribute('aria-expanded',String(boarded));
-    if(boarded)$('off').focus();else if(open===false&&root.activeElement===$('off'))slip.focus();
-    stage.dataset.platformBoarded=String(boarded);
+    const back=!boarded&&open===false&&root.activeElement===$('off');
+    stage.classList.toggle('boarded',boarded);stage.dataset.platformBoarded=String(boarded);
+    if(boarded)$('off').focus();else if(back)slip.focus();
   }
   function show(i,at){
     index=(i%rows.length+rows.length)%rows.length;row=rows[index];line=timeline(arrivalSeconds(row.pace));
@@ -151,7 +153,7 @@ export function mountPlatform(panel,books,signal,lifecycle){
     if(slip.hidden!==(shown<=0)){slip.hidden=shown<=0;if(slip.hidden&&boarded)board(false)}
     if(scene&&dirty&&W&&H&&!scene.lost()){
       // A picture that will stay is drawn once at full size; a moving one at the size the machine keeps up with.
-      const scale=!still()&&movingAt(t,line)?Q[quality]:1,head=headAt(t,line,narrow?.6:1.4);
+      const scale=!still()&&movingAt(t,line)?Q[quality]:1,head=headAt(t,line,stopAt(narrow,form.slots));
       scene.resize(Math.max(2,Math.round(W*scale)),Math.max(2,Math.round(H*scale)));stage.dataset.platformScale=String(scale);
       scene.draw({head,length:form.length,slots:form.slots,dark,night:row.tag==='終電'?.35:1,door:doorAt(t,line),age:row.age,bob:settleAt(t,line),t,narrow});
       dirty=false;
