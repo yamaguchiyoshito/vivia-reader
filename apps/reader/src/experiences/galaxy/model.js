@@ -187,6 +187,35 @@ export function arrivals(model,sky){
   return out;
 }
 
+// Depth. Far is past: a page is set behind the field by its age on the last day, so the galaxy
+// has the thickness of its history and a star keeps its depth whatever day is shown. Seen
+// face-on nothing moves; tilting the field shows which neighbours are weeks apart.
+export const DEPTH=Object.freeze({initial:25,max:60,step:15,thickness:.1,camera:2.4});
+export function depths(model){
+  const last=Math.max(1,lastEpoch(model)),span=DEPTH.thickness*model.height;
+  return Float32Array.from(model.stars,star=>((last-star.epoch)/last-.5)*span);
+}
+// Where a point of the field at a depth stands when the field is tilted about its middle line;
+// perspective grows with the tilt, so the face-on field is exactly the flat one.
+export function placer(degrees,width,height){
+  const angle=degrees*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle),cx=width/2,cy=height/2,eye=DEPTH.camera*height;
+  return (x,y,z)=>{
+    const away=(y-cy)*sin+z*cos,size=eye/(eye+away*sin);
+    return [cx+(x-cx)*size,cy+((y-cy)*cos-z*sin)*size,size];
+  };
+}
+// All stars at once: places (as positions), the size each is drawn at, and how far back it is (0 to 1).
+export function project(positions,depth,degrees,width,height,out){
+  const count=positions.length/2,place=placer(degrees,width,height),span=DEPTH.thickness*height,share=degrees/DEPTH.max;
+  const fresh=!out||out.place.length!==2*count,result=fresh?{place:new Float32Array(2*count),size:new Float32Array(count),far:new Float32Array(count)}:out;
+  for(let i=0;i<count;i++){
+    const [x,y,size]=place(positions[2*i],positions[2*i+1],depth[i]);
+    result.place[2*i]=x;result.place[2*i+1]=y;result.size[i]=size;result.far[i]=Math.max(0,Math.min(1,depth[i]/span+.5))*share;
+  }
+  return result;
+}
+export const clampTilt=degrees=>Math.max(0,Math.min(DEPTH.max,degrees));
+
 // 星座: the same stars seen from one of them. A galaxy is made by its links; a constellation is
 // what an observer standing on one star sees. Direction is the bearing the star has from the
 // observer in the galaxy, distance grows with the number of links to it, so the figure changes with the
