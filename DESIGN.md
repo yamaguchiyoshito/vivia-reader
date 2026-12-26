@@ -572,3 +572,19 @@ Reader-owned; no VDS rule yet (a rule is proposed, not adopted). The tab already
 ## One sheet for the day views
 
 Reader-owned. 道筋, 浮島 and 発見 (#FFFEFA, from the pinned `data/relations.js`) and 図鑑 (#FFF) now sit on the same paper as the other five day views (`--vv-paper`, #F5F5ED). The three relation views take `--vivia-ui-sheet` for the sheet and `--vv-bg` for their fields from their own sheets, since the pinned module cannot change; 図鑑's text cards use `--vv-field` so they still read as tiles, and its figure cards and inputs stay white. This supersedes the "three sheet colours" note above. Checked in Chromium at 1440 and 390 only.
+
+## 冬の枝 — the words not yet written (prototype, not registered as a tab)
+
+Reader-owned; no VDS rule yet. A prototype on a draft branch: the module, its data and its tests exist, but no tab opens it. Nothing here is adopted.
+
+**Meaning.** A page can link to a title that no page has. Those words — 191 of them, pointed at by 175 pages, 156 by one page only — are shown nowhere else in the reader. Here they are winter buds: each sits at the tip of a bare branch, and the place it would fill is the open sky the branches leave. The view shows what is waiting to be written, and who is waiting for it.
+
+- BRN-001 **The trees are scenery.** No tree, limb or twig stands for an article, and the view says so in words. Only two things carry data: a word's tip is higher the more pages point at it, and under one word, each page that points at it stands on one limb round the opening.
+- BRN-002 **No mark on a tip.** No dot, ring, glow or drawn line marks a word or a page. Until something is chosen, the grove is only a grove.
+- BRN-003 **Choosing by letting the rest draw back.** The chosen limb keeps the width and the ink it always had; the rest of the wood draws back toward the mist (the same tree most, the others a little). The limb stays from the root to the tip in about a second, and then the word is set beside the tip. Darkening the limb instead cannot work: the trunk is already the darkest thing on the stage.
+- BRN-004 **The stage is the control.** A touch reaches the nearest tip or limb well beyond its drawn width. Touching the chosen tip again, or its word, looks up. Every word and every page is also a button in a list that is not painted, so a keyboard and a screen reader reach them all; Escape steps back.
+- BRN-005 **Looking up is one move of the gaze.** The grove sinks out of sight and the sky closes in overhead, in one motion; it is not a change of page. The opening stays open on one side: a closed ring would read as a sign. With reduced motion the two pictures change places quietly and the chosen states appear at once.
+- BRN-006 **Wood is not a line with a width.** Limbs and trunks are continuous curved faces; twigs thin and pale into the sky (by distance, by thinness, by depth inside their own crown), and the bright sky takes about half a pixel off every dark edge. The outermost twigs of far trees are a tone before they are lines.
+- BRN-007 **The shapes are grown once.** `scripts/build-branch-shapes.mjs` grows the trees (`tools/branches/grow.mjs`: buds compete for free space and light, the thickest continuation is the axis, slender wood sags) and stores the living wood in `data/branch-shapes.json`. The reader only draws it. The file does not depend on the library and is not rebuilt by the sync.
+
+Colours are the vivia greens with paper and ink; the view is a day view and has no night colours yet. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours. Known weak points: on a narrow stage the 191 tips are close together (a touch takes the nearest); the shapes file is about 1.2 MB (0.68 MB compressed); a few thin limbs still curl.
