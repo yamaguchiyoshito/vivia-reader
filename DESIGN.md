@@ -572,13 +572,16 @@ Approved by ymgc on 2026-12-26 (「ok go」 after the moving samples). 波紋 me
 - **A swell reaches only linked sentences.** A companion sentence comes from an article that is directly linked, either way, with the article of the touched sentence. Tag, time and random companions are gone. Of the 580 articles that carry sentences, 246 have such a neighbour (2026-12-26); for the other 334 the swell crosses the water alone and nothing rises. That absence is the honest reading: nothing is linked.
 - **It rises when the swell arrives, where it arrives.** A companion lies 0.14 to 0.27 of the water away from the touched point, sunk at opacity 0.10. It rises when the front reaches it: (distance − initial radius) / radius per second, kept between 1.4 and 11 s. The former fixed delay of 2.6 s is gone.
 - **The second step is paler.** The second companion is linked with the first one, not with the touched sentence, and stays at 0.62 of the opacity. When the first has no neighbour of its own, the second is another neighbour of the touched sentence at full strength.
-- **No line draws the ring (ymgc: 「線を線として表現しないこと。線以外によって線を表現する」).** No stroke, arc or circle. The swell is a short packet of waves whose slope is shaded against one low, far light: the side facing it is lighter and the other side darker, cell by cell (4px), fading with distance and time. A sentence under a passing swell wavers and blurs slightly.
+- **No line draws the ring (ymgc: 「線を線として表現しないこと。線以外によって線を表現する」).** No stroke, arc or circle. The swell is a short packet of waves whose slope is shaded against one low, far light: the side facing it is lighter and the other side darker, cell by cell (4px), fading with distance and time. A sentence under a passing swell wavers and blurs slightly. The side turned from the light keeps 8% of the strength, so the swell reads as a crescent and not as stacked ovals; farther out it is broader and paler (width and wavelength grow with distance).
+- **The panel does not cover what the swell reached.** The panel of a chosen sentence takes, of below, above, right, left and the two edges of the water, the place that hides the least of the other sentences. Measured overlap was 0 in three openings at 1440px and seven at 390px; when the water is too full to leave room, it can still cover part of one.
 - **What is said.** The scope line reads 「波が届くのは、記事どうしが直接リンクでつながる文だけです。リンクは文章間の意味や因果を示しません。」 A link is a fact; what it means is not claimed.
 - **Values** live in `REACH_SPEC` (`experiences/ripple/model/pond.js`). They are tuning, not rules.
 
 Measured on the built site, Chromium, 2026-12-26: three swells at once average 16.6 ms a frame at 1440px (21.9 ms with 3px cells, hence 4px) and 16.6 ms at 390px.
 
-Not verified: Safari and Firefox, real devices and touch, screen readers, forced colours, the day palette under real light, how often a visitor meets the swell with nothing rising in a row.
+Not verified: Safari and Firefox, real devices and touch, screen readers, forced colours, how often a visitor meets the swell with nothing rising in a row.
+
+Both 波紋 and 波際 are night tabs, so the day palette is out of scope.
 
 ## 波際 — the wrack line (candidate)
 
@@ -592,7 +595,7 @@ Approved by ymgc on 2026-12-26 with 波紋. 波際 means: what comes from the ot
 - **No line draws the swell.** The offshore swells were two thin strokes. They are now a broad light side and a broad shaded side, painted on a canvas an eighth of the size and enlarged, so the edge is soft without a canvas filter. Colours are the existing foam and water tokens by day, `#8DA58E` and `#101C16` at night.
 - **Titles on night sand.** No dark plate behind the title; paper `#F1EEE5` with a soft shadow. Lines balance (`text-wrap: balance`), which removes the stray fragment after 「…」 at 390px where it is supported.
 
-Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), real devices, screen readers, forced colours, contrast of a title lying half on wet sand, the day palette of the new swell. The night sand colours `#5C6250` and `#495342` are still outside the VDS tokens.
+Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), real devices, screen readers, forced colours, contrast of a title lying half on wet sand. The night sand colours `#5C6250` and `#495342` are still outside the VDS tokens.
 
 ## One sheet for the day views
 

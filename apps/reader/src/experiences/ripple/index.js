@@ -156,16 +156,19 @@ export function mountRipple(panel,index,signal,lifecycle){
  function ringDraw(){
   if(!W||!H)return;const p=ringCtx;p.clearRect(0,0,W,H);
   const live=events.filter(e=>t>=e.born&&t-e.born<T.ringDuration+REACH.swellTail);if(!live.length)return;
-  const g=shadeGrid(),d=g.image.data,k=2*Math.PI/REACH.wavelength,sig=REACH.packetWidth,dark=darkAppearance();
+  const g=shadeGrid(),d=g.image.data,dark=darkAppearance();
   const lit=dark?[205,218,196]:[255,255,244],shadow=dark?[6,14,10]:[38,61,48];
   const fronts=live.map(e=>{const age=t-e.born;return{e,front:frontRadius(age),life:smooth(age/.7)*(1-smooth((age-3)/T.ringDuration))}});
   for(let n=0,o=0;n<g.xs.length;n++,o+=4){
    let slope=0;
    for(const f of fronts){
-    const dx=g.xs[n]-f.e.x,dz=g.zs[n]-f.e.z,r=Math.hypot(dx,dz)+1e-4,a=(r-f.front+sig)/sig;
+    const dx=g.xs[n]-f.e.x,dz=g.zs[n]-f.e.z,r=Math.hypot(dx,dz)+1e-4;
+    // Farther out the swell is broader and paler; the side turned from the light nearly disappears.
+    const wide=1+r/REACH.broadenRadius,sig=REACH.packetWidth*wide,a=(r-f.front+sig)/sig;
     if(a<-2.3||a>2.3)continue;
-    const packet=Math.exp(-a*a)*f.life/Math.sqrt(1+r/REACH.spreadRadius);
-    slope+=packet*Math.sin(k*(r-f.front))*(dz/r*.9+dx/r*.3)*(.70+.30*Math.sin(Math.atan2(dz,dx)*3+f.e.born*1.7));
+    const toward=(dz/r*.9+dx/r*.3)/.95,facing=REACH.lee+(1-REACH.lee)*Math.pow(.5+.5*toward,1.6);
+    const packet=Math.exp(-a*a)*f.life/Math.sqrt(1+r/REACH.spreadRadius)/Math.sqrt(wide);
+    slope+=packet*Math.sin(2*Math.PI*(r-f.front)/(REACH.wavelength*wide))*facing*(.70+.30*Math.sin(Math.atan2(dz,dx)*3+f.e.born*1.7));
    }
    const c=slope>0?lit:shadow;
    d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.min(255,slope>0?slope*REACH.lightGain:-slope*REACH.shadeGain);
@@ -243,10 +246,17 @@ export function mountRipple(panel,index,signal,lifecycle){
  }
  function positionPanel(n){
   if(!n||$('near').hidden)return;
-  const s=projectAt(n.x,n.z),e=$('near');let top=s.y+n.el.offsetHeight/2+5;
-  if(top+e.offsetHeight>H-12)top=s.y-n.el.offsetHeight/2-e.offsetHeight-5;
-  e.style.top=clamp(top,12,Math.max(12,H-e.offsetHeight-12))+'px';
-  e.style.left=clamp(s.x-e.offsetWidth/2,12,Math.max(12,W-e.offsetWidth-12))+'px';
+  // The panel must not cover a sentence the swell reached: of the four sides, take the one that hides the least.
+  const s=projectAt(n.x,n.z),e=$('near'),pw=e.offsetWidth,ph=e.offsetHeight,hw=n.el.offsetWidth/2,hh=n.el.offsetHeight/2;
+  const base=$('pond').getBoundingClientRect(),others=nodes.filter(o=>o!==n&&o.el?.isConnected).map(o=>{const r=o.el.getBoundingClientRect();return{l:r.left-base.left,t:r.top-base.top,r:r.right-base.left,b:r.bottom-base.top}});
+  const own={l:s.x-hw,t:s.y-hh,r:s.x+hw,b:s.y+hh},hit=(a,o)=>Math.max(0,Math.min(a.r,o.r)-Math.max(a.l,o.l))*Math.max(0,Math.min(a.b,o.b)-Math.max(a.t,o.t));
+  let best=null;
+  for(const [x,y] of [[s.x-pw/2,s.y+hh+5],[s.x-pw/2,s.y-hh-ph-5],[s.x+hw+8,s.y-ph/2],[s.x-hw-pw-8,s.y-ph/2],[s.x-pw/2,12],[s.x-pw/2,H-ph-12]]){
+   const l=clamp(x,12,Math.max(12,W-pw-12)),t0=clamp(y,12,Math.max(12,H-ph-12)),box={l,t:t0,r:l+pw,b:t0+ph};
+   const cost=others.reduce((sum,o)=>sum+hit(box,o),0)+hit(box,own)*2;
+   if(!best||cost<best.cost-1)best={l,t:t0,cost};
+  }
+  e.style.top=best.t+'px';e.style.left=best.l+'px';
  }
  function linkPanel(n){
   $('source').href=sourceURL(title(n.id));

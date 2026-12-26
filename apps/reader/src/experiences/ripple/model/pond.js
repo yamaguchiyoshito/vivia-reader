@@ -65,7 +65,7 @@ export const POND_SPEC = {
 export const REACH_SPEC=Object.freeze({
  firstStepRadius:.14,secondStepRadius:.27,minArrival:1.4,maxArrival:11,
  sunkOpacity:.10,sinkSeconds:1.8,secondStepOpacity:.62,
- shadeCell:4,wavelength:.034,packetWidth:.040,spreadRadius:.07,swellTail:3,lightGain:135,shadeGain:210
+ shadeCell:4,wavelength:.034,packetWidth:.040,spreadRadius:.07,broadenRadius:.22,lee:.08,swellTail:3,lightGain:135,shadeGain:210
 });
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function smooth(v){const t=clamp(v,0,1);return t*t*(3-2*t)}
