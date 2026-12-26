@@ -283,6 +283,12 @@ try{
       assert.match(await bar.locator('p').textContent(),/から見た星座　届く星 \d+/);
       assert.equal(await detail.locator('button',{hasText:'この星から見る'}).count(),0,'The observer is not offered itself');
       await bar.locator('button').click();assert.equal(await bar.isVisible(),false);
+      // 奥行き: the field can be tilted further and set upright; upright, it cannot be raised more.
+      const leanMore=galaxy.locator('.galaxy-tools button',{hasText:'傾ける'}),leanLess=galaxy.locator('.galaxy-tools button',{hasText:'起こす'});
+      assert.equal(await leanMore.isEnabled(),true);await leanMore.click();await leanMore.click();await leanMore.click();
+      assert.equal(await leanMore.isDisabled(),true,'The tilt stops at its limit');
+      for(let i=0;i<5&&await leanLess.isEnabled();i++)await leanLess.click();
+      assert.equal(await leanLess.isDisabled(),true);await leanMore.click();
       // 吸収の痕跡: a star of a galaxy that took others in names where it came from, and a stream can be marked.
       let streams=0;
       for(const query of ['の','a','e']){
