@@ -64,7 +64,7 @@ const galaxy=plan(galaxySources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null}),ctx.snapshot('catalog',signal)]);
   return model.galaxyModel(data,books,new Set(catalog.map(page=>page.id)),words.tidyExcerpt);
 });
-// 町 lights the pages that somebody opened in the last three days. The view counters only
+// 灯 (#town) lights the pages that somebody opened in the last three days. The view counters only
 // add the lights: without them the town is still drawn, dark.
 const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
   const history=fetch('./analytics/history.json',{cache:'no-store',signal}).then(r=>r.ok?r.json():null)
@@ -121,7 +121,7 @@ export const EXPERIENCES=freeze([
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
   experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('town','町','night',()=>import('../experiences/town/index.js?v=town1'),town,
+  experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
