@@ -126,8 +126,9 @@ export function cityLayout(model,seed=4){
   const depth=ROWS.map((_,r)=>330+90*r),towers=new Array(count);
   for(const [i,slot] of bySlot){
     const [side,row]=ROWS[slot%4],w=between(60,104),deep=between(56,96),z0=depth[slot%4];
-    depth[slot%4]=z0+deep+between(30,90);
-    const gap=row===0?between(70,130)+z0*.02:between(230,420);
+    depth[slot%4]=z0+deep+between(60,150);
+    // The void is wide and widens with depth: the open air between the towers is part of the picture.
+    const gap=row===0?between(150,230)+z0*.07:between(380,640)+z0*.07;
     const silent=!words[i].uses.length,steps=silent?4+Math.floor(random()*3):2+Math.floor(random()*2);
     let top=joined.has(i)?between(95,120):silent?between(-50,130)+(row?110:0):between(30,110);
     const shape=[[top,0]],rise=between(55,95);
@@ -149,16 +150,16 @@ export function viewOf(width,height){
   return {W:width,H:height,tall,F:(tall?1.25:.72)*width,CX:width*(tall?.5:.48),CY:height*(tall?.7:.68)};
 }
 // Where the viewer stands to read one tower: in front of it, with the top of its shaft in the
-// upper part of the stage and its wall toward the void on the middle side.
+// upper part of the stage, far enough to the side that its wall toward the void can be seen.
 export function nearPose(tower,view){
   const d=view.tall?250:210,middle=(tower.x0+tower.x1)/2;
-  const aside=(view.tall?.2:.24)*view.W*d/view.F*tower.side;       // a left tower sits left of the middle
-  return {x:middle-aside,y:tower.shape[0][0]-d*(view.tall?.36:.42)*view.H/view.F,z:tower.z0-d};
+  const aside=(view.tall?.32:.34)*view.W*d/view.F*tower.side;       // a left tower sits left of the middle
+  return {x:middle-aside,y:tower.shape[0][0]-d*(view.tall?.56:.44)*view.H/view.F,z:tower.z0-d};
 }
 // Mist: more with distance, and it lies in the void below. y is the height above the standing
 // place at rest, z the distance from the viewer. 0 clear, 1 gone.
 export function mist(y,z){
-  const far=1-Math.exp(-Math.max(0,z)/1500),low=Math.pow(Math.max(0,Math.min(1,(-y-60)/560)),1.15);
+  const far=1-Math.exp(-Math.max(0,z)/1250),low=Math.pow(Math.max(0,Math.min(1,(-y-60)/560)),1.15);
   return Math.max(0,Math.min(1,far+low*(1-far)));
 }
 const day=new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});

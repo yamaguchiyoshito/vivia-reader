@@ -29,7 +29,11 @@ function drawCity(g,view,layout,words,state,serif){
   const px=(x,z)=>CX+F*x/z,py=(y,z)=>CY-F*y/z;
   // The other towers draw back into the mist; the one a corridor joins to the chosen word stays in sight.
   const joined=new Set(layout.corridors.filter(c=>c.pair.includes(state.chosen)).flatMap(c=>c.pair));
-  const drawnBack=index=>state.chosen===null||index===state.chosen?1:joined.has(index)?Math.max(state.back,.55):state.back;
+  // A tower the viewer has walked up beside is not drawn: nobody stands inside a wall.
+  const mine=state.chosen===null?null:layout.towers[state.chosen],walked=mine?Math.max(0,Math.min(1,cam.z/Math.max(1,mine.z0-230)*1.5)):0;
+  // Nor is a tower that stands between the viewer and the chosen word, once the viewer walks to it.
+  const passed=t=>t.index===state.chosen?1:Math.max(0,Math.min(1,(t.z0-cam.z-30)/140))*(mine&&t.z0<mine.z0&&!joined.has(t.index)?1-walked:1);
+  const drawnBack=t=>(state.chosen===null||t.index===state.chosen?1:joined.has(t.index)?Math.max(state.back,.82):state.back)*passed(t);
   // One flat face with vertical sides, filled with its tone going into the mist by height.
   function face(xa,za,xb,zb,top,bottom,tone,keep){
     za=Math.max(za,NEAR);zb=Math.max(zb,NEAR);
@@ -47,7 +51,7 @@ function drawCity(g,view,layout,words,state,serif){
     return [[ax,at],[bx,bt],[bx,bb],[ax,ab]];
   }
   // A wall: the whole face, then the piers as bands of tone. Far walls keep only the face.
-  function wall(xa,za,xb,zb,top,bottom,tone,keep,relief=true){
+  function wall(xa,za,xb,zb,top,bottom,tone,keep,seed=1){
     if(Math.max(za,zb)<NEAR||(za===zb&&za<NEAR))return null;
     bottom=Math.max(bottom,FLOOR-cam.y);
     const at=(u0,u1,f)=>face(xa+(xb-xa)*u0,za+(zb-za)*u0,xa+(xb-xa)*u1,za+(zb-za)*u1,top,bottom,f===1?tone:times(tone,f),keep);
@@ -59,25 +63,65 @@ function drawCity(g,view,layout,words,state,serif){
       for(let i=0;i<pieces;i++){const part=at(i/pieces,(i+1)/pieces+(i<pieces-1?.004:0),1);if(part&&!outline)outline=part}
       outline=[[px(xa,Math.max(za,NEAR)),py(top,Math.max(za,NEAR))],[px(xb,Math.max(zb,NEAR)),py(top,Math.max(zb,NEAR))],[px(xb,Math.max(zb,NEAR)),py(bottom,Math.max(zb,NEAR))],[px(xa,Math.max(za,NEAR)),py(bottom,Math.max(za,NEAR))]];
     }
-    const strength=relief?Math.max(0,Math.min(1,(1300-z)/800)):0;
+    const strength=Math.max(0,Math.min(1,(1300-z)/800));
     if(strength>.02){
-      const length=Math.hypot(xb-xa,zb-za),corner=.13,bays=Math.max(1,Math.floor(length*(1-2*corner)/15)),bay=(1-2*corner)/bays;
+      // Piers of uneven width and depth: a wall built by hand over a long time, not a ruled pattern.
+      const random=rng(seed),length=Math.hypot(xb-xa,zb-za),corner=.1+.06*random(),inner=1-2*corner;
+      const count=Math.max(1,Math.floor(length*inner/(12+9*random()))),widths=Array.from({length:count},()=>.55+1.2*random()),sum=widths.reduce((a,b)=>a+b,0);
       const f=k=>1+(k-1)*strength;
-      at(0,.012,f(1.22));at(corner-.02,corner,f(.8));at(1-corner,1-corner+.012,f(1.22));
-      for(let i=0;i<bays;i++){
-        const u=corner+i*bay;
-        at(u,u+bay*.62,f(.7));at(u+bay*.62,u+bay*.66,f(1.2));
-        if(i<bays-1)at(u+bay*.93,u+bay,f(.82));
-      }
+      at(0,.012,f(1.2));at(corner-.02,corner,f(.8));at(1-corner,1-corner+.012,f(1.2));
+      let u=corner;
+      widths.forEach((w,i)=>{
+        const bay=w/sum*inner,deep=random(),open=.48+.26*random();
+        if(deep>.16){at(u,u+bay*open,f(.6+.24*deep));at(u+bay*open,u+bay*(open+.05),f(1.12+.12*random()))}
+        if(i<count-1&&random()<.7)at(u+bay*.93,u+bay,f(.8));
+        u+=bay;
+      });
     }
     return outline;
   }
   // Long standing: rain has run down from the top of each step. Near walls only.
   function weather(xa,za,xb,zb,top,seed,keep){
     if(Math.min(za,zb)<NEAR)return;
-    const z=(za+zb)/2,near=Math.max(0,Math.min(1,(620-z)/260))*keep;
+    const z=(za+zb)/2,length=Math.hypot(xb-xa,zb-za);
+    const point=(u,y)=>{const zu=za+(zb-za)*u;return [px(xa+(xb-xa)*u,zu),py(y,zu)]};
+    const quad=(u0,u1,y0,y1)=>{const a=point(u0,y0),b=point(u1,y0),c=point(u1,y1),d=point(u0,y1);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill();return [a,b,c,d]};
+    // Under the edge of each step the wall is in shadow, and the edge itself catches the sky.
+    const clear=(1-mist(top+cam.y,z))*keep;
+    if(clear>.04){
+      const a=point(0,top),b=point(1,top),c=point(.5,top-26);
+      if(Math.max(a[0],b[0])>0&&Math.min(a[0],b[0])<W&&c[1]>0&&Math.min(a[1],b[1])<H){
+        const shade=g.createLinearGradient(0,Math.min(a[1],b[1]),0,c[1]);
+        shade.addColorStop(0,'rgba(12,22,18,'+(.34*clear).toFixed(3)+')');shade.addColorStop(1,'rgba(12,22,18,0)');
+        g.fillStyle=shade;quad(0,1,top,top-26);
+        g.fillStyle='rgba(206,218,204,'+(.2*clear).toFixed(3)+')';quad(0,1,top,top-1.6);
+      }
+    }
+    const near=Math.max(0,Math.min(1,(620-z)/260))*keep;
     if(near<.03)return;
-    const random=rng(seed),length=Math.hypot(xb-xa,zb-za);
+    const random=rng(seed),close=Math.max(0,Math.min(1,(380-z)/150))*keep;
+    // Stone by stone: each block a little lighter or darker than its neighbours.
+    const course=8,scale=F/z;
+    for(let row=0;close>.03&&row<46;row++){
+      const y=top-row*course,sy=py(y,z);
+      if(sy>H+course*scale)break;
+      let u=-random()*14/length;
+      while(u<1){
+        const next=u+(9+12*random())/length,tone=random()-.5;
+        if(sy>-course*scale&&Math.abs(tone)>.12){
+          g.fillStyle=(tone>0?'rgba(214,226,210,':'rgba(10,20,16,')+(Math.abs(tone)*.075*close).toFixed(3)+')';
+          quad(Math.max(0,u),Math.min(1,next),y,y-course);
+        }
+        u=next;
+      }
+    }
+    // Pieces have come off the edge of a step.
+    for(let i=0,count=close>.03?Math.floor(length/30):0;i<count;i++){
+      const u=random(),wide=(1.2+2.4*random())/length,drop=.8+1.6*random();
+      g.fillStyle='rgba(10,20,16,'+(.3*close).toFixed(3)+')';
+      const a=point(u,top),b=point(Math.min(1,u+wide),top),c=point(Math.min(1,u+wide*.6),top-drop);
+      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.fill();
+    }
     for(let i=0,count=Math.floor(length/9);i<count;i++){
       const u=random(),wide=(.5+1.1*random())/length,run=30+120*random(),dark=(.06+.1*random())*near;
       const x0=px(xa+(xb-xa)*u,za+(zb-za)*u),x1=px(xa+(xb-xa)*Math.min(1,u+wide),za+(zb-za)*Math.min(1,u+wide)),zu=za+(zb-za)*u;
@@ -130,24 +174,31 @@ function drawCity(g,view,layout,words,state,serif){
     const random=rng(tower.seed),slots=[];
     for(let row=0;slots.length<count;row++)slots.push([0,row],[1,row]);
     for(let i=slots.length-1;i>0&&slots.length>count;i--){const j=Math.floor(random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
-    slots.slice(0,count).forEach(([column,row])=>{
-      const middle=column?.7:.3,half=deep*.13,yc=top-30-half-row*half*3.1-(column?half*.9:0);
+    // The room of the newest page lights last, when the viewer has walked up to the word.
+    const arriving=tower.index===state.chosen||joined.has(tower.index);
+    slots.slice(0,count).forEach(([column,row],i)=>{
+      const middle=column?.7:.3,half=deep*.2,yc=top-36-half-row*half*2.9-(column?half*.9:0);
       const k=1-(1-mist(yc+cam.y,za+deep*middle))*keep;if(k>.94)return;
+      const on=arriving&&i===count-1?state.lit:1,here=sky(Math.max(0,Math.min(H,py(yc,za+deep*middle))));
+      const quad=(u0,u1,a,b)=>{const z0=za+deep*u0,z1=za+deep*u1;g.beginPath();g.moveTo(px(x,z0),py(a,z0));g.lineTo(px(x,z1),py(a,z1));g.lineTo(px(x,z1),py(b,z1));g.lineTo(px(x,z0),py(b,z0));g.closePath();g.fill()};
+      // The opening cut into the wall, its lintel in shadow and its sill catching light.
+      const dark=times(FOREST,.62);
+      g.fillStyle=css3(mix(dark,here,k));quad(middle-.142,middle+.142,yc+half*1.14,yc-half*1.1);
+      g.fillStyle=css3(mix(times(SAGE,1.02),here,k));quad(middle-.16,middle+.16,yc-half*1.1,yc-half*1.22);
       for(const pane of [-1,1]){
-        const u0=middle+pane*.049-.036,u1=u0+.071,z0=za+deep*u0,z1=za+deep*u1;
-        const quad=(a,b)=>{g.beginPath();g.moveTo(px(x,z0),py(a,z0));g.lineTo(px(x,z1),py(a,z1));g.lineTo(px(x,z1),py(b,z1));g.lineTo(px(x,z0),py(b,z0));g.closePath();g.fill()};
-        const here=sky(Math.max(0,Math.min(H,py(yc,z0))));
-        g.fillStyle=css3(mix(IVORY,here,k));quad(yc+half,yc-half*.35);
-        g.fillStyle=css3(mix(times(IVORY,.8),here,k));quad(yc-half*.35,yc-half);
+        const u0=middle+pane*.068-.052,u1=u0+.104;
+        g.fillStyle=css3(mix(mix(dark,IVORY,on),here,k));quad(u0,u1,yc+half,yc-half*.3);
+        g.fillStyle=css3(mix(mix(dark,times(IVORY,.84),on),here,k));quad(u0,u1,yc-half*.3,yc-half);
       }
-      const zc=za+deep*middle,cx=px(x,zc),cy=py(yc,zc),radius=half*F/zc*2.6;
+      if(on<.02)return;
+      const zc=za+deep*middle,cx=px(x,zc),cy=py(yc,zc),radius=half*F/zc*1.7;
       const halo=g.createRadialGradient(cx,cy,0,cx,cy,radius);
-      halo.addColorStop(0,'rgba(248,241,224,'+(.3*(1-k)).toFixed(3)+')');halo.addColorStop(1,'rgba(248,241,224,0)');
+      halo.addColorStop(0,'rgba(248,241,224,'+(.13*on*(1-k)).toFixed(3)+')');halo.addColorStop(1,'rgba(248,241,224,0)');
       g.globalCompositeOperation='lighter';g.fillStyle=halo;g.fillRect(cx-radius,cy-radius,radius*2,radius*2);g.globalCompositeOperation='source-over';
     });
   }
   function tower(t){
-    const keep=drawnBack(t.index);
+    const keep=drawnBack(t);
     if(keep<.02||t.z1-cam.z<NEAR)return null;
     const word=words[t.index],faces=[];let spot=null;
     const step=(k,x0,x1,z0,z1,base)=>{
@@ -155,9 +206,9 @@ function drawCity(g,view,layout,words,state,serif){
       if(top<0)ledge(x0,x1,z0,z1,top,keep);
       if(k+1<t.shape.length){const inset=t.shape[k+1][1],w=x1-x0,d=z1-z0;step(k+1,x0+w*inset,x1-w*inset,z0+d*inset,z1-d*inset,top)}
       const seed=t.seed+k*7;
-      if(x0>0){const f=wall(x0,z1,x0,z0,top,base,times(MOSS,1.06*t.tone),keep);if(f)faces.push(f);weather(x0,z1,x0,z0,top,seed+1,keep)}
-      if(x1<0){const f=wall(x1,z0,x1,z1,top,base,times(FOREST,1.05*t.tone),keep);if(f)faces.push(f);weather(x1,z0,x1,z1,top,seed+2,keep)}
-      if(z0>=NEAR){const f=wall(x0,z0,x1,z0,top,base,times(PANEL,.92*t.tone),keep);if(f)faces.push(f);weather(x0,z0,x1,z0,top,seed+3,keep)}
+      if(x0>0){const f=wall(x0,z1,x0,z0,top,base,times(MOSS,1.06*t.tone),keep,seed+11);if(f)faces.push(f);weather(x0,z1,x0,z0,top,seed+1,keep)}
+      if(x1<0){const f=wall(x1,z0,x1,z1,top,base,times(FOREST,1.05*t.tone),keep,seed+12);if(f)faces.push(f);weather(x1,z0,x1,z1,top,seed+2,keep)}
+      if(z0>=NEAR){const f=wall(x0,z0,x1,z0,top,base,times(PANEL,.92*t.tone),keep,seed+13);if(f)faces.push(f);weather(x0,z0,x1,z0,top,seed+3,keep)}
       if(k===0){spot=name(t,word,x0,x1,z0,top,keep);rooms(t,word,top,keep)}
     };
     step(0,t.x0-cam.x,t.x1-cam.x,t.z0-cam.z,t.z1-cam.z,-Infinity);
@@ -231,7 +282,7 @@ const css=`
 .towers-legend dd{margin:0;color:#B9C8AE}
 @media(forced-colors:active){.towers-words button:focus-visible,.towers-info:focus-visible{outline-color:Highlight}}
 `;
-const REST={x:0,y:0,z:0},MOVE=1500,DRAW_BACK=450;
+const REST={x:0,y:0,z:0},MOVE=2200,DRAW_BACK=450,LIGHT_UP=700;
 
 // model: cityModel(named words, shelf). With no word the void is drawn empty and the head says so.
 export function mountTowers(panel,model,{signal,lifecycle}={}){
@@ -252,7 +303,7 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('towers',signal,()=>lifecycle?.active!==false);
   // chosen: the word; near: standing in front of it. The numbers follow them over a short time.
-  let chosen=null,near=false,narrow=null,now={cam:{...REST},back:1,light:.3},from=null,goal=null,began=0,span=0,raf=0,seen=[],look=null;
+  let chosen=null,near=false,narrow=null,now={cam:{...REST},back:1,light:.3,lit:1},from=null,goal=null,began=0,span=0,arrive=false,raf=0,seen=[],look=null;
   const asOf=model.asOf?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'}).format(new Date(model.asOf*1000)):null;
   legend.replaceChildren(...[
     ['塔','この場所で名づけた言葉です。「これを〜と呼びたい」のような文から拾っています。拾いこぼしがあります。'],
@@ -271,7 +322,7 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   const target=()=>{
     const size=stage.getBoundingClientRect();
     return {cam:near&&chosen!==null?nearPose(layout.towers[chosen],viewOf(size.width,size.height)):{...REST},
-      back:chosen===null?1:near?0:.6,light:near?1:.3};
+      back:chosen===null?1:near?.44:.6,light:near?1:.3,lit:1};
   };
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!box.height)return;
@@ -291,11 +342,12 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
     });
   }
   function frame(time){
-    const t=span?Math.min(1,(time-began)/span):1,k=ease(t),b=Math.min(1,(time-began)/DRAW_BACK);
+    const passed=time-began,walk=arrive?MOVE:span,t=walk?Math.min(1,passed/walk):1,k=ease(t),b=Math.min(1,passed/DRAW_BACK);
     now={cam:{x:from.cam.x+(goal.cam.x-from.cam.x)*k,y:from.cam.y+(goal.cam.y-from.cam.y)*k,z:from.cam.z+(goal.cam.z-from.cam.z)*k},
-      back:from.back+(goal.back-from.back)*ease(b),light:from.light+(goal.light-from.light)*ease(Math.max(0,(t-.55)/.45))};
+      back:from.back+(goal.back-from.back)*ease(b),light:from.light+(goal.light-from.light)*ease(Math.max(0,(t-.55)/.45)),
+      lit:arrive?ease((passed-MOVE)/LIGHT_UP):1};
     paint();
-    if(t<1&&!signal?.aborted)raf=frames.request(frame);else{raf=0;now=goal;paint();say()}
+    if(passed<span&&!signal?.aborted)raf=frames.request(frame);else{raf=0;now=goal;paint();say()}
   }
   // Go to what is chosen. With reduced motion, or while the view is not shown, at once.
   function go(){
@@ -303,7 +355,8 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
     goal=target();
     const moves=['x','y','z'].some(axis=>Math.abs(goal.cam[axis]-now.cam[axis])>.5);
     if(reduce.matches||lifecycle?.active===false||doc.hidden){now=goal;paint();say();return}
-    from=now;span=moves?MOVE:DRAW_BACK;began=view.performance.now();
+    // Walking up to a word: the walk, the light coming round to its face, then the newest room.
+    arrive=moves&&near;from=now;span=arrive?MOVE+LIGHT_UP:moves?MOVE:DRAW_BACK;began=view.performance.now();
     card.hidden=true;raf=frames.request(frame);
   }
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen!==null)choose(null)};
@@ -325,12 +378,13 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
     card.replaceChildren(el('time','',namedOn(word.created)),el('b','',word.term),...(word.en?[el('i','',word.en)]:[]),
       ...(near?[el('p','',word.sentence)]:[]),el('small','',usedSince(word)+'。'),...(near?[uses,origin]:[]),close);
     card.hidden=false;
-    if(narrow){card.style.cssText='left:12px;right:12px;bottom:12px;width:auto';return}
+    if(narrow){card.style.cssText='left:12px;right:12px;bottom:12px;width:auto;max-height:'+(near?44:34)+'%';return}
     // Beside the tower, on the side away from it; when near, on the side of the void.
     const box=stage.getBoundingClientRect(),spot=seen.find(one=>one.index===chosen)?.spot,side=layout.towers[chosen].side;
     const width=Math.min(340,box.width-24),x=spot?spot.x:box.width/2;
     const left=side<0?Math.min(box.width-width-12,x+Math.max(60,box.width*.09)):Math.max(12,x-Math.max(60,box.width*.09)-width);
-    card.style.cssText='left:'+left.toFixed(0)+'px;top:'+(near?46:34)+'%';
+    // Near, the sheet goes to the far lower corner, clear of the wall with the lit rooms.
+    card.style.cssText=near?(side<0?'right:24px':'left:24px')+';bottom:24px':'left:'+left.toFixed(0)+'px;top:34%';
   }
   // The stage is the control: the nearest face under the pointer; the chosen tower again goes near;
   // the mist steps back.
