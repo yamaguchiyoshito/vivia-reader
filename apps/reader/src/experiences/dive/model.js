@@ -1,0 +1,139 @@
+// 水底 — the view of the one who dove into one article. Pure model: no DOM, safe to import from Node.
+// Lengths are CSS pixels unless a name says metres; 500 px stand for one metre of water.
+export const DIVE_SPEC=Object.freeze({
+  step:1/240,
+  surfaceLine:.1, // where the surface lies in the letters' plane, as a share of the height
+  batch:Object.freeze({wide:9,narrow:6,narrowBelow:600,minSentences:6,titles:5}),
+  letter:Object.freeze({dragMin:.07,dragInk:.15,kWord:16,kSent:8,kX:6,N2:6,right:.55,start:.75,ramp:1.4,firm:2.5,
+    formed:6.5,formedLater:4.2,readCps:8,readPad:1.2,crumble:4.6,loosen:1.3,riseLight:92,riseHeavy:46,fade:40}),
+  vortex:Object.freeze({gamma:255e3,gammaNarrow:175e3,half:54,halfNarrow:38,core:26,tau:1.25,nu:420,eddies:12,max:26}),
+  bubble:Object.freeze({entry:480,entryNarrow:300,relax:.06,riseA:55,riseB:15,max:900,perSecond:170,perSpeed:.25,burst:26}),
+  // the eye sinks, the head settles: the light above draws away and dims
+  water:Object.freeze({depthStart:.16,depthGain:4.6,depthTau:1.7,fovWide:40,fovNarrow:44,zenithStart:.15,zenithEnd:-.24,settle:5.5,
+    exposure:2,exposureDepth:.36,dim:.8,dimFrom:1.2,dimOver:5,veilFrom:.3,veilOver:1.5}),
+  quality:Object.freeze({scales:Object.freeze([.5,.34,.25]),slowFrameMs:24,verySlowFrameMs:36,window:45})
+});
+const S=DIVE_SPEC;
+export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+export const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+export const lerp=(a,b,t)=>a+(b-a)*t;
+export function mulberry(a){
+  return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
+// Articles deep enough to fall into: their sentences in the order they were written.
+export function diveArticles(library,min=S.batch.minSentences){
+  const title=new Map(library.pages.map(page=>[page.id,page.title])),by=new Map();
+  for(const seed of library.seeds){
+    if(!title.has(seed.articleId))continue;
+    if(!by.has(seed.articleId))by.set(seed.articleId,[]);
+    by.get(seed.articleId).push(seed);
+  }
+  const out=[];
+  for(const [id,seeds] of by){
+    const seen=new Set(),sentences=[];
+    for(const seed of seeds.sort((a,b)=>(a.line??0)-(b.line??0)||(a.start??0)-(b.start??0))){
+      if(seen.has(seed.text))continue;
+      seen.add(seed.text);sentences.push(seed.text);
+    }
+    if(sentences.length>=min)out.push({id,title:title.get(id),sentences});
+  }
+  return out;
+}
+export function chooseTitles(articles,random,count=S.batch.titles,avoid=new Set()){
+  const fresh=articles.filter(article=>!avoid.has(article.id)),pool=(fresh.length>=count?fresh:articles).slice(),out=[];
+  while(out.length<count&&pool.length)out.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
+  return out;
+}
+export function batches(sentences,size){
+  const out=[];
+  for(let i=0;i<sentences.length;i+=size)out.push(sentences.slice(i,i+size));
+  // a last batch of one or two would be a thin ending: give it to the one before
+  if(out.length>1&&out.at(-1).length<3)out.splice(-2,2,[...out.at(-2),...out.at(-1)]);
+  return out;
+}
+// How many of the coming sentences fit the room between the light and the bed, given the lines each one takes.
+export function fitCount(lineCounts,lineHeight,gap,room,max){
+  let used=0,n=0;
+  for(const lines of lineCounts){
+    const next=used+lines*lineHeight+(n?gap:0);
+    if(n>=max||(n&&next>room))break;
+    used=next;n++;
+  }
+  return Math.max(1,n);
+}
+export function wrapText(text,measure,max){
+  const out=[];let line='';
+  for(const ch of text){
+    if(line&&measure(line+ch)>max){
+      if('、。」'.includes(ch)){out.push(line+ch);line='';continue}
+      out.push(line);line=ch;
+    }else line+=ch;
+  }
+  if(line)out.push(line);
+  return out;
+}
+// A sentence is left alone for as long as it takes to read, in order from the top.
+export function readEnds(lengths,formed,L=S.letter){
+  let t=formed;
+  return lengths.map(n=>t+=n/L.readCps+L.readPad);
+}
+// Light strokes let go first; the bones of the kanji stay a while. ink and r are 0..1.
+export function releaseAt(readEnd,ink,r,L=S.letter){return readEnd+.2+L.crumble*Math.pow(ink,1.3)*(.75+.5*r)}
+export function riseSpeed(ink,L=S.letter){return lerp(L.riseLight,L.riseHeavy,ink)}
+
+// --- the surface: a light wind over a lake, as twelve trains of waves. The shader and the model read the same table.
+export const WAVE_COUNT=12;
+export function createWaves(seed=7741){
+  const r=mulberry(seed),g=9.8,table=new Float32Array(WAVE_COUNT*4),phases=new Float32Array(WAVE_COUNT);
+  for(let i=0;i<WAVE_COUNT;i++){
+    const lam=.12*Math.pow(20,(i+.9*r()-.2)/(WAVE_COUNT-1)),k=2*Math.PI/lam,th=.7+(r()+r()-1)*(lam>.8?1.2:3.1);
+    const a=lam*(.010+.008*r())*(lam>1?.7:lam<.3?1.5:1);
+    table.set([k*Math.cos(th),k*Math.sin(th),a,Math.sqrt(g*k)],i*4);phases[i]=r()*2*Math.PI;
+  }
+  const v=[.16,-1,-.42],n=Math.hypot(...v),sunWater=v.map(x=>x/n); // the way the light travels in the water
+  const sx=-sunWater[0]*1.333,sz=-sunWater[2]*1.333,sunAir=[sx,Math.sqrt(Math.max(0,1-sx*sx-sz*sz)),sz];
+  return {table,phases,sunWater,sunAir};
+}
+// How strongly the surface gathers light onto a point under it (1 = flat water). Same sum as the shader's.
+export function focusAt(waves,x,z,depth,t){
+  const {table,phases,sunWater:s}=waves,run=depth/-s[1],px=x-s[0]*run,pz=z-s[2]*run,lod=.035+.05*depth;
+  const qx=px+.2*(Math.sin(pz*1.3+t*.31)+.45*Math.sin(pz*3.7-px*2.1+t*.5)),qz=pz+.2*(Math.sin(px*1.7-t*.23)+.45*Math.sin(px*4.3+pz*2.9-t*.4));
+  let lap=0;
+  for(let i=0;i<WAVE_COUNT;i++){
+    const kx=table[i*4],kz=table[i*4+1],k2=kx*kx+kz*kz;
+    lap-=table[i*4+2]*k2*Math.sin(kx*qx+kz*qz-table[i*4+3]*t+phases[i])*Math.exp(-lod*lod*k2*.5);
+  }
+  return Math.min(6,1/Math.max(Math.abs(1+depth*.5*lap),.16));
+}
+export function depthAt(t,W=S.water){return W.depthStart+W.depthGain*(1-Math.exp(-Math.max(t,0)/W.depthTau))}
+export function exposureAt(t,W=S.water){return W.exposure*Math.exp(depthAt(t,W)*W.exposureDepth)*(1-W.dim*smooth((t-W.dimFrom)/W.dimOver))}
+export function zenithAt(t,W=S.water){return lerp(W.zenithStart,W.zenithEnd,smooth(t/W.settle))}
+export function veilAt(t,W=S.water){return 1-smooth((t-W.veilFrom)/W.veilOver)}
+// Pitch of the eye that puts the point straight overhead at the share `zenith` of the height.
+export function pitchFor(zenith,tanV){return Math.PI/2-Math.atan((1-2*zenith)*tanV)}
+
+// --- the water's motion: vortices that decay and spread, mirrored in the flat surface so nothing crosses it
+export function velocityAt(vortices,x,y,t,surfaceY,out,V=S.vortex){
+  let ux=0,uy=0,om=0;
+  for(const v of vortices){
+    if(t<v.born||v.skip)continue;
+    const age=t-v.born,g=v.g*Math.exp(-age/V.tau),rc2=v.rc0*v.rc0+4*V.nu*age,dx=x-v.x;
+    let dy=y-v.y,r2=dx*dx+dy*dy+1e-3,e=Math.exp(-r2/rc2),k=g/(6.2832*r2)*(1-e);
+    ux+=-dy*k;uy+=dx*k;om+=g/(3.1416*rc2)*e;
+    dy=y-(2*surfaceY-v.y);r2=dx*dx+dy*dy+1e-3;k=-g/(6.2832*r2)*(1-Math.exp(-r2/rc2));
+    ux+=-dy*k;uy+=dx*k;
+  }
+  out[0]=ux;out[1]=uy;out[2]=om;
+  return out;
+}
+// What rises is farther from the eye: smaller, and nearer the light. k is how far it has risen (0..1).
+export function recede(x,y,k,width,height,surfaceY,zenithY){
+  const t=clamp((y-surfaceY)/(height-surfaceY),0,1.3),s=.5+.5*Math.pow(t,.65);
+  const fx=width/2+(x-width/2)*s,fy=zenithY+(height-zenithY)*Math.pow(t,1.15);
+  return [lerp(x,fx,k),lerp(y,fy,k),lerp(1,s,k)];
+}
+export function relativeLuminance(r,g,b){
+  const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+  return .2126*f(r)+.7152*f(g)+.0722*f(b);
+}
+export function contrastRatio(a,b){const hi=Math.max(a,b),lo=Math.min(a,b);return(hi+.05)/(lo+.05)}

@@ -86,7 +86,10 @@
     "apps/reader/src/experiences/fog/volume-model.js": "fog-volume-model.js",
     "apps/reader/src/experiences/fog/volume-renderer.js": "fog-volume-renderer.js",
     "editorial/landscape-history.json": "data/landscape-history.json",
-    "editorial/railway-history.json": "data/railway-history.json"
+    "editorial/railway-history.json": "data/railway-history.json",
+    "apps/reader/src/experiences/dive/index.js": "dive.js",
+    "apps/reader/src/experiences/dive/model.js": "dive-model.js",
+    "apps/reader/src/experiences/dive/water.js": "dive-water.js"
   },
   "trees": [
     {
@@ -766,6 +769,10 @@
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
         "publishedSpecifier": "./fog.js?v=situated2"
+      },
+      {
+        "sourceSpecifier": "../experiences/dive/index.js?v=dive1",
+        "publishedSpecifier": "./dive.js?v=dive1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -834,6 +841,30 @@
       {
         "sourceSpecifier": "./volume-model.js?v=situated2",
         "publishedSpecifier": "./fog-volume-model.js?v=situated2"
+      }
+    ],
+    "apps/reader/src/experiences/dive/index.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      },
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=dive1",
+        "publishedSpecifier": "./dive-model.js?v=dive1"
+      },
+      {
+        "sourceSpecifier": "./water.js?v=dive1",
+        "publishedSpecifier": "./dive-water.js?v=dive1"
+      }
+    ],
+    "apps/reader/src/experiences/dive/water.js": [
+      {
+        "sourceSpecifier": "./model.js?v=dive1",
+        "publishedSpecifier": "./dive-model.js?v=dive1"
       }
     ]
   }
