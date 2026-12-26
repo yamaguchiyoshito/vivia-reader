@@ -88,6 +88,16 @@ const branches=plan(branchSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
 });
+// 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
+// its word. Links and update times only add the empty places and the patches: without them the
+// shafts and the boxes are still drawn.
+const sectionSources=['landscape','shelf','railway','strata'];
+const section=plan(sectionSources,async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [model,landscape,books,rail,index]=await Promise.all([loadModule(()=>import('../experiences/section/model.js?v=section1')),
+    ctx.snapshot('landscape',signal),ctx.snapshot('shelf',signal),optional('railway'),optional('strata')]);
+  return model.sectionModel(landscape,books,rail,index?.facts??null);
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -148,6 +158,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
+  experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
+    (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),
