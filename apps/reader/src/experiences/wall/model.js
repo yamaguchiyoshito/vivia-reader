@@ -117,16 +117,27 @@ export function pick(field,eye,dir){
 
 // Where the lamp stands on a slab: on its face, a little below the middle, with the circle kept on the slab when it fits.
 export function lampOn(slab){
-  const fit=(lo,size,at)=>size>2*LAMP_RADIUS?Math.min(lo+size-LAMP_RADIUS,Math.max(lo+LAMP_RADIUS,at)):lo+size/2;
-  const u=fit(slab.x,slab.w,slab.x+slab.w/2),v=fit(slab.y,slab.h,slab.y+slab.h*.42);
-  return {u,v,x:slab.r+.9,eye:1.2};
+  const R=LAMP_RADIUS,fit=(lo,size,at)=>size>2*R?Math.min(lo+size-R,Math.max(lo+R,at)):lo+size/2;
+  let u=fit(slab.x,slab.w,slab.x+slab.w/2);const v=fit(slab.y,slab.h,slab.y+slab.h*.42);
+  // where the slab is wide enough, the circle stands clear of the doorway, so that the words are not broken
+  const d=slab.door;
+  if(d&&slab.w>2*R){const c=d.x+d.w/2,lo=slab.x+R,hi=slab.x+slab.w-R;u=Math.abs(lo-c)>=Math.abs(hi-c)?lo:hi}
+  return {u,v,x:slab.r+.9,eye:0};
 }
 // The first lamp: a page whose whole text the reader holds, in the part of the wall the light from above does not reach, as new as possible.
 export function firstLamp(model){
+  // a slab too large for the frame, standing between the eye and the lamp, gives the wall its measure
+  const giants=model.slabs.filter(g=>g.w*g.h>1200);
   let best=-1,score=-Infinity;
   model.slabs.forEach((s,i)=>{
-    const v=s.y+s.h*.42,dim=v>40&&v<80,wide=s.w>9&&s.h>9;
-    const value=(s.body?4:0)+(dim?2:0)+(wide?2:0)-(s.door?.lit?1.5:0)-s.age*.05-(s.x<30||s.x+s.w>model.length-30?5:0);
+    const lamp=lampOn(s),d=model.length-lamp.u>=lamp.u?1:-1,dim=lamp.v>42&&lamp.v<82,wide=s.w>9&&s.h>9;
+    const near=giants.some(g=>g!==s&&g.y<lamp.v+30&&g.y+g.h>lamp.v-10&&(d>0?g.x+g.w<=s.x+4&&g.x+g.w>lamp.u-70:g.x>=s.x+s.w-4&&g.x<lamp.u+70));
+    // not in a recess: no neighbour within a few metres stands far out in front of it
+    const open=!model.slabs.some(g=>g!==s&&g.r>s.r+3&&g.x<s.x+s.w+10&&g.x+g.w>s.x-10&&g.y<s.y+s.h+10&&g.y+g.h>s.y-10);
+    const band=lamp.v>28&&lamp.v<120;
+    // room to step back along the wall and to see it run on
+    const room=s.x>100&&s.x+s.w<model.length-150,words=Math.min(1,[...(s.excerpt??'')].length/180);
+    const value=(s.body?8:0)+(room?10:0)+6*words+(band?10:0)+(open?6:0)+(dim?2:0)+(wide?6:0)+(near?3:0)-(s.door?.lit?1.5:0)-s.age*.05-(s.x<8||s.x+s.w>model.length-8?5:0);
     if(value>score){score=value;best=i}});
   return best;
 }
@@ -135,9 +146,15 @@ export function camera(model,lamp,slab,t,narrow=false){
   const L=[lamp.x,lamp.v+lamp.eye,lamp.u];
   const d=model.length-lamp.u>=lamp.u?1:-1;   // look along the longer part of the wall
   // Stepping back never leaves the wall's ends: near an end the eye stays beside the wall and looks down its whole length.
-  const stay=u=>model.length>160?Math.min(model.length-40,Math.max(40,u)):u;
-  const far=narrow?[slab.r+60,lamp.v+20,stay(lamp.u-70*d)]:[slab.r+62,lamp.v+14,stay(lamp.u-95*d)],look1=narrow?[slab.r-13,lamp.v+10,lamp.u+45*d]:[slab.r+14,lamp.v+6,lamp.u+70*d];
-  const near=[L[0]+(narrow?9:6),L[1]+.3,L[2]-2.5*d],look0=[L[0]-2,L[1]+.1,L[2]+1.5*d];
+  const stay=u=>model.length>160?Math.min(model.length-8,Math.max(8,u)):u;
+  // Far: the eye never rises to where the top would show; the wall fills one side and the haze the other.
+  const high=v=>Math.min(v,150);
+  const far=narrow?[slab.r+60,high(lamp.v+20),stay(lamp.u-70*d)]:[slab.r+56,high(lamp.v+14),stay(lamp.u-95*d)],look1=narrow?[slab.r-13,high(lamp.v+10),lamp.u+45*d]:[slab.r-6,high(lamp.v+6),lamp.u+58*d];
+  // Near an end the eye has stayed closer to the lamp, so the gaze turns toward it to keep it in the frame.
+  const turned=1-Math.abs(far[2]-lamp.u)/(narrow?70:95);
+  for(let i=0;i<3;i++)look1[i]+=([slab.r,high(lamp.v),lamp.u][i]-look1[i])*.42*Math.max(0,turned);
+  // Near: facing the circle, far enough that the whole circle and its words fit the frame.
+  const near=[L[0]+(narrow?11:12.6),L[1]+.2,L[2]-1.2*d],look0=[L[0]-2,L[1],L[2]+.2*d];
   const e=1-Math.pow(1-Math.min(1,Math.max(0,t)),2.2),g=(Math.exp(3.4*e)-1)/(Math.exp(3.4)-1),k=.3*e+.7*g;
   const mix=(a,b,m)=>a.map((value,i)=>value+(b[i]-value)*m);
   return {eye:mix(near,far,g),look:mix(look0,look1,k),focal:narrow?1.2:.95};

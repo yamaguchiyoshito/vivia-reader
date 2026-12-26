@@ -7,9 +7,9 @@ import {sourceURL,readPage} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {wallModel,heightField,lightMap,pick,lampOn,firstLamp,camera,basis,rayThrough,circleText,circleRows,readingTime,headline,LAMP_RADIUS,READ,SUN,LIT_DAYS} from './model.js?v=wall1';
 
-const STRIDE=14,FOG=230;
+const STRIDE=14,FOG=165;
 const COMMON=`
-const vec3 FOG_TOP=vec3(.74,.80,.735),FOG_MID=vec3(.27,.335,.30),FOG_LOW=vec3(.03,.052,.045),LAMPC=vec3(1.,.93,.78);
+const vec3 FOG_TOP=vec3(.66,.715,.66),FOG_MID=vec3(.25,.31,.28),FOG_LOW=vec3(.03,.052,.045),LAMPC=vec3(1.,.93,.78);
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 // the haze is light above and dark below: the light comes from the top and does not reach down
@@ -31,33 +31,39 @@ void main(){
   int face=int(vA.x+.5),kind=int(vA.y+.5);float age=vA.w,seed=vB.x;
   vec3 n=face==0?vec3(1,0,0):face==1?vec3(0,1,0):face==2?vec3(0,-1,0):face==3?vec3(0,0,1):vec3(0,0,-1);
   vec2 uv=vec2(vP.z,vP.y);
-  float stain=.55*vnoise(uv/24.)+.30*vnoise(uv/5.6)+.15*vnoise(uv/1.2);
-  vec3 wall=vec3(.60,.665,.60)*(.62+.5*stain),alb=wall;
+  float stain=.50*vnoise(uv/31.)+.30*vnoise(uv/7.3)+.20*vnoise(uv/1.4);
+  vec3 wall=vec3(.50,.56,.51)*(.50+.72*stain),alb=wall;
   vec3 toLamp=uLamp-vP;float dl=length(toLamp);
   if(face==0&&kind==0){
     // formwork: a tone per panel, never a joint line
     alb*=1.+(hash(floor(uv/(3.+1.5*seed))+seed*91.)-.5)*.07;
     // rain marks from the top edge: longer and darker on older pages
     float cn=vnoise(vec2(uv.x/2.6+seed*37.,3.7)),mark=clamp(cn*2.4-1.,0.,1.)*exp(-(vB.y-vP.y)/(3.+16.*age*cn));
-    alb*=1.-(.12+.26*age)*mark-.08*age;
+    alb*=1.-(.22+.34*age)*mark-.10*age;
     // a page edited on a later day carries a clean patch
     if(uv.x>vPatch.x&&uv.x<vPatch.z&&uv.y>vPatch.y&&uv.y<vPatch.w)alb=wall*(1.+.10*vFresh);
     if(abs(vA.z-uLampSlab)<.5){
       vec2 t=vec2((uv.x-uTextC.x)/${(2*LAMP_RADIUS).toFixed(1)}+.5,.5-(uv.y-uTextC.y)/${(2*LAMP_RADIUS).toFixed(1)});
-      if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)alb*=1.-.62*texture(uText,t).r*clamp(1.5-dl/3.2,0.,1.);
+      if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)alb*=1.-.86*texture(uText,t).r*clamp(2.6-dl/2.2,0.,1.);
     }
   }
   float shade=face==0?texture(uLight,uv/uWall).r:1.,ndl=max(dot(n,uSun),0.);
   float sky=.30+.45*(n.y*.5+.5)+.25*n.x,ao=mix(.62,1.,shade);
-  float reach=pow(clamp((vP.y-38.)/105.,0.,1.),2.)*1.7+.035;
+  float reach=.13+.62*pow(clamp((vP.y-18.)/175.,0.,1.),1.5);
   float lit=(1.9*ndl*shade+.30*sky*ao*ao)*reach;
+  // around the lamp the daylight sinks, as it does for an eye that has been reading by a lamp
+  lit*=mix(.38,1.,smoothstep(3.,34.,dl));
   vec3 c=alb*lit;
   if(kind==1)c*=.25;
   else if(kind==3)c=vec3(.80,.79,.73)*(lit*(.8+.5*seed)+.02);
-  else if(kind==2)c=LAMPC*mix(.75,1.6,clamp(length(vP-uEye)/60.,0.,1.));
-  else if(kind==5)c+=LAMPC*(face==1?.7:.25)*clamp(length(vP-uEye)/40.,.25,1.);
-  if(kind!=2){float nl=max(dot(n,toLamp/dl),0.),fall=pow(clamp(1.-(dl/4.4)*(dl/4.4),0.,1.),.9);c+=alb*LAMPC*(kind>=3?.7:2.2)*nl*fall;}
+  else if(kind==2)c=LAMPC*mix(.5,1.05,clamp((length(vP-uEye)-30.)/170.,0.,1.));
+  else if(kind==5)c+=LAMPC*(face==1?.3:.1);
+  if(kind!=2){float nl=max(dot(n,toLamp/dl),0.),fall=pow(clamp(1.-(dl/4.4)*(dl/4.4),0.,1.),.9);c+=alb*LAMPC*((kind>=3?.8:2.3)*nl*fall+.34*exp(-dl*dl/110.));}
   float fg=1.-exp(-length(vP-uEye)/${FOG.toFixed(1)});
+  // the wall has no top and no foot to see: both go into the haze
+  // (close by, only the last metres dissolve, so that a lamp near the top can still be read)
+  float far=smoothstep(30.,240.,length(vP-uEye));
+  fg=max(fg,max(smoothstep(mix(184.,108.,far),mix(200.,176.,far),vP.y),.9*smoothstep(mix(10.,34.,far),mix(0.,4.,far),vP.y)));
   c=mix(c,fogcol((vP.y-78.)/125.),fg);
   o=vec4(tone(c,gl_FragCoord.xy),1.);
 }`;
@@ -75,7 +81,7 @@ precision highp float;in vec2 vQ;in float vK;out vec4 o;
 void main(){float r=dot(vQ,vQ);o=vec4(vec3(1.,.93,.78)*(exp(-r*5.)*.5+exp(-r*26.)*.5)*vK*.3,1.);}`;
 
 // Six faces would be a box; the back is never seen, so five. kind: 0 slab, 1 doorway, 2 lit doorway,
-// 3 cloth, 4 ledge, 5 ledge of a lit doorway, 6 the plank under the lamp.
+// 3 cloth, 4 ledge, 5 ledge of a lit doorway.
 function builder(){
   const v=[],ix=[];let n=0;
   const quad=(p,face,kind,slab,age,seed,top,patch,fresh)=>{
@@ -95,6 +101,13 @@ export function wallGeometry(model){
   const b=builder(),glows=[];
   model.slabs.forEach((s,i)=>{
     const p=s.patch;b.box(0,s.r,s.y,s.y+s.h,s.x,s.x+s.w,0,i,s.age,s.seed,p?[p.x,p.y,p.x+p.w,p.y+p.h]:undefined,p?p.fresh:0);
+    // Scenery, not data: piers near the edges of a large slab and a step under its top.
+    if(s.w>18&&s.h>18){
+      const f=k=>{const x=Math.sin(s.seed*91.7+k*12.9898)*43758.5453;return x-Math.floor(x)},n=1+Math.floor(f(1)*3);
+      for(let k=0;k<n;k++){
+        const pw=1.2+1.6*f(10+k),at=(k%2?.78+.16*f(20+k):.03+.16*f(20+k))*s.w,out=.7+1.3*f(30+k),hi=s.y+s.h*(.55+.45*f(40+k));
+        b.box(s.r,s.r+out,s.y,hi,s.x+at,Math.min(s.x+s.w,s.x+at+pw),0,i,s.age,s.seed)}
+      if(f(2)<.6)b.box(s.r,s.r+.9+1.2*f(3),s.y+s.h-Math.min(6,s.h*.07),s.y+s.h,s.x,s.x+s.w,0,i,s.age,s.seed)}
     const d=s.door;if(!d)return;
     b.decal(s.r+.03,d.y,d.y+d.h,d.x,d.x+d.w,d.lit?2:1,i,s.age,s.seed);
     b.box(s.r,s.r+d.ledge[2],d.y-.3,d.y,Math.max(s.x,d.x-d.ledge[0]),Math.min(s.x+s.w,d.x+d.w+d.ledge[1]),d.lit?5:4,i,s.age,s.seed);
@@ -102,9 +115,6 @@ export function wallGeometry(model){
     if(s.cloth)b.decal(s.r+.12,s.cloth.y,s.cloth.y+s.cloth.h,s.cloth.x,s.cloth.x+s.cloth.w,3,i,s.age,s.seed);
     if(d.lit)glows.push(s.r+.3,d.y+d.h*.5,d.x+d.w*.5)});
   return {...b.done(),glows};
-}
-function plank(slab,lamp,index){
-  const b=builder();b.box(slab.r,slab.r+1.5,lamp.v-.3,lamp.v,lamp.u-2.2,lamp.u+2.2,6,index,slab.age,slab.seed);return b.done();
 }
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
 function matrix(view,aspect){
@@ -147,7 +157,7 @@ function createRenderer(canvas,model,field){
     setLamp(index,at,glyphs){
       const slab=model.slabs[index];lampSlab=index;lamp=[at.x,at.v+at.eye,at.u];textC=[at.u,at.v+at.eye+.1];
       if(lampMesh){gl.deleteVertexArray(lampMesh.vao);gl.deleteBuffer(lampMesh.vb);gl.deleteBuffer(lampMesh.ib)}
-      lampMesh=mesh(plank(slab,at,index),true);gl.bindVertexArray(null);
+      lampMesh=null;
       this.setText(glyphs)},
     setText(glyphs){
       gl.bindTexture(gl.TEXTURE_2D,text);
@@ -237,8 +247,11 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
     const g=glyphCanvas.getContext('2d'),S=1024,scale=S/(2*LAMP_RADIUS),cell=.318,chars=[...text];
     g.fillStyle='#000';g.fillRect(0,0,S,S);if(!chars.length)return null;
     g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='500 '+Math.round(cell*scale*.82)+'px '+(view.getComputedStyle(wrap).getPropertyValue('--vv-serif').trim()||'serif');
+    // a short text sits in the middle of the circle, where the light is, not at its rim
+    const all=circleRows(LAMP_RADIUS,cell);let skip=0;
+    while(skip+1<all.length/2&&all.slice(skip+1,all.length-skip-1).reduce((sum,row)=>sum+row[1],0)>=chars.length)skip++;
     let k=0;
-    for(const [y,n] of circleRows(LAMP_RADIUS,cell))for(let j=0;j<n&&k<chars.length;j++,k++)g.fillText(chars[k],((j-n/2+.5)*cell+LAMP_RADIUS)*scale,(LAMP_RADIUS-y)*scale);
+    for(const [y,n] of all.slice(skip))for(let j=0;j<n&&k<chars.length;j++,k++)g.fillText(chars[k],((j-n/2+.5)*cell+LAMP_RADIUS)*scale,(LAMP_RADIUS-y)*scale);
     return glyphCanvas;
   }
   const viewAt=(i,at,time)=>camera(model,at,model.slabs[i],time,narrow);

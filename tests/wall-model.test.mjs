@@ -78,7 +78,7 @@ test('the pointer finds the slab it sees, and shade falls under what stands out'
   // close: the lamp is in front of the eye. far: the eye has stepped back many circles.
   const near=camera(model,lamp,slab,0),far=camera(model,lamp,slab,1),mid=camera(model,lamp,slab,.5);
   const dist=view=>Math.hypot(view.eye[0]-lamp.x,view.eye[1]-lamp.v,view.eye[2]-lamp.u);
-  assert.ok(dist(near)<12&&dist(far)>80&&dist(mid)>dist(near)&&dist(mid)<dist(far));
+  assert.ok(dist(near)<16&&dist(far)>80&&dist(mid)>dist(near)&&dist(mid)<dist(far));
   assert.equal(pick(field,near.eye,rayThrough(near,0,0,1.6)),index,'the close view looks at the lamp\'s page');
   assert.ok(camera(model,lamp,slab,1,true).focal>far.focal);
 });
