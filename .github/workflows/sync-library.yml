@@ -25,6 +25,8 @@ on:
       - 'scripts/build-galaxy.mjs'
       - 'apps/reader/src/experiences/strata/model.js'
       - 'apps/reader/src/experiences/zukan/model.js'
+      - 'apps/reader/src/experiences/towers/model.js'
+      - 'scripts/build-named-words.mjs'
       - 'tests/library.test.mjs'
 permissions:
   contents: read

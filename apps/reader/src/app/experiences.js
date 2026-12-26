@@ -76,7 +76,7 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
 // scripts/build-named-words.mjs; titles and times come from the shelf.
 const towerSources=['named-words','shelf'];
 const towers=plan(towerSources,async(ctx,signal)=>{
-  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers1')),
+  const [model,named,books]=await Promise.all([loadModule(()=>import('../experiences/towers/model.js?v=towers2')),
     ctx.snapshot('named-words',signal),ctx.snapshot('shelf',signal)]);
   return model.cityModel(named,books);
 });
@@ -88,15 +88,6 @@ const branches=plan(branchSources,async(ctx,signal)=>{
     ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
   return {words:model.unwrittenWords(railway),shapes};
 });
-// 船 (#airships): the pages mended on a later day, as ships in a sky that carries them. The planks
-// are a stored index built by scripts/build-ship-plates.mjs; titles come from the shelf and the
-// number of pages that point at a ship from the links. The clock is read here, once.
-const airshipSources=['ship-plates','shelf','railway'];
-const airships=plan(airshipSources,async(ctx,signal)=>{
-  const [model,plates,books,rail]=await Promise.all([loadModule(()=>import('../experiences/airships/model.js?v=airships1')),
-    ctx.snapshot('ship-plates',signal),ctx.snapshot('shelf',signal),ctx.snapshot('railway',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
-  return model.fleetModel(plates,books,rail,Date.now()/1000);
-});
 // 断面 (#section): the ground cut open. A shaft is a map topic, a box is a page beside the shaft of
 // its word. Links and update times only add the empty places and the patches: without them the
 // shafts and the boxes are still drawn.
@@ -106,6 +97,23 @@ const section=plan(sectionSources,async(ctx,signal)=>{
   const [model,landscape,books,rail,index]=await Promise.all([loadModule(()=>import('../experiences/section/model.js?v=section1')),
     ctx.snapshot('landscape',signal),ctx.snapshot('shelf',signal),optional('railway'),optional('strata')]);
   return model.sectionModel(landscape,books,rail,index?.facts??null);
+});
+// 船 (#airships): the pages mended on a later day, as ships in a sky that carries them. The planks
+// are a stored index built by scripts/build-ship-plates.mjs; titles come from the shelf and the
+// number of pages that point at a ship from the links. The clock is read here, once.
+const airshipSources=['ship-plates','shelf','railway'];
+const airships=plan(airshipSources,async(ctx,signal)=>{
+  const [model,plates,books,rail]=await Promise.all([loadModule(()=>import('../experiences/airships/model.js?v=airships1')),
+    ctx.snapshot('ship-plates',signal),ctx.snapshot('shelf',signal),ctx.snapshot('railway',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return model.fleetModel(plates,books,rail,Date.now()/1000);
+});
+// 街 (#cities): each cluster of linked pages is one city, shaped by its links. The excerpts only
+// add the one sentence a city says: without the shelf the cities are still drawn.
+const citySources=['railway','shelf'];
+const cities=plan(citySources,async(ctx,signal)=>{
+  const [railway,shelf]=await Promise.all([ctx.snapshot('railway',signal),
+    ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
+  return {railway,shelf};
 });
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
@@ -161,7 +169,7 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
-  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers1'),towers,
+  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers2'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
@@ -169,6 +177,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
+  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities1'),cities,
+    (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('airships','船','day',()=>import('../experiences/airships/index.js?v=airships1'),airships,
     (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
