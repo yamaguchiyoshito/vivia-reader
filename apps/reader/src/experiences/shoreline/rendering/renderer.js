@@ -6,8 +6,8 @@ import {clamp,mix,smooth} from '../../../runtime/world/encounter.js';
 import {SPATIAL_SPEC as V} from '../design/spatial-tokens.js?v=vds0200-memory1';
 const TAU=Math.PI*2,P=L.palette,F=L.fields,O=V.offshore;
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const DAY_COLORS=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,rgb(v)]));
-const NIGHT_PALETTE={deepWater:'#20352C',shallowWater:'#304A3D',thinFilm:'#526454',wetSand:'#495342',drySand:'#5C6250',foam:'#D8E0D0',foamShade:'#9BAD98',waterLine:'#8DA58E',stone:'#667B68',grass:'#536E58',ink:'#F1EEE5'};
+const DAY_COLORS=Object.fromEntries(Object.entries({...P,swellLight:P.foam,swellShade:P.waterLine}).map(([k,v])=>[k,rgb(v)]));
+const NIGHT_PALETTE={deepWater:'#20352C',shallowWater:'#304A3D',thinFilm:'#526454',wetSand:'#495342',drySand:'#5C6250',foam:'#D8E0D0',foamShade:'#9BAD98',waterLine:'#8DA58E',stone:'#667B68',grass:'#536E58',ink:'#F1EEE5',swellLight:'#8DA58E',swellShade:'#101C16'};
 const NIGHT_COLORS=Object.fromEntries(Object.entries(NIGHT_PALETTE).map(([k,v])=>[k,rgb(v)]));
 const color=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
 const pack=(r,g,b)=>(0xff000000|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
@@ -107,7 +107,13 @@ export function createShoreRenderer(){
   }
   offCtx.putImageData(image,0,0)
  }
- function waves(ctx,W,H,t,clock){
+ // The swells are painted small and enlarged, so each is a soft slope of light and shade lying on
+ // the surface instead of a drawn line. This needs no canvas filter.
+ const SWELL_SCALE=8;let swell=null;
+ function waves(main,W,H,t,clock){
+  const sw=Math.ceil(W/SWELL_SCALE),sh=Math.ceil(H/SWELL_SCALE);
+  if(!swell||swell.width!==sw||swell.height!==sh){swell=document.createElement('canvas');swell.width=sw;swell.height=sh}
+  const ctx=swell.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,sw,sh);ctx.setTransform(1/SWELL_SCALE,0,0,1/SWELL_SCALE,0,0);
   ctx.lineCap='round';ctx.lineJoin='round';
   // Every visible offshore crest belongs to the same arrival event that will drive the swash.
   const samples=64,events=clock.offshoreEvents(t);
@@ -127,9 +133,11 @@ export function createShoreRenderer(){
     for(const v of segments){if(!v){began=false;continue}const p=projectShore(v.s,v.d+offset,W,H);if(!began){ctx.moveTo(p.x,p.y);began=true}else ctx.lineTo(p.x,p.y)}
    };
    const strength=.46+.54*event.strength,alpha=center.alpha*strength;
-   ctx.strokeStyle=css(C.waterLine,alpha*(.13+.23*scale));ctx.lineWidth=Math.max(.27,1.45*scale);path(0);ctx.stroke();
-   ctx.strokeStyle=css(C.foam,alpha*(.10+.27*scale));ctx.lineWidth=Math.max(.24,1.18*scale);path(-.008);ctx.stroke()
+   const near=smooth(scale/.9);
+   ctx.strokeStyle=css(C.swellShade,alpha*(.16+.22*near));ctx.lineWidth=Math.max(10,40*scale);path(.034);ctx.stroke();
+   ctx.strokeStyle=css(C.swellLight,alpha*(.10+.20*near));ctx.lineWidth=Math.max(8,30*scale);path(-.004);ctx.stroke();
   }
+  main.save();main.imageSmoothingEnabled=true;main.imageSmoothingQuality='high';main.drawImage(swell,0,0,sw*SWELL_SCALE,sh*SWELL_SCALE);main.restore();
  }
  function lip(ctx,W,H,t,clock){
   // Short tapered white ribbons, driven by the local wave, not permanent strokes.
