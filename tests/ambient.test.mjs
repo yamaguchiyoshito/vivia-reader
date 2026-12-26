@@ -1,14 +1,77 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AMBIENT_SPEC as spec,atmosphericState,createAmbientClock,paintAtmosphere} from '../apps/reader/src/runtime/animation/ambient.js';
+import {AMBIENT_SPEC as spec,atmosphericState,paintAtmosphere} from '../apps/reader/src/runtime/animation/ambient.js';
+import {createExperienceLifecycle} from '../apps/reader/src/app/lifecycle.js';
+import {makeSurface} from '../apps/reader/src/runtime/world/surface.js';
 
-test('clock uses visible active time only and preserves elapsed time on pause',()=>{
- const clock=createAmbientClock();
- assert.equal(clock.tick(0),0);assert.equal(clock.tick(1000),1);
- clock.pause();assert.equal(clock.tick(90000),1);assert.equal(clock.tick(91000),2);
- clock.pause();clock.pause();assert.equal(clock.tick(200000),2);
- assert.equal(createAmbientClock(42).seconds,42);
+test('the world surface freezes its ambient clock while hidden or suspended, then resumes without a jump', async t => {
+  class Element extends EventTarget {
+    dataset = {};
+    open = false;
+    focus() {}
+    classList = {toggle() {}};
+    setAttribute() {}
+    append(...nodes) { for (const node of nodes) node.parentNode = this; }
+    replaceChildren(...nodes) { this.append(...nodes); }
+    getBoundingClientRect() { return {width:390, height:500}; }
+    getContext() { return {setTransform() {}}; }
+  }
+  const document = Object.assign(new EventTarget(), {createElement:() => new Element(), hidden:false});
+  const frames = new Map();
+  let visible, seq = 0, surface;
+  const env = {
+    document, window:new EventTarget(), devicePixelRatio:1, matchMedia:() => new EventTarget(),
+    requestAnimationFrame(fn) { frames.set(++seq, fn); return seq; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+    IntersectionObserver:class {
+      constructor(fn) { visible = () => fn([{isIntersecting:true}]); }
+      observe() {}
+      disconnect() {}
+    },
+    ResizeObserver:class { observe() {} disconnect() {} }
+  };
+  for (const [key,value] of Object.entries(env)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{value,configurable:true});
+    t.after(() => old ? Object.defineProperty(globalThis,key,old) : delete globalThis[key]);
+  }
+  const manager = createExperienceLifecycle({
+    mount({id}, panel, lifecycle) {
+      if (id !== 'shoreline') return;
+      surface = makeSurface(panel,id,{},lifecycle.signal,lifecycle);
+      surface.start({render() {}});
+    },
+    onError(_entry,_panel,error) { throw error; }
+  });
+  function tick(ms) {
+    assert.equal(frames.size, 1);
+    const [render] = frames.values();
+    frames.clear();
+    render(ms);
+    return surface.clock.seconds;
+  }
+  const panel = new Element();
+  await manager.select({id:'shoreline'},panel);
+  visible();
+  assert.equal(tick(0),0);
+  assert.equal(tick(1000),1);
+  document.hidden = true;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(frames.size,0);
+  document.hidden = false;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(tick(90000),1);
+  assert.equal(tick(91000),2);
+  await manager.select({id:'map'},new Element());
+  assert.equal(frames.size,0);
+  await manager.select({id:'shoreline'},panel);
+  visible();
+  assert.equal(tick(200000),2);
+  assert.equal(tick(200500),2.5);
+  manager.disposeAll();
+  assert.equal(frames.size,0);
 });
+
 test('state is deterministic, bounded, continuous and coupled',()=>{
  for(let t=0;t<=3600;t+=.25){
   const m=atmosphericState(t);

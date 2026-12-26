@@ -159,7 +159,9 @@
       "scope": [
         "apps/reader/",
         "config/vivia-ui.lock.json",
-        "tools/build/interface-css.mjs"
+        "tools/build/interface-css.mjs",
+        "config/vivia-runtime.lock.json",
+        "tools/build/reader-runtime.mjs"
       ]
     }
   ]

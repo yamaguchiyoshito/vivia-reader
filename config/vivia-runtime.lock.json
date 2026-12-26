@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "version": "0.2.0",
+  "commit": "81e450f470739fc58d25a3756d75cb24dfeda45a",
+  "manifestSha256": "3fdef6bc91521d6f47bbf6fb2303d18050112bf596f36682fd7ffadc56b36ed5",
+  "providers": {
+    "clock": "vivia-ui",
+    "frames": "vivia-ui",
+    "fullscreen": "vivia-ui"
+  }
+}

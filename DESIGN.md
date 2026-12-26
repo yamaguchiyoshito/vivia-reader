@@ -477,3 +477,37 @@ Sync downloads only from the pinned project, checks the manifest against the com
 Run `node tools/build/interface-css.mjs rollback`, then `node tools/build/interface-css.mjs check`. Commit the lock change via a PR. The provider becomes `reader-baseline`; upstream verification stops. The local bytes already equal the original, so no CSS rewrite or network access is needed. To resume, run `sync` and review the lock diff. To return to a previous UI version, restore the last approved lock from Git and run `sync`.
 
 If the tracked CSS or lock is damaged, verification stops before overwriting local edits. Save those edits first. Restore the files from a known-good Reader commit containing the lock with `git restore --source=<good-reader-sha> -- config/vivia-ui.lock.json apps/reader/src/styles/interface.css`, then run the offline rollback. Do not reset unrelated files, rewrite tags or delete releases.
+
+## P02B · Motion and fullscreen delivery contract
+
+The [vivia-ui v0.2.0 release](https://github.com/yamaguchiyoshito/vivia-ui/releases/tag/v0.2.0) owns the three native modules and their unit tests. The [runtime lock](config/vivia-runtime.lock.json) pins its version, commit, runtime.json digest and each provider. This is independent of the v0.1.0 CSS lock. Treat the two complete files and the clock block below as vendored code. Change the originals in vivia-ui first.
+
+| Part | Release asset | Reader copy under apps/reader/src/runtime | Reader responsibility |
+| --- | --- | --- | --- |
+| clock | ambient-clock.js | animation/ambient.js, visible-active comment through the closing brace of createAmbientClock | Choose when to pause, update the atmosphere and paint it |
+| frames | frames.js | animation/frames.js | Supply scene IDs, activation rules and lifetime signals |
+| fullscreen | fullscreen.js | fullscreen/index.js | Supply the scene, history interlock and lifecycle callbacks |
+
+The clock stays embedded so there is no additional import. All frame clients keep the same `./frame-scheduler.js?v=r04e2a` singleton. The existing two ambient query strings and the fullscreen URL remain intact. No public files are added. Scene rendering, time parameters and navigation remain in Reader. Reader integration tests cover scene switching, modal precedence, clock continuity and shared frame dispatch.
+
+### Verification and rollback
+
+Use Node 22 from the repository root. Ordinary builds check the offline copies and staged bytes before publication. The tool only accepts the three [P02A baseline](https://github.com/yamaguchiyoshito/vivia-reader/tree/847009dacf6ce0f6b62d91cb88ee396e2aa33dd6) byte sequences. A future behavior change needs a separately reviewed compatibility update.
+
+```sh
+node tools/build/reader-runtime.mjs check
+node tools/build/reader-runtime.mjs verify-release
+node --test tests/reader-runtime.test.mjs tests/ambient.test.mjs tests/frame-scheduler.test.mjs tests/fullscreen.test.mjs
+```
+
+To temporarily remove one upstream dependency, run the following in a clean branch. Use clock, frames, fullscreen or all. The local copies already match the original bytes. Rollback selects local ownership without any network request or source edit. Review and commit the lock change to keep the fallback. Run sync only when ready to restore the release.
+
+```sh
+node tools/build/reader-runtime.mjs rollback frames
+node tools/build/reader-runtime.mjs check
+git diff -- config/vivia-runtime.lock.json
+# Resume the pinned provider after checking the release
+node tools/build/reader-runtime.mjs sync frames
+```
+
+For an update, set the verified release version, immutable commit and runtime.json SHA-256 in the lock. Use `sync` with the desired parts. The default is all three. No remote code is executed. The download must match the committed descriptor, frozen hashes and the existing contents before any write. Local edits or corruption stop the operation. Preserve edits separately and restore damaged files from a known-good Reader checkout before retrying. On `refactor/p02b-*` PRs, CI tests offline fallback, syncs selected modules individually and compares both staged sites against the PR base before browser checks.
