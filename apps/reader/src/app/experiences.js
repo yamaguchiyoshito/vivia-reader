@@ -167,6 +167,9 @@ export const EXPERIENCES=freeze([
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   experience('town','灯','night',()=>import('../experiences/town/index.js?v=town1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
+  // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
+  experience('platform','ホーム','night',()=>import('../experiences/platform/index.js?v=platform1'),shelf,
+    (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers2'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
