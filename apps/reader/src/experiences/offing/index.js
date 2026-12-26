@@ -6,6 +6,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {buildTown,offingState,FAR_HOURS} from './model.js?v=offing1';
 import {renderTown,reflectTown} from './render.js?v=offing1';
 import {createSea} from './sea.js?v=offing1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far';
@@ -96,6 +97,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.append(canvas,legend);head.append(el('h2','','沖'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖',doc});
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);

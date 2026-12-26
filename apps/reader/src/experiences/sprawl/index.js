@@ -6,6 +6,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityLayout,widePose,midPose,nearPlan,introPoses,haze,rng,headline,saysWord,ageOf} from './model.js?v=sprawl1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // vivia greens. No gold (kept for candidates) and no lit window: this is a day view.
 const DARK=[27,40,34],WALL=[150,170,152],ROOF=[166,184,166],MIST=[226,231,221],SKY=[241,239,231],PAPER=[238,236,224],WIRE=[40,54,46];
@@ -267,6 +268,7 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   stage.append(canvas,list,through,card,legend);head.append(el('h2','','増'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'増',doc});
 
   const {words}=model,layout=cityLayout(model),sheet=wallSheet(doc);
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');

@@ -5,6 +5,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers3';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // vivia greens. The lit room is cream; gold is kept for candidates and is not used.
 const FOREST=[25,40,34],PANEL=[38,61,48],MOSS=[70,97,76],SAGE=[132,152,137],FOG=[221,229,216],IVORY=[248,241,224];
@@ -318,6 +319,7 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   stage.append(canvas,list,card,legend);head.append(el('h2','','名'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'名',doc});
 
   const {words}=model,layout=cityLayout(model);
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');

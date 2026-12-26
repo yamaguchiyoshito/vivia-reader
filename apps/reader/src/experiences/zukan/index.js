@@ -4,6 +4,7 @@
 // Ported from the vivia. project user script (the 図鑑 tab).
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js?v=zukan2';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const KEY='vivia-reader-zukan-v1',STEP=120;
 const css=`
@@ -59,6 +60,7 @@ export function mountZukan(panel,records,{signal,lifecycle,reviewed=new Set()}={
   wrap.className='zukan';head.className='zukan-head';controls.className='zukan-controls';grid.className='zukan-grid';more.className='zukan-more';
   controls.setAttribute('role','group');controls.setAttribute('aria-label','図鑑の表示設定');
   head.append(el('h2','図鑑'),total);wrap.append(head,controls,grid,more);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,root,signal,lifecycle,label:'図鑑',sheet:true,doc});
   // The grid and the order are a display preference of this browser, kept in local storage.
   let settings;
   try{settings=gridSettings(JSON.parse(view.localStorage.getItem(KEY)))}catch{settings=gridSettings(null)}

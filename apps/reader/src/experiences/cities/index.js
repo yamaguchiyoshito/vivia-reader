@@ -6,6 +6,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityModel,citySays,journey,cityScene,plain,folds,passage,plainDepth,sheetLeaving,sheetArriving,ease,PASSAGE,FRAME,rng} from './model.js?v=cities1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // One family: the vivia greens, from the far pale sheet to the near dark one, on the paper.
 const STOPS=[[214,223,207],[176,193,174],[128,153,134],[82,109,92],[44,68,54],[25,40,34]],PAPER=[236,240,230];
@@ -177,6 +178,7 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
   line.target='_blank';line.rel='noopener';hub.setAttribute('aria-hidden','true');
   words.append(hub,line);stage.append(canvas,list,prev,next,card,legend);body.append(stage,words);
   head.append(el('h2','','街'),says,back,turn,info);wrap.append(head,body);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,root,signal,lifecycle,label:'街',doc});
 
   const model=cityModel(railway,shelf),order=journey(model.cities,random);
   // The journey: the cities in the order drawn for this visit, and the plain as a place to stop

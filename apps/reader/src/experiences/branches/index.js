@@ -6,6 +6,7 @@
 // The trees are scenery and stand for nothing; no dot, ring or drawn line marks a word.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,emptiness,pointingPages,VIEW,TIMING,RECEDE,ease} from './model.js?v=branches1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // One family: the vivia greens with paper and ink. No colour stands for a material.
 const INK=[24,38,32],PAPER='#EEF0E6';
@@ -122,6 +123,7 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   tag.type='button';tag.hidden=true;leaf.hidden=true;leaf.target='_blank';leaf.rel='noopener';word.hidden=true;
   canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');wordList.setAttribute('aria-label','まだ書かれていない言葉');pageList.setAttribute('aria-label','この言葉を指しているページ');pageList.hidden=true;
   head.append(el('h2','','梢'),say,down);stage.append(canvas,wordList,pageList,word,tag,leaf);wrap.append(head,stage,note);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,label:'梢',doc});
 
   const grove=decodeShape(shapes.grove),sky=decodeShape(shapes.sky),pages=pointingPages(words);
   const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;

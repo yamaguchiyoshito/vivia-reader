@@ -6,6 +6,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,stopAt,wordsFor,clockLabel} from './model.js?v=platform1';
 import {VERTEX,fragmentSource} from './shader.js?v=platform1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#e9ecdf;font:14px/1.6 var(--sans)}
@@ -116,6 +117,7 @@ export function mountPlatform(panel,books,signal,lifecycle){
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.id='vivia-platform';
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),stage=$('stage'),canvas=$('scene'),slip=$('slip'),ride=$('ride'),legend=$('legend'),info=$('info');
+  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'ホーム',bleed:true,className:'icon'});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),Q=[1,.75,.5,.4,.33,.25];
   let scene=createScene(canvas);
   if(!scene||scene.failed){stage.dataset.platformReason=scene?.failed??'webgl unavailable';scene=null;canvas.hidden=true}

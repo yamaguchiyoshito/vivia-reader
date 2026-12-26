@@ -6,6 +6,7 @@
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {CORNER_SPEC as S,voices,setting,rng,nextMeeting,clamp,frameAt,cover,wallTransform,wallShown} from './model.js?v=corner1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#e9ecdf;font:14px/1.7 var(--sans)}
@@ -53,6 +54,7 @@ export function mountCorner(panel,data,{signal,lifecycle,random=Math.random,base
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.id='vivia-corner';
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),stage=$('stage'),canvas=$('scene'),g=canvas.getContext('2d'),link=$('voice'),said=$('said'),note=$('note'),legend=$('legend'),info=$('info'),next=$('next');
+  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'角',bleed:true,className:'icon'});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const wallW=Math.round((S.wall.right-S.wall.left)*PPM),wallH=Math.round((S.wall.top-S.wall.bottom)*PPM);
   const wall=document.createElement('canvas'),mask=document.createElement('canvas');wall.width=wallW;wall.height=wallH;

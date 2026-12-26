@@ -1,5 +1,6 @@
 import {loadFogPool} from './model.js?v=situated2';
 import {createFogRenderer} from './motion.js?v=situated2';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 import {createWordField,worldPose,projectPoint,transmittance,visibilityState,advanceVisibility,bounds,inside,clampPoint,selectVisible,WORDS} from './entity-field.js?v=situated2';
 
 // Only a world clock, seed and previous pool survive activation; no storage.
@@ -13,6 +14,7 @@ export function mountFog(panel,pages,ctx){
     panel.replaceChildren();const scene=node(panel,'div','fog-scene');
     const canvas=node(scene,'canvas','fog-canvas');canvas.setAttribute('aria-hidden','true');
     const status=node(scene,'div','fog-status');status.setAttribute('role','status');status.hidden=true;
+    attachFullscreen({scene,root:panel,signal:active,label:'霧',bleed:true,over:true});
     let entries=[],held=null,pointer=null,focused=null,request=null,timer=null,tick=null,measuredWidth=0,scrollFallback=false;
     const visible=e=>!e.el.hidden;
     const protectedEntry=e=>e===held||e===focused||e===pointer;

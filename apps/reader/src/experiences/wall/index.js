@@ -6,6 +6,7 @@
 import {sourceURL,readPage} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {wallModel,heightField,lightMap,pick,lampOn,firstLamp,camera,basis,rayThrough,circleText,circleRows,readingTime,headline,LAMP_RADIUS,READ,SUN,LIT_DAYS} from './model.js?v=wall1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const STRIDE=14,FOG=165;
 const COMMON=`
@@ -222,6 +223,7 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
   canvas.setAttribute('aria-hidden','true');card.setAttribute('role','status');card.hidden=true;legend.hidden=true;legend.setAttribute('aria-label','凡例');
   step.type=info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   stage.append(canvas,card,legend);head.append(el('h2','','壁'),say,step,info);wrap.append(head,stage,list,note);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'壁',doc});
 
   const model=wallModel(data.shelf,data.volumes,data.strata,data.figures,new Set((data.catalog??[]).map(page=>page.id)));
   say.textContent=headline(model);

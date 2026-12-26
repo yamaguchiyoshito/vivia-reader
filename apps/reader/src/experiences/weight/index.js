@@ -9,6 +9,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {layoutCity,headline,sentence,restPose,streetPose,openingPose,movePose,OPENING} from './model.js?v=weight1';
 import {buildCity,SUN} from './city.js?v=weight1';
 import {grimePicture,windowPicture,groundPicture} from './pictures.js?v=weight1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
@@ -248,6 +249,7 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   stage.append(canvas,list,card,legend);head.append(el('h2','','重'),total,down,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'重',doc});
 
   // On a narrow view the far houses are smaller still, so more of them are built as one mass.
   const small=panel.getBoundingClientRect().width>0&&panel.getBoundingClientRect().width<620;
