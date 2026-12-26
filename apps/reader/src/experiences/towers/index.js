@@ -4,7 +4,7 @@
 // darker band, and the mist is a colour laid over each wall by its height and distance.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers2';
+import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers3';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 // vivia greens. The lit room is cream; gold is kept for candidates and is not used.
@@ -398,7 +398,7 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
     const uses=el('ul');
     uses.append(...word.uses.map(use=>{const item=el('li'),link=el('a','',use.title);link.href=sourceURL(use.title);link.target='_blank';link.rel='noopener';item.append(link);return item}));
     card.replaceChildren(el('time','',namedOn(word.created)),el('b','',word.term),...(word.en?[el('i','',word.en)]:[]),
-      ...(near?[el('p','',word.sentence)]:[]),el('small','',usedSince(word)+'。'),...(near?[uses,origin]:[]),close);
+      ...(near?[el('p','',word.sentence)]:[]),el('small','',usedSince(word)+'。'),uses,origin,close);
     card.hidden=false;
     if(narrow){card.style.cssText='left:12px;right:12px;bottom:12px;width:auto;max-height:'+(near?44:34)+'%';return}
     // Beside the tower, on the side away from it; when near, on the side of the void.
@@ -428,7 +428,9 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
   wrap.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
-    if(!legend.hidden){showLegend(false);info.focus()}else if(near){near=false;go()}else if(chosen!==null)choose(null);
+    // Esc steps back one thing at a time, and is passed on only when nothing is left to step back from.
+    if(!legend.hidden){showLegend(false);info.focus()}else if(near){near=false;go()}else if(chosen!==null)choose(null);else return;
+    event.stopPropagation();event.preventDefault();
   },{signal});
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
