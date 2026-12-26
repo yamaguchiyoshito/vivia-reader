@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -104,7 +104,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.equal((await tabs()).length,9);
+      assert.equal((await tabs()).length,10);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -132,7 +132,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').isVisible(),false);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,9);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,10);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -145,7 +145,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:9,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:10,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -273,6 +273,53 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_GARDEN '+JSON.stringify({width,stones:count,chosen:true,night:true,fullscreen:true}));
+    }finally{await page.close()}
+  }
+  // 町 lights the pages opened in the last three days; a light names its page and leads to the source.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#town');await ready(page,entry('town'));
+      const town=page.locator('#vivia-town'),lamps=town.locator('.town-lamps button'),card=town.locator('.town-card');
+      await town.locator('.town-head p').waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.environment),'night');
+      assert.match(await town.locator('.town-head p').textContent(),/^(\d+の部屋に灯り · この3日に、だれかが開いたページ|閲覧の記録を読めないため、灯りは描いていません)$/);
+      assert.ok(await town.locator('.town-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      const colours=await page.evaluate(()=>{const c=document.querySelector('#vivia-town').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();
+        for(let i=0;i<d.length;i+=4*997)seen.add(d[i]+','+d[i+1]+','+d[i+2]);return seen.size});
+      assert.ok(colours>20,'Town canvas is painted');
+      const count=await lamps.count();
+      if(count){
+        await lamps.first().click({force:true});await card.waitFor();
+        assert.match(await card.locator('span').textContent(),/開かれました · この3日で\d+回$/);
+        assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+        assert.equal(await town.locator('button[aria-pressed=true]').count(),1);
+        await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
+      }
+      // The legend is behind the icon, and only the lights on the water move.
+      const info=town.locator('.town-info'),legend=town.locator('.town-legend');
+      assert.equal(await legend.isVisible(),false);
+      await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
+      await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
+      assert.equal(await town.locator('.town-key').count(),0);
+      const clock=async()=>Number(await town.locator('.town-water').getAttribute('data-clock'));
+      const scene=()=>page.evaluate(()=>document.querySelector('#vivia-town').shadowRoot.querySelector('canvas').toDataURL().length);
+      let moved=false,still=true;
+      if(count){
+        // The page starts with reduced motion: the water rests, moves when motion is allowed, and rests again.
+        assert.equal(await clock(),0,'Reduced motion keeps the water still');
+        await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
+        const before=await clock(),fixed=await scene();await page.waitForTimeout(700);
+        const after=await clock();moved=after>before&&after-before<1.2;still=fixed===await scene();
+        assert.ok(moved,'Water lights sway on the view clock');assert.ok(still,'Windows do not change');
+        await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
+        assert.equal(await clock(),0,'Reduced motion puts the water back at rest');
+      }
+      const scrolls=await town.locator('.town-scroll').evaluate(node=>node.scrollWidth>node.clientWidth+1);
+      assert.equal(scrolls,width<620,'Narrow view moves along the shore');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.
