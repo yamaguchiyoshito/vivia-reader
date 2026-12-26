@@ -72,6 +72,14 @@ const town=plan(['landscape','analytics/history.json'],async(ctx,signal)=>{
   const [landscape,rows]=await Promise.all([ctx.snapshot('landscape',signal),history]);
   return {landscape,history:Array.isArray(rows)?rows:null};
 });
+// 梢 (#branches): the words that pages link to and nobody has written yet, at the tips of bare
+// branches. The trees are a stored picture; the words are counted here from the links.
+const branchSources=['railway','branch-shapes'];
+const branches=plan(branchSources,async(ctx,signal)=>{
+  const [model,railway,shapes]=await Promise.all([loadModule(()=>import('../experiences/branches/model.js?v=branches1')),
+    ctx.snapshot('railway',signal),ctx.snapshot('branch-shapes',signal)]);
+  return {words:model.unwrittenWords(railway),shapes};
+});
 const seedSources=['seeds','seeds-fallback'];
 const seeds=plan(seedSources,async(ctx,signal)=>{
   const m=await loadModule(()=>import('../../../../packages/knowledge/seeds/model.js?v=vds0140'));
@@ -125,6 +133,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
   experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden4'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
+  experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1'),branches,
+    (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
   experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1'),shelf,
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1'),relations,mountScene),

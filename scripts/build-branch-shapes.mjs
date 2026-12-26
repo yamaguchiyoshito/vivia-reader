@@ -10,7 +10,26 @@ import {encodeShape} from '../apps/reader/src/experiences/branches/model.js';
 const DN={density:.34,occupy:1.6,clump:.8,ragged:.42};
 // The composition is laid out for a 1440 x 900 view; the reader fits it to the screen.
 const W=1440,H=900,small=false;
+// A limb that turns back on itself reads as a vine. Such limbs are found on the finished tree,
+// and the same tree is grown again with them cut where they begin to turn; the wood is then
+// finished afresh, so the cut ends taper like any other tip. Growth is deterministic, so the
+// node numbers of one run name the same wood in the next.
+function turnsBack(world){
+  const cuts=[];
+  for(let i=0;i<world.x.length;i++){
+    if(world.dead[i]===1||world.r[i]<.045||world.p[i]<0)continue;const run=[i];let m=i;
+    while(run.length<17&&world.main[m]>=0&&world.dead[world.main[m]]===0){m=world.main[m];run.push(m)}
+    if(run.length<17)continue;const p=world.p[i],q=world.p[m];
+    const ax=world.x[i]-world.x[p],ay=world.y[i]-world.y[p],az=world.z[i]-world.z[p],bx=world.x[m]-world.x[q],by=world.y[m]-world.y[q],bz=world.z[m]-world.z[q];
+    if((ax*bx+ay*by+az*bz)/((Math.hypot(ax,ay,az)||1)*(Math.hypot(bx,by,bz)||1))<-.17)cuts.push(run[6])}
+  return cuts;
+}
 function grow(seed,scene){
+  const cuts=new Set();let result;
+  for(let pass=0;pass<4;pass++){result=growOnce(seed,scene,cuts);const more=turnsBack(result.world).filter(i=>!cuts.has(i));if(!more.length)break;for(const i of more)cuts.add(i)}
+  result.cut=cuts.size;result.left=turnsBack(result.world).length;return result;
+}
+function growOnce(seed,scene,cuts){
   const world=new World(seed),R=world.R,rr=(a,b)=>a+(b-a)*R();
   // ---- kinds of tree: the same growth rules, different temperaments
 const vase=u=>(.22+.78*Math.pow(u,.75))*Math.sqrt(Math.max(0,1-Math.pow(u,7)));
@@ -26,7 +45,7 @@ const K={
 function plant(kind,x,z,o={}){const k=K[kind],s=o.size||rr(.85,1.1),fine=o.fine!==undefined?o.fine:1;
   world.tree(Object.assign({x,z,lean:o.lean||[rr(-.06,.06),rr(-.06,.06)],off:o.off||[rr(-4,4),rr(-4,4)],alpha:2,mature:16,sideBias:0,maxShoot:5,budLife:3,shed:4,
     l:fine?.9:1.5,reach:fine?4.4:6,occupy:fine?DN.occupy:2.1,density:fine?DN.density:.16,clump:DN.clump,ragged:DN.ragged,maxTurn:.7,tipUp:.14,zig:.13,sag:.07},k,{base:k.base*s,h:k.h*s,rx:k.rx*s*(o.wide||1),rz:k.rz*s*(o.wide||1),keep:o.keep,own:o.own},o.set||{}))}
-  const growAll=maxYears=>{for(let y=0;y<maxYears;y++){world.step();if(world.trees.every(o=>o.frozen))break}world.minTree=250;world.prune=.25;world.finish(2.5,.032)};
+  const growAll=maxYears=>{for(let y=0;y<maxYears;y++){world.step();if(world.trees.every(o=>o.frozen))break}world.minTree=250;world.prune=.25;for(const i of cuts){const st=[i];while(st.length){const k=st.pop();world.dead[k]=1;for(const c of world.kids[k])st.push(c)}}world.finish(2.5,.032)};
   return scene({world,rr,plant,growAll});
 }
 const leaf=(world,i)=>world.dead[i]===0&&world.kids[i].every(k=>world.dead[k]);
@@ -65,7 +84,9 @@ const sky=grow(3,({world,rr,plant,growAll})=>{
   return {world,tips};
 });
 
-const out={version:1,grove:encodeShape(grove.world,{near:grove.near}),sky:encodeShape(sky.world,{tips:sky.tips})};
+// In the sky, a tree that carries no page is only ever a mist behind the others: its finest twigs are left out.
+const carries=new Set(sky.tips.map(i=>sky.world.t[i]));
+const out={version:2,grove:encodeShape(grove.world,{near:grove.near}),sky:encodeShape(sky.world,{tips:sky.tips,keep:i=>carries.has(sky.world.t[i])||sky.world.r[i]>=.05})};
 const text=JSON.stringify(out)+'\n';
 writeFileSync(new URL('../data/branch-shapes.json',import.meta.url),text);
-console.log('branch-shapes',JSON.stringify({bytes:text.length,grove:out.grove.n,sky:out.sky.n,hooks:[grove.world.hooks,sky.world.hooks]}));
+console.log('branch-shapes',JSON.stringify({bytes:text.length,grove:out.grove.n,sky:out.sky.n,cut:[grove.cut,sky.cut],turningBack:[grove.left,sky.left]}));

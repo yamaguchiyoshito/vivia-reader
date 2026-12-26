@@ -1,10 +1,11 @@
 // 冬の枝: the words that pages link to but nobody has written yet, as the tips of bare
 // winter branches. Choosing a tip lets the rest of the wood draw back toward the mist, so that
 // one limb stays from the root to the tip; looking up from under it shows the open sky the
-// word would fill, with the pages that point at it as limbs round the opening.
+// word would fill: a tree stands there for each page that points at it, so a word reached for
+// once has a wide sky and one limb, and a word reached for often is closed in.
 // The trees are scenery and stand for nothing; no dot, ring or drawn line marks a word.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,pointingPages,VIEW,TIMING,RECEDE,ease} from './model.js?v=branches1';
+import {decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,emptiness,pointingPages,VIEW,TIMING,RECEDE,ease} from './model.js?v=branches1';
 
 // One family: the vivia greens with paper and ink. No colour stands for a material.
 const INK=[24,38,32],PAPER='#EEF0E6';
@@ -93,7 +94,7 @@ const css=`
 .branches .branches-down[hidden]{display:grid;visibility:hidden}
 .branches .branches-down:hover{background:var(--vv-field)}
 .branches-down svg,.branches-tag svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.branches-stage{position:relative;width:100%;aspect-ratio:var(--aspect,1440/900);border-radius:6px;overflow:hidden;background:${PAPER};cursor:pointer;touch-action:manipulation}
+.branches-stage{position:relative;width:100%;aspect-ratio:var(--aspect,1440/900);border-radius:6px;overflow:hidden;background:${PAPER};cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .branches-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .branches-tag{position:absolute;display:flex;align-items:center;gap:10px;min-height:44px;max-width:min(300px,calc(100% - 16px));padding:6px 8px 6px 12px;border:0;border-radius:8px;background:rgba(240,241,232,.92);color:#46614C;font:12px/1.6 var(--vv-sans,system-ui);font-variant-numeric:tabular-nums;text-align:left;text-decoration:none;cursor:pointer;transition:opacity .3s}
 .branches-tag b{display:block;font:600 14px/1.5 var(--vv-serif,serif);color:#263D30;overflow-wrap:anywhere}
@@ -112,7 +113,7 @@ const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 
 // words: unwrittenWords(railway). shapes: data/branch-shapes.json.
 export function mountBranches(panel,{words,shapes},{signal}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-branches';host.setAttribute('aria-label','冬の枝');
+  const host=doc.createElement('section');host.id='vivia-branches';host.setAttribute('aria-label','梢');
   const root=host.attachShadow({mode:'open'});panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const wrap=el('section','branches'),head=el('header','branches-head'),say=el('p'),down=el('button','branches-down'),stage=el('div','branches-stage'),canvas=el('canvas');
@@ -120,7 +121,7 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   down.type='button';down.innerHTML=DOWN;down.setAttribute('aria-label','木立へ戻る');down.title='木立へ戻る';down.hidden=true;
   tag.type='button';tag.hidden=true;leaf.hidden=true;leaf.target='_blank';leaf.rel='noopener';word.hidden=true;
   canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');wordList.setAttribute('aria-label','まだ書かれていない言葉');pageList.setAttribute('aria-label','この言葉を指しているページ');pageList.hidden=true;
-  head.append(el('h2','','冬の枝'),say,down);stage.append(canvas,wordList,pageList,word,tag,leaf);wrap.append(head,stage,note);root.replaceChildren(el('style','',css),wrap);
+  head.append(el('h2','','梢'),say,down);stage.append(canvas,wordList,pageList,word,tag,leaf);wrap.append(head,stage,note);root.replaceChildren(el('style','',css),wrap);
 
   const grove=decodeShape(shapes.grove),sky=decodeShape(shapes.sky),pages=pointingPages(words);
   const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
@@ -146,7 +147,12 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   }
   function skyView(){
     if(S)return S;const proj=project(sky,camera('sky',W,H),W,H);
-    return S={proj,base:picture(sky,proj,'sky',null),back:null,paths:sky.tips.map(tip=>pathFromRoot(sky,tip))};
+    // On a narrow stage some of the ring's limbs end outside it: a page is put on one that is seen, while there are enough.
+    const seen=sky.tips.map((tip,slot)=>slot).filter(slot=>{const tip=sky.tips[slot];return proj.sx[tip]>24&&proj.sx[tip]<W-24&&proj.sy[tip]>24&&proj.sy[tip]<H-24});
+    const paths=sky.tips.map(tip=>pathFromRoot(sky,tip));
+    // how much of each limb the stage holds: a word one or two pages point at gets the limbs that are seen best
+    const held=paths.map(path=>{let sum=0;for(const i of path)if(proj.sx[i]>0&&proj.sx[i]<W&&proj.sy[i]>0&&proj.sy[i]<H)sum+=Math.min(6,2*sky.r[i]*proj.f/proj.sz[i]);return sum});
+    return S={proj,seen,best:[...seen].sort((a,b)=>held[b]-held[a]),pictures:new Map(),paths};
   }
   const grovePath=k=>{let path=G.paths.get(k);if(!path)G.paths.set(k,path=pathFromRoot(grove,G.tips[k]));return path};
   // The rest of the wood draws back: the chosen tree most, the others a little, so the mist seems to come between.
@@ -154,7 +160,16 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
     const tree=grove.t[G.tips[k]];let c=G.back.get(tree);
     if(!c)G.back.set(tree,c=picture(grove,G.proj,'grove',t=>t===tree?RECEDE:RECEDE*.45));return c;
   }
-  const skyLimbs=()=>chosen<0?[]:ringLimbs(words[chosen].pages.length,S.paths.length);
+  const skyLimbs=()=>{if(chosen<0)return [];const pages=words[chosen].pages.length;
+    return pages<=2&&S.best.length>=pages?S.best.slice(0,pages):pages<=S.seen.length?ringLimbs(pages,S.seen.length).map(k=>S.seen[k]):ringLimbs(pages,S.paths.length)};
+  // The sky of a word: the trees its pages stand on are there; the others are a mist that thins
+  // as fewer pages point at it. back: the same sky with everything drawn back, for a chosen limb.
+  function skyPicture(back){
+    const limbs=skyLimbs(),key=limbs.join()+(back?'b':'');let c=S.pictures.get(key);
+    if(!c){const stand=new Set(limbs.map(slot=>sky.t[sky.tips[slot]])),away=emptiness(limbs.length,S.paths.length);
+      S.pictures.set(key,c=picture(sky,S.proj,'sky',t=>{const base=stand.has(t)?0:away;return back?1-(1-base)*(1-RECEDE*.8):base}))}
+    return c;
+  }
 
   // sink: how far the trees have dropped out of sight; the sky behind them stays where it is
   function drawGrove(g,at,sink=0){
@@ -169,9 +184,8 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   function drawSky(g,at){
     const view2=skyView();groundAndSky(g,W,H,'sky');
     const limbs=skyLimbs(),dt=limb<0?0:reduced()?1e9:at-limbAt,a=limb<0?0:ease(dt/TIMING.recede);
-    if(a>0){if(!view2.back)view2.back=picture(sky,view2.proj,'sky',()=>RECEDE*.8);
-      g.globalAlpha=1-a;g.drawImage(view2.base,0,0,W,H);g.globalAlpha=a;g.drawImage(view2.back,0,0,W,H);g.globalAlpha=1}
-    else g.drawImage(view2.base,0,0,W,H);
+    if(a>0){g.globalAlpha=1-a;g.drawImage(skyPicture(false),0,0,W,H);g.globalAlpha=a;g.drawImage(skyPicture(true),0,0,W,H);g.globalAlpha=1}
+    else g.drawImage(skyPicture(false),0,0,W,H);
     // the limbs the pages stand on: the same wood as the rest, a little deeper toward the tip
     limbs.forEach((slot,k)=>{if(k!==limb)paintLimb(g,sky,view2.proj,VIEW.sky,view2.paths[slot],1,true)});
     if(limb>=0)paintLimb(g,sky,view2.proj,VIEW.sky,view2.paths[limbs[limb]],ease(dt/TIMING.reveal));
@@ -211,7 +225,7 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
     if(mode==='sky'&&entry){
       say.textContent=entry.pages.length===1?'1ページの枝先が、この空に届いています':entry.pages.length+'ページの枝先が、この空を囲んでいます';
       word.replaceChildren(el('b','',entry.word),'まだ書かれていません');
-      note.textContent=limb>=0?'':'濃い枝は、この言葉を指しているページです。枝を選ぶと、題名を表示します。';
+      note.textContent=limb>=0?'':'木が立っている数は、この言葉を指しているページの数です。枝を選ぶと、題名を表示します。';
       pageList.replaceChildren(...entry.pages.map((page,k)=>{const item=el('li'),button=el('button','',page.title);button.type='button';button.dataset.limb=String(k);button.setAttribute('aria-pressed',String(k===limb));item.append(button);return item}));
       if(limb>=0){const page=entry.pages[limb];leaf.href=sourceURL(page.title);leaf.replaceChildren(el('b','',page.title));leaf.setAttribute('aria-label',page.title+'（原文を開く）')}
     }else{
@@ -222,7 +236,8 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
     down.hidden=mode!=='sky';wordList.hidden=mode==='sky';pageList.hidden=mode!=='sky';
     for(const button of wordList.querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.word)===chosen));
   }
-  function choose(k){if(k===chosen)return;chosen=k;chosenAt=now();limb=-1;tell();schedule()}
+  // quick: while a finger moves over the tips, each limb and its word are there at once
+  function choose(k,quick=false){if(k===chosen)return;chosen=k;chosenAt=now()-(quick?TIMING.reveal+TIMING.tag:0);limb=-1;tell();schedule()}
   function chooseLimb(k){if(k===limb)return;limb=k;limbAt=now();tell();schedule()}
   function turn(to){
     if(mode===to||(to==='sky'&&chosen<0))return;
@@ -231,12 +246,25 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   }
   wordList.replaceChildren(...words.map((entry,k)=>{const item=el('li'),button=el('button','',entry.word+'、'+count(entry));button.type='button';button.dataset.word=String(k);item.append(button);return item}));
   // The stage itself is the control: a touch reaches the nearest tip or limb, well beyond its width.
+  // A finger can stay down and move: the nearest tip follows it, and the one under it when it lifts is chosen.
+  let press=null;
+  const point=event=>{const box=stage.getBoundingClientRect();return [event.clientX-box.left,event.clientY-box.top]};
+  stage.addEventListener('pointerdown',event=>{
+    press=null;if(!event.isPrimary||mode!=='grove'||!G||event.target.closest('.branches-tag,button'))return;
+    const [x,y]=point(event),k=nearest(G.tips,G.proj,x,y,narrow?36:48);press={changed:k>=0&&k!==chosen};if(press.changed)choose(k);
+  },{signal});
+  stage.addEventListener('pointermove',event=>{
+    if(!press||!event.isPrimary||mode!=='grove'||!(event.buttons&1||event.pointerType==='touch'))return;
+    const [x,y]=point(event),k=nearest(G.tips,G.proj,x,y,narrow?60:72);if(k>=0&&k!==chosen){press.changed=true;choose(k,true)}
+  },{signal});
+  stage.addEventListener('pointercancel',()=>{press=null},{signal});
   stage.addEventListener('click',event=>{
+    const chose=press?.changed===true;press=null;
     if(event.target.closest('.branches-tag'))return;
     const listed=event.target.closest('button');
     if(listed?.dataset.word!==undefined){const k=Number(listed.dataset.word);if(k===chosen)turn('sky');else choose(k);return}
     if(listed?.dataset.limb!==undefined){chooseLimb(Number(listed.dataset.limb));return}
-    if(!G||(turnAt&&now()-turnAt<TIMING.lookUp))return;
+    if(!G||chose||(turnAt&&now()-turnAt<TIMING.lookUp))return;
     const box=stage.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
     if(mode==='grove'){const k=nearest(G.tips,G.proj,x,y,narrow?36:48);if(k>=0&&k===chosen)turn('sky');else choose(k)}
     else{

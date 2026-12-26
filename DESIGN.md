@@ -589,7 +589,7 @@ Reader-owned prototype; no VDS rule yet. It is the first view of the city at nig
 
 Observed at 1440 and 390px (Chromium, staged site, 2026-12-26): painted, no page errors, a light can be chosen and closed, the water moves and rests with reduced motion, the narrow view scrolls. Not reviewed: Safari, Firefox, a real device, touch scrolling, a screen reader, forced colours, contrast of the sheet, performance on a slow device (about 1,400 houses are drawn once; the streaks are redrawn each frame), and whether the town holds with far fewer pages.
 
-## 冬の枝 — the words not yet written (prototype, not registered as a tab)
+## 梢 (#branches) — the words not yet written (day tab; the name 梢 is provisional)
 
 Reader-owned; no VDS rule yet. A prototype on a draft branch: the module, its data and its tests exist, but no tab opens it. Nothing here is adopted.
 
@@ -602,5 +602,8 @@ Reader-owned; no VDS rule yet. A prototype on a draft branch: the module, its da
 - BRN-005 **Looking up is one move of the gaze.** The grove sinks out of sight and the sky closes in overhead, in one motion; it is not a change of page. The opening stays open on one side: a closed ring would read as a sign. With reduced motion the two pictures change places quietly and the chosen states appear at once.
 - BRN-006 **Wood is not a line with a width.** Limbs and trunks are continuous curved faces; twigs thin and pale into the sky (by distance, by thinness, by depth inside their own crown), and the bright sky takes about half a pixel off every dark edge. The outermost twigs of far trees are a tone before they are lines.
 - BRN-007 **The shapes are grown once.** `scripts/build-branch-shapes.mjs` grows the trees (`tools/branches/grow.mjs`: buds compete for free space and light, the thickest continuation is the axis, slender wood sags) and stores the living wood in `data/branch-shapes.json`. The reader only draws it. The file does not depend on the library and is not rebuilt by the sync.
+- BRN-008 **The sky is as crowded as the word has been reached for.** Looking up, a tree stands for each page that points at the word; the trees that carry no page draw back toward the mist, further the fewer pages there are (`emptiness`). One page: a wide sky and one limb. Thirteen: the opening is closed in. On a narrow stage a page stands on a limb that the stage holds.
+- BRN-009 **A finger may stay down.** While it moves over the grove the nearest tip follows it, with its limb and word there at once; the one under the finger when it lifts stays chosen, and lifting does not look up. The stage keeps vertical scrolling (`touch-action:pan-y`).
+- BRN-010 **Seven bytes a node.** A shape stores each node as its step from its parent, how far back the parent is, a logarithmic radius and flags; trees are stored depth first. In the sky, trees that carry no page lose their finest twigs. Limbs that turn back on themselves are cut where they begin to turn and the tree is finished again, so the cut tapers like any tip.
 
 Colours are the vivia greens with paper and ink; the view is a day view and has no night colours yet. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours. Known weak points: on a narrow stage the 191 tips are close together (a touch takes the nearest); the shapes file is about 1.2 MB (0.68 MB compressed); a few thin limbs still curl.

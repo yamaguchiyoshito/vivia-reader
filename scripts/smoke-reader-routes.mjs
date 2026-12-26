@@ -41,7 +41,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',branches:'branches.js',garden:'garden.js',shoka:'shelf.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -95,7 +95,7 @@ try{
       const choose=mode=>page.locator('[data-environment-choice='+mode+']').click();
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,12);
+      assert.equal((await tabs()).length,13);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -120,7 +120,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,12);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,13);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -145,7 +145,7 @@ try{
       }
       await page.evaluate(()=>location.hash='rail');await ready(page,entry('rail'));assert.equal(await env(),'day');
       assert.deepEqual(errors,[]);
-      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:11,nightTabs:10,retained:true,appearanceFollowsEnvironment:true,history:true}));
+      console.log('READER_DIURNAL '+JSON.stringify({width,dayTabs:12,nightTabs:10,retained:true,appearanceFollowsEnvironment:true,history:true}));
     }finally{await page.close()}
   }
   // Rail opens on the overview of every network; each network can be entered and left again.
@@ -320,6 +320,54 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
       console.log('READER_TOWN '+JSON.stringify({width,lamps:count,chosen:count>0,moved,still,scrolls}));
+    }finally{await page.close()}
+  }
+  // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.
+  for(const width of [1440,390]){
+    const {page,errors}=await createPage(width);
+    try{
+      await page.goto(base+'/#branches');await ready(page,entry('branches'));
+      const view=page.locator('#vivia-branches'),say=view.locator('.branches-head p'),tag=view.locator('.branches-tag').first(),stage=view.locator('.branches-stage');
+      await say.waitFor();
+      const total=await view.locator('.branches-list button[data-word]').count();assert.ok(total>0);
+      assert.match(await say.textContent(),width<620?new RegExp('^まだ書かれていない言葉 '+total+'$'):new RegExp('^'+total+'の言葉が、枝先でまだ書かれていません$'));
+      assert.ok(await view.locator('.branches-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
+      assert.equal(await tag.isVisible(),false,'Nothing is chosen on arrival');
+      const ink=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-branches').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]<420)n++;return n});
+      const groveInk=await ink();assert.ok(groveInk>200,'The grove is drawn');
+      // the word most pages point at, then the sky it would fill
+      await view.locator('.branches-list button[data-word="0"]').evaluate(node=>node.click());
+      await tag.waitFor({state:'visible'});
+      const pages=Number((await tag.textContent()).match(/(\d+)ページが指しています/)[1]);assert.ok(pages>=1);
+      await tag.click();
+      await view.locator('.branches-word').waitFor({state:'visible'});
+      assert.match(await say.textContent(),pages>1?new RegExp('^'+pages+'ページの枝先が、この空を囲んでいます$'):/^1ページの枝先が、この空に届いています$/);
+      assert.equal(await view.locator('.branches-list button[data-limb]').count(),pages);
+      await page.waitForTimeout(1500);const crowded=await ink();
+      await view.locator('.branches-list button[data-limb="0"]').evaluate(node=>node.click());
+      const leaf=view.locator('a.branches-tag');await leaf.waitFor({state:'visible'});
+      assert.match(await leaf.getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+      await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+      await view.locator('.branches-word').waitFor({state:'hidden'});
+      // a word one page points at has a wide sky
+      await page.waitForTimeout(1500);
+      await view.locator('.branches-list button[data-word="'+(total-1)+'"]').evaluate(node=>node.click());
+      await tag.waitFor({state:'visible'});
+      const few=Number((await tag.textContent()).match(/(\d+)ページが指しています/)[1]);
+      await tag.click();await view.locator('.branches-word').waitFor({state:'visible'});await page.waitForTimeout(1500);
+      const open=await ink();
+      if(few<pages)assert.ok(open<crowded*.7,'Fewer pages leave a wider sky: '+open+' against '+crowded);
+      await page.keyboard.press('Escape');await view.locator('.branches-word').waitFor({state:'hidden'});await page.waitForTimeout(1500);
+      // a press that moves across the tips chooses as it goes and does not look up on release
+      await page.keyboard.press('Escape');
+      const box=await stage.boundingBox();
+      await page.mouse.move(box.x+box.width*.3,box.y+box.height*.25);await page.mouse.down();
+      for(let i=1;i<=12;i++)await page.mouse.move(box.x+box.width*(.3+.03*i),box.y+box.height*.25);
+      await page.mouse.up();
+      await tag.waitFor({state:'visible'});assert.equal(await view.locator('.branches-word').isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);
+      console.log('READER_BRANCHES '+JSON.stringify({width,words:total,pages,few,ink:{grove:groveInk,crowded,open}}));
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.

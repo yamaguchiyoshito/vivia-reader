@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {unwrittenWords,pointingPages,encodeShape,decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,TIMING,RECEDE,ease}
+import {unwrittenWords,pointingPages,encodeShape,decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,emptiness,TIMING,RECEDE,ease}
   from '../apps/reader/src/experiences/branches/model.js';
 
 const page=(id,title,links=[])=>({id,title,links});
@@ -33,20 +33,29 @@ test('the library holds the measured words: every word has a page, none is a wri
   for(let k=1;k<words.length;k++)assert.ok(words[k-1].pages.length>=words[k].pages.length);
 });
 
-// a small grown world, as tools/branches/grow.mjs leaves it
-const world={x:[0,0,1,2,-1],y:[0,10,20,30,18],z:[0,0,0,0,0],p:[-1,0,1,2,1],t:[0,0,0,0,0],r:[1,.5,.2,.03,.05],dead:[0,0,0,0,2],main:[1,2,3,-1,-1],trees:[{base:12.345}]};
-test('a shape keeps the living wood with parents before children, and comes back as it went in',()=>{
+// a small grown world, as tools/branches/grow.mjs leaves it: a trunk, a twig, a side branch and a dead stub
+const world={x:[3,3,3.5,4,2.25,3.5],y:[0,1,2,3,1.75,2.5],z:[-2,-2,-2,-1.5,-2,-2.5],p:[-1,0,1,2,1,2],t:[0,0,0,0,0,0],r:[1,.5,.2,.03,.05,.04],dead:[0,0,0,0,2,0],main:[1,2,3,-1,-1,-1],trees:[{base:12.345}]};
+test('a shape keeps the living wood, each tree depth first, and comes back as it went in',()=>{
   const stored=encodeShape(world,{near:1,tips:[3]}),shape=decodeShape(JSON.parse(JSON.stringify(stored)));
-  assert.equal(shape.n,5);assert.deepEqual([...shape.p],[-1,0,1,2,1]);
-  assert.deepEqual([...shape.y],[0,10,20,30,18]);assert.ok(Math.abs(shape.r[3]-.03)<.001);
-  assert.deepEqual([...shape.main],[1,2,3,-1,-1]);
-  assert.deepEqual([...shape.leaf],[0,0,0,1,0],'a dead stub is not a tip a word can sit on');
-  assert.deepEqual(shape.tips,[3]);assert.deepEqual(shape.bases,[12.35]);
+  assert.equal(shape.n,6);assert.deepEqual([...shape.p],[-1,0,1,2,2,1],'the twig and the side branch follow their limb; the stub comes last');
+  assert.deepEqual([...shape.x],[3,3,3.5,4,3.5,2.25]);assert.deepEqual([...shape.y],[0,1,2,3,2.5,1.75]);assert.deepEqual([...shape.z],[-2,-2,-2,-1.5,-2.5,-2]);
+  for(const [i,r] of [[0,1],[1,.5],[2,.2],[3,.03],[4,.04],[5,.05]])assert.ok(Math.abs(shape.r[i]/r-1)<.02,`radius ${r} within two percent`);
+  assert.deepEqual([...shape.main],[1,2,3,-1,-1,-1]);
+  assert.deepEqual([...shape.leaf],[0,0,0,1,1,0],'a dead stub is not a tip a word can sit on');
+  assert.deepEqual([...shape.t],[0,0,0,0,0,0]);assert.deepEqual(shape.tips,[3]);assert.deepEqual(shape.bases,[12.35]);
   assert.deepEqual(pathFromRoot(shape,3),[0,1,2,3]);
+  assert.equal(stored.nodes.length,Math.ceil(6*7/3)*4,'seven bytes a node');
 });
-test('shed wood is left out and the rest is renumbered',()=>{
-  const shed={...world,dead:[0,0,1,1,0]},shape=decodeShape(encodeShape(shed));
+test('shed wood, and wood the build leaves out, is not stored; a step too long to store is an error',()=>{
+  const shape=decodeShape(encodeShape({...world,dead:[0,0,1,1,0,1]}));
   assert.equal(shape.n,3);assert.deepEqual([...shape.p],[-1,0,1]);
+  assert.equal(decodeShape(encodeShape(world,{keep:i=>world.r[i]>=.05})).n,4);
+  assert.throws(()=>encodeShape({...world,y:[0,9,2,3,1.75,2.5]}),/too long/);
+});
+test('two trees keep their own numbers and places',()=>{
+  const two={x:[0,0,10,10],y:[0,1,0,1],z:[0,0,5,5],p:[-1,0,-1,2],t:[0,0,3,3],r:[1,.5,1,.5],dead:[0,0,0,0],main:[1,-1,3,-1],trees:[{base:1},{base:2},{base:3},{base:4}]};
+  const shape=decodeShape(encodeShape(two));
+  assert.deepEqual([...shape.t],[0,0,3,3]);assert.deepEqual([...shape.x],[0,0,10,10]);assert.deepEqual([...shape.z],[0,0,5,5]);assert.equal(shape.trees,4);
 });
 
 const shapes=read('branch-shapes'),grove=decodeShape(shapes.grove),sky=decodeShape(shapes.sky);
@@ -90,6 +99,13 @@ test('the pages of a word stand on limbs spread round the opening, one each',()=
   assert.equal(ringLimbs(20,13).length,13);
   assert.deepEqual(ringLimbs(0,13),[]);
   for(let n=1;n<=13;n++)assert.equal(new Set(ringLimbs(n,13)).size,n);
+});
+
+test('the sky is as crowded as the word has been reached for',()=>{
+  assert.equal(emptiness(13,13),0,'thirteen pages: every tree is there');
+  assert.ok(emptiness(1,13)>.8&&emptiness(1,13)<1,'one page: the rest is a faint mist, but not gone');
+  for(let n=2;n<=13;n++)assert.ok(emptiness(n,13)<emptiness(n-1,13));
+  assert.equal(emptiness(40,13),0);assert.equal(emptiness(1,1),0);
 });
 
 test('looking up puts the middle of the opening at the middle of the stage',()=>{
