@@ -3,7 +3,7 @@
 // No line is drawn in the sand: the furrows show as light on the relief and as gathered grains.
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {gardenTopics,returnedPages,layout,sandField,noise,rng} from './model.js?v=garden2';
+import {gardenTopics,returnedPages,layout,sandFieldSteps,noise,rng} from './model.js?v=garden2';
 
 // One family: the vivia greens with paper and ink (GDN-012). No colour stands for a material.
 const PALETTE={
@@ -18,16 +18,17 @@ const rgba=(h,a)=>{const x=hex(h);return 'rgba('+x[0]+','+x[1]+','+x[2]+','+clam
 // The sand as an image, with no stroke in it. The rake is a phase field (model.js). It is
 // shown twice over: as one low light from the back left falling on the relief, and as grains
 // that gather in the furrows and thin on the crests. Furrows waver and fade in places; they
-// are deep and whole only where the hand came back.
-function sandImage(L,P,night,q,doc){
-  const key=(night?'n':'d')+q.toFixed(3);
-  if(L.sand?.key===key)return L.sand.canvas;
-  if(L.field?.q!==q)L.field=sandField(L,q);
+// are deep and whole only where the hand came back. It is worked out in small steps (each
+// `yield` is a place to stop), so that the page is never held while the sand is laid.
+function* sandSteps(L,night,q,doc){
+  const P=night?PALETTE.dark:PALETTE.light;
+  if(L.field?.q!==q)L.field=yield* sandFieldSteps(L,q);
   const {cw,ch,phase,fresh,edge,depthAt}=L.field,{yFar}=L.frame;
   const canvas=doc.createElement('canvas');canvas.width=cw;canvas.height=ch;
   const c=canvas.getContext('2d'),image=c.createImageData(cw,ch),D=image.data;
   const lo=hex(P.shade),hi=hex(P.rim),lx=-.5,ly=-.866,r=rng(771),still=.2,aL=night?.16:.6,aS=night?.6:.3;
   for(let y=1;y<ch-1;y++){
+    if(y%8===0)yield;
     const z=depthAt(y/q+yFar),far=.4+.6*Math.min(1,z/.7),gz=.3+.7*Math.min(1,z/.6);let carry=0;
     for(let x=1;x<cw-1;x++){
       const i=y*cw+x,p=phase[i],w=phase[i-1],e=phase[i+1],n=phase[i-cw],s=phase[i+cw];let v=0,m=0;
@@ -46,12 +47,12 @@ function sandImage(L,P,night,q,doc){
       const col=v>0?hi:lo,j=i*4;D[j]=col[0];D[j+1]=col[1];D[j+2]=col[2];D[j+3]=Math.min(1,Math.abs(v))*(v>0?aL:aS)*255;
     }
   }
-  c.putImageData(image,0,0);L.sand={key,canvas};
+  c.putImageData(image,0,0);
   return canvas;
 }
 
 // Draws the whole scene. Everything is derived from the layout: the same input gives the same picture.
-export function drawGarden(g,L,{night=false,selected=null}={}){
+export function drawGarden(g,L,{night=false,selected=null,sand=null}={}){
   const P=night?PALETTE.dark:PALETTE.light,{W,H,yWall,yFar,yFloor,eave,Y,narrow}=L.frame;
   g.lineCap='round';g.lineJoin='round';
   const soft=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(1,ry/rx);const w=g.createRadialGradient(0,0,0,0,0,rx);w.addColorStop(0,rgba(col,a));w.addColorStop(.55,rgba(col,a*.55));w.addColorStop(1,rgba(col,0));g.fillStyle=w;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()};
@@ -76,9 +77,8 @@ export function drawGarden(g,L,{night=false,selected=null}={}){
   g.fillStyle=ground;g.fillRect(0,yFar,W,yFloor-yFar);
   {const ws=g.createLinearGradient(0,yFar,0,yFar+22);ws.addColorStop(0,rgba(P.shade,night?.45:.16));ws.addColorStop(1,rgba(P.shade,0));g.fillStyle=ws;g.fillRect(0,yFar,W,22)}
   soft(W*.47,Y(.36),W*.33,narrow?120:84,P.light,night?.08:.6);
-  // The sand (GDN-005): computed once for a size and a light, then kept as an image. The size
-  // moves in quarter steps so that a resize does not compute it again at every width.
-  g.drawImage(sandImage(L,P,night,Math.min(1.5,Math.max(.5,Math.round(g.getTransform().a*4)/4)),g.canvas.ownerDocument),0,yFar,W,yFloor-yFar);
+  // The sand (GDN-005), once it is laid. Until then the court is bare.
+  if(sand)g.drawImage(sand,0,yFar,W,yFloor-yFar);
   // Moss: a collar of the same width at every foot. It says nothing about the pages (GDN-004).
   const mossFill=[0,1].map(d=>{const m=g.createLinearGradient(0,yFar,0,yFloor);m.addColorStop(0,mix(mix(P.moss0,P.haze,.35),P.leafOld,d*.12));m.addColorStop(.4,mix(P.moss0,P.moss1,d*.6));m.addColorStop(1,mix(P.moss1,P.leafOld,d*.45));return m});
   const blobs=[];
@@ -190,12 +190,33 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
     for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===chosen));
     return stone;
   }
+  // The sand is laid after the stones are shown, a few milliseconds at a time, and is kept
+  // for a size and a light (in quarter steps of size, so a resize does not lay it at every
+  // width). The scene is painted once without it and once more when it is ready.
+  let laying=null;
+  function laid(night,q){
+    const key=(night?'n':'d')+q,at=L;
+    if(at.sand?.key===key)return at.sand.canvas;
+    if(laying?.key!==key||laying.at!==at){
+      const job=laying={key,at,steps:sandSteps(at,night,q,doc)};
+      const work=()=>{
+        if(laying!==job||signal?.aborted)return;
+        const start=view.performance.now();let step;
+        do step=job.steps.next();while(!step.done&&view.performance.now()-start<6);
+        if(!step.done){view.setTimeout(work,0);return}
+        at.sand={key,canvas:step.value};laying=null;if(L===at)paint();
+      };
+      view.setTimeout(work,0);
+    }
+    return null;
+  }
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!L)return;
     const {W,H}=L.frame,ratio=Math.min(2,view.devicePixelRatio||1),width=Math.round(box.width*ratio),height=Math.round(width*H/W);
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     const g=canvas.getContext('2d');g.setTransform(width/W,0,0,width/W,0,0);g.clearRect(0,0,W,H);
-    drawGarden(g,L,{night:doc.documentElement.dataset.appearance==='dark',selected:say()??null});
+    const night=doc.documentElement.dataset.appearance==='dark';
+    drawGarden(g,L,{night,selected:say()??null,sand:laid(night,Math.min(1.5,Math.max(.5,Math.round(width/W*4)/4)))});
   }
   // The composition is fixed for a width class; only a change of class lays the stones again.
   function compose(){

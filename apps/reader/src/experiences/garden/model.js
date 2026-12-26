@@ -110,6 +110,12 @@ export function layout(topics,narrow=false){
 // towards 1. `edge` falls to 0 at the foot of a tended stone, where the sand lies flat.
 // A cell the furrows do not reach holds NaN. q is cells per unit of the frame.
 export function sandField(L,q=1){
+  const steps=sandFieldSteps(L,q);let step;
+  while(!(step=steps.next()).done);
+  return step.value;
+}
+// The same field in small steps, so that a caller can leave the page free between them.
+export function* sandFieldSteps(L,q=1){
   const {W,yFar,yFloor,yNear,narrow}=L.frame,cw=Math.max(1,Math.round(W*q)),ch=Math.max(1,Math.round((yFloor-yFar)*q));
   const n=narrow?58:46,zmax=narrow?.97:.86,depthAt=y=>Math.pow(Math.max(0,(y-yFar)/(yNear-yFar)),1/1.35);
   const phaseAt=y=>y<yFar?(y-yFar)*.9:n*Math.pow(depthAt(y)/zmax,.8);
@@ -118,6 +124,7 @@ export function sandField(L,q=1){
   const phase=new Float32Array(cw*ch).fill(NaN),fresh=new Float32Array(cw*ch),edge=new Float32Array(cw*ch).fill(1);
   const step=1.5,straight=new Float32Array(ch);for(let r=0;r<ch;r++)straight[r]=phaseAt(r/q+yFar);
   for(let cx=0;cx<cw;cx++){
+    if(cx&&cx%24===0)yield;
     const x=cx/q,near=[];
     for(const s of tended){const u=(x-s.x)/s.A,e=Math.exp(-u*u);if(e>=.004)near.push([s,e])}
     if(!near.length){for(let r=0;r<ch;r++)phase[r*cw+cx]=straight[r];continue}
