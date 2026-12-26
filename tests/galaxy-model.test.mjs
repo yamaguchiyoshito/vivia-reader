@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,timeShape}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -187,14 +187,19 @@ test('depth is the age of a page: face-on nothing moves, tilted the old stand ba
   assert.deepEqual([...depth].map(z=>Math.round(z*100)/100),[.5,.5,.5,.5,0,-.5].map(v=>v*span));
   const positions=Float32Array.from(m.frames[2]),flat=project(positions,depth,0,m.width,m.height);
   assert.deepEqual([...flat.place],[...positions]);assert.ok(flat.size.every(v=>v===1));assert.ok(flat.far.every(v=>v===0));
-  const tilted=project(positions,depth,DEPTH.max,m.width,m.height,flat);
+  const tilted=project(positions,depth,DEPTH.soft,m.width,m.height,flat);
   assert.equal(tilted,flat,'The arrays are reused');
   assert.equal(tilted.far[0],1);assert.equal(tilted.far[5],0);assert.equal(tilted.far[4],.5);
   // Two stars at one place, one old and one new: the old one is drawn higher, the new one lower.
   const place=placer(DEPTH.max,200,100),old=place(100,50,10),young=place(100,50,-10);
   assert.ok(old[1]<50&&young[1]>50);assert.ok(old[2]<1&&young[2]>1);assert.equal(old[0],100);
   assert.deepEqual(placer(0,200,100)(30,40,10),[30,40,1]);
-  assert.equal(clampTilt(-5),0);assert.equal(clampTilt(90),DEPTH.max);assert.ok(DEPTH.initial>0&&DEPTH.initial<DEPTH.max);
+  assert.equal(clampTilt(-5),0);assert.equal(clampTilt(90),DEPTH.max);assert.ok(DEPTH.initial>0&&DEPTH.initial<DEPTH.soft&&DEPTH.soft<DEPTH.max&&DEPTH.max<90);
+  // Past the soft limit the far stars are softened no further, and the faint light thins as the disc narrows.
+  assert.equal(project(positions,depth,DEPTH.max,m.width,m.height).far[0],1);
+  assert.equal(crowding(0),1);assert.equal(crowding(DEPTH.soft),1);assert.ok(crowding(DEPTH.max)>0&&crowding(DEPTH.max)<crowding(75)&&crowding(75)<1);
+  // Nearly edge-on the old still stand above the new, and the disc is a thin band.
+  const edge=placer(DEPTH.max,200,100);assert.ok(edge(100,50,10)[1]<edge(100,50,-10)[1]);assert.ok(Math.abs(edge(100,90,0)[1]-50)<Math.abs(placer(DEPTH.soft,200,100)(100,90,0)[1]-50));
 });
 
 test('the shape of time: births, joinings and the light of each day',()=>{
@@ -202,4 +207,48 @@ test('the shape of time: births, joinings and the light of each day',()=>{
   assert.deepEqual(shape.born,[4,1,1]);assert.deepEqual(shape.joined,[0,0,1]);
   // The fullest day is the brightest; a day's light is the logarithm of its births.
   assert.equal(shape.light[0],1);assert.equal(shape.light[1],Math.log2(2)/Math.log2(5));assert.equal(shape.light[2],shape.light[1]);
+});
+
+test('the whole view of a leaning field is fitted as it stands: face-on as before, larger the lower it lies',()=>{
+  const m={width:400,height:400};
+  assert.deepEqual(leanView(m,0,1200,500),fitView(m,1200,500));
+  const flat=leanView(m,0,1200,500),initial=leanView(m,DEPTH.initial,1200,500),soft=leanView(m,DEPTH.soft,1200,500),edge=leanView(m,DEPTH.max,1200,500);
+  assert.ok(flat.scale<initial.scale&&initial.scale<=soft.scale&&soft.scale<=edge.scale);
+  for(const [view,degrees] of [[initial,DEPTH.initial],[soft,DEPTH.soft],[edge,DEPTH.max]]){
+    assert.equal(view.fit,view.scale);
+    // Every point of the field's ellipse, old or new, stays inside the frame with its margin.
+    const place=placer(degrees,m.width,m.height);
+    for(let i=0;i<360;i+=15)for(const z of [-20,20]){
+      const [x,y]=place(200+200*Math.cos(i*Math.PI/180),200+200*Math.sin(i*Math.PI/180),z),sx=x*view.scale+view.x,sy=y*view.scale+view.y;
+      assert.ok(sx>=15.9&&sx<=1184.1&&sy>=15.9&&sy<=484.1,degrees+'° '+i);
+    }
+  }
+});
+
+test('a constellation leans about its observer, with depth the age of a page in the measure of the figure',()=>{
+  const m={width:400,height:400},figure={centre:[120,90],radius:100},depth=Float32Array.from([20,-20,0]);
+  // From the newest page as observer the others stand behind it; the figure is 200 wide and the field 400 high.
+  assert.deepEqual([...constellationDepths(m,depth,figure,1)],[20,0,10]);
+  assert.deepEqual(leanView(m,0,900,500,40,figure),constellationView(figure,900,500,40));
+  const place=placer(DEPTH.soft,m.width,m.height,figure.centre);
+  assert.deepEqual(place(120,90,0).map(v=>Math.round(v*1e6)/1e6),[120,90,1],'The observer stays where it is');
+  assert.ok(place(150,90,10)[1]<90&&place(150,90,-10)[1]>90);
+  const leaning=leanView(m,DEPTH.soft,900,500,40,figure);assert.ok(leaning.scale>=constellationView(figure,900,500,40).scale);
+  for(let i=0;i<360;i+=30)for(const z of [-10,10]){
+    const [x,y]=place(120+100*Math.cos(i*Math.PI/180),90+100*Math.sin(i*Math.PI/180),z),sx=x*leaning.scale+leaning.x,sy=y*leaning.scale+leaning.y;
+    assert.ok(sx>=39.9&&sx<=860.1&&sy>=39.9&&sy<=460.1);
+  }
+});
+
+test('the galaxy opens from inside: wider than the frame, with the whole view one step away',()=>{
+  const m={width:2400,height:2400};
+  for(const [width,height] of [[1296,560],[390,480]])for(const degrees of [0,DEPTH.initial,55]){
+    const open=openView(m,degrees,width,height),whole=leanView(m,degrees,width,height),{left,right}=leanBounds(m,degrees);
+    assert.equal(open.fit,whole.scale);assert.ok(open.scale>=whole.scale*OPEN.least-1e-9||open.scale===1.6);
+    // The disc reaches past both sides of the frame.
+    assert.ok(left*open.scale+open.x<0&&right*open.scale+open.x>width,width+' '+degrees);
+  }
+  // A given point of the field is set in the middle of the frame.
+  const aside=openView(m,DEPTH.initial,1296,560,[900,1300]);
+  assert.ok(Math.abs(900*aside.scale+aside.x-648)<1e-6&&Math.abs(1300*aside.scale+aside.y-280)<1e-6);
 });

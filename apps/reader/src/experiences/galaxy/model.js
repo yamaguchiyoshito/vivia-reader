@@ -189,24 +189,26 @@ export function arrivals(model,sky){
 
 // Depth. Far is past: a page is set behind the field by its age on the last day, so the galaxy
 // has the thickness of its history and a star keeps its depth whatever day is shown. Seen
-// face-on nothing moves; tilting the field shows which neighbours are weeks apart.
-export const DEPTH=Object.freeze({initial:25,max:60,step:15,thickness:.1,camera:2.4});
+// face-on nothing moves; tilting the field shows which neighbours are weeks apart. Past `soft` the
+// field goes on to nearly edge-on (`max`): the disc thins to a band and its thickness is the time.
+export const DEPTH=Object.freeze({initial:55,max:85,soft:60,step:15,thickness:.1,camera:2.4});
 export function depths(model){
   const last=Math.max(1,lastEpoch(model)),span=DEPTH.thickness*model.height;
   return Float32Array.from(model.stars,star=>((last-star.epoch)/last-.5)*span);
 }
 // Where a point of the field at a depth stands when the field is tilted about its middle line;
 // perspective grows with the tilt, so the face-on field is exactly the flat one.
-export function placer(degrees,width,height){
-  const angle=degrees*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle),cx=width/2,cy=height/2,eye=DEPTH.camera*height;
+// 星座 leans about its observer (`pivot`), the galaxy about the middle of the field.
+export function placer(degrees,width,height,pivot){
+  const angle=degrees*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle),cx=pivot?pivot[0]:width/2,cy=pivot?pivot[1]:height/2,eye=DEPTH.camera*height;
   return (x,y,z)=>{
     const away=(y-cy)*sin+z*cos,size=eye/(eye+away*sin);
     return [cx+(x-cx)*size,cy+((y-cy)*cos-z*sin)*size,size];
   };
 }
 // All stars at once: places (as positions), the size each is drawn at, and how far back it is (0 to 1).
-export function project(positions,depth,degrees,width,height,out){
-  const count=positions.length/2,place=placer(degrees,width,height),span=DEPTH.thickness*height,share=degrees/DEPTH.max;
+export function project(positions,depth,degrees,width,height,out,pivot,span=DEPTH.thickness*height){
+  const count=positions.length/2,place=placer(degrees,width,height,pivot),share=Math.min(1,degrees/DEPTH.soft);
   const fresh=!out||out.place.length!==2*count,result=fresh?{place:new Float32Array(2*count),size:new Float32Array(count),far:new Float32Array(count)}:out;
   for(let i=0;i<count;i++){
     const [x,y,size]=place(positions[2*i],positions[2*i+1],depth[i]);
@@ -214,6 +216,9 @@ export function project(positions,depth,degrees,width,height,out){
   }
   return result;
 }
+// Leaning past `soft` packs the same stars into a thinner band, so the faint light (halos, old lines)
+// is thinned by the root of how much the field has narrowed; the dark between is kept.
+export const crowding=degrees=>degrees<=DEPTH.soft?1:Math.sqrt(Math.cos(degrees*Math.PI/180)/Math.cos(DEPTH.soft*Math.PI/180));
 export const clampTilt=degrees=>Math.max(0,Math.min(DEPTH.max,degrees));
 
 // 星座: the same stars seen from one of them. A galaxy is made by its links; a constellation is
@@ -288,6 +293,12 @@ export function constellationFrom(model,sky,observer,frame){
   return {observer,hops,parent,positions,similar,rings:rings.length-1,reach:rings.reduce((sum,ring)=>sum+ring.length,0)-1,
     centre:[cx,cy],radius:ringRadius(similar.length?outer:Math.max(rings.length-1,1))};
 }
+// Depth in 星座 is still the age of a page, measured from the observer and in the measure of the
+// figure: a tenth of its width from the oldest page to the newest, as in the galaxy.
+export function constellationDepths(model,depth,constellation,observer){
+  const measure=2*constellation.radius/Math.max(model.height,1);
+  return Float32Array.from(depth,z=>(z-depth[observer])*measure);
+}
 export function constellationView(constellation,width,height,margin=40){
   const scale=Math.max(.02,Math.min((width-2*margin)/(2*constellation.radius),(height-2*margin)/(2*constellation.radius),1.6));
   return {scale,x:width/2-constellation.centre[0]*scale,y:height/2-constellation.centre[1]*scale,fit:scale};
@@ -314,6 +325,36 @@ export function tween(from,to,progress,out=new Float32Array(to.length)){
 export function fitView(model,width,height,margin=16){
   const scale=Math.max(.02,Math.min((width-2*margin)/Math.max(model.width,1),(height-2*margin)/Math.max(model.height,1),1.6));
   return {scale,x:(width-model.width*scale)/2,y:(height-model.height*scale)/2,fit:scale};
+}
+// The whole view of the leaning field: the ellipse the field holds, at its oldest and newest depth, is
+// fitted as it stands on the screen. A field that leans back is lower, so it is fitted larger and
+// fills a wide frame; face-on this is exactly fitView.
+// A constellation is fitted the same way, as the circle of its outermost ring about its observer.
+export function leanView(model,degrees,width,height,margin=16,figure=null){
+  if(!degrees)return figure?constellationView(figure,width,height,margin):fitView(model,width,height,margin);
+  const {left,right,top,bottom}=leanBounds(model,degrees,figure);
+  const scale=Math.max(.02,Math.min((width-2*margin)/Math.max(right-left,1),(height-2*margin)/Math.max(bottom-top,1),1.6));
+  return {scale,x:width/2-(left+right)/2*scale,y:height/2-(top+bottom)/2*scale,fit:scale};
+}
+// Where the leaning field (or figure) stands, in the units of the field.
+export function leanBounds(model,degrees,figure=null){
+  const place=placer(degrees,model.width,model.height,figure?.centre),half=DEPTH.thickness*(figure?2*figure.radius:model.height)/2;
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(let i=0;i<48;i++){
+    const turn=i*Math.PI/24,px=figure?figure.centre[0]+figure.radius*Math.cos(turn):model.width/2*(1+Math.cos(turn)),py=figure?figure.centre[1]+figure.radius*Math.sin(turn):model.height/2*(1+Math.sin(turn));
+    for(const z of [-half,half]){const [x,y]=place(px,py,z);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+  }
+  return {left,right,top,bottom};
+}
+// The view the galaxy opens in: from inside it. The disc is wider than the frame, so it goes on past both
+// sides, and the view is centred on a point of the leaning field (the middle of the linked pages) rather than
+// on the middle of the field. The whole view stays one press away (`fit` is its scale).
+export const OPEN=Object.freeze({breadth:1.25,least:1.5});
+export function openView(model,degrees,width,height,centre){
+  const whole=leanView(model,degrees,width,height),{left,right,top,bottom}=leanBounds(model,degrees);
+  const scale=Math.min(1.6,Math.max(whole.scale*OPEN.least,OPEN.breadth*width/Math.max(right-left,1)));
+  const [cx,cy]=centre??[(left+right)/2,(top+bottom)/2];
+  return {scale,x:width/2-cx*scale,y:height/2-cy*scale,fit:whole.scale};
 }
 export function zoomView(view,factor,x,y){
   const scale=Math.min(6,Math.max(view.fit/2,.02,view.scale*factor));
