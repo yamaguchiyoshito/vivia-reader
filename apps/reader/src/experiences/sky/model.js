@@ -78,6 +78,30 @@ export function skyNight(now=new Date()){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now.getTime()-12*3600*1000));
 }
 
+// 銀河 holds every page and link of the project. The sky reads one fact from it: how many links
+// lie between two stars the observer has joined. data is data/galaxy.json; stars are named by id.
+export function galaxyDistances(data){
+  const index=new Map(data.stars.map(([id],i)=>[id,i])),near=data.stars.map(()=>[]);
+  for(const [a,b] of data.lines){near[a].push(b);near[b].push(a)}
+  // undefined: a star is not in the galaxy data. null: no way of links joins the two.
+  return (from,to)=>{
+    const start=index.get(from),goal=index.get(to);
+    if(start===undefined||goal===undefined)return undefined;
+    const steps=new Map([[start,0]]),queue=[start];
+    for(const at of queue){
+      if(at===goal)return steps.get(at);
+      for(const next of near[at])if(!steps.has(next)){steps.set(next,steps.get(at)+1);queue.push(next)}
+    }
+    return null;
+  };
+}
+// The distance is said in words, never drawn: positions in the sky stay chance.
+export function galaxyNote(links){
+  if(links===null)return '銀河では、この二つを結ぶリンクの道はありません。';
+  if(!(links>=1))return '';
+  return links===1?'銀河では、この二つは直接リンクでつながっています。':'銀河では、この二つはリンク'+links+'本ぶん離れています。';
+}
+
 const promptDirection={forward:'前者から後者へ',backward:'後者から前者へ',both:'相互'};
 // The words the observer copies to ask another reader. The observer's lines stay provisional
 // and only catalog links are called links, so the distinction survives outside the sky.

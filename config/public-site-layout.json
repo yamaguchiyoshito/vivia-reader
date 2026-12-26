@@ -73,6 +73,7 @@
     "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js",
     "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
     "apps/reader/src/experiences/sky/index.js": "sky.js",
+    "apps/reader/src/experiences/sky/firmament.js": "sky-firmament.js",
     "apps/reader/src/experiences/sky/model.js": "sky-model.js",
     "apps/reader/src/experiences/sky/motion.js": "sky-motion.js",
     "apps/reader/src/experiences/sky/sky.css": "sky.css",
@@ -622,8 +623,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy7-rain1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky11-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy7-rain1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy8-rain1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata3-zukan1-garden1-galaxy8-rain1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -718,8 +719,8 @@
         "publishedSpecifier": "./garden.js?v=garden1"
       },
       {
-        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy7",
-        "publishedSpecifier": "./galaxy.js?v=galaxy7"
+        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy8",
+        "publishedSpecifier": "./galaxy.js?v=galaxy8"
       },
       {
         "sourceSpecifier": "../experiences/galaxy/model.js?v=galaxy7",
@@ -746,8 +747,8 @@
         "publishedSpecifier": "./rail.js?v=vds020-r04e2a-diurnal1-networks1-history2"
       },
       {
-        "sourceSpecifier": "../experiences/sky/index.js?v=sky11",
-        "publishedSpecifier": "./sky.js?v=sky11"
+        "sourceSpecifier": "../experiences/sky/index.js?v=sky13",
+        "publishedSpecifier": "./sky.js?v=sky13"
       },
       {
         "sourceSpecifier": "../experiences/fog/index.js?v=situated2",
@@ -762,8 +763,12 @@
     ],
     "apps/reader/src/experiences/sky/index.js": [
       {
-        "sourceSpecifier": "./model.js?v=sky5",
-        "publishedSpecifier": "./sky-model.js?v=sky5"
+        "sourceSpecifier": "./firmament.js?v=sky13",
+        "publishedSpecifier": "./sky-firmament.js?v=sky13"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=sky6",
+        "publishedSpecifier": "./sky-model.js?v=sky6"
       },
       {
         "sourceSpecifier": "./motion.js?v=sky8",
