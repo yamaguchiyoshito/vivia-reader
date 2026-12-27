@@ -1,13 +1,14 @@
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/articles.js?v=r04c1';
 
 import { readerData } from '../data/resources.js?v=r04c3';
+import { createSeamHistory } from '../data/seams.js?v=seams1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy9-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy9-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams1';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
 const panels = new Map();
-const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage};
+const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage,seamHistory:createSeamHistory()};
 
 const root=document.documentElement;
 const preferenceKey='vivia-reader:environment';
@@ -263,6 +264,8 @@ window.addEventListener('pagehide',event=>{
 
 // The discovery view can start from the article most recently read in this tab.
 window.addEventListener(passageChange, event => {
+  const opened=savedPassage(event.detail);
+  if(opened)context.seamHistory.append(event.detail,opened.text);
   try { sessionStorage.setItem('vivia-reader:last-article', JSON.stringify({id:event.detail})); } catch {}
 });
 document.addEventListener('click', event => {
