@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {validRecordBook,writingParts} from '../apps/reader/src/data/record-book.js';
 import {chooseWords,buildWordWrites,validWordWrites,writingModel,weekly,trends,layout,front,coverOf,pick,yOf,freshness,dayLabel,WORD_COUNT} from '../apps/reader/src/experiences/traces/model.js';
 
 const t=s=>Date.parse(s+'T12:00:00+09:00')/1000;
@@ -63,14 +64,14 @@ test('every write keeps its place; a later day only writes further and covers wh
   assert.equal(pick(place,model.total,place.x[last],yOf(place,last)),last);
   assert.equal(pick(place,0,10,10),-1);
 });
-test('the stored index is valid, lies on the shelf and writes the stored number of words',()=>{
-  const data=JSON.parse(readFileSync(new URL('../data/word-writes.json',import.meta.url),'utf8'));
-  const books=JSON.parse(readFileSync(new URL('../data/shelf.json',import.meta.url),'utf8'));
-  assert.equal(validWordWrites(data),true);assert.equal(data.words.length,WORD_COUNT);
-  for(const word of data.words)assert.match(word,/^\p{Script=Han}{2}$/u);
-  const model=writingModel(data,books);
+test('the stored record book alone gives the writing: its words, its pages and their days',()=>{
+  const book=JSON.parse(readFileSync(new URL('../data/record-book.json',import.meta.url),'utf8'));
+  assert.equal(validRecordBook(book),true);assert.equal(book.words.length,WORD_COUNT);
+  for(const word of book.words)assert.match(word,/^\p{Script=Han}{2}$/u);
+  const {writes,shelf}=writingParts(book),model=writingModel(writes,shelf);
+  assert.equal(validWordWrites(writes),true);
   assert.ok(model.total>5000);assert.ok(model.pages.length>300);
-  assert.ok(model.pages.length>=data.pages.length*.95,'most indexed pages are still on the shelf');
+  assert.equal(model.pages.length,writes.pages.length,'every page that writes a word is in the book itself');
 });
 
 test('colour families: one for the whole surface, or the next one with every pass',async()=>{

@@ -2,8 +2,9 @@
 // were written, in the order the pages were made. The writing runs in rows to the foot of the
 // surface and begins again at the top, over what is there. Pure: no DOM.
 //
-// The stored index (data/word-writes.json, built by scripts/build-word-writes.mjs) keeps, for each
-// page, only which of the chosen words it writes and in what order: never a sentence or a body.
+// The order of the words comes from the record book (data/record-book.json, ../../data/record-book.js),
+// which keeps, for each page, only which of the chosen words it writes and in what order: never a
+// sentence or a body.
 export const WORD_COUNT=16,DAY=86400;
 const HAN='一-龥々';
 const alone=new RegExp('(?<!['+HAN+'])['+HAN+']{2}(?!['+HAN+'])','gu');
