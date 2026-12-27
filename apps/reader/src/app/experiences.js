@@ -18,11 +18,12 @@ function composed(id,names,importModel,compose){
     .then(([module,...data])=>compose(module,...data))));
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
-// 痕 uses current stored titles and excerpts. Candidate lists are optional, never evidence.
-const traces=plan(['shelf','catalog','named-words','unnamed-words'],async(ctx,signal)=>{
-  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
-  const [shelf,catalog,named,unnamed]=await Promise.all([ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('named-words'),optional('unnamed-words')]);
-  return {shelf,catalog,named,unnamed};
+// 覆字 (#traces): the words written most, once for every time they were written, in the order the
+// pages were made. The order is a stored index built by scripts/build-word-writes.mjs; titles and
+// days come from the shelf, and the catalogue says which pages open in 試読.
+const traces=plan(['word-writes','shelf','catalog'],async(ctx,signal)=>{
+  const [writes,shelf,catalog]=await Promise.all(['word-writes','shelf','catalog'].map(name=>ctx.snapshot(name,signal)));
+  return {writes,shelf,catalog};
 });
 
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
@@ -189,8 +190,6 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('branches','冬梢','day','nature',()=>import('../experiences/branches/index.js?v=branches1-full1-name1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
-  experience('traces','痕','shared','nature',()=>import('../experiences/traces/index.js?v=traces2'),traces,
-    (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('ripple','波紋','night','nature',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 水底 falls into one article: its sentences gather in the water, are read, and rise into the light.
@@ -254,6 +253,9 @@ export const EXPERIENCES=freeze([
   // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
   experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  // 痕跡: what was written again and again. Not shown until the pack is added.
+  experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces3'),traces,
+    (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
@@ -269,7 +271,8 @@ const pack=(id,label,question,included,day,night,covers)=>freeze({id,label,quest
 export const PACKS=freeze([
   pack('nature','自然','何が育ったか',true,'strata','rain',['strata','dive','galaxy','shoreline']),
   pack('city','都市','どこへ行けるか',true,'map','town',['rail','map','garden','town']),
-  pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers'])
+  pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers']),
+  pack('traces','痕跡','何をくり返し書いてきたか',false,'traces','traces',['traces'])
 ]);
 const packById=new Map(PACKS.map(entry=>[entry.id,entry]));
 export const DEFAULT_PACK=PACKS[0].id;

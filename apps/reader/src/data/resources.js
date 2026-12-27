@@ -79,6 +79,7 @@ const snapshots=Object.freeze({
   strata:{check:x=>object(x)&&x.schemaVersion===1&&object(x.facts)},
   galaxy:{check:x=>object(x)&&x.schemaVersion===1&&[x.days,x.stars,x.lines,x.frames].every(Array.isArray)},
   'unnamed-words':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)},
+  'word-writes':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)&&Array.isArray(x.pages)},
   'ship-plates':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.ships)},
   'named-words':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)},
   'branch-shapes':{check:x=>object(x)&&x.version===2&&[x.grove,x.sky].every(shape=>object(shape)&&typeof shape.nodes==='string'&&Array.isArray(shape.roots)&&Array.isArray(shape.bases))},
