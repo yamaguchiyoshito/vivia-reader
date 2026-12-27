@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing5';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing6';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing5';
+import {renderTown} from './render.js?v=offing6';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -108,7 +108,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   ]:[
     ['島','地図の '+mapCount+' つの島が、空に浮いています。島ごとに、その島で最後にページを書いてからの時間だけ遠くにあります。書くと近づき、書かないと小さく霞んで遠ざかります。'+FAR_HOURS/24+'日でいちばん霞み、その先も日がたつほど遠くなります。ほぼ同じ時刻に書いた島は、前後にずらして置いています（ずれの大きさは景色です）。'],
     ['小島','地図の島に入っていないページを、書いた日ごとに載せた岩です。'],
-    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置と、島の浮く高さは景色です。'],
+    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置と、島の浮く高さと、ゆっくりした上下は景色です。'],
     ['浮き石','隣りあう二つの島が同じページを持つとき、そのあいだに浮く小さな岩です。同じページが多いほど増えます（七つまで）。同じページで近づく島は、連なって動きます。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。外階段は、リンクでつながる二つのページのあいだに掛かります。'],
     ['寄る','横に引くと見回せます。島を押すと、その島へ寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。空を押すと離れます。'],
@@ -321,10 +321,16 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
       // The islands hang over a plane seen from a little above: one twice as far is half the size and half as far below the horizon, so depth is read in the air, not along a line.
       // How high an island hangs is scenery: each has its own height, less the farther it is, and it comes level with the reader as the reader comes to it.
-      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a)+(single?0:H*.08-(rec.own-.3)*H*.42/(1+1.5*d)*(1-rec.a)),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
+      const ground=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a)+(single?0:H*.08-(rec.own-.3)*H*.42/(1+1.5*d)*(1-rec.a)),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
+      // Afloat: each island rises and sinks on its own slow time (two periods that never meet,
+      // 12 to 30 s), a light one more than a heavy one, and it is carried a little higher while
+      // it travels. Scenery; nothing is said by it.
+      const air=H*.024/(1+1.5*d)*(1-.55*rec.a)/(.7+.5*rec.mass);
+      const afloat=single?0:air*(.65*Math.sin(clock*(.3+.2*rec.own)+rec.own*17)+.35*Math.sin(clock*(.21+.09*((rec.own*11)%1))+rec.own*53))-air*1.5*(rec.rise||0);
+      const foot=ground+afloat;
       rec.place={cx:x+w/2,foot,per,d};
       if(x>W||x+w<0)continue;
-      const top=foot-h+(rec.heave+.0045*Math.sin(clock*(.5+.25*rec.own)+rec.own*17)*(1-rec.a))*h;
+      const top=foot-h+rec.heave*h;
       tint(rec,src,w,h);
       spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d});
     }
@@ -379,6 +385,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
           // It draws back a little as the pull comes on, as a boat does when the line tightens.
           if(!t.kicked){t.kicked=true;rec.v-=Math.sign(t.to-t.from)*.09*Math.min(1,t.way)*t.omega}
           push=(t.to-rec.shown)*t.omega*t.omega*smooth(clamp(e/t.rise,0,1))-2*t.zeta*t.omega*rec.v-1.6*rec.v*Math.abs(rec.v);
+          // Nothing afloat hurries: past its pace on the stage (a far island covers more depth for the same pace) the air holds it back hard.
+          {const pace=.06*(1+2.6*rec.shown),over=Math.abs(rec.v)-pace;if(over>0)push-=Math.sign(rec.v)*over*9}
           rec.v+=push*dt;rec.shown=clamp(rec.shown+rec.v*dt,0,OFF+.2);
           const made=clamp(1-Math.abs(t.to-rec.shown)/Math.max(t.way,1e-3),0,1);
           rec.swing+=(t.bend*Math.sin(Math.PI*made)-rec.swing)*Math.min(1,dt*2.5);
@@ -388,10 +396,11 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       }
       // It leans into the way it is pushed and rides up as it is checked; both die away by themselves.
       const lift=clamp(-push*.03,-.02,.02),lean=clamp(rec.pv*.5+push*.012*(rec.own<.5?-1:1),-.022,.022);
+      rec.rise=(rec.rise||0)+(smooth(clamp(Math.abs(rec.v)/(.05*(1+2.6*rec.shown)),0,1))-(rec.rise||0))*Math.min(1,dt*.7);if(rec.rise<1e-3&&!rec.tween)rec.rise=0;
       rec.heave+=(lift-rec.heave)*Math.min(1,dt*3);rec.roll+=(lean-rec.roll)*Math.min(1,dt*2.2);
       if(Math.abs(rec.heave)<2e-4&&!rec.tween)rec.heave=0;if(Math.abs(rec.roll)<2e-4&&!rec.tween)rec.roll=0;
-      if(!rec.there){rec.pv=0;rec.heave=rec.roll=0}
-      if(rec.heave||rec.roll)busy=true;
+      if(!rec.there){rec.pv=0;rec.heave=rec.roll=0;rec.rise=0}
+      if(rec.heave||rec.roll||rec.rise)busy=true;
       if(rec.state)rec.there=1;else if(!rec.tween)rec.there=0;
       if(rec.stagger!==rec.staggerTo){rec.stagger+=(rec.staggerTo-rec.stagger)*Math.min(1,dt*1.6);if(Math.abs(rec.staggerTo-rec.stagger)<.002)rec.stagger=rec.staggerTo;else busy=true}
       for(const pic of [rec.pic,rec.hi]){
@@ -444,7 +453,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   // Reduced motion, or a view that is not shown: everything is where it stops and the cloud is still.
   function still(){
-    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo}
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;rec.rise=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo}
     if(sailSpan){look=lookTo;sailSpan=0}
     work(true);apart(0);settled=built;
   }

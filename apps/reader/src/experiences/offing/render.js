@@ -2,7 +2,7 @@
 // (DESIGN.md, 沖). Light and shadow are worked out, not drawn: a depth buffer from the viewer,
 // a second one from the sun for the cast shadows, and the depth around a point for the dark
 // of corners. No line is drawn. Pure: it returns pixels and touches no document.
-import {CAMERA} from './model.js?v=offing5';
+import {CAMERA} from './model.js?v=offing6';
 
 const norm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
