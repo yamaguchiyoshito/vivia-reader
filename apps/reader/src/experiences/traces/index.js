@@ -1,11 +1,11 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces8';
-import {drawWriting,drawBand,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces8';
+import {writingModel,layout,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces9';
+import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces9';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces8';
+import {STYLE} from './style.js?v=traces9';
 
-const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,PLAY_FPS=12,STEP_MS=700;
+const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,STEP_MS=700,SUB=200,SETTLE_MS=220,STRIPS_UNTIL=1.3;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const doc=panel.ownerDocument,view=doc.defaultView,model=writingModel(writes,shelf,catalog??[]);
  const el=(tag,cls='',text='')=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
@@ -18,15 +18,18 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const $=q=>scene.querySelector(q),stage=$('.traces-stage'),canvas=$('.traces-stage canvas'),sheet=$('.traces-sheet'),list=$('.traces-list'),time=$('.traces-band input'),band=$('.traces-band canvas');
  const stored=()=>{try{return view.localStorage.getItem(TONE_KEY)}catch{return null}};
  // `at` is a count of writes between two days, set while the writing is played and kept when it is halted.
- const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false};
+ const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false,moving:false};
  const frames=frameScheduler.client('traces',signal,()=>!!active&&!active.aborted);
- let active=null,place=null,trend=trends(model),frame=0,observer=null;
- time.max=String(Math.max(0,model.days-1));time.value=String(state.day);time.disabled=model.days<2;
+ let active=null,place=null,trend=trends(model),frame=0,observer=null,settle=0;
+ const strips=createStrips(doc);
+ // The band counts SUB steps to a day, so that the writing can stand between two days.
+ const pos=()=>state.at==null?state.day+1:posOf(model,state.at),showTime=()=>{time.value=String(Math.round(pos()*SUB))};
+ time.max=String(model.days*SUB);time.dataset.days=String(model.days);showTime();time.disabled=model.days<2;
  $('[data-first]').textContent=dayLabel(model.first).slice(5).replace('-','/');
  $('[data-last]').textContent=dayLabel(model.first+model.days-1).slice(5).replace('-','/');
  // The tone kept from another time of day may not be offered now; 重ね stands in for it.
  const tone=()=>tonesFor(appearance()).some(([id])=>id===state.tone)?state.tone:'layers';
- const count=()=>state.at==null?model.ends[state.day]??0:Math.round(state.at);
+ const exact=()=>state.at==null?model.ends[state.day]??0:state.at,count=()=>Math.round(exact());
  const dayOf=n=>{let d=0;while(d<model.days-1&&model.ends[d]<n)d++;return d};
  const appearance=()=>doc.documentElement.dataset.appearance==='dark'?'dark':'light';
  const font=()=>view.getComputedStyle(scene).getPropertyValue('--vv-serif').trim()||'"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
@@ -50,19 +53,33 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  function draw(){
   if(!active||active.aborted||!measure())return;
   // While it is played the surface is drawn at one pixel per CSS pixel: the frames matter more than the edges.
-  const ratio=state.playing?1:Math.min(2,view.devicePixelRatio||1),look=appearance();
+  const moving=state.playing||state.moving,ratio=moving?1:Math.min(2,view.devicePixelRatio||1),look=appearance();
   if(canvas.width!==Math.round(place.width*ratio)||canvas.height!==Math.round(place.height*ratio)){canvas.width=Math.round(place.width*ratio);canvas.height=Math.round(place.height*ratio)}
   stage.style.setProperty('--traces-ground',PALETTE[look].ground);
   clampView();
   const started=view.performance.now();
-  drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,tone:tone(),quick:state.playing,document:doc});
+  // Moving, seen whole, it is laid from rows drawn once; near, or with one word picked out, mark by mark.
+  const laid=moving&&state.only<0&&state.zoom<=STRIPS_UNTIL;
+  if(laid)strips.draw(canvas.getContext('2d'),model,place,exact(),trend,{view:state,appearance:look,font:font(),tone:tone()});
+  else drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,tone:tone(),quick:moving,document:doc});
+  canvas.dataset.laid=String(laid);
   const width=band.clientWidth,height=band.clientHeight;
-  if(width>0){band.width=Math.round(width*ratio);band.height=Math.round(height*ratio);drawBand(band.getContext('2d'),model,state.day,width,height,ratio,look)}
+  if(width>0){band.width=Math.round(width*ratio);band.height=Math.round(height*ratio);drawBand(band.getContext('2d'),model,pos(),width,height,ratio,look)}
   summary();
   // Whole or not at all: the surface appears once, when the first drawing is done.
   canvas.dataset.ready='true';canvas.dataset.writes=String(count());canvas.dataset.tone=tone();canvas.dataset.drawMs=(view.performance.now()-started).toFixed(1);
  }
- function schedule(){if(!frame)frame=frames.request(()=>{frame=0;draw()})}
+ function schedule(){if(!frame)frame=frames.request(()=>{frame=0;draw();if(!state.playing&&!state.moving)warm()})}
+ // Standing still, the rows a moving frame here would need are made ready a little at a time, so
+ // that playing and dragging start without a held frame.
+ let warming=0;
+ function warm(){
+  if(warming||!place||!active||state.only>=0||state.zoom>STRIPS_UNTIL||model.days<2)return;
+  warming=frames.request(()=>{
+   warming=0;if(!active||active.aborted||state.playing||state.moving||!place)return;
+   if(!strips.warm(model,place,exact(),trend,{view:state,appearance:appearance(),font:font(),tone:tone()}))warm();
+  });
+ }
  function link(page){
   const a=el('a'),reviewed=model.reviewed.has(page.id);
   if(reviewed){a.href='#shidoku/'+page.id;a.textContent=page.title}
@@ -160,47 +177,62 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  };
  // Playing: the writing goes on one write after another, so that the front is seen to cover what
  // is under it. With reduced motion it goes one whole day at a time.
- let playFrame=0,playTimer=0,playLast=0,playDrawn=0;
+ let playFrame=0,playTimer=0,playLast=0;
  const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function showPlay(){playButton.setAttribute('aria-pressed',String(state.playing));playButton.setAttribute('aria-label',state.playing?'止める':'再生');playButton.title=state.playing?'止める':'再生'}
  function follow(){
   const day=dayOf(count());
-  if(day!==state.day){state.day=day;trend=trends(model,day);time.value=String(day);if(!list.hidden)fillList()}
+  if(day!==state.day){state.day=day;trend=trends(model,day);if(!list.hidden)fillList()}
+  showTime();
  }
  function halt(){
   state.playing=false;if(playFrame){frames.cancel(playFrame);playFrame=0}if(playTimer){view.clearTimeout(playTimer);playTimer=0}
-  if(state.at!=null&&state.at>=model.total)state.at=null;
+  if(state.at!=null&&state.at>=model.total){state.at=null;state.day=Math.max(0,model.days-1)}
   showPlay();schedule();
  }
  function tick(){
   playFrame=0;if(!state.playing||!active||active.aborted)return;
   const now=view.performance.now(),passed=Math.min(.25,(now-playLast)/1000);playLast=now;
   state.at=Math.min(model.total,state.at+model.total/PLAY_SECONDS*passed);follow();
-  if(now-playDrawn>=1000/PLAY_FPS||state.at>=model.total){playDrawn=now;draw()}
-  if(state.at>=model.total){state.day=Math.max(0,model.days-1);time.value=String(state.day);halt();schedule();return}
+  draw();
+  if(state.at>=model.total){state.day=Math.max(0,model.days-1);halt();showTime();schedule();return}
   playFrame=frames.request(tick);
  }
  function step(){
   playTimer=0;if(!state.playing)return;
   if(state.day>=model.days-1){halt();return}
-  state.day++;trend=trends(model,state.day);time.value=String(state.day);if(!list.hidden)fillList();schedule();
+  state.day++;trend=trends(model,state.day);showTime();if(!list.hidden)fillList();schedule();
   playTimer=view.setTimeout(step,STEP_MS);
  }
  function play(){
   if(state.playing){halt();return}
   if(model.days<2||!active)return;
   showWrite(-1);state.playing=true;showPlay();
-  if(reduced()){state.at=null;if(state.day>=model.days-1){state.day=0;trend=trends(model,0);time.value='0';schedule()}playTimer=view.setTimeout(step,STEP_MS);return}
+  if(reduced()){state.at=null;if(state.day>=model.days-1)state.day=0;trend=trends(model,state.day);showTime();schedule();playTimer=view.setTimeout(step,STEP_MS);return}
   // From the end it starts again at the first write; from elsewhere it goes on from where it stands.
   if(count()>=model.total)state.at=0;else if(state.at==null)state.at=count();
-  follow();playLast=playDrawn=view.performance.now();playFrame=frames.request(tick);
+  follow();playLast=view.performance.now();playFrame=frames.request(tick);
  }
  playButton.onclick=play;playButton.disabled=model.days<2;
+ // Dragged, the band moves the writing the same way playing does: between two days it stands part
+ // of the way through the later one. Let go, it is drawn sharp where it stands. With reduced motion
+ // it goes by whole days.
+ function rest(){settle=0;if(state.moving){state.moving=false;schedule()}}
  time.addEventListener('input',()=>{
   if(state.playing)halt();
-  state.at=null;state.day=Number(time.value);trend=trends(model,state.day);
+  let at=Number(time.value)/SUB;
+  if(reduced()){at=Math.max(1,Math.round(at));time.value=String(at*SUB)}
+  if(Number.isInteger(at)&&at>=1){state.at=null;state.day=at-1}
+  else{state.at=countAt(model,at);state.day=dayOf(count());state.moving=true;if(settle)view.clearTimeout(settle);settle=view.setTimeout(rest,SETTLE_MS)}
+  trend=trends(model,state.day);
   if(state.chosen>=count())showWrite(-1);else if(state.chosen>=0)showWrite(state.chosen);
   if(!list.hidden)fillList();schedule();
+ });
+ // The keys go by whole days, as before.
+ time.addEventListener('keydown',e=>{
+  const by={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-7,PageUp:7}[e.key],to=e.key==='Home'?1:e.key==='End'?model.days:by?Math.max(1,Math.min(model.days,(by<0?Math.ceil(pos()):Math.floor(pos()))+by)):0;
+  if(!to)return;
+  e.preventDefault();time.value=String(to*SUB);time.dispatchEvent(new view.Event('input',{bubbles:true}));
  });
  showTone();showPlay();
  attachFullscreen({scene,head:$('.traces-head'),root,signal,lifecycle,label:NAME,sheet:false,onChange:schedule});
@@ -208,7 +240,7 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  lifecycle.onActivate(activeSignal=>{
   active=activeSignal;observer=new view.ResizeObserver(schedule);observer.observe(stage);
   const look=new view.MutationObserver(()=>{showTone();schedule()});look.observe(doc.documentElement,{attributes:true,attributeFilter:['data-appearance']});
-  activeSignal.addEventListener('abort',()=>{halt();observer?.disconnect();observer=null;look.disconnect();frames.cancelAll();frame=0;active=null},{once:true});
+  activeSignal.addEventListener('abort',()=>{halt();if(settle){view.clearTimeout(settle);settle=0}state.moving=false;warming=0;strips.clear();observer?.disconnect();observer=null;look.disconnect();frames.cancelAll();frame=0;active=null},{once:true});
   schedule();
  });
 }
