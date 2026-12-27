@@ -1,21 +1,29 @@
-// 全字: the sound. A strike is a round note that rises in 30 ms and is gone in a second and a
-// half. When strikes run together each is softer and one held tone swells instead: fluctuation
+// 全字: the sound. A strike is a soft note that swells in a tenth of a second and is gone within a
+// second. When strikes run together each is softer and one held tone swells instead: fluctuation
 // between 15 and 300 times a second is heard as roughness, so the border where beats turn into a
 // tone is stepped over, not played. Nothing sounds before the reader presses play.
 //
 // What keeps it easy on the ear, each with its reason:
-// - A note is a struck bar, not a pipe: its second partial is two octaves up (4×) and gone in a
-//   tenth of a second, so the stroke is heard and the tail is one pure tone.
+// - A note is not a bell (ymgc on 2026-12-28: 「ベル感をやめたい」). A bell is a sudden onset, a
+//   partial far above the tone, and one pure tone ringing long after. So the note swells (RISE),
+//   its partials are the plain harmonics 2× and 3×, low and shorter than the tone, its tone is two
+//   voices a few cents apart so that it is not one pure line, and it falls about as fast as it
+//   is felt to have come, not three times as long.
+// - ymgc then: 「rei harakami的な」. Taken as a way of making, not as any piece: a round note that
+//   slides up into its pitch (GLIDE: cents below, and how fast it arrives), and an echo that
+//   answers from the other side and then from this one, darker each time (ECHO: seconds between,
+//   how much comes back, how much is sent). The echo is the room, not the record: only the first
+//   sound of a note is a page.
 // - Notes that sound together are never a quarter of a critical band apart (see `pitches`).
 // - The held tone is two voices a few cents apart: it breathes a few times a minute, far below
 //   the rate that is heard as rough.
 // - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
 //   is cut off: gains glide, and leaving the tab fades before the context is closed.
 // A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
-export const VOICES=24,RISE=.03,STRIKE=1,PARTIALS=[[1,1,.5],[4,.14,.085]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4;
+export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
 export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
-  let ctx=null,bus=null,held=null,on=true,voices=0,master=null;
+  let ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null;
   function build(){
     ctx=context??new Context();
     master=ctx.createGain();master.gain.value=on?.5:0;
@@ -32,6 +40,12 @@ export function createSound(view,{context=null}={}){
     }
     const echo=ctx.createConvolver(),wet=ctx.createGain(),late=ctx.createDelay(.1);echo.buffer=room;wet.gain.value=.45;late.delayTime.value=.02;
     bus.connect(soft);bus.connect(late);late.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(level);level.connect(master);master.connect(ctx.destination);
+    // The echo: left, then right, then left, each pass through a low-pass.
+    if(ctx.createStereoPanner){
+      const send=ctx.createGain(),dull=ctx.createBiquadFilter();send.gain.value=ECHO[2];dull.type='lowpass';dull.frequency.value=1800;
+      const sides=[-1,1].map(side=>{const wait=ctx.createDelay(1),back=ctx.createGain(),place=ctx.createStereoPanner();wait.delayTime.value=ECHO[0];back.gain.value=ECHO[1];place.pan.value=side*.7;wait.connect(place);place.connect(soft);wait.connect(back);return {wait,back}});
+      strikes=ctx.createGain();strikes.connect(send);send.connect(dull);dull.connect(sides[0].wait);sides[0].back.connect(sides[1].wait);sides[1].back.connect(sides[0].wait);
+    }
     held=ctx.createGain();held.gain.value=0;held.connect(bus);
     HELD.forEach(([pitch,part])=>{
       for(const side of [-1,1]){
@@ -54,13 +68,14 @@ export function createSound(view,{context=null}={}){
     strike(pitch,pan,level,at=null){
       if(!ctx||!on||(at==null&&ctx.state!=='running')||level<.03||voices>=VOICES)return false;
       const t=at??ctx.currentTime,place=ctx.createStereoPanner?.();
-      const out=place??ctx.createGain();if(place)place.pan.value=Math.max(-1,Math.min(1,pan*2-1))*.8;out.connect(bus);
+      const out=place??ctx.createGain();if(place)place.pan.value=Math.max(-1,Math.min(1,pan*2-1))*.8;out.connect(bus);if(strikes)out.connect(strikes);
       let last=null;
-      for(const [times,part,fall] of PARTIALS){
-        // The stroke's high partial is left off where it would only be hiss.
+      for(const [times,part,fall,side] of PARTIALS){
+        // A harmonic is left off where it would only be hiss.
         if(pitch*times>3000)continue;
-        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch*times;
-        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level*part*STRIKE,t+(times>1?.004:RISE));gain.gain.setTargetAtTime(0,t+(times>1?.004:RISE),fall);
+        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch*times;tone.detune.setValueAtTime(side*SPREAD-GLIDE[0],t);tone.detune.setTargetAtTime(side*SPREAD,t,GLIDE[1]);
+        // Swelling: three steps toward the peak in RISE, with no corner at the start or the top.
+        gain.gain.setValueAtTime(0,t);gain.gain.setTargetAtTime(level*part*STRIKE,t,RISE/3);gain.gain.setTargetAtTime(0,t+RISE,fall);
         tone.connect(gain);gain.connect(out);tone.start(t);tone.stop(t+fall*7+RISE);last??=tone;
       }
       voices++;last.onended=()=>{voices--;out.disconnect()};
@@ -69,7 +84,7 @@ export function createSound(view,{context=null}={}){
     hold(level,at=null){if(ctx&&held)held.gain.setTargetAtTime(level,at??ctx.currentTime,.4)},
     close(){
       if(!ctx)return;
-      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;voices=0;
+      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;voices=0;
       if(context)return;
       // Faded, then closed: a context closed while it sounds ends in a click.
       try{gain.gain.setTargetAtTime(0,old.currentTime,.015)}catch{}
