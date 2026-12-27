@@ -219,6 +219,22 @@
         "scripts/build-record-book.mjs",
         "tests/record-book.test.mjs"
       ]
+    },
+    {
+      "id": "READER-ZENJI",
+      "path": "docs/architecture/zenji.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN",
+        "READER-RECORD-BOOK"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/zenji/",
+        "scripts/smoke-zenji.mjs",
+        "tests/zenji-model.test.mjs"
+      ]
     }
   ]
 }

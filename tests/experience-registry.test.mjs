@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
-const expected=['shidoku','discovery','strata','rain','branches','ripple','dive','shoreline','sky','galaxy','fog','rail','map','zukan','shoka','trail','islands','seams','garden','town','corner','section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform','traces','observe'];
+const expected=['shidoku','discovery','strata','rain','branches','ripple','dive','shoreline','sky','galaxy','fog','rail','map','zukan','shoka','trail','islands','seams','garden','town','corner','section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform','traces','zenji','observe'];
 const get=id=>EXPERIENCES.find(e=>e.id===id);
 test('registry owns exact public routes, labels, aliases, retry policy and generated static markup',()=>{
   assert.deepEqual(EXPERIENCES.map(e=>e.id),expected);
@@ -133,7 +133,7 @@ test('packs partition the screens, each with a face by day and by night',async()
   assert.deepEqual(packScreens('otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform']);
   assert.deepEqual(packScreens(TOOL_PACK).map(e=>e.id),['shidoku','discovery','observe']);
   assert.equal(PACKS.reduce((n,p)=>n+packScreens(p.id).length,0)+packScreens(TOOL_PACK).length,EXPERIENCES.length);
-  assert.deepEqual(packCounts('nature'),{day:3,night:7});assert.deepEqual(packCounts('traces'),{day:1,night:1});assert.deepEqual(packScreens('traces').map(e=>e.id),['traces']);assert.deepEqual(packCounts('city'),{day:8,night:3});assert.deepEqual(packCounts('otherworld'),{day:7,night:3});
+  assert.deepEqual(packCounts('nature'),{day:3,night:7});assert.deepEqual(packCounts('traces'),{day:2,night:2});assert.deepEqual(packScreens('traces').map(e=>e.id),['traces','zenji']);assert.deepEqual(packCounts('city'),{day:8,night:3});assert.deepEqual(packCounts('otherworld'),{day:7,night:3});
   for(const p of PACKS){
     for(const mode of ['day','night']){
       const entry=get(p.defaults[mode]);

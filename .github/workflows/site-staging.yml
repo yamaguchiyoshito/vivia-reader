@@ -188,6 +188,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
           TRACES_SCREENSHOTS="$RUNNER_TEMP/traces-screenshots" node scripts/smoke-traces.mjs "$RUNNER_TEMP/after-site"
+          node scripts/smoke-zenji.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-ripple.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-world.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-reader-routes.mjs "$RUNNER_TEMP/after-site"
