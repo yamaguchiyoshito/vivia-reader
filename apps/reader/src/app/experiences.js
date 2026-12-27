@@ -182,7 +182,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('branches','冬梢','day','nature',()=>import('../experiences/branches/index.js?v=branches1-full1-name1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
-  experience('traces','痕','shared','nature',()=>import('../experiences/traces/index.js?v=traces1'),traces,
+  experience('traces','痕','shared','nature',()=>import('../experiences/traces/index.js?v=traces2'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('ripple','波紋','night','nature',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),

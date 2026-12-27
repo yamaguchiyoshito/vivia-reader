@@ -6,7 +6,7 @@ export const STYLE=`
 .traces-head p{margin:0;flex:1;font-size:12px;line-height:1.5;color:var(--vv-subtle);font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit;min-height:44px}
 button{background:transparent;border:1px solid var(--vv-rule,#b8c2b7);border-radius:22px;padding:6px 12px;cursor:pointer}
-button[aria-pressed=true],button[aria-current=true]{background:var(--vv-active,#dce4d4);color:var(--vv-ink,#263d30);border-color:var(--vv-accent,#476b60);font-weight:600}
+button[aria-pressed=true],button[aria-current=true]{background:var(--vv-action,#354c3d);color:var(--vv-on-active,#fff);border-color:var(--vv-accent,#476b60);font-weight:600}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--vv-focus,#49755e);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .traces-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:default}
 .traces a{color:var(--vv-ink);text-decoration:underline}
 .traces-list ul{list-style:none;padding:0;max-height:300px;overflow:auto;margin:8px 0}
 .traces-list li button{width:100%;text-align:left;display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--vv-rule);border-radius:0;justify-content:space-between}
-.traces-list li button span{overflow-wrap:anywhere}.traces-list small{flex-shrink:0}
+.traces-list li button span{overflow-wrap:anywhere}.traces-list small{flex-shrink:0}.traces-list button[aria-current=true] small{color:var(--vv-on-active,#fff)}
 .traces-status,.traces details{font-size:12px;color:var(--vv-subtle);line-height:1.7}.traces details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .traces.big{width:100%;padding:12px max(12px,env(safe-area-inset-left)) 24px;overflow:auto;height:100dvh;max-width:none;background:var(--vv-paper)}
 .traces.big .traces-art{max-width:1200px;margin:auto}
