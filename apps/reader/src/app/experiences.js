@@ -18,6 +18,13 @@ function composed(id,names,importModel,compose){
     .then(([module,...data])=>compose(module,...data))));
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
+// 痕 uses current stored titles and excerpts. Candidate lists are optional, never evidence.
+const traces=plan(['shelf','catalog','named-words','unnamed-words'],async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [shelf,catalog,named,unnamed]=await Promise.all([ctx.snapshot('shelf',signal),ctx.snapshot('catalog',signal),optional('named-words'),optional('unnamed-words')]);
+  return {shelf,catalog,named,unnamed};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -169,6 +176,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
   experience('branches','冬梢','day','nature',()=>import('../experiences/branches/index.js?v=branches1-full1-name1'),branches,
     (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
+  experience('traces','痕','shared','nature',()=>import('../experiences/traces/index.js?v=traces1'),traces,
+    (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('ripple','波紋','night','nature',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 水底 falls into one article: its sentences gather in the water, are read, and rise into the light.
