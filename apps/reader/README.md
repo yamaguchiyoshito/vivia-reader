@@ -16,6 +16,7 @@ All twelve active Reader experiences now have their own source directories under
 | wandering | wandering.js |
 | shoreline | shoreline.js |
 | ripple | ripple.js |
+| traces | traces.js |
 
 Source imports resolve against the source tree. `config/public-site-layout.json` retains existing flat public module URLs and explicitly declares transitional import relocations. `tools/build/relocate-imports.mjs` verifies that each declared source/public import resolves to the same module and preserves query strings; the deployment stage produces the previous bytes. This is a migration bridge, not a new permanent bundler. Update the mapping when moving another module. Do not edit generated output.
 

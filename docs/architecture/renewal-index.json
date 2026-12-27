@@ -189,6 +189,21 @@
         "config/vivia-controls.lock.json",
         "tools/build/reader-controls.mjs"
       ]
+    },
+    {
+      "id": "READER-TRACES",
+      "path": "docs/architecture/traces.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/traces/",
+        "scripts/smoke-traces.mjs",
+        "tests/traces-model.test.mjs"
+      ]
     }
   ]
 }
