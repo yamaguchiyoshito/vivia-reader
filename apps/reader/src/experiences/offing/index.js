@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing8';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing9';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing8';
+import {renderTown} from './render.js?v=offing9';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';

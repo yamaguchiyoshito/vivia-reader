@@ -163,12 +163,12 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
     quad([x0,y0,z0],[0,y1-y0,0],[0,0,z1-z0],[-1,0,0],wall,null,2,0);
   }
   // The rock, as leaning faces through the corners of the grid.
-  const cell=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?rock[i]:clamp(.5-(dd[i]-1)*26,-1.7,.5)+(n5[i]-.5)*.5};
+  const cell=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?rock[i]:.5+(n5[i]-.5)*.5};
   const jitter=rng(5),corner=new Float32Array((GX+1)*(GY+1));
   for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++)corner[x*(GY+1)+y]=(cell(x-1,y-1)+cell(x,y-1)+cell(x-1,y)+cell(x,y))/4+(jitter()-.5)*.5;
   for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
     const h00=corner[x*(GY+1)+y],h10=corner[(x+1)*(GY+1)+y],h01=corner[x*(GY+1)+y+1],h11=corner[(x+1)*(GY+1)+y+1];
-    if(Math.max(h00,h10,h01,h11)<-1.45)continue;
+    if(!inside[at(x,y)])continue;   // the ground ends where the island ends: nothing hangs over the lip
     // Stone, with moss where it lies in from the lip and the ground is sheltered, in patches of two scales; bare at the lip, where the stone breaks off short. It is kept dark: the open ground takes the whole light, and a pale lawn round a town reads as a toy. No band of one green.
     const i=at(x,y),m=n6[i],f=uniform(.56,.78),lip=clamp((dd[i]-.72)/.28,0,1),moss=clamp((l2[i]*.7+n2[i]*.5-.42)*2.2,0,1)*(1-lip)*.6;
     const c=[0,1,2].map(k=>((ROCK[0][k]*(1-m)+ROCK[1][k]*m)*(1-moss)+DEEP[0][k]*1.25*moss)*f+SCREE[k]*.07*lip*f);
@@ -192,7 +192,9 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
   const under=new Float32Array((GX+1)*(GY+1));
   for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++){
     let low=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){low+=v;n++}}
-    under[x*(GY+1)+y]=n===4?low/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
+    // At the lip the stone is broken off: a cliff stands under it, higher in some places than in others, and the root begins at its foot.
+    const j=at(clamp(x,0,GX-1),clamp(y,0,GY-1));
+    under[x*(GY+1)+y]=n===4?low/4:-(.9+bed*(.2+1.5*n3[j]*n3[j]+.5*n4[j]));
   }
   const CRUST=[0,1,2].map(k=>ROCK[0][k]*.6+SCREE[k]*.4);
   for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
@@ -204,6 +206,24 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
     for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
       let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?1:-1);n=n.map(v=>v/len);
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
+    }
+  }
+  // The cliff: where a cell of the island has none beside it, a wall from the lip down to the
+  // foot of the cliff, in beds of the same three tones as the root. Ground is what lies flat and
+  // rock is what stands steep; the two are never one sheet folded over the edge.
+  for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
+    if(!inside[at(x,y)])continue;
+    for(const [dx,dy,ax,ay,bx,by] of [[0,-1,x,y,x+1,y],[1,0,x+1,y,x+1,y+1],[0,1,x+1,y+1,x,y+1],[-1,0,x,y+1,x,y]]){
+      const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<GX&&ny<GY&&inside[at(nx,ny)])continue;
+      const ia=ax*(GY+1)+ay,ib=bx*(GY+1)+by,ta=corner[ia],tb=corner[ib],ba=under[ia],bb=under[ib];
+      const parts=Math.max(1,Math.round(Math.max(ta-ba,tb-bb)/(bed*.8)));
+      for(let k=0;k<parts;k++){
+        const f0=k/parts,f1=(k+1)/parts,a0=ta+(ba-ta)*f0,a1=ta+(ba-ta)*f1,b0=tb+(bb-tb)*f0,b1=tb+(bb-tb)*f1;
+        const band=Math.floor(-((a0+a1+b0+b1)/4)/(bed*.8)+n4[at(x,y)]*2.5+40)%3,m=band===0?.25:band===1?.5:.8,f=uniform(.8,1.05),c=[0,1,2].map(v=>(ROCK[0][v]*(1-m)+ROCK[1][v]*m)*f+SCREE[v]*(k===0?.1:0));
+        const n=[dx,dy,0];
+        quads.push({p:[ax,ay,a1],a:[bx-ax,by-ay,b1-a1],b:[0,0,a0-a1],n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
+        quads.push({p:[bx,by,b0],a:[ax-bx,ay-by,a0-b0],b:[0,0,b1-b0],n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
+      }
     }
   }
   const tone=tags.map(()=>Math.floor(rnd()*WALL.length));tone.push(Math.floor(rnd()*WALL.length));
