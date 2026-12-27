@@ -1331,7 +1331,10 @@ try{
       assert.equal(await page.getByText(/霧の設定|霧の動き/).count(),0);
       await fragment.waitFor({state:'visible'});await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
       const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
-      await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal((await owner()).pending,0);
+      // Opening the fragment keeps the page busy for a moment, so wait for the fog to stop rather than a fixed time.
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog.pending===0},null,{timeout:5000});
+      assert.equal((await owner()).pending,0);
       const paused=await canvas.getAttribute('data-fog-time');
       await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
