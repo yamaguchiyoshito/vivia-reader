@@ -43,7 +43,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 const PASS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg>';
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
-const markup=`<div class="platform" id="stage"><h2 class="sr">ホーム</h2>
+const markup=`<div class="platform" id="stage"><h2 class="sr">列車</h2>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="head"><p id="line" aria-live="polite"></p>
 <button class="icon" id="pass" type="button" aria-label="つぎの電車へ" title="つぎの電車へ">${PASS}</button>
@@ -117,7 +117,7 @@ export function mountPlatform(panel,books,signal,lifecycle){
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.id='vivia-platform';
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),stage=$('stage'),canvas=$('scene'),slip=$('slip'),ride=$('ride'),legend=$('legend'),info=$('info');
-  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'ホーム',bleed:true,className:'icon'});
+  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'列車',bleed:true,className:'icon'});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),Q=[1,.75,.5,.4,.33,.25];
   let scene=createScene(canvas);
   if(!scene||scene.failed){stage.dataset.platformReason=scene?.failed??'webgl unavailable';scene=null;canvas.hidden=true}

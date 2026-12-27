@@ -258,7 +258,7 @@ const MOVE=2000,BACK=450,ENTER=1700,INTRO=6500;
 // model: cityModel(unnamed words, shelf). With no word the head says so and only houses stand.
 export function mountSprawl(panel,model,{signal,lifecycle}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-sprawl';host.setAttribute('aria-label','増');
+  const host=doc.createElement('section');host.id='vivia-sprawl';host.setAttribute('aria-label','増殖');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -267,8 +267,8 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');through.type='button';through.hidden=true;
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  stage.append(canvas,list,through,card,legend);head.append(el('h2','','増'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'増',doc});
+  stage.append(canvas,list,through,card,legend);head.append(el('h2','','増殖'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'増殖',doc});
 
   const {words}=model,layout=cityLayout(model),sheet=wallSheet(doc);
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');

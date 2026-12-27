@@ -162,7 +162,7 @@ const css=`
 // data: {railway,shelf}. shelf may be null: the cities are still drawn, and say no sentence.
 export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.random}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-cities';host.setAttribute('aria-label','街');
+  const host=doc.createElement('section');host.id='vivia-cities';host.setAttribute('aria-label','群街');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -177,8 +177,8 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
   info.setAttribute('aria-expanded','false');legend.hidden=true;legend.setAttribute('aria-label','凡例');
   line.target='_blank';line.rel='noopener';hub.setAttribute('aria-hidden','true');
   words.append(hub,line);stage.append(canvas,list,prev,next,card,legend);body.append(stage,words);
-  head.append(el('h2','','街'),says,back,turn,info);wrap.append(head,body);root.replaceChildren(el('style','',css),wrap);
-  attachFullscreen({scene:wrap,head,stage,root,signal,lifecycle,label:'街',doc});
+  head.append(el('h2','','群街'),says,back,turn,info);wrap.append(head,body);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,root,signal,lifecycle,label:'群街',doc});
 
   const model=cityModel(railway,shelf),order=journey(model.cities,random);
   // The journey: the cities in the order drawn for this visit, and the plain as a place to stop

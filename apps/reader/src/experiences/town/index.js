@@ -180,7 +180,7 @@ const css=`
 // not be read — the town is still drawn, with no light in it.
 export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-town';host.setAttribute('aria-label','灯');
+  const host=doc.createElement('section');host.id='vivia-town';host.setAttribute('aria-label','灯火');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -191,8 +191,8 @@ export function mountTown(panel,{landscape,history},{signal,lifecycle,now=Date.n
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   plate.append(canvas,waterCanvas,list);scroll.append(plate);stage.append(scroll,card,legend);
-  head.append(el('h2','','灯'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'灯',doc});
+  head.append(el('h2','','灯火'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'灯火',doc});
 
   const lamps=townLamps(history,now),days=LIGHT_HOURS/24;
   const L=townLayout(landscape),lit=litHouses(L,lamps),dashes=waterStreaks(L,lit),{W,H,water:shore}=L.frame;

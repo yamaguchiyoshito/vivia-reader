@@ -245,7 +245,7 @@ Adoption basis: the 星座 view of the vivia. project (`scrapbox.io/vivia/custom
 
 Observed at 1440 and 390 px on the staged site: no page overflow, no page errors, no failed requests; search, slider, chronicle and playing work; the route smoke test passes. Not reviewed: 768 px, pinch on a touch device, forced colours, a screen reader, reduced motion in a browser, and more than 120 days of history.
 
-## 霧 — Situated Fog / revision 2 (candidate)
+## 霧中 (#fog, was 霧) — Situated Fog / revision 2 (candidate)
 
 Adopts [VDS PR #3 revision 2](https://github.com/yamaguchiyoshito/vivia-design-system/blob/22b1a112d39eec5fbc509c90be97a5cc999d6047/docs/situated-fog-implementation.md), not a released token profile.
 
@@ -411,7 +411,7 @@ Owner's request and approval, 2026-12-26: the sky should feel like a night sky t
 
 Observed on the staged site at 1440 and 390 px: the field at 1 s and after 90 s of controlled time, read and joined stars, a turn to the right; the route smoke test passes with the adaptation, setting, tab-pause and reduced-motion checks reading the canvas counts. Not reviewed: real-time viewing of the twinkling on a real display (a recording is attached to the pull request), contrast of labels over the Milky Way by measurement, 768 px, a touch device, forced colours, a screen reader, frame cost on a low-power device.
 
-## 庭 — where the hand came back (candidate)
+## 石庭 (#garden, was 庭) — where the hand came back (candidate)
 
 The rules below were agreed in design review and the 庭 view follows them; what was built is described under Implementation. The `GDN-` identifiers are local to this file and are not design-system rule numbers. Rules consulted in VDS 0.20.0: VDS-WLD-001/003/006/007/008, VDS-WLD-015–020, Perceptual Comfort, VDS-COL-001 and VDS-MOT-002. GDN-001, 002, 004, 005, 011, 012, 013 and 014 were rewritten and GDN-016 and 017 added on 2026-12-26: the garden no longer states how recently a page was updated (地図 and 銀河 already place pages in time) but where the writer came back to what was already written.
 
@@ -654,7 +654,7 @@ Not verified: Safari and Firefox (`text-wrap: balance`, the enlarged swell), rea
 
 Reader-owned. 道筋, 浮島 and 発見 (#FFFEFA, from the pinned `data/relations.js`) and 図鑑 (#FFF) now sit on the same paper as the other five day views (`--vv-paper`, #F5F5ED). The three relation views take `--vivia-ui-sheet` for the sheet and `--vv-bg` for their fields from their own sheets, since the pinned module cannot change; 図鑑's text cards use `--vv-field` so they still read as tiles, and its figure cards and inputs stay white. This supersedes the "three sheet colours" note above. Checked in Chromium at 1440 and 390 only.
 
-## 灯 — the lit town (prototype, candidate)
+## 灯火 (#town, was 灯) — the lit town (prototype, candidate)
 
 Reader-owned prototype; no VDS rule yet. It is the first view of the city at night, from a direction ymgc agreed to on 2026-12-26 (「都市・人工物のモチーフと自然のモチーフの２面」「それぞれで昼・夜は異なる顔を持つ」): by day a city shows how it is put together, at night only where somebody is. A night tab after 霧, named 灯 (`#town`; ymgc agreed to the name on 2026-12-26: what is seen is not the houses but where somebody has been). The model is `apps/reader/src/experiences/town/model.js` (pure, `tests/town-model.test.mjs`); `index.js` paints it.
 
@@ -671,7 +671,7 @@ Reader-owned prototype; no VDS rule yet. It is the first view of the city at nig
 
 Observed at 1440 and 390px (Chromium, staged site, 2026-12-26): painted, no page errors, a light can be chosen and closed, the water moves and rests with reduced motion, the narrow view scrolls (2026-12-27; the water cost 0.6ms a frame at 2464px on the development machine). Not reviewed: Safari, Firefox, a real device, touch scrolling, a screen reader, forced colours, contrast of the sheet, performance on a slow device (about 1,400 houses are drawn once; the streaks are redrawn each frame), and whether the town holds with far fewer pages.
 
-## 沖 — the town seen from offshore (prototype, candidate)
+## 沖合 (#offing, was 沖) — the town seen from offshore (prototype, candidate)
 
 Reader-owned prototype; no VDS rule yet. ymgc asked on 2026-12-26 for a built-up town as three separate scenes and chose this one to be built first; the other two (the outer wall seen from near, the rooms with one wall taken off) are not built. A day tab after 書架, named 沖 (`#offing`; the name is provisional and ymgc has not decided it). The model is `apps/reader/src/experiences/offing/model.js` (pure, `tests/offing-model.test.mjs`), `render.js` paints the town once, `index.js` sets it on the sea.
 
@@ -777,7 +777,7 @@ Reader-owned; no VDS rule yet. A prototype on a draft branch. Nothing here is ad
 - CTY-009 **Leaving is at the edges, at the height of the hand.** The way on is a mark at the right edge of the stage and the way back a mark at the left, both at mid height (44px); the left one is there once a place is behind the traveller. Each sits on a little of the base paper: nothing on bare paper, a pale round on a dark sheet. No control is laid at the foot of the stage. The left and right arrow keys do the same. Turning a fold of the long city is in the head row, beside the legend; the right end of the row is kept for the full-screen icon, which a shared part adds.
 
 Colours are the vivia greens on paper. Not verified: Safari, Firefox, a real phone, a screen reader, forced colours, a slow device, a library with few links. Known weak points: 18 of 55 cities are roads, so the fallback form is the commonest after two houses; the order is shuffled each visit and is not kept between visits; the long city shows 13 pages a face (4 on a narrow stage) of 205; on a narrow stage plain titles can sit over far pressings; whether a sentence is the author's own cannot be told from the data.
-## 重 — a town where weight comes from being pointed at (prototype, candidate)
+## 重力 (#weight, was 重) — a town where weight comes from being pointed at (prototype, candidate)
 
 Reader-owned prototype; no VDS rule yet. It is the fifth view of the 異界 pack that ymgc asked for on 2026-12-26 (「異なる物理法則を持つ都市」), drafted from stills and a film ymgc answered 「ok go」 to after asking that the space be used widely, with room left empty (「空間を広く使うこと 全体での美しさも大事 空間的な余白を含め」). The tab name 重 is provisional. The references gave only a structure: one physical law differs and the rest holds. No name, drawing, shape or colour of a reference is used.
 
@@ -833,7 +833,7 @@ Reader-owned prototype; no VDS rule yet. ymgc asked for a sky that ships sail li
 Observed at 1440 and 390px (Chromium with software WebGL, staged site, 2026-12-27): painted, no page errors; a ship can be chosen by keyboard and from the list, the sheet links to the source, the legend opens; the ship of a page first mended yesterday came up from the pier (stepped clock). Not reviewed: a real GPU and its frame time (about 140,000 triangles, 137 draws and a 2048px shadow map each frame), Safari, Firefox, a real phone, touch, a screen reader, forced colours, context loss (the view only says that drawing stopped), contrast of the words on a plank. Known weak points: neighbours of a chosen ship disappear at once; the texture sheet for far ships is 4096px wide; a plank cannot be opened as its line in the source.
 
 
-## 増 — the city that grows by itself (prototype, candidate)
+## 増殖 (#sprawl, was 増) — the city that grows by itself (prototype, candidate)
 
 Reader-owned prototype; no VDS rule yet. It is the first view of the 異界 pack that ymgc asked for on 2026-12-26 (「高密度・自己増殖する都市」), drafted from stills and a film ymgc answered 「良い」 and 「ok go」 to. ymgc agreed to the tab name 増 and to merging on 2026-12-27.
 
@@ -872,3 +872,17 @@ The owner agreed to carry 銀河's wordless fullscreen icon to the other views, 
 - **Unchanged.** 試読, 堆層, 散策, 雨景, 波紋, 波際, 星空, 銀河 and 庭 keep the switch they already had. 観測 is a table of numbers with no view head and has no switch.
 - **Adding it to a new view.** Import `attachFullscreen`, call it once after the view is mounted, add the import relocation to `config/public-site-layout.json`. `tests/fullscreen-view.test.mjs` fails for a registered view without the switch.
 - **Not verified.** Checked in Chromium at 1440px (native fullscreen) and 390px (dialog). Safari, Firefox, real phones, touch and screen readers were not checked. In native fullscreen the browser's own Escape leaves fullscreen even when a legend or a card is open.
+
+## Packs — where, when, what
+
+The owner asked that the tabs no longer stand in one row: 自然, 都市 and 異界 are packs, a pack's tabs show when the reader switches to it, and 異界 is not there at first but becomes a choice once it is added. More packs are to follow. The owner chose the form from a sample (switch, shelf, adding), placed 散策 and ホーム (now 列車) in 異界 and 庭 (now 石庭) in 都市, and asked that a pack already there carry no word saying so.
+
+- **Three steps.** The header says where (the pack), when (day or night) and what (the tabs of that pack at that time). The pack switch stands to the left of day and night. The tab row holds at most seven screens of the pack; the tools 試読, 発見 and 観測 belong to no pack and stay at the right end of the row in every pack (発見 and 観測 by day, as before).
+- **What is in a pack.** 自然 asks what grew: 堆層, 雨景, 冬梢 by day; 雨景, 波紋, 水底, 波際, 星空, 銀河, 霧中 by night. 都市 asks where one can go: 路線, 地図, 図鑑, 書架, 道筋, 浮島, 石庭 by day; 石庭, 灯火, 辻灯 by night. 異界 asks what is not seen: 断面, 群街, 空船, 重力, 巨壁, 増殖, 沖合 by day; 言塔, 散策, 列車 by night. A screen belongs to one pack. The registry (`apps/reader/src/app/experiences.js`) carries the pack of each screen and the table `PACKS` (name, question, whether it is there from the start, where it opens by day and by night).
+- **Switching.** A pack opens at the screen last seen there at this time of day, else at its default. Day and night change inside the pack. Addresses did not change: `#galaxy` still opens 銀河, and the pack follows from the screen.
+- **The shelf.** The ＋ at the end of the switch lowers the shelf from the header. Each pack shows its name, its question, how many screens it has by day and by night, and small pictures of its screens taken from this library's own build (`scripts/build-pack-pictures.mjs` writes `assets/packs/`). A pack that is here is entered by pressing its row and says nothing else; a pack that is not shows every screen by picture and name, and one button, 追加する. Escape and a press outside close the shelf.
+- **Adding.** Adding closes the shelf, puts the pack in the switch and enters it. What was added is kept on the device (`vivia-reader:packs`); there are no accounts and no payment.
+- **Visiting.** A link to a screen of a pack that was not added still opens the screen, with that pack's tabs and one line above the view naming the pack and offering to add it. A tool leads back to the pack the reader has.
+- **Two kanji.** The owner asked that every tab name be two kanji, and allowed words that do not exist. Thirteen names changed: 霧→霧中, 灯→灯火, ホーム→列車, 角→辻灯, 名→言塔, 庭→石庭, 梢→冬梢, 街→群街, 船→空船, 重→重力, 壁→巨壁, 増→増殖, 沖→沖合. The owner chose 言塔, 辻灯 and 列車 over the first proposals and let the other ten stand. Older sections of this record use the earlier names. The tab, the page title, the shelf and the names read aloud inside those thirteen views (the view's label, its hidden heading, its fullscreen label) all say the new name. Addresses did not change. `tests/experience-registry.test.mjs` fails for a tab name that is not two kanji.
+- **More packs.** A new pack is one row in `PACKS` and its screens in the registry. The switch lists up to five packs on a wide header and three on a narrow one; past that it shows the current pack alone with a chevron, and the pack is chosen on the shelf.
+- **Not done, not verified.** The folded switch was not seen on a screen: there are three packs. The pictures are files and go stale when a screen changes; the script is run by hand. The shelf does not yet say which screens another library's data can fill. Checked in Chromium at 1440px and 390px. Safari, Firefox, real phones, touch and screen readers were not checked.
