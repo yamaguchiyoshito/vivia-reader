@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { EXPERIENCES,DEFAULT_EXPERIENCE,DEFAULT_PACK,TOOL_PACK } from '../../apps/reader/src/app/experiences.js';
 const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 export function renderExperienceMarkup(html){
-  // The static page is the first visit: by day, in the first pack, with the tools at the end.
+  // The static page is the first visit: by day, in the first pack, with 試読 and 発見 first and 観測 last.
   const nav=EXPERIENCES.map(({id,label,environment,pack})=>'      <a href="#'+id+'" id="link-'+id+'"'+(id===DEFAULT_EXPERIENCE?' aria-current="page"':'')+' data-environment="'+environment+'" data-pack="'+pack+'"'+(environment==='night'||(pack!==TOOL_PACK&&pack!==DEFAULT_PACK)?' hidden':'')+' aria-controls="'+id+'">'+escape(label)+'</a>').join('\n');
   const panels=EXPERIENCES.map(({id})=>'  <section id="'+id+'" aria-labelledby="link-'+id+'"'+(id===DEFAULT_EXPERIENCE?'':' hidden')+'></section>').join('\n');
   const navPattern=/(<nav class="tabs" aria-label="知識の探索方法">\r?\n)[\s\S]*?(\r?\n    <\/nav>)/;
