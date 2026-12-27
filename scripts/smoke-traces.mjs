@@ -25,7 +25,7 @@ try{
   assert.equal(await page.title(),'覆字 | vivia.');
   // A direct link to a pack that is not added shows the screen as a visit.
   assert.equal(await page.locator('#pack-visit').isVisible(),true);
-  assert.match(await sum.textContent(),new RegExp('^'+data.words.length+'の言葉を '+expected.toLocaleString('ja-JP')+'回 · 面を \\d+\\.\\d回 覆いました'));
+  assert.match(await sum.textContent(),new RegExp('^'+(width<560?'':data.words.length+'の言葉を ')+expected.toLocaleString('ja-JP')+'回 · 面を \\d+\\.\\d回'+(width<560?' · ':' 覆いました')));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   assert.equal(await ui.getByRole('button').count()>=2,true);
   for(const control of await ui.locator('button:visible').all()){const box=await control.boundingBox();assert.ok(box.width>=44&&box.height>=44,'44px control')}
@@ -72,6 +72,24 @@ try{
   assert.equal(await ui.locator('[data-play]').getAttribute('aria-pressed'),'false');
   const halted=Number(await canvas.getAttribute('data-writes'));assert.ok(halted>0&&halted<expected);
   await time.focus();await page.keyboard.press('End');await ready(expected);
+  // Settings, as in 雨景: the size of the writing and the speed of playing, each one of three.
+  const gear=ui.getByRole('button',{name:'覆字の設定'});await gear.click();
+  const sizes=ui.locator('.traces-picker[aria-label="文字"] button'),speeds=ui.locator('.traces-picker[aria-label="速さ"] button');
+  assert.equal(await sizes.count(),3);assert.equal(await speeds.count(),3);
+  assert.equal(await sizes.nth(1).getAttribute('aria-pressed'),'true');
+  for(const b of [...await sizes.all(),...await speeds.all()]){const box=await b.boundingBox();assert.ok(box.height>=44,'setting is 44px high')}
+  const passes=async()=>Number((await ui.locator('[data-sum]').textContent()).match(/面を ([\d.]+)回/)[1]);
+  const normal=await passes();
+  await sizes.nth(2).click();await page.waitForFunction(was=>{const m=document.querySelector('#traces > div').shadowRoot.querySelector('[data-sum]').textContent.match(/面を ([\d.]+)回/);return m&&Number(m[1])>was},normal);
+  assert.equal(await ui.locator('.traces-picker[aria-label="文字"] button').nth(2).getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vivia-reader:traces-size')),'2');
+  await ui.locator('.traces-picker[aria-label="文字"] button').nth(0).click();await page.waitForFunction(was=>{const m=document.querySelector('#traces > div').shadowRoot.querySelector('[data-sum]').textContent.match(/面を ([\d.]+)回/);return m&&Number(m[1])<was},normal);
+  await ui.locator('.traces-picker[aria-label="文字"] button').nth(1).click();await page.waitForFunction(was=>{const m=document.querySelector('#traces > div').shadowRoot.querySelector('[data-sum]').textContent.match(/面を ([\d.]+)回/);return m&&Number(m[1])===was},normal);
+  await ui.locator('.traces-picker[aria-label="速さ"] button').nth(2).click();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vivia-reader:traces-speed')),'2');
+  await ui.locator('.traces-picker[aria-label="速さ"] button').nth(1).click();
+  await page.keyboard.press('Escape');assert.equal(await gear.getAttribute('aria-expanded'),'false');assert.ok(await ui.locator('.traces-settings').isHidden());
+  await ready(expected);
   // The same content as a list: words, then the pages of a chosen word, each a way out.
   await ui.getByRole('button',{name:'言葉の一覧'}).click();
   const words=ui.locator('.traces-list li button');assert.equal(await words.count(),data.words.length);

@@ -1,24 +1,27 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces9';
-import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces9';
+import {writingModel,layout,moduleFor,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces10';
+import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces10';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces9';
+import {STYLE} from './style.js?v=traces10';
 
-const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,STEP_MS=700,SUB=200,SETTLE_MS=220,STRIPS_UNTIL=1.3;
+// What the reader may set, as in 雨景: three sizes of the writing and three speeds of playing.
+const SIZES=[['小さめ',.75],['ふつう',1],['大きめ',1.4]],SPEEDS=[['ゆっくり',48,1100],['ふつう',24,700],['速め',12,450]],SIZE_KEY='vivia-reader:traces-size',SPEED_KEY='vivia-reader:traces-speed';
+const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',SUB=200,SETTLE_MS=220,STRIPS_UNTIL=1.3;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const doc=panel.ownerDocument,view=doc.defaultView,model=writingModel(writes,shelf,catalog??[]);
  const el=(tag,cls='',text='')=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const host=el('div'),root=host.attachShadow({mode:'open'}),style=el('style','',STYLE),scene=el('section','traces');
- scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon traces-tone" type="button" data-tone><span aria-hidden="true"><i></i><i></i><i></i></span></button><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
- <div class="traces-stage"><canvas data-ready="false" tabindex="0" role="img"></canvas><div class="traces-list" hidden><ul></ul><div class="traces-pages" hidden></div></div><div class="traces-sheet" role="status" hidden></div></div>
+ scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon traces-tone" type="button" data-tone><span aria-hidden="true"><i></i><i></i><i></i></span></button><button class="traces-icon" type="button" data-settings aria-label="覆字の設定" title="覆字の設定" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5.5h5M12 5.5h3M3 12.5h2M9 12.5h6"/><circle cx="10" cy="5.5" r="1.8"/><circle cx="7" cy="12.5" r="1.8"/></svg></button><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
+ <div class="traces-stage"><canvas data-ready="false" tabindex="0" role="img"></canvas><div class="traces-list" hidden><ul></ul><div class="traces-pages" hidden></div></div><div class="traces-sheet" role="status" hidden></div><div class="traces-settings" role="group" aria-label="覆字の設定" hidden></div></div>
  <div class="traces-time"><button class="traces-icon traces-play" type="button" data-play aria-label="再生" title="再生" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path data-go d="M6 4l8 5-8 5z"/><path data-halt d="M6 4v10M12 4v10"/></svg></button><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
  <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。はっきり見える字ほど、いま書いているところに近い字です。濃淡は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。重ねでは、面を一周するたびに色が替わります。色味そのものに意味はありません。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
  root.append(style,scene);panel.replaceChildren(host);
  const $=q=>scene.querySelector(q),stage=$('.traces-stage'),canvas=$('.traces-stage canvas'),sheet=$('.traces-sheet'),list=$('.traces-list'),time=$('.traces-band input'),band=$('.traces-band canvas');
+ const kept=key=>{try{const v=view.localStorage.getItem(key);return v==='0'||v==='2'?Number(v):1}catch{return 1}};
  const stored=()=>{try{return view.localStorage.getItem(TONE_KEY)}catch{return null}};
  // `at` is a count of writes between two days, set while the writing is played and kept when it is halted.
- const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false,moving:false};
+ const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false,moving:false,size:kept(SIZE_KEY),speed:kept(SPEED_KEY)};
  const frames=frameScheduler.client('traces',signal,()=>!!active&&!active.aborted);
  let active=null,place=null,trend=trends(model),frame=0,observer=null,settle=0;
  const strips=createStrips(doc);
@@ -41,12 +44,13 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  function measure(){
   const box=stage.getBoundingClientRect(),width=Math.round(box.width),height=Math.round(box.height);
   if(width<40||height<40)return false;
-  if(!place||place.width!==width||place.height!==height){place=layout(model,width,height);state.zoom=1;state.x=state.y=0;state.chosen=-1;sheet.hidden=true}
+  if(!place||place.width!==width||place.height!==height||place.size!==state.size){place=layout(model,width,height,moduleFor(width)*SIZES[state.size][1]);place.size=state.size;state.zoom=1;state.x=state.y=0;state.chosen=-1;sheet.hidden=true}
   return true;
  }
  function summary(){
   const n=count(),passes=place?front(place,n).passes:0,date=dayLabel(model.first+state.day);
-  $('[data-sum]').textContent=model.words.length+'の言葉を '+n.toLocaleString('ja-JP')+'回 · 面を '+passes.toFixed(1)+'回 覆いました · '+date;
+  // A narrow head has four icons beside it, so it says the same in fewer words.
+  $('[data-sum]').textContent=place&&place.width<520?n.toLocaleString('ja-JP')+'回 · 面を '+passes.toFixed(1)+'回 · '+date.slice(5).replace('-','/'):model.words.length+'の言葉を '+n.toLocaleString('ja-JP')+'回 · 面を '+passes.toFixed(1)+'回 覆いました · '+date;
   time.setAttribute('aria-valuetext',date+'、'+n+'回');
   canvas.setAttribute('aria-label',NAME+'。'+model.words.length+'の言葉を'+n+'回、書いた順に重ねた面。言葉の一覧から同じ内容を読めます。');
  }
@@ -91,6 +95,7 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8"/></svg>';return b;
  }
  function showWrite(i){
+  if(i>=0&&!setup.hidden)showSettings(false);
   state.chosen=i;sheet.replaceChildren();sheet.hidden=i<0;
   if(i<0){schedule();return}
   const w=model.word[i],page=model.pages[model.page[i]],inPage=page.order.reduce((n,x)=>n+(x===w),0);
@@ -193,7 +198,7 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  function tick(){
   playFrame=0;if(!state.playing||!active||active.aborted)return;
   const now=view.performance.now(),passed=Math.min(.25,(now-playLast)/1000);playLast=now;
-  state.at=Math.min(model.total,state.at+model.total/PLAY_SECONDS*passed);follow();
+  state.at=Math.min(model.total,state.at+model.total/SPEEDS[state.speed][1]*passed);follow();
   draw();
   if(state.at>=model.total){state.day=Math.max(0,model.days-1);halt();showTime();schedule();return}
   playFrame=frames.request(tick);
@@ -202,13 +207,13 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   playTimer=0;if(!state.playing)return;
   if(state.day>=model.days-1){halt();return}
   state.day++;trend=trends(model,state.day);showTime();if(!list.hidden)fillList();schedule();
-  playTimer=view.setTimeout(step,STEP_MS);
+  playTimer=view.setTimeout(step,SPEEDS[state.speed][2]);
  }
  function play(){
   if(state.playing){halt();return}
   if(model.days<2||!active)return;
   showWrite(-1);state.playing=true;showPlay();
-  if(reduced()){state.at=null;if(state.day>=model.days-1)state.day=0;trend=trends(model,state.day);showTime();schedule();playTimer=view.setTimeout(step,STEP_MS);return}
+  if(reduced()){state.at=null;if(state.day>=model.days-1)state.day=0;trend=trends(model,state.day);showTime();schedule();playTimer=view.setTimeout(step,SPEEDS[state.speed][2]);return}
   // From the end it starts again at the first write; from elsewhere it goes on from where it stands.
   if(count()>=model.total)state.at=0;else if(state.at==null)state.at=count();
   follow();playLast=view.performance.now();playFrame=frames.request(tick);
@@ -234,6 +239,27 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   if(!to)return;
   e.preventDefault();time.value=String(to*SUB);time.dispatchEvent(new view.Event('input',{bubbles:true}));
  });
+ // The settings open beside their icon: the size of the writing and the speed of playing.
+ const setup=$('.traces-settings'),gear=$('[data-settings]');
+ function fillSettings(){
+  setup.replaceChildren();
+  const line=(label,choices,current,change)=>{
+   const row=el('div','traces-option');row.append(el('strong','',label));
+   const group=el('div','traces-picker');group.setAttribute('role','group');group.setAttribute('aria-label',label);
+   choices.forEach(([text],i)=>{const b=el('button','',text);b.type='button';b.setAttribute('aria-pressed',String(i===current));b.onclick=()=>{change(i);fillSettings();setup.querySelector('[aria-label="'+label+'"] [aria-pressed=true]')?.focus()};group.append(b)});
+   row.append(group);setup.append(row);
+  };
+  line('文字',SIZES,state.size,i=>{state.size=i;try{view.localStorage.setItem(SIZE_KEY,String(i))}catch{}showWrite(-1);schedule()});
+  line('速さ',SPEEDS,state.speed,i=>{state.speed=i;try{view.localStorage.setItem(SPEED_KEY,String(i))}catch{}});
+  setup.append(el('p','','文字を変えると、同じ回数で面を覆う回数が変わります。速さは再生の速さです。'));
+ }
+ function showSettings(open){
+  setup.hidden=!open;gear.setAttribute('aria-expanded',String(open));
+  if(open){sheet.hidden=true;state.chosen=-1;fillSettings();schedule()}
+ }
+ gear.onclick=()=>showSettings(setup.hidden);
+ scene.addEventListener('keydown',e=>{if(e.key==='Escape'&&!setup.hidden){showSettings(false);gear.focus();e.stopPropagation()}},true);
+ scene.addEventListener('pointerdown',e=>{if(!setup.hidden&&!setup.contains(e.target)&&!gear.contains(e.target))showSettings(false)},true);
  showTone();showPlay();
  attachFullscreen({scene,head:$('.traces-head'),root,signal,lifecycle,label:NAME,sheet:false,onChange:schedule});
  summary();
