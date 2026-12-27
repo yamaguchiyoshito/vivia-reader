@@ -3,7 +3,7 @@ import {createRenderer} from './render.js?v=traces1';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces1';
+import {STYLE} from './style.js?v=traces2';
 
 export function mountTraces(panel,{shelf,named,unnamed,catalog},{signal,lifecycle}){
  const doc=panel.ownerDocument,view=doc.defaultView,model=traceModel(shelf,named,unnamed,catalog);
