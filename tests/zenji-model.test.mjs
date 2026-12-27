@@ -73,7 +73,7 @@ test('strikes that run together sound softer each, and the held tone swells',()=
 test('a longer page sounds lower, and no two notes are close enough to sound rough together',()=>{
   const m=surfaceModel(book),pitch=pitches(m);
   assert.ok(pitch(300)<pitch(50));assert.equal(pitch(1e9),220);assert.equal(pitch(0),NOTES[NOTES.length-1]);
-  for(const hz of NOTES){const steps=12*Math.log2(hz/220);assert.ok(Math.abs(steps-Math.round(steps))<1e-9);assert.ok([0,2,4,7,9].includes(Math.round(steps)%12))}
+  for(const hz of NOTES){const steps=12*Math.log2(hz/220);assert.ok(Math.abs(steps-Math.round(steps))<1e-9);assert.equal(Math.round(steps)%5,0)}
   // Zwicker's critical bandwidth; the roughest pair is a quarter of it apart. Every pair of notes
   // is at least 0.45 of a band apart.
   const band=f=>25+75*(1+1.4*(f/1000)**2)**.69;

@@ -12,7 +12,7 @@
 // - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
 //   is cut off: gains glide, and leaving the tab fades before the context is closed.
 // A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
-export const VOICES=24,RISE=.03,STRIKE=1,PARTIALS=[[1,1,.5],[4,.14,.085]],HELD=[[110,.6],[220,.2],[330,.07]],CENTS=4;
+export const VOICES=24,RISE=.03,STRIKE=1,PARTIALS=[[1,1,.5],[4,.14,.085]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4;
 export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
   let ctx=null,bus=null,held=null,on=true,voices=0,master=null;

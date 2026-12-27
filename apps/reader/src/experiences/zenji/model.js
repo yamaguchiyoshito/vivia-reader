@@ -104,11 +104,12 @@ export function createRun(hold=1.2){
     strike(){return .5/(1+value/3)},held(){return Math.tanh(value/14)}};
 }
 
-// A page's pitch: the longer the page, the lower. Nine notes of a five-note scale on A. Notes ring
-// together, and two tones a quarter of a critical band apart are the roughest pair there is
-// (about 25 Hz near 220 Hz), so the low octave has only the root and its fifth; steps as small as
-// a whole tone begin at 440 Hz, where they are half a band apart.
-export const NOTES=[0,7,12,14,16,19,21,24,26].map(step=>220*2**(step/12));
+// A page's pitch: the longer the page, the lower. Six notes, each a fourth above the last, from A
+// (ymgc on 2026-12-28: 「4度にしてみませんか？」). Stacked fourths have no third, so no chord of them
+// is major or minor and none asks to resolve. Notes ring together, and two tones a quarter of a
+// critical band apart are the roughest pair there is (about 25 Hz near 220 Hz); a fourth is never
+// nearer than seven tenths of a band here.
+export const NOTES=[0,5,10,15,20,25].map(step=>220*2**(step/12));
 export function pitches(model){
   const sorted=model.pages.map(page=>page.chars).sort((a,b)=>a-b),cuts=[];
   for(let i=1;i<NOTES.length;i++)cuts.push(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*i/NOTES.length))]??0);
