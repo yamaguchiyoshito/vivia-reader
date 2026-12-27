@@ -118,7 +118,7 @@ export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
    // Many in one frame push as a few, with the same weight in all.
    // Strikes that run together push softer each, as they sound softer each.
    if(k%every===0)sea.strike(x*POINTS,(weight>1?every:1)/(1+run.value/8));
-   sound.strike(pitch(model.pages[i].chars),x,run.strike());run.add();
+   sound.strike(pitch(model.pages[i].chars),x,run.strike(),null,model.pages[i].later>0);run.add();
   });
   run.step(dt);sound.hold(run.held()*.9);sea.step(dt);
   history.push(Float64Array.from(sea.h));if(history.length>40)history.shift();
