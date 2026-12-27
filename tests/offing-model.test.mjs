@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS,offingIslands,islandAt,islandGrid,offingDays,offingText,dayOf,dayEnd,dayText,GRID} from '../apps/reader/src/experiences/offing/model.js';
+import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS,offingIslands,islandAt,islandGrid,offingDays,offingText,dayOf,dayEnd,dayText,GRID,offingLinks,linkAt,reefRocks,voyage} from '../apps/reader/src/experiences/offing/model.js';
 import {renderTown,reflectTown} from '../apps/reader/src/experiences/offing/render.js';
 
 const HOUR=3600000,T0=1798268049;
@@ -125,4 +125,33 @@ test('offing sea passes by as the reader moves over it',async()=>{
   const {createSea}=await import('../apps/reader/src/experiences/offing/sea.js');
   const sea=createSea(64,28),still=Uint8ClampedArray.from(sea.draw(3)),same=Uint8ClampedArray.from(sea.draw(3,null,null,{x:0,z:0})),moved=sea.draw(3,null,null,{x:40,z:-25});
   assert.deepEqual(same,still);let differ=0;for(let i=0;i<still.length;i++)if(still[i]!==moved[i])differ++;assert.ok(differ>still.length*.1);
+});
+
+test('neighbouring islands that hold pages in common are linked, and the reef grows with the pages',()=>{
+  const b=(id,created)=>({id,title:id,created});
+  const islands=[
+    {key:'map:a',kind:'map',bearing:-1,books:[b('p1',100),b('p2',200),b('p3',300)]},
+    {key:'map:b',kind:'map',bearing:0,books:[b('p2',200),b('p3',300),b('p4',400)]},
+    {key:'map:c',kind:'map',bearing:1,books:[b('p5',500)]},
+    {key:'day:1',kind:'day',bearing:.5,books:[b('p2',200)]}
+  ];
+  const links=offingLinks(islands);
+  assert.deepEqual(links,[{a:'map:a',b:'map:b',shared:[200000,300000]}]);
+  assert.equal(linkAt(links[0],150000),0);assert.equal(linkAt(links[0],200000),1);assert.equal(linkAt(links[0],1e9),2);
+  assert.equal(reefRocks(0),0);assert.equal(reefRocks(1),1);assert.ok(reefRocks(40)>reefRocks(4));assert.equal(reefRocks(100000),7);
+  assert.deepEqual(offingLinks([]),[]);
+});
+
+test('an island draws back, gathers way slowly, runs past its place and comes to rest on it',()=>{
+  const way={pre:500,span:2000,post:1500,back:.05,over:.035};
+  assert.equal(voyage(0,way),0);
+  assert.ok(voyage(250,way)<-.04,'it draws back first');
+  assert.ok(Math.abs(voyage(500,way))<1e-9);
+  const early=voyage(500+400,way)-voyage(500,way),middle=voyage(500+1400,way)-voyage(500+1000,way);
+  assert.ok(early<middle*.5,'it gathers way slowly');
+  let top=0;for(let e=2500;e<=4000;e+=10)top=Math.max(top,voyage(e,way));
+  assert.ok(top>1.02&&top<1.05,'it runs a little past');
+  assert.ok(Math.abs(voyage(4000,way)-1)<1e-9);assert.equal(voyage(9000,way),1);
+  let last=-1;for(let e=0;e<=900;e+=30){const v=voyage(e,{span:900});assert.ok(v>=last&&v<=1);last=v}   // played through: no drawing back, no running past
+  assert.equal(voyage(900,{span:900}),1);
 });

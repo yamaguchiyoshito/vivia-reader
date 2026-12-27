@@ -518,6 +518,16 @@ try{
       assert.ok(await text('day'));assert.ok(await read('islands')<=islands);
       assert.match(await line.textContent(),/^\d+月\d+日の終わり。/);
       await page.keyboard.press('End');assert.equal(await text('day'),'');assert.equal(await read('islands'),islands);
+      // Played through: the reader starts it and stops it, and it never starts of itself.
+      const player=offing.locator('.offing-play');
+      assert.ok(await player.evaluate(node=>node.getBoundingClientRect().width>=44&&node.getBoundingClientRect().height>=44));
+      assert.equal(await player.getAttribute('aria-pressed'),'false');assert.notEqual(await text('playing'),'true');
+      await player.click();assert.equal(await player.getAttribute('aria-pressed'),'true');assert.ok(await text('day'),'playing from now begins at the first day');
+      const first=await text('day');
+      await page.waitForFunction(from=>document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.day!==from,first,{timeout:30000});
+      await player.click();assert.equal(await player.getAttribute('aria-pressed'),'false');
+      const stopped=await text('day');await page.waitForTimeout(2200);assert.equal(await text('day'),stopped,'it stays where it was stopped');
+      await slider.focus();await page.keyboard.press('End');assert.equal(await text('day'),'');
       await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
       // The clock is read together with the page's own time, so that a slow machine is not
       // mistaken for a fast clock: the water moves, and never faster than time does.

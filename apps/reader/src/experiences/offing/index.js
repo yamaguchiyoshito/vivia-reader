@@ -4,12 +4,13 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them on the sea.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,dayEnd,dayText,FAR_HOURS} from './model.js?v=offing3';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,voyage,dayEnd,dayText,FAR_HOURS} from './model.js?v=offing4';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown,reflectTown} from './render.js?v=offing3';
-import {createSea} from './sea.js?v=offing3';
+import {renderTown,reflectTown} from './render.js?v=offing4';
+import {createSea} from './sea.js?v=offing4';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far2';
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -87,8 +88,14 @@ const css=`
 .offing.narrow .offing-card{width:calc(100% - 24px);max-width:none}
 .offing-card a:focus-visible{outline:2px solid #F1EEE5;outline-offset:2px;border-radius:2px}
 /* Time is a band of light, brighter where more pages were written. The native range lies over it unseen. */
-.offing-time{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:rgba(38,61,48,.5);color:#F1EEE5;font:12px/1.5 system-ui,sans-serif;cursor:auto}
+.offing-time{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:44px;padding:0 18px 0 0;border-radius:22px;background:rgba(38,61,48,.5);color:#F1EEE5;font:12px/1.5 system-ui,sans-serif;cursor:auto}
 .offing-time output{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Playing the days through is the reader's to start: an icon, no words. */
+.offing-play{display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#F1EEE5;cursor:pointer}
+.offing-play svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.offing-play .halt,.offing-play[aria-pressed="true"] .go{display:none}
+.offing-play[aria-pressed="true"] .halt{display:inline}
+.offing-play:focus-visible{outline:2px solid #F1EEE5;outline-offset:-4px}
 .offing-track{position:relative;height:44px}
 .offing-track:has(input:focus-visible){outline:2px solid #F1EEE5;outline-offset:2px;border-radius:4px}
 .offing-track input{position:absolute;top:0;left:-8px;width:calc(100% + 16px);height:44px;margin:0;opacity:0;cursor:pointer}
@@ -109,17 +116,21 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const style=el('style','',css),wrap=el('section','offing'),head=el('header','offing-head'),line=el('p'),info=el('button','offing-info');
   const stage=el('div','offing-stage'),canvas=el('canvas'),legend=el('dl','offing-legend');
   const card=el('div','offing-card'),cardTitle=el('b'),cardWhen=el('span'),cardLink=el('a','','原文をひらく');
-  const time=el('div','offing-time'),track=el('div','offing-track'),slider=el('input'),told=el('output');
+  const time=el('div','offing-time'),track=el('div','offing-track'),slider=el('input'),told=el('output'),player=el('button','offing-play');
   canvas.setAttribute('aria-hidden','true');line.setAttribute('aria-live','polite');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
   card.hidden=true;card.setAttribute('role','group');card.setAttribute('aria-label','選んだ部屋');cardLink.target='_blank';cardLink.rel='noopener';card.append(cardTitle,cardWhen,cardLink);
   slider.type='range';slider.min='0';slider.step='1';slider.setAttribute('aria-label','日付');
-  track.append(el('span','offing-band'),el('span','offing-band'),el('span','offing-thumb'),slider);time.append(track,told);time.hidden=true;
+  player.type='button';player.innerHTML=PLAY;player.setAttribute('aria-pressed','false');player.setAttribute('aria-label','最初の日から再生');
+  track.append(el('span','offing-band'),el('span','offing-band'),el('span','offing-thumb'),slider);time.append(player,track,told);time.hidden=true;
 
   // The islands, and each one's place on the water.
   const islands=offingIslands(books,landscape),single=islands.length===1&&islands[0].kind==='all';
-  const recs=islands.map(island=>({island,state:null,sunk:0,shown:1,tween:null,there:0,pic:null,old:null,fade:1,hi:null,scratch:null,key:'',a:0,aFrom:0,aTo:0,d:1,spot:null}));
+  const recs=islands.map(island=>({island,state:null,sunk:0,shown:1,tween:null,there:0,pic:null,hi:null,scratch:null,key:'',a:0,aFrom:0,aTo:0,d:1,spot:null,place:null,heave:0,roll:0}));
+  // The reefs: low rocks between neighbouring islands that hold pages in common.
+  const byKey=new Map(recs.map(rec=>[rec.island.key,rec]));
+  const links=single?[]:offingLinks(islands).map(link=>({link,a:byKey.get(link.a),b:byKey.get(link.b),rocks:0,scratch:null})).filter(x=>x.a&&x.b);
   const days=offingDays(books,now()),lastDay=days.length-1;
   let day=null;   // an index into days, or null for now
   const at=()=>day===null?now():dayEnd(days[day].day);
@@ -128,15 +139,16 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと霞んで水平線へ遠ざかります。'+FAR_HOURS/24+'日で水平線に着き、その先は同じ遠さです。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。部屋を押すと、題名と原文への出口が出ます。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
-    ['時間','下の帯で、過去の日の終わりへ戻れます。帯の明るさは、その日に書いたページの数です。'],
+    ['時間','下の帯で、過去の日の終わりへ戻れます。日が進むと、その日に書いた部屋が書いた順に建ちます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。自分からは始まりません。'],
     ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
   ]:[
     ['島','地図の '+mapCount+' つの島です。島ごとに、その島で最後にページを書いてからの時間だけ離れています。書くと近づき、書かないと霞んで遠ざかり、'+FAR_HOURS/24+'日で水平線に着きます。その先は、日がたつほど水平線の向こうへ低く沈みますが、消えはしません。'],
     ['小島','地図の島に入っていないページを、書いた日ごとに載せた岩です。'],
     ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置は景色です。'],
+    ['礁','隣りあう二つの島が同じページを持つとき、そのあいだに並ぶ低い岩です。同じページが多いほど岩が増えます（七つまで）。同じページで近づく島は、連なって動きます。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。外階段は、リンクでつながる二つのページのあいだに掛かります。'],
     ['舟','横に引くと見回せます。島を押すと舟が寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。海を押すと離れます。'],
-    ['時間','下の帯で、過去の日の終わりへ戻れます。島はその日の遠さへ動き、その日までに書いた部屋だけが建っています。帯の明るさは、その日に書いたページの数です。'],
+    ['時間','下の帯で、過去の日の終わりへ戻れます。島はその日の遠さへ動き、その日までに書いた部屋だけが建っています。日が進むと、その日に書いた部屋が書いた順に建ち、建ったばかりの部屋はしばらく明るく見えます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。もう一度押すと止まります。自分からは始まりません。'],
     ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
   ]).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.tabIndex=0;stage.setAttribute('role','group');
@@ -146,7 +158,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
-  let narrow=false,wide=0,settled=false,built=false,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
+  let narrow=false,wide=0,settled=false,built=false,playing=false,playTimer=0,reefs=null,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
   let raf=0,previous=0,clock=0,wall=0,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt='',stir=0,heading=1,body=null,soft=null,dark=null,firm=null,shade=null,lean=0,cost=0,counted=0;
   const breaks=[],echoes=[],jobs=[],chance=rng(4211);let count=0;
   const present=()=>recs.filter(rec=>rec.state);
@@ -163,7 +175,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const put=p=>{const c=doc.createElement('canvas');c.width=p.width;c.height=Math.max(1,p.height);
     if(p.height)c.getContext('2d').putImageData(new view.ImageData(p.data,p.width,p.height),0,0);return c};
   // A town painted for the pages written by `until`, at `per` pixels to a unit.
-  function picture(rec,per,until,owners=false){
+  function picture(rec,per,until,owners=true){
     const town=buildTown(rec.island.books,rail,landscape,rec.island.seed,{grid:rec.island.grid,until});
     const p=renderTown(town.quads,0,{per,owners,shadowSize:clamp(Math.round(per*rec.island.grid.x*1.7),256,2048)});
     if(!p.width)return null;
@@ -181,7 +193,38 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(!rec.state)return;
     const {W}=size(),dn=Math.max(.03,rec.state.far*.2),per=Math.min(16,unitFor(W)*reach(rec)/(1+2.6*dn));
     if(rec.hi&&rec.hi.count===rec.state.count&&Math.abs(rec.hi.want-per)<.01)return;
-    const p=picture(rec,per,at(),true);if(p){p.want=per;rec.hi=p;rec.key=''}
+    const p=picture(rec,per,at(),true);if(p){p.want=per;if(rec.hi)follow(p,rec.hi);rec.hi=p;rec.key=''}
+  }
+  // A town's picture comes after the picture it replaces. Where the day has gone on and rooms
+  // were added, they are built: each new room, in the order it was written, rises from its foot
+  // and is pale for a moment, as new work is; then the rest of the picture (shadows, stairs)
+  // settles in. Going back in time, or with nothing new, the pictures only change over.
+  function follow(next,old){
+    if(!old||reduce.matches||!built)return;
+    old.from=null;next.from={old,fade:0,grow:null};
+    if(!next.owner||next.count<=old.count||next.count-old.count>400)return;
+    const first=old.count,n=next.count-first,w=next.width,h=next.height,owner=next.owner;
+    const low=new Int32Array(n).fill(-1),high=new Int32Array(n).fill(h),cells=[];
+    for(let i=0;i<owner.length;i++){const o=owner[i]-first;if(o<0||o>=n)continue;const y=Math.floor(i/w);if(y>low[o])low[o]=y;if(y<high[o])high[o]=y;cells.push(i)}
+    if(!cells.length)return;
+    const c=doc.createElement('canvas');c.width=w;c.height=h;
+    const span=clamp(.35+.16*n,.5,2.6);
+    next.from.grow={canvas:c,cells:Int32Array.from(cells),low,high,first,n,span,began:clock,stamp:0,done:false,
+      source:next.canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out:c.getContext('2d').createImageData(w,h)};
+  }
+  const RISE=.55,FRESH=1.5;   // seconds a room takes to stand up, and to lose the paleness of new work
+  function build(pic){
+    const grow=pic.from.grow,t=clock-grow.began,{cells,low,high,first,n,source}=grow,out=grow.out.data,owner=pic.owner,w=pic.width;
+    for(let c=0;c<cells.length;c++){
+      const i=cells[c],o=owner[i]-first,age=t-(n>1?o/(n-1):0)*grow.span,q=i*4;
+      if(age<=0){out[q+3]=0;continue}
+      const up=smooth(clamp(age/RISE,0,1)),tall=low[o]-high[o]+1,y=Math.floor(i/w);
+      if(low[o]-y>up*tall){out[q+3]=0;continue}
+      const pale=.62*(1-smooth(clamp(age/FRESH,0,1)));
+      out[q]=source[q]+(241-source[q])*pale;out[q+1]=source[q+1]+(238-source[q+1])*pale;out[q+2]=source[q+2]+(229-source[q+2])*pale;out[q+3]=source[q+3];
+    }
+    grow.canvas.getContext('2d').putImageData(grow.out,0,0);grow.stamp++;
+    if(t>=grow.span+FRESH)grow.done=true;
   }
   // Each island whose town is not the town of the time shown is painted again, one a frame;
   // they are changed together when all are ready, so that no half-made picture is shown.
@@ -201,7 +244,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     do{const rec=jobs.shift();if(rec&&rec.state)rec.next=picture(rec,wanted(rec),at())}while(all&&jobs.length);
     if(jobs.length)return;
     jobs.pending=false;
-    for(const rec of recs)if(rec.next){rec.old=rec.pic&&!reduce.matches?rec.pic:null;rec.pic=rec.next;rec.next=null;rec.fade=rec.old?0:1;rec.key=''}
+    for(const rec of recs)if(rec.next){follow(rec.next,rec.pic);rec.pic=rec.next;rec.next=null;rec.key=''}
     if(to&&to.state){close(to)}
   }
   // Where every island is at the time shown, and the way there from where it is drawn now.
@@ -211,8 +254,22 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       rec.state=islandAt(rec.island,moment);
       const want=rec.state?rec.state.far:1,way=Math.abs(want-rec.shown);
       if(reduce.matches||!built||way<(opening?.02:.004)){rec.shown=want;rec.tween=null}
-      else rec.tween={from:rec.shown,to:want,began:0,span:(opening?3+9*way:.9+2.4*way)*1000};
+      else if(playing)rec.tween={from:rec.shown,to:want,began:0,lag:0,pre:0,span:900,post:0,back:0,over:0};   // played through, the days run on without a stop between them
+      else rec.tween={from:rec.shown,to:want,began:0,lag:0,pre:380+420*way,span:(opening?3+9*way:1.1+2.6*way)*1000,post:1500+900*way,back:.05,over:.035};
     }
+    // Islands brought nearer by the same page go as things coupled go: the largest first, the
+    // next a moment after, and each that follows runs a little farther past before it rests.
+    if(!playing){
+      const trains=new Map();
+      for(const rec of recs)if(rec.tween&&rec.state&&rec.island.kind==='map'&&rec.tween.to<rec.tween.from){const k=rec.state.last;if(!trains.has(k))trains.set(k,[]);trains.get(k).push(rec)}
+      for(const train of trains.values()){
+        if(train.length<2)continue;
+        const lead=train.reduce((m,r)=>r.island.books.length>m.island.books.length?r:m);
+        train.sort((p,q)=>Math.abs(p.island.bearing-lead.island.bearing)-Math.abs(q.island.bearing-lead.island.bearing));
+        train.forEach((rec,k)=>{rec.tween.lag=k*420;rec.tween.over+=.012*k});
+      }
+    }
+    for(const x of links)x.rocks=x.a.state&&x.b.state?reefRocks(linkAt(x.link,moment)):0;
     if(to&&!to.state)leave();
     if(chosen&&(!to||!to.state||books.find(b=>b.id===chosen.id)?.created*1000>moment))pick(null);
     plan();say();
@@ -230,12 +287,12 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   // nearer does not clear the haze: the haze is the time, the size is where the reader is.
   function tint(rec,src,w,h,haze,from,to){
     const mist=.78*Math.pow(rec.shown,1.25),mark=chosen&&rec===to&&src===rec.hi?chosen.index:-1;
-    const key=[src.width,src.count,w,h,mist.toFixed(3),rec.fade.toFixed(2),mark,haze.toFixed(3),Math.round(from)].join(':');
+    const was=src.from,key=[src.width,src.count,w,h,mist.toFixed(3),was?was.fade.toFixed(2)+'/'+(was.grow?.stamp??''):'',mark,haze.toFixed(3),Math.round(from)].join(':');
     if(rec.key===key&&rec.scratch)return;
     const c=rec.scratch??(rec.scratch=doc.createElement('canvas'));
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';
-    if(rec.old&&rec.fade<1&&src===rec.pic){g.drawImage(rec.old.canvas,0,h-rec.old.height/rec.old.per*src.per*(h/src.height),rec.old.width/rec.old.per*src.per*(w/src.width),rec.old.height/rec.old.per*src.per*(h/src.height));g.globalAlpha=rec.fade}
+    if(was){const old=was.old,k=src.per/old.per,oh=old.height*k*(h/src.height);g.drawImage(old.canvas,0,h-oh,old.width*k*(w/src.width),oh);if(was.grow)g.drawImage(was.grow.canvas,0,0,w,h);g.globalAlpha=was.fade}
     g.drawImage(src.canvas,0,0,w,h);g.globalAlpha=1;
     if(mark>=0){   // the chosen room is lighter: light, not a line round it
       if(!rec.lit||rec.lit.index!==mark||rec.lit.of!==src){
@@ -269,17 +326,18 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const spread=single?0:W*(narrow?.8:.4);
     spots=[];
     for(const rec of recs){
-      rec.spot=null;
+      rec.spot=rec.place=null;
       if(!rec.pic||rec.there<=.004)continue;
-      const d=rec.d=Math.max(.03,rec.shown*(1-.8*rec.a)),src=rec.hi&&(rec.a>.02||single)&&rec.hi.count===rec.pic.count?rec.hi:rec.pic;
+      const d=rec.d=clamp(rec.shown*(1-.8*rec.a),.03,1),src=rec.hi&&(rec.a>.02||single)&&rec.hi.count===rec.pic.count?rec.hi:rec.pic;
       const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
       const foot=hz+H*(single?.26:.24)*Math.pow(1-d,1.3)*(1+.2*rec.a),x=Math.round(W/2+(rec.island.bearing-look)*spread*(1+.6*(1-d))*zoom-w/2);
+      const down=rec.sunk*(1-rec.a),hidden=down>.004;
+      rec.place={cx:x+w/2,foot,per,d,hidden};
       if(x>W||x+w<0)continue;
       // While the water is stirred the town rides it a little.
       // An island past the horizon stands lower behind it: up to two thirds of it is under the
       // line of the sea. Coming to it brings it back up over the horizon.
-      const down=rec.sunk*(1-rec.a),hidden=down>.004;
-      const top=(hidden?hz+h*.06-h*(1-.68*down):foot-h)+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0);
+      const top=(hidden?hz+h*.06-h*(1-.68*down):foot-h)+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0)+rec.heave*h;
       tint(rec,src,w,h,d>.04?.75*Math.pow(d,1.6):0,hz-H*.09-top,hz+H*.07-top);
       spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d,hidden});
     }
@@ -311,16 +369,41 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     g.drawImage(seaCanvas,0,hz,W,H-hz);
     // The haze lying on the horizon, behind the islands.
     g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
+    reef(g,W);
     for(const p of spots){
       g.globalAlpha=p.rec.there;
       if(p.hidden){const seen=Math.max(0,Math.min(p.h,hz-p.top));if(seen>0)g.drawImage(p.rec.scratch,0,0,p.w,seen,p.x,p.top,p.w,seen)}
+      else if(Math.abs(p.rec.roll)>2e-4){const cx=p.x+p.w/2,cy=p.top+p.h*.94;g.save();g.translate(cx,cy);g.rotate(p.rec.roll);g.drawImage(p.rec.scratch,-p.w/2,-p.h*.94);g.restore()}
       else g.drawImage(p.rec.scratch,p.x,p.top);
       g.globalAlpha=1;
-      if(!p.hidden)spray(g,p);
+      if(!p.hidden){wash(g,p);spray(g,p)}
     }
     place();
     stage.dataset.stir=stir.toFixed(3);stage.dataset.breaks=String(breaks.length);stage.dataset.clock=clock.toFixed(2);stage.dataset.settled=String(settled);
     const near=nearest();if(near)stage.dataset.shown=near.shown.toFixed(3);
+  }
+  // The reef between two neighbouring islands that hold pages in common: low rocks awash, set
+  // along the way from one to the other, each as far off and as pale as its place between them.
+  function reef(g,W){
+    if(!links.length)return;
+    for(const x of links){
+      const a=x.a.place,b=x.b.place;if(!x.rocks||!a||!b||a.hidden||b.hidden)continue;
+      if(Math.max(a.cx,b.cx)<-W*.2||Math.min(a.cx,b.cx)>W*1.2)continue;
+      if(!reefs)reefs=[0,1,2].map(k=>{const p=renderTown(buildTown([],null,null,91+k,{grid:{x:13+5*k,y:8}}).quads,0,{per:7,shadowSize:256});return p.width?{canvas:put(p),width:p.width,height:p.height,per:p.per}:null}).filter(Boolean);
+      if(!reefs.length)return;
+      const scratch=x.scratch??(x.scratch=doc.createElement('canvas')),sg=scratch.getContext('2d'),alpha=Math.min(x.a.there,x.b.there),random=rng(x.a.island.seed*131+x.b.island.seed);
+      for(let i=0;i<x.rocks;i++){
+        const f=.24+.52*((i+.2+.6*random())/x.rocks),pic=reefs[Math.floor(random()*reefs.length)],big=.55+.6*random(),drop=random();
+        const per=a.per+(b.per-a.per)*f,shown=x.a.shown+(x.b.shown-x.a.shown)*f,w=Math.max(2,Math.round(pic.width/pic.per*per*big)),h=Math.max(1,Math.round(pic.height/pic.per*per*big*.5));
+        const cx=a.cx+(b.cx-a.cx)*f,foot=a.foot+(b.foot-a.foot)*f+(drop-.5)*per*5+Math.sin(clock*.6+i*1.7)*per*.12;
+        if(cx+w<0||cx-w>W)continue;
+        if(scratch.width<w||scratch.height<h){scratch.width=Math.max(scratch.width,w);scratch.height=Math.max(scratch.height,h)}
+        sg.globalCompositeOperation='source-over';sg.clearRect(0,0,w,h);sg.imageSmoothingQuality='high';sg.drawImage(pic.canvas,0,0,w,h);
+        sg.globalCompositeOperation='source-atop';sg.fillStyle='rgba('+MIST+','+clamp(.78*Math.pow(Math.max(0,shown),1.25)+.1,0,1)+')';sg.fillRect(0,0,w,h);
+        g.globalAlpha=alpha;g.drawImage(scratch,0,0,w,h,Math.round(cx-w/2),Math.round(foot-h*.82),w,h);
+      }
+    }
+    g.globalAlpha=1;
   }
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
   // The islands on their way, the reader on the way to an island, and a town changing into the town of another day.
@@ -329,21 +412,31 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     for(const rec of recs){
       const before=rec.shown;
       if(rec.tween){
-        const t=rec.tween;if(!t.began)t.began=time;
-        const k=clamp((time-t.began)/t.span,0,1);rec.shown=t.from+(t.to-t.from)*smooth(k);
-        if(k>=1){rec.shown=t.to;rec.tween=null}else busy=true;
+        const t=rec.tween;if(!t.began)t.began=time+t.lag;
+        const e=time-t.began,all=t.pre+t.span+t.post;
+        rec.shown=clamp(t.from+(t.to-t.from)*voyage(e,t),0,1);
+        // It squats as it draws back, and when the water stops it, it rocks and rides up and down a few times.
+        const s=e>0&&e<t.pre?Math.pow(Math.sin(Math.PI*e/t.pre),2):0,u=t.post&&e>t.pre+t.span?(e-t.pre-t.span)/t.post:-1,way=Math.min(1,Math.abs(t.to-t.from)*4);
+        rec.heave=.012*s*way+(u>=0?.016*way*Math.exp(-3.4*u)*Math.sin(2*Math.PI*1.9*u)*(1-u):0);
+        rec.roll=(-.006*s+(u>=0?.011*Math.exp(-3*u)*Math.sin(2*Math.PI*1.5*u+.6)*(1-u):0))*way*(t.to<t.from?1:-1);
+        if(e>=all){rec.shown=t.to;rec.tween=null;rec.heave=rec.roll=0}else busy=true;
       }
       const low=rec.state?.over??0;if(rec.sunk!==low){rec.sunk+=(low-rec.sunk)*Math.min(1,dt/.6);if(Math.abs(low-rec.sunk)<.002)rec.sunk=low;else busy=true}
       const want=rec.state?1:0;
       if(rec.there!==want){rec.there=clamp(rec.there+(want>rec.there?1:-1)*dt/.9,0,1);busy=true}
-      if(rec.fade<1){rec.fade=Math.min(1,rec.fade+dt/.6);if(rec.fade>=1)rec.old=null;busy=true}
+      for(const pic of [rec.pic,rec.hi]){
+        const was=pic?.from;if(!was)continue;
+        if(was.grow&&!was.grow.done)build(pic);
+        else{was.fade=Math.min(1,was.fade+dt/(was.grow?.45:.6));if(was.fade>=1)pic.from=null}
+        busy=true;
+      }
       const speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3)*(rec.spot?rec.spot.w:0);
       if(speed>fastest&&rec.shown!==before){fastest=speed;body=rec;heading=rec.shown<before?1:-1}
       rec.speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3);
     }
     if(sailSpan){
       if(!sailBegan)sailBegan=time;
-      const k=clamp((time-sailBegan)/sailSpan,0,1),e=smooth(k);
+      const k=clamp((time-sailBegan)/sailSpan,0,1),e=smooth(Math.pow(k,1.3));   // the boat gathers way slowly and glides in
       for(const rec of recs)rec.a=rec.aFrom+(rec.aTo-rec.aFrom)*e;
       look=lookFrom+(lookTo-lookFrom)*e;
       if(k>=1)sailSpan=0;else busy=true;
@@ -372,14 +465,30 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const along=.06+.88*chance();
     if(breaks.some(b=>b.rec===on&&Math.abs(b.along-along)<.12&&b.age<1.6))return;
     // A few small breaks, then a large one: a house and a half for the small, four or five for the large.
-    const large=++count%3===0,size=(1+.5*chance())*(1+.5*stir)*(large?1+1.5*smooth(clamp(stir*1.5,0,1)):1);
+    // Seen from close by, a break is the size it is against the houses, not against the stage: smaller, and the large one only while the island really moves.
+    const large=++count%3===0&&stir>.2,size=(1+.5*chance())*(1+.5*stir)*(large?1+1.5*smooth(clamp(stir*1.5,0,1)):1)/(1+.9*(on.a??0));
     if(size>2.2){echoes.push({rec:on,along,at:clock+2.1,size:size*.42},{rec:on,along,at:clock+3.9,size:size*.18})}
     breaks.push({rec:on,along,age:0,...breakWave(chance,size)});
+  }
+  // The wash along the foot of the rock: a thin pale edge where the swell runs up and falls
+  // back, uneven along the shore and never still. It is there whether or not a wave breaks.
+  function wash(g,spot){
+    if(spot.d>.7||spot.w<40)return;
+    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
+    const edge=spot.src.edge,seen=(1-.8*Math.pow(spot.rec.shown,1.25))*spot.rec.there,stepPx=Math.max(3,spot.w/160),metre=spot.per*2.17,seed=spot.rec.island.seed;
+    for(let px=0;px<spot.w;px+=stepPx){
+      const column=clamp(Math.floor(px/spot.scale),0,edge.length-1),row=edge[column];if(!(row>0))continue;
+      const along=px/metre,run=Math.sin(clock*1.15-along*.21+seed)+.6*Math.sin(clock*.63+along*.47+seed*2.3)+.4*Math.sin(clock*1.9-along*1.3),up=clamp(.5+.32*run,0,1);
+      if(up<.08)continue;
+      const w=stepPx*1.7,h=Math.max(1.2,metre*(.1+.22*up));
+      g.globalAlpha=.5*up*seen;g.drawImage(firm,spot.x+px-w,spot.top+row*spot.scale-h*(.5+.5*up),w*2,h*2);
+    }
+    g.globalAlpha=1;
   }
   function spray(g,spot){
     if(!breaks.length||!breaks.some(b=>b.rec===spot.rec))return;
     if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
-    const metre=spot.per*2.17,seen=(1-.75*Math.pow(spot.rec.shown,1.25))*spot.rec.there,edge=spot.src.edge;   // screen pixels to a metre: a room is about three and a half metres high
+    const metre=spot.per*2.17,seen=(1-.75*Math.pow(spot.rec.shown,1.25))*spot.rec.there,edge=spot.src.edge,fine=clamp(metre/7,1,3.4),thin=Math.pow(fine,-.55),veiled=Math.pow(fine,-1.15);   // close by, the water is seen as drops, not as a cloud   // screen pixels to a metre: a room is about three and a half metres high
     for(const b of breaks){
       if(b.rec!==spot.rec)continue;
       const column=clamp(Math.floor(b.along*edge.length),0,edge.length-1),ox=spot.x+column*spot.scale,oy=spot.top+edge[column]*spot.scale;
@@ -410,7 +519,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
           x+=part.vx*t;y=top*.85-.3*t;x+=.5*t*t*.12;
           alpha*=smooth(clamp(t/.6,0,1))*(1-smooth(clamp((t-1)/4,0,1)));r*=1+.3*t;
           if(alpha<=.004)continue;
-          g.globalAlpha=alpha*seen;g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);continue;
+          g.globalAlpha=alpha*seen/fine;g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);continue;
         }
         const k=part.k,gone=1-Math.exp(-k*t),fallSpeed=GRAVITY/k;
         x+=part.vx*gone/k+(k>1?.5*(k-1)*t:0);y=(part.vy+fallSpeed)*gone/k-fallSpeed*t;
@@ -419,13 +528,13 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         // Thick and white at the root, finer and paler the higher it is; and as it falls it
         // comes apart into finer water and thins.
         const fallen=Math.max(0,t-Math.log(1+k*part.vy/GRAVITY)/k),high=clamp(y/(11*Math.sqrt(b.size)),0,1);
-        alpha*=smooth(clamp(t/.1,0,1))*(1-.45*high)/(1+(part.heavy?.9:1.8)*fallen);r*=(1-.3*high)/(1+.45*fallen);
+        alpha*=smooth(clamp(t/.1,0,1))*(1-.45*high)/(1+(part.heavy?.9:1.8)*fallen);r*=(1-.3*high)/(1+.45*fallen)*thin;
         g.globalAlpha=alpha*seen;
         if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
           const angle=Math.atan2(-vy,vx),long=r*(part.heavy?1.3+Math.hypot(vx,vy)*.07:1.1+Math.hypot(vx,vy)*.075);
           // the fine water between the drops, so that they read as one body torn at its edge
-          const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13);g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
-          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);g.drawImage(sprite,-long*metre,-r*metre*.6,long*metre*2,r*metre*1.2);g.restore();
+          const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13)*veiled;g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
+          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);const slim=1/Math.sqrt(fine),drawn=long*(1+.3*(fine-1));g.drawImage(sprite,-drawn*metre,-r*metre*.6*slim,drawn*metre*2,r*metre*1.2*slim);g.restore();
         }else{   // a heavy body, taller than wide while it rises
           const tall=r*(1+Math.abs(vy)*.07);
           g.drawImage(sprite,ox+(x-r)*metre,oy-(y+tall)*metre,r*metre*2,tall*metre*2);
@@ -449,7 +558,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   // Reduced motion, or a view that is not shown: everything is where it stops and the water is still.
   function still(){
-    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.there=rec.state?1:0;rec.sunk=rec.state?.over??0;rec.fade=1;rec.old=null;rec.a=rec.aTo;rec.speed=0}
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.there=rec.state?1:0;rec.sunk=rec.state?.over??0;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo;rec.speed=0}
     if(sailSpan){look=lookTo;sailSpan=0}
     work(true);stir=0;body=null;breaks.length=0;echoes.length=0;settled=built;
   }
@@ -611,9 +720,30 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     slider.max=String(lastDay);time.hidden=false;showDay();
     slider.addEventListener('input',()=>{
       const value=Math.round(Number(slider.value)),next=value>=lastDay?null:clamp(value,0,lastDay);
+      play(false);
       if(next===day)return;
       day=next;showDay();aim();settle();
     },{signal});
+    // Playing the days through, one after another up to now. The reader starts it and stops it;
+    // it never starts of itself. A day waits until the towns of the day before are painted.
+    const step=()=>{
+      playTimer=0;if(!playing||signal?.aborted)return;
+      if(jobs.length||jobs.pending||recs.some(rec=>rec.pic?.from?.grow&&!rec.pic.from.grow.done&&clock-rec.pic.from.grow.began<.5)){playTimer=view.setTimeout(step,120);return}
+      if(day===null){play(false);return}
+      day=day+1>=lastDay?null:day+1;showDay();aim();settle();
+      if(day===null){play(false);return}
+      playTimer=view.setTimeout(step,reduce.matches?1800:1150);
+    };
+    function play(on){
+      if(on===playing)return;
+      playing=on;view.clearTimeout(playTimer);playTimer=0;
+      player.setAttribute('aria-pressed',String(on));player.setAttribute('aria-label',on?'再生を止める':day===null?'最初の日から再生':'この日から再生');stage.dataset.playing=String(on);
+      if(!on)return;
+      if(day===null){day=0;showDay();aim();settle()}
+      playTimer=view.setTimeout(step,reduce.matches?1800:1150);
+    }
+    player.addEventListener('click',()=>play(!playing),{signal});
+    doc.addEventListener('visibilitychange',()=>{if(doc.hidden)play(false)},{signal});
   }
 
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open))};
@@ -643,7 +773,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     try{view.localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(present().map(rec=>[rec.island.key,Number(rec.state.far.toFixed(4))]))))}catch{}
     run();
   },30);
-  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);view.clearInterval(tick);view.clearTimeout(later)},{once:true});
+  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);view.clearInterval(tick);view.clearTimeout(later);view.clearTimeout(playTimer)},{once:true});
   const start=lifecycle?.onActivate??(begin=>begin(signal));
   compose();start(()=>run());
 }

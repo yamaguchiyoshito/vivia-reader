@@ -328,6 +328,35 @@ export function offingIslands(books,landscape){
   const rocks=[...days].sort((a,b)=>a[0]-b[0]).map(([day,own])=>({key:'day:'+day,kind:'day',day,name:dayText(day)+'の小島',books:own,bearing:rng(day*9973+5)()*2.3-1.15}));
   return [...chain,...rocks].map((x,i)=>{const {ids,...island}=x;return {...island,grid:islandGrid(x.books.length),seed:3+i}});
 }
+// The neighbouring islands of the map (side by side along the horizon) that hold pages in
+// common: [{a,b,shared}], a and b the islands' keys, shared the times in milliseconds at which
+// the pages that stand on both were written, oldest first.
+export function offingLinks(islands){
+  const map=(Array.isArray(islands)?islands:[]).filter(x=>x.kind==='map').sort((p,q)=>p.bearing-q.bearing),out=[];
+  for(let k=1;k<map.length;k++){
+    const ids=new Set(map[k-1].books.map(b=>b.id)),shared=map[k].books.filter(b=>ids.has(b.id)).map(b=>b.created*1000).sort((p,q)=>p-q);
+    if(shared.length)out.push({a:map[k-1].key,b:map[k].key,shared});
+  }
+  return out;
+}
+// How many pages the two islands of a link held in common at a time, and how many rocks of
+// the reef between them that makes: one for a single page, more as the pages grow, seven at most.
+export function linkAt(link,at){let n=0;for(const t of link.shared){if(t>at)break;n++}return n}
+export const reefRocks=shared=>shared>0?clamp(Math.round(Math.sqrt(shared)*.8),1,7):0;
+// The way of an island from one distance to another, as a heavy thing goes on water: it draws
+// back a little first, gathers way slowly, runs, is slowed by the water it pushes, goes a
+// little past and comes back to rest. e: milliseconds since it began; {pre,span,post} the
+// lengths of the three parts; back, over: how far it draws back and runs past, as parts of the
+// way. Returns the part of the way made (below 0 while it draws back, above 1 as it runs past).
+export function voyage(e,{pre=0,span=1,post=0,back=0,over=0}={}){
+  if(e<=0)return 0;
+  if(e<pre){const s=Math.sin(Math.PI*e/pre);return -back*s*s}
+  e-=pre;
+  if(e<span){const u=e/span,a=Math.pow(u,2.3),b=Math.pow(1-u,1.7);return (1+(post?over:0))*a/(a+b)}
+  if(!post)return 1;
+  const u=Math.min(1,(e-span)/post);
+  return 1+over*Math.exp(-4.2*u)*Math.cos(2*Math.PI*1.4*u)*(1-u);
+}
 // The island at a time: how many of its pages were written by then, and how far it lies.
 // null when none was: the island is not there yet. `over` is how far past the horizon it has
 // gone: nothing until ten days, then more with each day, to 1 at forty days. An island past
