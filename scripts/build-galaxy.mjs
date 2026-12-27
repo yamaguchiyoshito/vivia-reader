@@ -59,7 +59,10 @@ export function galaxyGraph(rail,connections,times=null){
     lines.push({a:Math.min(a,b),b:Math.max(a,b),born:written.length?Math.max(earliest,Math.min(...written)):earliest,cited:written.length>0});
   }
   lines.sort((p,q)=>p.born-q.born||p.a-q.a||p.b-q.b);
-  return {stars:stars.map(({id,title,born})=>({id,title,born})),lines};
+  // How many days after it was written a page was last touched (in Japan's days, as 庭 counts a
+  // returning hand); 0 when it was not touched on a later day, or when the times are not known.
+  const turned=star=>{const until=times?.updated?.get(star.id);return seconds(until)?Math.max(0,dayNumber(until)-dayNumber(star.born)):0};
+  return {stars:stars.map(star=>({id:star.id,title:star.title,born:star.born,turned:turned(star)})),lines};
 }
 
 // The days on which a star was born or a line appeared, thinned to at most `limit`.
@@ -140,7 +143,7 @@ export function layoutEpochs(stars,lines,days){
   return frames;
 }
 
-// data/galaxy.json: stars [id,title,epoch], lines [a,b,epoch,cited], and one frame of
+// data/galaxy.json: stars [id,title,epoch,turned], lines [a,b,epoch,cited], and one frame of
 // integer x,y pairs per epoch for the stars born by then. Stars are in order of birth, so the
 // stars of an epoch are a prefix of the list.
 export function buildGalaxy(rail,connections,times=null,limit=MAX_EPOCHS){
@@ -156,7 +159,7 @@ export function buildGalaxy(rail,connections,times=null,limit=MAX_EPOCHS){
   const {margin}=LAYOUT;
   return {schemaVersion:GALAXY_VERSION,days:days.map(dayName),
     width:Math.ceil(right-left)+2*margin,height:Math.ceil(bottom-top)+2*margin,
-    stars:stars.map(star=>[star.id,star.title,epochOf(star.born)]),
+    stars:stars.map(star=>[star.id,star.title,epochOf(star.born),star.turned]),
     lines:lines.map(line=>[line.a,line.b,epochOf(line.born),Number(line.cited)]),
     frames:frames.map(frame=>Array.from({length:frame.x.length*2},(_,k)=>
       Math.round(k%2?frame.y[k>>1]-top+margin:frame.x[k>>1]-left+margin)))};
@@ -173,7 +176,7 @@ export function validGalaxy(data){
   const {days,stars,lines,frames,width,height}=data,epoch=value=>Number.isInteger(value)&&value>=0&&value<days.length;
   if(frames.length!==days.length||!Number.isInteger(width)||!Number.isInteger(height))return false;
   if(days.some((day,i)=>typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||(i&&days[i-1]>=day)))return false;
-  if(stars.some((star,i)=>!Array.isArray(star)||star.length!==3||!identifier.test(star[0])||typeof star[1]!=='string'||!star[1]||
+  if(stars.some((star,i)=>!Array.isArray(star)||star.length!==4||!Number.isInteger(star[3])||star[3]<0||!identifier.test(star[0])||typeof star[1]!=='string'||!star[1]||
      !epoch(star[2])||(i&&stars[i-1][2]>star[2])))return false;
   if(new Set(stars.map(star=>star[0])).size!==stars.length)return false;
   if(lines.some((line,i)=>!Array.isArray(line)||line.length!==4||!Number.isInteger(line[0])||!Number.isInteger(line[1])||
