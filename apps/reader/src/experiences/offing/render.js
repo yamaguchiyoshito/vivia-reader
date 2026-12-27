@@ -2,7 +2,7 @@
 // (DESIGN.md, 沖). Light and shadow are worked out, not drawn: a depth buffer from the viewer,
 // a second one from the sun for the cast shadows, and the depth around a point for the dark
 // of corners. No line is drawn. Pure: it returns pixels and touches no document.
-import {CAMERA} from './model.js?v=offing5';
+import {CAMERA} from './model.js?v=offing10';
 
 const norm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -119,7 +119,7 @@ export function renderTown(quads,width,{shadowSize=2048,per=0,owners=false}={}){
     }
     const shade=Math.min(1,Math.max(0,(open/taps.length-.2)/.6)),lambert=Math.max(0,dot(q.n,SUN))*shade,up=q.n[2]>.5?1.3:1;
     const ao=1-.55*Math.min(1,Math.max(0,(flat[i]-closeBlur[i])/1.6))-.4*Math.min(1,Math.max(0,(flat[i]-wideBlur[i])/7));
-    const wet=wz<0?Math.max(.72,1+wz*.02)*1.35:1;   // the root of a floating rock: lit a little from the air below it, darker toward its points
+    const wet=wz<0?Math.max(.62,1.08+wz*.022):1;   // the root of a floating rock: a little light from the cloud below, darker toward its points
     const haze=.16*Math.pow((depth[i]-near)/span,1.5);       // the far side of the town is a little paler
     r=r*(AMBIENT[0]*up+SUNLIGHT[0]*lambert)*ao*wet;g=g*(AMBIENT[1]*up+SUNLIGHT[1]*lambert)*ao*wet;b=b*(AMBIENT[2]*up+SUNLIGHT[2]*lambert)*ao*wet;
     const o=i*4;

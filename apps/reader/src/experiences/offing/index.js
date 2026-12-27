@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing5';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing10';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing5';
+import {renderTown} from './render.js?v=offing10';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -104,16 +104,16 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。部屋を押すと、題名と原文への出口が出ます。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
     ['時間','下の帯で、過去の日の終わりへ戻れます。日が進むと、その日に書いた部屋が書いた順に建ちます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。自分からは始まりません。'],
-    ['景色','浮いた岩、雲、屋根、窓、色は景色で、データではありません。']
+    ['景色','浮いた岩、雲の海、雲に落ちる影、屋根、窓、色は景色で、データではありません。']
   ]:[
     ['島','地図の '+mapCount+' つの島が、空に浮いています。島ごとに、その島で最後にページを書いてからの時間だけ遠くにあります。書くと近づき、書かないと小さく霞んで遠ざかります。'+FAR_HOURS/24+'日でいちばん霞み、その先も日がたつほど遠くなります。ほぼ同じ時刻に書いた島は、前後にずらして置いています（ずれの大きさは景色です）。'],
     ['小島','地図の島に入っていないページを、書いた日ごとに載せた岩です。'],
-    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置と、島の浮く高さは景色です。'],
+    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置と、島の浮く高さと、ゆっくりした上下は景色です。'],
     ['浮き石','隣りあう二つの島が同じページを持つとき、そのあいだに浮く小さな岩です。同じページが多いほど増えます（七つまで）。同じページで近づく島は、連なって動きます。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。外階段は、リンクでつながる二つのページのあいだに掛かります。'],
     ['寄る','横に引くと見回せます。島を押すと、その島へ寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。空を押すと離れます。'],
     ['時間','下の帯で、過去の日の終わりへ戻れます。島はその日の遠さへ動き、その日までに書いた部屋だけが建っています。日が進むと、その日に書いた部屋が書いた順に建ち、建ったばかりの部屋はしばらく明るく見えます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。もう一度押すと止まります。自分からは始まりません。'],
-    ['景色','浮いた岩、雲、屋根、窓、色は景色で、データではありません。']
+    ['景色','浮いた岩、雲の海、雲に落ちる影、屋根、窓、色は景色で、データではありません。']
   ]).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.tabIndex=0;stage.setAttribute('role','group');
   stage.setAttribute('aria-label',single?'空に浮く街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'空に浮く島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。');
@@ -123,7 +123,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let narrow=false,wide=0,settled=false,built=false,playing=false,playTimer=0,reefs=null,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
-  let raf=0,previous=0,clock=0,back=null,soft=null;
+  let raf=0,previous=0,clock=0,back=null,soft=null,sea=null;
   const jobs=[];
   const present=()=>recs.filter(rec=>rec.state);
   const nearest=()=>present().reduce((m,rec)=>!m||rec.state.hours<m.state.hours?rec:m,null);
@@ -227,9 +227,9 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       // holds it back the faster it goes, and it comes in on a bend, to one side or the other.
       // What it does on the way (the drawing back, the run past, the rocking) follows from that.
       else{
-        const again=rec.tween,bend=(rec.own<.5?-1:1)*(.035+.07*Math.min(1,way))*(.6+.8*((rec.own*7)%1));
+        const again=rec.tween,bend=(rec.own<.5?-1:1)*(.012+.028*Math.min(1,way))*(.6+.8*((rec.own*7)%1));
         rec.tween={from:rec.shown,to:want,way,began:0,lag:again?0:(playing?0:140+520*((rec.own*13)%1)),rise:again?.35:(opening?1.4:.8)+.5*Math.min(1,way),
-          omega:(opening?1.25:1.7)/(1+.55*Math.min(1.4,way))/(.75+.35*rec.mass),zeta:.62+.1*((rec.own*29)%1),bend:again?again.bend:bend,kicked:!!again||playing};
+          omega:(opening?1.25:1.7)/(1+.55*Math.min(1.4,way))/(.75+.35*rec.mass),zeta:.92+.06*((rec.own*29)%1),bend:again?again.bend:bend,kicked:!!again||playing};
       }
     }
     // Islands brought nearer by the same page go as things coupled go: the largest first, the
@@ -269,16 +269,74 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     g.fillStyle=sky;g.fillRect(0,0,width,height);
     return c;
   }
-  // Cloud, in two sheets: thin far cloud behind the islands, and the bank they hang over, in
-  // front of the lowest of them. Soft bodies laid over each other, no edge drawn; they drift
-  // on the view clock and pass as the reader looks round. Cloud is scenery.
-  function cloud(g,W,H,front){
-    if(!soft)soft=puff(doc);
-    const random=rng(front?977:331),wrap=W*1.5;
-    for(let i=0;i<(front?64:96);i++){
-      const far=random(),y=front?H*(.88+.2*random()):H*(.4+.52*Math.pow(far,1.4)),w=W*(front?.24+.32*random():.07+.27*far),h=w*(front?.2:.1+.08*random());
-      const x=((((random()*wrap+clock*(front?9:2+6*far)-look*W*(front?.5:.1+.25*far))%wrap)+wrap)%wrap)-W*.25;
-      g.globalAlpha=front?.8:.3+.4*far;g.drawImage(soft,x-w/2,y-h/2,w,h);
+  // The islands hang over a sea of cloud: a floor of billows that runs to the horizon, large and
+  // clear near the reader, small and pale far off, lit from above and shaded below. Each row is
+  // drawn once for a size and only slid along; the sea passes very slowly and nothing in it
+  // churns. No edge is drawn: a billow is a soft body with a light top. Cloud is scenery.
+  const ROWS=11;
+  function billow(){
+    const c=doc.createElement('canvas');c.width=c.height=96;
+    const g=c.getContext('2d'),body=g.createRadialGradient(48,48,0,48,48,48);
+    body.addColorStop(0,'rgba(255,255,255,1)');body.addColorStop(.62,'rgba(255,255,255,.96)');body.addColorStop(.86,'rgba(255,255,255,.45)');body.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=body;g.fillRect(0,0,96,96);
+    g.globalCompositeOperation='source-in';
+    const lit=g.createLinearGradient(0,6,0,90);lit.addColorStop(0,'#FBF9F3');lit.addColorStop(.3,'#F2F2EA');lit.addColorStop(.6,'#D0DACB');lit.addColorStop(1,'#BCC9B9');
+    g.fillStyle=lit;g.fillRect(0,0,96,96);
+    // The lower half thins away into the body of the row, so that no billow shows a dark belly.
+    g.globalCompositeOperation='destination-in';const keep=g.createLinearGradient(0,52,0,94);keep.addColorStop(0,'rgba(0,0,0,1)');keep.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=keep;g.fillRect(0,0,96,96);return c;
+  }
+  function seaOfCloud(W,H){
+    const hz=H*HORIZON,one=billow(),rows=[];
+    for(let k=0;k<ROWS;k++){
+      const t=k/(ROWS-1),size=H*(.03+.24*Math.pow(t,1.7)),wide=Math.ceil(W*1.6),lift=size*.95,high=Math.ceil(size*3.1);
+      const c=doc.createElement('canvas');c.width=wide;c.height=high;
+      const g=c.getContext('2d'),random=rng(4409+k*61);
+      const below=g.createLinearGradient(0,lift+size*.8,0,high);below.addColorStop(0,'rgba(200,211,195,0)');below.addColorStop(.3,'rgba(200,211,195,1)');below.addColorStop(1,'rgba(190,202,186,1)');
+      g.fillStyle=below;g.fillRect(0,lift+size*.8,wide,high);
+      // Heaps of a few sizes: a wide low body, and on some of them a higher head.
+      for(let x=-size;x<wide;){
+        const r=size*(.5+.65*random()),heap=random()<.42,y=lift+size*(1.02+.16*random());
+        for(const dx of [0,wide,-wide]){
+          g.drawImage(one,x+dx-r,y-r*.8,r*2,r*1.6);
+          if(heap){g.drawImage(one,x+dx-r*.1,y-r*1.25,r*1.3,r*1.15);g.drawImage(one,x+dx+r*.45,y-r*1.6,r*.85,r*.8)}
+        }
+        x+=r*(.55+.5*random());
+      }
+      // Far rows are paler, by the same air that pales a far island.
+      g.globalCompositeOperation='source-atop';g.fillStyle='rgba(238,238,228,'+(.8*Math.pow(1-t,1.2)).toFixed(3)+')';g.fillRect(0,0,wide,high);
+      rows.push({canvas:c,t,size,wide,y:hz+(H-hz)*(.012+1.02*Math.pow(t,1.75))-size-lift,start:random()*wide});
+    }
+    return rows;
+  }
+  function cloud(g,W,H){
+    if(!sea||sea.W!==W||sea.H!==H){sea=seaOfCloud(W,H);sea.W=W;sea.H=H}
+    for(const row of sea){
+      const x=-((((row.start+clock*(.6+2.6*row.t)*W/1440+look*W*(.08+.5*row.t))%row.wide)+row.wide)%row.wide);
+      g.drawImage(row.canvas,x,row.y);if(x+row.wide<W)g.drawImage(row.canvas,x+row.wide,row.y);
+    }
+  }
+  // What an island leaves on the cloud under it. Not a disc: the island's own outline, laid
+  // flat, thrown a little to the side the light goes, and so soft from the height it falls that
+  // only its weight is left, denser under the middle of the rock. The higher and the farther
+  // the island, the wider and fainter. It is how the height is read, not a mark.
+  function shadowOf(rec){
+    const src=rec.scratch;if(!src||!src.width)return null;
+    if(rec.cast&&rec.cast.key===rec.key)return rec.cast.canvas;
+    const c=rec.cast?.canvas??doc.createElement('canvas'),w=20,h=Math.max(6,Math.round(20*src.height/src.width));
+    c.width=w+8;c.height=h+8;const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,4,4,w,h);
+    g.globalCompositeOperation='source-in';g.fillStyle='rgb(118,136,122)';g.fillRect(0,0,c.width,c.height);
+    rec.cast={key:rec.key,canvas:c};return c;
+  }
+  function shade(g,W,H){
+    if(single)return;
+    const hz=H*HORIZON;
+    for(const p of spots){
+      const rec=p.rec,at=rec.place,cast=at&&shadowOf(rec);if(!cast)continue;
+      const y=hz+(H-hz)*1.18/(1+2.6*at.d)+p.h*.1,high=clamp((y-at.foot)/Math.max(1,p.h),0,3);
+      const w=p.w*(1.5+.35*high),h=Math.max(6,p.w*(.2+.05*high)/(1+.6*at.d));
+      if(y-h>H)continue;
+      g.globalAlpha=rec.there*.3/(1+.45*high)*(1-hazeOf(rec.shown));g.drawImage(cast,at.cx-w/2+p.w*.07,y-h/2,w,h);
     }
     g.globalAlpha=1;
   }
@@ -321,16 +379,22 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
       // The islands hang over a plane seen from a little above: one twice as far is half the size and half as far below the horizon, so depth is read in the air, not along a line.
       // How high an island hangs is scenery: each has its own height, less the farther it is, and it comes level with the reader as the reader comes to it.
-      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a)+(single?0:H*.08-(rec.own-.3)*H*.42/(1+1.5*d)*(1-rec.a)),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
+      const ground=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a)+(single?0:H*.08-(rec.own-.3)*H*.42/(1+1.5*d)*(1-rec.a)),x=Math.round(W/2+(rec.phi+rec.swing-look)*spread*zoom-w/2);
+      // Afloat: each island rises and sinks on its own slow time (two periods that never meet,
+      // 24 to 57 s), a light one more than a heavy one, and it is carried a little higher while
+      // it travels. Scenery; nothing is said by it.
+      const air=H*.013/(1+1.5*d)*(1-.55*rec.a)/(.7+.5*rec.mass);
+      const afloat=single?0:air*(.65*Math.sin(clock*(.17+.09*rec.own)+rec.own*17)+.35*Math.sin(clock*(.11+.05*((rec.own*11)%1))+rec.own*53))-air*1.2*(rec.rise||0);
+      const foot=ground+afloat;
       rec.place={cx:x+w/2,foot,per,d};
       if(x>W||x+w<0)continue;
-      const top=foot-h+(rec.heave+.0045*Math.sin(clock*(.5+.25*rec.own)+rec.own*17)*(1-rec.a))*h;
+      const top=foot-h+rec.heave*h;
       tint(rec,src,w,h);
       spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d});
     }
     spots.sort((p,q)=>q.d-p.d);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    cloud(g,W,H,false);
+    cloud(g,W,H);shade(g,W,H);
     reef(g,W);
     for(const p of spots){
       g.globalAlpha=p.rec.there;
@@ -338,7 +402,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       else g.drawImage(p.rec.scratch,p.x,p.top);
       g.globalAlpha=1;
     }
-    cloud(g,W,H,true);
     place();
     stage.dataset.clock=clock.toFixed(2);stage.dataset.settled=String(settled);
     const near=nearest();if(near)stage.dataset.shown=near.shown.toFixed(3);
@@ -377,8 +440,10 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         const e=(time-t.began)/1000;
         if(e>=0){
           // It draws back a little as the pull comes on, as a boat does when the line tightens.
-          if(!t.kicked){t.kicked=true;rec.v-=Math.sign(t.to-t.from)*.09*Math.min(1,t.way)*t.omega}
+          if(!t.kicked){t.kicked=true;rec.v-=Math.sign(t.to-t.from)*.03*Math.min(1,t.way)*t.omega}
           push=(t.to-rec.shown)*t.omega*t.omega*smooth(clamp(e/t.rise,0,1))-2*t.zeta*t.omega*rec.v-1.6*rec.v*Math.abs(rec.v);
+          // Nothing afloat hurries: past its pace on the stage (a far island covers more depth for the same pace) the air holds it back hard.
+          {const pace=.045*(1+2.6*rec.shown),over=Math.abs(rec.v)-pace;if(over>0)push-=Math.sign(rec.v)*over*9}
           rec.v+=push*dt;rec.shown=clamp(rec.shown+rec.v*dt,0,OFF+.2);
           const made=clamp(1-Math.abs(t.to-rec.shown)/Math.max(t.way,1e-3),0,1);
           rec.swing+=(t.bend*Math.sin(Math.PI*made)-rec.swing)*Math.min(1,dt*2.5);
@@ -387,11 +452,12 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         if(rec.tween)busy=true;
       }
       // It leans into the way it is pushed and rides up as it is checked; both die away by themselves.
-      const lift=clamp(-push*.03,-.02,.02),lean=clamp(rec.pv*.5+push*.012*(rec.own<.5?-1:1),-.022,.022);
+      const lift=clamp(-push*.03,-.02,.02),lean=clamp(rec.pv*.3+push*.006*(rec.own<.5?-1:1),-.008,.008);
+      rec.rise=(rec.rise||0)+(smooth(clamp(Math.abs(rec.v)/(.05*(1+2.6*rec.shown)),0,1))-(rec.rise||0))*Math.min(1,dt*.7);if(rec.rise<1e-3&&!rec.tween)rec.rise=0;
       rec.heave+=(lift-rec.heave)*Math.min(1,dt*3);rec.roll+=(lean-rec.roll)*Math.min(1,dt*2.2);
       if(Math.abs(rec.heave)<2e-4&&!rec.tween)rec.heave=0;if(Math.abs(rec.roll)<2e-4&&!rec.tween)rec.roll=0;
-      if(!rec.there){rec.pv=0;rec.heave=rec.roll=0}
-      if(rec.heave||rec.roll)busy=true;
+      if(!rec.there){rec.pv=0;rec.heave=rec.roll=0;rec.rise=0}
+      if(rec.heave||rec.roll||rec.rise)busy=true;
       if(rec.state)rec.there=1;else if(!rec.tween)rec.there=0;
       if(rec.stagger!==rec.staggerTo){rec.stagger+=(rec.staggerTo-rec.stagger)*Math.min(1,dt*1.6);if(Math.abs(rec.staggerTo-rec.stagger)<.002)rec.stagger=rec.staggerTo;else busy=true}
       for(const pic of [rec.pic,rec.hi]){
@@ -444,7 +510,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   // Reduced motion, or a view that is not shown: everything is where it stops and the cloud is still.
   function still(){
-    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo}
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;rec.rise=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo}
     if(sailSpan){look=lookTo;sailSpan=0}
     work(true);apart(0);settled=built;
   }

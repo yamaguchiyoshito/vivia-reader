@@ -392,18 +392,18 @@
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       },
       {
-        "sourceSpecifier": "./model.js?v=offing5",
-        "publishedSpecifier": "./offing-model.js?v=offing5"
+        "sourceSpecifier": "./model.js?v=offing10",
+        "publishedSpecifier": "./offing-model.js?v=offing10"
       },
       {
-        "sourceSpecifier": "./render.js?v=offing5",
-        "publishedSpecifier": "./offing-render.js?v=offing5"
+        "sourceSpecifier": "./render.js?v=offing10",
+        "publishedSpecifier": "./offing-render.js?v=offing10"
       }
     ],
     "apps/reader/src/experiences/offing/render.js": [
       {
-        "sourceSpecifier": "./model.js?v=offing5",
-        "publishedSpecifier": "./offing-model.js?v=offing5"
+        "sourceSpecifier": "./model.js?v=offing10",
+        "publishedSpecifier": "./offing-model.js?v=offing10"
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
@@ -950,8 +950,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing5-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji2-still1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing5-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji2-still1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing10-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji2-still1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing10-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji2-still1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -1110,8 +1110,8 @@
         "publishedSpecifier": "./town.js?v=town2-full1-name1"
       },
       {
-        "sourceSpecifier": "../experiences/offing/index.js?v=offing5-full1-name1",
-        "publishedSpecifier": "./offing.js?v=offing5-full1-name1"
+        "sourceSpecifier": "../experiences/offing/index.js?v=offing10-full1-name1",
+        "publishedSpecifier": "./offing.js?v=offing10-full1-name1"
       },
       {
         "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy14",
