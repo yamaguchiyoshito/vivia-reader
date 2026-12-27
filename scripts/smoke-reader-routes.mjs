@@ -476,24 +476,48 @@ try{
       console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
     }finally{await page.close()}
   }
-  // 沖 sets the town at the distance the time since the last page gives; only the water moves afterwards.
+  // 沖合: the islands of the map lie off at the distance the time since each one's last page gives.
+  // The reader comes to an island, chooses a room and goes out to its page, and looks back to an earlier day.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#offing');await ready(page,entry('offing'));
-      const offing=page.locator('#vivia-offing'),stage=offing.locator('.offing-stage');
-      await offing.locator('.offing-head p').waitFor();
-      assert.match(await offing.locator('.offing-head p').textContent(),/^(最後に書いてから \d+(分|時間(\d+分)?|日)。|書いた記録がありません。)$/);
+      const offing=page.locator('#vivia-offing'),stage=offing.locator('.offing-stage'),line=offing.locator('.offing-head p');
+      await line.waitFor();
+      const since='最後に書いてから \\d+(分|時間(\\d+分)?|日)。';
+      assert.match(await line.textContent(),new RegExp('^(いちばん近いのは「[^」]+」。'+since+'|'+since+'|書いた記録がありません。)$'));
       assert.ok(await offing.locator('.offing-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
-      await page.waitForFunction(()=>document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.settled==='true',null,{timeout:20000});
-      const read=name=>stage.evaluate((node,key)=>Number(node.dataset[key]),name);
-      const far=await read('far');
-      assert.ok(far>=0&&far<=1);assert.equal(await read('shown'),far,'Reduced motion puts the town where it stops');
+      const settled=()=>page.waitForFunction(()=>document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.settled==='true',null,{timeout:30000});
+      await settled();
+      const read=name=>stage.evaluate((node,key)=>Number(node.dataset[key]),name),text=name=>stage.evaluate((node,key)=>node.dataset[key]??'',name);
+      const far=await read('far'),islands=await read('islands');
+      assert.ok(far>=0&&far<=1);assert.equal(await read('shown'),far,'Reduced motion puts the islands where they stop');
+      assert.ok(islands>=2,'There is more than one island');
       assert.equal(await read('clock'),0,'Reduced motion keeps the water still');
-      // The town is painted: some pixel above the horizon is darker than any sky.
-      const dark=await page.evaluate(()=>{const c=document.querySelector('#vivia-offing').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,Math.round(c.height*.56)).data;
-        let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<150&&d[i+1]<170)n++;return n});
-      assert.ok(dark>200,'The town is drawn above the horizon');
+      // The towns are painted: some pixels are darker than any sky or water.
+      const dark=await page.evaluate(()=>{const c=document.querySelector('#vivia-offing').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<105&&d[i+1]<125)n++;return n});
+      assert.ok(dark>200,'The towns are drawn on the water');
+      // By keyboard: to the next island, into a room, and the way out to the page.
+      await stage.focus();await page.keyboard.press('ArrowRight');
+      const to=await text('to');assert.ok(to,'An island is come to');
+      assert.match(await line.textContent(),new RegExp('^「[^」]+」。'+since+'\\d+ページ。$'));
+      const card=offing.locator('.offing-card');assert.equal(await card.isVisible(),false);
+      await page.keyboard.press('Enter');
+      assert.equal(await card.isVisible(),true);assert.ok(await text('room'));
+      assert.match(await card.locator('a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
+      assert.equal(await card.locator('a').getAttribute('target'),'_blank');
+      assert.ok(await card.locator('a').evaluate(node=>node.getBoundingClientRect().height>=44));
+      assert.ok(await card.evaluate(node=>{const a=node.getBoundingClientRect(),b=node.parentNode.getBoundingClientRect();return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom}),'The card stays inside the stage');
+      await page.keyboard.press('Escape');assert.equal(await card.isVisible(),false);assert.equal(await text('to'),to);
+      await page.keyboard.press('Escape');assert.equal(await text('to'),'');
+      // The band of time: an earlier day has fewer islands or the same, and says which day it is.
+      const slider=offing.locator('.offing-time input');
+      assert.ok(await slider.evaluate(node=>node.getBoundingClientRect().height>=44));
+      await slider.focus();await page.keyboard.press('Home');
+      assert.ok(await text('day'));assert.ok(await read('islands')<=islands);
+      assert.match(await line.textContent(),/^\d+月\d+日の終わり。/);
+      await page.keyboard.press('End');assert.equal(await text('day'),'');assert.equal(await read('islands'),islands);
       await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
       // The clock is read together with the page's own time, so that a slow machine is not
       // mistaken for a fast clock: the water moves, and never faster than time does.
@@ -501,7 +525,11 @@ try{
       const [before,beforeAt]=await tick();
       await page.waitForFunction(from=>Number(document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.clock)>from+.2,before,{timeout:20000});
       const [after,afterAt]=await tick(),moved=after>before&&after-before<=afterAt-beforeAt+.11;
-      assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The town stays where it stopped');
+      assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The islands stay where they stopped');
+      // By hand: a drag looks round and comes to no island.
+      const box=await stage.boundingBox();
+      await page.mouse.move(box.x+box.width*.5,box.y+box.height*.2);await page.mouse.down();await page.mouse.move(box.x+box.width*.3,box.y+box.height*.2,{steps:4});await page.mouse.up();
+      assert.equal(await text('to'),'','A drag does not choose an island');
       await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
       assert.equal(await read('clock'),0,'Reduced motion puts the water back at rest');
       const info=offing.locator('.offing-info'),legend=offing.locator('.offing-legend');
@@ -509,7 +537,7 @@ try{
       await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_OFFING '+JSON.stringify({width,far,dark:dark>200,moved}));
+      console.log('READER_OFFING '+JSON.stringify({width,far,islands,to,dark:dark>200,moved}));
     }finally{await page.close()}
   }
   // 角: the reader walks a tangled alley by hand; at the lit wall a sentence said to someone may wait, and it is the way to its page.

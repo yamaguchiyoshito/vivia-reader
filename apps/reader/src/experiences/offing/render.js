@@ -2,7 +2,7 @@
 // (DESIGN.md, 沖). Light and shadow are worked out, not drawn: a depth buffer from the viewer,
 // a second one from the sun for the cast shadows, and the depth around a point for the dark
 // of corners. No line is drawn. Pure: it returns pixels and touches no document.
-import {CAMERA} from './model.js?v=offing1';
+import {CAMERA} from './model.js?v=offing2';
 
 const norm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -75,11 +75,14 @@ function boxBlur(source,width,height,radius){
 // to; the picture returned is cut to what is painted, so it is a little narrower. shadowSize: the side
 // of the sun's depth buffer. Returns {width,height,data} with data as RGBA bytes; a pixel with
 // no face on it is clear.
-export function renderTown(quads,width,{shadowSize=2048}={}){
+// per: pixels to a unit of the town, in place of width. owners: also return `owner`, the page
+// (quad.page) painted at each pixel or -1, so that a room can be chosen.
+export function renderTown(quads,width,{shadowSize=2048,per=0,owners=false}={}){
   const cam=frame([-Math.sin(CAMERA.azimuth)*Math.cos(CAMERA.elevation),Math.cos(CAMERA.azimuth)*Math.cos(CAMERA.elevation),-Math.sin(CAMERA.elevation)],true);
   const sun=frame(SUN.map(v=>-v),false);
   const seen=extent(quads,cam,1);
   if(!Number.isFinite(seen.x0))return {width:0,height:0,data:new Uint8ClampedArray(0)};
+  if(per>0)width=Math.max(8,Math.ceil((seen.x1-seen.x0)*per)+4);
   const scale=(width-4)/(seen.x1-seen.x0),height=Math.max(1,Math.ceil((seen.y1-seen.y0)*scale)+4),ox=2-seen.x0*scale,oy=2-seen.y0*scale;
   const lit=extent(quads,sun,3),ls=(shadowSize-4)/Math.max(lit.x1-lit.x0,lit.y1-lit.y0),lx=2-lit.x0*ls,ly=2-lit.y0*ls;
   const shadow=new Float32Array(shadowSize*shadowSize).fill(1e9);
@@ -129,7 +132,13 @@ export function renderTown(quads,width,{shadowSize=2048}={}){
   if(x1<0)return {width:0,height:0,data:new Uint8ClampedArray(0)};
   const w=x1-x0+1,h=y1-y0+1,cut=new Uint8ClampedArray(w*h*4);
   for(let y=0;y<h;y++)cut.set(data.subarray(((y+y0)*width+x0)*4,((y+y0)*width+x0+w)*4),y*w*4);
-  return {width:w,height:h,data:cut};
+  if(!owners&&!per)return {width:w,height:h,data:cut};
+  const out={width:w,height:h,data:cut,per:scale};
+  if(owners){
+    const owner=out.owner=new Int32Array(w*h).fill(-1);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*width+x+x0;if(data[i*4+3]&&face[i]>=0)owner[y*w+x]=quads[face[i]].page??-1}
+  }
+  return out;
 }
 
 // The town turned over in the water: each column is mirrored about its own lowest painted

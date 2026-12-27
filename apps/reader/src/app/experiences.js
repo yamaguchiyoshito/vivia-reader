@@ -246,7 +246,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
   experience('sprawl','増殖','day','otherworld',()=>import('../experiences/sprawl/index.js?v=sprawl1-full1-name1'),sprawl,
     (m,panel,data,{signal,lifecycle})=>m.mountSprawl(panel,data,{signal,lifecycle})),
-  experience('offing','沖合','day','otherworld',()=>import('../experiences/offing/index.js?v=offing1-full1-name1'),offing,
+  experience('offing','沖合','day','otherworld',()=>import('../experiences/offing/index.js?v=offing2-full1-name1'),offing,
     (m,panel,data,{signal,lifecycle})=>m.mountOffing(panel,data,{signal,lifecycle})),
   experience('towers','言塔','night','otherworld',()=>import('../experiences/towers/index.js?v=towers3-full1-name1'),towers,
     (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
