@@ -130,9 +130,9 @@ try{
       await page.screenshot({path:'review-diurnal/day-rain-'+width+'.png'});
       await choose('night');await page.waitForFunction(()=>document.documentElement.dataset.environment==='night');
       // There is no appearance choice: appearance follows the environment, and a value
-      // stored by an earlier version is ignored. The header menu belongs to the fog tab only.
+      // stored by an earlier version is ignored. The header has no settings menu on any tab.
       assert.equal(await page.locator('#appearance-choice').count(),0);
-      assert.equal(await page.locator('#appearance-settings').isVisible(),false);
+      assert.equal(await page.locator('#appearance-settings').count(),0);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,9);
@@ -1327,18 +1327,17 @@ try{
       const mode=await canvas.getAttribute('data-fog-mode');
       assert.equal(mode,'webgl2','SwiftShader should exercise the volume renderer: '+await canvas.getAttribute('data-fog-reason'));
       await page.waitForFunction(()=>Number(document.querySelector('#fog canvas').dataset.fogTime)>100);
-      const summary=page.locator('#appearance-settings summary');
-      assert.equal(await summary.textContent(),'霧の設定');
-      await summary.click();await page.waitForTimeout(100);
+      // The fog has no switch on the screen: it moves until the system asks for reduced motion.
+      assert.equal(await page.locator('#appearance-settings, #fog-motion-choice').count(),0);
+      assert.equal(await page.getByText(/霧の設定|霧の動き/).count(),0);
+      await fragment.waitFor({state:'visible'});await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
+      const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
+      // Opening the fragment keeps the page busy for a moment, so wait for the fog to stop rather than a fixed time.
+      await page.emulateMedia({reducedMotion:'reduce'});
+      for(let i=0;i<50&&(await owner()).pending!==0;i++)await page.waitForTimeout(100);
+      assert.equal((await owner()).pending,0);
       const paused=await canvas.getAttribute('data-fog-time');
       await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
-      await page.locator('#fog-motion-choice').uncheck();await summary.click();
-      await fragment.waitFor({state:'visible'});await fragment.click();assert.equal(await scene.getAttribute('data-fog-phase'),'held');
-      assert.equal(await canvas.getAttribute('data-fog-time'),paused);
-      await summary.click();await page.locator('#fog-motion-choice').check();await summary.click();
-      await page.waitForFunction(n=>Number(document.querySelector('#fog canvas').dataset.fogTime)>n,Number(paused));
-      const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
-      await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal((await owner()).pending,0);
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       const stopped=await owner();assert.equal(stopped.pending,0);await page.waitForTimeout(180);assert.deepEqual(await owner(),stopped);
       assert.deepEqual(errors,[]);
@@ -1676,15 +1675,11 @@ try{
       assert.ok(Math.abs(mid-from)>0&&Math.abs(mid-target)>.01,'The line is on its way');
       await page.clock.runFor(2500);
       assert.ok(Math.abs((await ends())[1]-target)<.01);
-      // The setting stops the environment where it is; leaving the tab does the same.
-      const summary=page.locator('#appearance-settings summary');
-      assert.equal(await summary.textContent(),'星空の設定');
-      await summary.click();await page.locator('#sky-motion-choice').uncheck();
-      const held=await read();await page.clock.runFor(60000);
-      assert.deepEqual(await read(),held);
-      await page.locator('#sky-motion-choice').check();await page.clock.runFor(2000);
-      assert.notEqual((await read()).breath,held.breath);
-      await page.keyboard.press('Escape');
+      // There is no switch for the sky's motion on the screen; leaving the tab stops it where it is.
+      assert.equal(await page.locator('#appearance-settings, #sky-motion-choice').count(),0);
+      assert.equal(await page.getByText(/星空の設定|星空の動き/).count(),0);
+      const moving=await read();await page.clock.runFor(2000);
+      assert.notEqual((await read()).breath,moving.breath);
       const left=await read();
       await page.evaluate(()=>location.hash='observe');await ready(page,entry('observe'));
       await page.clock.runFor(120000);
@@ -1697,7 +1692,7 @@ try{
       const before=await meteors();await page.clock.runFor(700000);
       assert.equal(await meteors(),before,'No meteor with reduced motion');
       assert.deepEqual(errors,[]);
-      console.log('READER_SKY_MOTION '+JSON.stringify({adaptation:true,meteor:true,lineGrowth:true,settingStops:true,tabPause:true,reducedStill:true}));
+      console.log('READER_SKY_MOTION '+JSON.stringify({adaptation:true,meteor:true,lineGrowth:true,noSwitch:true,tabPause:true,reducedStill:true}));
     }finally{await page.close()}
   }
   // The versioned runtime is one document singleton, not one RAF queue per scene.

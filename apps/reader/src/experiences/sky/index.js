@@ -35,7 +35,7 @@ function line(svg,a,b,className){
 }
 function span(el,a,b){for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y}))el.setAttribute(key,value)}
 
-export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL,skyMotion,snapshot,galaxyFocus}){
+export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sourceURL,snapshot,galaxyFocus}){
   // The sky and its constellation live in this page's memory only: leaving the tab keeps them,
   // a reload or closing the page erases them. Nothing is stored or sent.
   let sky=null;
@@ -195,7 +195,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     }
     // Environment (VDS-MOT-101–108): only the dust and a veil change. Stars, titles and lines do not.
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const moving=()=>!reduced.matches&&(skyMotion?.state.enabled??true);
+    const moving=()=>!reduced.matches;
     function paint(state){
       field.style.setProperty('--reach',state.reach.toFixed(4));
       state.twinkle.forEach((value,i)=>field.style.setProperty('--tw'+i,value.toFixed(4)));
@@ -208,7 +208,7 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
       // The hour of the night in Japan, not an animation: it is also set when nothing moves.
       field.style.setProperty('--tint',nightTint().toFixed(4));
     }
-    // Reduced motion shows the settled sky. A sky stopped by the setting keeps the state it had.
+    // Reduced motion shows the settled sky.
     let crossing=null,crossingFrame=0,flickerTimer=null;
     function endMeteor(){
       if(crossingFrame){frames.cancel(crossingFrame);crossingFrame=0}
@@ -520,14 +520,13 @@ export function mountSky(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
     mount(sky??viewAt(heading));
     const observer=new ResizeObserver(()=>{prepare();paint(held());layout()});observer.observe(field);
     // The environment's time stops when the page is hidden, the field is out of view, motion is
-    // reduced or switched off, and when the tab is left; it resumes without a jump (VDS-MOT-108).
+    // reduced, and when the tab is left; it resumes without a jump (VDS-MOT-108).
     const view=new IntersectionObserver(entries=>{inView=entries.at(-1).isIntersecting;run()});view.observe(field);
     panel.ownerDocument.addEventListener('visibilitychange',run,{signal:active});
     reduced.addEventListener('change',()=>{if(reduced.matches)settle();run()},{signal:active});
-    const unsubscribe=skyMotion?.subscribe(run);
     run();
     active.addEventListener('abort',()=>{
-      observer.disconnect();view.disconnect();unsubscribe?.();bodyRequest?.abort();
+      observer.disconnect();view.disconnect();bodyRequest?.abort();
       if(timer!==null){clearInterval(timer);timer=null}if(flickerTimer!==null){clearInterval(flickerTimer);flickerTimer=null}clock.pause();
     },{once:true});
   };
