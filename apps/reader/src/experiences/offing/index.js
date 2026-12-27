@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing10';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing11';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing10';
+import {renderTown} from './render.js?v=offing11';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -287,6 +287,20 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   function seaOfCloud(W,H){
     const hz=H*HORIZON,one=billow(),rows=[];
+    // Far off, a few heads of cloud stand above the floor, pale as the far air: the sky over the
+    // islands is not left bare, and the floor is seen to have a far edge.
+    {const size=H*.085,wide=Math.ceil(W*1.6),high=Math.ceil(size*3.4),c=doc.createElement('canvas');c.width=wide;c.height=high;
+      const g=c.getContext('2d'),random=rng(7717);
+      for(let x=0;x<wide;){
+        const r=size*(.5+.7*random()),tall=.5+1.5*random()*random(),base=high-size*.5;
+        for(const dx of [0,wide,-wide]){
+          g.drawImage(one,x+dx-r*1.3,base-r*.7,r*2.6,r*1.4);
+          for(let k=1;k<=Math.round(tall*2);k++)g.drawImage(one,x+dx-r*(1-.16*k)+(random()-.5)*r*.5,base-r*(.7+.42*k),r*(2-.32*k),r*(1.25-.12*k));
+        }
+        x+=r*(1.6+4.5*random());
+      }
+      g.globalCompositeOperation='source-atop';g.fillStyle='rgba(236,236,226,.74)';g.fillRect(0,0,wide,high);
+      rows.push({canvas:c,t:0,size,wide,y:hz-high+size*.62,start:random()*wide,far:true});}
     for(let k=0;k<ROWS;k++){
       const t=k/(ROWS-1),size=H*(.03+.24*Math.pow(t,1.7)),wide=Math.ceil(W*1.6),lift=size*.95,high=Math.ceil(size*3.1);
       const c=doc.createElement('canvas');c.width=wide;c.height=high;
@@ -311,7 +325,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   function cloud(g,W,H){
     if(!sea||sea.W!==W||sea.H!==H){sea=seaOfCloud(W,H);sea.W=W;sea.H=H}
     for(const row of sea){
-      const x=-((((row.start+clock*(.6+2.6*row.t)*W/1440+look*W*(.08+.5*row.t))%row.wide)+row.wide)%row.wide);
+      const x=-((((row.start+clock*(row.far?.25:.6+2.6*row.t)*W/1440+look*W*(row.far?.04:.08+.5*row.t))%row.wide)+row.wide)%row.wide);
       g.drawImage(row.canvas,x,row.y);if(x+row.wide<W)g.drawImage(row.canvas,x+row.wide,row.y);
     }
   }
