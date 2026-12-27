@@ -52,9 +52,30 @@ test('the same sample papers acquire different neighbours without quoting a remo
   assert.deepEqual(ids(b), [a[3].id,a[0].id,a[2].id,a[4].id,a[1].id]);
   for (const page of a) assert.ok(b.includes(page));
   assert.equal(a[0].line, '新しい本文。');
+  const {c, shuffle} = seamModel({shelf});
+  assert.deepEqual(ids(c), [a[1].id,a[3].id,a[0].id,a[4].id,a[2].id]);
+  const pairs = list => list.slice(1).map((page, i) => [list[i].id, page.id].sort().join());
+  const fresh = pairs(c).filter(pair => !pairs(a).includes(pair) && !pairs(b).includes(pair));
+  assert.equal(fresh.length, 2, 'C shows the two pairs that A and B never join');
   assert.deepEqual(ids(search(' b面 ')), ['b']);
   assert.deepEqual(ids(search('向こう')), ['d']);
   assert.deepEqual(ids(search('存在しない')), []);
+});
+
+test('a shuffle keeps the same papers, changes the order on the table, and leaves the samples alone', () => {
+  const m = seamModel({shelf});
+  const before = ids(m.a);
+  let shown = m.a;
+  for (let i = 0; i < 40; i++) {
+    const next = m.shuffle(shown);
+    assert.deepEqual(ids(next).sort(), before.slice().sort());
+    assert.notDeepEqual(ids(next), ids(shown));
+    shown = next;
+  }
+  assert.deepEqual(ids(m.a), before);
+  // A generator that would return the same order every time still moves the papers.
+  assert.notDeepEqual(ids(m.shuffle(m.a, () => .999)), before);
+  assert.equal(seamModel({shelf: shelf.slice(0, 1)}).shuffle().length, 1);
 });
 
 test('direct links in either direction count even without a citation, while missing data is unknown', () => {

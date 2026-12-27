@@ -33,6 +33,7 @@ button svg,.src svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-
 .segment button{padding:0 18px;white-space:nowrap}
 .segment button[aria-pressed=true]{background:var(--vv-active);color:white;font-weight:600}
 .segment button[aria-pressed=true]:hover{background:var(--vv-forest)}
+.segment .icon{padding:0}
 .caption{font:400 13px/1.6 var(--vv-sans);color:var(--vv-muted)}
 .ctl{gap:14px}
 .actions{gap:5px}

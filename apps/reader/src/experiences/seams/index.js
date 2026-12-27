@@ -1,8 +1,8 @@
-import {SEAM_LIMIT} from '../../data/seams.js?v=seams1';
+import {SEAM_LIMIT} from '../../data/seams.js?v=seams3';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {seamModel, stripLayout} from './model.js?v=seams1';
-import {drawPanorama, seamX, knotY} from './render.js?v=seams1';
-import {sheet} from './style.js?v=seams1';
+import {seamModel, stripLayout} from './model.js?v=seams3';
+import {drawPanorama, seamX, knotY} from './render.js?v=seams3';
+import {sheet} from './style.js?v=seams3';
 
 const css = sheet + `
 .head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
@@ -18,7 +18,8 @@ const paths = {
   external:'M14 4H20V10M20 4L10 14 M10 6H5V19H18V14',
   knot:'M8 5L16 9 M8 10L16 14 M8 15L16 19',
   plus:'M12 4V20 M4 12H20',
-  undo:'M8 5L3 10L8 15 M3 10H15A5 5 0 0 1 15 20H12'
+  undo:'M8 5L3 10L8 15 M3 10H15A5 5 0 0 1 15 20H12',
+  shuffle:'M3 7H7L15 17H21 M3 17H7L9.5 13.9 M12.5 10.1L15 7H21 M18 4L21 7L18 10 M18 14L21 17L18 20'
 };
 function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
 
@@ -40,7 +41,7 @@ const markup = `
 <div id="bar">
   <div class="ctl">
     <div role="group" aria-label="紙片の並び" class="segment">
-      <button data-mode="a">見本 A</button><button data-mode="b">見本 B</button><button data-mode="self">自分の順</button>
+      <button data-mode="a">見本 A</button><button data-mode="b">見本 B</button><button data-mode="c">見本 C</button><button data-mode="random" id="shuffle" class="icon" aria-label="ランダムな並び" title="ランダムな並び"></button><button data-mode="self">自分の順</button>
     </div>
     <span class="caption" id="guide"></span>
   </div>
@@ -83,15 +84,15 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
   const dialog = $('dialog'), strip = $('strip'), scroll = $('scroll');
   attachFullscreen({scene, head: scene.querySelector('.head'), root, signal, lifecycle, sheet: true,
     label: '継目', blocked: () => dialog.open, doc});
-  for (const key of ['close', 'info', 'prev', 'next', 'undo']) $(key).innerHTML = icon(key);
+  for (const key of ['close', 'info', 'prev', 'next', 'undo', 'shuffle']) $(key).innerHTML = icon(key);
 
   const model = seamModel(data), images = new Map();
   const modes = scene.querySelectorAll('[data-mode]');
   let mode = 'a', pages = [], personal = [], revision = -1, pos = 0, single = false;
-  let pieces = [], joints = [], layout;
+  let pieces = [], joints = [], layout, plate;
 
   function paint() {
-    if (layout && lifecycle.active) drawPanorama($('land'), layout, pages, pos, single, harbor, images);
+    if (layout && lifecycle.active) drawPanorama($('land'), layout, pages, pos, single, plate, images);
   }
   function image(src) {
     const img = new view.Image();
@@ -101,7 +102,13 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     img.src = src;
     return img;
   }
-  const harbor = image(new URL('./assets/seams/harbor.webp', doc.baseURI).href);
+  // A, B and 自分の順 are cut from the harbour, C from the walled town. Fetch the second only when asked for.
+  const plates = new Map();
+  function plateFor(name) {
+    if (!plates.has(name)) plates.set(name, image(new URL('./assets/seams/' + name + '.webp', doc.baseURI).href));
+    return plates.get(name);
+  }
+  plate = plateFor('harbor');
   function syncImages() {
     const shown = new Set(pages.map(p => p.id));
     for (const [id, img] of images) {
@@ -207,13 +214,20 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
   }
 
   function showOrder(next) {
+    const chance = next === 'random';
+    // A shuffle rearranges the papers on the table, so it keeps the picture they were cut from.
+    if (!chance) plate = plateFor(next === 'c' ? 'walls' : 'harbor');
+    else if (mode === 'self') plate = plateFor('harbor');
     mode = next;
     revision = seamHistory.revision;
     personal = model.personal(seamHistory.snapshot());
     const own = mode === 'self', total = personal.length;
-    pages = own ? personal : model[mode];
+    pages = own ? personal : chance ? model.shuffle(pages) : model[mode];
     for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-    $('guide').textContent = own ? total + '枚を選んだ順に表示' : '同じ' + pages.length + '枚を、別の順で。';
+    $('guide').textContent = own ? total + '枚を選んだ順に表示' :
+      chance ? '同じ' + pages.length + '枚を、偶然の順で。もう一度押すと並び直します。' : '同じ' + pages.length + '枚を、別の順で。';
+    $('shuffle').title = chance ? 'もう一度、ランダムに並べる' : 'ランダムな並び';
+    $('shuffle').setAttribute('aria-label', $('shuffle').title);
     $('note').textContent = own ? '自分の順は直近' + SEAM_LIMIT + '枚まで。再読み込みで消えます。' :
       '「自分の順」には、試読で開いた一節と、ここで選んだ記事が並びます。';
     $('undo').hidden = $('erase').hidden = !own || !total;
@@ -276,10 +290,11 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     query.focus();
   }
   $('info').onclick = () => showDialog('継目の読み方',
-    node('p', '', '見本 A と B を切り替えると、同じ紙片の隣に違う言葉が来ます。丸を選び、二つの一節を続けて読んでみてください。'),
+    node('p', '', '見本 A、B、C を切り替えると、同じ紙片の隣に違う言葉が来ます。丸を選び、二つの一節を続けて読んでみてください。'),
+    node('p', '', '矢印が交わるボタンは、同じ紙片を偶然の順に並べます。押すたびに並びが変わります。'),
     node('p', '', '白い縫い目は読んだ順の印です。元記事どうしに直接リンクがあるかは、本文の上に表示します。'),
     node('p', '', '「自分の順」には、試読で本文を開いた一節とここで選んだ記事が、直近' + SEAM_LIMIT + '枚まで残ります。同じ記事を続けて開くと最後の一枚が更新されます。再読み込みで並びは消えます。'),
-    node('p', 'caption', '背景は生成した架空の港町。小さな挿絵は、それぞれの記事の画像です。'));
+    node('p', 'caption', '背景は生成した架空の街です。A と B は港町、C はアドリア海の城壁の街。小さな挿絵は、それぞれの記事の画像です。'));
   $('close').onclick = () => dialog.close();
   $('pick').onclick = $('begin').onclick = choose;
   $('prev').onclick = () => select(pos - 1, single);

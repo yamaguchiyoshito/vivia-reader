@@ -221,7 +221,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day','city',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1-full1'),relations,mountScene),
   experience('islands','浮島','day','city',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1'),relations,mountScene),
-  experience('seams','継目','day','city',()=>import('../experiences/seams/index.js?v=seams1'),seams,
+  experience('seams','継目','day','city',()=>import('../experiences/seams/index.js?v=seams3'),seams,
     (m,panel,data,ctx)=>m.mountSeams(panel,data,ctx)),
   experience('garden','石庭','shared','city',()=>import('../experiences/garden/index.js?v=garden5-name1'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
