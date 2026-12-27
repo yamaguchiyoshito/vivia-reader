@@ -88,7 +88,8 @@ test('offing islands are those of the map, and a small rock for each day the map
 test('offing island is as far as the time since its own last page, at the time looked at',()=>{
   const island=offingIslands(books,null)[0],first=island.books[0].created*1000,last=island.books.at(-1).created*1000;
   assert.equal(islandAt(island,first-1),null,'Before its first page the island is not there');
-  assert.deepEqual(islandAt(island,first),{count:1,last:first,hours:0,far:0});
+  assert.deepEqual(islandAt(island,first),{count:1,last:first,hours:0,far:0,over:0});
+  assert.equal(islandAt(island,last+FAR_HOURS*HOUR).over,0);const past=islandAt(island,last+FAR_HOURS*2.5*HOUR);assert.equal(past.far,1);assert.ok(Math.abs(past.over-.5)<1e-9,'Past the horizon it goes on, lower');assert.equal(islandAt(island,last+FAR_HOURS*40*HOUR).over,1);
   const now=islandAt(island,last+7.4*HOUR);assert.equal(now.count,60);assert.ok(Math.abs(now.far-offingFar(7.4))<1e-9);
   const mid=island.books[29].created*1000,then=islandAt(island,mid+HOUR/2);assert.ok(then.count>=30&&then.count<60);
   const days=offingDays(books,last+3*24*HOUR);
