@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
+import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,NOTES,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
 
 const page=(id,created,chars,lines,days,title='題名')=>({id,title,created,updated:created,chars,lines,words:'',days});
 const book={schemaVersion:1,asOf:2000000,source:{kind:'cosense',project:'x'},words:[],pages:[
@@ -70,10 +70,15 @@ test('strikes that run together sound softer each, and the held tone swells',()=
   assert.ok(run.strike()>.49);assert.ok(run.held()<.01);
 });
 
-test('a longer page sounds lower, on a five-note scale from 220 Hz',()=>{
+test('a longer page sounds lower, and no two notes are close enough to sound rough together',()=>{
   const m=surfaceModel(book),pitch=pitches(m);
-  assert.ok(pitch(300)<pitch(50));assert.equal(pitch(1e9),220);assert.equal(pitch(0),880);
-  for(const chars of [0,50,100,300,1e6]){const steps=12*Math.log2(pitch(chars)/220);assert.ok(Math.abs(steps-Math.round(steps))<1e-9);assert.ok([0,2,4,7,9].includes(((Math.round(steps)%12)+12)%12))}
+  assert.ok(pitch(300)<pitch(50));assert.equal(pitch(1e9),220);assert.equal(pitch(0),NOTES[NOTES.length-1]);
+  for(const hz of NOTES){const steps=12*Math.log2(hz/220);assert.ok(Math.abs(steps-Math.round(steps))<1e-9);assert.equal(Math.round(steps)%5,0)}
+  // Zwicker's critical bandwidth; the roughest pair is a quarter of it apart. Every pair of notes
+  // is at least 0.45 of a band apart.
+  const band=f=>25+75*(1+1.4*(f/1000)**2)**.69;
+  for(let i=0;i<NOTES.length;i++)for(let j=i+1;j<NOTES.length;j++){const part=(NOTES[j]-NOTES[i])/band((NOTES[i]+NOTES[j])/2);assert.ok(part>=.45,NOTES[i]+' and '+NOTES[j]+': '+part.toFixed(2))}
+  assert.ok(NOTES[NOTES.length-1]<1000);
 });
 
 test('the stored record book lays the whole surface',()=>{
