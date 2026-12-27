@@ -175,6 +175,13 @@ function experience(id,label,environment,pack,load,data,mount,options={}){
 }
 export const EXPERIENCES=freeze([
   // 自然: what grew.
+  // 試読 and 発見 are in every pack and stand first in the row; 観測 stands last.
+  experience('shidoku','試読','shared','tool',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
+    const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
+    const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
+    return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
+  }),
+  experience('discovery','発見','day','tool',()=>import('../experiences/discovery/index.js?v=discovery4-full1'),relations,mountScene),
   experience('strata','堆層','day','nature',()=>import('../experiences/strata/index.js?v=strata9'),strata,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
   // 雨景 is the same rain by day and by night, like 庭: it stays when the environment changes.
@@ -215,6 +222,8 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
   experience('trail','道筋','day','city',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1-full1'),relations,mountScene),
   experience('islands','浮島','day','city',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1'),relations,mountScene),
+  experience('seams','継目','day','city',()=>import('../experiences/seams/index.js?v=seams1'),seams,
+    (m,panel,data,ctx)=>m.mountSeams(panel,data,ctx)),
   experience('garden','石庭','shared','city',()=>import('../experiences/garden/index.js?v=garden5-name1'),garden,
     (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
   experience('town','灯火','night','city',()=>import('../experiences/town/index.js?v=town2-full1-name1'),town,
@@ -246,14 +255,6 @@ export const EXPERIENCES=freeze([
   experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
-  experience('shidoku','試読','shared','tool',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
-    const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
-    const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
-    return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
-  }),
-  experience('seams','継目','day','tool',()=>import('../experiences/seams/index.js?v=seams1'),seams,
-    (m,panel,data,ctx)=>m.mountSeams(panel,data,ctx)),
-  experience('discovery','発見','day','tool',()=>import('../experiences/discovery/index.js?v=discovery4-full1'),relations,mountScene),
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);

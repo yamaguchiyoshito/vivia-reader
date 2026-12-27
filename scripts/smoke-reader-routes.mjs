@@ -96,7 +96,7 @@ try{
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
       // The tab row holds the pack the reader is in, and the tools at its end.
-      assert.deepEqual(await tabs(),['strata','rain','branches','traces','shidoku','seams','discovery','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','traces','observe']);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -105,7 +105,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.deepEqual(await tabs(),['rain','traces','ripple','dive','shoreline','sky','galaxy','fog','shidoku']);
+      assert.deepEqual(await tabs(),['shidoku','rain','traces','ripple','dive','shoreline','sky','galaxy','fog']);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -123,7 +123,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,8);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,7);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -167,7 +167,7 @@ try{
       assert.equal(await choice('nature').getAttribute('aria-pressed'),'true');assert.equal(await shelf.isVisible(),false);assert.equal(await visit.isVisible(),false);
       for(const control of [choice('nature'),choice('city'),toggle]){const box=await control.boundingBox();assert.ok(box.width>=44&&box.height>=44,'44px target')}
       await choice('city').click();await ready(page,entry('map'));
-      assert.deepEqual(await tabs(),['rail','map','zukan','shoka','trail','islands','garden','shidoku','seams','discovery','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','rail','map','zukan','shoka','trail','islands','seams','garden','observe']);
       assert.equal(await choice('city').getAttribute('aria-pressed'),'true');
       // A screen seen in a pack is where that pack opens next time.
       await page.locator('#link-zukan').click();await ready(page,entry('zukan'));
@@ -195,7 +195,7 @@ try{
       await toggle.click();await shelf.locator('[data-pack-add=otherworld]').click();await ready(page,entry('section'));
       assert.equal(await shelf.isVisible(),false);assert.equal(await choice('otherworld').isVisible(),true);
       assert.equal(await choice('otherworld').getAttribute('aria-pressed'),'true');
-      assert.deepEqual(await tabs(),['section','cities','airships','weight','wall','sprawl','offing','shidoku','seams','discovery','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','observe']);
       assert.deepEqual(await stored(),{added:['otherworld'],pack:'otherworld'});
       await page.screenshot({path:'review-diurnal/pack-added-'+width+'.png'});
       await page.reload();await ready(page,entry('section'));
@@ -213,11 +213,11 @@ try{
       await page.goto(base+'/#wall');await ready(page,entry('wall'));
       await visit.waitFor({state:'visible'});assert.match(await visit.innerText(),/異界のパックの画面です/);
       assert.equal(await other.isVisible(),false);assert.equal(await page.locator('[data-pack-choice][aria-pressed=true]').count(),0);
-      assert.deepEqual(await tabs(),['section','cities','airships','weight','wall','sprawl','offing','shidoku','seams','discovery','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','observe']);
       await page.screenshot({path:'review-diurnal/pack-visit-'+width+'.png'});
       // A tool leads back to the pack the reader has.
       await page.locator('#link-shidoku').click();await ready(page,entry('shidoku'));
-      assert.equal(await visit.isVisible(),false);assert.deepEqual(await tabs(),['strata','rain','branches','traces','shidoku','seams','discovery','observe']);
+      assert.equal(await visit.isVisible(),false);assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','traces','observe']);
       assert.equal(await page.evaluate(()=>localStorage.getItem('vivia-reader:packs')),null);
       await page.goBack();await ready(page,entry('wall'));await visit.waitFor({state:'visible'});
       await visit.locator('button').click();await visit.waitFor({state:'hidden'});
@@ -925,7 +925,8 @@ try{
       };
       const view=page.locator('#seams'),own=view.locator('[data-mode="self"]');
       const readSeams=async()=>{
-        await page.locator('#link-seams').click();await ready(page,entry('seams'));
+        // 継目 is a screen of 都市 by day; 試読 may stand in another pack, so the address is used.
+        await page.evaluate(()=>{location.hash='seams'});await ready(page,entry('seams'));
         assert.equal(await own.getAttribute('aria-pressed'),'true');
         assert.equal(await view.locator('.seam-piece').count(),passages.length);
         assert.equal(await view.locator('.seam-joint').count(),passages.length-1);

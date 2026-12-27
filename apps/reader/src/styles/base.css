@@ -65,7 +65,7 @@ main>section[hidden]{display:none}
 /* Packs: where (the pack), when (day or night), what (the tabs of that pack). The switch stands
    beside day and night; the tools stay at the end of the row in every pack. */
 .tabs a{flex:0 0 auto;min-width:72px}
-.tabs a[data-pack=tool]{min-width:0;font-size:13px}
+.tabs a:not([data-pack=tool])~a[data-pack=tool]{min-width:0;font-size:13px}
 .tabs a:not([data-pack=tool])+a[data-pack=tool]{margin-left:auto}
 .pack-switch{display:flex;gap:2px;padding:2px;align-items:center;background:var(--vv-paper);border:1px solid var(--vv-control);border-radius:999px}
 .pack-switch button{min-width:56px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--vv-muted);font:500 14px var(--vv-sans);cursor:pointer}
