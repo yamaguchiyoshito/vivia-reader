@@ -14,7 +14,7 @@ export function mountFog(panel,pages,ctx){
     panel.replaceChildren();const scene=node(panel,'div','fog-scene');
     const canvas=node(scene,'canvas','fog-canvas');canvas.setAttribute('aria-hidden','true');
     const status=node(scene,'div','fog-status');status.setAttribute('role','status');status.hidden=true;
-    attachFullscreen({scene,root:panel,signal:active,label:'霧',bleed:true,over:true});
+    attachFullscreen({scene,root:panel,signal:active,label:'霧中',bleed:true,over:true});
     let entries=[],held=null,pointer=null,focused=null,request=null,timer=null,tick=null,measuredWidth=0,scrollFallback=false;
     const visible=e=>!e.el.hidden;
     const protectedEntry=e=>e===held||e===focused||e===pointer;

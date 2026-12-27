@@ -215,15 +215,15 @@ export const TIMING={hold:1200,away:11000,closer:5000,move:1800};
 // data: {shelf, volumes, strata, figures, catalog}
 export function mountWall(panel,data,{signal,lifecycle}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-wall';host.setAttribute('aria-label','壁');
+  const host=doc.createElement('section');host.id='vivia-wall';host.setAttribute('aria-label','巨壁');
   const root=host.attachShadow({mode:'open'});panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const wrap=el('section','wall'),head=el('header','wall-head'),say=el('p'),step=el('button','wall-step'),info=el('button','wall-info'),stage=el('div','wall-stage'),canvas=el('canvas');
   const card=el('div','wall-card'),legend=el('dl','wall-legend'),list=el('ul','wall-list'),note=el('p','wall-note');
   canvas.setAttribute('aria-hidden','true');card.setAttribute('role','status');card.hidden=true;legend.hidden=true;legend.setAttribute('aria-label','凡例');
   step.type=info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
-  stage.append(canvas,card,legend);head.append(el('h2','','壁'),say,step,info);wrap.append(head,stage,list,note);root.replaceChildren(el('style','',css),wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'壁',doc});
+  stage.append(canvas,card,legend);head.append(el('h2','','巨壁'),say,step,info);wrap.append(head,stage,list,note);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'巨壁',doc});
 
   const model=wallModel(data.shelf,data.volumes,data.strata,data.figures,new Set((data.catalog??[]).map(page=>page.id)));
   say.textContent=headline(model);

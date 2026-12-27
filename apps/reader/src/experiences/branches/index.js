@@ -114,7 +114,7 @@ const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 
 // words: unwrittenWords(railway). shapes: data/branch-shapes.json.
 export function mountBranches(panel,{words,shapes},{signal}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-branches';host.setAttribute('aria-label','梢');
+  const host=doc.createElement('section');host.id='vivia-branches';host.setAttribute('aria-label','冬梢');
   const root=host.attachShadow({mode:'open'});panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const wrap=el('section','branches'),head=el('header','branches-head'),say=el('p'),down=el('button','branches-down'),stage=el('div','branches-stage'),canvas=el('canvas');
@@ -122,8 +122,8 @@ export function mountBranches(panel,{words,shapes},{signal}={}){
   down.type='button';down.innerHTML=DOWN;down.setAttribute('aria-label','木立へ戻る');down.title='木立へ戻る';down.hidden=true;
   tag.type='button';tag.hidden=true;leaf.hidden=true;leaf.target='_blank';leaf.rel='noopener';word.hidden=true;
   canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');wordList.setAttribute('aria-label','まだ書かれていない言葉');pageList.setAttribute('aria-label','この言葉を指しているページ');pageList.hidden=true;
-  head.append(el('h2','','梢'),say,down);stage.append(canvas,wordList,pageList,word,tag,leaf);wrap.append(head,stage,note);root.replaceChildren(el('style','',css),wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,label:'梢',doc});
+  head.append(el('h2','','冬梢'),say,down);stage.append(canvas,wordList,pageList,word,tag,leaf);wrap.append(head,stage,note);root.replaceChildren(el('style','',css),wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,label:'冬梢',doc});
 
   const grove=decodeShape(shapes.grove),sky=decodeShape(shapes.sky),pages=pointingPages(words);
   const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;

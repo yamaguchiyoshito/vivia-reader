@@ -81,7 +81,7 @@ const css=`
 // {books,rail,landscape}: the shelf, and the link index and the map when they could be read.
 export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=()=>Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-offing';host.setAttribute('aria-label','沖');
+  const host=doc.createElement('section');host.id='vivia-offing';host.setAttribute('aria-label','沖合');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -96,8 +96,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
     ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
-  stage.append(canvas,legend);head.append(el('h2','','沖'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖',doc});
+  stage.append(canvas,legend);head.append(el('h2','','沖合'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖合',doc});
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
