@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS} from '../apps/reader/src/experiences/offing/model.js';
+import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS,offingIslands,islandAt,islandGrid,offingDays,offingText,dayOf,dayEnd,dayText,GRID} from '../apps/reader/src/experiences/offing/model.js';
 import {renderTown,reflectTown} from '../apps/reader/src/experiences/offing/render.js';
 
 const HOUR=3600000,T0=1798268049;
@@ -68,4 +68,60 @@ test('offing sea is a surface of waves: longer waves run faster and the water mo
   const still=Uint8ClampedArray.from(sea.draw(0,{...town,...place,stir:0,heading:1},shore));
   const moving=Uint8ClampedArray.from(sea.draw(0,{...town,...place,stir:1,heading:1},shore));
   assert.equal(diff(still,mirrored),0);assert.ok(diff(moving,still)>60,'The water answers the town');
+});
+test('offing islands are those of the map, and a small rock for each day the map does not hold',()=>{
+  const ids=books.map(b=>({id:b.id}));
+  // Two islands that share pages 10 to 14, a third that shares nothing, and pages 40 to 59 on no island.
+  const land={pages:ids,tags:[{name:'甲',key:'甲',ids:[...Array(15).keys()]},{name:'乙',key:'乙',ids:[...Array(15).keys()].map(i=>i+10)},{name:'丙',key:'丙',ids:[30,31,32]},{name:'丁',key:'丁',ids:[33,34]}],groups:[[0],[1],[2,3]]};
+  const islands=offingIslands(books,land),map=islands.filter(x=>x.kind==='map'),rocks=islands.filter(x=>x.kind==='day');
+  assert.deepEqual(map.map(x=>x.name).sort(),['丙','乙','甲']);assert.equal(map.find(x=>x.name==='丙').books.length,5,'An island holds the pages of all its topics');
+  const bearing=name=>map.find(x=>x.name===name).bearing;
+  assert.ok(Math.abs(bearing('甲')-bearing('乙'))<Math.abs(bearing('丙')-bearing('乙'))||Math.abs(bearing('甲')-bearing('乙'))<Math.abs(bearing('丙')-bearing('甲')),'Islands that share pages lie nearer each other');
+  assert.equal(Math.min(...map.map(x=>x.bearing)),-1);assert.equal(Math.max(...map.map(x=>x.bearing)),1);
+  const loose=books.filter(b=>!map.some(x=>x.books.some(o=>o.id===b.id)));
+  assert.equal(rocks.reduce((n,x)=>n+x.books.length,0),loose.length,'Every page the map does not hold is on a rock');
+  for(const rock of rocks){assert.equal(new Set(rock.books.map(b=>dayOf(b.created*1000))).size,1);assert.match(rock.name,/^\d+月\d+日の小島$/);assert.ok(rock.grid.x<GRID.x)}
+  assert.deepEqual(offingIslands(books,land),islands,'The same input gives the same islands');
+  const one=offingIslands(books,null);assert.equal(one.length,1);assert.equal(one[0].kind,'all');assert.equal(one[0].books.length,60);
+  assert.deepEqual(offingIslands([],land),[]);assert.deepEqual(offingIslands(null,null),[]);
+});
+test('offing island is as far as the time since its own last page, at the time looked at',()=>{
+  const island=offingIslands(books,null)[0],first=island.books[0].created*1000,last=island.books.at(-1).created*1000;
+  assert.equal(islandAt(island,first-1),null,'Before its first page the island is not there');
+  assert.deepEqual(islandAt(island,first),{count:1,last:first,hours:0,far:0});
+  const now=islandAt(island,last+7.4*HOUR);assert.equal(now.count,60);assert.ok(Math.abs(now.far-offingFar(7.4))<1e-9);
+  const mid=island.books[29].created*1000,then=islandAt(island,mid+HOUR/2);assert.ok(then.count>=30&&then.count<60);
+  const days=offingDays(books,last+3*24*HOUR);
+  assert.equal(days[0].day,dayOf(first));assert.equal(days.at(-1).day,dayOf(last+3*24*HOUR));assert.equal(days.reduce((n,d)=>n+d.count,0),60);
+  assert.ok(dayEnd(days[0].day)>=first&&dayEnd(days[0].day)-first<=24*HOUR);
+  assert.deepEqual(offingDays([],0),[]);
+});
+test('offing town of an earlier day is the same town with fewer rooms',()=>{
+  const sorted=[...books].sort((a,b)=>a.created-b.created),until=sorted[24].created*1000;
+  const whole=buildTown(books,rail,null),early=buildTown(books,rail,null,3,{until});
+  assert.ok(early.rooms<whole.rooms&&early.rooms>=25);
+  const faces=town=>{const by=new Map();for(const q of town.quads)if(q.page>=0){if(!by.has(q.page))by.set(q.page,[]);by.get(q.page).push([q.p,q.a,q.b,q.c])}return by};
+  const a=faces(whole),b=faces(early);
+  // A room stands where it stood; what was built on its roof later may be gone, so its walls are compared.
+  for(const [page,list] of b)assert.deepEqual(list.slice(0,3),a.get(page).slice(0,3),'A room built by then stands where it stands in the whole town');
+  assert.deepEqual(whole.ids,early.ids);assert.equal(whole.ids.length,60);
+  const small=buildTown(books.slice(0,6),rail,null,5,{grid:islandGrid(6)});assert.equal(small.rooms,6);assert.ok(islandGrid(6).x<islandGrid(600).x);
+  const picture=renderTown(small.quads,0,{per:6,owners:true,shadowSize:256});
+  assert.equal(picture.owner.length,picture.width*picture.height);
+  const seen=new Set(picture.owner);seen.delete(-1);assert.ok(seen.size>=3,'Rooms can be told apart in the picture');for(const page of seen)assert.ok(page>=0&&page<6);
+  assert.ok(Math.abs(picture.per-6)<.2,'The picture is painted at about the size asked for');
+});
+test('offing sentence names the nearest island, the island come to, and the day looked back to',()=>{
+  const island=(name,kind='map')=>({name,kind}),states=[{island:island('甲'),state:{hours:30,count:12}},{island:island('乙'),state:{hours:3,count:5}}];
+  assert.equal(offingText(states,null,null),'いちばん近いのは「乙」。最後に書いてから 3時間。');
+  assert.equal(offingText(states,states[0].island,null),'「甲」。最後に書いてから 30時間。12ページ。');
+  assert.equal(offingText(states,null,20800),dayText(20800)+'の終わり。いちばん近いのは「乙」。最後に書いてから 3時間。');
+  assert.equal(offingText([{island:island('','all'),state:{hours:7.4,count:60}}],null,null),'最後に書いてから 7時間24分。');
+  assert.equal(offingText([],null,null),'書いた記録がありません。');assert.match(offingText([],null,20800),/の終わり。まだ何も書かれていません。$/);
+  assert.match(dayText(dayOf(Date.UTC(2026,11,26,16,0))),/^12月27日$/,'Days are days in Japan');
+});
+test('offing sea passes by as the reader moves over it',async()=>{
+  const {createSea}=await import('../apps/reader/src/experiences/offing/sea.js');
+  const sea=createSea(64,28),still=Uint8ClampedArray.from(sea.draw(3)),same=Uint8ClampedArray.from(sea.draw(3,null,null,{x:0,z:0})),moved=sea.draw(3,null,null,{x:40,z:-25});
+  assert.deepEqual(same,still);let differ=0;for(let i=0;i<still.length;i++)if(still[i]!==moved[i])differ++;assert.ok(differ>still.length*.1);
 });

@@ -1,15 +1,17 @@
-// 沖 (prototype): the built-up town seen from offshore (DESIGN.md, 沖). The model builds the
-// town, render.js paints it once, and this module sets it on the sea at the distance that the
-// time since the last page gives. On opening, the town moves from the distance it had when
-// it was last seen (the first time, from the horizon) and stops; after that only the water moves.
+// 沖合 (prototype): built-up towns on rocks, seen from offshore (DESIGN.md, 沖合). The islands
+// are those of the map; each lies off at the distance that the time since its own last page
+// gives. The reader looks round by dragging, comes to an island by pressing it, and from a
+// room goes out to the page. The band of time looks back to the end of an earlier day.
+// The model builds the towns, render.js paints them, and this module sets them on the sea.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingState,FAR_HOURS} from './model.js?v=offing1';
-import {renderTown,reflectTown} from './render.js?v=offing1';
-import {createSea} from './sea.js?v=offing1';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,dayEnd,dayText,FAR_HOURS} from './model.js?v=offing2';
+import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {renderTown,reflectTown} from './render.js?v=offing2';
+import {createSea} from './sea.js?v=offing2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
-const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far';
+const MIST='220,228,212',HORIZON=.56,KEY='vivia-offing-far2';
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
@@ -68,14 +70,32 @@ const css=`
 .offing-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
 .offing-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .offing-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
-.offing-stage{position:relative;width:100%;aspect-ratio:1440/680;border-radius:6px;overflow:hidden;background:#DCE4D4}
+.offing-stage{position:relative;width:100%;aspect-ratio:1440/680;border-radius:6px;overflow:hidden;background:#DCE4D4;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.offing-stage.held{cursor:grabbing}
+.offing-stage:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .offing.narrow .offing-stage{aspect-ratio:3/4}
 .offing-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.offing-legend[hidden]{display:none}
-.offing-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
+.offing-legend[hidden],.offing-card[hidden],.offing-time[hidden]{display:none}
+.offing-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(38,61,48,.94);color:#F1EEE5;font:12px/1.6 system-ui,sans-serif;cursor:auto}
 .offing-legend dt{font-weight:600;white-space:nowrap}
 .offing-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.offing-info:focus-visible{outline-color:Highlight}}
+/* A room's small card: the title, when it was written, and the way out to the page. */
+.offing-card{position:absolute;z-index:2;left:0;top:0;width:max-content;max-width:min(300px,calc(100% - 24px));padding:10px 14px 4px;border-radius:8px;background:rgba(38,61,48,.94);color:#F1EEE5;font:12px/1.6 system-ui,sans-serif;cursor:auto}
+.offing-card b{display:block;font:500 15px/1.45 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;overflow-wrap:anywhere}
+.offing-card span{display:block;color:#B9C8AE;font-variant-numeric:tabular-nums}
+.offing-card a{display:inline-flex;align-items:center;min-height:44px;color:#F1EEE5;text-underline-offset:3px}
+.offing-card a:focus-visible{outline:2px solid #F1EEE5;outline-offset:2px;border-radius:2px}
+/* Time is a band of light, brighter where more pages were written. The native range lies over it unseen. */
+.offing-time{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:rgba(38,61,48,.5);color:#F1EEE5;font:12px/1.5 system-ui,sans-serif;cursor:auto}
+.offing-time output{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.offing-track{position:relative;height:44px}
+.offing-track:has(input:focus-visible){outline:2px solid #F1EEE5;outline-offset:2px;border-radius:4px}
+.offing-track input{position:absolute;top:0;left:-8px;width:calc(100% + 16px);height:44px;margin:0;opacity:0;cursor:pointer}
+.offing-band,.offing-thumb{position:absolute;pointer-events:none}
+.offing-band{left:0;right:0;top:21px;height:2px;border-radius:1px;background:var(--band)}
+.offing-band+.offing-band{top:18px;height:8px;border-radius:4px;filter:blur(3px);opacity:.7;clip-path:inset(-12px calc(100% - var(--at)) -12px -12px)}
+.offing-thumb{left:var(--at);top:9px;width:1.5px;height:26px;translate:-50% 0;background:#F1EEE5}
+@media(forced-colors:active){.offing-info:focus-visible,.offing-stage:focus-visible{outline-color:Highlight}.offing-band{background:CanvasText}.offing-thumb{background:Highlight}}
 `;
 
 // {books,rail,landscape}: the shelf, and the link index and the map when they could be read.
@@ -87,135 +107,273 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const style=el('style','',css),wrap=el('section','offing'),head=el('header','offing-head'),line=el('p'),info=el('button','offing-info');
   const stage=el('div','offing-stage'),canvas=el('canvas'),legend=el('dl','offing-legend');
-  canvas.setAttribute('aria-hidden','true');
+  const card=el('div','offing-card'),cardTitle=el('b'),cardWhen=el('span'),cardLink=el('a','','原文をひらく');
+  const time=el('div','offing-time'),track=el('div','offing-track'),slider=el('input'),told=el('output');
+  canvas.setAttribute('aria-hidden','true');line.setAttribute('aria-live','polite');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  legend.replaceChildren(...[
+  card.hidden=true;card.setAttribute('role','group');card.setAttribute('aria-label','選んだ部屋');cardLink.target='_blank';cardLink.rel='noopener';card.append(cardTitle,cardWhen,cardLink);
+  slider.type='range';slider.min='0';slider.step='1';slider.setAttribute('aria-label','日付');
+  track.append(el('span','offing-band'),el('span','offing-band'),el('span','offing-thumb'),slider);time.append(track,told);time.hidden=true;
+
+  // The islands, and each one's place on the water.
+  const islands=offingIslands(books,landscape),single=islands.length===1&&islands[0].kind==='all';
+  const recs=islands.map(island=>({island,state:null,shown:1,tween:null,there:0,pic:null,old:null,fade:1,hi:null,scratch:null,key:'',a:0,aFrom:0,aTo:0,d:1,spot:null}));
+  const days=offingDays(books,now()),lastDay=days.length-1;
+  let day=null;   // an index into days, or null for now
+  const at=()=>day===null?now():dayEnd(days[day].day);
+  const mapCount=islands.filter(x=>x.kind==='map').length;
+  legend.replaceChildren(...(single?[
     ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと霞んで水平線へ遠ざかります。'+FAR_HOURS/24+'日で水平線に着き、その先は同じ遠さです。'],
-    ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。'],
+    ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。部屋を押すと、題名と原文への出口が出ます。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
-    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。開くと、前に見たときの遠さから、いまの遠さへ動きます。はじめては水平線から寄ってきます。']
-  ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
-  stage.append(canvas,legend);head.append(el('h2','','沖合'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+    ['時間','下の帯で、過去の日の終わりへ戻れます。帯の明るさは、その日に書いたページの数です。'],
+    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
+  ]:[
+    ['島','地図の '+mapCount+' つの島です。島ごとに、その島で最後にページを書いてからの時間だけ離れています。書くと近づき、書かないと霞んで遠ざかり、'+FAR_HOURS/24+'日で水平線に着きます。'],
+    ['小島','地図の島に入っていないページを、書いた日ごとに載せた岩です。'],
+    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置は景色です。'],
+    ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。外階段は、リンクでつながる二つのページのあいだに掛かります。'],
+    ['舟','横に引くと見回せます。島を押すと舟が寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。海を押すと離れます。'],
+    ['時間','下の帯で、過去の日の終わりへ戻れます。島はその日の遠さへ動き、その日までに書いた部屋だけが建っています。帯の明るさは、その日に書いたページの数です。'],
+    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
+  ]).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
+  stage.tabIndex=0;stage.setAttribute('role','group');
+  stage.setAttribute('aria-label',single?'沖の街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'沖の島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。');
+  stage.append(canvas,card,time,legend);head.append(el('h2','','沖合'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
   attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖合',doc});
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
-  let state=offingState(books,now()),narrow=false,town=null,shown=1,from=1,began=0,span=0,settled=false;
-  let raf=0,previous=0,clock=0,tinted=null,tintFar=-1,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt=-1,edge=null,stir=0,heading=1,before=1,soft=null,dark=null,firm=null,shade=null,lean=0,cost=0,counted=0;
-  const breaks=[],echoes=[],chance=rng(4211);let count=0;
-  const say=()=>{line.textContent=state.text;stage.dataset.far=state.far.toFixed(3)};
-  say();
-
-  // The town, painted once: its picture and the same picture turned over for the water.
-  function build(){
-    const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1);
-    const width=clamp(Math.round(box.width*ratio*(narrow?1.5:.8)),700,1800);
-    const picture=renderTown(buildTown(books,rail,landscape).quads,Math.round(width*1.15),{shadowSize:width>1300?2048:1400});
-    if(!picture.width)return;
-    const turned=reflectTown(picture),put=p=>{const c=doc.createElement('canvas');c.width=p.width;c.height=Math.max(1,p.height);
-      if(p.height)c.getContext('2d').putImageData(new view.ImageData(p.data,p.width,p.height),0,0);return c};
-    town=put(picture);
-    edge=turned.shore;
-    tintFar=-1;
+  let narrow=false,wide=0,settled=false,built=false,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
+  let raf=0,previous=0,clock=0,wall=0,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt='',stir=0,heading=1,body=null,soft=null,dark=null,firm=null,shade=null,lean=0,cost=0,counted=0;
+  const breaks=[],echoes=[],jobs=[],chance=rng(4211);let count=0;
+  const present=()=>recs.filter(rec=>rec.state);
+  const nearest=()=>present().reduce((m,rec)=>!m||rec.state.hours<m.state.hours?rec:m,null);
+  function say(){
+    line.textContent=offingText(present().map(rec=>({island:rec.island,state:rec.state})),to?.island??null,day===null?null:days[day].day);
+    const near=nearest();
+    stage.dataset.far=(near?near.state.far:1).toFixed(3);stage.dataset.shown=(near?near.shown:1).toFixed(3);
+    stage.dataset.islands=String(present().length);stage.dataset.to=to?to.island.key:'';stage.dataset.day=day===null?'':String(days[day].day);
+  }
+  const size=()=>{const box=stage.getBoundingClientRect(),ratio=Math.min(2,view.devicePixelRatio||1);return {W:Math.round(box.width*ratio),H:Math.round(box.height*ratio),ratio,css:box.width}};
+  // Pixels to a unit of a town standing alongside, before the reader has come any nearer.
+  const unitFor=W=>W*(narrow?.0075:.0038)*(single?(narrow?1.5:1.7):1);
+  const put=p=>{const c=doc.createElement('canvas');c.width=p.width;c.height=Math.max(1,p.height);
+    if(p.height)c.getContext('2d').putImageData(new view.ImageData(p.data,p.width,p.height),0,0);return c};
+  // A town painted for the pages written by `until`, at `per` pixels to a unit.
+  function picture(rec,per,until,owners=false){
+    const town=buildTown(rec.island.books,rail,landscape,rec.island.seed,{grid:rec.island.grid,until});
+    const p=renderTown(town.quads,0,{per,owners,shadowSize:clamp(Math.round(per*rec.island.grid.x*1.7),256,2048)});
+    if(!p.width)return null;
+    return {canvas:put(p),edge:reflectTown(p).shore,per:p.per,count:town.rooms,owner:p.owner??null,ids:town.ids,width:p.width,height:p.height};
+  }
+  // A little finer than it is seen at rest, so that it stays clear when the reader comes to its neighbour.
+  const wanted=rec=>1.35*unitFor(size().W)/(1+2.6*Math.max(.03,rec.state?rec.state.far:1));
+  // How much nearer the reader comes to an island: until it fills about half the stage.
+  function reach(rec){
+    const {W}=size(),src=rec.pic;if(!src)return 1;
+    const dn=Math.max(.03,(rec.state?.far??1)*.2),wide=src.width/src.per*unitFor(W)/(1+2.6*dn);
+    return clamp(W*(narrow?.86:.5)/wide,1,single?1.6:3.4);
+  }
+  function close(rec){   // the island the reader has come to, painted finer, with who owns each pixel
+    if(!rec.state)return;
+    const {W}=size(),dn=Math.max(.03,rec.state.far*.2),per=Math.min(16,unitFor(W)*reach(rec)/(1+2.6*dn));
+    if(rec.hi&&rec.hi.count===rec.state.count&&Math.abs(rec.hi.want-per)<.01)return;
+    const p=picture(rec,per,at(),true);if(p){p.want=per;rec.hi=p;rec.key=''}
+  }
+  // Each island whose town is not the town of the time shown is painted again, one a frame;
+  // they are changed together when all are ready, so that no half-made picture is shown.
+  function plan(){
+    jobs.length=0;
+    for(const rec of recs){
+      rec.next=null;
+      if(!rec.state)continue;
+      const per=wanted(rec);
+      if(!rec.pic||rec.pic.count!==rec.state.count||per/rec.pic.per>1.4||rec.pic.per/per>3)jobs.push(rec);
+    }
+    jobs.sort((a,b)=>a.state.far-b.state.far);
+  }
+  function work(all=false){
+    if(!jobs.pending&&!jobs.length)return;
+    jobs.pending=true;
+    do{const rec=jobs.shift();if(rec&&rec.state)rec.next=picture(rec,wanted(rec),at())}while(all&&jobs.length);
+    if(jobs.length)return;
+    jobs.pending=false;
+    for(const rec of recs)if(rec.next){rec.old=rec.pic&&!reduce.matches?rec.pic:null;rec.pic=rec.next;rec.next=null;rec.fade=rec.old?0:1;rec.key=''}
+    if(to&&to.state){close(to)}
+  }
+  // Where every island is at the time shown, and the way there from where it is drawn now.
+  function aim(opening=false){
+    const moment=at();
+    for(const rec of recs){
+      rec.state=islandAt(rec.island,moment);
+      const want=rec.state?rec.state.far:1,way=Math.abs(want-rec.shown);
+      if(reduce.matches||!built||way<(opening?.02:.004)){rec.shown=want;rec.tween=null}
+      else rec.tween={from:rec.shown,to:want,began:0,span:(opening?3+9*way:.9+2.4*way)*1000};
+    }
+    if(to&&!to.state)leave();
+    if(chosen&&(!to||!to.state||books.find(b=>b.id===chosen.id)?.created*1000>moment))pick(null);
+    plan();say();
   }
   // Sky and sea for one size, drawn once.
   function backdrop(width,height){
     const c=doc.createElement('canvas');c.width=width;c.height=height;
-    const g=c.getContext('2d'),hz=height*HORIZON,sky=g.createLinearGradient(0,0,0,hz),sea=g.createLinearGradient(0,hz,0,height);
+    const g=c.getContext('2d'),hz=height*HORIZON,sky=g.createLinearGradient(0,0,0,hz),water=g.createLinearGradient(0,hz,0,height);
     sky.addColorStop(0,'#C3CBB9');sky.addColorStop(.7,'#E6EADD');sky.addColorStop(1,'#F1EEE5');
-    sea.addColorStop(0,'#D9E0D1');sea.addColorStop(.35,'#B9C8AE');sea.addColorStop(1,'#84977B');
-    g.fillStyle=sky;g.fillRect(0,0,width,hz);g.fillStyle=sea;g.fillRect(0,hz,width,height-hz);
+    water.addColorStop(0,'#D9E0D1');water.addColorStop(.35,'#B9C8AE');water.addColorStop(1,'#84977B');
+    g.fillStyle=sky;g.fillRect(0,0,width,hz);g.fillStyle=water;g.fillRect(0,hz,width,height-hz);
     return c;
   }
-  // The town at the shown distance, paled toward the mist: feet and all.
-  function tint(scale,far){
-    const w=Math.max(1,Math.round(town.width*scale)),h=Math.max(1,Math.round(town.height*scale));
-    const c=doc.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-    g.imageSmoothingQuality='high';g.drawImage(town,0,0,w,h);
-    g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+MIST+','+(.78*Math.pow(far,1.25))+')';g.fillRect(0,0,w,h);
-    tinted={town:c,scale};tintFar=far;
+  // One island at the size it is seen, paled toward the mist by its time, feet and all. Coming
+  // nearer does not clear the haze: the haze is the time, the size is where the reader is.
+  function tint(rec,src,w,h,haze,from,to){
+    const mist=.78*Math.pow(rec.shown,1.25),mark=chosen&&rec===to&&src===rec.hi?chosen.index:-1;
+    const key=[src.width,src.count,w,h,mist.toFixed(3),rec.fade.toFixed(2),mark,haze.toFixed(3),Math.round(from)].join(':');
+    if(rec.key===key&&rec.scratch)return;
+    const c=rec.scratch??(rec.scratch=doc.createElement('canvas'));
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';
+    if(rec.old&&rec.fade<1&&src===rec.pic){g.drawImage(rec.old.canvas,0,h-rec.old.height/rec.old.per*src.per*(h/src.height),rec.old.width/rec.old.per*src.per*(w/src.width),rec.old.height/rec.old.per*src.per*(h/src.height));g.globalAlpha=rec.fade}
+    g.drawImage(src.canvas,0,0,w,h);g.globalAlpha=1;
+    if(mark>=0){   // the chosen room is lighter: light, not a line round it
+      if(!rec.lit||rec.lit.index!==mark||rec.lit.of!==src){
+        const lc=doc.createElement('canvas');lc.width=src.width;lc.height=src.height;const lg=lc.getContext('2d'),img=lg.createImageData(src.width,src.height);
+        for(let i=0;i<src.owner.length;i++)if(src.owner[i]===mark){img.data[i*4]=241;img.data[i*4+1]=238;img.data[i*4+2]=229;img.data[i*4+3]=150}
+        lg.putImageData(img,0,0);rec.lit={index:mark,of:src,canvas:lc};
+      }
+      g.drawImage(rec.lit.canvas,0,0,w,h);
+    }
+    g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+MIST+','+mist+')';g.fillRect(0,0,w,h);
+    // Over an island the haze of the horizon lies only as far as it is away, so a near one is not cut by it.
+    if(haze>.004){const fall=g.createLinearGradient(0,from,0,to);fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+haze+')');fall.addColorStop(1,'rgba('+MIST+',0)');g.fillStyle=fall;g.fillRect(0,from,w,to-from)}
+    rec.key=key;
   }
   function paint(){
-    const box=stage.getBoundingClientRect();if(!box.width)return;
-    const ratio=Math.min(2,view.devicePixelRatio||1),W=Math.round(box.width*ratio),H=Math.round(box.height*ratio);
-    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;back=null;tintFar=-1}
+    const {W,H}=size();if(!W)return;
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;back=null}
     if(!back)back=backdrop(W,H);
-    const g=canvas.getContext('2d'),hz=H*HORIZON,far=shown;
-    g.setTransform(1,0,0,1,0,0);g.drawImage(back,0,0);
-    // The haze lying on the horizon, behind the town.
+    const g=canvas.getContext('2d'),hz=H*HORIZON,unit=unitFor(W);
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(back,0,0);
     const band=alpha=>{const fall=g.createLinearGradient(0,hz-H*.09,0,hz+H*.07);
       fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+alpha+')');fall.addColorStop(1,'rgba('+MIST+',0)');return fall};
-    // The sea is worked out small and drawn large; the town it mirrors is handed to it at the same size.
+    // The sea is worked out small and drawn large; the towns it mirrors are handed to it at the same size.
     const sw=Math.round((narrow?280:560)*(lean>1?.5:lean?.72:1)),sh=Math.round(sw*(H-hz)/W*(narrow?.62:1)),across=(W/sw)/((H-hz)/sh);
     if(!sea||sea.width!==sw||sea.height!==sh){
       sea=createSea(sw,sh,across);seaCanvas=doc.createElement('canvas');seaCanvas.width=sw;seaCanvas.height=sh;
-      const full=Math.round(sh/(1-HORIZON));small=doc.createElement('canvas');small.width=sw;small.height=full;shoreRow=new Float32Array(sw);seaAt=-1;
+      const full=Math.round(sh/(1-HORIZON));small=doc.createElement('canvas');small.width=sw;small.height=full;shoreRow=new Float32Array(sw);seaAt='';
     }
-    let spot=null;
-    if(town){
-      const scale=Math.min(W*(narrow?1.5:.8)/town.width/(1+2.6*far),H*.84/town.height);
-      if(Math.abs(far-tintFar)>.0015||!tinted)tint(scale,far);
-      const tw=tinted.town.width,th=tinted.town.height,foot=hz+H*.26*Math.pow(1-far,1.3);
+    // Where each island stands: nearer ones lower and larger, and farther apart as the reader comes in.
+    let zoom=1,come=0;for(const rec of recs)if(rec.a>0&&rec.pic){zoom+=rec.a*(rec.reach-1);come+=rec.a}
+    const spread=single?0:W*(narrow?.8:.4);
+    spots=[];
+    for(const rec of recs){
+      rec.spot=null;
+      if(!rec.pic||rec.there<=.004)continue;
+      const d=rec.d=Math.max(.03,rec.shown*(1-.8*rec.a)),src=rec.hi&&(rec.a>.02||single)&&rec.hi.count===rec.pic.count?rec.hi:rec.pic;
+      const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
+      const foot=hz+H*(single?.26:.24)*Math.pow(1-d,1.3)*(1+.2*rec.a),x=Math.round(W/2+(rec.island.bearing-look)*spread*(1+.6*(1-d))*zoom-w/2);
+      if(x>W||x+w<0)continue;
       // While the water is stirred the town rides it a little.
-      spot={x:Math.round((W-tw)/2),top:foot-th+Math.sin(clock*.85)*stir*stir*th*.012,tw,th};
+      const top=foot-h+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0);
+      tint(rec,src,w,h,d>.04?.75*Math.pow(d,1.6):0,hz-H*.09-top,hz+H*.07-top);
+      spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d});
     }
-    const key=clock+':'+(spot?spot.top.toFixed(1)+':'+spot.tw:'');
+    spots.sort((p,q)=>q.d-p.d);
+    const focus=(stir>.02&&body?.spot)||to?.spot||spots[spots.length-1]||null;
+    const key=[clock.toFixed(3),look.toFixed(4),zoom.toFixed(3),spots.length,...spots.map(p=>p.x+','+p.top.toFixed(1)+','+p.w+','+p.rec.key)].join(':');
     if(seaAt!==key){
       let mirrored=null;
-      if(spot){
+      if(focus){
         const sg=small.getContext('2d',{willReadFrequently:true}),ky=small.height/H,kx=sw/W;
-        sg.clearRect(0,0,sw,small.height);sg.imageSmoothingQuality='high';
-        sg.drawImage(tinted.town,spot.x*kx,spot.top*ky,spot.tw*kx,spot.th*ky);
-        for(let i=0;i<sw;i++){const lx=((i+.5)/kx-spot.x)/tinted.scale;shoreRow[i]=lx>=0&&lx<edge.length?(spot.top+edge[Math.floor(lx)]*tinted.scale)*ky:-1}
+        sg.clearRect(0,0,sw,small.height);sg.imageSmoothingQuality='high';shoreRow.fill(-1);
+        for(const p of spots){
+          sg.globalAlpha=p.rec.there;sg.drawImage(p.rec.scratch,p.x*kx,p.top*ky,p.w*kx,p.h*ky);
+          const edge=p.src.edge,first=Math.max(0,Math.floor(p.x*kx)),end=Math.min(sw,Math.ceil((p.x+p.w)*kx));
+          for(let i=first;i<end;i++){const lx=((i+.5)/kx-p.x)/p.scale;if(lx>=0&&lx<edge.length){const row=(p.top+edge[Math.floor(lx)]*p.scale)*ky;if(row>shoreRow[i])shoreRow[i]=row}}
+        }
+        sg.globalAlpha=1;
+        const moving=stir>.004&&body?.spot?body.spot:focus;
         mirrored={data:sg.getImageData(0,0,sw,small.height).data,width:sw,height:small.height,horizon:small.height-sh,
-          size:clamp(spot.th*ky/(small.height*.5),.12,1),seen:1-.8*Math.pow(far,1.25),
-          stir,heading,centre:(spot.x+spot.tw/2)*kx,half:spot.tw*kx/2,foot:(spot.top+spot.th*.93)*ky};
+          size:clamp(focus.h*ky/(small.height*.5),.12,1),seen:1-.8*Math.pow(focus.rec.shown,1.25),
+          stir:moving===body?.spot?stir:0,heading,centre:(moving.x+moving.w/2)*kx,half:moving.w*kx/2,foot:(moving.top+moving.h*.93)*ky};
       }
-      sea.draw(clock,mirrored,shoreRow);
+      // The reader's own way over the water: the waves stay where they are and pass by.
+      sea.draw(clock,mirrored,shoreRow,{x:look*260,z:-come*140});
       seaCanvas.getContext('2d').putImageData(new view.ImageData(sea.data,sw,sh),0,0);seaAt=key;
     }
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(seaCanvas,0,hz,W,H-hz);
-    // The haze lying on the horizon, behind the town.
+    // The haze lying on the horizon, behind the islands.
     g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
-    if(spot){g.drawImage(tinted.town,spot.x,spot.top);spray(g,spot,far)}
-    // Over the town the haze lies only as far as the town is away, so a near town is not cut by it.
-    if(far>.02){g.fillStyle=band(.75*Math.pow(far,1.6));g.fillRect(0,hz-H*.09,W,H*.16)}
-    stage.dataset.stir=stir.toFixed(3);stage.dataset.breaks=String(breaks.length);stage.dataset.clock=clock.toFixed(2);stage.dataset.shown=shown.toFixed(3);stage.dataset.settled=String(settled);
+    for(const p of spots){
+      g.globalAlpha=p.rec.there;g.drawImage(p.rec.scratch,p.x,p.top);g.globalAlpha=1;
+      spray(g,p);
+    }
+    place();
+    stage.dataset.stir=stir.toFixed(3);stage.dataset.breaks=String(breaks.length);stage.dataset.clock=clock.toFixed(2);stage.dataset.settled=String(settled);
+    const near=nearest();if(near)stage.dataset.shown=near.shown.toFixed(3);
   }
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
-  function place(time){   // where the town is on its way in
-    if(settled||!town)return;
-    if(!began)began=time;
-    const t=span?clamp((time-began)/span,0,1):1;
-    shown=from+(state.far-from)*smooth(t);
-    if(t>=1){shown=state.far;settled=true}
+  // The islands on their way, the reader on the way to an island, and a town changing into the town of another day.
+  function move(time,dt){
+    let busy=false,fastest=0;
+    for(const rec of recs){
+      const before=rec.shown;
+      if(rec.tween){
+        const t=rec.tween;if(!t.began)t.began=time;
+        const k=clamp((time-t.began)/t.span,0,1);rec.shown=t.from+(t.to-t.from)*smooth(k);
+        if(k>=1){rec.shown=t.to;rec.tween=null}else busy=true;
+      }
+      const want=rec.state?1:0;
+      if(rec.there!==want){rec.there=clamp(rec.there+(want>rec.there?1:-1)*dt/.9,0,1);busy=true}
+      if(rec.fade<1){rec.fade=Math.min(1,rec.fade+dt/.6);if(rec.fade>=1)rec.old=null;busy=true}
+      const speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3)*(rec.spot?rec.spot.w:0);
+      if(speed>fastest&&rec.shown!==before){fastest=speed;body=rec;heading=rec.shown<before?1:-1}
+      rec.speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3);
+    }
+    if(sailSpan){
+      if(!sailBegan)sailBegan=time;
+      const k=clamp((time-sailBegan)/sailSpan,0,1),e=smooth(k);
+      for(const rec of recs)rec.a=rec.aFrom+(rec.aTo-rec.aFrom)*e;
+      look=lookFrom+(lookTo-lookFrom)*e;
+      if(k>=1)sailSpan=0;else busy=true;
+    }
+    // How hard the moving island stirs the water: it rises with its speed and dies away slowly
+    // after it stops, so the waves it made go on past it and settle.
+    const want=clamp((body?.speed??0)*14,0,1);
+    stir+=(want-stir)*Math.min(1,dt/(want>stir?.9:4.5));
+    if(stir<.004&&!want)stir=0;
+    if(jobs.length||jobs.pending){work();busy=true}
+    settled=built&&!busy;
   }
   // Spray: where a wave breaks on the rock, water stands up along the shore, its upper edge
   // tears into drops, and a fine mist is carried off; what falls back lies on the sea as foam
-  // for a few seconds. It is thrown up only now and then when the town is still, and along
-  // the side the town moves toward while it moves. A few stretches at once, no more.
+  // for a few seconds. It is thrown up only now and then when the island is still, and along
+  // the side it moves toward while it moves. A few stretches at once, no more, and on one
+  // island: the one that moves, or else the one the reader is at, or else the nearest.
   function surf(dt){
-    for(let i=breaks.length-1;i>=0;i--){breaks[i].age+=dt;if(breaks[i].age>SPRAY_LIFE)breaks.splice(i,1)}
+    for(let i=breaks.length-1;i>=0;i--){breaks[i].age+=dt;if(breaks[i].age>SPRAY_LIFE||!breaks[i].rec.spot)breaks.splice(i,1)}
+    const on=(stir>.02&&body?.spot?body:null)??(to?.spot?to:null)??spots[spots.length-1]?.rec??null;
     // What a large wave leaves comes back twice, smaller each time, and is quiet.
-    for(let i=echoes.length-1;i>=0;i--)if(clock>=echoes[i].at){const e=echoes.splice(i,1)[0];if(edge)breaks.push({column:e.column,age:0,...breakWave(chance,e.size)})}
-    if(!edge||breaks.length>=8)return;
+    for(let i=echoes.length-1;i>=0;i--)if(clock>=echoes[i].at){const e=echoes.splice(i,1)[0];if(e.rec.spot)breaks.push({rec:e.rec,along:e.along,age:0,...breakWave(chance,e.size)})}
+    if(!on||breaks.length>=8)return;
     const rate=.2+6.8*stir*(heading>0?1:.3);
     if(chance()>rate*dt)return;
-    const column=Math.floor(edge.length*(.06+.88*chance()));
-    if(breaks.some(b=>Math.abs(b.column-column)<edge.length*.12&&b.age<1.6))return;
+    const along=.06+.88*chance();
+    if(breaks.some(b=>b.rec===on&&Math.abs(b.along-along)<.12&&b.age<1.6))return;
     // A few small breaks, then a large one: a house and a half for the small, four or five for the large.
     const large=++count%3===0,size=(1+.5*chance())*(1+.5*stir)*(large?1+1.5*smooth(clamp(stir*1.5,0,1)):1);
-    if(size>2.2){echoes.push({column,at:clock+2.1,size:size*.42},{column,at:clock+3.9,size:size*.18})}
-    breaks.push({column,age:0,...breakWave(chance,size)});
+    if(size>2.2){echoes.push({rec:on,along,at:clock+2.1,size:size*.42},{rec:on,along,at:clock+3.9,size:size*.18})}
+    breaks.push({rec:on,along,age:0,...breakWave(chance,size)});
   }
-  function spray(g,spot,far){
-    if(!breaks.length)return;
+  function spray(g,spot){
+    if(!breaks.length||!breaks.some(b=>b.rec===spot.rec))return;
     if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
-    const metre=town.width/124/1.2*tinted.scale*2.6,seen=1-.75*Math.pow(far,1.25);   // screen pixels to a metre: a room is about three and a half metres high
+    const metre=spot.per*2.17,seen=(1-.75*Math.pow(spot.rec.shown,1.25))*spot.rec.there,edge=spot.src.edge;   // screen pixels to a metre: a room is about three and a half metres high
     for(const b of breaks){
-      const ox=spot.x+b.column*tinted.scale,oy=spot.top+edge[b.column]*tinted.scale;
+      if(b.rec!==spot.rec)continue;
+      const column=clamp(Math.floor(b.along*edge.length),0,edge.length-1),ox=spot.x+column*spot.scale,oy=spot.top+edge[column]*spot.scale;
       // The foam it leaves on the water: it spreads, drifts with the swell and thins.
       const foam=smooth(clamp((b.age-.9)/1.2,0,1))*(1-smooth(clamp((b.age-2.2)/(SPRAY_LIFE-2.2),0,1)));
       if(foam>0)for(let k=0;k<3;k++){
@@ -229,7 +387,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         g.globalAlpha=.34*wet*seen;g.drawImage(dark,ox-w,oy-h*1.25,w*2,h*1.6);
         const run=clamp((b.age-1)/2.2,0,1);
         if(run<1)for(let k=0;k<5;k++){
-          const rx=ox+(k/4-.5)*b.half*1.5*metre+Math.sin(k*7.3+b.column)*metre,top=oy-h*(.95-.25*(k%2))*(1-run*.8),long=h*(.35+.25*(k%3));
+          const rx=ox+(k/4-.5)*b.half*1.5*metre+Math.sin(k*7.3+column)*metre,top=oy-h*(.95-.25*(k%2))*(1-run*.8),long=h*(.35+.25*(k%3));
           g.globalAlpha=.3*(1-run)*smooth(clamp((b.age-1)/.3,0,1))*seen;g.drawImage(soft,rx-metre*.28,top,metre*.56,Math.min(long,oy-top));
         }
       }
@@ -267,21 +425,11 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     }
     g.globalAlpha=1;
   }
-  // How hard the town is stirring the water: it rises with the town's speed and dies away
-  // slowly after it stops, so the waves it made go on past it and settle.
-  function churn(dt){
-    const speed=Math.abs(shown-before)/Math.max(dt,1e-3);
-    if(shown!==before)heading=shown<before?1:-1;
-    before=shown;
-    const want=clamp(speed*14,0,1);
-    stir+=(want-stir)*Math.min(1,dt/(want>stir?.9:4.5));
-    if(stir<.004&&!want)stir=0;
-  }
   function frame(time){
     if(!canMove()){raf=0;previous=0;rest();return}
     if(!previous)previous=time;
     else if(time-previous>=1000/30-1){
-      const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;place(time);churn(dt);surf(dt);
+      const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;move(time,dt);surf(dt);
       // A slow machine works the sea out smaller (and at the last step throws half the drops),
       // so that the page stays answerable; the picture is the same picture, softer.
       const began=view.performance.now();paint();
@@ -290,37 +438,198 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     }
     raf=frames.request(frame);
   }
-  // Reduced motion, or a view that is not shown: the town is where it stops and the water is still.
-  function rest(){if(town&&(!settled||clock)&&reduce.matches){shown=before=state.far;settled=true;clock=0;stir=0;breaks.length=0;echoes.length=0;paint()}}
+  // Reduced motion, or a view that is not shown: everything is where it stops and the water is still.
+  function still(){
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.there=rec.state?1:0;rec.fade=1;rec.old=null;rec.a=rec.aTo;rec.speed=0}
+    if(sailSpan){look=lookTo;sailSpan=0}
+    work(true);stir=0;body=null;breaks.length=0;echoes.length=0;settled=built;
+  }
+  function rest(){if(built&&reduce.matches){still();clock=0;paint()}}
   function run(){
     frames.cancel(raf);raf=previous=0;
     rest();
     if(canMove())raf=frames.request(frame);else paint();
   }
+  // With no frames running (reduced motion), a change is put in place at once.
+  const settle=()=>{if(!raf){still();paint()}};
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
+    const {W}=size(),changed=next!==narrow||Math.abs(W-wide)>W*.2;
     if(next!==narrow){narrow=next;wrap.classList.toggle('narrow',narrow)}
+    if(changed){wide=size().W;if(built){plan();work(true);for(const rec of recs)rec.reach=reach(rec);if(to)close(to);if(single&&recs[0]?.state)close(recs[0])}}
     paint();
   }
+
+  // ---- The reader's hand ---------------------------------------------------------------
+  // Coming to an island, and leaving it. The way takes a few seconds: a large far thing is slow.
+  function sail(rec){
+    if(rec===to||!rec?.state||!rec.pic)return;
+    pick(null);close(rec);
+    to=rec;lookFrom=look;lookTo=rec.island.bearing;
+    for(const r of recs){r.aFrom=r.a;r.aTo=r===rec?1:0;if(r===rec)r.reach=reach(r)}
+    sailBegan=0;sailSpan=reduce.matches?0:2800;if(!sailSpan){for(const r of recs)r.a=r.aTo;look=lookTo}
+    say();settle();
+  }
+  function leave(){
+    if(!to)return;
+    pick(null);to=null;lookFrom=lookTo=look;
+    for(const r of recs){r.aFrom=r.a;r.aTo=0}
+    sailBegan=0;sailSpan=reduce.matches?0:2200;if(!sailSpan)for(const r of recs)r.a=0;
+    say();settle();
+  }
+  const arrived=rec=>rec&&rec===to&&rec.a>.97&&rec.hi?.owner;
+  const stamp=seconds=>{const d=new Date(seconds*1000+9*3600000),two=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+two(d.getUTCHours())+':'+two(d.getUTCMinutes())};
+  // A room is chosen: {id,index} of its page, and where it is in the island's picture.
+  function pick(index){
+    const rec=single?recs[0]:to;
+    if(index===null||index===undefined||!rec?.hi?.owner){if(chosen){chosen=null;card.hidden=true;if(rec)rec.key='';stage.dataset.room=''}return}
+    const hi=rec.hi,id=hi.ids[index],book=rec.island.books.find(b=>b.id===id);if(!book)return;
+    let sx=0,sy=0,n=0;for(let i=0;i<hi.owner.length;i++)if(hi.owner[i]===index){sx+=i%hi.width;sy+=Math.floor(i/hi.width);n++}
+    chosen={id,index,u:n?sx/n:hi.width/2,v:n?sy/n:hi.height/2,seen:n>0};
+    cardTitle.textContent=book.title;cardWhen.textContent=stamp(book.created)+(n?'':'　ほかの部屋の陰です');cardLink.href=sourceURL(book.title);
+    cardLink.setAttribute('aria-label','「'+book.title+'」の原文をひらく');
+    card.hidden=false;rec.key='';stage.dataset.room=id;
+  }
+  // The card stays beside its room as the view moves.
+  function place(){
+    if(!chosen||card.hidden)return;
+    const spot=(single?recs[0]:to)?.spot;if(!spot||spot.src!==spot.rec.hi)return;
+    const {ratio}=size(),box=stage.getBoundingClientRect(),cw=card.offsetWidth,ch=card.offsetHeight;
+    const rx=(spot.x+chosen.u*spot.scale)/ratio,ry=(spot.top+chosen.v*spot.scale)/ratio;
+    let x=rx+18,y=ry-ch-10;
+    if(x+cw>box.width-12)x=rx-cw-18;
+    x=clamp(x,12,Math.max(12,box.width-cw-12));y=clamp(y,12,Math.max(12,box.height-ch-(time.hidden?12:66)));
+    card.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+  }
+  // What lies under a point of the stage: an island, and on the island the reader is at, a room.
+  function under(clientX,clientY){
+    const box=stage.getBoundingClientRect(),{ratio}=size(),px=(clientX-box.left)*ratio,py=(clientY-box.top)*ratio;
+    let loose=null,gap=Infinity;
+    for(let i=spots.length-1;i>=0;i--){
+      const p=spots[i];if(!p.rec.state)continue;
+      const u=Math.floor((px-p.x)/p.scale),v=Math.floor((py-p.top)/p.scale),src=p.src;
+      if(u>=0&&v>=0&&u<src.width&&v<src.height&&src.canvas.getContext('2d',{willReadFrequently:true}).getImageData(u,v,1,1).data[3])return {rec:p.rec,spot:p,u,v};
+      // A small far island is still a target a finger can meet: 44 pixels at least.
+      const reach=22*ratio,dx=Math.max(p.x-px,0,px-p.x-p.w),dy=Math.max(p.top-py,0,py-p.top-p.h),off=Math.hypot(dx,dy);
+      if(off<=reach&&off<gap){gap=off;loose={rec:p.rec,spot:p,u:clamp(u,0,src.width-1),v:clamp(v,0,src.height-1)}}
+    }
+    return loose;
+  }
+  function roomAt(hit){
+    const src=hit.spot.src;if(!src.owner)return -1;
+    const here=src.owner[hit.v*src.width+hit.u];if(here>=0)return here;
+    const span=Math.max(2,Math.round(22*size().ratio/hit.spot.scale));let best=-1,gap=Infinity;
+    for(let dv=-span;dv<=span;dv+=1)for(let du=-span;du<=span;du+=1){
+      const u=hit.u+du,v=hit.v+dv;if(u<0||v<0||u>=src.width||v>=src.height)continue;
+      const o=src.owner[v*src.width+u],far=du*du+dv*dv;if(o>=0&&far<gap){gap=far;best=o}
+    }
+    return gap<=span*span?best:-1;
+  }
+  function press(clientX,clientY){
+    const hit=under(clientX,clientY);
+    if(!hit){if(chosen)pick(null);else leave();settle();return}
+    if(single||arrived(hit.rec)){
+      if(single&&!recs[0].hi)close(recs[0]);
+      const room=hit.spot.src.owner?roomAt(hit):-1;
+      if(room>=0)pick(chosen?.index===room?null:room);else pick(null);
+      settle();return;
+    }
+    if(hit.rec===to)return;
+    sail(hit.rec);
+  }
+  let held=null;
+  stage.addEventListener('pointerdown',event=>{
+    if(event.button||event.target!==canvas)return;
+    held={id:event.pointerId,x:event.clientX,y:event.clientY,look,moved:false};
+  },{signal});
+  stage.addEventListener('pointermove',event=>{
+    if(!held||event.pointerId!==held.id)return;
+    const dx=event.clientX-held.x,dy=event.clientY-held.y;
+    if(!held.moved){
+      if(Math.hypot(dx,dy)<6)return;
+      if(Math.abs(dy)>Math.abs(dx)||single){held=null;return}   // an up-and-down drag is the page's own scroll
+      held.moved=true;stage.classList.add('held');try{stage.setPointerCapture(event.pointerId)}catch{}
+    }
+    const {css}=size();let zoom=1;for(const rec of recs)zoom+=rec.a*((rec.reach??1)-1);
+    look=clamp(held.look-dx/(css*(narrow?.8:.4)*1.3*zoom),-1.35,1.35);lookTo=lookFrom=look;
+    if(!raf)paint();
+  },{signal});
+  const release=event=>{
+    if(!held||event.pointerId!==held.id)return;
+    const tap=!held.moved&&event.type==='pointerup';held=null;stage.classList.remove('held');
+    if(tap)press(event.clientX,event.clientY);
+  };
+  stage.addEventListener('pointerup',release,{signal});stage.addEventListener('pointercancel',release,{signal});
+  // The keyboard goes the same ways: left and right to the next island, Enter to a room, up and
+  // down through the rooms from the newest, Escape back out.
+  stage.addEventListener('keydown',event=>{
+    if(event.target!==stage)return;
+    const rec=single?recs[0]:to;
+    if((event.key==='ArrowLeft'||event.key==='ArrowRight')&&!single){
+      const order=present().filter(r=>r.pic).sort((a,b)=>a.island.bearing-b.island.bearing);if(!order.length)return;
+      const step=event.key==='ArrowLeft'?-1:1;let i=order.indexOf(to);
+      if(i<0){let best=0;order.forEach((r,k)=>{if(Math.abs(r.island.bearing-look)<Math.abs(order[best].island.bearing-look))best=k});i=best-step}
+      sail(order[clamp(i+step,0,order.length-1)]);event.preventDefault();
+    }else if(event.key==='Enter'||event.key===' '){
+      if(!rec?.state)return;
+      if(single&&!rec.hi)close(rec);
+      if(!rec.hi?.owner||(!single&&rec.a<.97))return;
+      if(!chosen)pick(roomsOf(rec).at(-1));
+      settle();event.preventDefault();
+    }else if((event.key==='ArrowUp'||event.key==='ArrowDown')&&chosen&&rec){
+      const rooms=roomsOf(rec),i=rooms.indexOf(chosen.index),next=rooms[clamp(i+(event.key==='ArrowUp'?1:-1),0,rooms.length-1)];
+      if(next!==undefined&&next!==chosen.index)pick(next);
+      settle();event.preventDefault();
+    }else if(event.key==='Escape'){
+      if(chosen){pick(null);settle();event.stopPropagation()}
+      else if(to){leave();event.stopPropagation()}
+    }
+  },{signal});
+  // The rooms of an island at the time shown, oldest first (the town's pages are in the order they were written).
+  const roomsOf=rec=>{const out=[];for(let i=0;i<rec.state.count&&i<rec.hi.ids.length;i++)out.push(i);return out};
+
+  // ---- Time ----------------------------------------------------------------------------
+  function showDay(){
+    const value=day===null?lastDay:day,label=day===null?'いま':dayText(days[day].day);
+    slider.value=String(value);slider.setAttribute('aria-valuetext',day===null?'いま':label+'の終わり');
+    told.textContent=label;track.style.setProperty('--at',(lastDay?value/lastDay*100:100)+'%');
+  }
+  if(lastDay>=1){
+    const most=Math.max(1,...days.map(d=>d.count));
+    track.style.setProperty('--band','linear-gradient(to right,'+days.map((d,i)=>'rgba(241,238,229,'+(.14+.78*Math.sqrt(d.count/most)).toFixed(3)+') '+(i/lastDay*100).toFixed(2)+'%').join(',')+')');
+    slider.max=String(lastDay);time.hidden=false;showDay();
+    slider.addEventListener('input',()=>{
+      const value=Math.round(Number(slider.value)),next=value>=lastDay?null:clamp(value,0,lastDay);
+      if(next===day)return;
+      day=next;showDay();aim();settle();
+    },{signal});
+  }
+
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open))};
   info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
   wrap.addEventListener('keydown',event=>{if(event.key==='Escape'&&!legend.hidden){showLegend(false);info.focus()}},{signal});
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
   reduce.addEventListener('change',run,{signal});
   doc.addEventListener('visibilitychange',run,{signal});
-  // The distance is read again each minute: the town goes off as slowly as the time passes.
-  const tick=view.setInterval(()=>{state=offingState(books,now());say();if(settled){shown=state.far;if(!raf)paint()}},60000);
-  // Painting the town takes a moment, so the sea is shown first.
+  // The distances are read again each minute: an island goes off as slowly as the time passes.
+  const tick=view.setInterval(()=>{if(day!==null||!built)return;
+    for(const rec of recs){rec.state=islandAt(rec.island,now());if(rec.state&&!rec.tween)rec.shown=rec.state.far}
+    say();if(!raf)paint()},60000);
+  for(const rec of recs)rec.state=islandAt(rec.island,now());
+  say();
+  // Painting the towns takes a moment, so the sea is shown first.
   const later=view.setTimeout(()=>{
     if(signal?.aborted)return;
-    build();
-    // From where it was when last seen; the first time, from the horizon. A distance that has
+    // From where each was when last seen; the first time, from the horizon. A distance that has
     // not changed enough to see is not acted out.
-    let seen=NaN;try{seen=Number(view.localStorage.getItem(KEY)??NaN)}catch{}
-    from=seen>=0&&seen<=1?seen:1;
-    const way=Math.abs(from-state.far);
-    span=reduce.matches||way<.02?0:(3+9*way)*1000;shown=before=span?from:state.far;settled=!span;
-    try{view.localStorage.setItem(KEY,state.far.toFixed(4))}catch{}
+    let seen={};try{seen=JSON.parse(view.localStorage.getItem(KEY)??'{}')??{}}catch{}
+    for(const rec of recs){const was=Number(seen?.[rec.island.key]);rec.shown=was>=0&&was<=1?was:1;rec.there=rec.state?1:0}
+    plan();work(true);
+    for(const rec of recs)rec.reach=reach(rec);
+    if(single&&recs[0]?.state)close(recs[0]);
+    built=true;aim(true);
+    if(narrow&&!single){const near=present().filter(r=>r.island.kind==='map').reduce((m,r)=>!m||r.state.hours<m.state.hours?r:m,null);if(near)look=lookFrom=lookTo=near.island.bearing}
+    try{view.localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(present().map(rec=>[rec.island.key,Number(rec.state.far.toFixed(4))]))))}catch{}
     run();
   },30);
   signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);view.clearInterval(tick);view.clearTimeout(later)},{once:true});

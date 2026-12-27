@@ -42,7 +42,9 @@ export function createSea(width,height,across=1){
   // near) and how much of it the haze leaves to be mirrored (`seen`), or null. shore[x]: the row of that picture
   // where the town meets the water in column x, or -1. A moving town also gives `stir`, `heading`,
   // and where it stands: `centre` (column), `half` (half its width in columns), `foot` (row).
-  function draw(clock,town=null,shore=null){
+  // drift: how far the viewer has moved over the water, in metres ({x,z}); the waves stay where they are.
+  function draw(clock,town=null,shore=null,drift=null){
+    const driftX=drift?.x??0,driftZ=drift?.z??0;
     const size=town?.size??1,seen=town?.seen??1,count=WAVES.length;
     // The town moving through the water: it pushes water ahead of it and sends waves out round
     // itself, more on the side it moves toward. `stir` is how hard (0 to 1), `heading` is 1 when
@@ -59,13 +61,13 @@ export function createSea(width,height,across=1){
     for(let j=0,o=0;j<height;j++){
       const z=dist[j],step=z*across/focal,x0=(.5-width/2)*step,fog=1-Math.exp(-z/190);
       for(let n=0;n<count;n++){
-        const w=WAVES[n],p=w.kx*x0+w.ky*z-w.omega*clock+w.phase,d=w.kx*step;
+        const w=WAVES[n],p=w.kx*(x0+driftX)+w.ky*(z+driftZ)-w.omega*clock+w.phase,d=w.kx*step;
         sinP[n]=Math.sin(p);cosP[n]=Math.cos(p);sinD[n]=Math.sin(d);cosD[n]=Math.cos(d);gain[n]=keep[j*count+n]*w.amp;
       }
       for(let i=0;i<width;i++,o+=4){
         const x=x0+i*step;
         // Wind lies on the water in patches that drift: there the short waves stand, elsewhere it is smooth.
-        const gust=.3+.7*smooth(clamp(noise(x*.012+clock*.02+9,z*.006-clock*.035)*1.7-.35,0,1));
+        const gust=.3+.7*smooth(clamp(noise((x+driftX)*.012+clock*.02+9,(z+driftZ)*.006-clock*.035)*1.7-.35,0,1));
         let sx=0,sy=0,lift=0;
         for(let n=0;n<count;n++){
           const w=WAVES[n],s=sinP[n],c=cosP[n];

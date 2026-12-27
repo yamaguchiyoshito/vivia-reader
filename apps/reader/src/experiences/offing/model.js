@@ -31,12 +31,15 @@ export function offingFar(hours){
   if(!Number.isFinite(hours))return 1;
   return clamp(Math.pow(Math.max(0,hours)/FAR_HOURS,.4),0,1);
 }
+export function agoText(hours){
+  const minutes=Math.max(0,Math.floor(hours*60));
+  if(minutes<60)return minutes+'分';
+  if(minutes<48*60){const h=Math.floor(minutes/60),m=minutes%60;return h+'時間'+(m?m+'分':'')}
+  return Math.floor(minutes/1440)+'日';
+}
 export function sinceText(hours){
   if(!Number.isFinite(hours))return '書いた記録がありません。';
-  const minutes=Math.max(0,Math.floor(hours*60));
-  if(minutes<60)return '最後に書いてから '+minutes+'分。';
-  if(minutes<48*60){const h=Math.floor(minutes/60),m=minutes%60;return '最後に書いてから '+h+'時間'+(m?m+'分':'')+'。'}
-  return '最後に書いてから '+Math.floor(minutes/1440)+'日。';
+  return '最後に書いてから '+agoText(hours)+'。';
 }
 export function offingState(books,now){
   const last=lastWritten(books),hours=last===null?NaN:Math.max(0,(now-last)/HOUR);
@@ -71,8 +74,12 @@ export const CAMERA=Object.freeze({azimuth:24*Math.PI/180,elevation:11*Math.PI/1
 // books: the shelf ([{id,title,created}]). rail: the link index ([{id,title,links}]) or null.
 // landscape: the map snapshot ({pages:[{id}],tags:[{ids:[page index]}]}) or null.
 // Returns the faces of the town (quads) and how many rooms and stairs were built.
-export function buildTown(books,rail,landscape,seed=3){
-  const GX=GRID.x,GY=GRID.y,rnd=rng(seed*7919+11);
+// grid: the size of the rock (a small island stands on a small rock). until: a time in
+// milliseconds; only the pages written by then are built, and they stand where they stand in
+// the whole town, so a town of an earlier day is the same town with fewer rooms.
+// A face of a room carries `page`, the index of its page in `ids`.
+export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}={}){
+  const GX=grid.x,GY=grid.y;let source=rng(seed*7919+11),owner=-1;const rnd=()=>source();
   const uniform=(a,b)=>a+(b-a)*rnd(),pick=list=>list[Math.floor(rnd()*list.length)];
   const gauss=(m,s)=>m+s*Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283185307*rnd());
   const pages=(Array.isArray(books)?books:[]).filter(b=>typeof b?.id==='string')
@@ -141,12 +148,14 @@ export function buildTown(books,rail,landscape,seed=3){
     for(let x=best.x0;x<best.x0+w;x++)for(let y=best.y0;y<best.y0+d;y++)hm[at(x,y)]=best.top+h;
     rooms[i]={x:best.x0,y:best.y0,z:best.top,w,d,h,low:allSea?-1.2:low};
   }
-  for(let i=0;i<pages.length;i++)place(i,0);
+  for(let i=0;i<pages.length;i++)if(pages[i].created*1000<=until)place(i,0);
+  // What follows is drawn from its own numbers, room by room, so that it does not change with how many rooms there are.
+  source=rng(seed*7919+101);
 
   // Faces. A quad is {p,a,b,n,c,dec,flag,tri,streak}: corner, two edges, normal, colour, marks
   // on the face, who sees it (1 the viewer, 2 the light) and whether it is half of the quad.
   const quads=[];
-  const quad=(p,a,b,n,c,dec=null,flag=3,streak=0)=>quads.push({p,a,b,n,c,dec,flag,tri:false,streak});
+  const quad=(p,a,b,n,c,dec=null,flag=3,streak=0)=>quads.push({p,a,b,n,c,dec,flag,tri:false,streak,page:owner});
   function box(x0,y0,z0,x1,y1,z1,wall,top,front,right,streak=.16){
     quad([x0,y0,z1],[x1-x0,0,0],[0,y1-y0,0],[0,0,1],top??mul(wall,.94));
     quad([x0,y0,z0],[x1-x0,0,0],[0,0,z1-z0],[0,-1,0],wall,front,3,streak);
@@ -163,13 +172,14 @@ export function buildTown(books,rail,landscape,seed=3){
     const m=n6[at(x,y)],f=uniform(.9,1.15),c=[0,1,2].map(k=>(ROCK[0][k]*(1-m)+ROCK[1][k]*m)*f+MOSS[k]*.12);
     for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
       let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?-1:1);n=n.map(v=>v/len);
-      quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0});
+      quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
     }
   }
   const tone=tags.map(()=>Math.floor(rnd()*WALL.length));tone.push(Math.floor(rnd()*WALL.length));
   const exposed=[],doors=new Map();
   rooms.forEach((room,i)=>{
     if(!room)return;
+    source=rng(seed*7919+i*2654435761+7);owner=i;
     const {x:x0,y:y0,z:z0,w,d,h}=room,base=tone[topic.has(i)?topic.get(i):tone.length-1];
     let wall=rnd()>.1?mul(WALL[(base+pick([0,0,0,1,WALL.length-1,2]))%WALL.length],uniform(.8,.98)):mul(pick(DEEP),1.25*uniform(.8,.98));
     if(kind[i]===1)wall=mul(HALL,uniform(.82,.92));
@@ -204,6 +214,7 @@ export function buildTown(books,rail,landscape,seed=3){
     if(Math.abs(hm[at(Math.min(GX-1,x0+(w>>1)),Math.min(GY-1,y0+(d>>1)))]-z1)<1e-3&&w>1)exposed.push(i);
   });
   for(const i of exposed){   // what stands on an open roof
+    source=rng(seed*7919+i*40503+13);owner=i;
     const {x:x0,y:y0,z,w,d,h}=rooms[i],z1=z+h,t=rnd();
     if(rnd()<.16){
       const px=x0+uniform(.1,w-.2),py=y0+uniform(.1,d-.2),len=uniform(1.6,5.5);box(px,py,z1,px+.09,py+.09,z1+len,mul(IRON,1.2),null,null,null,0);
@@ -235,6 +246,7 @@ export function buildTown(books,rail,landscape,seed=3){
       box(x0+.12,y0+.12,z1+.05,x0+w-.12,y0+d-.12,z1+.24,mul(rnd()<.4?MOSS:hex('718B73'),uniform(.75,1)),null,null,null,0);
     }
   }
+  owner=-1;
   // Outside stairs and walkways: one for each pair of linked pages, over the roofs between them.
   const view=[-Math.sin(CAMERA.azimuth)*Math.cos(CAMERA.elevation),Math.cos(CAMERA.azimuth)*Math.cos(CAMERA.elevation)];
   let stairs=0;
@@ -254,7 +266,7 @@ export function buildTown(books,rail,landscape,seed=3){
     let pa=doors.get(a),pb=doors.get(b);if(!pa||!pb)continue;
     if(pa[2]>pb[2])[pa,pb]=[pb,pa];
     const dh=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);if(dh>15)continue;
-    stairs++;
+    stairs++;source=rng(seed*7919+a*100003+b);
     const c=mul(rnd()<.7?hex('46614C'):hex('637B63'),uniform(.8,1.1)),m=Math.max(2,Math.floor(dh/.6)),points=[];
     for(let k=0;k<=m;k++){
       const q=[pa[0]+(pb[0]-pa[0])*k/m,pa[1]+(pb[1]-pa[1])*k/m,pa[2]+(pb[2]-pa[2])*k/m];
@@ -264,5 +276,85 @@ export function buildTown(books,rail,landscape,seed=3){
     for(let k=1;k<m;k++)points[k][2]=Math.min(points[k][2],Math.max(points[k-1][2],points[k+1][2]));   // drop a one-step bump
     for(let k=0;k<m;k++)flight(points[k],points[k+1],c);
   }
-  return {quads,rooms:rooms.filter(Boolean).length,linked:doors.size,stairs,pages:pages.length};
+  return {quads,rooms:rooms.filter(Boolean).length,linked:doors.size,stairs,pages:pages.length,ids:pages.map(p=>p.id)};
+}
+
+// ---- The islands ----------------------------------------------------------------------
+// The town is not one: the map (地図) already holds several islands, each a group of topics.
+// Each stands off at the distance that the time since its own last page gives. The pages the
+// map does not hold stand on small rocks, one for the pages of each day.
+const DAY=24*HOUR,JST=9*HOUR;
+export const dayOf=ms=>Math.floor((ms+JST)/DAY);            // the day, in Japan, that a time falls on
+export const dayEnd=day=>(day+1)*DAY-JST;                    // the last moment of that day
+export function dayText(day){const d=new Date(day*DAY);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
+export function islandGrid(count){
+  const f=clamp(Math.sqrt(Math.max(0,count)/1400)*1.25,.2,1);
+  return {x:Math.round(GRID.x*f),y:Math.round(GRID.y*f)};
+}
+// books, landscape as for buildTown. Returns [{key,kind,name,books,bearing,grid,seed}]:
+// kind 'map' (an island of the map, named as the map names it), 'day' (a small rock: the pages
+// of one day that the map does not hold) or 'all' (no map could be read: the one town).
+// bearing, -1 to 1, is where it lies along the horizon: map islands that share more pages lie
+// nearer each other; where a small rock lies is scenery.
+export function offingIslands(books,landscape){
+  const list=(Array.isArray(books)?books:[]).filter(b=>typeof b?.id==='string'&&Number(b.created)>0)
+    .map(b=>({...b,created:Number(b.created)})).sort((a,b)=>a.created-b.created);
+  if(!list.length)return [];
+  const tags=Array.isArray(landscape?.tags)?landscape.tags:[],mapped=Array.isArray(landscape?.pages)?landscape.pages:[];
+  const islands=[],held=new Set();
+  for(const group of Array.isArray(landscape?.groups)?landscape.groups:[]){
+    const topics=(Array.isArray(group)?group:[]).map(t=>tags[t]).filter(Boolean),ids=new Set();
+    for(const tag of topics)for(const i of Array.isArray(tag.ids)?tag.ids:[]){const id=mapped[i]?.id;if(typeof id==='string')ids.add(id)}
+    const own=list.filter(b=>ids.has(b.id));
+    if(!own.length)continue;
+    for(const b of own)held.add(b.id);
+    islands.push({key:'map:'+String(topics[0].key??topics[0].name),kind:'map',name:String(topics[0].name??''),books:own,ids:new Set(own.map(b=>b.id))});
+  }
+  if(!islands.length)return [{key:'all',kind:'all',name:'',books:list,bearing:0,grid:{...GRID},seed:3}];
+  // Along the horizon: a chain in which the islands that share most stand side by side, and the gaps are uneven.
+  const share=(a,b)=>{let n=0;for(const id of a.ids)if(b.ids.has(id))n++;return n/Math.sqrt(a.books.length*b.books.length)};
+  let chain=[islands.reduce((m,x)=>x.books.length>m.books.length?x:m)],rest=islands.filter(x=>x!==chain[0]);
+  while(rest.length){
+    let best=null;
+    for(const x of rest){const l=share(chain[0],x),r=share(chain[chain.length-1],x),v=Math.max(l,r);if(!best||v>best.v)best={x,v,left:l>r}}
+    if(best.left)chain.unshift(best.x);else chain.push(best.x);
+    rest=rest.filter(x=>x!==best.x);
+  }
+  const gaps=chain.slice(1).map((x,k)=>share(chain[k],x)),most=Math.max(1e-9,...gaps);let at=0;
+  chain[0].bearing=0;gaps.forEach((v,k)=>{at+=.5+1.1*(1-v/most);chain[k+1].bearing=at});
+  for(const x of chain)x.bearing=at?(x.bearing/at*2-1):0;
+  const days=new Map();
+  for(const b of list)if(!held.has(b.id)){const day=dayOf(b.created*1000);if(!days.has(day))days.set(day,[]);days.get(day).push(b)}
+  const rocks=[...days].sort((a,b)=>a[0]-b[0]).map(([day,own])=>({key:'day:'+day,kind:'day',day,name:dayText(day)+'の小島',books:own,bearing:rng(day*9973+5)()*2.3-1.15}));
+  return [...chain,...rocks].map((x,i)=>{const {ids,...island}=x;return {...island,grid:islandGrid(x.books.length),seed:3+i}});
+}
+// The island at a time: how many of its pages were written by then, and how far it lies.
+// null when none was: the island is not there yet.
+export function islandAt(island,at){
+  let count=0,last=null;
+  for(const b of island.books){if(b.created*1000>at)break;count++;last=b.created*1000}
+  if(!count)return null;
+  const hours=Math.max(0,(at-last)/HOUR);
+  return {count,last,hours,far:offingFar(hours)};
+}
+// The days the band of time runs over: from the first page's day to today.
+export function offingDays(books,now){
+  let first=null;
+  for(const b of Array.isArray(books)?books:[]){const t=Number(b?.created)*1000;if(Number.isFinite(t)&&t>0&&(first===null||t<first))first=t}
+  if(first===null)return [];
+  const from=dayOf(first),to=Math.max(from,dayOf(now)),born=new Array(to-from+1).fill(0);
+  for(const b of books){const t=Number(b?.created)*1000;if(Number.isFinite(t)&&t>0){const k=dayOf(t)-from;if(k>=0&&k<born.length)born[k]++}}
+  return born.map((count,k)=>({day:from+k,count}));
+}
+// The sentence of the head. states: [{island,state}] of the islands that are there; chosen: the
+// island the reader has come to, or null; day: the day looked back to, or null for now.
+export function offingText(states,chosen,day){
+  const lead=day===null||day===undefined?'':dayText(day)+'の終わり。';
+  if(!states.length)return lead+(lead?'まだ何も書かれていません。':'書いた記録がありません。');
+  const named=x=>x.island.kind==='all'?'':'「'+x.island.name+'」';
+  const here=chosen&&states.find(x=>x.island===chosen);
+  if(here)return lead+(named(here)||'街')+'。最後に書いてから '+agoText(here.state.hours)+'。'+here.state.count+'ページ。';
+  const near=states.reduce((m,x)=>x.state.hours<m.state.hours?x:m);
+  if(near.island.kind==='all')return lead+sinceText(near.state.hours);
+  return lead+'いちばん近いのは'+named(near)+'。最後に書いてから '+agoText(near.state.hours)+'。';
 }
