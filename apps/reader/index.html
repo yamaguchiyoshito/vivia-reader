@@ -8,19 +8,21 @@
 <title>vivia. 閲覧版</title>
 <link rel="icon" href="./assets/favicon.svg?v=b01" type="image/svg+xml">
 <link rel="stylesheet" href="./vds-interface.css?v=020">
-<link rel="stylesheet" href="./style.css?v=vds020-diurnal1-situated2-head1">
+<link rel="stylesheet" href="./style.css?v=vds020-diurnal1-situated2-head1-packs1">
 <link rel="stylesheet" href="./world.css?v=vds090-full1-diurnal2">
 <link rel="stylesheet" href="./shoreline.css?v=vds0200-memory1-wrack1">
 <link rel="stylesheet" href="./wandering.css?v=vds0150-landscape5">
 <link rel="stylesheet" href="./sky.css?v=sky13">
 <link rel="stylesheet" href="./fog.css?v=situated2">
-<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy9-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1"></script>
+<script type="module" src="./app.js?v=vds0200-memory1-r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy9-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs1"></script>
 </head>
 <body data-system="interface">
 <header class="masthead">
   <div class="bar">
     <a class="wordmark" href="#shidoku" aria-label="vivia. 試読"><img src="./assets/logo-icon-light.svg" alt="" width="36" height="36"><span>vivia.</span></a>
     <div class="environment-tools">
+      <div class="pack-switch" role="group" aria-label="パック"></div>
+      <div id="pack-shelf" class="pack-shelf" role="region" aria-label="パックの棚" hidden></div>
       <div class="environment-switch" role="group" aria-label="探索環境">
         <button type="button" data-environment-choice="day" aria-pressed="true">昼</button>
         <button type="button" data-environment-choice="night" aria-pressed="false">夜</button>
@@ -28,71 +30,72 @@
       <details id="appearance-settings" class="appearance-settings" hidden><summary>霧の設定</summary><div class="appearance-menu"><label id="fog-motion-setting"><input id="fog-motion-choice" type="checkbox" checked>霧の動き</label><label id="sky-motion-setting" hidden><input id="sky-motion-choice" type="checkbox" checked>星空の動き</label></div></details>
     </div>
     <nav class="tabs" aria-label="知識の探索方法">
-      <a href="#shidoku" id="link-shidoku" aria-current="page" data-environment="shared" aria-controls="shidoku">試読</a>
-      <a href="#rail" id="link-rail" data-environment="day" aria-controls="rail">路線</a>
-      <a href="#map" id="link-map" data-environment="day" aria-controls="map">地図</a>
-      <a href="#strata" id="link-strata" data-environment="day" aria-controls="strata">堆層</a>
-      <a href="#zukan" id="link-zukan" data-environment="day" aria-controls="zukan">図鑑</a>
-      <a href="#wandering" id="link-wandering" data-environment="night" hidden aria-controls="wandering">散策</a>
-      <a href="#rain" id="link-rain" data-environment="shared" aria-controls="rain">雨景</a>
-      <a href="#ripple" id="link-ripple" data-environment="night" hidden aria-controls="ripple">波紋</a>
-      <a href="#dive" id="link-dive" data-environment="night" hidden aria-controls="dive">水底</a>
-      <a href="#shoreline" id="link-shoreline" data-environment="night" hidden aria-controls="shoreline">波際</a>
-      <a href="#sky" id="link-sky" data-environment="night" hidden aria-controls="sky">星空</a>
-      <a href="#galaxy" id="link-galaxy" data-environment="night" hidden aria-controls="galaxy">銀河</a>
-      <a href="#fog" id="link-fog" data-environment="night" hidden aria-controls="fog">霧</a>
-      <a href="#town" id="link-town" data-environment="night" hidden aria-controls="town">灯</a>
-      <a href="#platform" id="link-platform" data-environment="night" hidden aria-controls="platform">ホーム</a>
-      <a href="#corner" id="link-corner" data-environment="night" hidden aria-controls="corner">角</a>
-      <a href="#towers" id="link-towers" data-environment="night" hidden aria-controls="towers">名</a>
-      <a href="#garden" id="link-garden" data-environment="shared" aria-controls="garden">庭</a>
-      <a href="#branches" id="link-branches" data-environment="day" aria-controls="branches">梢</a>
-      <a href="#section" id="link-section" data-environment="day" aria-controls="section">断面</a>
-      <a href="#cities" id="link-cities" data-environment="day" aria-controls="cities">街</a>
-      <a href="#airships" id="link-airships" data-environment="day" aria-controls="airships">船</a>
-      <a href="#weight" id="link-weight" data-environment="day" aria-controls="weight">重</a>
-      <a href="#wall" id="link-wall" data-environment="day" aria-controls="wall">壁</a>
-      <a href="#sprawl" id="link-sprawl" data-environment="day" aria-controls="sprawl">増</a>
-      <a href="#shoka" id="link-shoka" data-environment="day" aria-controls="shoka">書架</a>
-      <a href="#offing" id="link-offing" data-environment="day" aria-controls="offing">沖</a>
-      <a href="#trail" id="link-trail" data-environment="day" aria-controls="trail">道筋</a>
-      <a href="#islands" id="link-islands" data-environment="day" aria-controls="islands">浮島</a>
-      <a href="#discovery" id="link-discovery" data-environment="day" aria-controls="discovery">発見</a>
-      <a href="#observe" id="link-observe" data-environment="day" aria-controls="observe">観測</a>
+      <a href="#strata" id="link-strata" data-environment="day" data-pack="nature" aria-controls="strata">堆層</a>
+      <a href="#rain" id="link-rain" data-environment="shared" data-pack="nature" aria-controls="rain">雨景</a>
+      <a href="#branches" id="link-branches" data-environment="day" data-pack="nature" aria-controls="branches">梢</a>
+      <a href="#ripple" id="link-ripple" data-environment="night" data-pack="nature" hidden aria-controls="ripple">波紋</a>
+      <a href="#dive" id="link-dive" data-environment="night" data-pack="nature" hidden aria-controls="dive">水底</a>
+      <a href="#shoreline" id="link-shoreline" data-environment="night" data-pack="nature" hidden aria-controls="shoreline">波際</a>
+      <a href="#sky" id="link-sky" data-environment="night" data-pack="nature" hidden aria-controls="sky">星空</a>
+      <a href="#galaxy" id="link-galaxy" data-environment="night" data-pack="nature" hidden aria-controls="galaxy">銀河</a>
+      <a href="#fog" id="link-fog" data-environment="night" data-pack="nature" hidden aria-controls="fog">霧</a>
+      <a href="#rail" id="link-rail" data-environment="day" data-pack="city" hidden aria-controls="rail">路線</a>
+      <a href="#map" id="link-map" data-environment="day" data-pack="city" hidden aria-controls="map">地図</a>
+      <a href="#zukan" id="link-zukan" data-environment="day" data-pack="city" hidden aria-controls="zukan">図鑑</a>
+      <a href="#shoka" id="link-shoka" data-environment="day" data-pack="city" hidden aria-controls="shoka">書架</a>
+      <a href="#trail" id="link-trail" data-environment="day" data-pack="city" hidden aria-controls="trail">道筋</a>
+      <a href="#islands" id="link-islands" data-environment="day" data-pack="city" hidden aria-controls="islands">浮島</a>
+      <a href="#garden" id="link-garden" data-environment="shared" data-pack="city" hidden aria-controls="garden">庭</a>
+      <a href="#town" id="link-town" data-environment="night" data-pack="city" hidden aria-controls="town">灯</a>
+      <a href="#corner" id="link-corner" data-environment="night" data-pack="city" hidden aria-controls="corner">角</a>
+      <a href="#section" id="link-section" data-environment="day" data-pack="otherworld" hidden aria-controls="section">断面</a>
+      <a href="#cities" id="link-cities" data-environment="day" data-pack="otherworld" hidden aria-controls="cities">街</a>
+      <a href="#airships" id="link-airships" data-environment="day" data-pack="otherworld" hidden aria-controls="airships">船</a>
+      <a href="#weight" id="link-weight" data-environment="day" data-pack="otherworld" hidden aria-controls="weight">重</a>
+      <a href="#wall" id="link-wall" data-environment="day" data-pack="otherworld" hidden aria-controls="wall">壁</a>
+      <a href="#sprawl" id="link-sprawl" data-environment="day" data-pack="otherworld" hidden aria-controls="sprawl">増</a>
+      <a href="#offing" id="link-offing" data-environment="day" data-pack="otherworld" hidden aria-controls="offing">沖</a>
+      <a href="#towers" id="link-towers" data-environment="night" data-pack="otherworld" hidden aria-controls="towers">名</a>
+      <a href="#wandering" id="link-wandering" data-environment="night" data-pack="otherworld" hidden aria-controls="wandering">散策</a>
+      <a href="#platform" id="link-platform" data-environment="night" data-pack="otherworld" hidden aria-controls="platform">ホーム</a>
+      <a href="#shidoku" id="link-shidoku" aria-current="page" data-environment="shared" data-pack="tool" aria-controls="shidoku">試読</a>
+      <a href="#discovery" id="link-discovery" data-environment="day" data-pack="tool" aria-controls="discovery">発見</a>
+      <a href="#observe" id="link-observe" data-environment="day" data-pack="tool" aria-controls="observe">観測</a>
     </nav>
+    <p id="pack-visit" class="pack-visit" hidden><span></span><button type="button">追加する</button></p>
     <a class="original" href="https://scrapbox.io/vivia/" target="_blank" rel="noopener noreferrer">vivia. 本体 <span aria-hidden="true">↗</span></a>
   </div>
 </header>
 <main>
-  <section id="shidoku" aria-labelledby="link-shidoku"></section>
-  <section id="rail" aria-labelledby="link-rail" hidden></section>
-  <section id="map" aria-labelledby="link-map" hidden></section>
   <section id="strata" aria-labelledby="link-strata" hidden></section>
-  <section id="zukan" aria-labelledby="link-zukan" hidden></section>
-  <section id="wandering" aria-labelledby="link-wandering" hidden></section>
   <section id="rain" aria-labelledby="link-rain" hidden></section>
+  <section id="branches" aria-labelledby="link-branches" hidden></section>
   <section id="ripple" aria-labelledby="link-ripple" hidden></section>
   <section id="dive" aria-labelledby="link-dive" hidden></section>
   <section id="shoreline" aria-labelledby="link-shoreline" hidden></section>
   <section id="sky" aria-labelledby="link-sky" hidden></section>
   <section id="galaxy" aria-labelledby="link-galaxy" hidden></section>
   <section id="fog" aria-labelledby="link-fog" hidden></section>
-  <section id="town" aria-labelledby="link-town" hidden></section>
-  <section id="platform" aria-labelledby="link-platform" hidden></section>
-  <section id="corner" aria-labelledby="link-corner" hidden></section>
-  <section id="towers" aria-labelledby="link-towers" hidden></section>
+  <section id="rail" aria-labelledby="link-rail" hidden></section>
+  <section id="map" aria-labelledby="link-map" hidden></section>
+  <section id="zukan" aria-labelledby="link-zukan" hidden></section>
+  <section id="shoka" aria-labelledby="link-shoka" hidden></section>
+  <section id="trail" aria-labelledby="link-trail" hidden></section>
+  <section id="islands" aria-labelledby="link-islands" hidden></section>
   <section id="garden" aria-labelledby="link-garden" hidden></section>
-  <section id="branches" aria-labelledby="link-branches" hidden></section>
+  <section id="town" aria-labelledby="link-town" hidden></section>
+  <section id="corner" aria-labelledby="link-corner" hidden></section>
   <section id="section" aria-labelledby="link-section" hidden></section>
   <section id="cities" aria-labelledby="link-cities" hidden></section>
   <section id="airships" aria-labelledby="link-airships" hidden></section>
   <section id="weight" aria-labelledby="link-weight" hidden></section>
   <section id="wall" aria-labelledby="link-wall" hidden></section>
   <section id="sprawl" aria-labelledby="link-sprawl" hidden></section>
-  <section id="shoka" aria-labelledby="link-shoka" hidden></section>
   <section id="offing" aria-labelledby="link-offing" hidden></section>
-  <section id="trail" aria-labelledby="link-trail" hidden></section>
-  <section id="islands" aria-labelledby="link-islands" hidden></section>
+  <section id="towers" aria-labelledby="link-towers" hidden></section>
+  <section id="wandering" aria-labelledby="link-wandering" hidden></section>
+  <section id="platform" aria-labelledby="link-platform" hidden></section>
+  <section id="shidoku" aria-labelledby="link-shidoku"></section>
   <section id="discovery" aria-labelledby="link-discovery" hidden></section>
   <section id="observe" aria-labelledby="link-observe" hidden></section>
   <noscript>記事を操作するにはJavaScriptを有効にしてください。</noscript>

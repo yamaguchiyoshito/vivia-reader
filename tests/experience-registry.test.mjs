@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
-const expected=['shidoku','rail','map','strata','zukan','wandering','rain','ripple','dive','shoreline','sky','galaxy','fog','town','platform','corner','towers','garden','branches','section','cities','airships','weight','wall','sprawl','shoka','offing','trail','islands','discovery','observe'];
+const expected=['strata','rain','branches','ripple','dive','shoreline','sky','galaxy','fog','rail','map','zukan','shoka','trail','islands','garden','town','corner','section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform','shidoku','discovery','observe'];
 const get=id=>EXPERIENCES.find(e=>e.id===id);
 test('registry owns exact public routes, labels, aliases, retry policy and generated static markup',()=>{
   assert.deepEqual(EXPERIENCES.map(e=>e.id),expected);
@@ -83,24 +83,69 @@ test('module errors require a fresh document while data failures retain existing
   assert.equal(retryFor(get('ripple'),dataError),'reload');
 });
 
-test('diurnal navigation is a partition with shared reading and independent appearance',async()=>{
+test('day and night change inside a pack, with the tools shared and independent appearance',async()=>{
   const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
-  assert.deepEqual(experiencesFor('day').map(e=>e.id),['shidoku','rail','map','strata','zukan','rain','garden','branches','section','cities','airships','weight','wall','sprawl','shoka','offing','trail','islands','discovery','observe']);
-  assert.deepEqual(experiencesFor('night').map(e=>e.id),['shidoku','wandering','rain','ripple','dive','shoreline','sky','galaxy','fog','town','platform','corner','towers','garden']);
+  assert.deepEqual(experiencesFor('day','nature').map(e=>e.id),['strata','rain','branches','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('night','nature').map(e=>e.id),['rain','ripple','dive','shoreline','sky','galaxy','fog','shidoku']);
+  assert.deepEqual(experiencesFor('day','city').map(e=>e.id),['rail','map','zukan','shoka','trail','islands','garden','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('night','city').map(e=>e.id),['garden','town','corner','shidoku']);
+  assert.deepEqual(experiencesFor('day','otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('night','otherworld').map(e=>e.id),['towers','wandering','platform','shidoku']);
+  // An unknown pack reads as the first one.
+  assert.deepEqual(experiencesFor('day','nowhere'),experiencesFor('day','nature'));
   assert.equal(environmentFor(get('shoreline'),'day'),'night');
   assert.equal(environmentFor(get('map'),'night'),'day');
   assert.equal(environmentFor(get('shidoku'),'night'),'night');
   assert.equal(switchDestination(get('shidoku'),'night'),'shidoku');
   // 庭 is the same view by day and by night, like reading.
   assert.equal(environmentFor(get('garden'),'night'),'night');assert.equal(switchDestination(get('garden'),'night'),'garden');
-  assert.equal(switchDestination(get('map'),'night'),'rain');
-  // 雨景 is the night default and is also open by day: it stays when the environment changes.
+  // The other time of day opens in the same pack: its default, or the screen last seen there.
+  assert.equal(switchDestination(get('map'),'night'),'town');
+  assert.equal(switchDestination(get('strata'),'night'),'rain');
+  assert.equal(switchDestination(get('wall'),'night'),'towers');
   assert.equal(environmentFor(get('rain'),'day'),'day');assert.equal(switchDestination(get('rain'),'day'),'rain');
-  assert.equal(switchDestination(get('ripple'),'day'),'map');
-  assert.equal(switchDestination(get('map'),'night',{night:'ripple'}),'ripple');
-  assert.equal(switchDestination(get('map'),'night',{night:'observe'}),'rain');
+  assert.equal(switchDestination(get('ripple'),'day'),'strata');
+  assert.equal(switchDestination(get('town'),'day'),'map');
+  assert.equal(switchDestination(get('strata'),'night',{nature:{night:'ripple'}}),'ripple');
+  // A remembered screen of another pack or of the other time of day is not used.
+  assert.equal(switchDestination(get('strata'),'night',{nature:{night:'town'}}),'rain');
+  assert.equal(switchDestination(get('strata'),'night',{nature:{night:'branches'}}),'rain');
+  // A tool that is open by day only leaves for the pack the reader is in.
+  assert.equal(switchDestination(get('observe'),'night',{},'city'),'town');
+  assert.equal(switchDestination(get('observe'),'night'),'rain');
   assert.equal(appearanceFor('night','auto'),'dark');
   assert.equal(appearanceFor('day','auto'),'light');
   assert.equal(appearanceFor('day','dark'),'dark');
   assert.equal(appearanceFor('night','light'),'light');
+});
+test('packs partition the screens, each with a face by day and by night',async()=>{
+  const {PACKS,TOOL_PACK,DEFAULT_PACK,DEFAULT_EXPERIENCE,normalizePack,ownedPacks,packFor,packScreens,packCounts,packDestination,packSwitchCollapsed}=await import('../apps/reader/src/app/experiences.js');
+  assert.deepEqual(PACKS.map(p=>[p.id,p.label,p.question,p.included]),[['nature','自然','何が育ったか',true],['city','都市','どこへ行けるか',true],['otherworld','異界','見えていないものは何か',false]]);
+  assert.equal(DEFAULT_PACK,'nature');assert.equal(DEFAULT_EXPERIENCE,'shidoku');
+  assert.deepEqual(packScreens('nature').map(e=>e.id),['strata','rain','branches','ripple','dive','shoreline','sky','galaxy','fog']);
+  assert.deepEqual(packScreens('city').map(e=>e.id),['rail','map','zukan','shoka','trail','islands','garden','town','corner']);
+  assert.deepEqual(packScreens('otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform']);
+  assert.deepEqual(packScreens(TOOL_PACK).map(e=>e.id),['shidoku','discovery','observe']);
+  assert.equal(PACKS.reduce((n,p)=>n+packScreens(p.id).length,0)+packScreens(TOOL_PACK).length,EXPERIENCES.length);
+  assert.deepEqual(packCounts('nature'),{day:3,night:7});assert.deepEqual(packCounts('city'),{day:7,night:3});assert.deepEqual(packCounts('otherworld'),{day:7,night:3});
+  for(const p of PACKS){
+    for(const mode of ['day','night']){
+      const entry=get(p.defaults[mode]);
+      assert.equal(entry.pack,p.id);assert.ok(entry.environment==='shared'||entry.environment===mode,p.id+' '+mode);
+      assert.equal(packDestination(p.id,mode),entry.id);
+    }
+    for(const id of p.covers)assert.equal(get(id).pack,p.id);
+  }
+  assert.equal(normalizePack('city'),'city');assert.equal(normalizePack('tool'),'nature');assert.equal(normalizePack(undefined),'nature');
+  // What is not included is there only once it was added; unknown names are dropped.
+  assert.deepEqual(ownedPacks(),['nature','city']);assert.deepEqual(ownedPacks('otherworld'),['nature','city']);
+  assert.deepEqual(ownedPacks(['otherworld','nowhere','nature']),['nature','city','otherworld']);
+  assert.equal(packFor(get('wall'),'nature'),'otherworld');assert.equal(packFor(get('shidoku'),'city'),'city');assert.equal(packFor(get('shidoku')),'nature');
+  assert.equal(packDestination('city','night',{city:{night:'corner'}}),'corner');
+  assert.equal(packDestination('city','night',{city:{night:'garden'}}),'garden');
+  assert.equal(packDestination('city','night',{city:{night:'map'}}),'town');
+  assert.equal(packDestination('otherworld','day',{otherworld:{day:'strata'}}),'section');
+  // The switch lists five packs on a wide header and three on a narrow one; past that it folds.
+  assert.equal(packSwitchCollapsed(5,false),false);assert.equal(packSwitchCollapsed(6,false),true);
+  assert.equal(packSwitchCollapsed(3,true),false);assert.equal(packSwitchCollapsed(4,true),true);
 });

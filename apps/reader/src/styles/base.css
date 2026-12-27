@@ -62,13 +62,46 @@ main>section[hidden]{display:none}
 .environment-switch button{min-width:48px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--vv-muted);font:500 14px var(--vv-sans);cursor:pointer}
 .environment-switch button[aria-pressed=true]{background:var(--vv-action);color:var(--vv-on-active);font-weight:600}
 .tabs a[hidden]{display:none!important}
+/* Packs: where (the pack), when (day or night), what (the tabs of that pack). The switch stands
+   beside day and night; the tools stay at the end of the row in every pack. */
+.tabs a{flex:0 0 auto;min-width:72px}
+.tabs a[data-pack=tool]{min-width:0;font-size:13px}
+.tabs a:not([data-pack=tool])+a[data-pack=tool]{margin-left:auto}
+.pack-switch{display:flex;gap:2px;padding:2px;align-items:center;background:var(--vv-paper);border:1px solid var(--vv-control);border-radius:999px}
+.pack-switch button{min-width:56px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--vv-muted);font:500 14px var(--vv-sans);cursor:pointer}
+.pack-switch button[hidden]{display:none}
+.pack-switch button[aria-pressed=true]{background:var(--vv-sage);color:var(--vv-ink);font-weight:600}
+.pack-switch .pack-add{min-width:44px;padding:0;font-size:18px;font-weight:400}
+.pack-switch .pack-add[aria-expanded=true]{background:var(--vv-action);color:var(--vv-on-active)}
+.pack-switch.is-collapsed button[aria-pressed=true]::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-3px) rotate(45deg)}
+.pack-shelf{position:absolute;z-index:9;top:64px;right:max(8px,calc((100vw - 1360px)/2 + var(--vv-padding)));width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow-y:auto;padding:8px;background:var(--vv-paper);color:var(--vv-ink);border:1px solid var(--vv-rule);border-radius:16px;box-shadow:0 18px 48px rgba(16,28,22,.2)}
+.pack-shelf[hidden]{display:none}
+.pack-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;padding:14px 14px 12px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left}
+button.pack-row{cursor:pointer}
+button.pack-row:hover,button.pack-row[aria-current=true]{background:var(--vv-sage)}
+.pack-row+.pack-row{margin-top:2px}
+.pack-name{font:600 16px/1.3 var(--vv-serif);letter-spacing:.02em}
+.pack-name small{margin-left:10px;font:400 12px var(--vv-sans);color:var(--vv-muted);font-variant-numeric:tabular-nums;letter-spacing:0}
+.pack-question{grid-column:1;font:400 13px/1.6 var(--vv-serif);color:var(--vv-muted)}
+.pack-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+div.pack-row .pack-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pack-strip:empty{display:none}
+.pack-strip img{display:block;width:100%;height:auto;aspect-ratio:360/207;object-fit:cover;border-radius:6px;background:var(--vv-sage)}
+.pack-screens{grid-column:1/-1;margin-top:6px;font:400 12px/1.6 var(--vv-sans);color:var(--vv-muted);letter-spacing:.04em}
+.pack-take,.pack-visit button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--vv-action,var(--vv-active));color:var(--vv-on-active,var(--vv-paper));font:600 13px var(--vv-sans);white-space:nowrap;cursor:pointer}
+.pack-take{grid-column:2;grid-row:1/3}
+.pack-visit{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:space-between;margin:4px 0;padding:2px 2px 2px 20px;background:var(--vv-paper);border:1px solid var(--vv-rule);border-radius:999px;font:400 13px/1.5 var(--vv-sans);color:var(--vv-muted)}
+.pack-visit[hidden]{display:none}
 
 [data-appearance=dark] .status button{border-color:var(--vv-control)}
 @media(max-width:680px){
   .bar{grid-template-columns:1fr auto;gap:3px 8px}
   .original{grid-column:2;grid-row:1}
-  .environment-tools{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between;gap:6px}
+  .environment-tools{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between;gap:6px;flex-wrap:wrap}
   .tabs{grid-row:3}
+  .pack-switch button{min-width:48px;padding:0 10px}
+  .pack-shelf{top:112px;max-height:calc(100dvh - 124px)}
+  .pack-visit{border-radius:14px;padding-left:14px}
   main>section{scroll-margin-top:190px}
 }
 
