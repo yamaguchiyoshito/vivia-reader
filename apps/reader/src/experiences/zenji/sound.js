@@ -14,8 +14,8 @@
 //   answers from the other side and then from this one, darker each time (ECHO: seconds between,
 //   how much comes back, how much is sent). The echo is the room, not the record: only the first
 //   sound of a note is a page.
-// - A page that had lines added on a later day sounds backwards (BACK: seconds of swelling, and
-//   how fast it is cut): it grows from nothing, faster and faster, slides off its pitch and
+// - A page that had lines added on a later day sounds backwards (BACK: seconds of swelling, how
+//   slowly it lets go, and how loud it is beside a plain note): it grows from nothing, faster and faster, slides off its pitch and
 //   stops, as a note played in reverse does. The hand came back to it; the sound comes back too.
 //   It is the same record as the white characters. It begins when the page is made, so its
 //   loudest moment is half a second after: a sound cannot begin before what it answers.
@@ -25,7 +25,7 @@
 // - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
 //   is cut off: gains glide, and leaving the tab fades before the context is closed.
 // A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
-export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[.55,.06],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
+export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
 export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
   let ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null;
@@ -82,8 +82,11 @@ export function createSound(view,{context=null}={}){
         // Swelling: three steps toward the peak in RISE, with no corner at the start or the top.
         const peak=level*part*STRIKE;
         if(back){
-          tone.detune.cancelScheduledValues(t);tone.detune.setValueAtTime(side*SPREAD,t);tone.detune.setTargetAtTime(side*SPREAD-GLIDE[0],t+BACK[0]-GLIDE[1]*2,GLIDE[1]);
-          gain.gain.setValueAtTime(peak*.004,t);gain.gain.exponentialRampToValueAtTime(peak,t+BACK[0]);gain.gain.setTargetAtTime(0,t+BACK[0],BACK[1]);
+          tone.detune.cancelScheduledValues(t);tone.detune.setValueAtTime(side*SPREAD,t);tone.detune.setTargetAtTime(side*SPREAD-GLIDE[0],t+BACK[0]-.1,.12);
+          // Only the tone itself, quieter than a plain note, and let go slowly: ymgc found the
+          // first one loud (「うるさい感が出た。膨らみを長くして緩め」).
+          if(times>1)continue;
+          gain.gain.setValueAtTime(peak*BACK[2]*.03,t);gain.gain.exponentialRampToValueAtTime(peak*BACK[2],t+BACK[0]);gain.gain.setTargetAtTime(0,t+BACK[0],BACK[1]);
           tone.connect(gain);gain.connect(out);tone.start(t);tone.stop(t+BACK[0]+BACK[1]*7);last??=tone;continue;
         }
         gain.gain.setValueAtTime(0,t);gain.gain.setTargetAtTime(peak,t,RISE/3);gain.gain.setTargetAtTime(0,t+RISE,fall);
