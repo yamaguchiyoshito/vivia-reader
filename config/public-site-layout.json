@@ -131,7 +131,8 @@
     "apps/reader/src/experiences/traces/index.js": "traces.js",
     "apps/reader/src/experiences/traces/model.js": "traces-model.js",
     "apps/reader/src/experiences/traces/render.js": "traces-render.js",
-    "apps/reader/src/experiences/traces/style.js": "traces-style.js"
+    "apps/reader/src/experiences/traces/style.js": "traces-style.js",
+    "apps/reader/src/data/record-book.js": "record-book.js"
   },
   "trees": [
     {
@@ -142,7 +143,7 @@
     {
       "source": "data",
       "target": "data",
-      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|named-words|unnamed-words|ship-plates|word-writes|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|volumes|fragments|seeds|seeds-fallback)\\.json$"
+      "pattern": "^(?:[a-f0-9]{24}|branch-shapes|named-words|unnamed-words|ship-plates|record-book|catalog|connections|galaxy|landscape|railway|shelf|strata|figures|volumes|fragments|seeds|seeds-fallback)\\.json$"
     }
   ],
   "optionalFiles": {
@@ -945,8 +946,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams3-traces3-still1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams3-traces3-still1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams3-traces4-still1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams3-traces4-still1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -1163,6 +1164,10 @@
       {
         "sourceSpecifier": "../experiences/traces/index.js?v=traces3",
         "publishedSpecifier": "./traces.js?v=traces3"
+      },
+      {
+        "sourceSpecifier": "../data/record-book.js?v=book1",
+        "publishedSpecifier": "./record-book.js?v=book1"
       }
     ],
     "apps/reader/src/data/articles.js": [
@@ -1362,6 +1367,12 @@
     "apps/reader/src/experiences/traces/render.js": [
       {
         "sourceSpecifier": "./model.js?v=traces3",
+        "publishedSpecifier": "./traces-model.js?v=traces3"
+      }
+    ],
+    "apps/reader/src/data/record-book.js": [
+      {
+        "sourceSpecifier": "../experiences/traces/model.js?v=traces3",
         "publishedSpecifier": "./traces-model.js?v=traces3"
       }
     ]
