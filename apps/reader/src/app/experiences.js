@@ -19,11 +19,13 @@ function composed(id,names,importModel,compose){
 }
 const catalog=single('catalog'),shelf=single('shelf'),landscape=single('landscape');
 // 覆字 (#traces): the words written most, once for every time they were written, in the order the
-// pages were made. The order is a stored index built by scripts/build-word-writes.mjs; titles and
-// days come from the shelf, and the catalogue says which pages open in 試読.
-const traces=plan(['word-writes','shelf','catalog'],async(ctx,signal)=>{
-  const [writes,shelf,catalog]=await Promise.all(['word-writes','shelf','catalog'].map(name=>ctx.snapshot(name,signal)));
-  return {writes,shelf,catalog};
+// pages were made. Everything it knows of the writing comes from the record book (記録帳, built by
+// scripts/build-record-book.mjs): the order of the words, the titles and the days. The catalogue is
+// the Reader's own list of pages that open in 試読, not a record of the writing.
+const traces=plan(['record-book','catalog'],async(ctx,signal)=>{
+  const [records,book,catalog]=await Promise.all([loadModule(()=>import('../data/record-book.js?v=book1')),
+    ctx.snapshot('record-book',signal),ctx.snapshot('catalog',signal)]);
+  return {...records.writingParts(book),catalog};
 });
 
 const relations=composed('relations',['shelf','connections','catalog','landscape'],

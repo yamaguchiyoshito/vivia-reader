@@ -9,8 +9,9 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const server=createServer((req,res)=>{try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname.replace(/^\/$/,'/index.html')));if(!path.startsWith(root+sep))throw Error();res.writeHead(200,{'Content-Type':mime[extname(path)]??'application/octet-stream'});res.end(readFileSync(path))}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
-const data=JSON.parse(readFileSync(resolve(root,'data/word-writes.json'),'utf8')),shelf=new Set(JSON.parse(readFileSync(resolve(root,'data/shelf.json'),'utf8')).map(b=>b.id));
-const expected=data.pages.filter(p=>shelf.has(p[0])).reduce((n,p)=>n+p[1].length,0);
+// 覆字 reads the record book alone: the count is the book's own.
+const data=JSON.parse(readFileSync(resolve(root,'data/record-book.json'),'utf8'));
+const expected=data.pages.reduce((n,p)=>n+p.words.length,0);
 let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});

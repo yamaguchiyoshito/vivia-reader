@@ -27,7 +27,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.equal(get('sky').data,get('shidoku').data);assert.equal(get('fog').data,get('shidoku').data);
   assert.equal(get('map').data,get('rain').data);assert.deepEqual([...get('rail').data.sources],['railway','shelf','catalog']);
   assert.deepEqual([...get('galaxy').data.sources],['galaxy','shelf','catalog']);assert.equal(get('galaxy').environment,'night');
-  assert.deepEqual([...get('traces').data.sources],['word-writes','shelf','catalog']);assert.equal(get('traces').pack,'traces');assert.equal(get('traces').label,'覆字');assert.equal(get('traces').environment,'shared');
+  assert.deepEqual([...get('traces').data.sources],['record-book','catalog']);assert.equal(get('traces').pack,'traces');assert.equal(get('traces').label,'覆字');assert.equal(get('traces').environment,'shared');
   assert.deepEqual([...get('strata').data.sources],['shelf','railway','strata','catalog']);assert.equal(get('strata').environment,'day');
   assert.deepEqual([...get('zukan').data.sources],['shelf','catalog','railway','strata','figures']);assert.equal(get('zukan').environment,'day');
   assert.deepEqual([...get('garden').data.sources],['landscape','strata','shelf']);assert.equal(get('garden').environment,'shared');

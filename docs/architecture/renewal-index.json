@@ -197,12 +197,27 @@
       "kind": "architecture",
       "dependsOn": [
         "REN-RUNTIME",
-        "READER-DESIGN"
+        "READER-DESIGN",
+        "READER-RECORD-BOOK"
       ],
       "scope": [
         "apps/reader/src/experiences/traces/",
         "scripts/smoke-traces.mjs",
         "tests/traces-model.test.mjs"
+      ]
+    },
+    {
+      "id": "READER-RECORD-BOOK",
+      "path": "docs/architecture/record-book.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME"
+      ],
+      "scope": [
+        "apps/reader/src/data/record-book.js",
+        "scripts/build-record-book.mjs",
+        "tests/record-book.test.mjs"
       ]
     }
   ]
