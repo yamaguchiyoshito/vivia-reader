@@ -2,13 +2,13 @@ import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {FOG} from './volume-model.js?v=situated2';
 import {createVolumeRenderer} from './volume-renderer.js?v=situated2';
 
-export function createFogRenderer(canvas,field,signal,memory,policy,onFrame=()=>{}){
+export function createFogRenderer(canvas,field,signal,memory,onFrame=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion:reduce)'),frames=frameScheduler.client('fog',signal);
   let visible=false,level=field.clientWidth<=540?1:0,pending=0,last=null,painted=null,intervals=[],windowStart=null,count=0;
   let renderer;
   function staticChanged(){queueMicrotask(()=>{if(!signal.aborted&&renderer){sync();resize()}})}
   renderer=createVolumeRenderer(canvas,memory.seed,staticChanged);
-  const allowed=()=>!signal.aborted&&visible&&!document.hidden&&!reduced.matches&&policy.state.enabled&&!policy.state.settingsOpen&&renderer.mode==='webgl2';
+  const allowed=()=>!signal.aborted&&visible&&!document.hidden&&!reduced.matches&&renderer.mode==='webgl2';
   function notify(){onFrame({timeMs:memory.activeTimeMs,width:field.clientWidth,height:field.clientHeight,volume:renderer.volume,moving:allowed()})}
   function paint(){
     renderer.draw(memory.activeTimeMs/1000,field.clientWidth,field.clientHeight,FOG.levels[level]);
@@ -44,7 +44,6 @@ export function createFogRenderer(canvas,field,signal,memory,policy,onFrame=()=>
   document.addEventListener('visibilitychange',sync,{signal});reduced.addEventListener('change',sync,{signal});
   window.addEventListener('pagehide',()=>{visible=false;sync()},{signal});
   window.addEventListener('pageshow',()=>{visible=field.getBoundingClientRect().bottom>0;sync()},{signal});
-  const unsubscribe=policy.subscribe(sync);
-  signal.addEventListener('abort',()=>{ro.disconnect();io.disconnect();unsubscribe();frames.cancelAll();renderer.dispose()},{once:true});
+  signal.addEventListener('abort',()=>{ro.disconnect();io.disconnect();frames.cancelAll();renderer.dispose()},{once:true});
   resize();
 }

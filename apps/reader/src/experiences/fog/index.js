@@ -1,5 +1,5 @@
 import {loadFogPool} from './model.js?v=situated2';
-import {createFogRenderer} from './motion.js?v=situated2';
+import {createFogRenderer} from './motion.js?v=situated3';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 import {createWordField,worldPose,projectPoint,transmittance,visibilityState,advanceVisibility,bounds,inside,clampPoint,selectVisible,WORDS} from './entity-field.js?v=situated2';
 
@@ -9,7 +9,7 @@ function node(parent,tag,cls,text=''){
   const el=parent.ownerDocument.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
 }
 export function mountFog(panel,pages,ctx){
-  const {signal,lifecycle,readPage,routeExcerpt,fogMotion}=ctx;
+  const {signal,lifecycle,readPage,routeExcerpt}=ctx;
   function activate(active){
     panel.replaceChildren();const scene=node(panel,'div','fog-scene');
     const canvas=node(scene,'canvas','fog-canvas');canvas.setAttribute('aria-hidden','true');
@@ -101,7 +101,7 @@ export function mountFog(panel,pages,ctx){
       scene.dataset.fogVisible=String(chosen.length);
       scene.dataset.fogPhase=held?'held':'field';
     }
-    createFogRenderer(canvas,scene,active,memory,fogMotion,frame=>{tick=frame;render()});
+    createFogRenderer(canvas,scene,active,memory,frame=>{tick=frame;render()});
     window.addEventListener('pointerup',()=>{const old=pointer;queueMicrotask(()=>{if(pointer===old){pointer=null;release(old)}})},{signal:active});
     window.addEventListener('pointercancel',()=>{const old=pointer;pointer=null;release(old)},{signal:active});
     document.fonts?.ready.then(()=>{if(!active.aborted){measure();render()}});
