@@ -388,13 +388,13 @@ try{
       let moved=false,still=true;
       if(count){
         // The page starts with reduced motion: the water rests, moves when motion is allowed, and rests again.
-        assert.equal(await clock(),0,'Reduced motion keeps the water still');
+        assert.equal(await clock(),0,'Reduced motion keeps the clouds still');
         await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(200);
         const before=await clock(),fixed=await scene();await page.waitForTimeout(700);
         const after=await clock();moved=after>before&&after-before<1.2;still=fixed===await scene();
         assert.ok(moved,'Water lights sway on the view clock');assert.ok(still,'Windows do not change');
         await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
-        assert.equal(await clock(),0,'Reduced motion puts the water back at rest');
+        assert.equal(await clock(),0,'Reduced motion puts the clouds back at rest');
       }
       const scrolls=await town.locator('.town-scroll').evaluate(node=>node.scrollWidth>node.clientWidth+1);
       assert.equal(scrolls,width<620,'Narrow view moves along the shore');
@@ -493,11 +493,11 @@ try{
       const far=await read('far'),islands=await read('islands');
       assert.ok(far>=0&&far<=1);assert.equal(await read('shown'),far,'Reduced motion puts the islands where they stop');
       assert.ok(islands>=2,'There is more than one island');
-      assert.equal(await read('clock'),0,'Reduced motion keeps the water still');
-      // The towns are painted: some pixels are darker than any sky or water.
+      assert.equal(await read('clock'),0,'Reduced motion keeps the clouds still');
+      // The towns are painted: some pixels are darker than any sky or cloud.
       const dark=await page.evaluate(()=>{const c=document.querySelector('#vivia-offing').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
         let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<105&&d[i+1]<125)n++;return n});
-      assert.ok(dark>200,'The towns are drawn on the water');
+      assert.ok(dark>200,'The towns are drawn in the air');
       // By keyboard: to the next island, into a room, and the way out to the page.
       await stage.focus();await page.keyboard.press('ArrowRight');
       const to=await text('to');assert.ok(to,'An island is come to');
@@ -535,13 +535,13 @@ try{
       const [before,beforeAt]=await tick();
       await page.waitForFunction(from=>Number(document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.clock)>from+.2,before,{timeout:20000});
       const [after,afterAt]=await tick(),moved=after>before&&after-before<=afterAt-beforeAt+.11;
-      assert.ok(moved,'The water moves on the view clock');assert.equal(await read('shown'),far,'The islands stay where they stopped');
+      assert.ok(moved,'The clouds move on the view clock');assert.equal(await read('shown'),far,'The islands stay where they stopped');
       // By hand: a drag looks round and comes to no island.
       const box=await stage.boundingBox();
       await page.mouse.move(box.x+box.width*.5,box.y+box.height*.2);await page.mouse.down();await page.mouse.move(box.x+box.width*.3,box.y+box.height*.2,{steps:4});await page.mouse.up();
       assert.equal(await text('to'),'','A drag does not choose an island');
       await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(200);
-      assert.equal(await read('clock'),0,'Reduced motion puts the water back at rest');
+      assert.equal(await read('clock'),0,'Reduced motion puts the clouds back at rest');
       const info=offing.locator('.offing-info'),legend=offing.locator('.offing-legend');
       assert.equal(await legend.isVisible(),false);await info.click();assert.equal(await legend.isVisible(),true);
       await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);

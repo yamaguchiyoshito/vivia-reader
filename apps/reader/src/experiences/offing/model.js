@@ -175,6 +175,23 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
     }
   }
+  // The rock is afloat: under it hangs its own root, deepest under its middle, uneven, ending
+  // in points. Its faces look down and out, so they take little light.
+  const rootAt=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?-(1.2+Math.min(GX,GY*2.2)*.42*Math.pow(clamp(1-dd[i],0,1),.62)*(.55+.9*n3[i])+n4[i]*1.5):null};
+  const under=new Float32Array((GX+1)*(GY+1));
+  for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++){
+    let sum=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){sum+=v;n++}}
+    under[x*(GY+1)+y]=n===4?sum/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
+  }
+  for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
+    if(!inside[at(x,y)])continue;
+    const h00=under[x*(GY+1)+y],h10=under[(x+1)*(GY+1)+y],h01=under[x*(GY+1)+y+1],h11=under[(x+1)*(GY+1)+y+1];
+    const m=n6[at(x,y)],f=uniform(.7,.95),c=[0,1,2].map(k=>(ROCK[0][k]*(1-m)+ROCK[1][k]*m)*f);
+    for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
+      let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?1:-1);n=n.map(v=>v/len);
+      quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
+    }
+  }
   const tone=tags.map(()=>Math.floor(rnd()*WALL.length));tone.push(Math.floor(rnd()*WALL.length));
   const exposed=[],doors=new Map();
   rooms.forEach((room,i)=>{

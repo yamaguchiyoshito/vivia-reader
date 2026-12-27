@@ -2,7 +2,7 @@
 // (DESIGN.md, 沖). Light and shadow are worked out, not drawn: a depth buffer from the viewer,
 // a second one from the sun for the cast shadows, and the depth around a point for the dark
 // of corners. No line is drawn. Pure: it returns pixels and touches no document.
-import {CAMERA} from './model.js?v=offing4';
+import {CAMERA} from './model.js?v=offing5';
 
 const norm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -111,7 +111,6 @@ export function renderTown(quads,width,{shadowSize=2048,per=0,owners=false}={}){
       }
     }
     const wx=q.p[0]+u*q.a[0]+v*q.b[0],wy=q.p[1]+u*q.a[1]+v*q.b[1],wz=q.p[2]+u*q.a[2]+v*q.b[2];
-    if(wz<0)continue;   // under the water: the sea is painted by the view
     const px=(sun.r[0]*wx+sun.r[1]*wy+sun.r[2]*wz)*ls+lx,py=-(sun.u[0]*wx+sun.u[1]*wy+sun.u[2]*wz)*ls+ly,pd=sun.d[0]*wx+sun.d[1]*wy+sun.d[2]*wz;
     let open=0;
     for(const [tx,ty] of taps){
@@ -120,13 +119,13 @@ export function renderTown(quads,width,{shadowSize=2048,per=0,owners=false}={}){
     }
     const shade=Math.min(1,Math.max(0,(open/taps.length-.2)/.6)),lambert=Math.max(0,dot(q.n,SUN))*shade,up=q.n[2]>.5?1.3:1;
     const ao=1-.55*Math.min(1,Math.max(0,(flat[i]-closeBlur[i])/1.6))-.4*Math.min(1,Math.max(0,(flat[i]-wideBlur[i])/7));
-    const wet=.8+.2*Math.min(1,Math.max(0,(wz+.2)/1.4));   // darker where the rock meets the water
+    const wet=wz<0?Math.max(.72,1+wz*.02)*1.35:1;   // the root of a floating rock: lit a little from the air below it, darker toward its points
     const haze=.16*Math.pow((depth[i]-near)/span,1.5);       // the far side of the town is a little paler
     r=r*(AMBIENT[0]*up+SUNLIGHT[0]*lambert)*ao*wet;g=g*(AMBIENT[1]*up+SUNLIGHT[1]*lambert)*ao*wet;b=b*(AMBIENT[2]*up+SUNLIGHT[2]*lambert)*ao*wet;
     const o=i*4;
     data[o]=r*(1-haze)+MIST[0]*haze;data[o+1]=g*(1-haze)+MIST[1]*haze;data[o+2]=b*(1-haze)+MIST[2]*haze;data[o+3]=255;
   }
-  // Only what is painted is kept: the rock under the water leaves no margin.
+  // Only what is painted is kept, the root of the rock and all.
   let x0=width,x1=-1,y0=height,y1=-1;
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return {width:0,height:0,data:new Uint8ClampedArray(0)};
@@ -139,33 +138,4 @@ export function renderTown(quads,width,{shadowSize=2048,per=0,owners=false}={}){
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*width+x+x0;if(data[i*4+3]&&face[i]>=0)owner[y*w+x]=quads[face[i]].page??-1}
   }
   return out;
-}
-
-// The town turned over in the water: each column is mirrored about its own lowest painted
-// pixel, so the leaning shore meets its reflection everywhere. Returns {width,height,data,shore}
-// where shore[x] is that lowest row, smoothed, and the reflection starts at row 0 of the result.
-export function reflectTown(picture,squash=.7){
-  const {width,height,data}=picture,shore=new Float32Array(width);let last=-1;
-  for(let x=0;x<width;x++){
-    let y=height-1;while(y>=0&&!data[(y*width+x)*4+3])y--;
-    shore[x]=y;if(y>=0)last=y;
-  }
-  if(last<0)return {width,height:0,data:new Uint8ClampedArray(0),shore};
-  for(let x=0;x<width;x++)if(shore[x]<0){   // a column with no town takes the nearest shore
-    let l=x,r=x;while(l>=0&&shore[l]<0)l--;while(r<width&&shore[r]<0)r++;
-    shore[x]=l>=0&&r<width?shore[l]+(shore[r]-shore[l])*(x-l)/(r-l):l>=0?shore[l]:shore[r];
-  }
-  const smooth=new Float32Array(width),radius=Math.max(2,Math.round(width/70));
-  for(let x=0;x<width;x++){let sum=0,n=0;for(let k=-radius;k<=radius;k++){sum+=shore[Math.min(width-1,Math.max(0,x+k))];n++}smooth[x]=sum/n}
-  let top=Infinity;for(let x=0;x<width;x++)if(smooth[x]<top)top=smooth[x];
-  top=Math.floor(top);
-  const depth=Math.ceil(height*squash),out=new Uint8ClampedArray(width*depth*4);
-  for(let x=0;x<width;x++)for(let y=0;y<depth;y++){
-    const below=top+y-smooth[x];if(below<0)continue;
-    const sy=Math.round(smooth[x]-below/squash);if(sy<0)continue;
-    const s=(sy*width+x)*4,o=(y*width+x)*4;
-    if(!data[s+3])continue;
-    out[o]=data[s];out[o+1]=data[s+1];out[o+2]=data[s+2];out[o+3]=255;
-  }
-  return {width,height:depth,data:out,shore:smooth,top};
 }

@@ -1,13 +1,12 @@
-// 沖合 (prototype): built-up towns on rocks, seen from offshore (DESIGN.md, 沖合). The islands
+// 沖合 (prototype): built-up towns on rocks afloat in the air (DESIGN.md, 沖合). The islands
 // are those of the map; each lies off at the distance that the time since its own last page
 // gives. The reader looks round by dragging, comes to an island by pressing it, and from a
 // room goes out to the page. The band of time looks back to the end of an earlier day.
-// The model builds the towns, render.js paints them, and this module sets them on the sea.
+// The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing4';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing5';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown,reflectTown} from './render.js?v=offing4';
-import {createSea} from './sea.js?v=offing4';
+import {renderTown} from './render.js?v=offing5';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -18,50 +17,13 @@ const hazeOf=deep=>.78*Math.pow(Math.max(0,Math.min(1,deep)),1.25)+.1*Math.max(0
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
-// One soft body of aerated water, with no edge; spray is built of many of these laid over each
-// other, never of round dots. Its tone is the sky's cream toward pale green, not white.
+// One soft body with no edge; a cloud is built of many of these laid over each other.
 function puff(doc,tone='238,240,228',firm=0){
   const c=doc.createElement('canvas');c.width=c.height=64;
   const g=c.getContext('2d'),fall=g.createRadialGradient(32,32,0,32,32,32);
   fall.addColorStop(0,'rgba('+tone+',1)');if(firm)fall.addColorStop(.5,'rgba('+tone+',.8)');else fall.addColorStop(.45,'rgba('+tone+',.5)');fall.addColorStop(1,'rgba('+tone+',0)');
   g.fillStyle=fall;g.fillRect(0,0,64,64);return c;
 }
-const GRAVITY=9.8,SPRAY_LIFE=8.5;   // metres a second squared; seconds until the last foam is gone
-// A wave breaking on the rock at one stretch of shore. `size` 1 throws water about a house and
-// a half high, and a large one (every third, while the town moves) four or five houses. Everything is in metres from the stretch's middle.
-function breakWave(random,size){
-  // The wall of water runs along the shore: it stands up from one end to the other.
-  // Water is thrown and falls; it does not swell and fade. Three sizes: a few heavy bodies,
-  // many drops, and the fine mist that comes off only after the top.
-  const half=(3.2+4.2*random())*Math.pow(size,.7),parts=[],from=random()<.5?-1:1,sweep=.28*Math.sqrt(size),root=Math.sqrt(size),large=size>2.2,throwUp=large?1.32:1,more=large?1.6:1;   // the large one goes four or five houses up, and is thicker for it
-  const fingers=Array.from({length:3+Math.round(2*root)},()=>({at:random()*2-1,lift:.75+.25*random()}));
-  const reach=along=>{let best=.5;for(const f of fingers)best=Math.max(best,f.lift*Math.exp(-Math.pow((along-f.at)/.16,2)));return best*(1-.35*along*along)};
-  for(let i=0,n=Math.round((26+20*size)*more);i<n;i++){   // heavy bodies: the root of the wall, firm at the edge, green underneath
-    const along=random()*2-1;
-    parts.push({x:along*half,vx:along*1.2+(random()-.5)*.8,vy:(5+3.5*random())*root*throwUp*(.55+.45*reach(along))*(.35+.4*random()),wait:(along*from+1)*sweep+random()*.1,r:(.28+.5*random()*random())*root*(large?1.25:1),a:.75+.25*random(),kind:random()<.55?2:0,torn:1,heavy:1});
-  }
-  for(let i=0,n=Math.round((80+90*size)*more);i<n;i++){   // drops: thrown up in fingers, drawn out along the way they fly, they come down
-    const along=random()*2-1,up=.35+.65*random();
-    parts.push({x:along*half,vx:along*1.8+(random()-.5)*1.6,vy:(5.5+4.5*random())*root*throwUp*reach(along)*up,wait:(along*from+1)*sweep+random()*.18,r:(.1+.34*random()*random()*random())*root,a:.55+.4*random(),kind:up<.55&&random()<.5?2:1,torn:1});
-  }
-  for(let i=0,n=Math.round(5+5*size);i<n;i++){   // mist: off the top, down the wind
-    const vy=(5+3*random())*root*throwUp;
-    parts.push({x:(random()*2-1)*half*.7,vx:1.6+1.8*random(),vy,wait:sweep+vy/GRAVITY*.9+random()*.3,r:(1+1.1*random())*root,a:.06+.04*random(),mist:1});
-  }
-  // The air takes the speed out of the water: fastest as it leaves, soon dull; the smaller the
-  // drop, the sooner. Only the heavy water falls near a parabola. The throw allows for it, so
-  // that the height it reaches stays what it was. Along the shore the wall is highest where
-  // the wave struck first and lower toward the end it runs to.
-  for(const part of parts){
-    if(part.mist)continue;
-    const k=part.k=clamp(.1/(part.r/root),.22,1.15),want=Math.pow(part.vy*(1-.3*(part.x/half*from+1)/2),2)/(2*GRAVITY);
-    let low=part.vy*.5,high=part.vy*4;
-    for(let i=0;i<14;i++){const v=(low+high)/2;if(v/k-GRAVITY/(k*k)*Math.log(1+k*v/GRAVITY)<want)low=v;else high=v}
-    part.vy=(low+high)/2;
-  }
-  return {half,parts,size};
-}
-
 const css=`
 :host{display:block}
 .offing{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
@@ -138,31 +100,31 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const at=()=>day===null?now():dayEnd(days[day].day);
   const mapCount=islands.filter(x=>x.kind==='map').length;
   legend.replaceChildren(...(single?[
-    ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと霞んで水平線へ遠ざかります。'+FAR_HOURS/24+'日で水平線に着き、その先は同じ遠さです。'],
+    ['遠さ','最後にページを書いてからの時間です。書くと近づき、書かないと小さく霞んで遠ざかります。'+FAR_HOURS/24+'日でいちばん霞み、その先も日がたつほど遠くなります。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。部屋を押すと、題名と原文への出口が出ます。'],
     ['外階段','リンクでつながる二つのページのあいだに掛かります。'],
     ['時間','下の帯で、過去の日の終わりへ戻れます。日が進むと、その日に書いた部屋が書いた順に建ちます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。自分からは始まりません。'],
-    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
+    ['景色','浮いた岩、雲、屋根、窓、色は景色で、データではありません。']
   ]:[
-    ['島','地図の '+mapCount+' つの島です。島ごとに、その島で最後にページを書いてからの時間だけ沖にあります。書くと近づき、書かないと小さく霞んで沖へ遠ざかります。'+FAR_HOURS/24+'日でいちばん霞み、その先も日がたつほど遠くなります。ほぼ同じ時刻に書いた島は、前後にずらして置いています（ずれの大きさは景色です）。島どうしは重なりません。'],
+    ['島','地図の '+mapCount+' つの島が、空に浮いています。島ごとに、その島で最後にページを書いてからの時間だけ遠くにあります。書くと近づき、書かないと小さく霞んで遠ざかります。'+FAR_HOURS/24+'日でいちばん霞み、その先も日がたつほど遠くなります。ほぼ同じ時刻に書いた島は、前後にずらして置いています（ずれの大きさは景色です）。'],
     ['小島','地図の島に入っていないページを、書いた日ごとに載せた岩です。'],
-    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置は景色です。'],
-    ['礁','隣りあう二つの島が同じページを持つとき、そのあいだに並ぶ低い岩です。同じページが多いほど岩が増えます（七つまで）。同じページで近づく島は、連なって動きます。'],
+    ['並び','ページを多く共有する島ほど、隣に近く置いています。小島の左右の位置と、島の浮く高さは景色です。'],
+    ['浮き石','隣りあう二つの島が同じページを持つとき、そのあいだに浮く小さな岩です。同じページが多いほど増えます（七つまで）。同じページで近づく島は、連なって動きます。'],
     ['部屋','ページです。書いた順に、リンクするページのそばへ建て増しています。外階段は、リンクでつながる二つのページのあいだに掛かります。'],
-    ['舟','横に引くと見回せます。島を押すと舟が寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。海を押すと離れます。'],
+    ['寄る','横に引くと見回せます。島を押すと、その島へ寄ります。寄っても霞は晴れません。霞は時間で、大きさはあなたのいる場所です。寄った島の部屋を押すと、題名と原文への出口が出ます。空を押すと離れます。'],
     ['時間','下の帯で、過去の日の終わりへ戻れます。島はその日の遠さへ動き、その日までに書いた部屋だけが建っています。日が進むと、その日に書いた部屋が書いた順に建ち、建ったばかりの部屋はしばらく明るく見えます。帯の明るさは、その日に書いたページの数です。左の印を押すと、日を順に送ります。もう一度押すと止まります。自分からは始まりません。'],
-    ['景色','岩、海、波、飛沫、屋根、窓、色は景色で、データではありません。']
+    ['景色','浮いた岩、雲、屋根、窓、色は景色で、データではありません。']
   ]).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.tabIndex=0;stage.setAttribute('role','group');
-  stage.setAttribute('aria-label',single?'沖の街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'沖の島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。');
+  stage.setAttribute('aria-label',single?'空に浮く街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'空に浮く島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。');
   stage.append(canvas,card,time,legend);head.append(el('h2','','沖合'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
   attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖合',doc});
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let narrow=false,wide=0,settled=false,built=false,playing=false,playTimer=0,reefs=null,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
-  let raf=0,previous=0,clock=0,wall=0,back=null,sea=null,seaCanvas=null,small=null,shoreRow=null,seaAt='',stir=0,heading=1,body=null,soft=null,dark=null,firm=null,shade=null,lean=0,cost=0,counted=0;
-  const breaks=[],echoes=[],jobs=[],chance=rng(4211);let count=0;
+  let raf=0,previous=0,clock=0,back=null,soft=null;
+  const jobs=[];
   const present=()=>recs.filter(rec=>rec.state);
   const nearest=()=>present().reduce((m,rec)=>!m||rec.state.hours<m.state.hours?rec:m,null);
   function say(){
@@ -181,7 +143,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     const town=buildTown(rec.island.books,rail,landscape,rec.island.seed,{grid:rec.island.grid,until});
     const p=renderTown(town.quads,0,{per,owners,shadowSize:clamp(Math.round(per*rec.island.grid.x*1.7),256,2048)});
     if(!p.width)return null;
-    return {canvas:put(p),edge:reflectTown(p).shore,per:p.per,count:town.rooms,owner:p.owner??null,ids:town.ids,width:p.width,height:p.height};
+    return {canvas:put(p),per:p.per,count:town.rooms,owner:p.owner??null,ids:town.ids,width:p.width,height:p.height};
   }
   // A little finer than it is seen at rest, so that it stays clear when the reader comes to its neighbour.
   const wanted=rec=>1.35*unitFor(size().W)/(1+2.6*Math.max(.03,rec.state?rec.state.deep:1));
@@ -255,13 +217,13 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     for(const rec of recs){
       rec.state=islandAt(rec.island,moment);
       // An island whose first page is written comes in from far out; one not yet there goes off
-      // the same way. Neither fades: nothing on this sea is seen through.
+      // the same way. Neither fades: nothing here is seen through.
       if(rec.state&&!rec.there&&built&&!reduce.matches){rec.shown=OFF;rec.there=1}
       if(!rec.state&&!rec.there){rec.tween=null;continue}
       const want=rec.state?rec.state.deep:OFF,way=Math.abs(want-rec.shown);
       if(reduce.matches||!built||way<(opening?.02:.004)){rec.shown=want;rec.tween=null;rec.v=0;rec.swing=0}
-      // An island is not led along a curve drawn for it. It is a heavy body on water, drawn to
-      // its place: the pull comes on slowly, the larger island answers more slowly, the water
+      // An island is not led along a curve drawn for it. It is a heavy body afloat, drawn to
+      // its place: the pull comes on slowly, the larger island answers more slowly, the air
       // holds it back the faster it goes, and it comes in on a bend, to one side or the other.
       // What it does on the way (the drawing back, the run past, the rocking) follows from that.
       else{
@@ -298,20 +260,33 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(chosen&&(!to||!to.state||books.find(b=>b.id===chosen.id)?.created*1000>moment))pick(null);
     plan();say();
   }
-  // Sky and sea for one size, drawn once.
+  // The sky for one size, drawn once: deeper overhead, palest where the far air is, a little
+  // deeper again below, where the islands hang over nothing.
   function backdrop(width,height){
     const c=doc.createElement('canvas');c.width=width;c.height=height;
-    const g=c.getContext('2d'),hz=height*HORIZON,sky=g.createLinearGradient(0,0,0,hz),water=g.createLinearGradient(0,hz,0,height);
-    sky.addColorStop(0,'#C3CBB9');sky.addColorStop(.7,'#E6EADD');sky.addColorStop(1,'#F1EEE5');
-    water.addColorStop(0,'#D9E0D1');water.addColorStop(.35,'#B9C8AE');water.addColorStop(1,'#84977B');
-    g.fillStyle=sky;g.fillRect(0,0,width,hz);g.fillStyle=water;g.fillRect(0,hz,width,height-hz);
+    const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,height);
+    sky.addColorStop(0,'#AEBBA6');sky.addColorStop(HORIZON*.62,'#DDE3D3');sky.addColorStop(HORIZON,'#F1EEE5');sky.addColorStop(HORIZON+(1-HORIZON)*.5,'#E3E8DA');sky.addColorStop(1,'#C9D3C0');
+    g.fillStyle=sky;g.fillRect(0,0,width,height);
     return c;
+  }
+  // Cloud, in two sheets: thin far cloud behind the islands, and the bank they hang over, in
+  // front of the lowest of them. Soft bodies laid over each other, no edge drawn; they drift
+  // on the view clock and pass as the reader looks round. Cloud is scenery.
+  function cloud(g,W,H,front){
+    if(!soft)soft=puff(doc);
+    const random=rng(front?977:331),wrap=W*1.5;
+    for(let i=0;i<(front?64:96);i++){
+      const far=random(),y=front?H*(.88+.2*random()):H*(.4+.52*Math.pow(far,1.4)),w=W*(front?.24+.32*random():.07+.27*far),h=w*(front?.2:.1+.08*random());
+      const x=((((random()*wrap+clock*(front?9:2+6*far)-look*W*(front?.5:.1+.25*far))%wrap)+wrap)%wrap)-W*.25;
+      g.globalAlpha=front?.8:.3+.4*far;g.drawImage(soft,x-w/2,y-h/2,w,h);
+    }
+    g.globalAlpha=1;
   }
   // One island at the size it is seen, paled toward the mist by its time, feet and all. Coming
   // nearer does not clear the haze: the haze is the time, the size is where the reader is.
-  function tint(rec,src,w,h,haze,from,to){
+  function tint(rec,src,w,h){
     const mist=hazeOf(rec.shown),mark=chosen&&rec===to&&src===rec.hi?chosen.index:-1;
-    const was=src.from,key=[src.width,src.count,w,h,mist.toFixed(3),was?was.fade.toFixed(2)+'/'+(was.grow?.stamp??''):'',mark,haze.toFixed(3),Math.round(from)].join(':');
+    const was=src.from,key=[src.width,src.count,w,h,mist.toFixed(3),was?was.fade.toFixed(2)+'/'+(was.grow?.stamp??''):'',mark].join(':');
     if(rec.key===key&&rec.scratch)return;
     const c=rec.scratch??(rec.scratch=doc.createElement('canvas'));
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
@@ -327,8 +302,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       g.drawImage(rec.lit.canvas,0,0,w,h);
     }
     g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+MIST+','+mist+')';g.fillRect(0,0,w,h);
-    // Over an island the haze of the horizon lies only as far as it is away, so a near one is not cut by it.
-    if(haze>.004){const fall=g.createLinearGradient(0,from,0,to);fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+haze+')');fall.addColorStop(1,'rgba('+MIST+',0)');g.fillStyle=fall;g.fillRect(0,from,w,to-from)}
     rec.key=key;
   }
   function paint(){
@@ -337,14 +310,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     if(!back)back=backdrop(W,H);
     const g=canvas.getContext('2d'),hz=H*HORIZON,unit=unitFor(W);
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(back,0,0);
-    const band=alpha=>{const fall=g.createLinearGradient(0,hz-H*.09,0,hz+H*.07);
-      fall.addColorStop(0,'rgba('+MIST+',0)');fall.addColorStop(.55,'rgba('+MIST+','+alpha+')');fall.addColorStop(1,'rgba('+MIST+',0)');return fall};
-    // The sea is worked out small and drawn large; the towns it mirrors are handed to it at the same size.
-    const sw=Math.round((narrow?280:560)*(lean>1?.5:lean?.72:1)),sh=Math.round(sw*(H-hz)/W*(narrow?.62:1)),across=(W/sw)/((H-hz)/sh);
-    if(!sea||sea.width!==sw||sea.height!==sh){
-      sea=createSea(sw,sh,across);seaCanvas=doc.createElement('canvas');seaCanvas.width=sw;seaCanvas.height=sh;
-      const full=Math.round(sh/(1-HORIZON));small=doc.createElement('canvas');small.width=sw;small.height=full;shoreRow=new Float32Array(sw);seaAt='';
-    }
     // Where each island stands: nearer ones lower and larger, and farther apart as the reader comes in.
     let zoom=1,come=0;for(const rec of recs)if(rec.a>0&&rec.pic){zoom+=rec.a*(rec.reach-1);come+=rec.a}
     const spread=single?0:W*(narrow?1.1:.62);
@@ -354,78 +319,49 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       if(!rec.pic||rec.there<=.004)continue;
       const d=rec.d=clamp((rec.shown+rec.stagger*(1-rec.a))*(1-.8*rec.a),.03,OFF+.3),src=rec.hi&&(rec.a>.02||single)&&rec.hi.count===rec.pic.count?rec.hi:rec.pic;
       const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
-      // The sea is a plane seen from a little above: an island twice as far is half the size and half as far below the horizon, so depth is read on the water, not along a line.
-      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
-      const down=0,hidden=false;
-      rec.place={cx:x+w/2,foot,per,d,hidden};
+      // The islands hang over a plane seen from a little above: one twice as far is half the size and half as far below the horizon, so depth is read in the air, not along a line.
+      // How high an island hangs is scenery: each has its own height, less the farther it is, and it comes level with the reader as the reader comes to it.
+      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a)+(single?0:H*.08-(rec.own-.3)*H*.42/(1+1.5*d)*(1-rec.a)),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
+      rec.place={cx:x+w/2,foot,per,d};
       if(x>W||x+w<0)continue;
-      // While the water is stirred the town rides it a little.
-      // An island past the horizon stands lower behind it: up to two thirds of it is under the
-      // line of the sea. Coming to it brings it back up over the horizon.
-      const top=(hidden?hz+h*.06-h*(1-.68*down):foot-h)+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0)+(rec.heave+.0045*Math.sin(clock*(.5+.25*rec.own)+rec.own*17)*(1-rec.a))*h;
-      tint(rec,src,w,h,d>.04?.75*Math.pow(Math.min(1,d),1.6):0,hz-H*.09-top,hz+H*.07-top);
-      spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d,hidden});
+      const top=foot-h+(rec.heave+.0045*Math.sin(clock*(.5+.25*rec.own)+rec.own*17)*(1-rec.a))*h;
+      tint(rec,src,w,h);
+      spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d});
     }
     spots.sort((p,q)=>q.d-p.d);
-    const focus=(stir>.02&&body?.spot)||to?.spot||spots[spots.length-1]||null;
-    const key=[clock.toFixed(3),look.toFixed(4),zoom.toFixed(3),spots.length,...spots.map(p=>p.x+','+p.top.toFixed(1)+','+p.w+','+p.rec.key)].join(':');
-    if(seaAt!==key){
-      let mirrored=null;
-      if(focus){
-        const sg=small.getContext('2d',{willReadFrequently:true}),ky=small.height/H,kx=sw/W;
-        sg.clearRect(0,0,sw,small.height);sg.imageSmoothingQuality='high';shoreRow.fill(-1);
-        for(const p of spots){
-          if(p.hidden)continue;   // behind the horizon: the sea does not mirror it
-          sg.globalAlpha=p.rec.there;sg.drawImage(p.rec.scratch,p.x*kx,p.top*ky,p.w*kx,p.h*ky);
-          const edge=p.src.edge,first=Math.max(0,Math.floor(p.x*kx)),end=Math.min(sw,Math.ceil((p.x+p.w)*kx));
-          for(let i=first;i<end;i++){const lx=((i+.5)/kx-p.x)/p.scale;if(lx>=0&&lx<edge.length){const row=(p.top+edge[Math.floor(lx)]*p.scale)*ky;if(row>shoreRow[i])shoreRow[i]=row}}
-        }
-        sg.globalAlpha=1;
-        const moving=stir>.004&&body?.spot?body.spot:focus;
-        mirrored={data:sg.getImageData(0,0,sw,small.height).data,width:sw,height:small.height,horizon:small.height-sh,
-          size:clamp(focus.h*ky/(small.height*.5),.12,1),seen:1-hazeOf(focus.rec.shown),
-          stir:moving===body?.spot?stir:0,heading,centre:(moving.x+moving.w/2)*kx,half:moving.w*kx/2,foot:(moving.top+moving.h*.93)*ky};
-      }
-      // The reader's own way over the water: the waves stay where they are and pass by.
-      sea.draw(clock,mirrored,shoreRow,{x:look*260,z:-come*140});
-      seaCanvas.getContext('2d').putImageData(new view.ImageData(sea.data,sw,sh),0,0);seaAt=key;
-    }
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(seaCanvas,0,hz,W,H-hz);
-    // The haze lying on the horizon, behind the islands.
-    g.fillStyle=band(.7);g.fillRect(0,hz-H*.09,W,H*.16);
+    cloud(g,W,H,false);
     reef(g,W);
     for(const p of spots){
       g.globalAlpha=p.rec.there;
-      if(p.hidden){const seen=Math.max(0,Math.min(p.h,hz-p.top));if(seen>0)g.drawImage(p.rec.scratch,0,0,p.w,seen,p.x,p.top,p.w,seen)}
-      else if(Math.abs(p.rec.roll)>2e-4){const cx=p.x+p.w/2,cy=p.top+p.h*.94;g.save();g.translate(cx,cy);g.rotate(p.rec.roll);g.drawImage(p.rec.scratch,-p.w/2,-p.h*.94);g.restore()}
+      if(Math.abs(p.rec.roll)>2e-4){const cx=p.x+p.w/2,cy=p.top+p.h*.94;g.save();g.translate(cx,cy);g.rotate(p.rec.roll);g.drawImage(p.rec.scratch,-p.w/2,-p.h*.94);g.restore()}
       else g.drawImage(p.rec.scratch,p.x,p.top);
       g.globalAlpha=1;
-      if(!p.hidden){wash(g,p);spray(g,p)}
     }
+    cloud(g,W,H,true);
     place();
-    stage.dataset.stir=stir.toFixed(3);stage.dataset.breaks=String(breaks.length);stage.dataset.clock=clock.toFixed(2);stage.dataset.settled=String(settled);
+    stage.dataset.clock=clock.toFixed(2);stage.dataset.settled=String(settled);
     const near=nearest();if(near)stage.dataset.shown=near.shown.toFixed(3);
   }
-  // The reef between two neighbouring islands that hold pages in common: low rocks awash, set
+  // The stones between two neighbouring islands that hold pages in common: small rocks afloat, set
   // along the way from one to the other, each as far off and as pale as its place between them.
   function reef(g,W){
     if(!links.length)return;
     for(const x of links){
-      const a=x.a.place,b=x.b.place;if(!x.rocks||!a||!b||a.hidden||b.hidden)continue;
+      const a=x.a.place,b=x.b.place;if(!x.rocks||!a||!b)continue;
       if(Math.max(a.cx,b.cx)<-W*.2||Math.min(a.cx,b.cx)>W*1.2)continue;
       if(!reefs)reefs=[0,1,2].map(k=>{const p=renderTown(buildTown([],null,null,91+k,{grid:{x:13+5*k,y:8}}).quads,0,{per:7,shadowSize:256});return p.width?{canvas:put(p),width:p.width,height:p.height,per:p.per}:null}).filter(Boolean);
       if(!reefs.length)return;
       const scratch=x.scratch??(x.scratch=doc.createElement('canvas')),sg=scratch.getContext('2d'),alpha=Math.min(x.a.there,x.b.there),random=rng(x.a.island.seed*131+x.b.island.seed);
       for(let i=0;i<x.rocks;i++){
         const f=.24+.52*((i+.2+.6*random())/x.rocks),pic=reefs[Math.floor(random()*reefs.length)],big=.55+.6*random(),drop=random();
-        const per=a.per+(b.per-a.per)*f,shown=x.a.shown+(x.b.shown-x.a.shown)*f,w=Math.max(2,Math.round(pic.width/pic.per*per*big)),h=Math.max(1,Math.round(pic.height/pic.per*per*big*.5));
-        const cx=a.cx+(b.cx-a.cx)*f,foot=a.foot+(b.foot-a.foot)*f+(drop-.5)*per*16+Math.sin(clock*.6+i*1.7)*per*.12;
+        const per=a.per+(b.per-a.per)*f,shown=x.a.shown+(x.b.shown-x.a.shown)*f,w=Math.max(2,Math.round(pic.width/pic.per*per*big)),h=Math.max(1,Math.round(pic.height/pic.per*per*big));
+        const cx=a.cx+(b.cx-a.cx)*f,foot=a.foot+(b.foot-a.foot)*f+(drop-.5)*per*16-per*9+Math.sin(clock*.6+i*1.7)*per*.4;
         if(cx+w<0||cx-w>W)continue;
         if(scratch.width<w||scratch.height<h){scratch.width=Math.max(scratch.width,w);scratch.height=Math.max(scratch.height,h)}
         sg.globalCompositeOperation='source-over';sg.clearRect(0,0,w,h);sg.imageSmoothingQuality='high';sg.drawImage(pic.canvas,0,0,w,h);
         sg.globalCompositeOperation='source-atop';sg.fillStyle='rgba('+MIST+','+clamp(.78*Math.pow(Math.max(0,shown),1.25)+.1,0,1)+')';sg.fillRect(0,0,w,h);
-        g.globalAlpha=alpha;g.drawImage(scratch,0,0,w,h,Math.round(cx-w/2),Math.round(foot-h*.82),w,h);
+        g.globalAlpha=alpha;g.drawImage(scratch,0,0,w,h,Math.round(cx-w/2),Math.round(foot-h),w,h);
       }
     }
     g.globalAlpha=1;
@@ -433,9 +369,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const canMove=()=>!signal?.aborted&&lifecycle?.active!==false&&!reduce.matches&&!doc.hidden&&!host.closest('[hidden]');
   // The islands on their way, the reader on the way to an island, and a town changing into the town of another day.
   function move(time,dt){
-    let busy=false,fastest=0;
+    let busy=false;
     for(const rec of recs){
-      const before=rec.shown;
       let push=0;
       if(rec.tween){
         const t=rec.tween;if(!t.began)t.began=time+t.lag;
@@ -465,9 +400,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         else{was.fade=Math.min(1,was.fade+dt/(was.grow?.45:.6));if(was.fade>=1)pic.from=null}
         busy=true;
       }
-      const speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3)*(rec.spot?rec.spot.w:0);
-      if(speed>fastest&&rec.shown!==before){fastest=speed;body=rec;heading=rec.shown<before?1:-1}
-      rec.speed=Math.abs(rec.shown-before)/Math.max(dt,1e-3);
     }
     if(apart(dt))busy=true;
     if(sailSpan){
@@ -477,11 +409,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       look=lookFrom+(lookTo-lookFrom)*e;
       if(k>=1)sailSpan=0;else busy=true;
     }
-    // How hard the moving island stirs the water: it rises with its speed and dies away slowly
-    // after it stops, so the waves it made go on past it and settle.
-    const want=clamp((body?.speed??0)*14,0,1);
-    stir+=(want-stir)*Math.min(1,dt/(want>stir?.9:4.5));
-    if(stir<.004&&!want)stir=0;
     if(jobs.length||jobs.pending){work();busy=true}
     settled=built&&!busy;
   }
@@ -494,7 +421,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     for(const rec of list){const d=clamp(rec.shown+rec.stagger,.03,OFF+.3);rec.at=rec.island.bearing;rec.deepNow=d;rec.half=rec.pic.width/rec.pic.per*unit/(1+2.6*d)/spread*.5}
     for(let round=0;round<8;round++)for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
       const p=list[i],q=list[j];
-      if(Math.abs(p.deepNow-q.deepNow)>.2*(1+Math.min(p.deepNow,q.deepNow)))continue;
+      if(Math.abs(p.deepNow-q.deepNow)>.4*(1+Math.min(p.deepNow,q.deepNow)))continue;
       const need=(p.half+q.half)*1.08,gap=q.at-p.at,short=need-Math.abs(gap);if(short<=0)continue;
       const side=gap>0||(gap===0&&q.island.seed>p.island.seed)?1:-1,mp=p.half*p.half,mq=q.half*q.half;
       p.at-=side*short*mq/(mp+mq);q.at+=side*short*mp/(mp+mq);
@@ -507,118 +434,19 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     }
     return moving;
   }
-  // Spray: where a wave breaks on the rock, water stands up along the shore, its upper edge
-  // tears into drops, and a fine mist is carried off; what falls back lies on the sea as foam
-  // for a few seconds. It is thrown up only now and then when the island is still, and along
-  // the side it moves toward while it moves. A few stretches at once, no more, and on one
-  // island: the one that moves, or else the one the reader is at, or else the nearest.
-  function surf(dt){
-    for(let i=breaks.length-1;i>=0;i--){breaks[i].age+=dt;if(breaks[i].age>SPRAY_LIFE||!breaks[i].rec.spot||breaks[i].rec.spot.hidden)breaks.splice(i,1)}
-    const on=(stir>.02&&body?.spot&&!body.spot.hidden?body:null)??(to?.spot&&!to.spot.hidden?to:null)??spots.filter(p=>!p.hidden).at(-1)?.rec??null;
-    // What a large wave leaves comes back twice, smaller each time, and is quiet.
-    for(let i=echoes.length-1;i>=0;i--)if(clock>=echoes[i].at){const e=echoes.splice(i,1)[0];if(e.rec.spot&&!e.rec.spot.hidden)breaks.push({rec:e.rec,along:e.along,age:0,...breakWave(chance,e.size)})}
-    if(!on||breaks.length>=8)return;
-    const rate=.2+6.8*stir*(heading>0?1:.3);
-    if(chance()>rate*dt)return;
-    const along=.06+.88*chance();
-    if(breaks.some(b=>b.rec===on&&Math.abs(b.along-along)<.12&&b.age<1.6))return;
-    // A few small breaks, then a large one: a house and a half for the small, four or five for the large.
-    // Seen from close by, a break is the size it is against the houses, not against the stage: smaller, and the large one only while the island really moves.
-    const large=++count%3===0&&stir>.2,size=(1+.5*chance())*(1+.5*stir)*(large?1+1.5*smooth(clamp(stir*1.5,0,1)):1)/(1+.9*(on.a??0));
-    if(size>2.2){echoes.push({rec:on,along,at:clock+2.1,size:size*.42},{rec:on,along,at:clock+3.9,size:size*.18})}
-    breaks.push({rec:on,along,age:0,...breakWave(chance,size)});
-  }
-  // The wash along the foot of the rock: a thin pale edge where the swell runs up and falls
-  // back, uneven along the shore and never still. It is there whether or not a wave breaks.
-  function wash(g,spot){
-    if(spot.d>.7||spot.w<40)return;
-    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
-    const edge=spot.src.edge,seen=(1-hazeOf(spot.rec.shown))*spot.rec.there,stepPx=Math.max(3,spot.w/160),metre=spot.per*2.17,seed=spot.rec.island.seed;
-    for(let px=0;px<spot.w;px+=stepPx){
-      const column=clamp(Math.floor(px/spot.scale),0,edge.length-1),row=edge[column];if(!(row>0))continue;
-      const along=px/metre,run=Math.sin(clock*1.15-along*.21+seed)+.6*Math.sin(clock*.63+along*.47+seed*2.3)+.4*Math.sin(clock*1.9-along*1.3),up=clamp(.5+.32*run,0,1);
-      if(up<.08)continue;
-      const w=stepPx*1.7,h=Math.max(1.2,metre*(.1+.22*up));
-      g.globalAlpha=.5*up*seen;g.drawImage(firm,spot.x+px-w,spot.top+row*spot.scale-h*(.5+.5*up),w*2,h*2);
-    }
-    g.globalAlpha=1;
-  }
-  function spray(g,spot){
-    if(!breaks.length||!breaks.some(b=>b.rec===spot.rec))return;
-    if(!soft){soft=puff(doc);dark=puff(doc,'38,61,48');firm=puff(doc,'240,242,232',1);shade=puff(doc,'128,156,142',1)}
-    const metre=spot.per*2.17,seen=(1-hazeOf(spot.rec.shown))*spot.rec.there,edge=spot.src.edge,fine=clamp(metre/7,1,3.4),thin=Math.pow(fine,-.55),veiled=Math.pow(fine,-1.15);   // close by, the water is seen as drops, not as a cloud   // screen pixels to a metre: a room is about three and a half metres high
-    for(const b of breaks){
-      if(b.rec!==spot.rec)continue;
-      const column=clamp(Math.floor(b.along*edge.length),0,edge.length-1),ox=spot.x+column*spot.scale,oy=spot.top+edge[column]*spot.scale;
-      // The foam it leaves on the water: it spreads, drifts with the swell and thins.
-      const foam=smooth(clamp((b.age-.9)/1.2,0,1))*(1-smooth(clamp((b.age-2.2)/(SPRAY_LIFE-2.2),0,1)));
-      if(foam>0)for(let k=0;k<3;k++){
-        const w=b.half*(.7+.3*k)*(1+.1*b.age)*metre,h=Math.max(1.5,w*.05);
-        g.globalAlpha=.42*foam*seen;g.drawImage(firm,ox-w+(k-1)*b.half*.3*metre+Math.sin(clock*.7+k)*metre*.3,oy+(.25+k*.5)*metre-h*.5,w*2,h*2);
-      }
-      // The rock it fell on is wet and dark for a while, and the water runs back down it in pale threads.
-      const wet=smooth(clamp((b.age-.7)/.8,0,1))*(1-smooth(clamp((b.age-2.5)/(SPRAY_LIFE-2.5),0,1)));
-      if(wet>0){
-        const w=b.half*1.1*metre,h=2.6*b.size*metre;
-        g.globalAlpha=.34*wet*seen;g.drawImage(dark,ox-w,oy-h*1.25,w*2,h*1.6);
-        const run=clamp((b.age-1)/2.2,0,1);
-        if(run<1)for(let k=0;k<5;k++){
-          const rx=ox+(k/4-.5)*b.half*1.5*metre+Math.sin(k*7.3+column)*metre,top=oy-h*(.95-.25*(k%2))*(1-run*.8),long=h*(.35+.25*(k%3));
-          g.globalAlpha=.3*(1-run)*smooth(clamp((b.age-1)/.3,0,1))*seen;g.drawImage(soft,rx-metre*.28,top,metre*.56,Math.min(long,oy-top));
-        }
-      }
-      let index=0;
-      for(const part of b.parts){
-        if(lean>1&&!part.mist&&(index++&1))continue;
-        const t=b.age-part.wait;if(t<=0)continue;
-        let x=part.x,y=0,alpha=part.a,r=part.r;
-        if(part.mist){   // carried off: it hangs where the top was, drifts and thins
-          const top=part.vy*part.vy/(2*GRAVITY);
-          x+=part.vx*t;y=top*.85-.3*t;x+=.5*t*t*.12;
-          alpha*=smooth(clamp(t/.6,0,1))*(1-smooth(clamp((t-1)/4,0,1)));r*=1+.3*t;
-          if(alpha<=.004)continue;
-          g.globalAlpha=alpha*seen/fine;g.drawImage(soft,ox+(x-r)*metre,oy-(y+r)*metre,r*metre*2,r*metre*2);continue;
-        }
-        const k=part.k,gone=1-Math.exp(-k*t),fallSpeed=GRAVITY/k;
-        x+=part.vx*gone/k+(k>1?.5*(k-1)*t:0);y=(part.vy+fallSpeed)*gone/k-fallSpeed*t;
-        if(y<0)continue;   // it ends where it lands, on the water or the rock
-        const vy=(part.vy+fallSpeed)*(1-gone)-fallSpeed,vx=part.vx*(1-gone),sprite=part.kind===2?shade:firm;
-        // Thick and white at the root, finer and paler the higher it is; and as it falls it
-        // comes apart into finer water and thins.
-        const fallen=Math.max(0,t-Math.log(1+k*part.vy/GRAVITY)/k),high=clamp(y/(11*Math.sqrt(b.size)),0,1);
-        alpha*=smooth(clamp(t/.1,0,1))*(1-.45*high)/(1+(part.heavy?.9:1.8)*fallen);r*=(1-.3*high)/(1+.45*fallen)*thin;
-        g.globalAlpha=alpha*seen;
-        if(part.torn){   // a drop drawn out along the way it flies: longest as it falls
-          const angle=Math.atan2(-vy,vx),long=r*(part.heavy?1.3+Math.hypot(vx,vy)*.07:1.1+Math.hypot(vx,vy)*.075);
-          // the fine water between the drops, so that they read as one body torn at its edge
-          const veil=r*3.2;g.globalAlpha=alpha*seen*(b.size>2.2?.085:.13)*veiled;g.drawImage(soft,ox+(x-veil)*metre,oy-(y+veil)*metre,veil*metre*2,veil*metre*2);g.globalAlpha=alpha*seen;
-          g.save();g.translate(ox+x*metre,oy-y*metre);g.rotate(angle);const slim=1/Math.sqrt(fine),drawn=long*(1+.3*(fine-1));g.drawImage(sprite,-drawn*metre,-r*metre*.6*slim,drawn*metre*2,r*metre*1.2*slim);g.restore();
-        }else{   // a heavy body, taller than wide while it rises
-          const tall=r*(1+Math.abs(vy)*.07);
-          g.drawImage(sprite,ox+(x-r)*metre,oy-(y+tall)*metre,r*metre*2,tall*metre*2);
-        }
-      }
-    }
-    g.globalAlpha=1;
-  }
   function frame(time){
     if(!canMove()){raf=0;previous=0;rest();return}
     if(!previous)previous=time;
     else if(time-previous>=1000/30-1){
-      const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;move(time,dt);surf(dt);
-      // A slow machine works the sea out smaller (and at the last step throws half the drops),
-      // so that the page stays answerable; the picture is the same picture, softer.
-      const began=view.performance.now();paint();
-      cost+=(view.performance.now()-began-cost)*.25;
-      if(++counted>=8&&cost>48&&lean<2){lean++;counted=0;cost=0;stage.dataset.lean=String(lean)}
+      const dt=Math.min(.1,(time-previous)/1000);clock+=dt;previous=time;move(time,dt);paint();
     }
     raf=frames.request(frame);
   }
-  // Reduced motion, or a view that is not shown: everything is where it stops and the water is still.
+  // Reduced motion, or a view that is not shown: everything is where it stops and the cloud is still.
   function still(){
-    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo;rec.speed=0}
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo}
     if(sailSpan){look=lookTo;sailSpan=0}
-    work(true);apart(0);stir=0;body=null;breaks.length=0;echoes.length=0;settled=built;
+    work(true);apart(0);settled=built;
   }
   function rest(){if(built&&reduce.matches){still();clock=0;paint()}}
   function run(){
@@ -685,7 +513,6 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     for(let i=spots.length-1;i>=0;i--){
       const p=spots[i];if(!p.rec.state)continue;
       const u=Math.floor((px-p.x)/p.scale),v=Math.floor((py-p.top)/p.scale),src=p.src;
-      if(p.hidden&&py>canvas.height*HORIZON+22*ratio)continue;
       if(u>=0&&v>=0&&u<src.width&&v<src.height&&src.canvas.getContext('2d',{willReadFrequently:true}).getImageData(u,v,1,1).data[3])return {rec:p.rec,spot:p,u,v};
       // A small far island is still a target a finger can meet: 44 pixels at least.
       const reach=22*ratio,dx=Math.max(p.x-px,0,px-p.x-p.w),dy=Math.max(p.top-py,0,py-p.top-p.h),off=Math.hypot(dx,dy);
@@ -816,7 +643,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     say();if(!raf)paint()},60000);
   for(const rec of recs)rec.state=islandAt(rec.island,now());
   say();
-  // Painting the towns takes a moment, so the sea is shown first.
+  // Painting the towns takes a moment, so the sky is shown first.
   const later=view.setTimeout(()=>{
     if(signal?.aborted)return;
     // From where each was when last seen; the first time, from the horizon. A distance that has
