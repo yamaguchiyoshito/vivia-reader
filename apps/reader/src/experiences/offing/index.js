@@ -4,7 +4,7 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them on the sea.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,voyage,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing4';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing4';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {renderTown,reflectTown} from './render.js?v=offing4';
 import {createSea} from './sea.js?v=offing4';
@@ -129,7 +129,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
 
   // The islands, and each one's place on the water.
   const islands=offingIslands(books,landscape),single=islands.length===1&&islands[0].kind==='all';
-  const recs=islands.map(island=>({island,state:null,sunk:0,shown:1,tween:null,there:0,pic:null,hi:null,scratch:null,key:'',a:0,aFrom:0,aTo:0,d:1,spot:null,place:null,heave:0,roll:0,phi:island.bearing,stagger:0,staggerTo:0}));
+  const recs=islands.map(island=>({island,state:null,sunk:0,shown:1,tween:null,there:0,pic:null,hi:null,scratch:null,key:'',a:0,aFrom:0,aTo:0,d:1,spot:null,place:null,heave:0,roll:0,phi:island.bearing,stagger:0,staggerTo:0,v:0,pv:0,swing:0,mass:clamp(Math.sqrt(island.books.length/260),.35,1.5),own:rng(island.seed*977+13)()}));
   // The reefs: low rocks between neighbouring islands that hold pages in common.
   const byKey=new Map(recs.map(rec=>[rec.island.key,rec]));
   const links=single?[]:offingLinks(islands).map(link=>({link,a:byKey.get(link.a),b:byKey.get(link.b),rocks:0,scratch:null})).filter(x=>x.a&&x.b);
@@ -259,9 +259,16 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       if(rec.state&&!rec.there&&built&&!reduce.matches){rec.shown=OFF;rec.there=1}
       if(!rec.state&&!rec.there){rec.tween=null;continue}
       const want=rec.state?rec.state.deep:OFF,way=Math.abs(want-rec.shown);
-      if(reduce.matches||!built||way<(opening?.02:.004)){rec.shown=want;rec.tween=null}
-      else if(playing)rec.tween={from:rec.shown,to:want,began:0,lag:0,pre:0,span:900,post:0,back:0,over:0};   // played through, the days run on without a stop between them
-      else rec.tween={from:rec.shown,to:want,began:0,lag:0,pre:380+420*way,span:(opening?3+5*Math.min(way,1.4):1.1+2.2*Math.min(way,1.4))*1000,post:1500+900*way,back:.05,over:.035};
+      if(reduce.matches||!built||way<(opening?.02:.004)){rec.shown=want;rec.tween=null;rec.v=0;rec.swing=0}
+      // An island is not led along a curve drawn for it. It is a heavy body on water, drawn to
+      // its place: the pull comes on slowly, the larger island answers more slowly, the water
+      // holds it back the faster it goes, and it comes in on a bend, to one side or the other.
+      // What it does on the way (the drawing back, the run past, the rocking) follows from that.
+      else{
+        const again=rec.tween,bend=(rec.own<.5?-1:1)*(.035+.07*Math.min(1,way))*(.6+.8*((rec.own*7)%1));
+        rec.tween={from:rec.shown,to:want,way,began:0,lag:again?0:(playing?0:140+520*((rec.own*13)%1)),rise:again?.35:(opening?1.4:.8)+.5*Math.min(1,way),
+          omega:(opening?1.25:1.7)/(1+.55*Math.min(1.4,way))/(.75+.35*rec.mass),zeta:.62+.1*((rec.own*29)%1),bend:again?again.bend:bend,kicked:!!again||playing};
+      }
     }
     // Islands brought nearer by the same page go as things coupled go: the largest first, the
     // next a moment after, and each that follows runs a little farther past before it rests.
@@ -272,7 +279,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
         if(train.length<2)continue;
         const lead=train.reduce((m,r)=>r.island.books.length>m.island.books.length?r:m);
         train.sort((p,q)=>Math.abs(p.island.bearing-lead.island.bearing)-Math.abs(q.island.bearing-lead.island.bearing));
-        train.forEach((rec,k)=>{rec.tween.lag=k*420;rec.tween.over+=.012*k});
+        train.forEach((rec,k)=>{rec.tween.lag=k*460});
       }
     }
     // Islands written on at about the same time would lie at one depth, in a row. They are set
@@ -348,14 +355,14 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       const d=rec.d=clamp((rec.shown+rec.stagger*(1-rec.a))*(1-.8*rec.a),.03,OFF+.3),src=rec.hi&&(rec.a>.02||single)&&rec.hi.count===rec.pic.count?rec.hi:rec.pic;
       const per=unit/(1+2.6*d)*(1+(zoom-1)*(.25+.75*rec.a)),scale=per/src.per,w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
       // The sea is a plane seen from a little above: an island twice as far is half the size and half as far below the horizon, so depth is read on the water, not along a line.
-      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a),x=Math.round(W/2+(rec.phi-look)*spread*zoom-w/2);
+      const foot=hz+(H-hz)*(single?.62:.78)*1.078/(1+2.6*d)*(1+.06*rec.a),x=Math.round(W/2+(rec.phi+rec.swing+.006*Math.sin(clock*(.09+.05*rec.own)+rec.own*40)-look)*spread*zoom-w/2);
       const down=0,hidden=false;
       rec.place={cx:x+w/2,foot,per,d,hidden};
       if(x>W||x+w<0)continue;
       // While the water is stirred the town rides it a little.
       // An island past the horizon stands lower behind it: up to two thirds of it is under the
       // line of the sea. Coming to it brings it back up over the horizon.
-      const top=(hidden?hz+h*.06-h*(1-.68*down):foot-h)+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0)+rec.heave*h;
+      const top=(hidden?hz+h*.06-h*(1-.68*down):foot-h)+(rec===body?Math.sin(clock*.85)*stir*stir*h*.012:0)+(rec.heave+.0045*Math.sin(clock*(.5+.25*rec.own)+rec.own*17)*(1-rec.a))*h;
       tint(rec,src,w,h,d>.04?.75*Math.pow(Math.min(1,d),1.6):0,hz-H*.09-top,hz+H*.07-top);
       spots.push(rec.spot={rec,src,x,top,w,h,scale,per,d,hidden});
     }
@@ -429,16 +436,27 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     let busy=false,fastest=0;
     for(const rec of recs){
       const before=rec.shown;
+      let push=0;
       if(rec.tween){
         const t=rec.tween;if(!t.began)t.began=time+t.lag;
-        const e=time-t.began,all=t.pre+t.span+t.post;
-        rec.shown=clamp(t.from+(t.to-t.from)*voyage(e,t),0,OFF+.2);
-        // It squats as it draws back, and when the water stops it, it rocks and rides up and down a few times.
-        const s=e>0&&e<t.pre?Math.pow(Math.sin(Math.PI*e/t.pre),2):0,u=t.post&&e>t.pre+t.span?(e-t.pre-t.span)/t.post:-1,way=Math.min(1,Math.abs(t.to-t.from)*4);
-        rec.heave=.012*s*way+(u>=0?.016*way*Math.exp(-3.4*u)*Math.sin(2*Math.PI*1.9*u)*(1-u):0);
-        rec.roll=(-.006*s+(u>=0?.011*Math.exp(-3*u)*Math.sin(2*Math.PI*1.5*u+.6)*(1-u):0))*way*(t.to<t.from?1:-1);
-        if(e>=all){rec.shown=t.to;rec.tween=null;rec.heave=rec.roll=0}else busy=true;
+        const e=(time-t.began)/1000;
+        if(e>=0){
+          // It draws back a little as the pull comes on, as a boat does when the line tightens.
+          if(!t.kicked){t.kicked=true;rec.v-=Math.sign(t.to-t.from)*.09*Math.min(1,t.way)*t.omega}
+          push=(t.to-rec.shown)*t.omega*t.omega*smooth(clamp(e/t.rise,0,1))-2*t.zeta*t.omega*rec.v-1.6*rec.v*Math.abs(rec.v);
+          rec.v+=push*dt;rec.shown=clamp(rec.shown+rec.v*dt,0,OFF+.2);
+          const made=clamp(1-Math.abs(t.to-rec.shown)/Math.max(t.way,1e-3),0,1);
+          rec.swing+=(t.bend*Math.sin(Math.PI*made)-rec.swing)*Math.min(1,dt*2.5);
+          if(e>t.rise&&Math.abs(t.to-rec.shown)<.0012&&Math.abs(rec.v)<.0025&&Math.abs(rec.swing)<.002){rec.shown=t.to;rec.v=0;rec.swing=0;rec.tween=null}
+        }
+        if(rec.tween)busy=true;
       }
+      // It leans into the way it is pushed and rides up as it is checked; both die away by themselves.
+      const lift=clamp(-push*.03,-.02,.02),lean=clamp(rec.pv*.5+push*.012*(rec.own<.5?-1:1),-.022,.022);
+      rec.heave+=(lift-rec.heave)*Math.min(1,dt*3);rec.roll+=(lean-rec.roll)*Math.min(1,dt*2.2);
+      if(Math.abs(rec.heave)<2e-4&&!rec.tween)rec.heave=0;if(Math.abs(rec.roll)<2e-4&&!rec.tween)rec.roll=0;
+      if(!rec.there){rec.pv=0;rec.heave=rec.roll=0}
+      if(rec.heave||rec.roll)busy=true;
       if(rec.state)rec.there=1;else if(!rec.tween)rec.there=0;
       if(rec.stagger!==rec.staggerTo){rec.stagger+=(rec.staggerTo-rec.stagger)*Math.min(1,dt*1.6);if(Math.abs(rec.staggerTo-rec.stagger)<.002)rec.stagger=rec.staggerTo;else busy=true}
       for(const pic of [rec.pic,rec.hi]){
@@ -483,8 +501,9 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     }
     let moving=false;
     for(const rec of list){
-      if(!built||reduce.matches||!dt){rec.phi=rec.at;continue}
-      const step=(rec.at-rec.phi)*Math.min(1,dt*3);rec.phi+=step;if(Math.abs(rec.at-rec.phi)>.0015)moving=true;else rec.phi=rec.at;
+      if(!built||reduce.matches||!dt){rec.phi=rec.at;rec.pv=0;continue}
+      rec.pv+=((rec.at-rec.phi)*7/(.7+.5*rec.mass)-4.4*rec.pv)*dt;rec.phi+=rec.pv*dt;   // pushed aside as a floating thing is: it gives way, and the larger one gives way less and later
+      if(Math.abs(rec.at-rec.phi)>.0015||Math.abs(rec.pv)>.004)moving=true;else{rec.phi=rec.at;rec.pv=0}
     }
     return moving;
   }
@@ -597,7 +616,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   }
   // Reduced motion, or a view that is not shown: everything is where it stops and the water is still.
   function still(){
-    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo;rec.speed=0}
+    for(const rec of recs){if(rec.tween){rec.shown=rec.tween.to;rec.tween=null}rec.v=0;rec.swing=0;rec.there=rec.state?1:0;rec.stagger=rec.staggerTo;rec.heave=rec.roll=0;if(rec.pic)rec.pic.from=null;if(rec.hi)rec.hi.from=null;rec.key='';rec.a=rec.aTo;rec.speed=0}
     if(sailSpan){look=lookTo;sailSpan=0}
     work(true);apart(0);stir=0;body=null;breaks.length=0;echoes.length=0;settled=built;
   }

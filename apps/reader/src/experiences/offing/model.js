@@ -343,20 +343,6 @@ export function offingLinks(islands){
 // the reef between them that makes: one for a single page, more as the pages grow, seven at most.
 export function linkAt(link,at){let n=0;for(const t of link.shared){if(t>at)break;n++}return n}
 export const reefRocks=shared=>shared>0?clamp(Math.round(Math.sqrt(shared)*.8),1,7):0;
-// The way of an island from one distance to another, as a heavy thing goes on water: it draws
-// back a little first, gathers way slowly, runs, is slowed by the water it pushes, goes a
-// little past and comes back to rest. e: milliseconds since it began; {pre,span,post} the
-// lengths of the three parts; back, over: how far it draws back and runs past, as parts of the
-// way. Returns the part of the way made (below 0 while it draws back, above 1 as it runs past).
-export function voyage(e,{pre=0,span=1,post=0,back=0,over=0}={}){
-  if(e<=0)return 0;
-  if(e<pre){const s=Math.sin(Math.PI*e/pre);return -back*s*s}
-  e-=pre;
-  if(e<span){const u=e/span,a=Math.pow(u,2.3),b=Math.pow(1-u,1.7);return (1+(post?over:0))*a/(a+b)}
-  if(!post)return 1;
-  const u=Math.min(1,(e-span)/post);
-  return 1+over*Math.exp(-4.2*u)*Math.cos(2*Math.PI*1.4*u)*(1-u);
-}
 // How far out an island can be drawn at all: where it comes from when its first page is written.
 export const OFF=2.4;
 // `deep` is how far out it lies on the water: `far` not stopped at ten days, so that islands

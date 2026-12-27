@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS,offingIslands,islandAt,islandGrid,offingDays,offingText,dayOf,dayEnd,dayText,GRID,offingLinks,linkAt,reefRocks,voyage} from '../apps/reader/src/experiences/offing/model.js';
+import {buildTown,offingFar,offingState,sinceText,lastWritten,FAR_HOURS,offingIslands,islandAt,islandGrid,offingDays,offingText,dayOf,dayEnd,dayText,GRID,offingLinks,linkAt,reefRocks} from '../apps/reader/src/experiences/offing/model.js';
 import {renderTown,reflectTown} from '../apps/reader/src/experiences/offing/render.js';
 
 const HOUR=3600000,T0=1798268049;
@@ -140,18 +140,4 @@ test('neighbouring islands that hold pages in common are linked, and the reef gr
   assert.equal(linkAt(links[0],150000),0);assert.equal(linkAt(links[0],200000),1);assert.equal(linkAt(links[0],1e9),2);
   assert.equal(reefRocks(0),0);assert.equal(reefRocks(1),1);assert.ok(reefRocks(40)>reefRocks(4));assert.equal(reefRocks(100000),7);
   assert.deepEqual(offingLinks([]),[]);
-});
-
-test('an island draws back, gathers way slowly, runs past its place and comes to rest on it',()=>{
-  const way={pre:500,span:2000,post:1500,back:.05,over:.035};
-  assert.equal(voyage(0,way),0);
-  assert.ok(voyage(250,way)<-.04,'it draws back first');
-  assert.ok(Math.abs(voyage(500,way))<1e-9);
-  const early=voyage(500+400,way)-voyage(500,way),middle=voyage(500+1400,way)-voyage(500+1000,way);
-  assert.ok(early<middle*.5,'it gathers way slowly');
-  let top=0;for(let e=2500;e<=4000;e+=10)top=Math.max(top,voyage(e,way));
-  assert.ok(top>1.02&&top<1.05,'it runs a little past');
-  assert.ok(Math.abs(voyage(4000,way)-1)<1e-9);assert.equal(voyage(9000,way),1);
-  let last=-1;for(let e=0;e<=900;e+=30){const v=voyage(e,{span:900});assert.ok(v>=last&&v<=1);last=v}   // played through: no drawing back, no running past
-  assert.equal(voyage(900,{span:900}),1);
 });
