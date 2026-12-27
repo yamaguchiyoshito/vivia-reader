@@ -191,10 +191,36 @@ export function arrivals(model,sky){
 // has the thickness of its history and a star keeps its depth whatever day is shown. Seen
 // face-on nothing moves; tilting the field shows which neighbours are weeks apart. Past `soft` the
 // field goes on to nearly edge-on (`max`): the disc thins to a band and its thickness is the time.
-export const DEPTH=Object.freeze({initial:55,max:85,soft:60,step:15,thickness:.1,camera:2.4});
+//
+// The disc sags. The pages at the rim are the newer ones, so the rim does hang toward the reader, but by
+// each page's own day alone the bend is too slight to be seen before the field is nearly edge-on, and
+// made larger it tears the linked body into layers. So the sheet itself bends by the age of the pages
+// around each place (`sag`, over a neighbourhood of `reach`), and a page stands off that sheet by how much
+// older or newer it is than its neighbourhood (`thickness`). Both are the day a page was made, and nothing else.
+export const DEPTH=Object.freeze({initial:55,max:85,soft:60,step:15,thickness:.1,sag:.22,reach:.11,camera:2.4});
+// How old each page is on the last day, 1 (the first day) to 0. The pages of one day are in the order
+// in which they were made, so they are spread through their day in that order and no day is a layer.
+export function ages(model){
+  const last=Math.max(1,lastEpoch(model)),born=model.days.map(()=>0),seen=model.days.map(()=>0);
+  for(const star of model.stars)born[star.epoch]++;
+  return Float32Array.from(model.stars,star=>(last-(star.epoch?star.epoch-1+(++seen[star.epoch])/born[star.epoch]:0))/last);
+}
+// Depth by a page's own age alone: what 星座 leans by, where the places are not those of the galaxy.
+export function ownDepths(model){
+  const span=DEPTH.thickness*model.height;
+  return ages(model).map(age=>(age-.5)*span);
+}
 export function depths(model){
-  const last=Math.max(1,lastEpoch(model)),span=DEPTH.thickness*model.height;
-  return Float32Array.from(model.stars,star=>((last-star.epoch)/last-.5)*span);
+  const age=ages(model),at=model.frames[lastEpoch(model)]??[],count=age.length,reach=DEPTH.reach*model.height,span=DEPTH.thickness*model.height,sag=DEPTH.sag*model.height;
+  return Float32Array.from(age,(own,i)=>{
+    let sum=0,weight=0;
+    for(let j=0;j<count;j++){
+      const dx=at[2*j]-at[2*i],dy=at[2*j+1]-at[2*i+1];if(Math.abs(dx)>=reach||Math.abs(dy)>=reach)continue;
+      const near=1-Math.hypot(dx,dy)/reach;if(near>0){sum+=age[j]*near;weight+=near}
+    }
+    const around=weight?sum/weight:own;
+    return (around-.5)*sag+(own-around)*span;
+  });
 }
 // Where a point of the field at a depth stands when the field is tilted about its middle line;
 // perspective grows with the tilt, so the face-on field is exactly the flat one.
@@ -207,7 +233,7 @@ export function placer(degrees,width,height,pivot){
   };
 }
 // All stars at once: places (as positions), the size each is drawn at, and how far back it is (0 to 1).
-export function project(positions,depth,degrees,width,height,out,pivot,span=DEPTH.thickness*height){
+export function project(positions,depth,degrees,width,height,out,pivot,span=(DEPTH.thickness+DEPTH.sag)*height){
   const count=positions.length/2,place=placer(degrees,width,height,pivot),share=Math.min(1,degrees/DEPTH.soft);
   const fresh=!out||out.place.length!==2*count,result=fresh?{place:new Float32Array(2*count),size:new Float32Array(count),far:new Float32Array(count)}:out;
   for(let i=0;i<count;i++){
@@ -321,6 +347,31 @@ export function tween(from,to,progress,out=new Float32Array(to.length)){
   return out;
 }
 
+// Time between two days. The data holds whole days; between them the field is drawn on the way from
+// one day to the next, so that the day does not jump. `at` is a day and a part of the next:
+// the day being drawn is the one on its way in (`epoch`), and `part` is how far in it is (1 on a whole day).
+export const TIME=Object.freeze({appear:.3});
+export function momentAt(model,at){
+  const last=lastEpoch(model),time=Math.max(0,Math.min(last,Number(at)||0)),epoch=Math.ceil(time);
+  return {at:time,epoch,part:epoch?time-(epoch-1):1};
+}
+// Where the stars stand partway into a day: those of the day before are on their way from their
+// place then; those born on the day stand at their place.
+export function placesAt(model,epoch,part,out){
+  const to=model.frames[epoch],from=epoch?model.frames[epoch-1]:to,result=out&&out.length===to.length?out:new Float32Array(to.length);
+  const t=Math.max(0,Math.min(1,part));
+  for(let k=0;k<to.length;k++)result[k]=k<from.length?from[k]+(to[k]-from[k])*t:to[k];
+  return result;
+}
+// How far the `order`-th of the `count` stars (or lines) of a day has appeared partway into it, 0 to 1.
+// They are in the order in which they were made, so they appear in that order; the hour is not kept,
+// so they are spread evenly through the day. On the whole day all of them have appeared.
+export function appeared(order,count,part){
+  if(part>=1)return 1;
+  const begins=count>1?order/count*(1-TIME.appear):0;
+  return Math.max(0,Math.min(1,(part-begins)/TIME.appear));
+}
+
 // View transform helpers: screen = field*scale + offset.
 export function fitView(model,width,height,margin=16){
   const scale=Math.max(.02,Math.min((width-2*margin)/Math.max(model.width,1),(height-2*margin)/Math.max(model.height,1),1.6));
@@ -338,7 +389,7 @@ export function leanView(model,degrees,width,height,margin=16,figure=null){
 }
 // Where the leaning field (or figure) stands, in the units of the field.
 export function leanBounds(model,degrees,figure=null){
-  const place=placer(degrees,model.width,model.height,figure?.centre),half=DEPTH.thickness*(figure?2*figure.radius:model.height)/2;
+  const place=placer(degrees,model.width,model.height,figure?.centre),half=(figure?DEPTH.thickness*2*figure.radius:(DEPTH.thickness+DEPTH.sag)*model.height)/2;
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(let i=0;i<48;i++){
     const turn=i*Math.PI/24,px=figure?figure.centre[0]+figure.radius*Math.cos(turn):model.width/2*(1+Math.cos(turn)),py=figure?figure.centre[1]+figure.radius*Math.sin(turn):model.height/2*(1+Math.sin(turn));

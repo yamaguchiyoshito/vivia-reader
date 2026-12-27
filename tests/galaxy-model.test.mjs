@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,ages,ownDepths,momentAt,placesAt,appeared,TIME,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -182,12 +182,12 @@ test('the stars of a galaxy that joins arrive on that day only, and stay marked 
 });
 
 test('depth is the age of a page: face-on nothing moves, tilted the old stand back and smaller',()=>{
-  const m=model(),depth=depths(m),span=DEPTH.thickness*m.height;
+  const m=model(),depth=ownDepths(m),span=DEPTH.thickness*m.height;
   // Born on the first, second and last day of three.
   assert.deepEqual([...depth].map(z=>Math.round(z*100)/100),[.5,.5,.5,.5,0,-.5].map(v=>v*span));
-  const positions=Float32Array.from(m.frames[2]),flat=project(positions,depth,0,m.width,m.height);
+  const positions=Float32Array.from(m.frames[2]),flat=project(positions,depth,0,m.width,m.height,undefined,undefined,span);
   assert.deepEqual([...flat.place],[...positions]);assert.ok(flat.size.every(v=>v===1));assert.ok(flat.far.every(v=>v===0));
-  const tilted=project(positions,depth,DEPTH.soft,m.width,m.height,flat);
+  const tilted=project(positions,depth,DEPTH.soft,m.width,m.height,flat,undefined,span);
   assert.equal(tilted,flat,'The arrays are reused');
   assert.equal(tilted.far[0],1);assert.equal(tilted.far[5],0);assert.equal(tilted.far[4],.5);
   // Two stars at one place, one old and one new: the old one is drawn higher, the new one lower.
@@ -196,7 +196,7 @@ test('depth is the age of a page: face-on nothing moves, tilted the old stand ba
   assert.deepEqual(placer(0,200,100)(30,40,10),[30,40,1]);
   assert.equal(clampTilt(-5),0);assert.equal(clampTilt(90),DEPTH.max);assert.ok(DEPTH.initial>0&&DEPTH.initial<DEPTH.soft&&DEPTH.soft<DEPTH.max&&DEPTH.max<90);
   // Past the soft limit the far stars are softened no further, and the faint light thins as the disc narrows.
-  assert.equal(project(positions,depth,DEPTH.max,m.width,m.height).far[0],1);
+  assert.equal(project(positions,depth,DEPTH.max,m.width,m.height,undefined,undefined,span).far[0],1);
   assert.equal(crowding(0),1);assert.equal(crowding(DEPTH.soft),1);assert.ok(crowding(DEPTH.max)>0&&crowding(DEPTH.max)<crowding(75)&&crowding(75)<1);
   // Nearly edge-on the old still stand above the new, and the disc is a thin band.
   const edge=placer(DEPTH.max,200,100);assert.ok(edge(100,50,10)[1]<edge(100,50,-10)[1]);assert.ok(Math.abs(edge(100,90,0)[1]-50)<Math.abs(placer(DEPTH.soft,200,100)(100,90,0)[1]-50));
@@ -251,4 +251,32 @@ test('the galaxy opens from inside: wider than the frame, with the whole view on
   // A given point of the field is set in the middle of the frame.
   const aside=openView(m,DEPTH.initial,1296,560,[900,1300]);
   assert.ok(Math.abs(900*aside.scale+aside.x-648)<1e-6&&Math.abs(1300*aside.scale+aside.y-280)<1e-6);
+});
+
+test('the disc sags: the sheet bends by the age of the pages around a place, and no day is a layer',()=>{
+  // An old middle and a new rim: 40 pages of the first day about the centre, 40 of the last day far out.
+  const stars=[],frame=[];
+  for(let i=0;i<80;i++){const turn=i*Math.PI/20,r=i<40?40+i:900;stars.push([id(i+1),'p'+i,i<40?0:1]);frame.push(Math.round(1000+r*Math.cos(turn)),Math.round(1000+r*Math.sin(turn)))}
+  const m=galaxyModel({schemaVersion:1,days:['2026-12-01','2026-12-02'],width:2000,height:2000,stars,lines:[],frames:[frame.slice(0,80),frame]});
+  const age=ages(m);assert.equal(age[0],1);assert.ok(age[40]<1&&age[40]>age[41]&&age[79]===0,'The pages of a day keep the order in which they were made');
+  const depth=depths(m),own=ownDepths(m),sag=DEPTH.sag*m.height;
+  // The middle stands back (old) and the rim hangs toward the reader (new), by more than a page's own age alone gives.
+  assert.ok(depth[0]>0&&depth[60]<0);assert.ok(depth[0]-depth[60]>own[0]-own[60]);assert.ok(Math.abs(depth[0]-.5*sag)<1);
+  // Among old pages a page stands on the sheet of its neighbourhood: neighbours of one age lie at one depth.
+  assert.equal(depth[0],depth[39]);
+  const face=project(Float32Array.from(frame),depth,0,m.width,m.height);assert.deepEqual([...face.place],frame,'Face-on nothing moves');
+});
+
+test('time runs between the days: places on the way, and the stars and lines of a day appearing in order',()=>{
+  const m=model();
+  assert.deepEqual(momentAt(m,2),{at:2,epoch:2,part:1});assert.deepEqual(momentAt(m,0),{at:0,epoch:0,part:1});
+  assert.deepEqual(momentAt(m,1.25),{at:1.25,epoch:2,part:.25});assert.deepEqual(momentAt(m,9),{at:2,epoch:2,part:1});assert.equal(momentAt(m,-1).at,0);
+  // Halfway into the second day the stars of the first are halfway to their places; the one born that day stands at its own.
+  const half=placesAt(m,1,.5);assert.deepEqual([...half],[11,10,40,11,150,80,180,80,20,40]);
+  assert.deepEqual([...placesAt(m,1,1)],m.frames[1]);assert.deepEqual([...placesAt(m,0,.3)],m.frames[0]);
+  assert.equal(placesAt(m,1,.2,half),half,'The array is reused');
+  // The first of a day appears at once, the last toward its end, and on the whole day all have appeared.
+  assert.equal(appeared(0,4,0),0);assert.ok(appeared(0,4,TIME.appear)===1);assert.equal(appeared(3,4,.4),0);assert.ok(appeared(3,4,.9)>0);
+  for(const order of [0,1,2,3])assert.equal(appeared(order,4,1),1);
+  assert.ok(appeared(1,4,.5)>=appeared(2,4,.5));assert.equal(appeared(0,1,TIME.appear/2),.5);
 });
