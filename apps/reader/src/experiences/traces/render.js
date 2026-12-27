@@ -1,4 +1,4 @@
-import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces8';
+import {front,coverOf,freshness,yOf,rowStarts,rowCentre,LAYER} from './model.js?v=traces9';
 // Ink in families of the vivia palette. Within a family the three depths say one thing: whether
 // the word is written more, as much, or less than before. Brightness says how near a write is to
 // where the writing stands now. The family itself means nothing when one is chosen for the whole
@@ -91,17 +91,112 @@ export function drawWriting(context,model,place,count,trend,{view,ratio,appearan
   }
   context.globalAlpha=1;context.setTransform(ratio,0,0,ratio,0,0);
 }
+// While the writing moves (played, or the band dragged) it is put together from rows drawn once.
+// Every row of a pass is kept as one strip, and a frame lays the strips that can be seen, each at
+// the brightness of its age and its cover: a few hundred pieces in place of thousands of marks.
+// A strip holds its marks at min(1, ink x level). Covered rows and old rows are at level 1 and take
+// their brightness whole from the alpha they are laid with. Rows near the front, by day, are
+// brighter than their ink (the gain of the newest pass), so they are kept at the next level of
+// STEP above what they need and laid a little under it; the picture then stays within a few
+// hundredths of the one `drawWriting` makes mark by mark. Rows are redrawn as they age, a few a
+// frame.
+const STRIP=1.3,STEP=1.08,KEEP_BEHIND=LAYER.length,BUDGET_MS=6;
+const levelFor=k=>k<=1?1:Math.pow(STEP,Math.ceil(Math.log(k)/Math.log(STEP)-1e-9));
+export function createStrips(document){
+  let key='',starts=null,startsOf=null;const sheets=new Map();
+  const now=()=>document.defaultView.performance.now();
+  function sheetFor(place,pass){
+    let sheet=sheets.get(pass);
+    if(!sheet){
+      const S=Math.ceil(place.rowH*STRIP),canvas=document.createElement('canvas');
+      // One band more than the rows: the row the front stands in is needed twice in the pass under it.
+      canvas.width=Math.ceil(place.width);canvas.height=S*(place.rows+1);
+      sheet={canvas,context:canvas.getContext('2d'),S,level:new Float32Array(place.rows+1),spare:-1};sheets.set(pass,sheet);
+    }
+    return sheet;
+  }
+  function fill(sheet,band,pass,row,level,model,place,trend,tones,name,font){
+    const {context,S}=sheet,stamp=stampsFor(document,model,trend,tones,name,place.fs,1,font),inv=1/stamp.scale,j=place.jitter;
+    const from=starts[pass*place.rows+row],to=starts[pass*place.rows+row+1],lift=band*S+S/2-rowCentre(place,row,pass);
+    context.setTransform(1,0,0,1,0,0);context.clearRect(0,band*S,sheet.canvas.width,S);
+    context.save();context.beginPath();context.rect(0,band*S,sheet.canvas.width,S);context.clip();
+    for(let i=from;i<to;i++){
+      const w=model.word[i],q=i*6,ink=(.34+.62*Math.pow(place.ink[i],1.2))*weightOf(tones,trend[w]);
+      const size=.92+j[q+5]*.16,turn=(j[q+1]-.5)*.1,cos=Math.cos(turn)*size,sin=Math.sin(turn)*size;
+      const a=.86+j[q+2]*.26,c=(j[q+3]-.5)*.2,d=.92+j[q+4]*.16;
+      context.setTransform(cos*a,sin*a,cos*c-sin*d,sin*c+cos*d,place.x[i],yOf(place,i)+lift);
+      context.globalAlpha=Math.min(1,ink*level);
+      context.drawImage(stamp.sheet,0,stamp.h*w,stamp.w,stamp.h,-stamp.w*inv/2,-stamp.h*inv/2,stamp.w*inv,stamp.h*inv);
+    }
+    context.restore();context.globalAlpha=1;
+    sheet.level[band]=level;if(band===place.rows)sheet.spare=row;
+  }
+  // Lays the writing as it stands after `count` writes; `count` may stand part of the way through
+  // a write, which is then shown as far as it is written. Without `context` it only makes ready
+  // what a frame here would need, within the budget, and says whether all of it is ready.
+  function draw(context,model,place,count,trend,{view,appearance,font,tone='green'}){
+    const look=appearance==='dark'?'dark':'light',base=PALETTE[look],{width,height,fs,rows}=place;
+    const gain=tone==='layers'&&look==='dark'?[1,1.7]:base.gain;
+    if(startsOf!==place){starts=rowStarts(place,model.total);startsOf=place;sheets.clear()}
+    const next=[width,height,fs,look,tone,font,trend.join('')].join('|');
+    if(next!==key){key=next;sheets.clear()}
+    const whole=Math.min(model.total,Math.floor(count)),part=Math.min(model.total,count)-whole,at=front(place,whole),w=at.wrap,f=at.row;
+    const passes=(starts.length-1)/rows,advance=fs*2.06;
+    // Left of `split` the front row is written; a write under way opens from its left edge.
+    let split=whole?at.x+advance/2:0;
+    if(part>0&&whole<model.total&&place.wrap[whole]===w&&place.row[whole]===f)split=place.x[whole]-advance/2+advance*part;
+    split=Math.max(0,Math.min(width,split));
+    const fresh=(pass,row)=>{
+      const k=pass*rows+row,from=starts[k],to=Math.min(starts[k+1],Math.max(from,whole)),u=(count-1-(from+to)/2)/place.capacity;
+      return gain[0]*(.2+.8*Math.pow(1-Math.max(0,Math.min(1,u)),1.6));
+    };
+    // The pieces of this frame, oldest first: [pass, row, cover, x0, x1].
+    const pieces=[];
+    for(let pass=Math.max(0,w-KEEP_BEHIND);pass<=Math.min(w,passes-1);pass++){
+      const behind=w-pass;
+      if(behind<LAYER.length){for(let row=0;row<f;row++)pieces.push([pass,row,behind,0,width]);if(f>=0&&split>0)pieces.push([pass,f,behind,0,split,behind===1])}
+      if(behind>=1){if(f>=0&&split<width)pieces.push([pass,f,behind-1,split,width]);for(let row=f+1;row<rows;row++)pieces.push([pass,row,behind-1,0,width])}
+    }
+    for(const pass of [...sheets.keys()])if(pass<w-KEEP_BEHIND-1||pass>w+1)sheets.delete(pass);
+    const until=now()+BUDGET_MS;let ready=true;
+    if(context){
+      context.setTransform(1,0,0,1,0,0);context.globalAlpha=1;context.fillStyle=base.ground;context.fillRect(0,0,context.canvas.width,context.canvas.height);
+      context.setTransform(view.zoom,0,0,view.zoom,view.x,view.y);
+    }
+    for(const [pass,row,cover,x0,x1,under] of pieces){
+      if(starts[pass*rows+row]===starts[pass*rows+row+1])continue;
+      const sheet=sheetFor(place,pass),k=cover?LAYER[cover]*gain[1]:fresh(pass,row),want=cover?1:levelFor(k);
+      // The row the front stands in, in the pass under it, is covered on the left and not on the right.
+      let band=row;
+      if(under&&levelFor(fresh(pass,row))!==1){band=rows;if(sheet.spare!==row)sheet.level[rows]=0}
+      const have=sheet.level[band];
+      if(have!==want){
+        // What is seen plainly is made at once; the faint passes and the small steps of level wait their turn.
+        const must=have===0&&cover<2;
+        if(must||now()<until){const name=seriesOf(tone,pass,look);fill(sheet,band,pass,row,want,model,place,trend,{...base,...SERIES[name][look]},name,font)}
+        else{ready=false;if(have===0)continue}
+      }
+      if(!context||x1-x0<.5)continue;
+      context.globalAlpha=Math.max(0,Math.min(1,k/sheet.level[band]));
+      context.drawImage(sheet.canvas,x0,band*sheet.S,x1-x0,sheet.S,x0,rowCentre(place,row,pass)-sheet.S/2,x1-x0,sheet.S);
+    }
+    if(context){context.globalAlpha=1;context.setTransform(1,0,0,1,0,0)}
+    return ready;
+  }
+  return {draw,warm:(model,place,count,trend,options)=>draw(null,model,place,count,trend,options),clear(){sheets.clear();key=''}};
+}
 // Time as one band of ink: each day as dark as the writing done on it; the days after the one
 // shown stay faint.
-export function drawBand(context,model,day,width,height,ratio,appearance){
+export function drawBand(context,model,pos,width,height,ratio,appearance){
   const tones=PALETTE[appearance==='dark'?'dark':'light'];
   context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,width,height);
   const per=model.ends.map((end,d)=>end-(d?model.ends[d-1]:0)),most=Math.max(1,...per),step=width/model.days;
   for(let d=0;d<model.days;d++){
-    const strength=Math.pow(per[d]/most,.6);
-    context.fillStyle='rgba('+tones.rise+','+(d<=day?.08+.8*strength:.04+.14*strength).toFixed(3)+')';
-    context.fillRect(d*step,height/2-3,step+.5,6);
+    // The day the writing stands in is dark as far as it has been written.
+    const strength=Math.pow(per[d]/most,.6),done=Math.max(0,Math.min(1,pos-d));
+    if(done>0){context.fillStyle='rgba('+tones.rise+','+(.08+.8*strength).toFixed(3)+')';context.fillRect(d*step,height/2-3,step*done+(done===1?.5:0),6)}
+    if(done<1){context.fillStyle='rgba('+tones.rise+','+(.04+.14*strength).toFixed(3)+')';context.fillRect((d+done)*step,height/2-3,step*(1-done)+.5,6)}
   }
   context.fillStyle='rgb('+tones.rise+')';
-  context.fillRect(Math.min(width-1.5,(day+1)*step-1.5),0,1.5,height);
+  context.fillRect(Math.max(0,Math.min(width-1.5,pos*step-1.5)),0,1.5,height);
 }

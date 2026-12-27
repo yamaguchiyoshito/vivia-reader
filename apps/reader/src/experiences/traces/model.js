@@ -114,6 +114,27 @@ export function layout(model,width,height,fs=moduleFor(width)){
   const passes=n?wrap[n-1]+(row[n-1]+1)/rows:0;
   return {width,height,fs,rowH,rows,x,row,wrap,ink,jitter,capacity:n&&passes?n/passes:1};
 }
+// Time as a position between days: `pos` 1 is the end of the first day, `model.days` the end of
+// the last. Between two whole days the writing stands part of the way through the later one.
+export function countAt(model,pos){
+  const p=Math.max(0,Math.min(model.days,pos)),d=Math.min(model.days-1,Math.floor(p)),before=d?model.ends[d-1]:0;
+  return before+(p-d)*((model.ends[d]??before)-before);
+}
+export function posOf(model,count){
+  const n=Math.max(0,Math.min(model.total,count));let d=0;
+  while(d<model.days-1&&model.ends[d]<n)d++;
+  const before=d?model.ends[d-1]:0,span=model.ends[d]-before;
+  return d+(span>0?(n-before)/span:1);
+}
+// The first write of every row of every pass, with the total at the end, so that a row can be
+// handled as one piece.
+export function rowStarts(place,total){
+  const last=total?place.wrap[total-1]:0,table=new Int32Array((last+1)*place.rows+1).fill(-1);
+  for(let i=0;i<total;i++){const k=place.wrap[i]*place.rows+place.row[i];if(table[k]<0)table[k]=i}
+  table[table.length-1]=total;
+  for(let k=table.length-2;k>=0;k--)if(table[k]<0)table[k]=table[k+1];
+  return table;
+}
 // The front: where the writing stands when `count` writes have been made.
 export function front(place,count){
   if(!count)return {wrap:0,row:-1,x:0,passes:0};
@@ -129,6 +150,7 @@ export function coverOf(place,at,i){
 }
 export const LAYER=[1,.2,.09,.05];
 export const freshness=(place,count,i)=>.2+.8*Math.pow(1-Math.min(1,(count-1-i)/place.capacity),1.6);
+export const rowCentre=(place,row,pass)=>place.rowH*(row+.6)+(pass%3)*place.rowH*.3;
 export const yOf=(place,i)=>place.rowH*(place.row[i]+.6)+(place.wrap[i]%3)*place.rowH*.3
   +Math.sin(place.x[i]/80+place.row[i]*1.3+place.wrap[i])*place.fs*.1+(place.jitter[i*6]-.5)*place.fs*.12;
 // The newest uncovered write under a point of the surface, or -1.

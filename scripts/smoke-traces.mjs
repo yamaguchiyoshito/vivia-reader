@@ -34,10 +34,31 @@ try{
   assert.ok(inked>60,'surface has writing');
   if(screenshots){mkdirSync(screenshots,{recursive:true});await page.screenshot({path:resolve(screenshots,'traces-'+width+'.png'),fullPage:true})}
   // An earlier day writes less and covers the surface fewer times; coming back restores it.
-  const time=ui.locator('.traces-band input'),last=Number(await time.getAttribute('max'));assert.ok(last>=1);
+  const time=ui.locator('.traces-band input'),last=Number(await time.getAttribute('max')),sub=last/Number(await time.getAttribute('data-days'));assert.ok(last>=1);assert.equal(sub,200);assert.equal(Number(await time.inputValue()),last);
   await time.focus();await page.keyboard.press('Home');await page.waitForFunction(n=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes!==String(n),expected);
   const early=Number(await canvas.getAttribute('data-writes'));assert.ok(early>0&&early<expected);
-  await page.keyboard.press('End');await ready(expected);
+  assert.equal(Number(await time.inputValue()),sub,'Home is the end of the first day');
+  await page.keyboard.press('ArrowRight');await page.waitForFunction(n=>Number(document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes)>n,early);
+  assert.equal(Number(await time.inputValue()),sub*2,'a key goes by a whole day');
+  // Between two days the writing stands part of the way through the later one: laid while it moves, drawn sharp at rest.
+  // With reduced motion a drag goes by whole days.
+  await page.evaluate(sub=>{const t=document.querySelector('#traces > div').shadowRoot.querySelector('.traces-band input');t.value=String(Math.round(sub*2.3));t.dispatchEvent(new Event('input',{bubbles:true}))},sub);
+  assert.equal(Number(await time.inputValue()),sub*2);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const between=await page.evaluate(async sub=>{
+    const root=document.querySelector('#traces > div').shadowRoot,c=root.querySelector('.traces-stage canvas'),t=root.querySelector('.traces-band input');
+    const whole=Number(c.dataset.writes);t.value=String(Math.round(sub*2.5));t.dispatchEvent(new Event('input',{bubbles:true}));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const moving={writes:Number(c.dataset.writes),laid:c.dataset.laid};
+    t.value=String(sub*3);t.dispatchEvent(new Event('input',{bubbles:true}));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    return {whole,moving,next:Number(c.dataset.writes)};
+  },sub);
+  assert.ok(between.moving.writes>between.whole&&between.moving.writes<between.next,'half a day is between the two days: '+JSON.stringify(between));
+  assert.equal(between.moving.laid,'true');
+  await page.waitForFunction(()=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.laid==='false');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await time.focus();await page.keyboard.press('End');await ready(expected);
   // The colour family is changed by one icon and comes round again; 重ね is where it starts.
   const tone=()=>canvas.getAttribute('data-tone'),toneButton=ui.locator('button[data-tone]');
   assert.equal(await tone(),'layers');
