@@ -123,6 +123,11 @@
     "apps/reader/src/experiences/platform/shader.js": "platform-shader.js",
     "apps/reader/src/experiences/corner/index.js": "corner.js",
     "apps/reader/src/experiences/corner/model.js": "corner-model.js",
+    "apps/reader/src/data/seams.js": "seam-history.js",
+    "apps/reader/src/experiences/seams/index.js": "seams.js",
+    "apps/reader/src/experiences/seams/model.js": "seams-model.js",
+    "apps/reader/src/experiences/seams/render.js": "seams-render.js",
+    "apps/reader/src/experiences/seams/style.js": "seams-style.js",
     "apps/reader/src/experiences/traces/index.js": "traces.js",
     "apps/reader/src/experiences/traces/model.js": "traces-model.js",
     "apps/reader/src/experiences/traces/render.js": "traces-render.js",
@@ -132,7 +137,7 @@
     {
       "source": "assets",
       "target": "assets",
-      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp)$"
+      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|seams/harbor\\.webp|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp)$"
     },
     {
       "source": "data",
@@ -940,8 +945,8 @@
         "publishedSpecifier": "./passages.js"
       },
       {
-        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-traces1",
-        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-traces1"
+        "sourceSpecifier": "./experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams1-traces1",
+        "publishedSpecifier": "./experience-registry.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams1-traces1"
       },
       {
         "sourceSpecifier": "../data/resources.js?v=r04c3",
@@ -950,6 +955,10 @@
       {
         "sourceSpecifier": "./lifecycle.js?v=r04d2a",
         "publishedSpecifier": "./experience-lifecycle.js?v=r04d2a"
+      },
+      {
+        "sourceSpecifier": "../data/seams.js?v=seams1",
+        "publishedSpecifier": "./seam-history.js?v=seams1"
       }
     ],
     "apps/reader/src/runtime/world/surface.js": [
@@ -1148,6 +1157,10 @@
         "publishedSpecifier": "./corner.js?v=corner1-full1-name1"
       },
       {
+        "sourceSpecifier": "../experiences/seams/index.js?v=seams1",
+        "publishedSpecifier": "./seams.js?v=seams1"
+      },
+      {
         "sourceSpecifier": "../experiences/traces/index.js?v=traces1",
         "publishedSpecifier": "./traces.js?v=traces1"
       }
@@ -1290,6 +1303,34 @@
       {
         "sourceSpecifier": "./shader.js?v=platform1",
         "publishedSpecifier": "./platform-shader.js?v=platform1"
+      }
+    ],
+    "apps/reader/src/experiences/seams/index.js": [
+      {
+        "sourceSpecifier": "../../data/seams.js?v=seams1",
+        "publishedSpecifier": "./seam-history.js?v=seams1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=seams1",
+        "publishedSpecifier": "./seams-model.js?v=seams1"
+      },
+      {
+        "sourceSpecifier": "./render.js?v=seams1",
+        "publishedSpecifier": "./seams-render.js?v=seams1"
+      },
+      {
+        "sourceSpecifier": "./style.js?v=seams1",
+        "publishedSpecifier": "./seams-style.js?v=seams1"
+      }
+    ],
+    "apps/reader/src/experiences/seams/model.js": [
+      {
+        "sourceSpecifier": "../zukan/model.js?v=zukan2",
+        "publishedSpecifier": "./zukan-model.js?v=zukan2"
       }
     ],
     "apps/reader/src/experiences/traces/index.js": [

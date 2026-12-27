@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {EXPERIENCES,resolveRoute,createModelMemo,mountExperience,ExperienceModuleError,retryFor} from '../apps/reader/src/app/experiences.js';
 import {renderExperienceMarkup} from '../tools/build/sync-experience-markup.mjs';
 
-const expected=['strata','rain','branches','traces','ripple','dive','shoreline','sky','galaxy','fog','rail','map','zukan','shoka','trail','islands','garden','town','corner','section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform','shidoku','discovery','observe'];
+const expected=['strata','rain','branches','traces','ripple','dive','shoreline','sky','galaxy','fog','rail','map','zukan','shoka','trail','islands','garden','town','corner','section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform','shidoku','seams','discovery','observe'];
 const get=id=>EXPERIENCES.find(e=>e.id===id);
 test('registry owns exact public routes, labels, aliases, retry policy and generated static markup',()=>{
   assert.deepEqual(EXPERIENCES.map(e=>e.id),expected);
@@ -36,6 +36,7 @@ test('registry plans share the intended data dependencies',()=>{
   assert.deepEqual([...get('towers').data.sources],['named-words','shelf']);assert.equal(get('towers').environment,'night');assert.equal(get('towers').label,'言塔');
   assert.deepEqual([...get('section').data.sources],['landscape','shelf','railway','strata']);assert.equal(get('section').environment,'day');assert.equal(get('section').label,'断面');
   assert.deepEqual([...get('airships').data.sources],['ship-plates','shelf','railway']);assert.equal(get('airships').environment,'day');assert.equal(get('airships').label,'空船');
+  assert.deepEqual([...get('seams').data.sources],['shelf','connections','figures']);assert.equal(get('seams').environment,'day');assert.equal(get('seams').label,'継目');
   assert.deepEqual([...get('cities').data.sources],['railway','shelf']);assert.equal(get('cities').environment,'day');assert.equal(get('cities').label,'群街');
   assert.deepEqual([...get('sprawl').data.sources],['unnamed-words','shelf']);assert.equal(get('sprawl').environment,'day');assert.equal(get('sprawl').label,'増殖');
   assert.deepEqual([...get('weight').data.sources],['railway','shelf','figures']);assert.equal(get('weight').environment,'day');assert.equal(get('weight').label,'重力');
@@ -90,11 +91,11 @@ test('module errors require a fresh document while data failures retain existing
 
 test('day and night change inside a pack, with the tools shared and independent appearance',async()=>{
   const {experiencesFor,environmentFor,appearanceFor,switchDestination}=await import('../apps/reader/src/app/experiences.js');
-  assert.deepEqual(experiencesFor('day','nature').map(e=>e.id),['strata','rain','branches','traces','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('day','nature').map(e=>e.id),['strata','rain','branches','traces','shidoku','seams','discovery','observe']);
   assert.deepEqual(experiencesFor('night','nature').map(e=>e.id),['rain','traces','ripple','dive','shoreline','sky','galaxy','fog','shidoku']);
-  assert.deepEqual(experiencesFor('day','city').map(e=>e.id),['rail','map','zukan','shoka','trail','islands','garden','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('day','city').map(e=>e.id),['rail','map','zukan','shoka','trail','islands','garden','shidoku','seams','discovery','observe']);
   assert.deepEqual(experiencesFor('night','city').map(e=>e.id),['garden','town','corner','shidoku']);
-  assert.deepEqual(experiencesFor('day','otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','shidoku','discovery','observe']);
+  assert.deepEqual(experiencesFor('day','otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','shidoku','seams','discovery','observe']);
   assert.deepEqual(experiencesFor('night','otherworld').map(e=>e.id),['towers','wandering','platform','shidoku']);
   // An unknown pack reads as the first one.
   assert.deepEqual(experiencesFor('day','nowhere'),experiencesFor('day','nature'));
@@ -130,7 +131,7 @@ test('packs partition the screens, each with a face by day and by night',async()
   assert.deepEqual(packScreens('nature').map(e=>e.id),['strata','rain','branches','traces','ripple','dive','shoreline','sky','galaxy','fog']);
   assert.deepEqual(packScreens('city').map(e=>e.id),['rail','map','zukan','shoka','trail','islands','garden','town','corner']);
   assert.deepEqual(packScreens('otherworld').map(e=>e.id),['section','cities','airships','weight','wall','sprawl','offing','towers','wandering','platform']);
-  assert.deepEqual(packScreens(TOOL_PACK).map(e=>e.id),['shidoku','discovery','observe']);
+  assert.deepEqual(packScreens(TOOL_PACK).map(e=>e.id),['shidoku','seams','discovery','observe']);
   assert.equal(PACKS.reduce((n,p)=>n+packScreens(p.id).length,0)+packScreens(TOOL_PACK).length,EXPERIENCES.length);
   assert.deepEqual(packCounts('nature'),{day:4,night:8});assert.deepEqual(packCounts('city'),{day:7,night:3});assert.deepEqual(packCounts('otherworld'),{day:7,night:3});
   for(const p of PACKS){

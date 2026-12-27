@@ -148,6 +148,12 @@ const cities=plan(citySources,async(ctx,signal)=>{
     ctx.snapshot('shelf',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
   return {railway,shelf};
 });
+// 継目: only the shelf is required. A missing link index must not imply an absent link.
+const seams=plan(['shelf','connections','figures'],async(ctx,signal)=>{
+  const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
+  const [shelf,connections,figures]=await Promise.all([ctx.snapshot('shelf',signal),optional('connections'),optional('figures')]);
+  return {shelf,connections,figures};
+});
 // 壁 (#wall): every page as a slab whose area is its length. The lengths are a stored list; the
 // last edit and the pictures are the ones 堆層 and 図鑑 already read.
 const wall=plan(['shelf','volumes','strata','figures','catalog'],async(ctx,signal)=>{
@@ -245,6 +251,8 @@ export const EXPERIENCES=freeze([
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
   }),
+  experience('seams','継目','day','tool',()=>import('../experiences/seams/index.js?v=seams1'),seams,
+    (m,panel,data,ctx)=>m.mountSeams(panel,data,ctx)),
   experience('discovery','発見','day','tool',()=>import('../experiences/discovery/index.js?v=discovery4-full1'),relations,mountScene),
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))

@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSeamHistory, SEAM_LIMIT} from '../apps/reader/src/data/seams.js';
+import {seamModel, stripLayout} from '../apps/reader/src/experiences/seams/model.js';
+import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
+
+const shelf = [
+  {id:'6b0bb0d3c12e51d0d44f5f1a', title:'夢の断片記憶', excerpt:'新しい本文。'},
+  {id:'b', title:'Ｂ面', excerpt:'ある日の一節。'},
+  {id:'c', title:'C', excerpt:'窓から見る。'},
+  {id:'d', title:'D', excerpt:'海の向こう。'},
+  {id:'e', title:'E', excerpt:'水曜日。'},
+  {id:'f', title:'空のページ', excerpt:''}
+];
+const ids = pages => pages.map(p => p.id);
+
+test('the trail keeps each opened wording, updates only the last consecutive visit, and is document-local', () => {
+  const h = createSeamHistory();
+  h.append('b', '一行目\n二行目');
+  const before = h.snapshot();
+  h.append('b', '一行目\n二行目');
+  assert.equal(h.revision, 1);
+  h.append('b', '次の一節');
+  h.append('c');
+  h.append('b', '再訪');
+  assert.deepEqual(ids(h.snapshot()), ['b','c','b']);
+  assert.equal(before[0].text, '一行目\n二行目');
+  assert.deepEqual(seamModel({shelf}).personal(h.snapshot()).map(p => p.text), ['次の一節','窓から見る。','再訪']);
+  assert.deepEqual(createSeamHistory().snapshot(), []);
+  h.undo();
+  assert.deepEqual(ids(h.snapshot()), ['b','c']);
+  h.clear();
+  assert.deepEqual(h.snapshot(), []);
+});
+
+test('only the last twelve entries remain, and unavailable pages do not become fabricated excerpts', () => {
+  const h = createSeamHistory();
+  for (let i = 0; i < 13; i++) h.append(String(i));
+  assert.equal(SEAM_LIMIT, 12);
+  assert.equal(h.snapshot().length, SEAM_LIMIT);
+  assert.equal(h.snapshot()[0].id, '1');
+  h.append('f');
+  const current = seamModel({shelf}).personal(h.snapshot());
+  assert.deepEqual(ids(current), ['f']);
+  assert.equal(current[0].line, '空のページ');
+  assert.equal(current[0].text, '');
+});
+
+test('the same sample papers acquire different neighbours without quoting a removed phrase', () => {
+  const {a, b, search} = seamModel({shelf});
+  assert.equal(a.length, 5);
+  assert.deepEqual(ids(b), [a[3].id,a[0].id,a[2].id,a[4].id,a[1].id]);
+  for (const page of a) assert.ok(b.includes(page));
+  assert.equal(a[0].line, '新しい本文。');
+  assert.deepEqual(ids(search(' b面 ')), ['b']);
+  assert.deepEqual(ids(search('向こう')), ['d']);
+  assert.deepEqual(ids(search('存在しない')), []);
+});
+
+test('direct links in either direction count even without a citation, while missing data is unknown', () => {
+  const m = seamModel({shelf, connections:{edges:{c:{b:null}}}, figures:{images:{
+    b:'https://example.com/image.png', c:'https://scrapbox.io/files/photo.png'
+  }}});
+  assert.equal(m.direct('b','c'), true);
+  assert.equal(m.direct('c','b'), true);
+  assert.equal(m.direct('b','d'), false);
+  assert.equal(seamModel({shelf}).direct('b','c'), null);
+  assert.equal(m.a[1].image, null);
+  assert.equal(m.a[2].image, 'https://scrapbox.io/files/photo.png?type=thumbnail');
+});
+
+test('a pair fits on a narrow screen and all papers stay inside the scrollable strip', () => {
+  for (const width of [264, 343, 540, 1200]) {
+    for (let count = 0; count <= SEAM_LIMIT; count++) {
+      const {u, w, offset} = stripLayout(width, 360, count);
+      assert.ok(u * 2 <= width && w >= width && offset >= 0);
+      assert.ok(offset + count * u <= w + 1e-6);
+    }
+  }
+});
+
+test('the shelf suffices without optional indices, but aborted or missing shelf loads do not mount', async () => {
+  const plan = EXPERIENCES.find(e => e.id === 'seams').data;
+  const offline = new Error('offline');
+  const ctx = {async snapshot(name) { if (name === 'shelf') return shelf; throw offline; }};
+  assert.deepEqual(await plan.load(ctx), {shelf, connections:null, figures:null});
+  await assert.rejects(plan.load(ctx, AbortSignal.abort()), offline);
+  await assert.rejects(plan.load({async snapshot() { throw offline; }}), offline);
+});
