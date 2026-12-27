@@ -91,7 +91,8 @@ try{
    assert.match(await page.locator('#wandering .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
    await page.locator('#wandering .world-dialog').getByRole('button',{name:'戻る',exact:true}).click();
    await collapse('wandering',width===390);assert.equal(await place(),initial);
-   await page.locator('#link-shoreline').click();
+   // 散策 and 波際 are in different packs now: each is reached by its address, as a link would.
+   await page.evaluate(()=>{location.hash='shoreline'});
    const shore=page.locator('#shoreline .world-stage');
    await shore.waitFor({state:'visible',timeout:12000});
    await shore.getByRole('button',{name:'言葉を表示'}).click();
@@ -123,7 +124,7 @@ try{
    await page.locator('#shoreline .world-dialog[open] h2').waitFor({state:'visible'});
    assert.match(await page.locator('#shoreline .world-dialog a').getAttribute('href'),/^https:\/\/scrapbox\.io\/vivia\//);
    await page.locator('#shoreline .world-dialog').getByRole('button',{name:'海へ戻す'}).click();
-   await page.locator('#link-wandering').click();
+   await page.evaluate(()=>{location.hash='wandering'});
    assert.equal(await place(),initial);
    assert.equal(await page.locator('nav.tabs a').count(),EXPERIENCES.length);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
