@@ -1,6 +1,6 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,openView,constellationDepths,ownDepths,timeShape,momentAt,placesAt,appeared} from './model.js?v=galaxy11';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,openView,constellationDepths,ownDepths,timeShape,momentAt,placesAt,appeared,ORBIT,orbits,orbitAt,reachAt,flattening} from './model.js?v=galaxy12';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
@@ -12,11 +12,14 @@ export const GALAXY_MOTION=Object.freeze({leanMs:320,tweenMs:700,stepMs:1100,gli
 const NAMED_GALAXIES=8,NAMED_MIN_STARS=6,LISTED=8,TITLE_LENGTH=22;
 // Half-lengths (px) and strengths of the arc under a star in 星座, laid over each other so its ends fade.
 const SEIZA_ARC=[[46,.05],[26,.08],[12,.11]];
+// Where a star stands in 星座 it keeps a short arc; behind it lies the way it came in the last days, three
+// strokes over each other (width, share of the strength) so that it is a band of light and not a drawn line.
+const SEIZA_STAND=[10,.1],SEIZA_WAY=[[5,.22],[2.2,.4],[.9,.8]],SEIZA_WAY_LIGHT=.2;
 // The controls lie on the field, which is the night material whatever the page's appearance.
 const GLASS='rgba(16,28,22,.72)',EDGE='rgba(185,200,174,.28)',LIFT='rgba(38,61,48,.9)';
 // What each mark says, in a few words: shown from its icon in full screen, where the caption is outside.
 const GALAXY_LEGEND=[['光','ページ。線の多いページほど明るい'],['線','ページ間のリンク'],['闇','まだ結ばれていないページ'],['光条','その日いちばん明るい五つ'],['奥行き','奥ほど古く、手前ほど新しいページ。深く傾けると横からの姿になり、上ほど古い'],['近さ','リンクの引き合いで決まる配置。距離の尺度ではない'],['光の帯','時間。明るい日ほど多くのページが生まれ、小さな光は銀河が合流した日']];
-const SEIZA_LEGEND=[['中心','観測点。ここが光源'],['明るさ','観測点からリンクが近い星ほど明るい'],['弧','観測点からのリンクの数。星の立つところにだけ描く'],['奥行き','傾けると、奥ほど古く、手前ほど新しいページ。同じ弧の星でも書いた時期が違えば離れる'],['明るい線','観測点からの最短の道。近い道ほど太い'],['金の輪','リンクはなく、題名が似た星'],['光の帯','時間。明るい日ほど多くのページが生まれ、小さな光は銀河が合流した日']];
+const SEIZA_LEGEND=[['中心','観測点。ここが光源'],['明るさ','観測点からリンクが近い星ほど明るい'],['弧','観測点からのリンクの数。星の立つところと、この'+ORBIT.trail+'日に星が観測点のまわりを通ってきた道に描く'],['平たい光','書いた日より後に手が入ったページ。日がたってから手が入ったページほど平たい'],['奥行き','傾けると、奥ほど古く、手前ほど新しいページ。同じ弧の星でも書いた時期が違えば離れる'],['明るい線','観測点からの最短の道。近い道ほど太い'],['金の輪','リンクはなく、題名が似た星'],['光の帯','時間。明るい日ほど多くのページが生まれ、小さな光は銀河が合流した日']];
 const ICON={info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',
   fit:'<circle cx="12" cy="12" r="5.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
   play:'<path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',pause:'<path d="M8 5v14M16 5v14"/>'};
@@ -240,11 +243,13 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   const viewBar=el('div','galaxy-view'),viewText=el('p');viewText.setAttribute('aria-live','polite');viewBar.hidden=true;
   viewBar.append(viewText,button('銀河に戻る',()=>observe(-1)));
   map.append(viewBar,stage);workspace.append(map,detail);
-  const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、観測点からの距離がリンクの数で、遠いほど間隔が詰まります。星の立つところに淡い弧があり、星を選ぶとその星の弧が光って、リンクの数が出ます。観測点が光源で、リンクが近い星ほど明るくなります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。星座も銀河と同じに傾けられます。奥行きはページの古さで、正面では隣に並ぶ星が、傾けると書いた時期の違いだけ離れ、正面に戻すと形がそろいます。';
+  const SEIZA_KEY='星座は、一つの星に立って見た同じ星々です。方向は銀河でその星が見える向き、観測点からの距離がリンクの数で、遠いほど間隔が詰まります。星の立つところに淡い弧があり、星を選ぶとその星の弧が光って、リンクの数が出ます。時間を動かすと、星は観測点のまわりを弧に沿って回り、リンクが増えて道が短くなった日に内側の弧へ移ります。弧の尾は、この'+ORBIT.trail+'日に星が通ってきた道です。回るのは、リンクの引き合いで銀河での位置が変わるからで、配置の計算の結果です。書いた日より後に手が入ったページは、光が弧に沿って平たくなり、日がたってから手が入ったページほど平たくなります。観測点が光源で、リンクが近い星ほど明るくなります。明るい線は観測点からの最短の道で、近い道ほど太く、金の輪はリンクのない、題名が似た星です。観測点を変えると、星もリンクも同じまま形が変わります。星座も銀河と同じに傾けられます。奥行きはページの古さで、正面では隣に並ぶ星が、傾けると書いた時期の違いだけ離れ、正面に戻すと形がそろいます。';
   const GALAXY_KEY='光はページ、線はページ間のリンク。線の多いページほど明るく、その日いちばん明るい五つに光条が付きます。淡い光の輪をまとう光条は、ほかの銀河と一緒に合流してきたページです。暗い部分は、まだ結ばれていないページです。リンクで結ばれたページの集まりを銀河と呼び、線が最も多いページの名で呼びます。位置はリンクの引き合いから決まり、日ごとに前日の位置から動きます。銀河が合流した日は、入ってきた星が前日の位置から光の筋を引きます。奥行きはページの古さで、奥ほど古く、手前ほど新しいページです。深く傾けると銀河を横から見た姿になり、厚みが時間で、上ほど古いページです。右下の楕円を上下にドラッグするか、Shiftを押しながらの上下ドラッグで傾きを変えられます。下の光の帯は時間です。ページが多く生まれた日ほど明るく、銀河が合流した日に小さな光が灯ります。線は、そのリンクを含む行が書かれた日に現れます。削除されたページとリンクは過去にも現れません。';
   const key=el('p','galaxy-key',GALAXY_KEY);
 
   let epoch=lastEpoch(model),sky=skyAt(model,epoch),selected=-1,observer=-1,seen=null;
+  // 星座 in time: the figure of every day for the observer, and where each star stands at the time drawn (angle, distance, how far it has appeared).
+  let orbit=null,turnNow=new Float32Array(0),farNow=new Float32Array(0),shownNow=new Float32Array(0);
   // The stream shown on the field: a body of the lineage, and which stars of the day belong to it.
   let sheetFor=-1,sheetOpen=false;
   let stream=-1,marked=null,bright=brightest(sky),arrived=arrivals(model,sky);
@@ -295,6 +300,19 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       if(clock>=lastEpoch(model))stop();else if(!frame)frame=view.requestAnimationFrame(draw);
     }
     if(!moving&&!seen)positions=placesAt(model,epoch,part,positions);
+    if(seen){
+      // Partway into a day the stars of 星座 are on their way round the observer; the title candidates stand where they stand on the day.
+      const count=sky.stars,to=seen.positions;
+      if(turnNow.length!==count){turnNow=new Float32Array(count);farNow=new Float32Array(count);shownNow=new Float32Array(count)}
+      if(!moving&&positions.length!==to.length)positions=new Float32Array(to.length);
+      for(let i=0;i<count;i++){
+        const at=orbitAt(orbit,i,epoch,part);
+        turnNow[i]=at?at[0]:NaN;farNow[i]=at?at[1]:NaN;shownNow[i]=at?at[2]:1;
+        if(moving)continue;
+        positions[2*i]=at?seen.centre[0]+at[1]*Math.cos(at[0]):to[2*i];positions[2*i+1]=at?seen.centre[1]+at[1]*Math.sin(at[0]):to[2*i+1];
+      }
+      seenDepth=constellationDepths(model,ownDepth,{radius:reachAt(model,orbit,epoch,part)},observer);
+    }
     if(moving){
       const progress=(view.performance.now()-started)/GALAXY_MOTION.tweenMs;
       positions=tween(origin,target(),progress,positions.length===target().length?positions:undefined);
@@ -325,22 +343,46 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       // datum and reads as a target. Arcs of neighbours run together, so a layer of stars reads as one sweep.
       // The arc leans with the field and lies at its star's own depth, so it stays under its star; arcs of
       // one ring that were written at different times come apart as the field leans, and close again face-on.
+      const point=(turn,distance,i)=>{const [x,y]=spot(seen.centre[0]+distance*Math.cos(turn),seen.centre[1]+distance*Math.sin(turn),seenDepth[i]);return [x*scale+ox,y*scale+oy]};
       const arc=(i,reach,alpha,lineWidth)=>{
-        const radius=ringRadius(seen.hops[i]),angle=Math.atan2(seen.positions[2*i+1]-seen.centre[1],seen.positions[2*i]-seen.centre[0]),half=Math.min(Math.PI,reach/(radius*scale)),steps=Math.max(2,Math.ceil(half*radius*scale/5));
+        const radius=farNow[i],angle=turnNow[i],half=Math.min(Math.PI,reach/(radius*scale)),steps=Math.max(2,Math.ceil(half*radius*scale/5));
         g.globalAlpha=alpha;g.lineWidth=lineWidth;g.beginPath();
-        for(let k=0;k<=steps;k++){const turn=angle-half+2*half*k/steps,[x,y]=spot(seen.centre[0]+radius*Math.cos(turn),seen.centre[1]+radius*Math.sin(turn),seenDepth[i]);g.lineTo(x*scale+ox,y*scale+oy)}
+        for(let k=0;k<=steps;k++)g.lineTo(...point(angle-half+2*half*k/steps,radius,i));
         g.stroke();
       };
       g.strokeStyle=COLOR.ink;g.lineCap='round';
-      for(let i=0;i<sky.stars;i++)if(seen.hops[i]>0)for(const [reach,alpha] of SEIZA_ARC)arc(i,reach,alpha,1);
+      // 公転: behind each star lies the way it came round the observer in the last days, brightest at the star and
+      // fading into the past; a star that did not move has only the short arc it stands on. While the figure is
+      // being entered (the stars are on their way from the galaxy) the ways wait.
+      // Seen small the ways lie close together and would pile into a haze, so they thin with the scale.
+      const small=Math.min(1,Math.pow(scale/.45,1.3));
+      for(let i=0;i<sky.stars&&!moving;i++){
+        if(!(seen.hops[i]>0)||!(turnNow[i]===turnNow[i]))continue;
+        arc(i,SEIZA_STAND[0],SEIZA_STAND[1]*shownNow[i],1);
+        let turn=turnNow[i],distance=farNow[i],time=clock;
+        for(let day=Math.ceil(clock)-1;day>=0;day--){
+          const before=orbit.angle[day][i];if(!(before===before))break;
+          const far=orbit.radius[day][i],old=clock-(time+day)/2;if(old>=ORBIT.trail)break;
+          const length=Math.hypot((turn-before)*(far+distance)/2,distance-far)*scale;
+          if(length>.6){
+            const steps=Math.max(1,Math.ceil(length/6)),light=SEIZA_WAY_LIGHT*Math.pow(1-old/ORBIT.trail,1.6)*small;g.beginPath();
+            for(let k=0;k<=steps;k++){const f=k/steps;g.lineTo(...point(before+(turn-before)*f,far+(distance-far)*f,i))}
+            for(const [lineWidth,share] of SEIZA_WAY){g.lineWidth=Math.max(.7,lineWidth*small);g.globalAlpha=light*share;g.stroke()}
+          }
+          turn=before;distance=far;time=day;
+        }
+      }
       // The chosen star's distance is a band of light on its own stretch of arc; the number is written beside it.
-      if(selected>=0&&selected<sky.stars&&seen.hops[selected]>0)for(const [lineWidth,alpha] of [[12,.05],[6,.09],[1.5,.34]])arc(selected,96,alpha,lineWidth);
+      if(selected>=0&&selected<sky.stars&&seen.hops[selected]>0&&turnNow[selected]===turnNow[selected])for(const [lineWidth,alpha] of [[12,.05],[6,.09],[1.5,.34]])arc(selected,96,alpha,lineWidth);
       g.lineCap='butt';
       const way=line=>seen.parent[line.a]===line.b||seen.parent[line.b]===line.a;
       // Near ways are drawn heavier than far ones, so the figure reads outwards from the observer.
       const far=line=>Math.max(seen.hops[line.a],seen.hops[line.b])>2;
-      stroke(0,sky.lines,COLOR.muted,.4,1,line=>shown(line)&&!way(line));
-      stroke(0,sky.lines,COLOR.ink,.5,1,line=>shown(line)&&way(line)&&far(line));stroke(0,sky.lines,COLOR.ink,.95,1.7,line=>shown(line)&&way(line)&&!far(line));
+      // A line to a star the links reach only on the day drawn appears with that star.
+      const arriving=line=>shownNow[line.a]<1||shownNow[line.b]<1,settled=line=>shown(line)&&!arriving(line);
+      stroke(0,sky.lines,COLOR.muted,.4,1,line=>settled(line)&&!way(line));
+      stroke(0,sky.lines,COLOR.ink,.5,1,line=>settled(line)&&way(line)&&far(line));stroke(0,sky.lines,COLOR.ink,.95,1.7,line=>settled(line)&&way(line)&&!far(line));
+      if(part<1)stroke(0,sky.lines,COLOR.ink,.5*part,1,line=>shown(line)&&arriving(line)&&way(line));
     }else if(part<1){
       // Partway into a day its lines appear in the order they were made, and those of the day before settle from ink to grey.
       stroke(0,older,COLOR.muted,.24*thin,.8);
@@ -392,9 +434,17 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
       }
       if(seen){
         // The observer is the source of light: a star is brighter the fewer links away it stands.
-        glow(x,y,i===observer?4.6:Math.max(.5,3.4-(seen.hops[i]-1)*.55),size[i]);
-        const r=i===observer?3:Math.max(1,(2.6-seen.hops[i]*.4)*Math.max(.6,near));
-        g.globalAlpha=1;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,i===selected?Math.max(r,3):r,0,6.2832);g.fill();continue;
+        const lum=i===observer?4.6:Math.max(.5,3.4-(seen.hops[i]-1)*.55),fade=shownNow[i],flat=flattening(model.stars[i].turned);
+        const r=i===observer?3:Math.max(1,(2.6-seen.hops[i]*.4)*Math.max(.6,near)),dot=i===selected?Math.max(r,3):r;
+        if(flat>1){
+          // 自転: a page its writer came back to turns on itself, and its light is flattened along its arc
+          // (the observer's, across the screen), as a fast-turning star's is. The same light, in another shape.
+          const wide=Math.sqrt(flat),lies=i===observer?0:Math.atan2(y-Y(observer),x-X(observer))+Math.PI/2;
+          g.save();g.translate(x,y);g.rotate(lies);g.scale(wide,1/wide);glow(0,0,lum,size[i],0,fade);
+          g.globalAlpha=fade;g.fillStyle=COLOR.ink;g.beginPath();g.arc(0,0,dot,0,6.2832);g.fill();g.restore();continue;
+        }
+        glow(x,y,lum,size[i],0,fade);
+        g.globalAlpha=fade;g.fillStyle=COLOR.ink;g.beginPath();g.arc(x,y,dot,0,6.2832);g.fill();continue;
       }
       const degree=linesOf(i),fade=born(i);if(!fade)continue;
       if(!degree){g.globalAlpha=.5*fade;g.fillStyle=COLOR.muted;g.beginPath();g.arc(x,y,i===selected?3:Math.max(.7,1.1*near),0,6.2832);g.fill();continue}
@@ -482,6 +532,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     const facts=describeStar(model,sky,selected);
     if(!facts){detail.replaceChildren(heading,el('small','',dayLabel(sky.day)+'にはまだ現れていません。現れた日は'+dayLabel(model.days[star.epoch])+'です。'));return}
     const parts=[heading,el('small','',(facts.neighbours.length?facts.neighbours.length+'個の星と接続':'どの星とも結ばれていない')+' · 現れた日 '+facts.born)];
+    if(seen&&star.turned)parts.push(el('p','','書いて'+star.turned+'日後に手が入ったページ'));
     if(seen&&selected!==observer)parts.push(el('p','',seen.hops[selected]>0?'観測点「'+model.stars[observer].title+'」からリンク'+seen.hops[selected]+'つ':
       seen.similar.includes(selected)?'観測点とリンクはなく、題名が似ている星':'観測点「'+model.stars[observer].title+'」からはリンクをたどっても届かない星'));
     if(selected!==observer)parts.push(button('この星から見る',()=>{observe(selected);showField()},'galaxy-stand'));
@@ -516,6 +567,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
   // Standing on a star (or, with -1, back outside the galaxy): the same stars take other places.
   function look(){
     seen=observer>=0?constellationFrom(model,sky,observer,model.frames[epoch]):null;seenDepth=seen?constellationDepths(model,ownDepth,seen,observer):null;
+    orbit=seen?orbit?.observer===observer?orbit:orbits(model,observer):null;
     viewBar.hidden=observer<0;
     // In full screen the chosen star's sheet stands below the bar that names the observer.
     wrap.style.setProperty('--over',(viewBar.hidden?0:viewBar.offsetHeight)+'px');key.textContent=observer<0?GALAXY_KEY:SEIZA_KEY;
@@ -528,7 +580,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     if(!moving)positions=Float32Array.from(target());
   }
   function observe(index){
-    // Time between two days is the galaxy's: stepping into or out of 星座 lets the day drawn come in whole, and play goes on in the other measure.
+    // Stepping into or out of 星座 lets the day drawn come in whole, so that the stars cross between the two figures from a whole day.
     const went=playing;playing=false;view.clearTimeout(timer);timer=0;gliding=false;
     if(part<1){clock=epoch;part=1;showTime()}
     observer=index;if(index>=0)selected=index;
@@ -568,8 +620,8 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     if(moment.epoch!==epoch)enter(moment.epoch);
     showTime();drawSoon();
   }
-  const smooth=()=>!seen&&!reduced.matches;
-  // To a whole day: gliding through the days between in the galaxy; in 星座, and where motion is reduced, at once.
+  const smooth=()=>!reduced.matches;
+  // To a whole day: gliding through the days between; where motion is reduced, at once.
   function setEpoch(next,animate){
     const day=clampEpoch(model,next);
     if(animate&&smooth()){
@@ -592,7 +644,7 @@ export function mountGalaxy(panel,model,{signal,sourceURL,lifecycle,galaxyFocus}
     gliding=false;if(clock>=lastEpoch(model))setEpoch(0,false);
     playing=true;showPlay();
     if(smooth()){ticked=view.performance.now();drawSoon();return}
-    // In 星座, and where motion is reduced, the days are stepped.
+    // Where motion is reduced, the days are stepped.
     const step=()=>{if(!playing)return;if(epoch>=lastEpoch(model)){stop();return}setEpoch(epoch+1,true);timer=view.setTimeout(step,GALAXY_MOTION.stepMs)};
     timer=view.setTimeout(step,GALAXY_MOTION.stepMs);
   }

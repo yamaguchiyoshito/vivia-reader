@@ -16,7 +16,8 @@ export function validGalaxyData(data){
 export function galaxyModel(data,books=null,reviewed=new Set(),tidy=(title,excerpt)=>({text:excerpt,quote:false})){
   if(!validGalaxyData(data))throw Error('Invalid galaxy');
   const excerpts=new Map((books??[]).map(book=>[book.id,book.excerpt]));
-  const stars=data.stars.map(([id,title,epoch],index)=>({index,id,title,epoch,key:normalize(title),
+  // turned: days after it was written on which the page was last touched (0: not on a later day, or not known).
+  const stars=data.stars.map(([id,title,epoch,turned],index)=>({index,id,title,epoch,turned:Number.isInteger(turned)&&turned>0?turned:0,key:normalize(title),
     excerpt:tidy(title,excerpts.get(id)??'').text,reviewed:reviewed.has(id)}));
   const lines=data.lines.map(([a,b,epoch,cited])=>({a,b,epoch,cited:cited===1}));
   // Stars and lines are sorted by epoch, so those present at an epoch are a prefix.
@@ -295,14 +296,15 @@ export function spreadAngles(angles,gap){
 }
 // frame: the galaxy positions of the epoch. Returns positions for every star of the epoch; a star
 // that is neither reachable from the observer nor a candidate has no position (NaN).
-export function constellationFrom(model,sky,observer,frame){
+// `candidates` false leaves the title candidates out (they stand outside the figure and take no part in its turning).
+export function constellationFrom(model,sky,observer,frame,candidates=true){
   if(!(observer>=0&&observer<sky.stars))return null;
   const hops=new Int16Array(sky.stars).fill(-1),parent=new Int32Array(sky.stars).fill(-1),rings=[[observer]];
   hops[observer]=0;
   for(let h=0;h<rings.length;h++)for(const star of rings[h])for(const next of sky.near[star])if(hops[next]<0){
     hops[next]=h+1;parent[next]=star;(rings[h+1]??=[]).push(next);
   }
-  const similar=similarStars(model,sky,observer).filter(i=>hops[i]<0);
+  const similar=candidates?similarStars(model,sky,observer).filter(i=>hops[i]<0):[];
   const cx=model.width/2,cy=model.height/2,positions=new Float32Array(sky.stars*2).fill(NaN);
   const bearing=i=>Math.atan2(frame[2*i+1]-frame[2*observer+1],frame[2*i]-frame[2*observer]);
   const place=(members,ring)=>{
@@ -325,6 +327,51 @@ export function constellationDepths(model,depth,constellation,observer){
   const measure=2*constellation.radius/Math.max(model.height,1);
   return Float32Array.from(depth,z=>(z-depth[observer])*measure);
 }
+// 公転 and 自転 (revision 10). Revolution is what a star does about another: as links are made, the
+// place a star has in the galaxy shifts, and with it the bearing it has from the observer, so over the
+// days it goes round the observer on its arc, and comes in to a nearer arc on the day a new link
+// shortens the way. Rotation is what a page does by itself: its writer came back to it on a later day.
+// trail: the days of its way a star keeps behind it. flatten: how much wider than high the light of a
+// page touched `fullDays` after it was written is (1.56 is what the fastest-turning stars measured show).
+export const ORBIT=Object.freeze({trail:7,flatten:.56,fullDays:21});
+// For one observer, the figure of every day: each star's angle about the observer (unwrapped, so that
+// from day to day it goes the short way round) and its distance.
+// A star the links do not reach on a day has no angle that day (NaN).
+export function orbits(model,observer){
+  const count=model.stars.length,angle=[],radius=[];
+  for(let epoch=0;epoch<=lastEpoch(model);epoch++){
+    const sky=skyAt(model,epoch),figure=constellationFrom(model,sky,observer,model.frames[epoch],false);
+    const a=new Float32Array(count).fill(NaN),r=new Float32Array(count).fill(NaN);
+    if(figure)for(let i=0;i<sky.stars;i++){
+      if(figure.hops[i]<0)continue;
+      const x=figure.positions[2*i]-figure.centre[0],y=figure.positions[2*i+1]-figure.centre[1],before=epoch?angle[epoch-1][i]:NaN;
+      let turn=Math.atan2(y,x);
+      if(before===before)turn=before+(((turn-before+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI;
+      a[i]=turn;r[i]=Math.hypot(x,y);
+    }
+    angle.push(a);radius.push(r);
+  }
+  return {observer,angle,radius,reach:[]};
+}
+// Where star i stands partway into a day: [angle, distance, how far it has appeared]. A star the links
+// reached the day before is on its way from its place then; one they reach only on this day stands at
+// its place and appears with the day. null: not in the figure.
+export function orbitAt(orbit,i,epoch,part=1){
+  const to=orbit.angle[epoch]?.[i];if(!(to===to))return null;
+  const from=epoch?orbit.angle[epoch-1][i]:NaN,t=Math.max(0,Math.min(1,part));
+  if(!(from===from))return [to,orbit.radius[epoch][i],t];
+  return [from+(to-from)*t,orbit.radius[epoch-1][i]+(orbit.radius[epoch][i]-orbit.radius[epoch-1][i])*t,1];
+}
+// The measure of the figure partway into a day (its outermost arc, title candidates included, as the
+// figure of a whole day has it), for its depth. A day's measure is found when it is first asked for.
+export function reachAt(model,orbit,epoch,part=1){
+  const of=day=>orbit.reach[day]??=constellationFrom(model,skyAt(model,day),orbit.observer,model.frames[day])?.radius??NaN;
+  const to=of(epoch),from=epoch?of(epoch-1):NaN,t=Math.max(0,Math.min(1,part));
+  return from===from&&to===to?from+(to-from)*t:to;
+}
+// How much wider than high a page's light is: 1 for a page not touched after the day it was written,
+// growing with the logarithm of the days until it was.
+export const flattening=days=>days>0?1+ORBIT.flatten*Math.min(1,Math.log1p(days)/Math.log1p(ORBIT.fullDays)):1;
 export function constellationView(constellation,width,height,margin=40){
   const scale=Math.max(.02,Math.min((width-2*margin)/(2*constellation.radius),(height-2*margin)/(2*constellation.radius),1.6));
   return {scale,x:width/2-constellation.centre[0]*scale,y:height/2-constellation.centre[1]*scale,fit:scale};

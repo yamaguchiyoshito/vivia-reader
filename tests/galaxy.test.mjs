@@ -89,6 +89,7 @@ test('the layout is deterministic and invalid data is refused',()=>{
   assert.equal(broken(copy=>{copy.days[1]=copy.days[0]}),false);
   assert.equal(broken(copy=>{copy.stars[1][0]=copy.stars[0][0]}),false);
   assert.equal(broken(copy=>{copy.frames[0][0]=-1}),false);
+  assert.equal(broken(copy=>{copy.stars[0].length=3}),false);assert.equal(broken(copy=>{copy.stars[0][3]=-1}),false);
   assert.equal(validGalaxy(buildGalaxy([],null)),true);
 });
 
@@ -101,6 +102,10 @@ test('an imported page has an arbitrary identifier: its star is dated by its cre
   assert.deepEqual(lines.map(line=>dayNumber(line.born)-dayNumber(BASE)),[2]);
   assert.deepEqual(buildGalaxy(rail,null,times).days,['2026-12-01','2026-12-02','2026-12-03']);
   // With times, a star without a creation time is refused rather than dated by its identifier.
+  // A page touched on a later day in Japan carries how many days later; touched on its own day, or with no known update, 0.
+  const touched={...times,updated:new Map([[rail[0].id,BASE+3*DAY+60],[rail[2].id,BASE+2*DAY-1]])};
+  assert.deepEqual(galaxyGraph(rail,null,touched).stars.map(star=>star.turned),[3,0,0]);
+  assert.deepEqual(buildGalaxy(rail,null,touched).stars.map(star=>star[3]),[3,0,0]);assert.deepEqual(buildGalaxy(rail,null).stars.map(star=>star[3]),[0,0,0]);
   assert.throws(()=>galaxyGraph(rail,null,{created:new Map([[rail[0].id,BASE]]),updated:new Map()}),/No creation time/);
   assert.throws(()=>galaxyGraph(rail,null,{created:new Map(rail.map(entry=>[entry.id,null])),updated:new Map()}),/No creation time/);
 });
