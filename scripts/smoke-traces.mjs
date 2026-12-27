@@ -41,8 +41,8 @@ try{
   // The colour family is changed by one icon and comes round again; 重ね is where it starts.
   const tone=()=>canvas.getAttribute('data-tone'),toneButton=ui.locator('button[data-tone]');
   assert.equal(await tone(),'layers');
-  const seen=[];for(let k=0;k<5;k++){await toneButton.click();await page.waitForFunction(was=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.tone!==was,seen.at(-1)??'layers');seen.push(await tone())}
-  assert.deepEqual(seen,['green','water','sand','red','layers']);
+  const seen=[];for(let k=0;k<6;k++){await toneButton.click();await page.waitForFunction(was=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.tone!==was,seen.at(-1)??'layers');seen.push(await tone())}
+  assert.deepEqual(seen,['green','water','sand','red','mono','layers']);
   assert.match(await toneButton.getAttribute('aria-label'),/^色味: 重ね/);
   // Playing starts again from the first write and can be halted; the band then takes over.
   await ui.getByRole('button',{name:'再生'}).click();

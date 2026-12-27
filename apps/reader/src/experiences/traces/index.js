@@ -1,9 +1,9 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces5';
-import {drawWriting,drawBand,PALETTE,TONES,SERIES,PASS_ORDER} from './render.js?v=traces5';
+import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces6';
+import {drawWriting,drawBand,PALETTE,TONES,SERIES,PASS_ORDER} from './render.js?v=traces6';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces5';
+import {STYLE} from './style.js?v=traces6';
 
 const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,PLAY_FPS=12,STEP_MS=700;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){

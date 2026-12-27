@@ -76,7 +76,9 @@ test('the stored record book alone gives the writing: its words, its pages and t
 
 test('colour families: one for the whole surface, or the next one with every pass',async()=>{
   const {SERIES,PASS_ORDER,TONES,seriesOf}=await import('../apps/reader/src/experiences/traces/render.js');
-  assert.deepEqual(TONES.map(([id])=>id),['layers','green','water','sand','red']);
+  assert.deepEqual(TONES.map(([id])=>id),['layers','green','water','sand','red','mono']);
+  assert.deepEqual(SERIES.mono.light.rise,[22,22,22]);assert.ok(!PASS_ORDER.includes('mono'));
+  for(const look of ['light','dark'])for(const depth of ['rise','steady','fall']){const [r,g,b]=SERIES.mono[look][depth];assert.ok(r===g&&g===b)}
   assert.ok(TONES.every(([,label])=>label.length<=2));
   assert.deepEqual([0,1,2,3,4].map(pass=>seriesOf('layers',pass)),['green','water','sand','red','green']);
   assert.deepEqual([0,3].map(pass=>seriesOf('water',pass)),['water','water']);
