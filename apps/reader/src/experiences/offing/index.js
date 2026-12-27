@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing7';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing8';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing7';
+import {renderTown} from './render.js?v=offing8';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -123,7 +123,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
   let narrow=false,wide=0,settled=false,built=false,playing=false,playTimer=0,reefs=null,to=null,look=0,lookFrom=0,lookTo=0,sailBegan=0,sailSpan=0,chosen=null,spots=[];
-  let raf=0,previous=0,clock=0,back=null,soft=null,sea=null,dim=null;
+  let raf=0,previous=0,clock=0,back=null,soft=null,sea=null;
   const jobs=[];
   const present=()=>recs.filter(rec=>rec.state);
   const nearest=()=>present().reduce((m,rec)=>!m||rec.state.hours<m.state.hours?rec:m,null);
@@ -315,17 +315,28 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       g.drawImage(row.canvas,x,row.y);if(x+row.wide<W)g.drawImage(row.canvas,x+row.wide,row.y);
     }
   }
-  // What an island leaves on the cloud under it: a soft dimness, wider and fainter the higher
-  // it hangs and the farther it is. It is how the height is read, not a mark.
+  // What an island leaves on the cloud under it. Not a disc: the island's own outline, laid
+  // flat, thrown a little to the side the light goes, and so soft from the height it falls that
+  // only its weight is left, denser under the middle of the rock. The higher and the farther
+  // the island, the wider and fainter. It is how the height is read, not a mark.
+  function shadowOf(rec){
+    const src=rec.scratch;if(!src||!src.width)return null;
+    if(rec.cast&&rec.cast.key===rec.key)return rec.cast.canvas;
+    const c=rec.cast?.canvas??doc.createElement('canvas'),w=20,h=Math.max(6,Math.round(20*src.height/src.width));
+    c.width=w+8;c.height=h+8;const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,4,4,w,h);
+    g.globalCompositeOperation='source-in';g.fillStyle='rgb(118,136,122)';g.fillRect(0,0,c.width,c.height);
+    rec.cast={key:rec.key,canvas:c};return c;
+  }
   function shade(g,W,H){
     if(single)return;
-    if(!dim)dim=puff(doc,'96,118,104',1);
     const hz=H*HORIZON;
     for(const p of spots){
-      const rec=p.rec,at=rec.place;if(!at)continue;
-      const y=hz+(H-hz)*1.18/(1+2.6*at.d)+p.h*.1,w=p.w*1.05,h=Math.max(4,p.w*.16/(1+.6*at.d));
-      if(y>H+h)continue;
-      g.globalAlpha=rec.there*.34*(1-hazeOf(rec.shown));g.drawImage(dim,at.cx-w/2,y-h/2,w,h);
+      const rec=p.rec,at=rec.place,cast=at&&shadowOf(rec);if(!cast)continue;
+      const y=hz+(H-hz)*1.18/(1+2.6*at.d)+p.h*.1,high=clamp((y-at.foot)/Math.max(1,p.h),0,3);
+      const w=p.w*(1.5+.35*high),h=Math.max(6,p.w*(.2+.05*high)/(1+.6*at.d));
+      if(y-h>H)continue;
+      g.globalAlpha=rec.there*.3/(1+.45*high)*(1-hazeOf(rec.shown));g.drawImage(cast,at.cx-w/2+p.w*.07,y-h/2,w,h);
     }
     g.globalAlpha=1;
   }

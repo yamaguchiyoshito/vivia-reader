@@ -65,7 +65,7 @@ const mul=(c,f)=>[c[0]*f,c[1]*f,c[2]*f];
 // vivia greens and cream only: the colours mean nothing, so they come from the system.
 const WALL=['A4B4A3','91A394','84977B','849889','7D967E','718B73','B9C8AE','A4B4A3','91A394','637B63'].map(hex);
 const DEEP=['46614C','354C3D','465A4B','637B63'].map(hex),ROCK=['465A4B','263D30'].map(hex);
-const IRON=hex('354C3D'),GLASS=hex('263D30'),HALL=hex('C3CBB9'),MOSS=hex('637B63');
+const SCREE=hex('849889'),IRON=hex('354C3D'),GLASS=hex('263D30'),HALL=hex('C3CBB9'),MOSS=hex('637B63');
 
 export const GRID=Object.freeze({x:124,y:44});
 // The view: from the front and a little to the right, low over the water.
@@ -163,13 +163,15 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
     quad([x0,y0,z0],[0,y1-y0,0],[0,0,z1-z0],[-1,0,0],wall,null,2,0);
   }
   // The rock, as leaning faces through the corners of the grid.
-  const cell=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?rock[i]:clamp(.5-(dd[i]-1)*11,-1.7,.5)+(n5[i]-.5)*.5};
+  const cell=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?rock[i]:clamp(.5-(dd[i]-1)*26,-1.7,.5)+(n5[i]-.5)*.5};
   const jitter=rng(5),corner=new Float32Array((GX+1)*(GY+1));
   for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++)corner[x*(GY+1)+y]=(cell(x-1,y-1)+cell(x,y-1)+cell(x-1,y)+cell(x,y))/4+(jitter()-.5)*.5;
   for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
     const h00=corner[x*(GY+1)+y],h10=corner[(x+1)*(GY+1)+y],h01=corner[x*(GY+1)+y+1],h11=corner[(x+1)*(GY+1)+y+1];
     if(Math.max(h00,h10,h01,h11)<-1.45)continue;
-    const m=n6[at(x,y)],f=uniform(.9,1.15),c=[0,1,2].map(k=>(ROCK[0][k]*(1-m)+ROCK[1][k]*m)*f+MOSS[k]*.12);
+    // Stone, with moss where it lies in from the lip and the ground is sheltered, in patches of two scales; bare at the lip, where the stone breaks off short. It is kept dark: the open ground takes the whole light, and a pale lawn round a town reads as a toy. No band of one green.
+    const i=at(x,y),m=n6[i],f=uniform(.56,.78),lip=clamp((dd[i]-.72)/.28,0,1),moss=clamp((l2[i]*.7+n2[i]*.5-.42)*2.2,0,1)*(1-lip)*.6;
+    const c=[0,1,2].map(k=>((ROCK[0][k]*(1-m)+ROCK[1][k]*m)*(1-moss)+DEEP[0][k]*1.25*moss)*f+SCREE[k]*.07*lip*f);
     for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
       let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?-1:1);n=n.map(v=>v/len);
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
@@ -192,12 +194,12 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
     let low=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){low+=v;n++}}
     under[x*(GY+1)+y]=n===4?low/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
   }
-  const CRUST=hex('6C7F63');
+  const CRUST=[0,1,2].map(k=>ROCK[0][k]*.6+SCREE[k]*.4);
   for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
     if(!inside[at(x,y)])continue;
     const h00=under[x*(GY+1)+y],h10=under[(x+1)*(GY+1)+y],h01=under[x*(GY+1)+y+1],h11=under[(x+1)*(GY+1)+y+1];
     const mean=-(h00+h10+h01+h11)/4,band=Math.floor(mean/(bed*1.5)+n6[at(x,y)]*1.3)%3,m=band===0?.15:band===1?.55:.9,f=uniform(.78,.98);
-    const crust=clamp(1-mean/(bed*1.6),0,1)*.7;
+    const crust=clamp(1-mean/(bed*1.6),0,1)*.5;
     const c=[0,1,2].map(k=>((ROCK[0][k]*(1-m)+ROCK[1][k]*m)*(1-crust)+CRUST[k]*crust)*f);
     for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
       let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?1:-1);n=n.map(v=>v/len);
