@@ -1,37 +1,58 @@
-import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces4';
-// Ink of one family (vivia). The colour says one thing: whether the word is written more, as
-// much, or less than before. Brightness says how near a write is to where the writing stands now.
+import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces5';
+// Ink in families of the vivia palette. Within a family the three depths say one thing: whether
+// the word is written more, as much, or less than before. Brightness says how near a write is to
+// where the writing stands now. The family itself means nothing when one is chosen for the whole
+// surface; in 重ね it changes with every pass over the surface, so that what covers and what is
+// covered differ in colour (the words stay, the colour changes with the layer).
 export const PALETTE=Object.freeze({
   // On paper the amount is carried by blackness alone: the ink goes down to the darkest green of
   // the palette, and what has been written over stays as a ground of ink (gain: newest pass, covered).
   light:{ground:'#F5F5ED',rise:[14,24,19],steady:[38,61,48],fall:[92,118,102],weight:[1,.95,.9],gain:[1.7,2.6]},
   dark:{ground:'#14211B',rise:[241,238,229],steady:[153,170,143],fall:[110,146,140],weight:[1,.86,.78],gain:[1,1]}
 });
+// green: the ink of vivia. water: the studio blues. sand: the play browns, kept away from gold.
+// red: the discovery accent and its surface tone.
+export const SERIES=Object.freeze({
+  green:{light:{rise:[14,24,19],steady:[38,61,48],fall:[92,118,102]},dark:{rise:[241,238,229],steady:[153,170,143],fall:[110,146,140]}},
+  water:{light:{rise:[30,40,52],steady:[62,84,104],fall:[101,123,142]},dark:{rise:[226,236,243],steady:[160,190,214],fall:[104,130,152]}},
+  sand:{light:{rise:[56,47,36],steady:[104,84,56],fall:[156,136,100]},dark:{rise:[240,232,214],steady:[204,188,156],fall:[150,138,110]}},
+  red:{light:{rise:[112,44,30],steady:[185,87,64],fall:[212,140,118]},dark:{rise:[246,204,188],steady:[222,130,104],fall:[164,88,68]}}
+});
+export const PASS_ORDER=Object.freeze(['green','water','sand','red']);
+export const TONES=Object.freeze([['layers','重ね'],['green','緑'],['water','水'],['sand','砂'],['red','朱']]);
+export const seriesOf=(tone,pass)=>tone==='layers'?PASS_ORDER[((pass%PASS_ORDER.length)+PASS_ORDER.length)%PASS_ORDER.length]:(SERIES[tone]?tone:'green');
 const inkOf=(tones,trend)=>trend>0?tones.rise:trend<0?tones.fall:tones.steady;
 const weightOf=(tones,trend)=>tones.weight[trend>0?0:trend<0?2:1];
 // Seen whole, every write is stamped from one small picture of its word: eighteen thousand
 // transformed glyphs drawn as text take most of a second. Drawn nearer, few are in view and they
 // are drawn as text, so that they stay sharp.
 const STAMP_UNTIL=1.3;
-let stamps=null;
-function stampsFor(document,model,trend,tones,fs,ratio,font){
-  const key=[fs,ratio,font,tones.ground,trend.join(''),model.words.join('')].join('|');
-  if(stamps?.key===key)return stamps;
+const stamps=new Map();
+function stampsFor(document,model,trend,tones,name,fs,ratio,font){
+  const key=[fs,ratio,font,tones.ground,name,trend.join(''),model.words.join('')].join('|');
+  if(stamps.has(key))return stamps.get(key);
+  if(stamps.size>=PASS_ORDER.length*2)stamps.clear();
   const scale=ratio*STAMP_UNTIL,w=Math.ceil(fs*2.5*scale),h=Math.ceil(fs*1.6*scale);
   const sheet=document.createElement('canvas');sheet.width=w;sheet.height=h*model.words.length;
   const c=sheet.getContext('2d');c.textBaseline='middle';c.textAlign='center';c.font='700 '+(fs*scale).toFixed(2)+'px '+font;
   model.words.forEach((word,i)=>{c.fillStyle='rgb('+inkOf(tones,trend[i])+')';c.fillText(word,w/2,h*i+h/2)});
-  return stamps={key,sheet,w,h,scale};
+  const made={key,sheet,w,h,scale};stamps.set(key,made);return made;
 }
+// `quick` (while the writing is played) leaves out the passes covered twice or more, which are
+// nearly gone, so that a frame costs about half.
 // Draws the writing as it stands after `count` writes. `view` is {zoom,x,y} over the surface in
 // CSS pixels; `only` (a word index or -1) leaves the other words faint.
-export function drawWriting(context,model,place,count,trend,{view,ratio,appearance,font,only=-1,chosen=-1,document}){
-  const tones=PALETTE[appearance==='dark'?'dark':'light'],{width,height,fs}=place;
+export function drawWriting(context,model,place,count,trend,{view,ratio,appearance,font,only=-1,chosen=-1,tone='green',quick=false,document}){
+  const look=appearance==='dark'?'dark':'light',base=PALETTE[look],{width,height,fs}=place;
+  // In 重ね at night the covered passes are lifted a little, so that their colour can be told.
+  const gain=tone==='layers'&&look==='dark'?[1,1.7]:base.gain,inks={};
+  for(const name of PASS_ORDER)inks[name]={...base,...SERIES[name][look]};
+  let tones=inks.green;
   context.setTransform(ratio,0,0,ratio,0,0);
   context.fillStyle=tones.ground;context.fillRect(0,0,width,height);
   context.textBaseline='middle';context.textAlign='center';context.font='700 '+fs.toFixed(2)+'px '+font;
   const k=ratio*view.zoom,ox=ratio*view.x,oy=ratio*view.y;
-  const stamp=document&&view.zoom<=STAMP_UNTIL?stampsFor(document,model,trend,tones,fs,ratio,font):null,inv=stamp?1/stamp.scale:0;
+  const stamped=document&&view.zoom<=STAMP_UNTIL;let stamp=null,inv=0;
   const at=front(place,count),left=-view.x/view.zoom-fs*2,right=left+width/view.zoom+fs*4;
   const top=-view.y/view.zoom-place.rowH*2,bottom=top+height/view.zoom+place.rowH*4;
   // Oldest first, so that what was written later lies over what was written before.
@@ -40,9 +61,10 @@ export function drawWriting(context,model,place,count,trend,{view,ratio,appearan
   for(let i=start;i<count;i++){
     const x=place.x[i];if(x<left||x>right)continue;
     const y=yOf(place,i);if(y<top||y>bottom)continue;
-    const cover=coverOf(place,at,i);if(cover>=LAYER.length)continue;
-    const w=model.word[i],t=trend[w],q=i*6;
-    let alpha=(.34+.62*Math.pow(place.ink[i],1.2))*LAYER[cover]*(cover?1:freshness(place,count,i))*weightOf(tones,t)*tones.gain[cover?1:0];
+    const cover=coverOf(place,at,i);if(cover>=(quick?2:LAYER.length))continue;
+    const w=model.word[i],t=trend[w],q=i*6,name=seriesOf(tone,place.wrap[i]);
+    tones=inks[name];if(stamped){stamp=stampsFor(document,model,trend,tones,name,fs,ratio,font);inv=1/stamp.scale}
+    let alpha=(.34+.62*Math.pow(place.ink[i],1.2))*LAYER[cover]*(cover?1:freshness(place,count,i))*weightOf(tones,t)*gain[cover?1:0];
     if(only>=0&&w!==only)alpha*=.22;
     if(i===chosen)alpha=1;
     // One font for the whole surface: the small differences of size ride on the transform.

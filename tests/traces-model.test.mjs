@@ -72,3 +72,17 @@ test('the stored index is valid, lies on the shelf and writes the stored number 
   assert.ok(model.total>5000);assert.ok(model.pages.length>300);
   assert.ok(model.pages.length>=data.pages.length*.95,'most indexed pages are still on the shelf');
 });
+
+test('colour families: one for the whole surface, or the next one with every pass',async()=>{
+  const {SERIES,PASS_ORDER,TONES,seriesOf}=await import('../apps/reader/src/experiences/traces/render.js');
+  assert.deepEqual(TONES.map(([id])=>id),['layers','green','water','sand','red']);
+  assert.ok(TONES.every(([,label])=>label.length<=2));
+  assert.deepEqual([0,1,2,3,4].map(pass=>seriesOf('layers',pass)),['green','water','sand','red','green']);
+  assert.deepEqual([0,3].map(pass=>seriesOf('water',pass)),['water','water']);
+  assert.equal(seriesOf('unknown',2),'green');
+  for(const name of PASS_ORDER)for(const look of ['light','dark'])for(const depth of ['rise','steady','fall'])assert.equal(SERIES[name][look][depth].length,3);
+  // Gold is kept for candidates: no family comes near the possibility accent (198,172,115).
+  for(const name of PASS_ORDER)for(const look of ['light','dark'])for(const depth of ['rise','steady','fall']){
+    const [r,g,b]=SERIES[name][look][depth];assert.ok(Math.hypot(r-198,g-172,b-115)>30,name+' '+look+' '+depth);
+  }
+});

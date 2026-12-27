@@ -37,6 +37,19 @@ try{
   await time.focus();await page.keyboard.press('Home');await page.waitForFunction(n=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes!==String(n),expected);
   const early=Number(await canvas.getAttribute('data-writes'));assert.ok(early>0&&early<expected);
   await page.keyboard.press('End');await ready(expected);
+  // The colour family is changed by one icon and comes round again; 重ね is where it starts.
+  const tone=()=>canvas.getAttribute('data-tone'),toneButton=ui.locator('button[data-tone]');
+  assert.equal(await tone(),'layers');
+  const seen=[];for(let k=0;k<5;k++){await toneButton.click();await page.waitForFunction(was=>document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.tone!==was,seen.at(-1)??'layers');seen.push(await tone())}
+  assert.deepEqual(seen,['green','water','sand','red','layers']);
+  assert.match(await toneButton.getAttribute('aria-label'),/^色味: 重ね/);
+  // Playing starts again from the first write and can be halted; the band then takes over.
+  await ui.getByRole('button',{name:'再生'}).click();
+  await page.waitForFunction(n=>{const w=Number(document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes);return w>0&&w<n},expected);
+  await ui.getByRole('button',{name:'止める'}).click();
+  assert.equal(await ui.locator('[data-play]').getAttribute('aria-pressed'),'false');
+  const halted=Number(await canvas.getAttribute('data-writes'));assert.ok(halted>0&&halted<expected);
+  await time.focus();await page.keyboard.press('End');await ready(expected);
   // The same content as a list: words, then the pages of a chosen word, each a way out.
   await ui.getByRole('button',{name:'言葉の一覧'}).click();
   const words=ui.locator('.traces-list li button');assert.equal(await words.count(),data.words.length);

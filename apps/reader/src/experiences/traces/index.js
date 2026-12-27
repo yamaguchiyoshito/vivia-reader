@@ -1,28 +1,31 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces4';
-import {drawWriting,drawBand,PALETTE} from './render.js?v=traces4';
+import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces5';
+import {drawWriting,drawBand,PALETTE,TONES,SERIES,PASS_ORDER} from './render.js?v=traces5';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces4';
+import {STYLE} from './style.js?v=traces5';
 
-const NAME='覆字',MAX_ZOOM=8;
+const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,PLAY_FPS=12,STEP_MS=700;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const doc=panel.ownerDocument,view=doc.defaultView,model=writingModel(writes,shelf,catalog??[]);
  const el=(tag,cls='',text='')=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const host=el('div'),root=host.attachShadow({mode:'open'}),style=el('style','',STYLE),scene=el('section','traces');
- scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
+ scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon traces-tone" type="button" data-tone><span aria-hidden="true"><i></i><i></i><i></i></span></button><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
  <div class="traces-stage"><canvas data-ready="false" tabindex="0" role="img"></canvas><div class="traces-list" hidden><ul></ul><div class="traces-pages" hidden></div></div><div class="traces-sheet" role="status" hidden></div></div>
- <div class="traces-time"><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
- <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。はっきり見える字ほど、いま書いているところに近い字です。色は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
+ <div class="traces-time"><button class="traces-icon traces-play" type="button" data-play aria-label="再生" title="再生" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path data-go d="M6 4l8 5-8 5z"/><path data-halt d="M6 4v10M12 4v10"/></svg></button><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
+ <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。はっきり見える字ほど、いま書いているところに近い字です。濃淡は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。重ねでは、面を一周するたびに色が替わります。色味そのものに意味はありません。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
  root.append(style,scene);panel.replaceChildren(host);
  const $=q=>scene.querySelector(q),stage=$('.traces-stage'),canvas=$('.traces-stage canvas'),sheet=$('.traces-sheet'),list=$('.traces-list'),time=$('.traces-band input'),band=$('.traces-band canvas');
- const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1};
+ const stored=()=>{try{return view.localStorage.getItem(TONE_KEY)}catch{return null}};
+ // `at` is a count of writes between two days, set while the writing is played and kept when it is halted.
+ const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false};
  const frames=frameScheduler.client('traces',signal,()=>!!active&&!active.aborted);
  let active=null,place=null,trend=trends(model),frame=0,observer=null;
  time.max=String(Math.max(0,model.days-1));time.value=String(state.day);time.disabled=model.days<2;
  $('[data-first]').textContent=dayLabel(model.first).slice(5).replace('-','/');
  $('[data-last]').textContent=dayLabel(model.first+model.days-1).slice(5).replace('-','/');
- const count=()=>model.ends[state.day]??0;
+ const count=()=>state.at==null?model.ends[state.day]??0:Math.round(state.at);
+ const dayOf=n=>{let d=0;while(d<model.days-1&&model.ends[d]<n)d++;return d};
  const appearance=()=>doc.documentElement.dataset.appearance==='dark'?'dark':'light';
  const font=()=>view.getComputedStyle(scene).getPropertyValue('--vv-serif').trim()||'"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
  function clampView(){
@@ -44,17 +47,18 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  }
  function draw(){
   if(!active||active.aborted||!measure())return;
-  const ratio=Math.min(2,view.devicePixelRatio||1),look=appearance();
+  // While it is played the surface is drawn at one pixel per CSS pixel: the frames matter more than the edges.
+  const ratio=state.playing?1:Math.min(2,view.devicePixelRatio||1),look=appearance();
   if(canvas.width!==Math.round(place.width*ratio)||canvas.height!==Math.round(place.height*ratio)){canvas.width=Math.round(place.width*ratio);canvas.height=Math.round(place.height*ratio)}
   stage.style.setProperty('--traces-ground',PALETTE[look].ground);
   clampView();
   const started=view.performance.now();
-  drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,document:doc});
+  drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,tone:state.tone,quick:state.playing,document:doc});
   const width=band.clientWidth,height=band.clientHeight;
   if(width>0){band.width=Math.round(width*ratio);band.height=Math.round(height*ratio);drawBand(band.getContext('2d'),model,state.day,width,height,ratio,look)}
   summary();
   // Whole or not at all: the surface appears once, when the first drawing is done.
-  canvas.dataset.ready='true';canvas.dataset.writes=String(count());canvas.dataset.drawMs=(view.performance.now()-started).toFixed(1);
+  canvas.dataset.ready='true';canvas.dataset.writes=String(count());canvas.dataset.tone=state.tone;canvas.dataset.drawMs=(view.performance.now()-started).toFixed(1);
  }
  function schedule(){if(!frame)frame=frames.request(()=>{frame=0;draw()})}
  function link(page){
@@ -140,17 +144,69 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   else if(e.key==='0'||e.key==='Escape'){if(e.key==='Escape'&&state.chosen>=0)showWrite(-1);else{state.zoom=1;state.x=state.y=0;schedule()}}
   else if(keys[e.key]&&state.zoom>1){state.x+=keys[e.key][0];state.y+=keys[e.key][1];clampView();schedule();e.preventDefault()}
  });
+ const toneButton=$('button[data-tone]'),playButton=$('[data-play]');
+ function showTone(){
+  const [,label]=TONES.find(([id])=>id===state.tone),look=appearance();
+  const names=state.tone==='layers'?PASS_ORDER.slice(0,3):[state.tone,state.tone,state.tone],depth=state.tone==='layers'?['steady','steady','steady']:['rise','steady','fall'];
+  toneButton.querySelectorAll('i').forEach((bar,i)=>{bar.style.background='rgb('+SERIES[names[i]][look][depth[i]]+')'});
+  toneButton.setAttribute('aria-label','色味: '+label+'。押すと替わります');toneButton.title='色味: '+label;
+ }
+ toneButton.onclick=()=>{
+  state.tone=TONES[(TONES.findIndex(([id])=>id===state.tone)+1)%TONES.length][0];
+  try{view.localStorage.setItem(TONE_KEY,state.tone)}catch{}
+  showTone();schedule();
+ };
+ // Playing: the writing goes on one write after another, so that the front is seen to cover what
+ // is under it. With reduced motion it goes one whole day at a time.
+ let playFrame=0,playTimer=0,playLast=0,playDrawn=0;
+ const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function showPlay(){playButton.setAttribute('aria-pressed',String(state.playing));playButton.setAttribute('aria-label',state.playing?'止める':'再生');playButton.title=state.playing?'止める':'再生'}
+ function follow(){
+  const day=dayOf(count());
+  if(day!==state.day){state.day=day;trend=trends(model,day);time.value=String(day);if(!list.hidden)fillList()}
+ }
+ function halt(){
+  state.playing=false;if(playFrame){frames.cancel(playFrame);playFrame=0}if(playTimer){view.clearTimeout(playTimer);playTimer=0}
+  if(state.at!=null&&state.at>=model.total)state.at=null;
+  showPlay();schedule();
+ }
+ function tick(){
+  playFrame=0;if(!state.playing||!active||active.aborted)return;
+  const now=view.performance.now(),passed=Math.min(.25,(now-playLast)/1000);playLast=now;
+  state.at=Math.min(model.total,state.at+model.total/PLAY_SECONDS*passed);follow();
+  if(now-playDrawn>=1000/PLAY_FPS||state.at>=model.total){playDrawn=now;draw()}
+  if(state.at>=model.total){state.day=Math.max(0,model.days-1);time.value=String(state.day);halt();schedule();return}
+  playFrame=frames.request(tick);
+ }
+ function step(){
+  playTimer=0;if(!state.playing)return;
+  if(state.day>=model.days-1){halt();return}
+  state.day++;trend=trends(model,state.day);time.value=String(state.day);if(!list.hidden)fillList();schedule();
+  playTimer=view.setTimeout(step,STEP_MS);
+ }
+ function play(){
+  if(state.playing){halt();return}
+  if(model.days<2||!active)return;
+  showWrite(-1);state.playing=true;showPlay();
+  if(reduced()){state.at=null;if(state.day>=model.days-1){state.day=0;trend=trends(model,0);time.value='0';schedule()}playTimer=view.setTimeout(step,STEP_MS);return}
+  // From the end it starts again at the first write; from elsewhere it goes on from where it stands.
+  if(count()>=model.total)state.at=0;else if(state.at==null)state.at=count();
+  follow();playLast=playDrawn=view.performance.now();playFrame=frames.request(tick);
+ }
+ playButton.onclick=play;playButton.disabled=model.days<2;
  time.addEventListener('input',()=>{
-  state.day=Number(time.value);trend=trends(model,state.day);
+  if(state.playing)halt();
+  state.at=null;state.day=Number(time.value);trend=trends(model,state.day);
   if(state.chosen>=count())showWrite(-1);else if(state.chosen>=0)showWrite(state.chosen);
   if(!list.hidden)fillList();schedule();
  });
+ showTone();showPlay();
  attachFullscreen({scene,head:$('.traces-head'),root,signal,lifecycle,label:NAME,sheet:false,onChange:schedule});
  summary();
  lifecycle.onActivate(activeSignal=>{
   active=activeSignal;observer=new view.ResizeObserver(schedule);observer.observe(stage);
-  const look=new view.MutationObserver(schedule);look.observe(doc.documentElement,{attributes:true,attributeFilter:['data-appearance']});
-  activeSignal.addEventListener('abort',()=>{observer?.disconnect();observer=null;look.disconnect();frames.cancelAll();frame=0;active=null},{once:true});
+  const look=new view.MutationObserver(()=>{showTone();schedule()});look.observe(doc.documentElement,{attributes:true,attributeFilter:['data-appearance']});
+  activeSignal.addEventListener('abort',()=>{halt();observer?.disconnect();observer=null;look.disconnect();frames.cancelAll();frame=0;active=null},{once:true});
   schedule();
  });
 }
