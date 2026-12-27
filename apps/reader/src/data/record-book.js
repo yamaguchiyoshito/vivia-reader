@@ -6,7 +6,7 @@
 // Tiers. Required: id, title, created, updated, chars, lines. Standard: words (the order in which a
 // page writes the chosen words) and days (how many of its lines were written on which day).
 // Links and views are optional and not stored yet. A work says which tiers it reads.
-import {buildWordWrites,validWordWrites,WORD_COUNT,DAY} from '../experiences/traces/model.js?v=traces3';
+import {buildWordWrites,validWordWrites,WORD_COUNT,DAY} from '../experiences/traces/model.js?v=traces8';
 
 export const RECORD_BOOK_SCHEMA=1;
 const jstDay=seconds=>Math.floor((seconds+9*3600)/DAY);

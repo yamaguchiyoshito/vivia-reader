@@ -7,6 +7,14 @@ export const STYLE=`
 .traces-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .traces-icon svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .traces-icon[aria-expanded=true]{background:var(--vv-sage)}
+.traces-icon[aria-pressed=true]{background:var(--vv-sage)}
+.traces-tone span{display:grid;gap:3px;width:17px}
+.traces-tone i{display:block;height:3px;border-radius:2px}
+.traces-play{margin:0 -8px 0 -12px}
+.traces-play [data-go]{fill:currentColor;stroke-linejoin:round}
+.traces-play [data-halt],.traces-play[aria-pressed=true] [data-go]{display:none}
+.traces-play[aria-pressed=true] [data-halt]{display:inline}
+.traces-play:disabled{opacity:.35;cursor:default}
 @media(hover:hover){.traces-icon:hover{background:var(--vv-field,transparent)}}
 button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--vv-focus,#354c3d);outline-offset:2px}
 .traces-stage{position:relative;height:clamp(360px,62vh,640px);border-radius:4px;overflow:hidden;background:var(--traces-ground,#efede3)}

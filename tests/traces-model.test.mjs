@@ -73,3 +73,24 @@ test('the stored record book alone gives the writing: its words, its pages and t
   assert.ok(model.total>5000);assert.ok(model.pages.length>300);
   assert.equal(model.pages.length,writes.pages.length,'every page that writes a word is in the book itself');
 });
+
+test('colour families: one for the whole surface, or the next one with every pass',async()=>{
+  const {SERIES,PASS_ORDER,TONES,tonesFor,seriesOf}=await import('../apps/reader/src/experiences/traces/render.js');
+  assert.deepEqual(TONES.map(([id])=>id),['layers','green','water','teal','sand','red','mono']);
+  // By day no red family is offered or written; by night the families are as they were.
+  assert.deepEqual(tonesFor('light').map(([id])=>id),['layers','green','water','teal','mono']);
+  assert.deepEqual(tonesFor('dark').map(([id])=>id),['layers','green','water','sand','red','mono']);
+  for(const name of PASS_ORDER.light)for(const depth of ['rise','steady','fall']){const [r,g,b]=SERIES[name].light[depth];assert.ok(r<=Math.max(g,b),name+' '+depth+' is not red')}
+  assert.deepEqual(SERIES.mono.light.rise,[22,22,22]);assert.ok(!PASS_ORDER.light.includes('mono')&&!PASS_ORDER.dark.includes('mono'));
+  for(const look of ['light','dark'])for(const depth of ['rise','steady','fall']){const [r,g,b]=SERIES.mono[look][depth];assert.ok(r===g&&g===b)}
+  assert.ok(TONES.every(([,label])=>label.length<=2));
+  assert.deepEqual([0,1,2,3,4].map(pass=>seriesOf('layers',pass,'dark')),['green','water','sand','red','green']);
+  assert.deepEqual([0,1,2,3,4].map(pass=>seriesOf('layers',pass,'light')),['green','water','teal','green','water']);
+  assert.deepEqual([0,3].map(pass=>seriesOf('water',pass)),['water','water']);
+  assert.equal(seriesOf('unknown',2),'green');
+  for(const name of PASS_ORDER.dark)for(const look of ['light','dark'])for(const depth of ['rise','steady','fall'])assert.equal(SERIES[name][look][depth].length,3);
+  // Gold is kept for candidates: no family comes near the possibility accent (198,172,115).
+  for(const name of PASS_ORDER.dark)for(const look of ['light','dark'])for(const depth of ['rise','steady','fall']){
+    const [r,g,b]=SERIES[name][look][depth];assert.ok(Math.hypot(r-198,g-172,b-115)>30,name+' '+look+' '+depth);
+  }
+});

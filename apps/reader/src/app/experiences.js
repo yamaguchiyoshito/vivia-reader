@@ -256,7 +256,7 @@ export const EXPERIENCES=freeze([
   experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 痕跡: what was written again and again. Not shown until the pack is added.
-  experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces3'),traces,
+  experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces8'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
