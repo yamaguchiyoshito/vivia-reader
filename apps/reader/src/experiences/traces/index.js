@@ -1,9 +1,9 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces3';
-import {drawWriting,drawBand,PALETTE} from './render.js?v=traces3';
+import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces4';
+import {drawWriting,drawBand,PALETTE} from './render.js?v=traces4';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces3';
+import {STYLE} from './style.js?v=traces4';
 
 const NAME='覆字',MAX_ZOOM=8;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
@@ -13,7 +13,7 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
  <div class="traces-stage"><canvas data-ready="false" tabindex="0" role="img"></canvas><div class="traces-list" hidden><ul></ul><div class="traces-pages" hidden></div></div><div class="traces-sheet" role="status" hidden></div></div>
  <div class="traces-time"><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
- <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。明るい字ほど、いま書いているところに近い字です。色は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
+ <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。はっきり見える字ほど、いま書いているところに近い字です。色は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
  root.append(style,scene);panel.replaceChildren(host);
  const $=q=>scene.querySelector(q),stage=$('.traces-stage'),canvas=$('.traces-stage canvas'),sheet=$('.traces-sheet'),list=$('.traces-list'),time=$('.traces-band input'),band=$('.traces-band canvas');
  const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1};

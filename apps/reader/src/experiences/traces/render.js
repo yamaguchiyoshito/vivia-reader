@@ -1,9 +1,11 @@
-import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces3';
+import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces4';
 // Ink of one family (vivia). The colour says one thing: whether the word is written more, as
 // much, or less than before. Brightness says how near a write is to where the writing stands now.
 export const PALETTE=Object.freeze({
-  light:{ground:'#EFEDE3',rise:[38,61,48],steady:[70,97,76],fall:[132,152,137],weight:[1,.82,.74]},
-  dark:{ground:'#14211B',rise:[241,238,229],steady:[153,170,143],fall:[110,146,140],weight:[1,.86,.78]}
+  // On paper the amount is carried by blackness alone: the ink goes down to the darkest green of
+  // the palette, and what has been written over stays as a ground of ink (gain: newest pass, covered).
+  light:{ground:'#F5F5ED',rise:[14,24,19],steady:[38,61,48],fall:[92,118,102],weight:[1,.95,.9],gain:[1.7,2.6]},
+  dark:{ground:'#14211B',rise:[241,238,229],steady:[153,170,143],fall:[110,146,140],weight:[1,.86,.78],gain:[1,1]}
 });
 const inkOf=(tones,trend)=>trend>0?tones.rise:trend<0?tones.fall:tones.steady;
 const weightOf=(tones,trend)=>tones.weight[trend>0?0:trend<0?2:1];
@@ -40,7 +42,7 @@ export function drawWriting(context,model,place,count,trend,{view,ratio,appearan
     const y=yOf(place,i);if(y<top||y>bottom)continue;
     const cover=coverOf(place,at,i);if(cover>=LAYER.length)continue;
     const w=model.word[i],t=trend[w],q=i*6;
-    let alpha=(.34+.62*Math.pow(place.ink[i],1.2))*LAYER[cover]*(cover?1:freshness(place,count,i))*weightOf(tones,t);
+    let alpha=(.34+.62*Math.pow(place.ink[i],1.2))*LAYER[cover]*(cover?1:freshness(place,count,i))*weightOf(tones,t)*tones.gain[cover?1:0];
     if(only>=0&&w!==only)alpha*=.22;
     if(i===chosen)alpha=1;
     // One font for the whole surface: the small differences of size ride on the transform.
