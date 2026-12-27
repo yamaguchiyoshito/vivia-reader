@@ -104,12 +104,15 @@ export function createRun(hold=1.2){
     strike(){return .5/(1+value/3)},held(){return Math.tanh(value/14)}};
 }
 
-// A page's pitch: the longer the page, the lower. Eleven steps of a five-note scale from 220 Hz.
-const STEPS=[0,2,4,7,9,12,14,16,19,21,24];
+// A page's pitch: the longer the page, the lower. Nine notes of a five-note scale on A. Notes ring
+// together, and two tones a quarter of a critical band apart are the roughest pair there is
+// (about 25 Hz near 220 Hz), so the low octave has only the root and its fifth; steps as small as
+// a whole tone begin at 440 Hz, where they are half a band apart.
+export const NOTES=[0,7,12,14,16,19,21,24,26].map(step=>220*2**(step/12));
 export function pitches(model){
   const sorted=model.pages.map(page=>page.chars).sort((a,b)=>a-b),cuts=[];
-  for(let i=1;i<STEPS.length;i++)cuts.push(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*i/STEPS.length))]??0);
-  return chars=>{let k=0;while(k<cuts.length&&chars>cuts[k])k++;return 220*2**(STEPS[STEPS.length-1-k]/12)};
+  for(let i=1;i<NOTES.length;i++)cuts.push(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*i/NOTES.length))]??0);
+  return chars=>{let k=0;while(k<cuts.length&&chars>cuts[k])k++;return NOTES[NOTES.length-1-k]};
 }
 
 export function dayLabel(seconds){

@@ -266,7 +266,7 @@ export const EXPERIENCES=freeze([
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces10'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
-  experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji1'),zenji,
+  experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji2'),zenji,
     (m,panel,data,{signal,lifecycle})=>m.mountZenji(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
