@@ -33,9 +33,26 @@ export function seamModel({shelf, figures, connections}) {
     if (book.excerpt && !chosen.includes(book)) chosen.push(book);
   }
   const a = chosen.map((page, i) => slip({...page, crop: (i + .5) / chosen.length}));
-  const b = [3, 0, 2, 4, 1].map(i => a[i]).filter(Boolean);
+  const order = picks => picks.map(i => a[i]).filter(Boolean);
+  const b = order([3, 0, 2, 4, 1]);
+  // C keeps the two pairs that neither A nor B puts side by side (1-3 and 0-4).
+  const c = order([1, 3, 0, 4, 2]);
   return {
-    a, b,
+    a, b, c,
+    // The same papers by chance. Never hand back the order that is already on the table.
+    shuffle(shown = [], random = Math.random) {
+      const same = list => list.length === shown.length && list.every((page, i) => page.id === shown[i]?.id);
+      let next = a.slice();
+      for (let tries = 0; tries < 24; tries++) {
+        next = a.slice();
+        for (let i = next.length - 1; i > 0; i--) {
+          const j = Math.min(i, Math.floor(random() * (i + 1)));
+          [next[i], next[j]] = [next[j], next[i]];
+        }
+        if (!same(next)) return next;
+      }
+      return same(next) && next.length > 1 ? next.reverse() : next;
+    },
     personal(entries) {
       return entries.filter(e => books.has(e.id)).map(e => slip(books.get(e.id), e.text));
     },
