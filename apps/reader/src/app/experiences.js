@@ -28,6 +28,14 @@ const traces=plan(['record-book','catalog'],async(ctx,signal)=>{
   return {...records.writingParts(book),catalog};
 });
 
+// 全字 (#zenji): every character written, one pixel each, in the order the pages were made. It
+// reads the record book whole: when a page was made, how much it holds, and which of its lines
+// came on a later day.
+const zenji=plan(['record-book','catalog'],async(ctx,signal)=>{
+  const [book,catalog]=await Promise.all([ctx.snapshot('record-book',signal),ctx.snapshot('catalog',signal)]);
+  return {book,catalog};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -258,6 +266,8 @@ export const EXPERIENCES=freeze([
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces10'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
+  experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji1'),zenji,
+    (m,panel,data,{signal,lifecycle})=>m.mountZenji(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
