@@ -31,19 +31,23 @@ test('registry plans share the intended data dependencies',()=>{
   assert.deepEqual([...get('zukan').data.sources],['shelf','catalog','railway','strata','figures']);assert.equal(get('zukan').environment,'day');
   assert.deepEqual([...get('garden').data.sources],['landscape','strata','shelf']);assert.equal(get('garden').environment,'shared');
   assert.deepEqual([...get('offing').data.sources],['shelf','railway','landscape']);assert.equal(get('offing').environment,'day');
-  assert.deepEqual([...get('branches').data.sources],['railway','branch-shapes']);assert.equal(get('branches').environment,'day');assert.equal(get('branches').label,'梢');
-  assert.deepEqual([...get('towers').data.sources],['named-words','shelf']);assert.equal(get('towers').environment,'night');assert.equal(get('towers').label,'名');
+  assert.deepEqual([...get('branches').data.sources],['railway','branch-shapes']);assert.equal(get('branches').environment,'day');assert.equal(get('branches').label,'冬梢');
+  assert.deepEqual([...get('towers').data.sources],['named-words','shelf']);assert.equal(get('towers').environment,'night');assert.equal(get('towers').label,'名塔');
   assert.deepEqual([...get('section').data.sources],['landscape','shelf','railway','strata']);assert.equal(get('section').environment,'day');assert.equal(get('section').label,'断面');
-  assert.deepEqual([...get('airships').data.sources],['ship-plates','shelf','railway']);assert.equal(get('airships').environment,'day');assert.equal(get('airships').label,'船');
-  assert.deepEqual([...get('cities').data.sources],['railway','shelf']);assert.equal(get('cities').environment,'day');assert.equal(get('cities').label,'街');
-  assert.deepEqual([...get('sprawl').data.sources],['unnamed-words','shelf']);assert.equal(get('sprawl').environment,'day');assert.equal(get('sprawl').label,'増');
-  assert.deepEqual([...get('weight').data.sources],['railway','shelf','figures']);assert.equal(get('weight').environment,'day');assert.equal(get('weight').label,'重');
-  assert.deepEqual([...get('wall').data.sources],['shelf','volumes','strata','figures','catalog']);assert.equal(get('wall').environment,'day');assert.equal(get('wall').label,'壁');
+  assert.deepEqual([...get('airships').data.sources],['ship-plates','shelf','railway']);assert.equal(get('airships').environment,'day');assert.equal(get('airships').label,'空船');
+  assert.deepEqual([...get('cities').data.sources],['railway','shelf']);assert.equal(get('cities').environment,'day');assert.equal(get('cities').label,'群街');
+  assert.deepEqual([...get('sprawl').data.sources],['unnamed-words','shelf']);assert.equal(get('sprawl').environment,'day');assert.equal(get('sprawl').label,'増殖');
+  assert.deepEqual([...get('weight').data.sources],['railway','shelf','figures']);assert.equal(get('weight').environment,'day');assert.equal(get('weight').label,'重力');
+  assert.deepEqual([...get('wall').data.sources],['shelf','volumes','strata','figures','catalog']);assert.equal(get('wall').environment,'day');assert.equal(get('wall').label,'巨壁');
   assert.deepEqual([...get('town').data.sources],['landscape','analytics/history.json']);assert.equal(get('town').environment,'night');
-  assert.equal(get('platform').data,get('shoka').data);assert.equal(get('platform').environment,'night');assert.equal(get('platform').label,'ホーム');
+  assert.equal(get('platform').data,get('shoka').data);assert.equal(get('platform').environment,'night');assert.equal(get('platform').label,'発車');
   assert.deepEqual(get('ripple').data.sources,['seeds','seeds-fallback']);
   assert.deepEqual(get('observe').data.sources,['analytics/latest.json','analytics/history.json']);
   assert.ok(EXPERIENCES.every(e=>typeof e.load==='function'&&typeof e.mount==='function'&&typeof e.data.load==='function'));
+});
+test('every tab name is two kanji',()=>{
+  // The owner's rule for tab names, kept for the tabs to come. A word that does not exist is fine.
+  for(const entry of EXPERIENCES)assert.match(entry.label,/^\p{Script=Han}{2}$/u,entry.id+' '+entry.label);
 });
 test('model memo deduplicates in-flight work and allows retry after failure',async()=>{
   const memo=createModelMemo();let calls=0;
