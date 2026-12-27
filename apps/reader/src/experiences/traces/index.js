@@ -1,9 +1,9 @@
-import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces6';
-import {drawWriting,drawBand,PALETTE,TONES,SERIES,PASS_ORDER} from './render.js?v=traces6';
+import {writingModel,layout,front,pick,trends,weekly,dayLabel,TREND_LABEL} from './model.js?v=traces8';
+import {drawWriting,drawBand,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces8';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces6';
+import {STYLE} from './style.js?v=traces8';
 
 const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',PLAY_SECONDS=24,PLAY_FPS=12,STEP_MS=700;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
@@ -24,6 +24,8 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  time.max=String(Math.max(0,model.days-1));time.value=String(state.day);time.disabled=model.days<2;
  $('[data-first]').textContent=dayLabel(model.first).slice(5).replace('-','/');
  $('[data-last]').textContent=dayLabel(model.first+model.days-1).slice(5).replace('-','/');
+ // The tone kept from another time of day may not be offered now; 重ね stands in for it.
+ const tone=()=>tonesFor(appearance()).some(([id])=>id===state.tone)?state.tone:'layers';
  const count=()=>state.at==null?model.ends[state.day]??0:Math.round(state.at);
  const dayOf=n=>{let d=0;while(d<model.days-1&&model.ends[d]<n)d++;return d};
  const appearance=()=>doc.documentElement.dataset.appearance==='dark'?'dark':'light';
@@ -53,12 +55,12 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   stage.style.setProperty('--traces-ground',PALETTE[look].ground);
   clampView();
   const started=view.performance.now();
-  drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,tone:state.tone,quick:state.playing,document:doc});
+  drawWriting(canvas.getContext('2d'),model,place,count(),trend,{view:state,ratio,appearance:look,font:font(),only:state.only,chosen:state.chosen,tone:tone(),quick:state.playing,document:doc});
   const width=band.clientWidth,height=band.clientHeight;
   if(width>0){band.width=Math.round(width*ratio);band.height=Math.round(height*ratio);drawBand(band.getContext('2d'),model,state.day,width,height,ratio,look)}
   summary();
   // Whole or not at all: the surface appears once, when the first drawing is done.
-  canvas.dataset.ready='true';canvas.dataset.writes=String(count());canvas.dataset.tone=state.tone;canvas.dataset.drawMs=(view.performance.now()-started).toFixed(1);
+  canvas.dataset.ready='true';canvas.dataset.writes=String(count());canvas.dataset.tone=tone();canvas.dataset.drawMs=(view.performance.now()-started).toFixed(1);
  }
  function schedule(){if(!frame)frame=frames.request(()=>{frame=0;draw()})}
  function link(page){
@@ -146,13 +148,13 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  });
  const toneButton=$('button[data-tone]'),playButton=$('[data-play]');
  function showTone(){
-  const [,label]=TONES.find(([id])=>id===state.tone),look=appearance();
-  const names=state.tone==='layers'?PASS_ORDER.slice(0,3):[state.tone,state.tone,state.tone],depth=state.tone==='layers'?['steady','steady','steady']:['rise','steady','fall'];
+  const now=tone(),[,label]=TONES.find(([id])=>id===now),look=appearance();
+  const names=now==='layers'?PASS_ORDER[look].slice(0,3):[now,now,now],depth=now==='layers'?['steady','steady','steady']:['rise','steady','fall'];
   toneButton.querySelectorAll('i').forEach((bar,i)=>{bar.style.background='rgb('+SERIES[names[i]][look][depth[i]]+')'});
   toneButton.setAttribute('aria-label','色味: '+label+'。押すと替わります');toneButton.title='色味: '+label;
  }
  toneButton.onclick=()=>{
-  state.tone=TONES[(TONES.findIndex(([id])=>id===state.tone)+1)%TONES.length][0];
+  const offered=tonesFor(appearance());state.tone=offered[(offered.findIndex(([id])=>id===tone())+1)%offered.length][0];
   try{view.localStorage.setItem(TONE_KEY,state.tone)}catch{}
   showTone();schedule();
  };

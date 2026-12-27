@@ -1,4 +1,4 @@
-import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces6';
+import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces8';
 // Ink in families of the vivia palette. Within a family the three depths say one thing: whether
 // the word is written more, as much, or less than before. Brightness says how near a write is to
 // where the writing stands now. The family itself means nothing when one is chosen for the whole
@@ -7,22 +7,30 @@ import {front,coverOf,freshness,yOf,LAYER} from './model.js?v=traces6';
 export const PALETTE=Object.freeze({
   // On paper the amount is carried by blackness alone: the ink goes down to the darkest green of
   // the palette, and what has been written over stays as a ground of ink (gain: newest pass, covered).
-  light:{ground:'#F5F5ED',rise:[14,24,19],steady:[38,61,48],fall:[92,118,102],weight:[1,.95,.9],gain:[1.7,2.6]},
+  light:{ground:'#F5F5ED',rise:[14,24,19],steady:[38,61,48],fall:[92,118,102],weight:[1,.95,.9],gain:[2,4.4]},
   dark:{ground:'#14211B',rise:[241,238,229],steady:[153,170,143],fall:[110,146,140],weight:[1,.86,.78],gain:[1,1]}
 });
+// By day the families are bold and none is red (ymgc on 2026-12-27 chose the boldest of three,
+// then: 「昼は赤系は使わないようにしたい」): a full green, the play blue, a teal from the shore water.
+// By night they stay pale, and sand and red are there as well.
 // green: the ink of vivia. water: the studio blues. sand: the play browns, kept away from gold.
 // red: the discovery accent and its surface tone. mono: no colour at all, for the writing as
 // black on paper and white on the dark (ymgc: 「モノクロにもできるようにしたい」); it takes no part in 重ね.
 export const SERIES=Object.freeze({
-  green:{light:{rise:[14,24,19],steady:[38,61,48],fall:[92,118,102]},dark:{rise:[241,238,229],steady:[153,170,143],fall:[110,146,140]}},
-  water:{light:{rise:[30,40,52],steady:[62,84,104],fall:[101,123,142]},dark:{rise:[226,236,243],steady:[160,190,214],fall:[104,130,152]}},
-  sand:{light:{rise:[56,47,36],steady:[104,84,56],fall:[156,136,100]},dark:{rise:[240,232,214],steady:[204,188,156],fall:[150,138,110]}},
-  red:{light:{rise:[112,44,30],steady:[185,87,64],fall:[212,140,118]},dark:{rise:[246,204,188],steady:[222,130,104],fall:[164,88,68]}},
+  green:{light:{rise:[16,56,36],steady:[40,108,70],fall:[112,166,132]},dark:{rise:[241,238,229],steady:[153,170,143],fall:[110,146,140]}},
+  water:{light:{rise:[26,46,112],steady:[55,89,164],fall:[122,148,204]},dark:{rise:[226,236,243],steady:[160,190,214],fall:[104,130,152]}},
+  sand:{light:{rise:[92,52,28],steady:[150,96,52],fall:[200,140,104]},dark:{rise:[240,232,214],steady:[204,188,156],fall:[150,138,110]}},
+  red:{light:{rise:[150,46,26],steady:[202,78,50],fall:[228,138,110]},dark:{rise:[246,204,188],steady:[222,130,104],fall:[164,88,68]}},
+  teal:{light:{rise:[12,70,76],steady:[26,124,128],fall:[108,178,176]},dark:{rise:[224,240,238],steady:[150,198,192],fall:[100,146,142]}},
   mono:{light:{rise:[22,22,22],steady:[76,76,76],fall:[138,138,138]},dark:{rise:[242,242,242],steady:[170,170,170],fall:[116,116,116]}}
 });
-export const PASS_ORDER=Object.freeze(['green','water','sand','red']);
-export const TONES=Object.freeze([['layers','重ね'],['green','緑'],['water','水'],['sand','砂'],['red','朱'],['mono','墨']]);
-export const seriesOf=(tone,pass)=>tone==='layers'?PASS_ORDER[((pass%PASS_ORDER.length)+PASS_ORDER.length)%PASS_ORDER.length]:(SERIES[tone]?tone:'green');
+// The passes of 重ね: three families by day, four by night.
+export const PASS_ORDER=Object.freeze({light:Object.freeze(['green','water','teal']),dark:Object.freeze(['green','water','sand','red'])});
+export const TONES=Object.freeze([['layers','重ね'],['green','緑'],['water','水'],['teal','碧'],['sand','砂'],['red','朱'],['mono','墨']]);
+// What can be chosen: by day no red family (sand and red are left out), by night no teal.
+const LEFT_OUT=Object.freeze({light:['sand','red'],dark:['teal']});
+export const tonesFor=look=>TONES.filter(([id])=>!LEFT_OUT[look==='light'?'light':'dark'].includes(id));
+export const seriesOf=(tone,pass,look='dark')=>{const order=PASS_ORDER[look==='light'?'light':'dark'];return tone==='layers'?order[((pass%order.length)+order.length)%order.length]:(SERIES[tone]?tone:'green')};
 const inkOf=(tones,trend)=>trend>0?tones.rise:trend<0?tones.fall:tones.steady;
 const weightOf=(tones,trend)=>tones.weight[trend>0?0:trend<0?2:1];
 // Seen whole, every write is stamped from one small picture of its word: eighteen thousand
@@ -64,7 +72,7 @@ export function drawWriting(context,model,place,count,trend,{view,ratio,appearan
     const x=place.x[i];if(x<left||x>right)continue;
     const y=yOf(place,i);if(y<top||y>bottom)continue;
     const cover=coverOf(place,at,i);if(cover>=(quick?2:LAYER.length))continue;
-    const w=model.word[i],t=trend[w],q=i*6,name=seriesOf(tone,place.wrap[i]);
+    const w=model.word[i],t=trend[w],q=i*6,name=seriesOf(tone,place.wrap[i],look);
     tones=inks[name];if(stamped){stamp=stampsFor(document,model,trend,tones,name,fs,ratio,font);inv=1/stamp.scale}
     let alpha=(.34+.62*Math.pow(place.ink[i],1.2))*LAYER[cover]*(cover?1:freshness(place,count,i))*weightOf(tones,t)*gain[cover?1:0];
     if(only>=0&&w!==only)alpha*=.22;
