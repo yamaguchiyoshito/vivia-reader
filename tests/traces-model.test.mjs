@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validRecordBook,writingParts} from '../apps/reader/src/data/record-book.js';
-import {chooseWords,buildWordWrites,validWordWrites,writingModel,weekly,trends,layout,front,coverOf,pick,yOf,freshness,dayLabel,WORD_COUNT} from '../apps/reader/src/experiences/traces/model.js';
+import {chooseWords,buildWordWrites,validWordWrites,writingModel,weekly,trends,layout,front,coverOf,pick,yOf,freshness,dayLabel,countAt,posOf,rowStarts,rowCentre,WORD_COUNT} from '../apps/reader/src/experiences/traces/model.js';
 
 const t=s=>Date.parse(s+'T12:00:00+09:00')/1000;
 const pages=[
@@ -93,4 +93,19 @@ test('colour families: one for the whole surface, or the next one with every pas
   for(const name of PASS_ORDER.dark)for(const look of ['light','dark'])for(const depth of ['rise','steady','fall']){
     const [r,g,b]=SERIES[name][look][depth];assert.ok(Math.hypot(r-198,g-172,b-115)>30,name+' '+look+' '+depth);
   }
+});
+test('between two days the writing stands part of the way through the later one, and rows are found whole',()=>{
+  const many=[],books=[];
+  for(let i=0;i<40;i++){many.push({id:'q'+String(i).padStart(2,'0'),text:'認識 '.repeat(12+i%5)+'時間 '.repeat(6)});books.push({id:many[i].id,title:'t'+i,created:t('2026-11-01')+Math.floor(i/2)*86400})}
+  const model=writingModel(buildWordWrites(many,1,2),books),place=layout(model,400,120);
+  assert.equal(countAt(model,0),0);assert.equal(countAt(model,1),model.ends[0]);assert.equal(countAt(model,model.days),model.total);
+  assert.equal(countAt(model,1.5),(model.ends[0]+model.ends[1])/2);
+  let before=-1;
+  for(let p=0;p<=model.days;p+=.05){const n=countAt(model,p);assert.ok(n>=before);before=n;assert.ok(Math.abs(posOf(model,n)-p)<1e-6,'position '+p)}
+  // Every write lies in the row its start says, and the starts never go back.
+  const starts=rowStarts(place,model.total);assert.equal(starts.at(-1),model.total);assert.equal(starts[0],0);
+  for(let k=1;k<starts.length;k++)assert.ok(starts[k]>=starts[k-1]);
+  for(let i=0;i<model.total;i++){const k=place.wrap[i]*place.rows+place.row[i];assert.ok(starts[k]<=i&&i<starts[k+1])}
+  // A write stays within a third of a row of the centre of its row, so that a strip can hold it.
+  for(let i=0;i<model.total;i++)assert.ok(Math.abs(yOf(place,i)-rowCentre(place,place.row[i],place.wrap[i]))<place.rowH*.3);
 });
