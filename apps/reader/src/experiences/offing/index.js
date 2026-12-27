@@ -1,4 +1,4 @@
-// 沖合 (prototype): built-up towns on rocks afloat in the air (DESIGN.md, 沖合). The islands
+// 雲居 (prototype, once 沖合): built-up towns on rocks afloat in the air (DESIGN.md, 沖合). The islands
 // are those of the map; each lies off at the distance that the time since its own last page
 // gives. The reader looks round by dragging, comes to an island by pressing it, and from a
 // room goes out to the page. The band of time looks back to the end of an earlier day.
@@ -73,7 +73,7 @@ const css=`
 // {books,rail,landscape}: the shelf, and the link index and the map when they could be read.
 export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=()=>Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-offing';host.setAttribute('aria-label','沖合');
+  const host=doc.createElement('section');host.id='vivia-offing';host.setAttribute('aria-label','雲居');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -117,8 +117,8 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
   ]).flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   stage.tabIndex=0;stage.setAttribute('role','group');
   stage.setAttribute('aria-label',single?'空に浮く街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'空に浮く島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。');
-  stage.append(canvas,card,time,legend);head.append(el('h2','','沖合'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'沖合',doc});
+  stage.append(canvas,card,time,legend);head.append(el('h2','','雲居'),line,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'雲居',doc});
 
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('offing',signal,()=>lifecycle?.active!==false);
