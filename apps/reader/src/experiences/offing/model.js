@@ -329,13 +329,15 @@ export function offingIslands(books,landscape){
   return [...chain,...rocks].map((x,i)=>{const {ids,...island}=x;return {...island,grid:islandGrid(x.books.length),seed:3+i}});
 }
 // The island at a time: how many of its pages were written by then, and how far it lies.
-// null when none was: the island is not there yet.
+// null when none was: the island is not there yet. `over` is how far past the horizon it has
+// gone: nothing until ten days, then more with each day, to 1 at forty days. An island past
+// the horizon stands lower behind it, as a far shore does, and is never wholly gone.
 export function islandAt(island,at){
   let count=0,last=null;
   for(const b of island.books){if(b.created*1000>at)break;count++;last=b.created*1000}
   if(!count)return null;
   const hours=Math.max(0,(at-last)/HOUR);
-  return {count,last,hours,far:offingFar(hours)};
+  return {count,last,hours,far:offingFar(hours),over:clamp((hours-FAR_HOURS)/(FAR_HOURS*3),0,1)};
 }
 // The days the band of time runs over: from the first page's day to today.
 export function offingDays(books,now){
