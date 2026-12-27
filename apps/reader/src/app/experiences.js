@@ -190,11 +190,11 @@ export const EXPERIENCES=freeze([
   experience('dive','水底','night','nature',()=>import('../experiences/dive/index.js?v=dive1-full1'),seeds,
     (m,panel,data,{signal,lifecycle})=>m.mountDive(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
   experience('shoreline','波際','night','nature',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1'),world,mountScene),
-  experience('sky','星空','night','nature',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
+  experience('sky','星空','night','nature',()=>import('../experiences/sky/index.js?v=sky14'),catalog,
     (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
   experience('galaxy','銀河','night','nature',()=>import('../experiences/galaxy/index.js?v=galaxy14'),galaxy,
     (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
-  experience('fog','霧中','night','nature',()=>import('../experiences/fog/index.js?v=situated2-full1-name1'),catalog,
+  experience('fog','霧中','night','nature',()=>import('../experiences/fog/index.js?v=situated3-full1-name1'),catalog,
     (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
   // 都市: where one can go.
   experience('rail','路線','day','city',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1-full1'),railway,(m,panel,[index,books,catalog],ctx)=>{

@@ -3,7 +3,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 import { readerData } from '../data/resources.js?v=r04c3';
 import { createSeamHistory } from '../data/seams.js?v=seams1';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams1-traces2';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight1-wall1-airships1-offing1-sprawl1-corner1-fullview1-packs2-seams1-traces2-still1';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
@@ -33,33 +33,8 @@ function storePacks(){
 }
 const last=Object.fromEntries(PACKS.map(entry=>[entry.id,{day:null,night:null}]));
 const controls=[...document.querySelectorAll('[data-environment-choice]')];
-// The header menu holds one motion setting, for the fog or for the sky, and is shown on those tabs alone.
-const appearanceSettings=document.getElementById('appearance-settings');
-const fogMotionChoice=document.getElementById('fog-motion-choice');
-const motionSubscribers=new Set();
-const notifyMotion=()=>{for(const fn of motionSubscribers)fn()};
-context.fogMotion={
-  get state(){return {enabled:fogMotionChoice.checked,settingsOpen:appearanceSettings.open}},
-  subscribe(fn){motionSubscribers.add(fn);return ()=>motionSubscribers.delete(fn)}
-};
-appearanceSettings.addEventListener('toggle',notifyMotion);
-fogMotionChoice.addEventListener('change',notifyMotion);
-const skyMotionChoice=document.getElementById('sky-motion-choice');
-const skyMotionSubscribers=new Set();
-context.skyMotion={
-  get state(){return {enabled:skyMotionChoice.checked}},
-  subscribe(fn){skyMotionSubscribers.add(fn);return ()=>skyMotionSubscribers.delete(fn)}
-};
-skyMotionChoice.addEventListener('change',()=>{for(const fn of skyMotionSubscribers)fn()});
 // Two stars joined in 星空, carried to 銀河 when the observer asks to see them there. Kept in memory only.
 context.galaxyFocus={pair:null};
-appearanceSettings.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&appearanceSettings.open){appearanceSettings.open=false;appearanceSettings.querySelector('summary').focus();notifyMotion()}
-});
-document.addEventListener('pointerdown',event=>{
-  if(appearanceSettings.open&&!appearanceSettings.contains(event.target)){appearanceSettings.open=false;notifyMotion()}
-});
-let previousTab=null;
 function storePreference(){
   try{localStorage.setItem(preferenceKey,JSON.stringify({environment}))}catch{}
 }
@@ -83,11 +58,6 @@ window.addEventListener('resize',measureMasthead);
 function show() {
   const {entry,resumeId,alias}=resolveRoute(location.hash);
   const tab=entry.id;
-  if(previousTab!==tab){appearanceSettings.open=false;notifyMotion();previousTab=tab}
-  appearanceSettings.hidden=tab!=='fog'&&tab!=='sky';
-  appearanceSettings.querySelector('summary').textContent=tab==='sky'?'星空の設定':'霧の設定';
-  document.getElementById('fog-motion-setting').hidden=tab==='sky';
-  document.getElementById('sky-motion-setting').hidden=tab!=='sky';
   environment=environmentFor(entry,history.state?.viviaEnvironment??environment);
   // A screen of a pack that was not added can still be opened by its link: the reader is then
   // visiting, and a tool brings them back to the pack they were in.
