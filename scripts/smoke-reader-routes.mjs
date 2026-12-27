@@ -1387,7 +1387,8 @@ try{
       const box=await lake.boundingBox();
       await page.mouse.move(box.x+box.width*.4,box.y+box.height*.6);await page.mouse.down();await page.mouse.move(box.x+box.width*.6,box.y+box.height*.55,{steps:6});await page.mouse.up();
       assert.ok(Number(await lake.getAttribute('data-dive-bubbles'))>0,'touching the water raises bubbles');
-      await page.screenshot({path:'review-diurnal/dive-under-'+width+'.png'});
+      // the water keeps drawing while this is taken; a slow build machine needs longer than the default 30 seconds
+      await page.screenshot({path:'review-diurnal/dive-under-'+width+'.png',timeout:120000});
       await lake.locator('#up').click();assert.equal(await state(),'surface');
       assert.deepEqual(errors,[]);
       console.log('READER_DIVE '+JSON.stringify({width,titles:5,still:true,under:true,sentences:read,bubbles:true,back:true}));
