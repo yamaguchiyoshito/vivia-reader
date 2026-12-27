@@ -1333,7 +1333,7 @@ try{
       const owner=()=>page.evaluate(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog});
       // Opening the fragment keeps the page busy for a moment, so wait for the fog to stop rather than a fixed time.
       await page.emulateMedia({reducedMotion:'reduce'});
-      await page.waitForFunction(async()=>{const {frameScheduler}=await import('./frame-scheduler.js?v=r04e2a');return frameScheduler.stats().owners.fog.pending===0},null,{timeout:5000});
+      for(let i=0;i<50&&(await owner()).pending!==0;i++)await page.waitForTimeout(100);
       assert.equal((await owner()).pending,0);
       const paused=await canvas.getAttribute('data-fog-time');
       await page.waitForTimeout(180);assert.equal(await canvas.getAttribute('data-fog-time'),paused);
