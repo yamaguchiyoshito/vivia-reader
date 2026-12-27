@@ -27,6 +27,13 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
 .traces-sheet .traces-page{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--vv-rule,#849889) 45%,transparent)}
 .traces-sheet .traces-title{font:500 14px/1.7 var(--vv-serif,serif);color:var(--vv-ink);overflow-wrap:anywhere}
 .traces a{color:var(--vv-ink);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
+.traces-settings{position:absolute;top:12px;right:12px;width:min(320px,calc(100% - 24px));padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--vv-paper,#f5f5ed) 96%,transparent);box-shadow:0 12px 40px rgba(16,28,22,.18);font-size:12px;line-height:1.6;color:var(--vv-muted);display:grid;gap:10px}
+.traces-option{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.traces-option strong{font-weight:500;font-size:14px;color:var(--vv-ink)}
+.traces-picker{display:flex;gap:6px}
+.traces-picker button{min-height:44px;padding:0 11px;border:1px solid color-mix(in srgb,var(--vv-rule,#849889) 60%,transparent);border-radius:6px;background:none;color:var(--vv-muted);font:inherit;font-size:13px;cursor:pointer}
+.traces-picker button[aria-pressed=true]{color:var(--vv-on-active,#fff);background:var(--vv-action,#354c3d);border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.traces-settings p{margin:0}
 .traces-close{position:absolute;top:2px;right:2px}
 .traces-list{left:12px;right:auto}
 .traces-list ul{list-style:none;margin:0;padding:0}
@@ -46,6 +53,6 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
 .traces.big{padding-bottom:12px}
 .traces.big .traces-stage{height:calc(100dvh - 150px)}
 [hidden]{display:none!important}
-@media(max-width:700px){.traces{padding:0 2px 16px}.traces-stage{height:clamp(340px,58vh,560px)}.traces-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.traces-list{left:10px;right:10px;width:auto}}
+@media(max-width:700px){.traces{padding:0 2px 16px}.traces-stage{height:clamp(340px,58vh,560px)}.traces-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.traces-list{left:10px;right:10px;width:auto}.traces-settings{left:10px;right:10px;width:auto}}
 @media(prefers-reduced-motion:reduce){.traces-stage canvas{transition:none}}
 `;
