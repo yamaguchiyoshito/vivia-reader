@@ -175,18 +175,30 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
     }
   }
-  // The rock is afloat: under it hangs its own root, deepest under its middle, uneven, ending
-  // in points. Its faces look down and out, so they take little light.
-  const rootAt=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?-(1.2+Math.min(GX,GY*2.2)*.42*Math.pow(clamp(1-dd[i],0,1),.62)*(.55+.9*n3[i])+n4[i]*1.5):null};
+  // The rock is afloat: under it hangs its own root. It is not one cone: the stone comes away in
+  // beds, so the root steps down in ledges, and where the stone is harder it hangs lower in
+  // several points of different lengths. The beds show as bands of lighter and darker stone,
+  // with a pale crust of earth just under the rim. Its faces look down and out, so they take little light.
+  const reach=Math.min(GX,GY*2.2),bed=reach*.055;
+  const rootAt=(x,y)=>{
+    const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));if(!inside[i])return null;
+    const within=clamp(1-dd[i],0,1),hard=Math.pow(clamp((n2[i]-.3)/.5,0,1),1.6);
+    const depth=1+reach*(.2*Math.pow(within,.5)+.16*Math.pow(within,.9)*n3[i]+.42*Math.pow(within,1.25)*hard)+n4[i]*1.2;
+    const step=Math.floor(depth/bed+n5[i]*.6)*bed;
+    return -(depth*.42+step*.58);
+  };
   const under=new Float32Array((GX+1)*(GY+1));
   for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++){
-    let sum=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){sum+=v;n++}}
-    under[x*(GY+1)+y]=n===4?sum/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
+    let low=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){low+=v;n++}}
+    under[x*(GY+1)+y]=n===4?low/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
   }
+  const CRUST=hex('6C7F63');
   for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
     if(!inside[at(x,y)])continue;
     const h00=under[x*(GY+1)+y],h10=under[(x+1)*(GY+1)+y],h01=under[x*(GY+1)+y+1],h11=under[(x+1)*(GY+1)+y+1];
-    const m=n6[at(x,y)],f=uniform(.7,.95),c=[0,1,2].map(k=>(ROCK[0][k]*(1-m)+ROCK[1][k]*m)*f);
+    const mean=-(h00+h10+h01+h11)/4,band=Math.floor(mean/(bed*1.5)+n6[at(x,y)]*1.3)%3,m=band===0?.15:band===1?.55:.9,f=uniform(.78,.98);
+    const crust=clamp(1-mean/(bed*1.6),0,1)*.7;
+    const c=[0,1,2].map(k=>((ROCK[0][k]*(1-m)+ROCK[1][k]*m)*(1-crust)+CRUST[k]*crust)*f);
     for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
       let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?1:-1);n=n.map(v=>v/len);
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
