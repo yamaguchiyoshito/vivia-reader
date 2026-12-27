@@ -29,7 +29,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 const SKIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg>';
 const NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
-const markup=`<div class="corner" id="stage" tabindex="0" role="group" aria-label="路地。上下の矢印キーで歩く"><h2 class="sr">角</h2>
+const markup=`<div class="corner" id="stage" tabindex="0" role="group" aria-label="路地。上下の矢印キーで歩く"><h2 class="sr">辻灯</h2>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="head">
 <button class="icon" id="skip" type="button" aria-label="灯りの壁まで進む" title="灯りの壁まで進む">${SKIP}</button>
@@ -54,7 +54,7 @@ export function mountCorner(panel,data,{signal,lifecycle,random=Math.random,base
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.id='vivia-corner';
   root.innerHTML='<style>'+styles+'</style>'+markup;panel.replaceChildren(host);
   const $=id=>root.getElementById(id),stage=$('stage'),canvas=$('scene'),g=canvas.getContext('2d'),link=$('voice'),said=$('said'),note=$('note'),legend=$('legend'),info=$('info'),next=$('next');
-  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'角',bleed:true,className:'icon'});
+  attachFullscreen({scene:stage,head:root.querySelector('.head'),root,signal,lifecycle,label:'辻灯',bleed:true,className:'icon'});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const wallW=Math.round((S.wall.right-S.wall.left)*PPM),wallH=Math.round((S.wall.top-S.wall.bottom)*PPM);
   const wall=document.createElement('canvas'),mask=document.createElement('canvas');wall.width=wallW;wall.height=wallH;

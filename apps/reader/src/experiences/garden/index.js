@@ -207,7 +207,7 @@ const css=`
 // read — the stones are still drawn, on still sand.
 export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,now=Date.now()}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-garden';host.setAttribute('aria-label','庭');
+  const host=doc.createElement('section');host.id='vivia-garden';host.setAttribute('aria-label','石庭');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -215,7 +215,7 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
   const stage=el('div','garden-stage'),canvas=el('canvas'),list=el('ul','garden-stones'),note=el('p','garden-note'),key=el('p','garden-key');
   const expanded=el('dialog','garden-expanded');expanded.setAttribute('aria-label','庭の全画面表示');
   full.type='button';canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');
-  head.append(el('h2','','庭'),total,full);stage.append(canvas,list);wrap.append(head,stage,note,key);root.replaceChildren(style,wrap,expanded);
+  head.append(el('h2','','石庭'),total,full);stage.append(canvas,list);wrap.append(head,stage,note,key);root.replaceChildren(style,wrap,expanded);
 
   const topics=gardenTopics(landscape,facts,created,now),known=topics.some(topic=>topic.known>0),SHOWN=3;
   total.textContent=topics.length+'の石 · '+(known?returnedPages(topics)+'ページに、書いたあとで手が戻っています':'書いた日時か更新日時を読めないため、戻った手は描いていません');

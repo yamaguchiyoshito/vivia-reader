@@ -55,7 +55,7 @@ const css=`
 // model: fleetModel(stored planks, shelf, links, now). With no ship the town and the sky are drawn alone.
 export function mountAirships(panel,model,{signal,lifecycle}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-ships';host.setAttribute('aria-label','船');
+  const host=doc.createElement('section');host.id='vivia-ships';host.setAttribute('aria-label','空船');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -64,8 +64,8 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  stage.append(canvas,list,card,legend);head.append(el('h2','','船'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'船',doc});
+  stage.append(canvas,list,card,legend);head.append(el('h2','','空船'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'空船',doc});
 
   const {ships}=model;
   const asOf=model.asOf?new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'}).format(new Date(model.asOf*1000)):null;

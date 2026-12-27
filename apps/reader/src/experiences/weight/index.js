@@ -237,7 +237,7 @@ function renderer(gl,doc,city){
 // model: weightModel(railway, shelf, figures). With no page the plain is drawn empty and the head says so.
 export function mountWeight(panel,model,{signal,lifecycle}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-weight';host.setAttribute('aria-label','重');
+  const host=doc.createElement('section');host.id='vivia-weight';host.setAttribute('aria-label','重力');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -248,8 +248,8 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   down.type='button';down.innerHTML=DOWN;down.setAttribute('aria-label','通りに立つ');down.setAttribute('aria-pressed','false');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  stage.append(canvas,list,card,legend);head.append(el('h2','','重'),total,down,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'重',doc});
+  stage.append(canvas,list,card,legend);head.append(el('h2','','重力'),total,down,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'重力',doc});
 
   // On a narrow view the far houses are smaller still, so more of them are built as one mass.
   const small=panel.getBoundingClientRect().width>0&&panel.getBoundingClientRect().width<620;

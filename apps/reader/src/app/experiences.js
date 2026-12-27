@@ -157,16 +157,32 @@ const seeds=plan(seedSources,async(ctx,signal)=>{
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
 const mountScene=(m,panel,data,{signal,lifecycle})=>m.mount(panel,data,signal,lifecycle);
 const normalError='記事を読み込めませんでした。';
-function experience(id,label,environment,load,data,mount,options={}){
-  return freeze({id,label,environment,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
+function experience(id,label,environment,pack,load,data,mount,options={}){
+  return freeze({id,label,environment,pack,title:label,load,data,mount,retry:'remount',errorMessage:normalError,errorDetails:false,...options});
 }
 export const EXPERIENCES=freeze([
-  experience('shidoku','試読','shared',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
-    const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
-    const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
-    return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
-  }),
-  experience('rail','路線','day',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1-full1'),railway,(m,panel,[index,books,catalog],ctx)=>{
+  // 自然: what grew.
+  experience('strata','堆層','day','nature',()=>import('../experiences/strata/index.js?v=strata9'),strata,
+    (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
+  // 雨景 is the same rain by day and by night, like 庭: it stays when the environment changes.
+  experience('rain','雨景','shared','nature',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
+    (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
+  experience('branches','冬梢','day','nature',()=>import('../experiences/branches/index.js?v=branches1-full1-name1'),branches,
+    (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
+  experience('ripple','波紋','night','nature',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
+    (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  // 水底 falls into one article: its sentences gather in the water, are read, and rise into the light.
+  experience('dive','水底','night','nature',()=>import('../experiences/dive/index.js?v=dive1-full1'),seeds,
+    (m,panel,data,{signal,lifecycle})=>m.mountDive(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  experience('shoreline','波際','night','nature',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1'),world,mountScene),
+  experience('sky','星空','night','nature',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
+    (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
+  experience('galaxy','銀河','night','nature',()=>import('../experiences/galaxy/index.js?v=galaxy14'),galaxy,
+    (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
+  experience('fog','霧中','night','nature',()=>import('../experiences/fog/index.js?v=situated2-full1-name1'),catalog,
+    (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
+  // 都市: where one can go.
+  experience('rail','路線','day','city',()=>import('../experiences/rail/index.js?v=vds020-r04e2a-diurnal1-networks1-history2-head1-full1'),railway,(m,panel,[index,books,catalog],ctx)=>{
     const stations=m.network(index,new Map(books.map(book=>[book.id,book.excerpt])),new Set(catalog.map(page=>page.id)));
     const host=panel.ownerDocument.createElement('div');
     host.id='vivia-project-rail';
@@ -176,84 +192,107 @@ export const EXPERIENCES=freeze([
       {readPage:ctx.readPage,routeExcerpt:ctx.routeExcerpt,articlePreviewBody:ctx.articlePreviewBody,lifecycle:ctx.lifecycle,
         history:signal=>ctx.snapshot('railway-history',signal)});
   }),
-  experience('map','地図','day',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1-full1'),landscape,
+  experience('map','地図','day','city',()=>import('../experiences/map/index.js?v=vds020-r04e2a-diurnal1-history1-head1-full1'),landscape,
     (m,panel,data,{signal,lifecycle})=>m.mountMap(panel,data,signal,lifecycle)),
-  experience('strata','堆層','day',()=>import('../experiences/strata/index.js?v=strata9'),strata,
-    (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountStrata(panel,records,{signal,lifecycle,reviewed})),
-  experience('zukan','図鑑','day',()=>import('../experiences/zukan/index.js?v=zukan3-full1'),zukan,
+  experience('zukan','図鑑','day','city',()=>import('../experiences/zukan/index.js?v=zukan3-full1'),zukan,
     (m,panel,{records,reviewed},{signal,lifecycle})=>m.mountZukan(panel,records,{signal,lifecycle,reviewed})),
-  experience('wandering','散策','night',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
-    {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
-  // 雨景 is the same rain by day and by night, like 庭: it stays when the environment changes.
-  experience('rain','雨景','shared',()=>import('../experiences/rain/index.js?v=vds030-r04e2a-diurnal2'),landscape,
-    (m,panel,data,{signal,lifecycle})=>m.mountRain(panel,data.pages,signal,lifecycle)),
-  experience('ripple','波紋','night',()=>import('../experiences/ripple/index.js?v=vds0140-r04e2a-diurnal2-cutup1-reach1'),seeds,
-    (m,panel,data,{signal,lifecycle})=>m.mountRipple(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  // 水底 falls into one article: its sentences gather in the water, are read, and rise into the light.
-  experience('dive','水底','night',()=>import('../experiences/dive/index.js?v=dive1-full1'),seeds,
-    (m,panel,data,{signal,lifecycle})=>m.mountDive(panel,data,signal,lifecycle),{retry:'reload',errorDetails:true}),
-  experience('shoreline','波際','night',()=>import('../experiences/shoreline/index.js?v=vds0200-memory1-r05a2-diurnal1-wrack1'),world,mountScene),
-  experience('sky','星空','night',()=>import('../experiences/sky/index.js?v=sky13'),catalog,
-    (m,panel,pages,ctx)=>m.mountSky(panel,pages,ctx)),
-  experience('galaxy','銀河','night',()=>import('../experiences/galaxy/index.js?v=galaxy14'),galaxy,
-    (m,panel,model,ctx)=>m.mountGalaxy(panel,model,ctx)),
-  experience('fog','霧','night',()=>import('../experiences/fog/index.js?v=situated2-full1'),catalog,
-    (m,panel,pages,ctx)=>m.mountFog(panel,pages,ctx)),
-  experience('town','灯','night',()=>import('../experiences/town/index.js?v=town2-full1'),town,
+  experience('shoka','書架','day','city',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1-full1'),shelf,
+    (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
+  experience('trail','道筋','day','city',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1-full1'),relations,mountScene),
+  experience('islands','浮島','day','city',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1'),relations,mountScene),
+  experience('garden','石庭','shared','city',()=>import('../experiences/garden/index.js?v=garden5-name1'),garden,
+    (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
+  experience('town','灯火','night','city',()=>import('../experiences/town/index.js?v=town2-full1-name1'),town,
     (m,panel,data,{signal,lifecycle})=>m.mountTown(panel,data,{signal,lifecycle})),
-  // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
-  experience('platform','ホーム','night',()=>import('../experiences/platform/index.js?v=platform2-full1'),shelf,
-    (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 角 (#corner): alleys walked by hand; at the end a lit wall where a sentence written to someone
   // may be waiting. The alley is rendered ahead; only the sentence comes from the shelf.
-  experience('corner','角','night',()=>import('../experiences/corner/index.js?v=corner1-full1'),shelf,
+  experience('corner','辻灯','night','city',()=>import('../experiences/corner/index.js?v=corner1-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountCorner(panel,books,{signal,lifecycle}),{retry:'reload',errorDetails:true}),
-  experience('towers','名','night',()=>import('../experiences/towers/index.js?v=towers3-full1'),towers,
-    (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
-  experience('garden','庭','shared',()=>import('../experiences/garden/index.js?v=garden5'),garden,
-    (m,panel,data,{signal,lifecycle})=>m.mountGarden(panel,data,{signal,lifecycle})),
-  experience('branches','梢','day',()=>import('../experiences/branches/index.js?v=branches1-full1'),branches,
-    (m,panel,data,{signal})=>m.mountBranches(panel,data,{signal})),
-  experience('section','断面','day',()=>import('../experiences/section/index.js?v=section1-full1'),section,
+  // 異界: what is not seen. Not shown until the pack is added.
+  experience('section','断面','day','otherworld',()=>import('../experiences/section/index.js?v=section1-full1'),section,
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
-  experience('cities','街','day',()=>import('../experiences/cities/index.js?v=cities2-full1'),cities,
+  experience('cities','群街','day','otherworld',()=>import('../experiences/cities/index.js?v=cities2-full1-name1'),cities,
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
-  experience('airships','船','day',()=>import('../experiences/airships/index.js?v=airships1-full1'),airships,
+  experience('airships','空船','day','otherworld',()=>import('../experiences/airships/index.js?v=airships1-full1-name1'),airships,
     (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
-  experience('weight','重','day',()=>import('../experiences/weight/index.js?v=weight1-full1'),weight,
+  experience('weight','重力','day','otherworld',()=>import('../experiences/weight/index.js?v=weight1-full1-name1'),weight,
     (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),
-  experience('wall','壁','day',()=>import('../experiences/wall/index.js?v=wall1-full1'),wall,
+  experience('wall','巨壁','day','otherworld',()=>import('../experiences/wall/index.js?v=wall1-full1-name1'),wall,
     (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
-  experience('sprawl','増','day',()=>import('../experiences/sprawl/index.js?v=sprawl1-full1'),sprawl,
+  experience('sprawl','増殖','day','otherworld',()=>import('../experiences/sprawl/index.js?v=sprawl1-full1-name1'),sprawl,
     (m,panel,data,{signal,lifecycle})=>m.mountSprawl(panel,data,{signal,lifecycle})),
-  experience('shoka','書架','day',()=>import('../experiences/shelf/index.js?v=vds020-r04d2b2-diurnal1-head1-full1'),shelf,
-    (m,panel,data,{signal,lifecycle})=>m.mountShelf(panel,data,signal,lifecycle)),
-  experience('offing','沖','day',()=>import('../experiences/offing/index.js?v=offing1-full1'),offing,
+  experience('offing','沖合','day','otherworld',()=>import('../experiences/offing/index.js?v=offing1-full1-name1'),offing,
     (m,panel,data,{signal,lifecycle})=>m.mountOffing(panel,data,{signal,lifecycle})),
-  experience('trail','道筋','day',()=>import('../experiences/trail/index.js?v=vds020-r04d2b2-head1-sheet1-full1'),relations,mountScene),
-  experience('islands','浮島','day',()=>import('../experiences/islands/index.js?v=vds020-r04d2b2-diurnal1-head1-sheet1-full1'),relations,mountScene),
-  experience('discovery','発見','day',()=>import('../experiences/discovery/index.js?v=discovery4-full1'),relations,mountScene),
-  experience('observe','観測','day',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
+  experience('towers','言塔','night','otherworld',()=>import('../experiences/towers/index.js?v=towers3-full1-name1'),towers,
+    (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
+  experience('wandering','散策','night','otherworld',()=>import('../experiences/wandering/index.js?v=vds0150-landscape5-r04e2b-diurnal1'),world,mountScene,
+    {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
+  // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
+  experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
+    (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  // Tools belong to no pack: they stay at the end of the tab row in every pack.
+  experience('shidoku','試読','shared','tool',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
+    const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
+    const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
+    return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
+  }),
+  experience('discovery','発見','day','tool',()=>import('../experiences/discovery/index.js?v=discovery4-full1'),relations,mountScene),
+  experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
 ]);
 const byId=new Map(EXPERIENCES.map(entry=>[entry.id,entry]));
-export const DEFAULT_EXPERIENCE=EXPERIENCES[0].id;
+export const DEFAULT_EXPERIENCE='shidoku';
 
-export const ENVIRONMENT_DEFAULTS=freeze({day:'map',night:'rain'});
+// A pack is one question asked of the same pages, with a face by day and one by night. A screen
+// belongs to one pack; `included` packs are in the switch from the start, the others are added
+// from the shelf. `covers` are the screens whose pictures stand for a pack that is already there.
+export const TOOL_PACK='tool';
+const pack=(id,label,question,included,day,night,covers)=>freeze({id,label,question,included,defaults:freeze({day,night}),covers:freeze(covers)});
+export const PACKS=freeze([
+  pack('nature','自然','何が育ったか',true,'strata','rain',['strata','dive','galaxy','shoreline']),
+  pack('city','都市','どこへ行けるか',true,'map','town',['rail','map','garden','town']),
+  pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers'])
+]);
+const packById=new Map(PACKS.map(entry=>[entry.id,entry]));
+export const DEFAULT_PACK=PACKS[0].id;
+export function normalizePack(value){return packById.has(value)?value:DEFAULT_PACK}
+export function ownedPacks(added){
+  const extra=new Set(Array.isArray(added)?added:[]);
+  return PACKS.filter(entry=>entry.included||extra.has(entry.id)).map(entry=>entry.id);
+}
+// A tool is shown inside whichever pack the reader is in.
+export function packFor(entry,current){return entry.pack===TOOL_PACK?normalizePack(current):entry.pack}
+export function packScreens(id){return EXPERIENCES.filter(entry=>entry.pack===id)}
+export function packCounts(id){
+  const screens=packScreens(id);
+  return {day:screens.filter(e=>e.environment!=='night').length,night:screens.filter(e=>e.environment!=='day').length};
+}
+// The switch lists the packs side by side while they fit; past that it shows the current one
+// alone and the shelf is where a pack is chosen.
+export function packSwitchCollapsed(count,narrow){return count>(narrow?3:5)}
+
 export function normalizeEnvironment(value){return value==='night'?'night':'day'}
 export function normalizeAppearance(value){return value==='light'||value==='dark'?value:'auto'}
 export function appearanceFor(environment,preference){return normalizeAppearance(preference)==='auto'?(environment==='night'?'dark':'light'):preference}
 export function environmentFor(entry,preferred){
   return entry.environment==='shared'?normalizeEnvironment(preferred):entry.environment;
 }
-export function experiencesFor(environment){
-  return EXPERIENCES.filter(e=>e.environment==='shared'||e.environment===normalizeEnvironment(environment));
+const opensIn=(entry,mode)=>entry.environment==='shared'||entry.environment===mode;
+export function experiencesFor(environment,current){
+  const mode=normalizeEnvironment(environment),place=normalizePack(current);
+  return EXPERIENCES.filter(e=>opensIn(e,mode)&&(e.pack===TOOL_PACK||e.pack===place));
 }
-export function switchDestination(entry,target,last={}){
+// Where a pack opens: the screen last seen there at this time of day, else its default.
+export function packDestination(id,environment,last={}){
+  const place=normalizePack(id),mode=normalizeEnvironment(environment);
+  const remembered=byId.get(last[place]?.[mode]);
+  return remembered&&remembered.pack===place&&opensIn(remembered,mode)?remembered.id:packById.get(place).defaults[mode];
+}
+// Day and night change inside the pack the reader is in.
+export function switchDestination(entry,target,last={},current){
   const mode=normalizeEnvironment(target);
-  if(entry.environment==='shared'||entry.environment===mode)return entry.id;
-  const remembered=byId.get(last[mode]);
-  return remembered?.environment===mode?remembered.id:ENVIRONMENT_DEFAULTS[mode];
+  if(opensIn(entry,mode))return entry.id;
+  return packDestination(packFor(entry,current),mode,last);
 }
 
 export function resolveRoute(hash){

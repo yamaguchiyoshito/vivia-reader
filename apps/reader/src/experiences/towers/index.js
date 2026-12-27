@@ -308,7 +308,7 @@ const REST={x:0,y:0,z:0},MOVE=2200,DRAW_BACK=450,LIGHT_UP=700;
 // model: cityModel(named words, shelf). With no word the void is drawn empty and the head says so.
 export function mountTowers(panel,model,{signal,lifecycle}={}){
   const doc=panel.ownerDocument,view=doc.defaultView;
-  const host=doc.createElement('section');host.id='vivia-towers';host.setAttribute('aria-label','名');
+  const host=doc.createElement('section');host.id='vivia-towers';host.setAttribute('aria-label','言塔');
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -318,8 +318,8 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  stage.append(canvas,list,card,legend);head.append(el('h2','','名'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'名',doc});
+  stage.append(canvas,list,card,legend);head.append(el('h2','','言塔'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'言塔',doc});
 
   const {words}=model,layout=cityLayout(model);
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
