@@ -1,97 +1,143 @@
-// Pure data contract. Title/excerpt matching is not a historical full-body search.
-export const W=960,H=640,DAY=86400000;
-export const normalize=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('ja');
-const day=t=>new Date(t*1000+9*3600000).toISOString().slice(0,10);
-export const MODES=[
- {id:'layers',label:'積層',desc:'不均一な文字と多色のインクを乗算積層。'},
- {id:'flow',label:'流脈',desc:'曲線場に沿う伸長・湾曲した文字の帯。'},
- {id:'veil',label:'透過',desc:'7日ごとの半透明紙とインクの重なり。'},
- {id:'erosion',label:'侵食',desc:'積層と同じ配置。時間で顔料が退色・剥落する。'}
-];
-export const SUGGESTIONS=['認識','時間','構造','生成','空間','理解','関心'];
-export function traceModel(shelf,named,unnamed,catalog){
- const seen=new Set(),books=[];
- for(const b of shelf){
-  if(!b||typeof b.id!=='string'||seen.has(b.id)||typeof b.title!=='string'||!Number.isFinite(b.created)||b.created<=0)continue;
-  // Avoid invalid dates even when a malformed snapshot passes the array shape check.
-  if(!Number.isFinite(new Date(b.created*1000+9*3600000).getTime()))continue;
-  seen.add(b.id);books.push({...b,date:day(b.created),t:normalize(b.title),e:normalize(b.excerpt)});
- }
- books.sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));
- // Calendar dates are bounded by the actual known creation days. No synthetic records.
- const dates=[...new Set(books.map(b=>b.date))],di=new Map(dates.map((d,i)=>[d,i]));
- for(const b of books)b.di=di.get(b.date);
- const candidates=[...new Set([...SUGGESTIONS,...(named?.words??[]).map(w=>w.term),...(unnamed?.words??[]).map(w=>w.term)].filter(v=>typeof v==='string'&&v.trim()))];
- return {books,dates,candidates,reviewed:new Set(catalog.map(b=>b.id)),excluded:shelf.length-books.length};
-}
-export function getHits(books,term){
- const key=normalize(term).trim();if(!key)return [];
- return books.flatMap(b=>{
-  const title=b.t.includes(key),excerpt=b.e.includes(key);
-  return title||excerpt?[{...b,source:title?'title':'excerpt',both:title&&excerpt,occ:b.t.split(key).length-1+b.e.split(key).length-1}]:[];
- });
-}
-export function daysBetween(a,b){return Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/DAY))}
-export function hash(s){let h=2166136261;for(const c of s){h=Math.imul(h^c.codePointAt(0),16777619)}return h>>>0}
-export function rng(seed){return()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
-export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// 覆字 (#traces, DESIGN.md): the words this library writes most, set down once for every time they
+// were written, in the order the pages were made. The writing runs in rows to the foot of the
+// surface and begins again at the top, over what is there. Pure: no DOM.
+//
+// The stored index (data/word-writes.json, built by scripts/build-word-writes.mjs) keeps, for each
+// page, only which of the chosen words it writes and in what order: never a sentence or a body.
+export const WORD_COUNT=16,DAY=86400;
+const HAN='一-龥々';
+const alone=new RegExp('(?<!['+HAN+'])['+HAN+']{2}(?!['+HAN+'])','gu');
+export const normalize=text=>String(text??'').normalize('NFKC');
+const occurrences=(text,word)=>{let n=0,i=-1;while((i=text.indexOf(word,i+1))>=0)n++;return n};
 
-const INKS=[
- [23,55,62], [28,101,94], [38,76,116], [178,60,42],
- [184,126,39], [87,55,98], [53,71,63]
-];
-export const mix=(a,b,t)=>a+(b-a)*t;
-export function noise2(x,y,seed){
- let h=(Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^seed)|0;
- h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;
+// A word is a candidate when it stands by itself as two kanji somewhere; it is ranked by every
+// time it is written, also inside a longer word (認識 in 再認識). No list of words is kept by hand.
+export function chooseWords(texts,count=WORD_COUNT){
+  const seen=new Map();
+  for(const text of texts)for(const [word] of text.matchAll(alone))seen.set(word,(seen.get(word)??0)+1);
+  const pool=[...seen].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,count*4).map(([word])=>word);
+  return pool.map(word=>[word,texts.reduce((n,text)=>n+occurrences(text,word),0)])
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,count).map(([word])=>word);
 }
-export function field(x,y,seed){
- const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
- const tx=fx*fx*(3-2*fx),ty=fy*fy*(3-2*fy);
- return mix(mix(noise2(ix,iy,seed),noise2(ix+1,iy,seed),tx),
-            mix(noise2(ix,iy+1,seed),noise2(ix+1,iy+1,seed),tx),ty);
+const DIGITS='0123456789abcdefghijklmnopqrstuvwxyz';
+// pages: [{id,text}] → the index. A page that writes none of the words is left out.
+export function buildWordWrites(pages,asOf,count=WORD_COUNT){
+  if(count<1||count>DIGITS.length)throw RangeError('word count');
+  const texts=pages.map(page=>normalize(page.text)),words=chooseWords(texts,count);
+  if(!words.length)return {schemaVersion:1,asOf,words:[],pages:[]};
+  const find=new RegExp(words.join('|'),'gu'),index=new Map(words.map((word,i)=>[word,DIGITS[i]]));
+  const out=[];
+  pages.forEach((page,i)=>{
+    const order=[...texts[i].matchAll(find)].map(([word])=>index.get(word)).join('');
+    if(order)out.push([page.id,order]);
+  });
+  return {schemaVersion:1,asOf,words,pages:out};
 }
-export function shape(b,mode,term,dayIndex,dates){
- const seed=hash(normalize(term)+'|'+b.id),r=rng(seed);
- const u=r(),v=r(),a=r(),q=r(),p=r(),s=r(),g=r(),z=r(),k=r();
- const len=Math.max(1,Array.from(term).length);
- const maxSize=Math.min(150,380/Math.max(1,len*.88));
- let fs=clamp(25+85*Math.pow(q,1.55)+(z>.965?32:0),7,maxSize);
- let x,y,rot,alpha=.56+.40*p,plate=null;
- let stretch=.74+g*.65,squash=.74+k*.53,slant=(z-.5)*.43,bow=(a-.5)*.18;
- const type=mode==='erosion'?'layers':mode;
- if(type==='flow'){
-  const lane=Math.floor(v*7),t=.055+.89*u,amp=28+lane*9,phase=lane*.47;
-  const wave=t*Math.PI*2*1.06+phase;
-  x=45+t*870;
-  y=106+lane*73+amp*Math.sin(wave)+(g-.5)*42;
-  const dx=amp*(Math.PI*2*1.06)/870*Math.cos(wave);
-  rot=Math.atan(dx)+(a-.5)*.23;fs*=.86;stretch*=1.24;squash*=.78;bow=.18*Math.sin(wave);
-  alpha=.67+.30*p;
- }else if(type==='veil'){
-  const i=Math.floor(Date.parse(b.date)/DAY/7),rr=rng(hash('plate|'+term+'|'+i));
-  const cx=240+(i%3)*220+(rr()-.5)*100;
-  const cy=210+((i*2)%3)*110+(rr()-.5)*100;
-  const ar=(rr()-.5)*.52,pw=530+rr()*65,ph=270+rr()*72;
-  plate={i,cx,cy,ar,pw,ph,seed:hash('paper|'+term+'|'+i)};
-  const lx=(u-.5)*(pw-46),ly=(v-.5)*(ph-40);
-  x=cx+lx*Math.cos(ar)-ly*Math.sin(ar);y=cy+lx*Math.sin(ar)+ly*Math.cos(ar);
-  rot=ar+(a-.5)*.23;fs*=.83;stretch*=1.03;alpha=.73+.26*p;
- }else{
-  // Seeded weighted fields, sparse edges and highly variable scale create a non-grid impression.
-  const centers=[[230,188],[590,166],[392,395],[735,420],[130,490]];
-  const c=Math.min(4,Math.floor(g*5)),[cx,cy]=centers[c];
-  const r1=Math.sqrt(-2*Math.log(Math.max(.025,u))),angle=2*Math.PI*v;
-  x=clamp(cx+Math.cos(angle)*r1*132,40,W-40);
-  y=clamp(cy+Math.sin(angle)*r1*104,32,H-32);
-  rot=(a-.5)*.72+(c%2?.11:-.08);
-  if(z>.9){fs*=1.13;rot*=.55}
- }
- // No count expansion: every mark still corresponds to exactly one article.
- const pigment=INKS[b.source==='title'?Math.floor(s*4):Math.min(INKS.length-1,1+Math.floor(s*6))];
- const age=daysBetween(b.date,dates[dayIndex]);
- const erosion=mode==='erosion'?Math.min(6,Math.floor(age/4)):0;
- if(mode==='erosion')alpha*=.28+.72*Math.exp(-age/19);
- return {id:b.id,b,x,y,rot,fs,alpha,pigment,plate,seed,stretch,squash,slant,bow,erosion,type};
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+export function validWordWrites(x){
+  if(!object(x)||x.schemaVersion!==1||!Number.isFinite(x.asOf)||!Array.isArray(x.words)||!Array.isArray(x.pages))return false;
+  if(x.words.length>DIGITS.length||new Set(x.words).size!==x.words.length||x.words.some(word=>typeof word!=='string'||!word))return false;
+  const allowed=new Set(DIGITS.slice(0,x.words.length)),ids=new Set();
+  for(const page of x.pages){
+    if(!Array.isArray(page)||page.length!==2||typeof page[0]!=='string'||typeof page[1]!=='string'||!page[1]||ids.has(page[0]))return false;
+    ids.add(page[0]);
+    for(const digit of page[1])if(!allowed.has(digit))return false;
+  }
+  return true;
 }
 
+const jstDay=seconds=>Math.floor((seconds+9*3600)/DAY);
+export const dayLabel=day=>{const d=new Date(day*DAY*1000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+// Joins the index with the shelf: the order is the order the pages were made, the day is the day
+// (Asia/Tokyo) a page was made. A page no longer on the shelf is left out, not guessed.
+export function writingModel(data,shelf,catalog=[]){
+  const books=new Map(shelf.filter(book=>book&&typeof book.id==='string'&&Number.isFinite(book.created)&&book.created>0).map(book=>[book.id,book]));
+  const pages=data.pages.filter(([id])=>books.has(id)).map(([id,order])=>{
+    const book=books.get(id);
+    return {id,title:book.title,created:book.created,day:jstDay(book.created),order:[...order].map(digit=>DIGITS.indexOf(digit))};
+  }).sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));
+  const first=pages[0]?.day??0,last=pages.at(-1)?.day??0,days=last-first+1;
+  // writes[i] = [word, page]; ends[d] = how many writes there are up to the end of day d.
+  const word=[],page=[],ends=new Array(days).fill(0);
+  pages.forEach((entry,p)=>{for(const w of entry.order){word.push(w);page.push(p)}ends[entry.day-first]=word.length});
+  for(let d=1;d<days;d++)if(!ends[d])ends[d]=ends[d-1];
+  return {words:data.words,pages,first,days,word,page,ends,total:word.length,asOf:data.asOf,reviewed:new Set(catalog.map(entry=>entry.id))};
+}
+// How often a word was written in each seven days from the first day, up to day `upto`.
+export function weekly(model,w,upto=model.days-1){
+  const weeks=new Array(Math.floor(upto/7)+1).fill(0);
+  for(const entry of model.pages){const d=entry.day-model.first;if(d>upto)break;const n=entry.order.reduce((s,x)=>s+(x===w),0);weeks[Math.floor(d/7)]+=n}
+  return weeks;
+}
+// Rising, steady or falling: a word's share of all the writing in the later half of the days
+// against its share in the earlier half. Three values and no finer scale.
+export const RISE=1.25,FALL=0.8;
+export function trends(model,upto=model.days-1){
+  const half=Math.floor(upto/2),early=new Array(model.words.length).fill(0),late=early.slice();
+  let e=0,l=0;
+  for(const entry of model.pages){
+    const d=entry.day-model.first;if(d>upto)break;
+    for(const w of entry.order){if(d<=half){early[w]++;e++}else{late[w]++;l++}}
+  }
+  return model.words.map((_,w)=>{
+    if(!e||!l||!early[w])return late[w]&&e&&l?1:0;
+    const ratio=(late[w]/l)/(early[w]/e);
+    return ratio>RISE?1:ratio<FALL?-1:0;
+  });
+}
+export const TREND_LABEL={'1':'増えている言葉','0':'変わらず書いている言葉','-1':'減っている言葉'};
+
+export function rng(seed){return()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+export const moduleFor=width=>Math.round(Math.max(7,Math.min(9,width/150)));
+// One continuous writing. Every write keeps its place whatever day is shown: a later day only
+// writes further. x, row and wrap say where; ink says how full the brush was (dipped at each page).
+export function layout(model,width,height,fs=moduleFor(width)){
+  const rowH=fs*1.24,advance=fs*2.06,rows=Math.max(1,Math.floor(height/rowH)),r=rng(11);
+  const n=model.total,x=new Float32Array(n),row=new Uint16Array(n),wrap=new Uint16Array(n),ink=new Float32Array(n),jitter=new Float32Array(n*6);
+  let pen=fs*.4,line=0,turn=0,lastPage=-1,lastDay=null,brush=1,dip=10,inPage=0;
+  for(let i=0;i<n;i++){
+    const p=model.page[i];
+    if(p!==lastPage){
+      const day=model.pages[p].day;
+      // A day ends with a breath: one word's width left empty, not a rule.
+      pen+=lastDay!==null&&day!==lastDay?advance*.9:lastPage<0?0:advance*.3;
+      lastPage=p;lastDay=day;brush=1;dip=8+Math.floor(r()*6);inPage=0;
+    }else if(inPage%dip===0)brush=1;
+    const w=advance*(.88+r()*.22);
+    if(pen+w>width-fs*.2){pen=fs*.3+r()*fs*.5;line++;if(line>=rows){line=0;turn++}}
+    x[i]=pen+w/2;row[i]=line;wrap[i]=turn;ink[i]=brush;
+    for(let k=0;k<6;k++)jitter[i*6+k]=r();
+    brush*=.82+r()*.06;pen+=w;inPage++;
+  }
+  // How many writes one pass over the surface holds, for the freshness of the newest pass.
+  const passes=n?wrap[n-1]+(row[n-1]+1)/rows:0;
+  return {width,height,fs,rowH,rows,x,row,wrap,ink,jitter,capacity:n&&passes?n/passes:1};
+}
+// The front: where the writing stands when `count` writes have been made.
+export function front(place,count){
+  if(!count)return {wrap:0,row:-1,x:0,passes:0};
+  const i=count-1;
+  return {wrap:place.wrap[i],row:place.row[i],x:place.x[i],passes:place.wrap[i]+(place.row[i]+1)/place.rows};
+}
+// How many later passes lie over write i.
+export function coverOf(place,at,i){
+  const behind=at.wrap-place.wrap[i];
+  if(behind<=0)return 0;
+  const reached=place.row[i]<at.row||(place.row[i]===at.row&&place.x[i]<=at.x);
+  return behind-(reached?0:1);
+}
+export const LAYER=[1,.2,.09,.05];
+export const freshness=(place,count,i)=>.2+.8*Math.pow(1-Math.min(1,(count-1-i)/place.capacity),1.6);
+export const yOf=(place,i)=>place.rowH*(place.row[i]+.6)+(place.wrap[i]%3)*place.rowH*.3
+  +Math.sin(place.x[i]/80+place.row[i]*1.3+place.wrap[i])*place.fs*.1+(place.jitter[i*6]-.5)*place.fs*.12;
+// The newest uncovered write under a point of the surface, or -1.
+export function pick(place,count,px,py){
+  const at=front(place,count);let best=-1,bestD=Infinity;
+  for(let i=count-1;i>=0;i--){
+    if(at.wrap-place.wrap[i]>1)break;
+    if(coverOf(place,at,i))continue;
+    const dx=Math.abs(px-place.x[i]),dy=Math.abs(py-yOf(place,i));
+    if(dx<=place.fs*1.15&&dy<=place.rowH*.62){const d=dx/place.fs+dy/place.rowH;if(d<bestD){bestD=d;best=i}}
+  }
+  return best;
+}

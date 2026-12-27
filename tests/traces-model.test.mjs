@@ -1,22 +1,74 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {traceModel,getHits,shape,MODES} from '../apps/reader/src/experiences/traces/model.js';
+import {readFileSync} from 'node:fs';
+import {chooseWords,buildWordWrites,validWordWrites,writingModel,weekly,trends,layout,front,coverOf,pick,yOf,freshness,dayLabel,WORD_COUNT} from '../apps/reader/src/experiences/traces/model.js';
+
 const t=s=>Date.parse(s+'T12:00:00+09:00')/1000;
-const books=[{id:'a',title:'認識の構造',excerpt:'認識と時間',created:t('2026-11-01')},{id:'b',title:'時間',excerpt:'認識認識',created:t('2026-11-15')},{id:'c',title:'空間',created:t('2026-12-01')},{id:'bad',title:'認識',created:null}];
-test('one trace per article, normalized title and excerpt evidence, no fake dates',()=>{
- const m=traceModel([...books,books[0]],{words:[{term:'認識'}]},null,[{id:'a'}]);
- assert.equal(m.books.length,3);assert.equal(m.excluded,2);assert.equal(m.reviewed.has('a'),true);
- assert.deepEqual(m.dates,['2026-11-01','2026-11-15','2026-12-01']);
- const hits=getHits(m.books,'認識');assert.deepEqual(hits.map(h=>[h.id,h.occ,h.source,h.both]),[['a',2,'title',true],['b',2,'excerpt',false]]);
- assert.deepEqual(getHits(m.books,'存在しない語'),[]);assert.deepEqual(getHits(m.books,' '),[]);
+const pages=[
+  {id:'a',text:'認識の構造\n認識は時間の中で起こる。再認識も認識。'},
+  {id:'b',text:'時間\n時間と認識'},
+  {id:'c',text:'ひらがなだけの頁'},
+  {id:'d',text:'構造\n構造、構造。時間'}
+];
+const shelf=[{id:'a',title:'認識の構造',created:t('2026-11-01')},{id:'b',title:'時間',created:t('2026-11-03')},
+  {id:'c',title:'ひらがな',created:t('2026-11-04')},{id:'d',title:'構造',created:t('2026-11-20')}];
+
+test('words are chosen by count alone, counted inside longer words, and never listed by hand',()=>{
+  const words=chooseWords(pages.map(p=>p.text),3);
+  // 認識 5 (one inside 再認識), 構造 4, 時間 4: ties fall in a fixed order.
+  assert.deepEqual(words,['認識','時間','構造'].sort((a,b)=>({認識:0,構造:1,時間:1})[a]-({認識:0,構造:1,時間:1})[b]||a.localeCompare(b)));
+  assert.deepEqual(chooseWords(['かな'],3),[]);
 });
-test('four compositions use stable seeded geometry; erosion changes age but never shape',()=>{
- const m=traceModel(books,null,null,[]),b=getHits(m.books,'認識')[0];
- const dims=x=>[x.x,x.y,x.rot,x.fs,x.stretch,x.squash,x.slant,x.bow,x.seed];
- const a=shape(b,'layers','認識',0,m.dates);assert.deepEqual(dims(a),dims(shape(b,'layers','認識',2,m.dates)));
- const e=shape(b,'erosion','認識',2,m.dates);assert.deepEqual(dims(e),dims(a));assert.ok(e.erosion>0&&e.alpha<a.alpha);
- assert.notDeepEqual(dims(shape(b,'flow','認識',2,m.dates)),dims(a));assert.ok(shape(b,'veil','認識',2,m.dates).plate);
- for(const mode of MODES){const s=shape(b,mode.id,'認識',2,m.dates);assert.deepEqual(s,shape(b,mode.id,'認識',2,m.dates))}
- const extra=traceModel([{id:'early',title:'無関係',created:t('2026-10-01')},...books],null,null,[]);
- assert.deepEqual(dims(shape(b,'veil','認識',2,m.dates)),dims(shape({...b,di:1},'veil','認識',3,extra.dates)));
+test('the index keeps the order of writing and nothing of the sentences',()=>{
+  const data=buildWordWrites(pages,100,3);
+  assert.equal(validWordWrites(data),true);
+  assert.deepEqual(data.pages.map(p=>p[0]),['a','b','d']);
+  const at=w=>String(data.words.indexOf(w));
+  assert.equal(data.pages[0][1],[at('認識'),at('構造'),at('認識'),at('時間'),at('認識'),at('認識')].join(''));
+  assert.equal(JSON.stringify(data).includes('起こる'),false);
+  assert.equal(validWordWrites({...data,pages:[['a','9']]}),false);
+  assert.equal(validWordWrites({...data,pages:[['a','0'],['a','1']]}),false);
+  assert.equal(validWordWrites({...data,schemaVersion:2}),false);
+  assert.equal(validWordWrites(buildWordWrites([{id:'x',text:'かな'}],1)),true);
+});
+test('the model orders pages by the day they were made and leaves out pages off the shelf',()=>{
+  const data=buildWordWrites(pages,100,3),model=writingModel(data,shelf.filter(b=>b.id!=='b'),[{id:'a'}]);
+  assert.deepEqual(model.pages.map(p=>p.id),['a','d']);
+  assert.equal(model.total,10);assert.equal(model.days,20);assert.equal(model.ends[0],6);assert.equal(model.ends[5],6);assert.equal(model.ends[19],10);
+  assert.equal(dayLabel(model.first),'2026-11-01');assert.equal(model.reviewed.has('a'),true);
+  const k=model.words.indexOf('構造');
+  assert.deepEqual(weekly(model,k),[1,0,3]);assert.deepEqual(weekly(model,k,3),[1]);
+});
+test('a trend has three values and is read only up to the day shown',()=>{
+  const data=buildWordWrites(pages,100,3),model=writingModel(data,shelf),now=trends(model);
+  assert.equal(now[model.words.indexOf('構造')],1);assert.equal(now[model.words.indexOf('認識')],-1);
+  for(const value of now)assert.ok([1,0,-1].includes(value));
+  assert.deepEqual(trends(model,0),[0,0,0]);
+});
+test('every write keeps its place; a later day only writes further and covers what is under it',()=>{
+  const many=[],books=[];
+  for(let i=0;i<60;i++){many.push({id:'p'+String(i).padStart(2,'0'),text:'認識 '.repeat(20)+'時間 '.repeat(10)});books.push({id:many[i].id,title:'t'+i,created:t('2026-11-01')+i*86400})}
+  const model=writingModel(buildWordWrites(many,1,2),books),place=layout(model,400,120);
+  assert.equal(model.total,1800);
+  assert.deepEqual([...layout(model,400,120).x],[...place.x]);
+  const all=front(place,model.total),half=front(place,900);
+  assert.ok(all.passes>2&&half.passes<all.passes);
+  assert.equal(coverOf(place,front(place,1),0),0);
+  // The first write lies under every later pass that has reached its row.
+  assert.equal(coverOf(place,all,0),all.wrap);
+  assert.equal(coverOf(place,all,model.total-1),0);
+  for(let i=0;i<model.total;i++){assert.ok(place.x[i]>0&&place.x[i]<400);assert.ok(place.row[i]<place.rows);assert.ok(coverOf(place,all,i)>=0)}
+  assert.ok(freshness(place,model.total,model.total-1)>freshness(place,model.total,model.total-300));
+  const last=model.total-1;
+  assert.equal(pick(place,model.total,place.x[last],yOf(place,last)),last);
+  assert.equal(pick(place,0,10,10),-1);
+});
+test('the stored index is valid, lies on the shelf and writes the stored number of words',()=>{
+  const data=JSON.parse(readFileSync(new URL('../data/word-writes.json',import.meta.url),'utf8'));
+  const books=JSON.parse(readFileSync(new URL('../data/shelf.json',import.meta.url),'utf8'));
+  assert.equal(validWordWrites(data),true);assert.equal(data.words.length,WORD_COUNT);
+  for(const word of data.words)assert.match(word,/^\p{Script=Han}{2}$/u);
+  const model=writingModel(data,books);
+  assert.ok(model.total>5000);assert.ok(model.pages.length>300);
+  assert.ok(model.pages.length>=data.pages.length*.95,'most indexed pages are still on the shelf');
 });

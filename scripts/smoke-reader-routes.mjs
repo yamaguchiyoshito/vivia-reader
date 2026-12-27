@@ -96,7 +96,7 @@ try{
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
       assert.equal(await env(),'day');assert.equal(await appearance(),'light');
       // The tab row holds the pack the reader is in, and the tools at its end.
-      assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','traces','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','observe']);
       const quote=page.locator('#shidoku .sheet:not([inert]) .quote');
       await quote.click();
       const text=await quote.innerText();
@@ -105,7 +105,7 @@ try{
       await page.screenshot({path:'review-diurnal/day-reading-'+width+'.png'});
       await choose('night');
       assert.equal(await env(),'night');assert.equal(await appearance(),'dark');
-      assert.deepEqual(await tabs(),['shidoku','rain','traces','ripple','dive','shoreline','sky','galaxy','fog']);
+      assert.deepEqual(await tabs(),['shidoku','rain','ripple','dive','shoreline','sky','galaxy','fog']);
       assert.equal(await quote.innerText(),text);
       assert.ok(await page.evaluate(()=>window.__dayNightReader===document.querySelector('#shidoku').firstElementChild));
       assert.equal(await quote.getAttribute('aria-expanded'),'true');
@@ -123,7 +123,7 @@ try{
       await page.evaluate(()=>{window.__dayNightRain=document.querySelector('#rain').firstElementChild});
       await choose('day');await page.waitForFunction(()=>document.documentElement.dataset.environment==='day');
       assert.equal(await page.evaluate(()=>location.hash),'#rain');assert.equal(await appearance(),'light');
-      assert.equal((await tabs()).length,7);assert.ok(await page.locator('#link-rain').isVisible());
+      assert.equal((await tabs()).length,6);assert.ok(await page.locator('#link-rain').isVisible());
       assert.equal(await page.locator('#link-rain').getAttribute('aria-current'),'page');
       assert.ok(await page.evaluate(()=>window.__dayNightRain===document.querySelector('#rain').firstElementChild));
       assert.notEqual(await page.locator('#rain header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(25, 40, 34)');
@@ -135,7 +135,7 @@ try{
       assert.equal(await page.locator('#appearance-settings').count(),0);
       await page.evaluate(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night',appearance:'light'})));
       await page.reload();await ready(page,entry('rain'));
-      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,9);
+      assert.equal(await env(),'night');assert.equal(await appearance(),'dark');assert.equal((await tabs()).length,8);
       assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('vivia-reader:environment'))),{environment:'night'});
       await page.locator('#link-ripple').click();await ready(page,entry('ripple'));
       await page.screenshot({path:'review-diurnal/night-ripple-'+width+'.png'});
@@ -176,13 +176,13 @@ try{
       // The shelf: every pack with its question; what is here is entered, what is not is added.
       await toggle.click();await shelf.waitFor({state:'visible'});
       assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-      assert.deepEqual(await shelf.locator('.pack-name').evaluateAll(xs=>xs.map(x=>x.firstChild.textContent)),['自然','都市','異界']);
-      assert.deepEqual(await shelf.locator('.pack-question').allTextContents(),['何が育ったか','どこへ行けるか','見えていないものは何か']);
+      assert.deepEqual(await shelf.locator('.pack-name').evaluateAll(xs=>xs.map(x=>x.firstChild.textContent)),['自然','都市','異界','痕跡']);
+      assert.deepEqual(await shelf.locator('.pack-question').allTextContents(),['何が育ったか','どこへ行けるか','見えていないものは何か','何をくり返し書いてきたか']);
       assert.doesNotMatch(await shelf.innerText(),/入っています/);
-      assert.equal(await shelf.locator('button.pack-row').count(),2);assert.equal(await shelf.locator('[data-pack-add]').count(),1);
+      assert.equal(await shelf.locator('button.pack-row').count(),2);assert.equal(await shelf.locator('[data-pack-add]').count(),2);
       assert.equal(await shelf.locator('button.pack-row[aria-current=true]').getAttribute('data-pack-open'),'city');
       await page.waitForFunction(()=>[...document.querySelectorAll('#pack-shelf img')].every(i=>i.complete&&i.naturalWidth>0));
-      assert.equal(await shelf.locator('img').count(),4+4+10);
+      assert.equal(await shelf.locator('img').count(),4+4+10+1);
       assert.ok(await shelf.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}),'Shelf fits the viewport');
       mkdirSync('review-diurnal',{recursive:true});
       await page.screenshot({path:'review-diurnal/pack-shelf-'+width+'.png'});
@@ -200,7 +200,7 @@ try{
       await page.screenshot({path:'review-diurnal/pack-added-'+width+'.png'});
       await page.reload();await ready(page,entry('section'));
       assert.equal(await choice('otherworld').getAttribute('aria-pressed'),'true');assert.equal(await visit.isVisible(),false);
-      await toggle.click();assert.equal(await shelf.locator('[data-pack-add]').count(),0);assert.equal(await shelf.locator('button.pack-row').count(),3);
+      await toggle.click();assert.equal(await shelf.locator('[data-pack-add]').count(),1);assert.equal(await shelf.locator('button.pack-row').count(),3);
       await page.keyboard.press('Escape');
       assert.deepEqual(errors,[]);
     }finally{await page.close()}
@@ -217,7 +217,7 @@ try{
       await page.screenshot({path:'review-diurnal/pack-visit-'+width+'.png'});
       // A tool leads back to the pack the reader has.
       await page.locator('#link-shidoku').click();await ready(page,entry('shidoku'));
-      assert.equal(await visit.isVisible(),false);assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','traces','observe']);
+      assert.equal(await visit.isVisible(),false);assert.deepEqual(await tabs(),['shidoku','discovery','strata','rain','branches','observe']);
       assert.equal(await page.evaluate(()=>localStorage.getItem('vivia-reader:packs')),null);
       await page.goBack();await ready(page,entry('wall'));await visit.waitFor({state:'visible'});
       await visit.locator('button').click();await visit.waitFor({state:'hidden'});
