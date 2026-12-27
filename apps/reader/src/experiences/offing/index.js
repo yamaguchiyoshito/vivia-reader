@@ -4,9 +4,9 @@
 // room goes out to the page. The band of time looks back to the end of an earlier day.
 // The model builds the towns, render.js paints them, and this module sets them in the air.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing9';
+import {buildTown,offingIslands,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,FAR_HOURS,OFF} from './model.js?v=offing10';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing9';
+import {renderTown} from './render.js?v=offing10';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="halt" d="M9 7v10M15 7v10"/></svg>';
@@ -280,7 +280,7 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
     body.addColorStop(0,'rgba(255,255,255,1)');body.addColorStop(.62,'rgba(255,255,255,.96)');body.addColorStop(.86,'rgba(255,255,255,.45)');body.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=body;g.fillRect(0,0,96,96);
     g.globalCompositeOperation='source-in';
-    const lit=g.createLinearGradient(0,6,0,90);lit.addColorStop(0,'#FBF9F3');lit.addColorStop(.34,'#F0F1E8');lit.addColorStop(.66,'#D4DDCE');lit.addColorStop(1,'#C6D2C2');
+    const lit=g.createLinearGradient(0,6,0,90);lit.addColorStop(0,'#FBF9F3');lit.addColorStop(.3,'#F2F2EA');lit.addColorStop(.6,'#D0DACB');lit.addColorStop(1,'#BCC9B9');
     g.fillStyle=lit;g.fillRect(0,0,96,96);
     // The lower half thins away into the body of the row, so that no billow shows a dark belly.
     g.globalCompositeOperation='destination-in';const keep=g.createLinearGradient(0,52,0,94);keep.addColorStop(0,'rgba(0,0,0,1)');keep.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=keep;g.fillRect(0,0,96,96);return c;
@@ -291,11 +291,11 @@ export function mountOffing(panel,{books,rail,landscape},{signal,lifecycle,now=(
       const t=k/(ROWS-1),size=H*(.03+.24*Math.pow(t,1.7)),wide=Math.ceil(W*1.6),lift=size*.95,high=Math.ceil(size*3.1);
       const c=doc.createElement('canvas');c.width=wide;c.height=high;
       const g=c.getContext('2d'),random=rng(4409+k*61);
-      const below=g.createLinearGradient(0,lift+size*.8,0,high);below.addColorStop(0,'rgba(208,217,202,0)');below.addColorStop(.3,'rgba(208,217,202,1)');below.addColorStop(1,'rgba(198,209,193,1)');
+      const below=g.createLinearGradient(0,lift+size*.8,0,high);below.addColorStop(0,'rgba(200,211,195,0)');below.addColorStop(.3,'rgba(200,211,195,1)');below.addColorStop(1,'rgba(190,202,186,1)');
       g.fillStyle=below;g.fillRect(0,lift+size*.8,wide,high);
       // Heaps of a few sizes: a wide low body, and on some of them a higher head.
       for(let x=-size;x<wide;){
-        const r=size*(.55+.5*random()),heap=random()<.3,y=lift+size*(1.02+.16*random());
+        const r=size*(.5+.65*random()),heap=random()<.42,y=lift+size*(1.02+.16*random());
         for(const dx of [0,wide,-wide]){
           g.drawImage(one,x+dx-r,y-r*.8,r*2,r*1.6);
           if(heap){g.drawImage(one,x+dx-r*.1,y-r*1.25,r*1.3,r*1.15);g.drawImage(one,x+dx+r*.45,y-r*1.6,r*.85,r*.8)}
