@@ -19,7 +19,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     # Pin the runner to the supported Playwright OS for reproducible browser checks.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The browser checks alone take 7 to 12 minutes, depending on the runner; 15 cut a slow build off.
+    timeout-minutes: 25
     permissions:
       contents: write
     steps:
