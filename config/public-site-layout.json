@@ -444,8 +444,8 @@
         "publishedSpecifier": "./fullscreen.js?v=r04d2b2"
       },
       {
-        "sourceSpecifier": "./model.js?v=galaxy11",
-        "publishedSpecifier": "./galaxy-model.js?v=galaxy11"
+        "sourceSpecifier": "./model.js?v=galaxy12",
+        "publishedSpecifier": "./galaxy-model.js?v=galaxy12"
       }
     ],
     "apps/reader/src/experiences/zukan/model.js": [
@@ -1096,12 +1096,12 @@
         "publishedSpecifier": "./offing.js?v=offing1-full1"
       },
       {
-        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy13",
-        "publishedSpecifier": "./galaxy.js?v=galaxy13"
+        "sourceSpecifier": "../experiences/galaxy/index.js?v=galaxy14",
+        "publishedSpecifier": "./galaxy.js?v=galaxy14"
       },
       {
-        "sourceSpecifier": "../experiences/galaxy/model.js?v=galaxy11",
-        "publishedSpecifier": "./galaxy-model.js?v=galaxy11"
+        "sourceSpecifier": "../experiences/galaxy/model.js?v=galaxy12",
+        "publishedSpecifier": "./galaxy-model.js?v=galaxy12"
       },
       {
         "sourceSpecifier": "../experiences/zukan/index.js?v=zukan3-full1",

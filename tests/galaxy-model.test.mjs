@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,ages,ownDepths,momentAt,placesAt,appeared,TIME,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
+import {galaxyModel,validGalaxyData,skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,SEIZA,ringRadius,titleSimilarity,similarStars,spreadAngles,constellationFrom,ORBIT,orbits,orbitAt,reachAt,flattening,ages,ownDepths,momentAt,placesAt,appeared,TIME,constellationView,lineage,streamOf,streamsAt,LIGHT,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,leanBounds,openView,OPEN,constellationDepths,timeShape}
   from '../apps/reader/src/experiences/galaxy/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0');
@@ -14,7 +14,7 @@ const model=()=>galaxyModel(data(),[{id:id(1),excerpt:'>時は流れる'}],new S
 
 test('the model joins excerpts and reviewed articles, and refuses other shapes',()=>{
   const m=model();
-  assert.deepEqual(m.stars[0],{index:0,id:id(1),title:'時間',epoch:0,key:'時間',excerpt:'時は流れる',reviewed:false});
+  assert.deepEqual(m.stars[0],{index:0,id:id(1),title:'時間',epoch:0,turned:0,key:'時間',excerpt:'時は流れる',reviewed:false});
   assert.equal(m.stars[1].reviewed,true);assert.equal(m.stars[1].excerpt,'');
   assert.deepEqual([m.starCount,m.lineCount],[[4,5,6],[2,3,4]]);
   assert.equal(lastEpoch(m),2);assert.deepEqual([clampEpoch(m,-3),clampEpoch(m,'1'),clampEpoch(m,9),clampEpoch(m,'x')],[0,1,2,0]);
@@ -279,4 +279,42 @@ test('time runs between the days: places on the way, and the stars and lines of 
   assert.equal(appeared(0,4,0),0);assert.ok(appeared(0,4,TIME.appear)===1);assert.equal(appeared(3,4,.4),0);assert.ok(appeared(3,4,.9)>0);
   for(const order of [0,1,2,3])assert.equal(appeared(order,4,1),1);
   assert.ok(appeared(1,4,.5)>=appeared(2,4,.5));assert.equal(appeared(0,1,TIME.appear/2),.5);
+});
+
+test('公転: over the days a star goes round the observer on its arc, and comes in when a link shortens the way',()=>{
+  const m=model(),orbit=orbits(m,0),near=(a,b)=>Math.abs(a-b)<1e-4;
+  // From 時間 (0): 認識 (1) is one link away from the first day; 歴史 (3) and 音楽 (2) are reached on day 2 only.
+  assert.equal(orbit.observer,0);assert.equal(orbit.angle.length,3);
+  assert.ok(near(orbit.radius[0][1],ringRadius(1))&&near(orbit.radius[2][1],ringRadius(1)));
+  assert.ok(Number.isNaN(orbit.angle[1][3])&&near(orbit.radius[2][3],ringRadius(2))&&near(orbit.radius[2][2],ringRadius(3)));
+  // The figure of a day is the constellation of that day.
+  const seen=constellationFrom(m,skyAt(m,2),0,m.frames[2]);
+  for(const i of [1,2,3,4]){const [turn,far,shown]=orbitAt(orbit,i,2,1);assert.ok(near(100+far*Math.cos(turn),seen.positions[2*i])&&near(50+far*Math.sin(turn),seen.positions[2*i+1]));assert.equal(shown,1)}
+  // Between two days a star is on its way: the same distance, an angle between, the short way round.
+  const from=orbit.angle[1][1],to=orbit.angle[2][1],[half,far,shown]=orbitAt(orbit,1,2,.5);
+  assert.ok(Math.abs(to-from)<=Math.PI+1e-6&&near(half,(from+to)/2)&&near(far,ringRadius(1)));assert.equal(shown,1);
+  // A star the links reach only on the day stands at its place and appears with the day; one out of reach has no place.
+  assert.deepEqual(orbitAt(orbit,3,2,.25).map(v=>Math.round(v*1e4)/1e4),[Math.round(orbit.angle[2][3]*1e4)/1e4,Math.round(ringRadius(2)*1e4)/1e4,.25]);
+  assert.equal(orbitAt(orbit,5,2,1),null);assert.equal(orbitAt(orbit,3,1,1),null);
+  // An observer not yet born has no figure: from 体験 (4) nothing stands anywhere on day 0.
+  assert.ok(orbits(m,4).angle[0].every(Number.isNaN));
+  // A star whose way becomes shorter comes in: a–b and b–c on day 0, a–c on day 1. From a, c is two links away, then one, and crosses between.
+  const short=galaxyModel({schemaVersion:1,days:['2026-12-01','2026-12-02'],width:200,height:100,stars:[[id(1),'a',0],[id(2),'b',0],[id(3),'c',0]],
+    lines:[[0,1,0,1],[1,2,0,1],[0,2,1,1]],frames:[[10,10,40,10,70,30],[10,10,40,10,40,40]]}),coming=orbits(short,0);
+  assert.ok(near(coming.radius[0][2],ringRadius(2))&&near(coming.radius[1][2],ringRadius(1))&&near(orbitAt(coming,2,1,.5)[1],(ringRadius(1)+ringRadius(2))/2));
+  // The measure of the figure is that of the whole day's constellation, and lies between two days partway.
+  assert.equal(reachAt(m,orbit,2,1),seen.radius);
+  const before=constellationFrom(m,skyAt(m,1),0,m.frames[1]).radius;
+  assert.ok(near(reachAt(m,orbit,2,.5),(before+seen.radius)/2));assert.equal(reachAt(m,orbit,0,.5),constellationFrom(m,skyAt(m,0),0,m.frames[0]).radius);
+});
+test('自転: a page touched on a later day has a flatter light, by the logarithm of the days',()=>{
+  assert.equal(flattening(0),1);assert.equal(flattening(undefined),1);
+  assert.ok(flattening(1)>1&&flattening(1)<flattening(9)&&flattening(9)<flattening(ORBIT.fullDays));
+  assert.ok(Math.abs(flattening(ORBIT.fullDays)-(1+ORBIT.flatten))<1e-12);assert.equal(flattening(400),1+ORBIT.flatten);
+  const turned=galaxyModel({...data(),stars:data().stars.map((star,i)=>[...star,i===1?9:0])});
+  assert.deepEqual(turned.stars.map(star=>star.turned),[0,9,0,0,0,0]);
+  // The published galaxy: a quarter of the linked pages were touched on a later day.
+  const published=galaxyModel(JSON.parse(readFileSync(new URL('../data/galaxy.json',import.meta.url),'utf8'))),sky=skyAt(published,lastEpoch(published));
+  const linked=published.stars.filter((star,i)=>sky.near[i].length);
+  assert.ok(linked.some(star=>star.turned>0)&&linked.some(star=>!star.turned));
 });
