@@ -1,10 +1,10 @@
-import {surfaceModel,gridFor,pageAt,createSea,createRun,pitches,dayLabel,clockLabel,DAY} from './model.js?v=zenji1';
-import {createSurface,drawSurface,drawBand,groundCSS,LAG} from './render.js?v=zenji1';
-import {createSound} from './sound.js?v=zenji1';
+import {surfaceModel,gridFor,pageAt,createSea,createRun,pitches,dayLabel,clockLabel,DAY} from './model.js?v=zenji2';
+import {createSurface,drawSurface,drawBand,groundCSS,LAG} from './render.js?v=zenji2';
+import {createSound} from './sound.js?v=zenji2';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=zenji1';
+import {STYLE} from './style.js?v=zenji2';
 
 const NAME='全字',SUB=48,POINTS=360,SOUND_KEY='vivia-reader:zenji-sound',PACE_KEY='vivia-reader:zenji-pace',STEP_MS=700,MOST_STRIKES=40;
 export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
@@ -118,7 +118,7 @@ export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
    // Many in one frame push as a few, with the same weight in all.
    // Strikes that run together push softer each, as they sound softer each.
    if(k%every===0)sea.strike(x*POINTS,(weight>1?every:1)/(1+run.value/8));
-   sound.strike(pitch(model.pages[i].chars),x,run.strike());run.add();
+   sound.strike(pitch(model.pages[i].chars),x,run.strike(),null,model.pages[i].later>0);run.add();
   });
   run.step(dt);sound.hold(run.held()*.9);sea.step(dt);
   history.push(Float64Array.from(sea.h));if(history.length>40)history.shift();

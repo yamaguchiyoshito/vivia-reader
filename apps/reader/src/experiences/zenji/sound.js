@@ -1,53 +1,108 @@
-// 全字: the sound. A strike is a round, low note that rises in 30 ms and is gone in a second and
-// a half. When strikes run together each is softer and one held tone swells instead: fluctuation
+// 全字: the sound. A strike is a soft note that swells in a tenth of a second and is gone within a
+// second. When strikes run together each is softer and one held tone swells instead: fluctuation
 // between 15 and 300 times a second is heard as roughness, so the border where beats turn into a
 // tone is stepped over, not played. Nothing sounds before the reader presses play.
-export const VOICES=24,RISE=.03;
-export function createSound(view){
+//
+// What keeps it easy on the ear, each with its reason:
+// - A note is not a bell (ymgc on 2026-12-28: 「ベル感をやめたい」). A bell is a sudden onset, a
+//   partial far above the tone, and one pure tone ringing long after. So the note swells (RISE),
+//   its partials are the plain harmonics 2× and 3×, low and shorter than the tone, its tone is two
+//   voices a few cents apart so that it is not one pure line, and it falls about as fast as it
+//   is felt to have come, not three times as long.
+// - ymgc then: 「rei harakami的な」. Taken as a way of making, not as any piece: a round note that
+//   slides up into its pitch (GLIDE: cents below, and how fast it arrives), and an echo that
+//   answers from the other side and then from this one, darker each time (ECHO: seconds between,
+//   how much comes back, how much is sent). The echo is the room, not the record: only the first
+//   sound of a note is a page.
+// - A page that had lines added on a later day sounds backwards (BACK: seconds of swelling, how
+//   slowly it lets go, and how loud it is beside a plain note): it grows from nothing, faster and faster, slides off its pitch and
+//   stops, as a note played in reverse does. The hand came back to it; the sound comes back too.
+//   It is the same record as the white characters. It begins when the page is made, so its
+//   loudest moment is half a second after: a sound cannot begin before what it answers.
+// - Notes that sound together are never a quarter of a critical band apart (see `pitches`).
+// - The held tone is two voices a few cents apart: it breathes a few times a minute, far below
+//   the rate that is heard as rough.
+// - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
+//   is cut off: gains glide, and leaving the tab fades before the context is closed.
+// A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
+export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
+export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
-  let ctx=null,bus=null,held=null,on=true,voices=0,master=null;
+  let ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null;
   function build(){
-    ctx=new Context();
+    ctx=context??new Context();
     master=ctx.createGain();master.gain.value=on?.5:0;
-    const soft=ctx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3200;
+    const soft=ctx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3200;soft.Q.value=.5;
+    // Levelling: a slow, gentle squeeze, not a wall.
+    const level=ctx.createDynamicsCompressor();level.threshold.value=-20;level.knee.value=18;level.ratio.value=2.5;level.attack.value=.05;level.release.value=.6;
     bus=ctx.createGain();
-    // The room: two seconds of falling noise, made here, with the high part taken off.
-    const length=Math.floor(ctx.sampleRate*2.2),room=ctx.createBuffer(2,length,ctx.sampleRate);
+    // The room: three seconds of falling noise, made here, darker as it falls, heard 20 ms late.
+    const length=Math.floor(ctx.sampleRate*3),room=ctx.createBuffer(2,length,ctx.sampleRate);
     let seed=7;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2147483648-1};
     for(let c=0;c<2;c++){
       const data=room.getChannelData(c);let last=0;
-      for(let i=0;i<length;i++){last+=(random()-last)*.12;data[i]=last*Math.exp(-i/(ctx.sampleRate*.55))}
+      for(let i=0;i<length;i++){const t=i/ctx.sampleRate;last+=(random()-last)*(.16*Math.exp(-t/1.2)+.02);data[i]=last*Math.exp(-t/.75)}
     }
-    const echo=ctx.createConvolver(),wet=ctx.createGain();echo.buffer=room;wet.gain.value=.5;
-    bus.connect(soft);bus.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(master);master.connect(ctx.destination);
+    const echo=ctx.createConvolver(),wet=ctx.createGain(),late=ctx.createDelay(.1);echo.buffer=room;wet.gain.value=.45;late.delayTime.value=.02;
+    bus.connect(soft);bus.connect(late);late.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(level);level.connect(master);master.connect(ctx.destination);
+    // The echo: left, then right, then left, each pass through a low-pass.
+    if(ctx.createStereoPanner){
+      const send=ctx.createGain(),dull=ctx.createBiquadFilter();send.gain.value=ECHO[2];dull.type='lowpass';dull.frequency.value=1800;
+      const sides=[-1,1].map(side=>{const wait=ctx.createDelay(1),back=ctx.createGain(),place=ctx.createStereoPanner();wait.delayTime.value=ECHO[0];back.gain.value=ECHO[1];place.pan.value=side*.7;wait.connect(place);place.connect(soft);wait.connect(back);return {wait,back}});
+      strikes=ctx.createGain();strikes.connect(send);send.connect(dull);dull.connect(sides[0].wait);sides[0].back.connect(sides[1].wait);sides[1].back.connect(sides[0].wait);
+    }
     held=ctx.createGain();held.gain.value=0;held.connect(bus);
-    [[110,.6],[220,.2],[330,.07]].forEach(([pitch,level])=>{
-      const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch;gain.gain.value=level*.55;
-      tone.connect(gain);gain.connect(held);tone.start();
+    HELD.forEach(([pitch,part])=>{
+      for(const side of [-1,1]){
+        const tone=ctx.createOscillator(),gain=ctx.createGain(),place=ctx.createStereoPanner?.();
+        tone.frequency.value=pitch;tone.detune.value=side*CENTS;gain.gain.value=part*.3;
+        tone.connect(gain);if(place){place.pan.value=side*.35;gain.connect(place);place.connect(held)}else gain.connect(held);
+        tone.start();
+      }
     });
   }
   return {
-    get available(){return !!Context},
+    get available(){return !!(Context||context)},
     get on(){return on},
     get state(){return ctx?.state??'none'},
     get voices(){return voices},
     // Called from a press, so that the browser lets it sound.
-    wake(){if(!Context)return;if(!ctx)build();if(ctx.state==='suspended')ctx.resume()},
+    wake(){if(!Context&&!context)return;if(!ctx)build();if(ctx.state==='suspended')ctx.resume?.()},
     set(value){on=value;if(master)master.gain.setTargetAtTime(on?.5:0,ctx.currentTime,.08)},
-    strike(pitch,pan,level){
-      if(!ctx||!on||ctx.state!=='running'||level<.03||voices>=VOICES)return false;
-      const t=ctx.currentTime,place=ctx.createStereoPanner?.();
-      const out=place??ctx.createGain();if(place)place.pan.value=Math.max(-1,Math.min(1,pan*2-1))*.8;out.connect(bus);
+    // `at` is for a context that is rendered ahead of time; the live one sounds now.
+    strike(pitch,pan,level,at=null,back=false){
+      if(!ctx||!on||(at==null&&ctx.state!=='running')||level<.03||voices>=VOICES)return false;
+      const t=at??ctx.currentTime,place=ctx.createStereoPanner?.();
+      const out=place??ctx.createGain();if(place)place.pan.value=Math.max(-1,Math.min(1,pan*2-1))*.8;out.connect(bus);if(strikes)out.connect(strikes);
       let last=null;
-      [[1,1,.5],[2,.3,.27],[3,.08,.13]].forEach(([times,part,fall])=>{
-        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch*times;
-        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level*part,t+RISE);gain.gain.setTargetAtTime(0,t+RISE,fall);
+      for(const [times,part,fall,side] of PARTIALS){
+        // A harmonic is left off where it would only be hiss.
+        if(pitch*times>3000)continue;
+        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch*times;tone.detune.setValueAtTime(side*SPREAD-GLIDE[0],t);tone.detune.setTargetAtTime(side*SPREAD,t,GLIDE[1]);
+        // Swelling: three steps toward the peak in RISE, with no corner at the start or the top.
+        const peak=level*part*STRIKE;
+        if(back){
+          tone.detune.cancelScheduledValues(t);tone.detune.setValueAtTime(side*SPREAD,t);tone.detune.setTargetAtTime(side*SPREAD-GLIDE[0],t+BACK[0]-.1,.12);
+          // Only the tone itself, quieter than a plain note, and let go slowly: ymgc found the
+          // first one loud (「うるさい感が出た。膨らみを長くして緩め」).
+          if(times>1)continue;
+          gain.gain.setValueAtTime(peak*BACK[2]*.03,t);gain.gain.exponentialRampToValueAtTime(peak*BACK[2],t+BACK[0]);gain.gain.setTargetAtTime(0,t+BACK[0],BACK[1]);
+          tone.connect(gain);gain.connect(out);tone.start(t);tone.stop(t+BACK[0]+BACK[1]*7);last??=tone;continue;
+        }
+        gain.gain.setValueAtTime(0,t);gain.gain.setTargetAtTime(peak,t,RISE/3);gain.gain.setTargetAtTime(0,t+RISE,fall);
         tone.connect(gain);gain.connect(out);tone.start(t);tone.stop(t+fall*7+RISE);last??=tone;
-      });
+      }
       voices++;last.onended=()=>{voices--;out.disconnect()};
       return true;
     },
-    hold(level){if(ctx&&held)held.gain.setTargetAtTime(level,ctx.currentTime,.4)},
-    close(){if(ctx){ctx.close().catch(()=>{});ctx=null;held=null;bus=null;master=null;voices=0}}
+    hold(level,at=null){if(ctx&&held)held.gain.setTargetAtTime(level,at??ctx.currentTime,.4)},
+    close(){
+      if(!ctx)return;
+      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;voices=0;
+      if(context)return;
+      // Faded, then closed: a context closed while it sounds ends in a click.
+      try{gain.gain.setTargetAtTime(0,old.currentTime,.015)}catch{}
+      view.setTimeout(()=>old.close().catch(()=>{}),120);
+    }
   };
 }
