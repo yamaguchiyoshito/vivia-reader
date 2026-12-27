@@ -152,7 +152,7 @@ function renderPacks(visiting){
   packSwitch.classList.toggle('is-collapsed',collapsed);
   for(const [id,button] of packButtons){
     button.hidden=!have.includes(id)||(collapsed&&id!==pack);
-    button.setAttribute('aria-pressed',String(id===pack));
+    button.setAttribute('aria-pressed',String(id===pack&&have.includes(id)));
     if(collapsed)button.setAttribute('aria-expanded',String(!packShelf.hidden));else button.removeAttribute('aria-expanded');
   }
   shelfToggle.setAttribute('aria-expanded',String(!packShelf.hidden));
