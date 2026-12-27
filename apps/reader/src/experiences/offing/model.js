@@ -175,6 +175,23 @@ export function buildTown(books,rail,landscape,seed=3,{grid=GRID,until=Infinity}
       quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
     }
   }
+  // The rock is afloat: under it hangs its own root, deepest under its middle, uneven, ending
+  // in points. Its faces look down and out, so they take little light.
+  const rootAt=(x,y)=>{const i=at(clamp(x,0,GX-1),clamp(y,0,GY-1));return inside[i]?-(1.2+Math.min(GX,GY*2.2)*.42*Math.pow(clamp(1-dd[i],0,1),.62)*(.55+.9*n3[i])+n4[i]*1.5):null};
+  const under=new Float32Array((GX+1)*(GY+1));
+  for(let x=0;x<=GX;x++)for(let y=0;y<=GY;y++){
+    let sum=0,n=0;for(const [cx,cy] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const v=rootAt(cx,cy);if(v!==null){sum+=v;n++}}
+    under[x*(GY+1)+y]=n===4?sum/4:Math.min(corner[x*(GY+1)+y],.2)-(n?.6:0);   // at the rim the root meets the top
+  }
+  for(let x=0;x<GX;x++)for(let y=0;y<GY;y++){
+    if(!inside[at(x,y)])continue;
+    const h00=under[x*(GY+1)+y],h10=under[(x+1)*(GY+1)+y],h01=under[x*(GY+1)+y+1],h11=under[(x+1)*(GY+1)+y+1];
+    const m=n6[at(x,y)],f=uniform(.7,.95),c=[0,1,2].map(k=>(ROCK[0][k]*(1-m)+ROCK[1][k]*m)*f);
+    for(const [p,a,b] of [[[x,y,h00],[1,0,h10-h00],[0,1,h01-h00]],[[x+1,y+1,h11],[-1,0,h01-h11],[0,-1,h10-h11]]]){
+      let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const len=Math.hypot(...n)*(n[2]<0?1:-1);n=n.map(v=>v/len);
+      quads.push({p,a,b,n,c,dec:null,flag:3,tri:true,streak:0,page:-1});
+    }
+  }
   const tone=tags.map(()=>Math.floor(rnd()*WALL.length));tone.push(Math.floor(rnd()*WALL.length));
   const exposed=[],doors=new Map();
   rooms.forEach((room,i)=>{
@@ -328,6 +345,25 @@ export function offingIslands(books,landscape){
   const rocks=[...days].sort((a,b)=>a[0]-b[0]).map(([day,own])=>({key:'day:'+day,kind:'day',day,name:dayText(day)+'の小島',books:own,bearing:rng(day*9973+5)()*2.3-1.15}));
   return [...chain,...rocks].map((x,i)=>{const {ids,...island}=x;return {...island,grid:islandGrid(x.books.length),seed:3+i}});
 }
+// The neighbouring islands of the map (side by side along the horizon) that hold pages in
+// common: [{a,b,shared}], a and b the islands' keys, shared the times in milliseconds at which
+// the pages that stand on both were written, oldest first.
+export function offingLinks(islands){
+  const map=(Array.isArray(islands)?islands:[]).filter(x=>x.kind==='map').sort((p,q)=>p.bearing-q.bearing),out=[];
+  for(let k=1;k<map.length;k++){
+    const ids=new Set(map[k-1].books.map(b=>b.id)),shared=map[k].books.filter(b=>ids.has(b.id)).map(b=>b.created*1000).sort((p,q)=>p-q);
+    if(shared.length)out.push({a:map[k-1].key,b:map[k].key,shared});
+  }
+  return out;
+}
+// How many pages the two islands of a link held in common at a time, and how many rocks of
+// the reef between them that makes: one for a single page, more as the pages grow, seven at most.
+export function linkAt(link,at){let n=0;for(const t of link.shared){if(t>at)break;n++}return n}
+export const reefRocks=shared=>shared>0?clamp(Math.round(Math.sqrt(shared)*.8),1,7):0;
+// How far out an island can be drawn at all: where it comes from when its first page is written.
+export const OFF=2.4;
+// `deep` is how far out it lies on the water: `far` not stopped at ten days, so that islands
+// long unwritten lie at different depths behind each other instead of in one row.
 // The island at a time: how many of its pages were written by then, and how far it lies.
 // null when none was: the island is not there yet. `over` is how far past the horizon it has
 // gone: nothing until ten days, then more with each day, to 1 at forty days. An island past
@@ -337,7 +373,7 @@ export function islandAt(island,at){
   for(const b of island.books){if(b.created*1000>at)break;count++;last=b.created*1000}
   if(!count)return null;
   const hours=Math.max(0,(at-last)/HOUR);
-  return {count,last,hours,far:offingFar(hours),over:clamp((hours-FAR_HOURS)/(FAR_HOURS*3),0,1)};
+  return {count,last,hours,far:offingFar(hours),deep:Math.min(OFF,Math.pow(hours/FAR_HOURS,.4)),over:clamp((hours-FAR_HOURS)/(FAR_HOURS*3),0,1)};
 }
 // The days the band of time runs over: from the first page's day to today.
 export function offingDays(books,now){
