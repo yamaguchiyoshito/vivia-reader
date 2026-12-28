@@ -131,10 +131,7 @@ test('the letters a ship carries are its name and the lines written on a later d
   const plate=(text,later=false)=>({text,later,days:later?1:9,head:false,picture:false,indent:0});
   const ship={id:'p',title:'  長い　名前の ページを 縦に 書く ための 題名  ',heads:0,plates:[plate('はじめの行'),plate('# あとから足した一行です',true),plate('https://example.com/a',true),plate('短い',true),plate('$ x^2 $ の式の行です',true),plate('もう一つ、あとの日に書き直した行',true)]};
   const word=shipLetters(ship);
-  assert.equal(word.name.length,14);assert.equal(word.name.at(-1),'…');assert.equal(word.row.length,12);
   assert.deepEqual(word.lines.map(l=>l.join('')),['あとから足した一行です','もう一つ、あとの日に書き直した行']);
-  assert.equal(shipLetters({...ship,heads:3}).name.length,8);
-  assert.deepEqual(shipLetters({...ship,title:'La Neta',plates:[plate('a')]}),{name:[...'La Neta'],row:[...'La Neta'],lines:[]});
-  // The parts of the band do not overlap, and the mesh of a near ship lays letters (surface 6) on cloth.
-  assert.ok(LETTERS.banner[1]<=LETTERS.sail(0)[0]&&LETTERS.sail(2)[1]<=LETTERS.envelope[0]);
+  assert.deepEqual(shipLetters({...ship,plates:[plate('a')]}),{lines:[]});
+  assert.ok(LETTERS.sail(0)[1]<=LETTERS.sail(1)[0]&&LETTERS.sail(2)[1]<=1);
 });

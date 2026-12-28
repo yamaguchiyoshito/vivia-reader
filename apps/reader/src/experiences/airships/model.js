@@ -222,16 +222,17 @@ const rotY=a=>p=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*
 const rotX=a=>p=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
 
 // Where the letters lie across their band of the picture (planks.js paints them there).
-export const LETTERS={banner:[0,.08],sail:i=>[.1+.1*i,.2+.1*i],envelope:[.42,1],wide:1.5,row:1.3};
-// The letters a ship carries on cloth: its name (for the banner and for an envelope) and up to three
-// lines written on a later day (one for each sail). A cell of the cloth is as tall as it is wide
-// for one letter; a column is LETTERS.wide cells across, a row gives each letter LETTERS.row cells.
+// Where the letters of sail i lie across their band of the picture (planks.js paints them there):
+// a column a tenth of the band wide (the shader knows this tenth), which on the cloth is
+// LETTERS.tall times as tall as it is wide.
+export const LETTERS={sail:i=>[.1*i,.1*i+.1],tall:2.5};
+// What a ship has in letters besides its name on the hull: up to three lines written on a later day,
+// one for each sail.
 const letters=(text,most)=>{const c=[...String(text??'').replace(/\s+/g,' ').trim()];return c.length>most?[...c.slice(0,most-1),'…']:c};
 export function shipLetters(ship){
   const lines=[];
-  for(const p of ship.plates){if(lines.length===3)break;if(!p.later||!p.text||/https?:|[$\\]/.test(p.text))continue;const c=letters(p.text.replace(/^[\s#>\-・*]+/,''),16);if(c.length>=4)lines.push(c)}
-  // Under an envelope there is less room for a banner, and the envelope carries the name as well.
-  return {name:letters(ship.title,ship.heads>=2?8:14),row:letters(ship.title,12),lines};
+  for(const p of ship.plates){if(lines.length===3)break;if(!p.later||!p.text||/https?:|[$\\]/.test(p.text))continue;const c=letters(p.text.replace(/^[\s#>\-・*\[\]]+/,''),24);if(c.length>=4)lines.push(c)}
+  return {lines};
 }
 // One ship in its own space: the bow toward +x, up +y. detail: 0 far, 1 near (wires, the crew).
 // Returns the mesh, where the propellers turn, where the lamp hangs and how far the ship reaches.
@@ -264,7 +265,7 @@ export function shipMesh(ship,detail=1){
   // A long keel carries a fin under it; the yard that builds them so does not cut a step.
   if(S.form.bottom===1)m.sheet(hi?10:4,1,(q,t)=>{const u=.24+.5*q,h=section(S,u);return [along(S,u,0),h.keel-t*D*.2*Math.sin(Math.PI*clamp(q,.04,.96)),0]},{col:mix(paint,INK.forest,.55)});
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
-  const cloth={col:INK.cloth,surface:2,glow:.42},ink={col:INK.forest,surface:6},word=hi?shipLetters(ship):{name:[],row:[],lines:[]},dyed=word.lines.length;
+  const cloth={col:INK.cloth,surface:2,glow:.42},lettered=(kind,i,wide,tall)=>({col:[LETTERS.sail(i)[0],wide,tall],surface:kind,glow:.42}),word=hi?shipLetters(ship):{lines:[]},dyed=word.lines.length;
   // The wing: cloth over ribs, longer where the lines of the page are longer.
   const air=S.kind==='airship',wy=D*.42+1.25+L*.03+(air?1.5:0),uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
@@ -322,11 +323,6 @@ export function shipMesh(ship,detail=1){
         // The band along each side where the lines are made fast, and a seam along the top.
         for(const a of off?[off*2.1]:[2.1,-2.1])m.path(Array.from({length:17},(_,k)=>on(.1+.8*k/16,a,z0,1.01)),.04,INK.rope,4);
         m.path(Array.from({length:17},(_,k)=>on(.06+.88*k/16,0,z0,1.008)),.03,INK.aline,3);
-      }
-      // The name along each side, dyed into the cloth: every letter as tall as the band.
-      if(word.row.length)for(const sg of [1,-1]){
-        const z0=twin?sg*R*1.22:0,[u0,u1]=LETTERS.envelope,n=word.row.length,band=Math.min(.27,.5*bl/(n*LETTERS.row*R)),dq=n*LETTERS.row*band*R/bl,q0=.47-dq/2;
-        m.sheet(36,6,(q,t)=>[...on(q0+dq*q,sg*(1.16+band/2-band*t),z0,1.016),sg>0?u0+(u1-u0)*q:u1-(u1-u0)*q,.03+.94*t],ink);
       }
       // Sand in bags under the keel of the envelope, to be let go.
       for(let k=0;k<(air?6:2);k++){const q=.3+.4*(k+.5)/(air?6:2),P=[(q-.42)*bl+L*.02,by-R*prof(q)*.92,(k%2?-1:1)*R*.12];
@@ -483,25 +479,20 @@ export function shipMesh(ship,detail=1){
       // Square sails on yards across the ship, a smaller one over a larger.
       for(const [ya,yb,ww] of hs>2.6?[[0,.56,1],[.6,1,.7]]:[[0,1,1]]){
         const W=Math.max(1.6,B*1.5)*ww,a=y0+hs*ya,b=y0+hs*yb;
-        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],cloth);
+        // A line written on a later day is dyed into the lower sail, large and pale; a square sail shows it ahead and astern.
+        const wd=Math.min(W*.92,(b-a)*.9/LETTERS.tall);
+        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],i<dyed&&ya===0?lettered(8,i,W/wd,(b-a)/(wd*LETTERS.tall)):cloth);
         m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
-        // A square sail shows its face ahead and astern, so the line written on a later day hangs from
-        // the arm of the lower yard on a narrow cloth of its own, to be read from abeam.
-        if(i<dyed&&ya===0){const [u0,u1]=LETTERS.sail(i),n=Math.max(8,word.lines[i].length),cell=Math.min((b-a)*.92/(n+.6),.42),dw=cell*LETTERS.wide,len=cell*(n+.6);
-          for(const sd of [1]){const z=sd*(W/2+.06),Q=(q,t)=>[x0+.07+(q-.5)*dw,b-.06-len*t,z+sd*.05*Math.sin(Math.PI*t)];
-            m.sheet(1,6,Q,{col:INK.cloth,glow:.36});m.rod(Q(0,1),Q(1,1),.022,INK.spar,4);
-            for(const f of [1,-1])m.sheet(1,6,(q,t)=>{const c=Q(q,.3/(n+.6)+t*n/(n+.6));return [c[0],c[1],c[2]+f*.02,f>0?u0+(u1-u0)*q:u1-(u1-u0)*q,1-t]},ink)}}
       }
     }else{
       // Fore and aft: a lugsail on a yard, or a sail stiffened with battens that stands like a fan.
       const fan=S.form.rig===2,C=fan?[[x0+w*.38,y0],[x0-w*.72,y0+hs*.06],[x0+w*.3,y0+hs*.74],[x0-w*.8,y0+hs]]:[[x0+w*.5,y0],[x0-w*.62,y0+hs*.1],[x0+w*.36,y0+hs*.72],[x0-w*.4,y0+hs]];
       const at2=(q,t)=>{const a=lerp([...C[0],0],[...C[1],0],q),b=lerp([...C[2],0],[...C[3],0],q),p=lerp(a,b,t);return [p[0],p[1],.07+w*.14*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.1,.9))]};
-      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],cloth);
+      // A line written on a later day is dyed into the sail, large and pale, and runs off its edges.
+      const span=Math.hypot(C[2][0]-C[0][0],C[2][1]-C[0][1]),wd=Math.min(w*.94,span*.9/LETTERS.tall);
+      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],i<dyed?lettered(fan?7:6,i,w*1.1/wd,span/(wd*LETTERS.tall)):cloth);
       m.rod(at2(0,1),at2(1,1),.05);m.rod(at2(0,0),at2(1,0),.045);
       if(fan&&hi)for(let k=1;k<6;k++)m.rod(at2(0,k/6),at2(1,k/6),.028);
-      // A line written on a later day, dyed down the sail from under the yard.
-      if(i<dyed){const [u0,u1]=LETTERS.sail(i),n=Math.max(8,word.lines[i].length),span=Math.hypot(C[2][0]-C[0][0],C[2][1]-C[0][1]),cell=Math.min(span*.8/n,w*.34/LETTERS.wide),dq=cell*LETTERS.wide/(w*1.1),dt=cell*n/span,qc=.42;
-        for(const f of [1,-1])m.sheet(3,10,(q,t)=>{const p=at2(qc+dq*(q-.5),.93-dt*t);return [p[0],p[1],p[2]+f*.06,f>0?u1-(u1-u0)*q:u0+(u1-u0)*q,1-t]},ink)}
       if(hi){
         // A patch or two sewn on, and the sheet that holds the sail down to the deck.
         const e=rng(hash(ship.id)+17+i);
@@ -534,15 +525,6 @@ export function shipMesh(ship,detail=1){
   }
   if(hi){
     const e=rng(hash(ship.id)+23),dark=mix(paint,INK.forest,.5),skiff=S.kind==='skiff';
-    // The name of the page on a long banner at the stern, written downward; the cloth hangs from a
-    // short yard, bellies a little and carries a batten at its foot.
-    if(word.name.length){const n=word.name.length,cell=clamp(L*.034,.3,.5),bw=cell*LETTERS.wide,bh=cell*(n+.8),foot=at(.075,.62,0),headY=foot[1]+bh+1.5,[u0,u1]=LETTERS.banner;
-      const P=(q,t)=>[foot[0]-.1-q*bw,headY-.12-t*bh,foot[2]+.02+.09*Math.sin(Math.PI*t)*(.4+q)];
-      m.rod(foot,[foot[0],headY+.25,foot[2]],.05,INK.spar,6);m.ball([foot[0],headY+.25,foot[2]],.07,INK.spar);
-      m.rod([foot[0]+.06,headY-.1,foot[2]],[foot[0]-bw-.2,headY-.1,foot[2]],.035,INK.spar,5);
-      m.sheet(2,8,(q,t)=>P(q,t),{col:INK.cloth,glow:.36});m.rod(P(0,1),P(1,1),.028,INK.spar,4);
-      for(const f of [1,-1])m.sheet(2,8,(q,t)=>{const c=P(q,t);return [c[0],c[1],c[2]+f*.02,f>0?u1-(u1-u0)*q:u0+(u1-u0)*q,1-t]},ink);
-    }
     // A wale along each side under the deck, and rungs let into the side to come aboard by.
     for(const side of [1,-1]){
       m.path(Array.from({length:33},(_,k)=>{const p=hullPoint(S,.03+.94*k/32,.86);return [p[0],p[1],side*(p[2]+.035)]}),.045,dark,4);

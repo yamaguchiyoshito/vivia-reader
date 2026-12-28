@@ -29,10 +29,19 @@ out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   int k=int(vKind.x+.5);vec3 alb=vCol;
+  // Cloth with letters dyed into it (6 a sail set fore and aft, 7 the same with battens, 8 a square
+  // sail). The vertex colour says where the letters lie: their column in the picture, and how many
+  // times the sail is wider and taller than they are. The picture holds what the dye leaves of the
+  // cloth's own colour. Seen from behind the letters read backwards, as they do through cloth.
+  vec3 dye=vec3(1.);
+  if(k>=6){
+    vec2 qt=k==8?vec2(vUV.x/5.,vUV.y):vec2(vUV.y,k==7?vUV.x/6.:vUV.x);
+    float qd=(qt.x-.5)*vCol.g+.5,lv=(qt.y-.5)*vCol.b+.5;
+    vec4 c=texture(uHull,uHullC.xy+vec2(vCol.r+.1*(1.-clamp(qd,0.,1.)),1.-clamp(lv,0.,1.))*uHullC.zw);
+    if(qd>0.&&qd<1.&&lv>0.&&lv<1.)dye=mix(vec3(1.),c.rgb/max(c.a,.01),c.a);
+    alb=vec3(.925,.906,.847);k=2;
+  }
   if(k==1||k==4){vec4 r=k==1?uHullA:uHullB;alb=texture(uHull,r.xy+vec2(vUV.x,1.-vUV.y)*r.zw).rgb;}
-  else if(k==6){
-    // Letters: ink that lies on cloth. Where there is no ink there is nothing.
-    vec4 c=texture(uHull,uHullC.xy+vec2(vUV.x,1.-vUV.y)*uHullC.zw);if(c.a<.24)discard;alb=c.rgb/max(c.a,.5);}
   else if(k==2){
     // Cloth over ribs: each rib shows through as a soft darker band with a lighter flank; the
     // leading edge is bound darker; a few patches are sewn on.
@@ -50,6 +59,7 @@ void main(){
     float lap=fract(vUV.y),row=floor(vUV.y);
     alb*=(1.-.32*(1.-smoothstep(0.,.2,lap)))*(.93+.14*hash(vec2(row,floor(vUV.x*2.+3.*hash(vec2(row,uSeed))))));
   }
+  alb*=dye;
   vec3 col;
   if(k==5)col=toLin(alb)*2.4;
   else{
