@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
+import {lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,yardForm,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
 
 const DAY=86400,T0=1796958000,id=n=>String(n).padStart(24,'a');
 const line=(text,created,updated=created)=>({text,created,updated});
@@ -71,6 +71,32 @@ test('the shape follows the page and the mesh is finite, lighter far away',()=>{
   }
   assert.ok(far.indices.length<near.indices.length/3);
   assert.equal(near.props.length,2);assert.ok(near.lamp);assert.equal(far.lamp,null);
+});
+test('the kind of ship follows how the page was written',()=>{
+  const plate=(o={})=>({days:3,later:false,chars:40,indent:0,kind:0,text:'',...o});
+  const ship=(plates,extra={})=>({id:id(7),title:'t',created:T0,age:9,plates,later:plates.filter(p=>p.later).length,mended:[3],last:3,fresh:false,lit:false,
+    heads:0,pictures:0,depth:0,quotes:0,pointed:0,points:0,chars:plates.reduce((a,p)=>a+p.chars,0),mean:plates.reduce((a,p)=>a+p.chars,0)/plates.length,lines:[],...extra});
+  const long=Array.from({length:40},()=>plate()),short=Array.from({length:40},()=>plate({chars:14}));
+  // Long lines: one wing and, with no indent, a cloth over the deck. Short lines: three wings.
+  const one=shipShape(ship(long)),three=shipShape(ship(short));
+  assert.equal(one.planes,1);assert.equal(one.awning,true);assert.equal(one.house,0);assert.equal(three.planes,3);
+  assert.equal(shipShape(ship(Array.from({length:6},()=>plate({chars:20})))).planes,2);
+  // The indent raises the house; nine headings make two envelopes; the links out hang boats (four at most).
+  assert.deepEqual([1,2,3,5].map(depth=>shipShape(ship(long,{depth})).house),[1,2,3,3]);
+  assert.equal(shipShape(ship(long,{heads:8})).twin,false);assert.equal(shipShape(ship(long,{heads:9})).twin,true);
+  assert.deepEqual([0,3,9].map(points=>shipShape(ship(long,{points})).boats),[0,3,4]);
+  // Written on at the end: a gallery. Written into the middle: none.
+  const at=(from,to)=>long.map((p,i)=>i>=from&&i<to?{...p,later:true}:p);
+  assert.equal(shipShape(ship(at(36,40))).tail,true);assert.equal(shipShape(ship(at(10,14))).tail,false);
+  // Mostly quoted: a barge, wide, with stub wings and no engine or house.
+  const barge=shipShape(ship(long.slice(0,4),{quotes:3,pictures:2,depth:2})),plain=shipShape(ship(long.slice(0,4),{pictures:2,depth:2}));
+  assert.equal(barge.barge,true);assert.equal(barge.engines,0);assert.equal(barge.house,0);assert.ok(barge.span<plain.span);assert.equal(plain.barge,false);
+  // The same day, the same hull; and every kind makes a finite mesh, near and far.
+  assert.deepEqual(yardForm(20786),yardForm(20786));
+  const forms=new Set(Array.from({length:30},(_,d)=>{const f=yardForm(20786+d);return f.stern+'/'+f.rake}));assert.ok(forms.size>=5);
+  for(const s of [ship(short,{depth:3,heads:12,points:4,pictures:3,lit:true}),ship(at(36,40),{depth:2,heads:4,points:2}),ship(long.slice(0,4),{quotes:3})])for(const detail of [0,1]){
+    const mesh=shipMesh(s,detail);assert.equal(mesh.vertices.length%STRIDE,0);assert.ok(mesh.vertices.every(Number.isFinite));assert.ok(mesh.indices.every(i=>i<mesh.vertices.length/STRIDE));
+  }
 });
 test('scenery and standing places are stable; the viewer beside a ship looks at it',()=>{
   assert.deepEqual(stations(5,false),stations(5,false));assert.equal(stations(137,true).length,137);

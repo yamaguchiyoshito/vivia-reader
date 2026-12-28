@@ -147,7 +147,7 @@ const section=plan(sectionSources,async(ctx,signal)=>{
 // number of pages that point at a ship from the links. The clock is read here, once.
 const airshipSources=['ship-plates','shelf','railway'];
 const airships=plan(airshipSources,async(ctx,signal)=>{
-  const [model,plates,books,rail]=await Promise.all([loadModule(()=>import('../experiences/airships/model.js?v=airships1')),
+  const [model,plates,books,rail]=await Promise.all([loadModule(()=>import('../experiences/airships/model.js?v=airships2')),
     ctx.snapshot('ship-plates',signal),ctx.snapshot('shelf',signal),ctx.snapshot('railway',signal).catch(error=>{if(signal?.aborted)throw error;return null})]);
   return model.fleetModel(plates,books,rail,Date.now()/1000);
 });
@@ -246,7 +246,7 @@ export const EXPERIENCES=freeze([
     (m,panel,model,{signal,lifecycle})=>m.mountSection(panel,model,{signal,lifecycle})),
   experience('cities','群街','day','otherworld',()=>import('../experiences/cities/index.js?v=cities2-full1-name1'),cities,
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
-  experience('airships','空船','day','otherworld',()=>import('../experiences/airships/index.js?v=airships1-full1-name1'),airships,
+  experience('airships','空船','day','otherworld',()=>import('../experiences/airships/index.js?v=airships2-full1-name1'),airships,
     (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
   experience('weight','重力','day','otherworld',()=>import('../experiences/weight/index.js?v=weight1-full1-name1'),weight,
     (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),

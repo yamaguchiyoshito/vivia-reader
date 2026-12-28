@@ -1,7 +1,7 @@
 // 船: a small WebGL2 renderer for the sky of ships. One sun, the light of the sky, one shadow
 // map round the place looked at, haze by distance and soft clouds that face the viewer.
 // No library: the meshes come from model.js as flat arrays (STRIDE floats a vertex).
-import {STRIDE,perspective,ortho,lookAt,multiply} from './model.js?v=airships1';
+import {STRIDE,perspective,ortho,lookAt,multiply} from './model.js?v=airships2';
 
 const COMMON=`#version 300 es
 precision highp float;

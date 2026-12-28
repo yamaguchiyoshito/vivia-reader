@@ -4,9 +4,9 @@
 // ship be chosen and stands the viewer beside it. Ships only ride the air: nothing is asked for.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships1';
-import {paintSide,paintClouds} from './planks.js?v=airships1';
-import {createRenderer} from './render.js?v=airships1';
+import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
+import {paintSide,paintClouds} from './planks.js?v=airships2';
+import {createRenderer} from './render.js?v=airships2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
@@ -74,6 +74,8 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     ['板','船体の板の一枚が、ページの一行です。板の長さは行の長さ。'],
     ['白い板','あとの日に書いたか、直した行です。新しいほど白く、古びると船体の色に近づきます。いつ書き足したかと、いつ直したかは区別できません。'],
     ['船の形','長さは文字の量、翼は一行の長さ、気嚢の房は見出し、発動機と丸窓は画像、支柱は字下げの深さ、張り線は指されている数、積荷は引用した行です。'],
+    ['船の型','船首、艇尾、胴の型は、作った日ごとに違います。短い行が続くページは、短い翼を二枚か三枚重ねます。見出しが9以上あると気嚢は二本。字下げがなければ布の日よけ、深くなるほど船室、家、船橋と上へ重なります。'],
+    ['小舟と艀','吊った小舟は、このページが指しているページの数（4まで）。艇尾の張り出し台は、末尾に書き足したページ。引用が行の半分以上のページは、幅が広く底の平らな艀です。'],
     ['灯りと人','今日か昨日に直した船には、灯りと人と洗濯物があります。'],
     ['町','書いた日のままのページです。'+model.town+'軒。きのう今日はじめて直したページは、開いたときに港から上がってきます。'],
     ['景色','空、雲、船の色、揺れ、町の並びと丘は景色で、データではありません。空が船を浮かべること以外は、ふつうの物理のままです。'],
