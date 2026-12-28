@@ -7,15 +7,16 @@ export const SUN=[-150,170,40];
 const SUN_LENGTH=Math.hypot(...SUN),SDIR=SUN.map(v=>v/SUN_LENGTH);
 const LOT=[C('#B4C2AE'),C('#A9B9A6'),C('#BDCAB6')];
 const SEGMENTS=26,SIDES=5,ROPE=.032;
-// How a roped house sways: [height of the roof it is tied to, period in seconds, phase]. A period of 0 is still.
-// A longer rope swings more slowly; a bunch swings together.
+// How a roped house drifts: [height of the roof it is tied to, how far above that roof its rope ends,
+// the rope's length in whole units plus a number below one that is the house's own]. A reach of 0 is still.
+// The shader moves the house whole and lets the rope follow less the nearer the roof (index.js).
 const STILL=[0,0,0];
 // How far the wind bows a rope: more for a longer one, which the wind has more of to push, and not the
 // same for any two. A bowed rope is longer than the straight way by about 2.86 bow² of it, so the
 // house stands that much nearer its roof and the rope keeps the length the records give it.
 export const bowOf=(length,key,lean=.05)=>.045+.011*Math.sqrt(length)+.03*hash(key,37)+lean*.2;
 export const reachOf=bow=>1/(1+2.86*bow*bow);
-const swayOf=(roofY,length,key)=>[roofY,4+1.1*Math.sqrt(length),hash(key,31)*6.2832];
+const swayOf=(roofY,reach,length,key)=>[roofY,Math.max(1,reach),Math.min(63,Math.round(length))+hash(key,31)*.999];
 
 // One rope with thickness and weight, from a (the roof) to b (the house). Taut it is straight; with length
 // to spare it sags. The wind bows it downwind as it bows a kite's line: the belly is low, near the roof,
@@ -96,11 +97,14 @@ export function buildCity(model,{far=5,tiny=9}={}){
   const roofOf=i=>V(ground[i].x,ground[i].top-.05,ground[i].z);
   const shown=ropes(),bunches=new Map(),swaying=[],bunchLength=new Map();
   for(const house of moored)if(house.bunch!==null)bunchLength.set(house.bunch,Math.max(bunchLength.get(house.bunch)||0,house.length));
+  const bunchReach=new Map();
+  for(const house of moored)if(house.bunch!==null)bunchReach.set(house.bunch,Math.min(bunchReach.get(house.bunch)??1e9,house.length*house.dir[1]*.8));
   for(const house of moored){
     const from=roofOf(house.anchor),bow=house.bow=bowOf(house.length,house.id,house.lean),p=from.clone().addScaledVector(V(...house.dir),house.length*(house.bunch===null?reachOf(bow):1));
     const tilt=new Mat4().makeRotationFromEuler(-house.th*.35*Math.sin(house.ph),house.turn,house.th*.35*Math.cos(house.ph)).setPosition(p);
     const made=add('moored',house,tilt,1,true);
-    house.sway=house.bunch===null?swayOf(from.y,house.length,house.id):swayOf(from.y,bunchLength.get(house.bunch),ground[house.bunch].id);
+    // A bunch drifts together: its reach is that of its lowest house, so that every house of it moves whole.
+    house.sway=house.bunch===null?swayOf(from.y,p.y-made.info.dep*.6-from.y,house.length,house.id):swayOf(from.y,bunchReach.get(house.bunch),bunchLength.get(house.bunch),ground[house.bunch].id);
     swaying.push([made.part,house.sway]);
     house.pos=[p.x,p.y,p.z];house.tie=p.clone();house.tie.y-=made.info.dep*.6;house.drop=made.info.dep*.6;
     drop(house.pos,made.info.w*1.25,made.info.d*1.25,house.turn,made.info.dep);
@@ -123,7 +127,7 @@ export function buildCity(model,{far=5,tiny=9}={}){
       const from=roofOf(to);
       if(i===0&&house.knot){rope(out,roofOf(house.anchor),house.knot,roofOf(house.anchor).distanceTo(house.knot),.035,ROPE*1.6,house.sway);rope(out,house.knot,house.tie,house.knot.distanceTo(house.tie),house.bow*.75,ROPE,house.sway)}
       // A rope to another page swings with the house at its far end and is still on the roof it is tied to.
-      else rope(out,from,house.tie,from.distanceTo(house.tie)*(i?1.03:1),i?house.bow*(.8+.5*hash(house.id,41+i)):house.bow,ROPE,[from.y,house.sway[1],house.sway[2]]);
+      else rope(out,from,house.tie,from.distanceTo(house.tie)*(i?1.03:1),i?house.bow*(.8+.5*hash(house.id,41+i)):house.bow,ROPE,[from.y,Math.max(1,Math.min(house.tie.y-from.y,i?1e9:house.sway[1])),house.sway[2]]);
     });
   };
   const byId=new Map(houses.map(one=>[one.house.id,one]));

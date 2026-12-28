@@ -67,11 +67,13 @@ test('the shapes are built once: every house has a part to draw and a place to b
   const ground=built.chosen(built.houses.find(one=>one.house.id==='a'));
   assert.equal(ground.parts.length,3);assert.equal(strand(ground.ropes.index.length),2);
   assert.equal(built.shadows.position.length/18,4);
-  // Only the roped houses carry a swing, and the older rope swings more slowly.
+  // Only the roped houses carry a drift: the roof, how far above it the rope ends, and the rope's length
+  // (a longer rope drifts more slowly) with the house's own number, which no two share.
   assert.equal(built.meshes.moored.sway.length,built.meshes.moored.count*3);
   assert.equal(built.meshes.town.sway,undefined);assert.equal(built.meshes.drift.sway,undefined);
   const [aged,young]=model.moored;
-  assert.ok(aged.sway[1]>young.sway[1]&&young.sway[1]>4);
+  assert.ok(Math.floor(aged.sway[2])>Math.floor(young.sway[2])&&aged.sway[1]>young.sway[1]&&young.sway[1]>=1);
+  assert.notEqual(aged.sway[2]%1,young.sway[2]%1);
   assert.equal(built.ropes.sway.length,built.ropes.position.length);
 });
 test('a house too far to show more is built as less, and stays a house to choose',()=>{

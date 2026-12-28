@@ -24,9 +24,24 @@ const SOLID_VS=`#version 300 es
 in vec3 aPos;in vec3 aNor;in vec3 aCol;in vec2 aUv;in vec3 aSway;
 uniform mat4 uVP,uView,uSun;uniform vec3 uWind;uniform float uTime;
 out vec3 vNor,vCol;out vec2 vUv;out float vDepth;out vec4 vSun;
-// A roped house leans a little downwind and back, about the roof it is tied to: aSway is that roof's
-// height, the period and the phase. A longer rope has a longer period. Nothing else carries a period.
-void main(){vec4 p=vec4(aPos,1.);if(aSway.y>0.)p.xyz+=uWind*(aPos.y-aSway.x)*.016*sin(6.2832*uTime/aSway.y+aSway.z);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
+// A roped house floats: it is not held taut. It wanders slowly downwind and back, across the wind and a
+// little up and down, by sums of slow waves that never fall into step, at its own pace and by its own
+// amount (some hardly move), slower on a longer rope; and the air comes in passing swells, so that
+// neighbours do not move as one. The house moves whole. The rope follows less the nearer the roof it is
+// tied to, and its belly fills as the house sinks and empties as it rises.
+// aSway: [that roof's height, how far above it the rope ends, rope length + the house's own number].
+vec3 drift(vec3 at){
+  float own=fract(aSway.z)*6.2832,t=uTime/(1.+.045*floor(aSway.z));
+  float u=clamp((at.y-aSway.x)/aSway.y,0.,1.),follow=u*u*(1.6-.6*u);
+  float swell=.45+.55*sin(at.x*.021+at.z*.013-uTime*.19+own*.3);
+  float amount=aSway.y*(.006+.034*fract(own*7.31))*swell;
+  float along=(sin(t*.41+own)+.6*sin(t*.173+own*2.3)+.3*sin(t*.89+own*4.1))/1.9;
+  float across=(sin(t*.29+own*3.1)+.5*sin(t*.127+own*5.3))/1.5;
+  float rise=(sin(t*.23+own*1.3)+.4*sin(t*.53+own*2.9))/1.4;
+  vec3 side=vec3(-uWind.z,0.,uWind.x);
+  return (uWind*along+side*across*.8+vec3(0.,.4,0.)*rise)*amount*follow-uWind*4.*u*(1.-u)*amount*rise*.9;
+}
+void main(){vec4 p=vec4(aPos,1.);if(aSway.y>0.)p.xyz+=drift(aPos);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
 // Light from the sky and the ground on every face, and one sun. Only the ground and the town take
 // the town's shadow; a floating house drops a soft patch instead (the patch program below).
 const SOLID_FS=`#version 300 es
