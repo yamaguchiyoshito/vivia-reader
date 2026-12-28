@@ -93,6 +93,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/smoke-traces.mjs _site
           node scripts/smoke-zenji.mjs _site
+          node scripts/smoke-maze.mjs _site
           node scripts/smoke-ripple.mjs _site
           node scripts/smoke-world.mjs _site
           node scripts/smoke-reader-routes.mjs _site
