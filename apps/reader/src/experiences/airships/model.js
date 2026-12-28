@@ -58,10 +58,13 @@ const same=title=>String(title).toLowerCase().replace(/[\s_]/g,'');
 // now: seconds. A page that left the shelf is not drawn. The first ship is the one mended last.
 export function fleetModel(data,shelf,railway,now){
   const books=new Map((shelf??[]).map(book=>[book.id,book])),today=dayOf(now);
-  const pointed=new Map();
+  const pointed=new Map(),points=new Map();
   if(Array.isArray(railway)){
     const ids=new Map(railway.map(page=>[same(page.title),page.id]));
-    for(const page of railway)for(const id of new Set((page.links??[]).map(link=>ids.get(same(link))).filter(id=>id&&id!==page.id)))pointed.set(id,(pointed.get(id)??0)+1);
+    for(const page of railway){
+      const to=new Set((page.links??[]).map(link=>ids.get(same(link))).filter(id=>id&&id!==page.id));points.set(page.id,to.size);
+      for(const id of to)pointed.set(id,(pointed.get(id)??0)+1);
+    }
   }
   const ships=[];
   for(const stored of data?.ships??[]){
@@ -72,7 +75,7 @@ export function fleetModel(data,shelf,railway,now){
     ships.push({id:stored.id,title:book.title,created:book.created,age:Math.max(0,today-dayOf(book.created)),plates,later:later.length,
       mended:ago,last:ago[0],fresh:ago[ago.length-1]<=1,lit:ago[0]<=1,
       heads:plates.filter(p=>p.kind===1).length,pictures:plates.filter(p=>p.kind===2).length,depth:Math.max(0,...plates.map(p=>p.indent)),
-      quotes:stored.quotes,pointed:pointed.get(stored.id)??0,chars:plates.reduce((a,p)=>a+p.chars,0),
+      quotes:stored.quotes,pointed:pointed.get(stored.id)??0,points:points.get(stored.id)??0,chars:plates.reduce((a,p)=>a+p.chars,0),
       mean:text.reduce((a,p)=>a+p.chars,0)/Math.max(1,text.length),lines:later.filter(p=>p.text).slice(0,2).map(p=>p.text)});
   }
   ships.sort((a,b)=>a.last-b.last||b.later-a.later||(a.id<b.id?-1:1));
@@ -103,22 +106,38 @@ export function planking(ship){
 
 /* ---------- the shape of a ship ---------- */
 // The size follows the page: the length its characters, the wing the length of its lines.
+// The hull is the hand of the yard: pages made on the same day share a bow, a stern and a bottom.
+export function yardForm(day){
+  const y=rng(hash('yard'+day)),pick=n=>Math.floor(y()*n);
+  return {rake:[0,.05,.11][pick(3)],stern:pick(3),full:.5+.26*y(),shift:.7+.16*y(),rise:.14+.2*y(),poop:.06+.16*y(),vee:.55+.6*y(),step:true,wide:1};
+}
+const BARGE={rake:0,stern:1,full:.3,shift:.9,rise:.08,poop:.05,vee:.15,step:false,wide:1.3};
 export function shipShape(ship){
   const r=rng(hash(ship.id)),L=7+6.2*Math.log10(1+ship.chars/100),br=sm(8,42,ship.mean),heads=Math.min(7,ship.heads),bag=heads>=2;
-  const paint=Math.floor(r()*6),S={L,B:L*(.2+.1*br),D:L*(.15+.06*br)};
-  return {...S,br,heads,bag,paint,span:L*(.55+1.25*br)*(bag?.85:1),chord:L*(.25+.05*br),
+  const n=ship.plates.length,late=ship.plates.map((p,i)=>p.later?i/n:-1).filter(x=>x>=0);
+  const barge=ship.quotes*2>=n,form=barge?BARGE:yardForm(dayOf(ship.created));
+  const paint=Math.floor(r()*6),S={L,B:L*(.2+.1*br)*form.wide,D:L*(.15+.06*br),form};
+  // Short lines: short wings, one over another. Long lines: one long wing.
+  const planes=ship.mean<24?(n>=12&&ship.mean<19?3:2):1;
+  return {...S,br,heads,bag,paint,barge,planes,twin:ship.heads>=9,span:L*(.55+1.25*br)*(bag?.85:1),chord:L*(.25+.05*br)*(planes>1?.8:1),
+    house:barge||L<=9?0:Math.min(3,ship.depth),awning:!barge&&L>9&&ship.depth===0,
+    tail:late.length>=2&&late.filter(x=>x>=.66).length>=late.length*.6,boats:Math.min(4,ship.points??0),
     struts:2+Math.min(3,ship.depth),wires:Math.min(8,ship.pointed),engines:ship.pictures>0?1+Math.min(2,ship.pictures-1):0,cargo:Math.min(8,ship.quotes)};
 }
 // A flying-boat hull: a V bottom with a chine, a step under the wing and an afterbody that rises.
+const FORM={rake:0,stern:0,full:.62,shift:.78,rise:.24,poop:.14,vee:1,step:true,wide:1};
 export function section(S,u){
-  const {B,D}=S,uu=clamp(u,.001,.999),hb=B/2*Math.pow(Math.sin(Math.PI*Math.pow(uu,.78)),.62);
-  const sheer=D*(.42+.24*Math.pow(sm(.72,1,u),2)+.14*(1-sm(0,.4,u))),kf=-D*(.58-.72*sm(.78,1,u));
-  const ka=D*.22+(-D*.46-D*.22)*Math.pow(Math.min(1,u/.48),.8),keel=ka+(kf-ka)*sm(.45,.5,u),dead=D*.24*sm(0,.2,u)*(1-.5*sm(.85,1,u));
+  const {B,D}=S,f=S.form??FORM,uu=clamp(u,.001,.999);let hb=B/2*Math.pow(Math.sin(Math.PI*Math.pow(uu,f.shift)),f.full);
+  if(f.stern===1)hb=Math.max(hb,B/2*.66*(1-sm(.02,.34,u)));
+  const sheer=D*(.42+f.rise*Math.pow(sm(.72,1,u),2)+f.poop*(1-sm(0,.4,u))),kf=-D*(.58-.72*sm(.78,1,u));
+  const ka=D*.22+(-D*.46-D*.22)*Math.pow(Math.min(1,u/.48),.8),keel=ka+(kf-ka)*(f.step?sm(.45,.5,u):sm(.15,.7,u)),dead=D*.24*f.vee*sm(0,.2,u)*(1-.5*sm(.85,1,u));
   return {hb,sheer,keel,dead};
 }
+// Along the ship: a raked bow reaches forward at the deck, a counter reaches aft.
+export const along=(S,u,v)=>{const f=S.form??FORM;return (u-.5)*S.L+f.rake*S.L*(v-.25)*sm(.7,1,u)-(f.stern===2?.07*S.L*v*(1-sm(0,.22,u)):0)};
 export function hullPoint(S,u,v){
   const {hb,sheer,keel,dead}=section(S,u);
-  return [(u-.5)*S.L,keel+dead+v*(sheer-keel-dead),hb*(.74+.26*Math.sin(v*Math.PI*.7))];
+  return [along(S,u,v),keel+dead+v*(sheer-keel-dead),hb*(.74+.26*Math.sin(v*Math.PI*.7))];
 }
 
 /* ---------- meshes: position 3, normal 3, uv 2, colour 3, surface 1, glow 1 ---------- */
@@ -196,20 +215,27 @@ export function shipMesh(ship,detail=1){
   // The two sides carry the planks; the bottom and the deck close the hull.
   for(const side of [1,-1]){
     m.sheet(NU,hi?10:4,(s,t)=>{const u=.002+s*.996,p=hullPoint(S,u,t);return [p[0],p[1],side*p[2],u,t]},{col:body,surface:side>0?1:4});
-    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=(u-.5)*L;return t?[x,h.keel+h.dead,side*h.hb*.74]:[x,h.keel,0]},{col:mix(paint,INK.forest,.45)});
-    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=(u-.5)*L,w=h.hb*(.74+.26*Math.sin(Math.PI*.7));return t?[x,h.sheer+h.hb*.22,0]:[x,h.sheer,side*w]},{col:hex('#8D9686')});
+    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,0);return t?[x,h.keel+h.dead,side*h.hb*.74]:[x,h.keel,0]},{col:mix(paint,INK.forest,.45)});
+    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,1),w=h.hb*(.74+.26*Math.sin(Math.PI*.7));return t?[x,h.sheer+h.hb*.22,0]:[x,h.sheer,side*w]},{col:hex('#8D9686')});
   }
-  {const h=section(S,.48);m.box([(.48-.5)*L,h.keel+h.dead*.5+D*.03,0],[.1,D*.1,h.hb*1.3],mix(paint,INK.forest,.6))}
-  const at=(u,zf,dy=0)=>{const h=section(S,u);return [(u-.5)*L,h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
+  // A transom closes a stern that was cut square.
+  if(S.form.stern===1)m.sheet(hi?6:2,1,(s,t)=>{const p=hullPoint(S,.002,s);return [p[0]-.02,p[1],(t*2-1)*p[2]]},{col:mix(paint,INK.forest,.3)});
+  if(S.form.step){const h=section(S,.48);m.box([(.48-.5)*L,h.keel+h.dead*.5+D*.03,0],[.1,D*.1,h.hb*1.3],mix(paint,INK.forest,.6))}
+  const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
   const cloth={col:INK.cloth,surface:2,glow:.42};
   // The wing: cloth over ribs, longer where the lines of the page are longer.
   const wy=D*.42+1.25+L*.03,uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
   const wingX=(x,z)=>{const k=Math.abs(z)/span;return x*(1-.5*k*k*k)-k*k*chord*.35};
-  const onWing=(x,z,dy=0)=>add(wc,[wingX(x,z),wingY(x,z)+dy,z]);
+  const planes=S.planes,gap=chord*.62,lift=(planes-1)*gap;
+  const onWing=(x,z,dy=0,p=0)=>add(wc,[wingX(x,z)+p*chord*.16,wingY(x,z)+dy+p*gap,z]);
   const ribs=Math.max(7,Math.round(span/.9))*2;
-  m.sheet(hi?36:12,hi?10:3,(s,t)=>{const z=(s*2-1)*span,x=(t-.5)*chord;return [...onWing(x,z),s*ribs,1-t]},cloth);
-  for(const side of [1,-1])m.path(Array.from({length:hi?13:5},(_,k)=>onWing(chord*.5,side*span*k/(hi?12:4),-.02)),.07,INK.spar,5);
+  for(let p=0;p<planes;p++){
+    m.sheet(hi?36:12,hi?10:3,(s,t)=>{const z=(s*2-1)*span,x=(t-.5)*chord;return [...onWing(x,z,0,p),s*ribs,1-t]},cloth);
+    for(const side of [1,-1])m.path(Array.from({length:hi?13:5},(_,k)=>onWing(chord*.5,side*span*k/(hi?12:4),-.02,p)),.07,INK.spar,5);
+    // Posts between one wing and the next.
+    if(p)for(const side of [1,-1])for(const q of hi?[.28,.6,.9]:[.6])for(const x of hi?[-.3,.3]:[0])m.rod(onWing(x*chord,side*span*q,.02,p-1),onWing(x*chord,side*span*q,-.04,p),.04);
+  }
   // Struts stop at a fitting under the wing; a deeper indent means more of them.
   for(let k=0;k<S.struts;k++)for(const side of [1,-1]){
     const z=span*(.16+.5*k/Math.max(1,S.struts-1)),top=onWing((k%2?-.3:.3)*chord,side*z,-.1);
@@ -222,15 +248,21 @@ export function shipMesh(ship,detail=1){
   }
   for(const side of [1,-1]){const z=span*.86,f=add(wc,[-chord*.3,wingY(0,z)-1,side*z]);m.pod(f,L*.06,.2+L*.008,paint);m.rod(f,add(f,[.15,1,0]),.035)}
   // The envelope: one long body of cloth over hoops, a bay for each heading.
-  let top=wc[1]+.6;
+  let top=wc[1]+.6+lift;
   if(bag){
-    const bl=L*(.74+.035*heads),R=L*.115,by=wc[1]+wingY(0,0)+R*.9,prof=q=>Math.pow(q,.55)*Math.pow(1-q,.42)/.563;
-    m.sheet(hi?44:14,hi?18:7,(s,t)=>{const fr=(s*heads)%1,pinch=1-.045*Math.exp(-Math.pow(Math.min(fr,1-fr)/.09,2)),rad=R*prof(clamp(s,.003,.997))*pinch,a=t*Math.PI*2;
-      return [(s-.42)*bl+L*.02,by+Math.cos(a)*rad*.92,Math.sin(a)*rad*1.12,s*heads,t*3]},{...cloth,glow:.4,wrap:true});
-    m.rod([L*.05-bl*.4,by-R*.9,0],[L*.05+bl*.4,by-R*.9,0],.07);top=by+R;
-    if(detail)for(let k=0;k<heads;k+=2)for(const side of [1,-1]){
-      const q=(k+.5)/heads;m.sag([(q-.42)*bl+L*.02,by-R*prof(q)*.6,side*R*prof(q)*.85],at(clamp(.5+(q-.42)*.75,.1,.93),side*.96),.04,.013,INK.rope);
+    // Six headings or more: two slimmer bodies side by side, the bays shared between them.
+    const twin=S.twin,bays=twin?Math.ceil(heads/2):heads,bl=L*(.74+.035*heads),R=L*(twin?.088:.115),by=wc[1]+wingY(0,0)+lift+R*.9,prof=q=>Math.pow(q,.55)*Math.pow(1-q,.42)/.563;
+    for(const off of twin?[-1,1]:[0]){
+      const z0=off*R*1.22;
+      m.sheet(hi?44:14,hi?18:7,(s,t)=>{const fr=(s*bays)%1,pinch=1-.045*Math.exp(-Math.pow(Math.min(fr,1-fr)/.09,2)),rad=R*prof(clamp(s,.003,.997))*pinch,a=t*Math.PI*2;
+        return [(s-.42)*bl+L*.02,by+Math.cos(a)*rad*.92,z0+Math.sin(a)*rad*1.12,s*bays,t*3]},{...cloth,glow:.4,wrap:true});
+      m.rod([L*.05-bl*.4,by-R*.9,z0],[L*.05+bl*.4,by-R*.9,z0],.07);
+      if(detail)for(let k=0;k<bays;k+=2)for(const side of off?[off]:[1,-1]){
+        const q=(k+.5)/bays;m.sag([(q-.42)*bl+L*.02,by-R*prof(q)*.6,z0+side*R*prof(q)*.85],at(clamp(.5+(q-.42)*.75,.1,.93),side*.96),.04,.013,INK.rope);
+      }
     }
+    if(twin)for(const q of [.2,.5,.8])m.rod([(q-.42)*bl+L*.02,by,-R*1.22],[(q-.42)*bl+L*.02,by,R*1.22],.05);
+    top=by+R;
   }
   // Engines: one for a page with a picture, set under the root of the wing; two small ones in the
   // leading edge when there are more pictures.
@@ -262,7 +294,7 @@ export function shipMesh(ship,detail=1){
   }
   // The cabin is the side planking carried up and turned over into a roof, abaft the wing.
   let chimney=null;
-  if(L>9){
+  if(S.house){
     const u0=.1,u1=.4,hh=1.55,wall=mix(paint,INK.aline,.14);
     const rise=u=>Math.pow(Math.sin(Math.PI*clamp((u-u0)/(u1-u0),0,1)),.42);
     for(const side of [1,-1])m.sheet(hi?24:8,hi?8:4,(s,t)=>{
@@ -282,8 +314,48 @@ export function shipMesh(ship,detail=1){
       m.path(rail,.04,INK.spar);for(let q=0;q<7;q+=2)m.rod(at(.42+.14*q/6,side*.97,0),rail[q],.035);
     }
   }
+  // A deeper indent: a house on the cabin, and a bridge over that.
+  if(S.house>=2){
+    const wall=mix(paint,INK.aline,.24),roof=hex('#8D9686'),glass=ship.lit?[.6,.585,.5]:INK.forest,w=section(S,.3).hb*.95,c=at(.3,0,1.12);
+    const tier=(C,[l,h,d])=>{m.box(add(C,[0,h/2,0]),[l,h,d],wall);m.box(add(C,[0,h*.62,0]),[l*1.02,h*.26,d*1.02],glass,p=>p,{surface:ship.lit?5:0});m.box(add(C,[l*.03,h+.04,0]),[l*1.16,.08,d*1.14],roof)};
+    tier(c,[L*.12,1.05,w]);
+    if(S.house>=3){
+      const c2=add(c,[L*.012,1.13,0]);tier(c2,[L*.07,.9,w*.72]);
+      // The wings of the bridge reach past the side, with a rail.
+      m.box(add(c2,[0,-.02,0]),[L*.05,.06,w*2.7],roof);
+      if(hi)for(const side of [1,-1])for(const dx of [-1,1])m.path([add(c2,[dx*L*.025,0,side*w*.4]),add(c2,[dx*L*.025,.5,side*w*.4]),add(c2,[dx*L*.025,.5,side*w*1.33]),add(c2,[dx*L*.025,0,side*w*1.33])],.03,INK.spar);
+    }
+  }
+  // No indent at all: an open deck under a cloth.
+  if(S.awning){
+    const w=section(S,.26).hb*.8,P=[[.16,1],[.16,-1],[.36,1],[.36,-1]].map(([u,z])=>at(u,z*.8,0)),hgt=1.45;
+    for(const q of P)m.rod(q,add(q,[0,hgt,0]),.04);
+    m.sheet(hi?6:2,hi?6:2,(s,t)=>{const a=lerp(P[1],P[0],t),b=lerp(P[3],P[2],t),q=lerp(a,b,s);return [q[0],q[1]+hgt-.22*Math.sin(s*Math.PI)*Math.sin(t*Math.PI),q[2],s*4,t]},cloth);
+  }
+  // Written on at the end: a gallery built out past the stern, and a band where the new work begins.
+  if(S.tail){
+    const e=at(.012,0,-.08),l=L*.085,w=Math.max(.9,section(S,.06).hb*1.5),h=section(S,.012);
+    m.box(add(e,[-l*.5,0,0]),[l*1.15,.07,w],INK.cloth,p=>p,{glow:.3});
+    for(const side of [1,-1]){
+      m.rod(add(e,[-l*.95,0,side*w*.42]),[e[0],h.keel+(h.sheer-h.keel)*.35,side*h.hb*.4],.045);
+      if(hi)m.path([add(e,[0,.6,side*w*.48]),add(e,[-l*1.05,.6,side*w*.48]),add(e,[-l*1.05,.6,0])],.03,INK.spar);
+      if(hi)for(const q of [0,.5,1])m.rod(add(e,[-l*1.05*q,0,side*w*.48]),add(e,[-l*1.05*q,.6,side*w*.48]),.028);
+      m.path(Array.from({length:hi?9:4},(_,k)=>{const p=hullPoint(S,.22,k/(hi?8:3));return [p[0],p[1],side*(p[2]+.02)]}),.04,INK.spar,4);
+    }
+  }
+  // A boat on davits for each page this one points at (at most four).
+  for(let i=0;i<S.boats;i++){
+    const side=i%2?-1:1,u=.455-.15*(i>>1),h=section(S,u),out=h.hb+.5,y=h.sheer+1.05,x=along(S,u,1),bl=Math.min(1.5,L*.09);
+    for(const dx of [-1,1]){const foot=at(u+dx*.028,side*.95);m.path([foot,[foot[0],y,foot[2]],[x+dx*bl*.42,y+.08,side*out]],.035,INK.iron);
+      if(hi)m.rod([x+dx*bl*.42,y+.08,side*out],[x+dx*bl*.42,y-.6,side*out],.012,INK.rope,3)}
+    // An open boat: half a shell, a little sheer at the ends, a thwart across it.
+    const C=[x,y-.62,side*out],bc=mix(PAINTS[(S.paint+1+i)%6],INK.aline,.3),bw=q=>.24*Math.pow(Math.sin(Math.PI*clamp(q,.03,.97)),.6);
+    m.sheet(hi?10:4,hi?6:3,(s,t)=>{const a=Math.PI*(1+t),q=bw(s);return [C[0]+(s-.5)*bl,C[1]+Math.sin(a)*q*1.1+.1*Math.pow(2*s-1,2),C[2]+Math.cos(a)*q]},{col:bc});
+    m.sheet(hi?10:4,hi?6:3,(s,t)=>{const a=Math.PI*(2-t),q=bw(s)*.93;return [C[0]+(s-.5)*bl,C[1]+Math.sin(a)*q*1.1+.1*Math.pow(2*s-1,2)+.01,C[2]+Math.cos(a)*q]},{col:mix(bc,INK.forest,.45)});
+    if(hi)m.box([C[0],C[1]-.03,C[2]],[.09,.03,.42],INK.cloth);
+  }
   if(L>12){const x=at(.5,0,0)[0]-L*.04,mast=[x,top+1.6,0];
-    m.rod([x,bag?top-.4:wc[1]+wingY(0,0),0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
+    m.rod([x,bag?top-.4:wc[1]+wingY(0,0)+lift,0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
     m.sheet(1,1,(s,t)=>[x-.05-s*1.4,top+1.4+t*.3,0],{col:INK.sage});
   }
   // An open cockpit forward and its screen.
