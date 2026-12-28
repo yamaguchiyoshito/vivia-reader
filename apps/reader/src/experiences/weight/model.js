@@ -7,7 +7,7 @@
 //                           (the rope's far end: the page it links to; its length: days since it was made)
 //   a house leaving         a page with neither (height and distance downwind: days since it was made)
 // The placing of the town, the street, the spread of a flock and the opening of a bundle are scenery.
-import {hash,gauss} from './houses.js?v=weight1';
+import {hash,gauss} from './houses.js?v=weight2';
 
 const DAY=86400,JST=32400;
 // Titles are compared as Cosense compares them: case, spaces and underscores do not count.
@@ -170,3 +170,54 @@ export function openingPose(t,portrait){
   return blend(keys[i][1],keys[i+1][1],smooth((t-keys[i][0])/(keys[i+1][0]-keys[i][0])));
 }
 export const movePose=(from,to,u)=>blend(from,to,smooth(u));
+
+// Moving the view by hand (DESIGN.md, 重, "The view is the control").
+// Far downwind, looking back at the town the houses left.
+export function leePose(portrait){
+  return portrait?{eye:[560,96,300],at:[40,40,0],fov:40,haze:.001}:{eye:[430,70,150],at:[40,38,0],fov:34,haze:.0011};
+}
+const FLOOR=1.2,REACH=1400;
+const length=v=>Math.hypot(v[0],v[1],v[2]);
+const side=(centre,eye)=>{const x=eye[0]-centre[0],z=eye[2]-centre[2],flat=Math.hypot(x,z);return flat>1e-6?[x/flat,z/flat]:[0,1]};
+// Beside a house, on the side the viewer already is. A floating house is seen from a little below,
+// so that its rope and what it hangs over stay in view; a house built as one mass is seen from further.
+export function nearPose(centre,radius,eye,{floating=true,coarse=false}={}){
+  const [x,z]=side(centre,eye),far=Math.max(coarse?46:14,Math.min(60,radius*5+8));
+  return floating
+    ?{eye:[centre[0]+x*far,Math.max(1.7,centre[1]-far*.3),centre[2]+z*far],at:[centre[0],centre[1]-far*.18,centre[2]],fov:40,haze:.0016}
+    :{eye:[centre[0]+x*Math.min(far,radius*3+6),2.4,centre[2]+z*Math.min(far,radius*3+6)],at:[centre[0],centre[1]+radius*.5,centre[2]],fov:40,haze:.0016};
+}
+// At the foot of a rope, looking up along it.
+export function footPose(foot,above,eye,radius=3){
+  const [x,z]=side(foot,eye),far=Math.max(9,Math.min(24,radius*3));
+  return {eye:[foot[0]+x*far,2.4,foot[2]+z*far],at:foot.map((v,i)=>v+(above[i]-v)*.3),fov:44,haze:.0016};
+}
+// Looking round: the eye turns about what it looks at. It does not go under the ground or overhead.
+export function orbitPose(pose,yaw,pitch){
+  const v=pose.eye.map((e,i)=>e-pose.at[i]),r=length(v)||1;
+  const low=Math.asin(Math.max(-1,Math.min(1,(FLOOR-pose.at[1])/r)));
+  const turn=Math.atan2(v[0],v[2])+yaw,rise=Math.max(low,Math.min(1.05,Math.asin(v[1]/r)+pitch));
+  return {...pose,eye:[pose.at[0]+r*Math.cos(rise)*Math.sin(turn),pose.at[1]+r*Math.sin(rise),pose.at[2]+r*Math.cos(rise)*Math.cos(turn)]};
+}
+// Nearer to (factor<1) or further from (factor>1) a point, which stays where it is seen.
+// null when that would pass through the point, go under the ground or leave the air of the town.
+export function dollyPose(pose,point,factor){
+  const eye=point.map((p,i)=>p+(pose.eye[i]-p)*factor),at=point.map((p,i)=>p+(pose.at[i]-p)*factor);
+  if(eye[1]<FLOOR){at[1]+=FLOOR-eye[1];eye[1]=FLOOR}
+  const reach=length(eye.map((e,i)=>e-at[i]));
+  if(reach<6||length(eye)>REACH||!Number.isFinite(reach))return null;
+  // Further off, the air between is thinner in the picture, so that the town does not go out.
+  return {...pose,eye,at,haze:Math.min(pose.haze,.58/Math.max(1,length([eye[0]-60,eye[1]-40,eye[2]])))};
+}
+// The point seen at (nx,ny) in [-1,1], at the distance of what the view looks at.
+export function rayPoint(pose,nx,ny,aspect){
+  const f=pose.at.map((a,i)=>a-pose.eye[i]),far=length(f)||1,n=f.map(v=>v/far);
+  const flat=Math.hypot(n[0],n[2])||1,right=[-n[2]/flat,0,n[0]/flat];
+  const up=[right[1]*n[2]-right[2]*n[1],right[2]*n[0]-right[0]*n[2],right[0]*n[1]-right[1]*n[0]];
+  const t=Math.tan(pose.fov*Math.PI/360);
+  return pose.eye.map((e,i)=>e+far*(n[i]+right[i]*nx*t*aspect+up[i]*ny*t));
+}
+// Going to a place that was pressed: quick while far, slow on arriving (after Mackinlay, Card and
+// Robertson 1990). The time grows with the logarithm of the way.
+export const travelTime=(from,to)=>Math.max(600,Math.min(2600,600+520*Math.log2(1+length(to.eye.map((e,i)=>e-from.eye[i]))/30)));
+export function approachPose(from,to,u){const s=smooth(u);return blend(from,to,1-(1-s)*(1-s))}

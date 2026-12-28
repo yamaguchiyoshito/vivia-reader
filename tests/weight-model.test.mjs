@@ -91,3 +91,31 @@ test('the viewer starts on empty sky and ends at the standing place',()=>{
   const stand=streetPose(layout.street);
   assert.equal(stand.eye[2],layout.street.z);assert.ok(stand.at[1]>stand.eye[1]+20,'in the street the viewer looks up');
 });
+
+test('the view moves by hand within the air of the town',async()=>{
+  const m=await import('../apps/reader/src/experiences/weight/model.js');
+  const whole=m.restPose(false),far=v=>Math.hypot(...v);
+  // Beside a house: on the viewer's side, below a floating house, at eye height by a house on the ground.
+  const up=m.nearPose([-21,49.5,12.5],4.3,whole.eye),low=m.nearPose([10,3,5],6,whole.eye,{floating:false});
+  assert.ok(up.eye[2]>12.5&&up.eye[1]<49.5&&up.eye[1]>=1.7);assert.equal(low.eye[1],2.4);
+  assert.ok(far(up.eye.map((e,i)=>e-[-21,49.5,12.5][i]))<70);
+  assert.ok(far(m.nearPose([0,400,0],1,whole.eye,{coarse:true}).eye.map((e,i)=>e-[0,400,0][i]))>=46);
+  // The foot of a rope looks up along it.
+  const foot=m.footPose([0,3,0],[-21,49,12],whole.eye);assert.equal(foot.eye[1],2.4);assert.ok(foot.at[1]>3);
+  // Looking round keeps the distance and what is looked at, and stays over the ground and short of overhead.
+  const reach=p=>far(p.eye.map((e,i)=>e-p.at[i]));
+  const round=m.orbitPose(whole,.4,.1);assert.ok(Math.abs(reach(round)-reach(whole))<1e-6);assert.deepEqual(round.at,whole.at);
+  assert.ok(m.orbitPose(whole,0,-9).eye[1]>=1.2-1e-9);
+  const over=m.orbitPose(whole,0,9);assert.ok(Math.asin((over.eye[1]-over.at[1])/reach(over))<=1.05+1e-9);
+  // Coming nearer keeps the point where it is seen, and stops before the point and at the edge of the air.
+  const point=m.rayPoint(whole,.3,-.2,1.6),nearer=m.dollyPose(whole,point,.5);
+  assert.ok(Math.abs(far(nearer.eye.map((e,i)=>e-point[i]))-far(whole.eye.map((e,i)=>e-point[i]))/2)<1e-6);
+  assert.deepEqual(m.rayPoint(whole,0,0,1.6).map(v=>+v.toFixed(6)),whole.at);
+  assert.equal(m.dollyPose(whole,point,.001),null);assert.equal(m.dollyPose(whole,[0,0,0],9),null);
+  assert.ok(m.dollyPose({...whole,eye:[0,1.3,50],at:[0,20,0]},[0,0,0],.5).eye[1]>=1.2);
+  // Going somewhere: longer for a longer way, never long; quick while far and slow on arriving.
+  const lee=m.leePose(false);
+  assert.ok(m.travelTime(whole,up)<=m.travelTime(whole,lee)&&m.travelTime(whole,lee)<=2600&&m.travelTime(whole,whole)===600);
+  const gone=u=>far(m.approachPose(whole,lee,u).eye.map((e,i)=>e-whole.eye[i]))/far(lee.eye.map((e,i)=>e-whole.eye[i]));
+  assert.ok(gone(.5)>.7&&gone(.5)<1);assert.equal(gone(0),0);assert.ok(Math.abs(gone(1)-1)<1e-9);
+});

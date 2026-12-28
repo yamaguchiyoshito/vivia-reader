@@ -1,7 +1,7 @@
 // 重 (#weight): puts the houses where the model says and returns plain arrays to draw.
 // No drawing here and no DOM. The houses do not move, so everything is built once.
-import {Soup,Mat4,V,C,box,hash,houseBuilder,BASE} from './houses.js?v=weight1';
-import {WIND} from './model.js?v=weight1';
+import {Soup,Mat4,V,C,box,hash,houseBuilder,BASE} from './houses.js?v=weight2';
+import {WIND} from './model.js?v=weight2';
 
 export const SUN=[-150,170,40];
 const SUN_LENGTH=Math.hypot(...SUN),SDIR=SUN.map(v=>v/SUN_LENGTH);
