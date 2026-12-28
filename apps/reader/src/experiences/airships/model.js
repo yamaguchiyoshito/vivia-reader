@@ -221,6 +221,18 @@ const rotZ=a=>p=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.c
 const rotY=a=>p=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
 const rotX=a=>p=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
 
+// Where the letters lie across their band of the picture (planks.js paints them there).
+export const LETTERS={banner:[0,.08],sail:i=>[.1+.1*i,.2+.1*i],envelope:[.42,1],wide:1.5,row:1.3};
+// The letters a ship carries on cloth: its name (for the banner and for an envelope) and up to three
+// lines written on a later day (one for each sail). A cell of the cloth is as tall as it is wide
+// for one letter; a column is LETTERS.wide cells across, a row gives each letter LETTERS.row cells.
+const letters=(text,most)=>{const c=[...String(text??'').replace(/\s+/g,' ').trim()];return c.length>most?[...c.slice(0,most-1),'…']:c};
+export function shipLetters(ship){
+  const lines=[];
+  for(const p of ship.plates){if(lines.length===3)break;if(!p.later||!p.text||/https?:|[$\\]/.test(p.text))continue;const c=letters(p.text.replace(/^[\s#>\-・*]+/,''),16);if(c.length>=4)lines.push(c)}
+  // Under an envelope there is less room for a banner, and the envelope carries the name as well.
+  return {name:letters(ship.title,ship.heads>=2?8:14),row:letters(ship.title,12),lines};
+}
 // One ship in its own space: the bow toward +x, up +y. detail: 0 far, 1 near (wires, the crew).
 // Returns the mesh, where the propellers turn, where the lamp hangs and how far the ship reaches.
 export function shipMesh(ship,detail=1){
@@ -252,7 +264,7 @@ export function shipMesh(ship,detail=1){
   // A long keel carries a fin under it; the yard that builds them so does not cut a step.
   if(S.form.bottom===1)m.sheet(hi?10:4,1,(q,t)=>{const u=.24+.5*q,h=section(S,u);return [along(S,u,0),h.keel-t*D*.2*Math.sin(Math.PI*clamp(q,.04,.96)),0]},{col:mix(paint,INK.forest,.55)});
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
-  const cloth={col:INK.cloth,surface:2,glow:.42};
+  const cloth={col:INK.cloth,surface:2,glow:.42},ink={col:INK.forest,surface:6},word=hi?shipLetters(ship):{name:[],row:[],lines:[]},dyed=word.lines.length;
   // The wing: cloth over ribs, longer where the lines of the page are longer.
   const air=S.kind==='airship',wy=D*.42+1.25+L*.03+(air?1.5:0),uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
@@ -310,6 +322,11 @@ export function shipMesh(ship,detail=1){
         // The band along each side where the lines are made fast, and a seam along the top.
         for(const a of off?[off*2.1]:[2.1,-2.1])m.path(Array.from({length:17},(_,k)=>on(.1+.8*k/16,a,z0,1.01)),.04,INK.rope,4);
         m.path(Array.from({length:17},(_,k)=>on(.06+.88*k/16,0,z0,1.008)),.03,INK.aline,3);
+      }
+      // The name along each side, dyed into the cloth: every letter as tall as the band.
+      if(word.row.length)for(const sg of [1,-1]){
+        const z0=twin?sg*R*1.22:0,[u0,u1]=LETTERS.envelope,n=word.row.length,band=Math.min(.27,.5*bl/(n*LETTERS.row*R)),dq=n*LETTERS.row*band*R/bl,q0=.47-dq/2;
+        m.sheet(36,6,(q,t)=>[...on(q0+dq*q,sg*(1.16+band/2-band*t),z0,1.016),sg>0?u0+(u1-u0)*q:u1-(u1-u0)*q,.03+.94*t],ink);
       }
       // Sand in bags under the keel of the envelope, to be let go.
       for(let k=0;k<(air?6:2);k++){const q=.3+.4*(k+.5)/(air?6:2),P=[(q-.42)*bl+L*.02,by-R*prof(q)*.92,(k%2?-1:1)*R*.12];
@@ -468,6 +485,12 @@ export function shipMesh(ship,detail=1){
         const W=Math.max(1.6,B*1.5)*ww,a=y0+hs*ya,b=y0+hs*yb;
         m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],cloth);
         m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
+        // A square sail shows its face ahead and astern, so the line written on a later day hangs from
+        // the arm of the lower yard on a narrow cloth of its own, to be read from abeam.
+        if(i<dyed&&ya===0){const [u0,u1]=LETTERS.sail(i),n=Math.max(8,word.lines[i].length),cell=Math.min((b-a)*.92/(n+.6),.42),dw=cell*LETTERS.wide,len=cell*(n+.6);
+          for(const sd of [1]){const z=sd*(W/2+.06),Q=(q,t)=>[x0+.07+(q-.5)*dw,b-.06-len*t,z+sd*.05*Math.sin(Math.PI*t)];
+            m.sheet(1,6,Q,{col:INK.cloth,glow:.36});m.rod(Q(0,1),Q(1,1),.022,INK.spar,4);
+            for(const f of [1,-1])m.sheet(1,6,(q,t)=>{const c=Q(q,.3/(n+.6)+t*n/(n+.6));return [c[0],c[1],c[2]+f*.02,f>0?u0+(u1-u0)*q:u1-(u1-u0)*q,1-t]},ink)}}
       }
     }else{
       // Fore and aft: a lugsail on a yard, or a sail stiffened with battens that stands like a fan.
@@ -476,6 +499,9 @@ export function shipMesh(ship,detail=1){
       m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],cloth);
       m.rod(at2(0,1),at2(1,1),.05);m.rod(at2(0,0),at2(1,0),.045);
       if(fan&&hi)for(let k=1;k<6;k++)m.rod(at2(0,k/6),at2(1,k/6),.028);
+      // A line written on a later day, dyed down the sail from under the yard.
+      if(i<dyed){const [u0,u1]=LETTERS.sail(i),n=Math.max(8,word.lines[i].length),span=Math.hypot(C[2][0]-C[0][0],C[2][1]-C[0][1]),cell=Math.min(span*.8/n,w*.34/LETTERS.wide),dq=cell*LETTERS.wide/(w*1.1),dt=cell*n/span,qc=.42;
+        for(const f of [1,-1])m.sheet(3,10,(q,t)=>{const p=at2(qc+dq*(q-.5),.93-dt*t);return [p[0],p[1],p[2]+f*.06,f>0?u1-(u1-u0)*q:u0+(u1-u0)*q,1-t]},ink)}
       if(hi){
         // A patch or two sewn on, and the sheet that holds the sail down to the deck.
         const e=rng(hash(ship.id)+17+i);
@@ -508,6 +534,15 @@ export function shipMesh(ship,detail=1){
   }
   if(hi){
     const e=rng(hash(ship.id)+23),dark=mix(paint,INK.forest,.5),skiff=S.kind==='skiff';
+    // The name of the page on a long banner at the stern, written downward; the cloth hangs from a
+    // short yard, bellies a little and carries a batten at its foot.
+    if(word.name.length){const n=word.name.length,cell=clamp(L*.034,.3,.5),bw=cell*LETTERS.wide,bh=cell*(n+.8),foot=at(.075,.62,0),headY=foot[1]+bh+1.5,[u0,u1]=LETTERS.banner;
+      const P=(q,t)=>[foot[0]-.1-q*bw,headY-.12-t*bh,foot[2]+.02+.09*Math.sin(Math.PI*t)*(.4+q)];
+      m.rod(foot,[foot[0],headY+.25,foot[2]],.05,INK.spar,6);m.ball([foot[0],headY+.25,foot[2]],.07,INK.spar);
+      m.rod([foot[0]+.06,headY-.1,foot[2]],[foot[0]-bw-.2,headY-.1,foot[2]],.035,INK.spar,5);
+      m.sheet(2,8,(q,t)=>P(q,t),{col:INK.cloth,glow:.36});m.rod(P(0,1),P(1,1),.028,INK.spar,4);
+      for(const f of [1,-1])m.sheet(2,8,(q,t)=>{const c=P(q,t);return [c[0],c[1],c[2]+f*.02,f>0?u1-(u1-u0)*q:u0+(u1-u0)*q,1-t]},ink);
+    }
     // A wale along each side under the deck, and rungs let into the side to come aboard by.
     for(const side of [1,-1]){
       m.path(Array.from({length:33},(_,k)=>{const p=hullPoint(S,.03+.94*k/32,.86);return [p[0],p[1],side*(p[2]+.035)]}),.045,dark,4);
@@ -555,7 +590,8 @@ export function shipMesh(ship,detail=1){
     for(let i=1;i<6;i++){const p=lerp(a,b,i/6.5),w=.35+.3*r(),h=.5+.4*r(),y=p[1]-.33*Math.sin(i/6.5*Math.PI);
       m.sheet(1,1,(s,t)=>[p[0]+(s-.5)*w,y-t*h,p[2]+(s-.5)*w*.4],{col:linen[i%4]})}
   }
-  return {...m.done(),shape:S,props,lamp,chimney,reach:Math.max(L/2,span,air?S.env*.62:0,S.sails?L*.45:0)};
+  const made=m.done();let crown=0;for(let k=1;k<made.vertices.length;k+=STRIDE)if(made.vertices[k]>crown)crown=made.vertices[k];
+  return {...made,crown,shape:S,props,lamp,chimney,reach:Math.max(L/2,span,air?S.env*.62:0,S.sails?L*.45:0)};
 }
 // One propeller of unit size, turning about x.
 export function propellerMesh(){
@@ -578,10 +614,13 @@ export function stations(count,narrow){
 }
 export const VIEW={wide:{eye:[-15,-1,44],look:[1,1.5,0],fov:36},narrow:{eye:[-6,-10,64],look:[0,5,0],fov:46}};
 // Standing beside a chosen ship: its whole side, read from stern to bow.
-export function besidePose(place,L,narrow){
+// `crown` is how high the ship stands over its own origin (its cloth, its banner): the eye stands
+// off far enough to have all of it, and looks at the middle of what there is.
+export function besidePose(place,L,narrow,crown=0){
   const h=place[3],side=[Math.sin(h),0,Math.cos(h)],fw=[Math.cos(h),0,-Math.sin(h)],P=place.slice(0,3);
-  return {eye:add(add(add(P,scale(side,L*(narrow?3.4:1))),scale(fw,L*.12)),[0,L*.1,0]),
-    look:add(add(P,scale(fw,narrow?0:L*.1)),[0,narrow?-L*.35:.3,0]),fov:narrow?46:36};
+  const tall=crown+L*.2,off=narrow?L*3.4:Math.max(L*1.3,tall/.58),mid=Math.max(L*.13,(crown-L*.2)/2);
+  return {eye:add(add(add(P,scale(side,off)),scale(fw,L*.12)),[0,narrow?L*.14:mid+L*.04,0]),
+    look:add(add(P,scale(fw,narrow?0:L*.06)),[0,narrow?-L*.35:mid,0]),fov:narrow?46:36};
 }
 
 /* ---------- scenery: the land below, the harbour town and the clouds ---------- */

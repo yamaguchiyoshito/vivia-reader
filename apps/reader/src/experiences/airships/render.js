@@ -24,12 +24,15 @@ const MAIN_FS=COMMON+`
 precision highp sampler2DShadow;
 in vec3 vW,vN,vCol;in vec2 vUV;flat in vec2 vKind;in vec4 vL;
 uniform sampler2D uHull;uniform sampler2DShadow uShadow;
-uniform vec4 uHullA,uHullB,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;
+uniform vec4 uHullA,uHullB,uHullC,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;
 out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   int k=int(vKind.x+.5);vec3 alb=vCol;
   if(k==1||k==4){vec4 r=k==1?uHullA:uHullB;alb=texture(uHull,r.xy+vec2(vUV.x,1.-vUV.y)*r.zw).rgb;}
+  else if(k==6){
+    // Letters: ink that lies on cloth. Where there is no ink there is nothing.
+    vec4 c=texture(uHull,uHullC.xy+vec2(vUV.x,1.-vUV.y)*uHullC.zw);if(c.a<.24)discard;alb=c.rgb/max(c.a,.5);}
   else if(k==2){
     // Cloth over ribs: each rib shows through as a soft darker band with a lighter flank; the
     // leading edge is bound darker; a few patches are sewn on.
@@ -183,7 +186,7 @@ export function createRenderer(canvas){
     gl.activeTexture(gl.TEXTURE0);gl.uniform1i(main.u.uHull,0);
     const one=(m,model,item)=>{
       gl.uniformMatrix4fv(main.u.uModel,false,model);
-      gl.uniform4fv(main.u.uHullA,item?.a??NONE);gl.uniform4fv(main.u.uHullB,item?.b??NONE);gl.uniform4fv(main.u.uLamp,item?.lamp??NONE);
+      gl.uniform4fv(main.u.uHullA,item?.a??NONE);gl.uniform4fv(main.u.uHullB,item?.b??NONE);gl.uniform4fv(main.u.uHullC,item?.c??NONE);gl.uniform4fv(main.u.uLamp,item?.lamp??NONE);
       gl.uniform1f(main.u.uSeed,item?.seed??0);gl.uniform1f(main.u.uShade,item?.near?1:0);
       if(item?.picture)gl.bindTexture(gl.TEXTURE_2D,item.picture.tex);
       gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);

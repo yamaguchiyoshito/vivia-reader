@@ -1,7 +1,7 @@
 // 船: the picture of one side of a hull. Every line of the page is one plank; a line written or
 // changed on a later day is a pale plank laid proud over the old ones, paler the more recent.
 // A plank is a face with a lighter upper edge and a darker lap below: no outline is drawn.
-import {planking,shipShape,rng,hash,PAINTS} from './model.js?v=airships2';
+import {planking,shipShape,shipLetters,LETTERS,rng,hash,PAINTS} from './model.js?v=airships2';
 
 const IVORY=[241,238,229],SAGE=[185,200,174],FOREST=[25,40,34],ALINE=[132,152,137],STAIN=[26,38,31];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -38,10 +38,15 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
       g.fillStyle=ship.lit?'#f6f1e2':css(FOREST);g.beginPath();g.arc(cx,cy,rad,0,7);g.fill();
       g.fillStyle='rgba(185,200,174,.3)';g.beginPath();g.arc(cx,cy-rad*.3,rad*.6,3.3,6.1);g.fill();
     }else if(words&&p.text){
-      let size=Math.min(rh*.52,h/16);g.font=size+'px '+serif;
-      const wide=g.measureText(p.text).width,room=pw-10*e;
-      if(wide>room){size*=room/wide;g.font=size+'px '+serif}
-      if(size>4){g.textBaseline='middle';g.fillStyle='rgba(25,40,34,.72)';g.fillText(p.text,x0+5*e,y0+rh*.54)}
+      // One size for every plank of the ship; a line that is longer than its plank runs out under the next.
+      const size=Math.min(rh*.5,h/17),room=pw-10*e;
+      if(size>4&&room>size*2){
+        g.save();g.beginPath();g.rect(x0+3*e,y0,room+4*e,rh);g.clip();
+        g.font='500 '+size+'px '+serif;if('letterSpacing' in g)g.letterSpacing=(size*.08).toFixed(2)+'px';
+        g.textBaseline='middle';g.fillStyle='rgba(25,40,34,.78)';g.fillText(p.text,x0+6*e,y0+rh*.54);
+        if(g.measureText(p.text).width>room){const fade=g.createLinearGradient(x1-size*2.4,0,x1-4*e,0);fade.addColorStop(0,css(col,0));fade.addColorStop(1,css(col,1));g.fillStyle=fade;g.fillRect(x1-size*2.4,y0+e,size*2.4,rh-2*e)}
+        g.restore();
+      }
     }
     drawn.push({x0,x1,y0,days:p.days});
   };
@@ -55,10 +60,10 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
   // The sheer strake carries the name of the page.
   g.fillStyle=css(mix(base,FOREST,.35));g.fillRect(x,y,w,band);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+band-2*e,w,3*e);
   if(w>=1024){
-    g.font='600 '+band*.6+'px '+serif;let name=ship.title;
+    g.font='500 '+band*.56+'px '+serif;if('letterSpacing' in g)g.letterSpacing=(band*.11).toFixed(2)+'px';let name=ship.title;
     while(g.measureText(name).width>w*.36&&name.length>3)name=name.slice(0,-1);
     if(name!==ship.title)name+='…';
-    const wide=g.measureText(name).width;g.textBaseline='middle';g.fillStyle=css(IVORY,.85);g.fillText(name,side?x+w*.86-wide:x+w*.14,y+band*.5);
+    const wide=g.measureText(name).width;g.textBaseline='middle';g.fillStyle=css(IVORY,.88);g.fillText(name,side?x+w*.86-wide:x+w*.14,y+band*.5);if('letterSpacing' in g)g.letterSpacing='0px';
   }
   // Rain marks run down from a plank by the days since it was laid; the oldest hull is the most marked.
   for(const p of drawn){
@@ -72,6 +77,36 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
     const sx=x+r()*w,sy=y+r()*h,rad=h*(.08+.3*r()),blot=g.createRadialGradient(sx,sy,0,sx,sy,rad);
     blot.addColorStop(0,r()<.6?css(STAIN,.09*(.4+old)):'rgba(255,255,255,.05)');blot.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=blot;g.fillRect(sx-rad,sy-rad,2*rad,2*rad);
   }
+  g.restore();
+}
+// The letters a ship carries on cloth, in ink on nothing: a column for the banner at the stern
+// (the name), three columns for the sails (lines written on a later day) and a row for the envelope
+// (the name again). The model lays these parts of the band on the cloth (LETTERS in model.js).
+const TURNED=new Set([...'ー—―–-‐〜～…‥（）()「」『』［］[]【】〈〉《》：:；;＝=→←']);
+// One column of upright letters. `cells` cells from the top, each as tall as LETTERS.wide of them are
+// wide on the cloth; the letters are drawn at their own proportion whatever the shape of the band.
+function column(g,chars,x,y,cw,h,cells,serif,ink){
+  const pitch=h/cells,size=pitch*.86,sx=cw/LETTERS.wide/pitch,cx=x+cw/2;
+  g.font='500 '+size+'px '+serif;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
+  chars.forEach((ch,i)=>{
+    g.save();g.translate(cx,y+pitch*(i+.5));g.scale(sx,1);
+    if(TURNED.has(ch)||/[!-~]/.test(ch)){g.rotate(Math.PI/2);g.fillText(ch,0,size*.04)}
+    else if('、。，．'.includes(ch))g.fillText(ch,size*.56,-size*.5);
+    else g.fillText(ch,0,0);
+    g.restore();
+  });
+}
+export function paintLetters(g,ship,x,y,w,h,{serif='serif'}={}){
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.clearRect(x,y,w,h);
+  const word=shipLetters(ship),ink=css(FOREST,.94),dye=css(mix(SAGE,FOREST,.7),.9);
+  // The name, upright, for the banner: a little air above the first letter and under the last.
+  {const [a,b]=LETTERS.banner,n=word.name.length;if(n)column(g,word.name,x+w*a,y+h*.4/(n+.8),w*(b-a),h*n/(n+.8),n,serif,ink)}
+  // One later line for each sail, upright, in the paler ink of a dyed cloth.
+  word.lines.forEach((line,i)=>{const [a,b]=LETTERS.sail(i);column(g,line,x+w*a,y,w*(b-a),h,Math.max(8,line.length),serif,dye)});
+  // The name in a row for the side of an envelope, each letter in LETTERS.row cells.
+  {const [a,b]=LETTERS.envelope,n=word.row.length,cell=w*(b-a)/Math.max(1,n),size=h*.8,sx=cell/LETTERS.row/h;
+    g.font='500 '+size+'px '+serif;g.textAlign='center';g.textBaseline='middle';g.fillStyle=css(mix(SAGE,FOREST,.56),.92);
+    word.row.forEach((ch,i)=>{g.save();g.translate(x+w*a+cell*(i+.5),y+h*.52);g.scale(sx,1);g.fillText(ch,0,0);g.restore()})}
   g.restore();
 }
 // Five soft cloud pictures side by side, white with their own alpha.

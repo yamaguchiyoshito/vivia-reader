@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,yardForm,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
+import {lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,yardForm,shipLetters,LETTERS,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
 
 const DAY=86400,T0=1796958000,id=n=>String(n).padStart(24,'a');
 const line=(text,created,updated=created)=>({text,created,updated});
@@ -125,4 +125,16 @@ test('scenery and standing places are stable; the viewer beside a ship looks at 
   assert.ok(s[2]>0&&Math.abs(s[0])<.5&&Math.abs(s[1])<.5);
   // A heading turns the bow from +x toward -z.
   const m=pose([0,0,0],Math.PI/2);assert.ok(Math.abs(m[0])<1e-9&&Math.abs(m[2]+1)<1e-9);
+});
+
+test('the letters a ship carries are its name and the lines written on a later day', () => {
+  const plate=(text,later=false)=>({text,later,days:later?1:9,head:false,picture:false,indent:0});
+  const ship={id:'p',title:'  長い　名前の ページを 縦に 書く ための 題名  ',heads:0,plates:[plate('はじめの行'),plate('# あとから足した一行です',true),plate('https://example.com/a',true),plate('短い',true),plate('$ x^2 $ の式の行です',true),plate('もう一つ、あとの日に書き直した行',true)]};
+  const word=shipLetters(ship);
+  assert.equal(word.name.length,14);assert.equal(word.name.at(-1),'…');assert.equal(word.row.length,12);
+  assert.deepEqual(word.lines.map(l=>l.join('')),['あとから足した一行です','もう一つ、あとの日に書き直した行']);
+  assert.equal(shipLetters({...ship,heads:3}).name.length,8);
+  assert.deepEqual(shipLetters({...ship,title:'La Neta',plates:[plate('a')]}),{name:[...'La Neta'],row:[...'La Neta'],lines:[]});
+  // The parts of the band do not overlap, and the mesh of a near ship lays letters (surface 6) on cloth.
+  assert.ok(LETTERS.banner[1]<=LETTERS.sail(0)[0]&&LETTERS.sail(2)[1]<=LETTERS.envelope[0]);
 });

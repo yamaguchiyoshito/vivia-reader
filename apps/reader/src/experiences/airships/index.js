@@ -5,7 +5,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
-import {paintSide,paintClouds} from './planks.js?v=airships2';
+import {paintSide,paintLetters,paintClouds} from './planks.js?v=airships2';
 import {createRenderer} from './render.js?v=airships2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
@@ -77,6 +77,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     ['船の大作り','ページが主に何でできているかで、船の骨格が変わります。見出しが9以上なら、大きな気嚢に小さな船を吊った気嚢船。字下げの行が半分以上で二段より深ければ、段の数だけ家を積んだ船。画像も見出しもない長いページは、三本の帆柱の帆船。三行までのページは、帆一枚の小舟。引用が半分以上なら艀。そのほかは、翼のある飛行艇です。'],
     ['船の型','船首、艇尾、胴、船底、舵と尾、帆の型、船尾楼は、作った日ごとに違います。短い行が続くページは、短い翼を二枚か三枚重ねます。見出しが9以上あると気嚢は二本。字下げがなければ布の日よけ、深くなるほど船室、家、船橋と上へ重なります。'],
     ['小舟と艀','吊った小舟は、このページが指しているページの数（4まで）。艇尾の張り出し台は、末尾に書き足したページ。引用が行の半分以上のページは、幅が広く底の平らな艀です。'],
+    ['船の文字','選んだ船は、艇尾の幟と気嚢に題名を、帆や桁から下げた布に、あとの日に書いた行を三つまで載せています。'],
     ['帆と継いだ胴','画像のないページには発動機がなく、帆で進みます。二日にわたって直したページは、小さな胴を一つ横に継いでいます。三日なら両側に。'],
     ['灯りと人','今日か昨日に直した船には、灯りと人と洗濯物があります。'],
     ['町','書いた日のままのページです。'+model.town+'軒。きのう今日はじめて直したページは、開いたときに港から上がってきます。'],
@@ -95,16 +96,18 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   if(!gfx)total.textContent=headline(model)+' この端末では景色を描けないので、船は一覧から選べます。';
   let narrow=null,chosen=null,legendOpen=false,raf=0,clock=0,last=0,vp=null,frame=0,lost=false;
   let now=null,from=null,goal=null,began=0,fleet=[],own=null,atlas=null;
-  const serif=()=>view.getComputedStyle(host).getPropertyValue('--vv-serif').trim()||'serif';
+  const serif=()=>view.getComputedStyle(host).getPropertyValue('--vv-serif').trim()||'"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
   const sheetOf=(w,h)=>{const c=doc.createElement('canvas');c.width=w;c.height=h;return c};
 
-  // A picture of both sides of one hull, the port side over the starboard side.
+  // A picture of both sides of one hull, the port side over the starboard side, and under them the
+  // letters the ship carries on its cloth.
   function sides(ship,w,h){
-    const c=sheetOf(w,h*2),g=c.getContext('2d');
+    const c=sheetOf(w,h*3),g=c.getContext('2d');
     paintSide(g,ship,1,0,0,w,h,{words:true,serif:serif()});paintSide(g,ship,0,0,h,w,h,{words:true,serif:serif()});
+    paintLetters(g,ship,0,h*2,w,h,{serif:serif()});
     return gfx.picture(c);
   }
-  const BOTH={a:[0,0,1,.5],b:[1,.5,-1,.5]};
+  const BOTH={a:[0,0,1,1/3],b:[1,1/3,-1,1/3],c:[0,2/3,1,1/3]};
   function build(){
     if(!gfx)return;
     const places=stations(ships.length,narrow);
@@ -137,7 +140,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     one.close={mesh:gfx.mesh(form),form,picture};own={one,picture};
   }
   const rest=()=>({...(narrow?VIEW.narrow:VIEW.wide),fog:HAZE});
-  const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow),fog:HAZE*1.9};
+  const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow,(fleet[chosen].close?.form??fleet[chosen].form).crown),fog:HAZE*1.9};
   // Where a ship is at a time: riding the air at its station, or still climbing from its berth.
   function standing(one,t){
     const p=one.place,L=one.L,w=Math.PI*2/one.period;
