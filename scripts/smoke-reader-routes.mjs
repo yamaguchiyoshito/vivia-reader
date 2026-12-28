@@ -535,7 +535,8 @@ try{
       const [before,beforeAt]=await tick();
       await page.waitForFunction(from=>Number(document.querySelector('#vivia-offing').shadowRoot.querySelector('.offing-stage').dataset.clock)>from+.2,before,{timeout:20000});
       const [after,afterAt]=await tick(),moved=after>before&&after-before<=afterAt-beforeAt+.11;
-      assert.ok(moved,'The clouds move on the view clock');assert.equal(await read('shown'),far,'The islands stay where they stopped');
+      assert.ok(moved,'The clouds move on the view clock');// A page written minutes ago is still going off: each minute the view reads the time again and the nearest island is a little farther. So the island is held to where it is now, within what a minute or two can move it.
+      assert.ok(Math.abs(await read('shown')-await read('far'))<=.012&&Math.abs(await read('far')-far)<=.03,'The islands stay where they stopped');
       // By hand: a drag looks round and comes to no island.
       const box=await stage.boundingBox();
       await page.mouse.move(box.x+box.width*.5,box.y+box.height*.2);await page.mouse.down();await page.mouse.move(box.x+box.width*.3,box.y+box.height*.2,{steps:4});await page.mouse.up();
