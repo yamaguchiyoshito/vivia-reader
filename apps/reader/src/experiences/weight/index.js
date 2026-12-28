@@ -6,14 +6,13 @@
 // No line is drawn: a rope is a thin solid with a lit and a shaded side, a shadow is a soft patch.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {layoutCity,headline,sentence,restPose,streetPose,openingPose,movePose,OPENING} from './model.js?v=weight1';
-import {buildCity,SUN} from './city.js?v=weight1';
-import {grimePicture,windowPicture,groundPicture} from './pictures.js?v=weight1';
+import {layoutCity,headline,sentence,restPose,streetPose,leePose,nearPose,footPose,orbitPose,dollyPose,rayPoint,travelTime,approachPose,openingPose,movePose,OPENING} from './model.js?v=weight2';
+import {buildCity,SUN} from './city.js?v=weight2';
+import {grimePicture,windowPicture,groundPicture} from './pictures.js?v=weight2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
-const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>';
 const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
 const colour=hex=>[1,3,5].map(i=>lin(parseInt(hex.slice(i,i+2),16)/255));
 // vivia greens and cream. HAZE is the air; the sky deepens a little overhead.
@@ -25,9 +24,24 @@ const SOLID_VS=`#version 300 es
 in vec3 aPos;in vec3 aNor;in vec3 aCol;in vec2 aUv;in vec3 aSway;
 uniform mat4 uVP,uView,uSun;uniform vec3 uWind;uniform float uTime;
 out vec3 vNor,vCol;out vec2 vUv;out float vDepth;out vec4 vSun;
-// A roped house leans a little downwind and back, about the roof it is tied to: aSway is that roof's
-// height, the period and the phase. A longer rope has a longer period. Nothing else carries a period.
-void main(){vec4 p=vec4(aPos,1.);if(aSway.y>0.)p.xyz+=uWind*(aPos.y-aSway.x)*.016*sin(6.2832*uTime/aSway.y+aSway.z);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
+// A roped house floats: it is not held taut. It wanders slowly downwind and back, across the wind and a
+// little up and down, by sums of slow waves that never fall into step, at its own pace and by its own
+// amount (some hardly move), slower on a longer rope; and the air comes in passing swells, so that
+// neighbours do not move as one. The house moves whole. The rope follows less the nearer the roof it is
+// tied to, and its belly fills as the house sinks and empties as it rises.
+// aSway: [that roof's height, how far above it the rope ends, rope length + the house's own number].
+vec3 drift(vec3 at){
+  float own=fract(aSway.z)*6.2832,t=uTime/(1.+.045*floor(aSway.z));
+  float u=clamp((at.y-aSway.x)/aSway.y,0.,1.),follow=u*u*(1.6-.6*u);
+  float swell=.45+.55*sin(at.x*.021+at.z*.013-uTime*.19+own*.3);
+  float amount=aSway.y*(.006+.034*fract(own*7.31))*swell;
+  float along=(sin(t*.41+own)+.6*sin(t*.173+own*2.3)+.3*sin(t*.89+own*4.1))/1.9;
+  float across=(sin(t*.29+own*3.1)+.5*sin(t*.127+own*5.3))/1.5;
+  float rise=(sin(t*.23+own*1.3)+.4*sin(t*.53+own*2.9))/1.4;
+  vec3 side=vec3(-uWind.z,0.,uWind.x);
+  return (uWind*along+side*across*.8+vec3(0.,.4,0.)*rise)*amount*follow-uWind*4.*u*(1.-u)*amount*rise*.9;
+}
+void main(){vec4 p=vec4(aPos,1.);if(aSway.y>0.)p.xyz+=drift(aPos);gl_Position=uVP*p;vDepth=-(uView*p).z;vSun=uSun*p;vNor=aNor;vCol=aCol;vUv=aUv;}`;
 // Light from the sky and the ground on every face, and one sun. Only the ground and the town take
 // the town's shadow; a floating house drops a soft patch instead (the patch program below).
 const SOLID_FS=`#version 300 es
@@ -84,7 +98,9 @@ const css=`
 .weight-head button[aria-pressed=true]{background:color-mix(in srgb,currentColor 12%,transparent)}
 .weight-head svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .weight-stage:focus{outline:none}
-.weight-stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#E7EBDF;touch-action:pan-y;cursor:default}
+.weight-stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#E7EBDF;touch-action:pan-y;cursor:grab}
+.weight-stage.over{cursor:pointer}
+.weight-stage.held{cursor:grabbing}
 .weight.narrow .weight-stage{aspect-ratio:390/700}
 .weight-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .weight-stage>p{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;font-size:13px;color:#263D30;text-align:center}
@@ -93,7 +109,15 @@ const css=`
 .weight-pages button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .weight-pages button:focus-visible,.weight-card a:focus-visible,.weight-card button:focus-visible,.weight-head button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .weight-card{position:absolute;z-index:2;width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(245,245,237,.95);color:#192822}
-.weight-card[hidden],.weight-legend[hidden]{display:none}
+.weight-card[hidden],.weight-legend[hidden],.weight-tip[hidden]{display:none}
+.weight.narrow .weight-card{left:12px;right:12px;bottom:72px;width:auto}
+.weight-card button.weight-along{position:static;display:inline-block;width:auto;height:auto;min-height:24px;margin:4px 14px 0 0;border-radius:0;font:inherit;font-size:12px;line-height:24px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.weight-places{position:absolute;z-index:2;left:12px;bottom:12px;display:flex;gap:4px;margin:0;padding:4px;border-radius:10px;background:rgba(245,245,237,.92)}
+.weight-places button{width:60px;height:44px;padding:0;border:0;border-radius:7px;background:#C5CFC0 center/cover no-repeat;opacity:.66;cursor:pointer}
+.weight-places button[aria-pressed=true]{opacity:1}
+.weight-places button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.weight.narrow .weight-places button{width:52px}
+.weight-tip{position:absolute;z-index:1;pointer-events:none;max-width:min(280px,calc(100% - 24px));margin:0;padding:3px 9px;border-radius:7px;background:rgba(25,40,34,.9);color:#F1EEE5;font:500 13px/1.5 var(--vv-serif,serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weight-card b{display:block;font:500 17px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
 .weight-card p{margin:5px 0 0;font-size:12px;line-height:1.7;color:#3D5148;font-variant-numeric:tabular-nums}
 .weight-card a{display:inline-block;min-height:24px;margin-top:4px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -242,13 +266,16 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const style=el('style','',css),wrap=el('section','weight'),head=el('header','weight-head'),total=el('p','',headline(model));
-  const down=el('button','weight-down'),info=el('button','weight-info');
+  const info=el('button','weight-info'),places=el('div','weight-places'),tip=el('div','weight-tip');
   const stage=el('div','weight-stage'),canvas=el('canvas'),list=el('ul','weight-pages'),card=el('div','weight-card'),legend=el('dl','weight-legend');
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
-  down.type='button';down.innerHTML=DOWN;down.setAttribute('aria-label','通りに立つ');down.setAttribute('aria-pressed','false');
+  // Where to stand: three small pictures of the view itself, within reach of the thumb.
+  const PLACES=[['rest','全体を見る'],['street','通りに立って見上げる'],['lee','風下から街を振り返る']];
+  places.setAttribute('role','group');places.setAttribute('aria-label','立つ場所');tip.hidden=true;tip.setAttribute('aria-hidden','true');
+  const stands=PLACES.map(([name,label])=>{const b=el('button');b.type='button';b.dataset.place=name;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(name==='rest'));places.append(b);return b});
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');
-  stage.append(canvas,list,card,legend);head.append(el('h2','','重力'),total,down,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
+  stage.append(canvas,list,tip,card,places,legend);head.append(el('h2','','重力'),total,info);wrap.append(head,stage);root.replaceChildren(style,wrap);
   attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'重力',doc});
 
   // On a narrow view the far houses are smaller still, so more of them are built as one mass.
@@ -260,7 +287,7 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     ['離れていく家','どこも指さず、どこからも指されていないページです。作ってからの日数ぶん、風下へ昇ります。同じ日のページは群れになります。'],
     ['綱の数','綱は一軒に一本だけ見せています。二つ以上を指す家の残り '+model.hidden+' 本は、その家か相手を選ぶと張られます。'],
     ['家の形','継ぎ足しは指しているページの数。屋根、色、窓は作った日ごとの手。大きさは書き出しの長さ。'],
-    ['景色','街の並び、通り、束の開き方、床下、土、空、霞、影は景色で、データではありません。'],
+    ['景色','街の並び、通り、束の開き方、綱のたわみ、床下、土、空、霞、影は景色で、データではありません。'],
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   // The pages most pointed at, as buttons.
   const listed=city.houses.filter(one=>one.house.kind==='ground').sort((a,b)=>b.house.w-a.house.w).slice(0,LISTED);
@@ -281,9 +308,14 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   }
   const reduce=view.matchMedia('(prefers-reduced-motion:reduce)');
   const frames=frameScheduler.client('weight',signal,()=>lifecycle?.active!==false);
-  // place: 'rest' (the whole plume) or 'street' (standing in the town, looking up).
+  // place: 'rest' (the whole plume), 'street' (in the town, looking up), 'lee' (far downwind, looking
+  // back) or 'free' (where the viewer went by pressing a house, looking round or coming nearer).
   let place='rest',narrow=null,pose=null,from=null,goal=null,began=0,span=0,opening=false,opened=false,raf=0,chosen=null,vp=null,size={w:0,h:0};
-  const target=()=>place==='street'?streetPose(street):restPose(narrow);
+  const stand=name=>name==='street'?streetPose(street):name==='lee'?leePose(narrow):restPose(narrow);
+  const target=()=>place==='free'&&pose?pose:stand(place);
+  const mark=()=>stands.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===place)));
+  const entry=new Map(city.houses.map(one=>[one.house.id,one]));
+  let near=false,pictured=null;
   const project=p=>{
     const x=vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],y=vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],w=vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15];
     return w<=.5?null:{x:(x/w+1)/2*size.w,y:(1-y/w)/2*size.h,w};
@@ -297,14 +329,19 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     size={w:box.width,h:box.height};
     vp=scene.draw(pose,width,height,chosen&&!opening?chosen.set:null,air());
     if(swayOnly)return;
-    canvas.dataset.place=opening?'opening':raf?'moving':place;canvas.dataset.triangles=String(Math.round(scene.triangles));
+    canvas.dataset.place=opening?'opening':raf?'moving':place;canvas.dataset.triangles=String(Math.round(scene.triangles));canvas.dataset.eye=pose.eye.map(v=>v.toFixed(2)).join(',');
     listed.forEach((one,i)=>{
       const spot=project(one.centre),on=spot&&spot.x>=0&&spot.x<=box.width&&spot.y>=0&&spot.y<=box.height;
       buttons[i].style.cssText=on?'left:'+spot.x.toFixed(1)+'px;top:'+spot.y.toFixed(1)+'px':'left:50%;top:50%';
       buttons[i].setAttribute('aria-pressed',String(chosen?.one===one));
     });
   }
-  function settle(){raf=0;opening=false;pose=goal;paint();say();breathe()}
+  // The three pictures are the three views, drawn small once the view has come to rest.
+  function picture(){
+    if(pictured===narrow)return;pictured=narrow;
+    for(const b of stands){canvas.width=240;canvas.height=176;scene.draw(stand(b.dataset.place),240,176,null,0);b.style.backgroundImage='url('+canvas.toDataURL('image/jpeg',.82)+')'}
+  }
+  function settle(){raf=0;opening=false;near=false;pose=goal;picture();paint();say();breathe()}
   // While nothing else moves, the roped houses sway: at most 30 frames a second, and not at all with
   // reduced motion or while the view is not shown.
   let breath=0,last=0;
@@ -316,17 +353,29 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   function breathe(){if(!breath&&!raf&&!reduce.matches&&lifecycle?.active!==false&&!doc.hidden)breath=frames.request(sway)}
   function frame(time){
     const passed=time-began;
-    if(opening)pose=openingPose(passed/1000,narrow);else pose=movePose(from,goal,passed/span);
+    if(opening)pose=openingPose(passed/1000,narrow);else pose=(near?approachPose:movePose)(from,goal,passed/span);
     paint();
     if(passed<span&&!signal?.aborted)raf=frames.request(frame);else settle();
   }
   // Go to the standing place. With reduced motion, or while the view is not shown, at once.
-  function go(withOpening=false){
-    frames.cancel(raf);raf=0;goal=target();
+  function go(withOpening=false,to=null){
+    frames.cancel(raf);raf=0;goal=to||target();tip.hidden=true;
     if(reduce.matches||lifecycle?.active===false||doc.hidden||!pose&&!withOpening){settle();return}
-    opening=withOpening;from=pose;span=opening?OPENING*1000:MOVE;began=view.performance.now();
+    opening=withOpening;near=Boolean(to);from=pose;span=opening?OPENING*1000:to?travelTime(pose,goal):MOVE;began=view.performance.now();
     card.hidden=true;raf=frames.request(frame);
   }
+  const free=()=>{if(place!=='free'){place='free';mark()}};
+  function standAt(name){place=name;mark();if(chosen)choose(null);go()}
+  // Pressing a house goes to it. along: the house the viewer came from, when a rope was followed down.
+  function travel(one,along=null){
+    if(!pose){choose(one);return}
+    const floating=one.house.kind!=='ground';
+    const to=along?footPose(one.centre,along.centre,pose.eye,one.radius):nearPose(one.centre,one.radius,pose.eye,{floating,coarse:Boolean(one.house.far||one.house.tiny)});
+    free();choose(one);go(false,to);
+  }
+  // One frame at most for a hand that is still moving.
+  let queued=0;
+  const redraw=()=>{if(!queued)queued=frames.request(()=>{queued=0;if(!raf)paint()})};
   const showLegend=open=>{legend.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open&&chosen)choose(null)};
   function choose(one){
     chosen=one?{one,set:city.chosen(one)}:null;
@@ -340,46 +389,121 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     close.type='button';close.setAttribute('aria-label','閉じる');close.innerHTML=CLOSE;
     close.addEventListener('click',()=>{choose(null);stage.focus({preventScroll:true})});
     origin.href=sourceURL(house.title);origin.target='_blank';origin.rel='noopener';
-    card.replaceChildren(el('b','',house.title),el('p','',sentence(model,house)),origin,close);
+    // The rope is a way: down to the page this one points at, or up to a house that points here.
+    const way=el('button','weight-along');way.type='button';
+    let other=null,down=false;
+    if(house.kind==='moored'){other=entry.get(model.ground[house.to[0]]?.id);down=true;way.textContent='指しているページへ降りる'}
+    else if(house.kind==='ground'&&house.by){const here=model.ground.indexOf(house);other=city.houses.find(o=>o.house.kind==='moored'&&o.house.to.includes(here));way.textContent='指している家へ昇る'}
+    if(other){const origin0=chosen.one;way.addEventListener('click',event=>{event.stopPropagation();travel(other,down?origin0:null);stage.focus({preventScroll:true})})}
+    card.replaceChildren(el('b','',house.title),el('p','',sentence(model,house)),...(other?[way]:[]),origin,close);
     card.hidden=false;
-    if(narrow){card.style.cssText='left:12px;right:12px;bottom:12px;width:auto';return}
+    if(narrow){card.style.cssText='';return}
     const spot=project(chosen.one.centre)||{x:size.w/2,y:size.h/2},width=Math.min(300,size.w-24);
-    const left=spot.x+34+width<size.w-12?spot.x+34:Math.max(12,spot.x-34-width);
+    const clear=Math.min(160,Math.max(34,(spot.w?seen(chosen.one,spot):0)+18));
+    const left=spot.x+clear+width<size.w-12?spot.x+clear:Math.max(12,spot.x-clear-width);
     card.style.cssText='left:'+left.toFixed(0)+'px;top:'+Math.max(12,Math.min(size.h-150,spot.y-40)).toFixed(0)+'px';
   }
   // The stage is the control: the nearest house under the pointer; the air lets it go.
+  const seen=(one,spot)=>one.radius*size.h/(2*Math.tan(pose.fov*Math.PI/360))/spot.w;
   function houseAt(x,y){
-    let best=null;
+    // A house under the pointer, the nearest to the viewer; failing that, the house nearest the pointer
+    // within a finger's width, so that a small far house can still be pressed.
+    let best=null,beside=null;
     for(const one of city.houses){
       const spot=project(one.centre);if(!spot)continue;
-      const reach=Math.max(11,one.radius*size.h/(2*Math.tan(pose.fov*Math.PI/360))/spot.w);
-      if(Math.hypot(spot.x-x,spot.y-y)<=reach&&(!best||spot.w<best.w))best={one,w:spot.w};
+      const away=Math.hypot(spot.x-x,spot.y-y);
+      if(away<=Math.max(11,seen(one,spot))){if(!best||spot.w<best.w)best={one,w:spot.w}}
+      else if(away<=22&&(!beside||away<beside.away))beside={one,away};
     }
-    return best?.one||null;
+    return (best||beside)?.one||null;
   }
   stage.addEventListener('click',event=>{
     if(event.target.closest('.weight-card,.weight-legend')||!vp)return;
     // A tap during the opening or a move ends it at the standing place.
     if(raf){frames.cancel(raf);settle();return}
     if(!legend.hidden){showLegend(false);return}
+    if(dragged){dragged=false;return}
     const box=stage.getBoundingClientRect(),hit=houseAt(event.clientX-box.left,event.clientY-box.top);
-    choose(hit&&hit!==chosen?.one?hit:null);
     stage.focus({preventScroll:true});
+    if(hit){airAt=0;if(hit!==chosen?.one)travel(hit);return}
+    // The air lets a house go; the air pressed twice is the whole view again.
+    const now=view.performance.now();
+    if(now-airAt<380){airAt=0;standAt('rest');return}
+    airAt=now;if(chosen)choose(null);
   },{signal});
+  places.addEventListener('click',event=>{
+    const b=event.target.closest('button');event.stopPropagation();if(!b)return;
+    if(raf){frames.cancel(raf);raf=0}
+    standAt(b.dataset.place);
+  },{signal});
+  // Looking round by dragging, coming nearer by the wheel or two fingers, a title under the pointer.
+  let dragged=false,airAt=0,held=null,spread=0,idle=0;
+  const fingers=new Map();
+  const within=event=>!event.target.closest('.weight-card,.weight-legend,.weight-places');
+  const at=event=>{const box=stage.getBoundingClientRect();return [event.clientX-box.left,event.clientY-box.top]};
+  const pointAt=(x,y)=>houseAt(x,y)?.centre||rayPoint(pose,x/size.w*2-1,1-y/size.h*2,size.w/size.h);
+  function nearer(x,y,factor){
+    const next=dollyPose(pose,pointAt(x,y),factor);if(!next)return false;
+    free();pose=goal=next;card.hidden=true;tip.hidden=true;redraw();
+    view.clearTimeout(idle);idle=view.setTimeout(()=>{if(!raf&&!held)say()},260);
+    return true;
+  }
+  stage.addEventListener('pointerdown',event=>{
+    if(!within(event)||!vp||raf||!pose)return;
+    fingers.set(event.pointerId,at(event));
+    if(fingers.size===1){held={x:event.clientX,y:event.clientY,pose,moved:false};dragged=false}
+    else{held=null;dragged=true;const [a,b]=[...fingers.values()];spread=Math.hypot(a[0]-b[0],a[1]-b[1])}
+  },{signal});
+  stage.addEventListener('pointermove',event=>{
+    if(fingers.has(event.pointerId)){
+      fingers.set(event.pointerId,at(event));
+      if(fingers.size===2){
+        const [a,b]=[...fingers.values()],wide=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        if(spread>0&&wide>0&&nearer((a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(.8,Math.min(1.25,spread/wide))))spread=wide;
+        return;
+      }
+      if(!held)return;
+      const dx=event.clientX-held.x,dy=event.clientY-held.y;
+      if(!held.moved&&Math.hypot(dx,dy)<6)return;
+      if(!held.moved){held.moved=true;dragged=true;stage.classList.add('held');stage.setPointerCapture?.(event.pointerId);card.hidden=true;tip.hidden=true}
+      free();pose=goal=orbitPose(held.pose,-dx*.005,dy*.005);redraw();
+      return;
+    }
+    if(event.pointerType!=='mouse'||raf||!vp||!within(event)){tip.hidden=true;stage.classList.remove('over');return}
+    const [x,y]=at(event),hit=houseAt(x,y);
+    stage.classList.toggle('over',Boolean(hit));
+    if(!hit||hit===chosen?.one){tip.hidden=true;return}
+    tip.textContent=hit.house.title;tip.hidden=false;
+    tip.style.cssText='left:'+Math.max(12,Math.min(size.w-292,x+14)).toFixed(0)+'px;top:'+Math.max(12,y-34).toFixed(0)+'px';
+  },{signal});
+  const release=event=>{
+    if(!fingers.delete(event.pointerId))return;
+    if(held?.moved){stage.classList.remove('held');say()}
+    held=null;spread=0;
+  };
+  stage.addEventListener('pointerup',release,{signal});stage.addEventListener('pointercancel',release,{signal});
+  stage.addEventListener('pointerleave',()=>{tip.hidden=true;stage.classList.remove('over')},{signal});
+  stage.addEventListener('wheel',event=>{
+    if(!within(event)||!vp||raf||!pose||event.ctrlKey)return;
+    const [x,y]=at(event);
+    // At the end of the way the wheel is the page's again.
+    if(nearer(x,y,Math.exp(Math.max(-60,Math.min(60,event.deltaY))*.004)))event.preventDefault();
+  },{signal,passive:false});
   list.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||raf)return;
-    event.stopPropagation();choose(listed[Number(button.dataset.index)]);
+    event.stopPropagation();travel(listed[Number(button.dataset.index)]);
   },{signal});
   info.addEventListener('click',()=>showLegend(legend.hidden),{signal});
-  down.addEventListener('click',()=>{
-    place=place==='street'?'rest':'street';down.setAttribute('aria-pressed',String(place==='street'));
-    down.setAttribute('aria-label',place==='street'?'遠くから見る':'通りに立つ');
-    if(chosen)choose(null);
-    go();
-  },{signal});
   wrap.addEventListener('keydown',event=>{
-    if(event.key!=='Escape')return;
-    if(!legend.hidden){showLegend(false);info.focus()}else if(chosen)choose(null);
+    if(event.key==='Escape'){if(!legend.hidden){showLegend(false);info.focus()}else if(chosen)choose(null);return}
+    // The same moves from the keys, while the view holds the focus.
+    if(!stage.contains(root.activeElement)||root.activeElement?.closest('.weight-card,.weight-places')||raf||!vp||!pose)return;
+    const turn={ArrowLeft:[.14,0],ArrowRight:[-.14,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[event.key];
+    if(turn){free();pose=goal=orbitPose(pose,turn[0],turn[1]);paint();say()}
+    else if(event.key==='+'||event.key==='='||event.key==='-'){if(!nearer(size.w/2,size.h/2,event.key==='-'?1.25:.8))return}
+    else if(event.key==='Home')standAt('rest');
+    else return;
+    event.preventDefault();
   },{signal});
   function compose(){
     const next=wrap.getBoundingClientRect().width<620;
@@ -387,7 +511,7 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     // A new size is a new standing place: no move is shown for it. The opening is shown once.
     if(opening)return;
     frames.cancel(raf);raf=0;
-    if(!opened&&lifecycle?.active!==false){opened=true;go(true)}else{goal=target();settle()}
+    if(!opened&&lifecycle?.active!==false){opened=true;go(true)}else{goal=target();pictured=pictured===narrow?pictured:null;settle()}
   }
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
   reduce.addEventListener('change',()=>{if(raf){frames.cancel(raf);goal=target();settle()}else{paint();breathe()}},{signal});

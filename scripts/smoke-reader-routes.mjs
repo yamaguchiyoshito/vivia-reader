@@ -669,11 +669,45 @@ try{
         await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
         assert.equal(await view.locator('.weight-pages button[aria-pressed=true]').count(),0);
       }
-      // The icon stands the viewer in the street and brings the viewer back.
-      const down=view.locator('.weight-down');
-      await down.click();assert.equal(await place(),'street');assert.equal(await down.getAttribute('aria-pressed'),'true');
+      // Where to stand is three small pictures of the view, at the lower left of the stage.
+      const stands=view.locator('.weight-places button'),pressed=()=>view.locator('.weight-places button[aria-pressed=true]').getAttribute('data-place');
+      assert.equal(await stands.count(),3);assert.equal(await view.locator('.weight-down').count(),0);
+      for(const b of await stands.all()){const box=await b.boundingBox();assert.ok(box.width>=44&&box.height>=44);assert.match(await b.evaluate(n=>n.style.backgroundImage),/^url\("data:image\/jpeg/)}
+      const stageBox=await view.locator('.weight-stage').boundingBox(),placesBox=await view.locator('.weight-places').boundingBox();
+      assert.ok(placesBox.y+placesBox.height>stageBox.y+stageBox.height-40&&placesBox.x<stageBox.x+40,'The standing places are at the lower left');
+      await stands.nth(1).click();assert.equal(await place(),'street');assert.equal(await pressed(),'street');
       assert.ok(await painted()>20,'The street view is painted');
-      await down.click();assert.equal(await place(),'rest');
+      await stands.nth(2).click();assert.equal(await place(),'lee');assert.ok(await painted()>20,'The view from downwind is painted');
+      await stands.nth(0).click();assert.equal(await place(),'rest');
+      const eye=()=>canvas.getAttribute('data-eye');
+      const whole=await eye();
+      if(count){
+        // Pressing a page goes to it; its rope is a way up; the air pressed twice is the whole view again.
+        await pages.first().focus();await page.keyboard.press('Enter');await card.waitFor();
+        assert.equal(await place(),'free');assert.notEqual(await eye(),whole);assert.equal(await view.locator('.weight-places button[aria-pressed=true]').count(),0);
+        const beside=await eye(),way=card.locator('.weight-along');
+        if(await way.count()){
+          const title=await card.locator('b').textContent();
+          await way.click();await page.waitForFunction(t=>document.querySelector('#vivia-weight').shadowRoot.querySelector('.weight-card b')?.textContent!==t,title);
+          assert.match(await card.locator('p').textContent(),/繋がれています/);assert.notEqual(await eye(),beside);
+          await card.locator('.weight-along').click();await page.waitForFunction(t=>document.querySelector('#vivia-weight').shadowRoot.querySelector('.weight-card b')?.textContent===t,title);
+        }
+        // The keys look round and come nearer.
+        await page.keyboard.press('Escape');await view.locator('.weight-stage').focus();
+        const before=await eye();await page.keyboard.press('ArrowLeft');const turned=await eye();assert.notEqual(turned,before);
+        await page.keyboard.press('+');await page.waitForFunction(e=>document.querySelector('#vivia-weight').shadowRoot.querySelector('canvas').dataset.eye!==e,turned);
+        await page.keyboard.press('Home');assert.equal(await place(),'rest');assert.equal(await eye(),whole);
+      }
+      // Dragging looks round; the wheel comes nearer; neither leaves a house chosen.
+      if(width>=620){
+        await page.mouse.move(stageBox.x+stageBox.width*.5,stageBox.y+stageBox.height*.3);await page.mouse.down();
+        await page.mouse.move(stageBox.x+stageBox.width*.5+90,stageBox.y+stageBox.height*.3+10,{steps:4});await page.mouse.up();
+        await page.waitForFunction(e=>document.querySelector('#vivia-weight').shadowRoot.querySelector('canvas').dataset.eye!==e,whole);
+        assert.equal(await place(),'free');const round=await eye();
+        await page.mouse.wheel(0,-240);await page.waitForFunction(e=>document.querySelector('#vivia-weight').shadowRoot.querySelector('canvas').dataset.eye!==e,round);
+        assert.equal(await card.isVisible(),false);
+        await stands.nth(0).click();assert.equal(await place(),'rest');
+      }
       const info=view.locator('.weight-info'),legend=view.locator('.weight-legend');
       assert.equal(await legend.isVisible(),false);
       await info.click();await legend.waitFor();assert.equal(await info.getAttribute('aria-expanded'),'true');
@@ -681,7 +715,7 @@ try{
       await page.keyboard.press('Escape');await legend.waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_WEIGHT '+JSON.stringify({width,colours,listed:count,chosen:count>0,street:true,legend:true}));
+      console.log('READER_WEIGHT '+JSON.stringify({width,colours,listed:count,chosen:count>0,places:3,went:count>0,round:width>=620,legend:true}));
     }finally{await page.close()}
   }
   // 増 stands one tower for each word the library keeps using without naming it. A floor is a page; a window leads to another word of that page.
