@@ -195,7 +195,7 @@ try{
       await toggle.click();await shelf.locator('[data-pack-add=otherworld]').click();await ready(page,entry('section'));
       assert.equal(await shelf.isVisible(),false);assert.equal(await choice('otherworld').isVisible(),true);
       assert.equal(await choice('otherworld').getAttribute('aria-pressed'),'true');
-      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','maze','observe']);
       assert.deepEqual(await stored(),{added:['otherworld'],pack:'otherworld'});
       await page.screenshot({path:'review-diurnal/pack-added-'+width+'.png'});
       await page.reload();await ready(page,entry('section'));
@@ -213,7 +213,7 @@ try{
       await page.goto(base+'/#wall');await ready(page,entry('wall'));
       await visit.waitFor({state:'visible'});assert.match(await visit.innerText(),/異界のパックの画面です/);
       assert.equal(await other.isVisible(),false);assert.equal(await page.locator('[data-pack-choice][aria-pressed=true]').count(),0);
-      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','observe']);
+      assert.deepEqual(await tabs(),['shidoku','discovery','section','cities','airships','weight','wall','sprawl','offing','maze','observe']);
       await page.screenshot({path:'review-diurnal/pack-visit-'+width+'.png'});
       // A tool leads back to the pack the reader has.
       await page.locator('#link-shidoku').click();await ready(page,entry('shidoku'));
