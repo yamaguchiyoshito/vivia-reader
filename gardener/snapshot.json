@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798333040,
+  "sourceAsOf": 1798421059,
   "pages": {
     "18bdfb7a651a642db85d59bc": {
       "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
@@ -11,6 +11,11 @@
       "title": "連載の中に、次に描きたくなるものの居場所を作る",
       "updated": 1798226922,
       "hash": "2989a8ccdc8ebd4c12e0170ae0bfd11027ed17abca816fae9e3b808f394941cd"
+    },
+    "39e30a581ad021fe5256a2ff": {
+      "title": "探索過程を開示しなくても、最適性を検証できる場合がある",
+      "updated": 1798367589,
+      "hash": "f4cec5ac1ccd8fa78d9800164afdf53f0d2cfac2913fe30893a8a397bd984287"
     },
     "3d58b994663f8405eba2bb24": {
       "title": "参加しなかった人のために、次の入口を残す",
@@ -1044,8 +1049,8 @@
     },
     "6b126616a301051583bdd9ad": {
       "title": "喩えは無限",
-      "updated": 1797751194,
-      "hash": "c38f8e3d752324e5dbd672bdfd72ebb2bad78140b61591624a725d7341253403"
+      "updated": 1798374320,
+      "hash": "a944cdae45a499ed6154a9b6a8a75fac2fd1f5183a3fbc9616fa46111dd3e9a6"
     },
     "6b1267b441bf0135f7c037cc": {
       "title": "ウォール・オブ・サウンド",
@@ -6787,11 +6792,6 @@
       "updated": 1798195795,
       "hash": "7797052de31939278217fbee74927d1c050a2ccfa4e487b1cfc8946edec9a014"
     },
-    "6b2e4beccffda27b8d95f7f6": {
-      "title": "Untitled",
-      "updated": 1798196265,
-      "hash": "439083f38956ba51ece90631552c6ea23c5c29570d3d5710e408e77e01ba7375"
-    },
     "6b2e4ccc850da3d4b8b5f51c": {
       "title": "技術の社会的伝播と組織実装の時間差",
       "updated": 1798196458,
@@ -7072,10 +7072,195 @@
       "updated": 1798330082,
       "hash": "ccd1cb0d9208e0bcd48bc06416b67f588697692e7351cae105e8115a4bf04023"
     },
+    "6b30c1fd92e78b9b8a91281b": {
+      "title": "西野壮平",
+      "updated": 1798357538,
+      "hash": "ebedf6ff501a02180841c29009e86ed3143ab1b5998f58d1de8aea382808ac31"
+    },
+    "6b30c268f2f78dcb831e8427": {
+      "title": "テンションが上がるUIを売る",
+      "updated": 1798357642,
+      "hash": "1e32121f55771bab881b9c9a7a088a642f172d0e517de34c46587fc5acb3e447"
+    },
+    "6b30c550c5d69ccb038cb5c0": {
+      "title": "西野壮平の創作論:title",
+      "updated": 1798358382,
+      "hash": "25cf5c2ca1f3d1e559fe5c70ee59121ef8b85fa3d6230be8654654d564432858"
+    },
+    "6b30c6f44993410eca149820": {
+      "title": "baanai",
+      "updated": 1798358796,
+      "hash": "b83477f435df14b01af775a8d55c78b2a2fa4e9e170e015abbde1272c5fa7802"
+    },
+    "6b30eea06fdf560d16362f06": {
+      "title": "塩田千春",
+      "updated": 1798368966,
+      "hash": "85f751f933e9ab5dd4a405b90a7fc249114ecef2fcce45514d149c5c97f7c0db"
+    },
+    "6b30eeccaacab545c1fa94ed": {
+      "title": "池田亮司",
+      "updated": 1798369001,
+      "hash": "8bd4c5735560bd04f761673935aa506cd269adc093b70f9b5b44fa30fef853ae"
+    },
+    "6b30ef06660c23b2b592b62c": {
+      "title": "中谷芙二子の紹介",
+      "updated": 1798369064,
+      "hash": "b92e9ce448374583fd6a1aaef16c14113ea57085969fab237cefc6b1d9314613"
+    },
+    "6b30ef37c5d69ccb038cc3b1": {
+      "title": "目mé",
+      "updated": 1798369100,
+      "hash": "acbbea9bdee8362373b5e7d4cee26b85ac13d6aa0457e777f42ac8c2bd1d0873"
+    },
+    "6b30eff70a94f57e0dbf6b66": {
+      "title": "鈴木康広",
+      "updated": 1798369305,
+      "hash": "576d15157844a5d2a0a26652abbe488bbee07a55df2d4e89ff8936f41a2037c9"
+    },
+    "6b30f0375989cb402f43d516": {
+      "title": "名和晃平の紹介",
+      "updated": 1798369361,
+      "hash": "e46b3c1fec0be688616f6eb1334003c7dda5d61fae3ff8d06cdf29126cd3e5fa"
+    },
+    "6b30f0a90db1c15aee006dfc": {
+      "title": "宮島達男",
+      "updated": 1798380644,
+      "hash": "125721ac3d414c3e0ef75efe17047a5a09f60747c9e49b426e0fb2e547438d03"
+    },
+    "6b30f0d0332ccfb54455efc8": {
+      "title": "荒神明香",
+      "updated": 1798369515,
+      "hash": "5701bad4dfe313f55edac4df30f39939b328e5ecefd67d2a5a0440aeaa707620"
+    },
+    "6b30f0ed393ef8f1f671e04a": {
+      "title": "向井山朋子と高田冬彦",
+      "updated": 1798369539,
+      "hash": "3c55ea2b1016c575343c80b7d5a6bbd3eef2cccc48e70c5a3e4639d89825a0b8"
+    },
+    "6b30f10f6992ae40f0176ae8": {
+      "title": "田島美加",
+      "updated": 1798369573,
+      "hash": "646b668a0a518d50e5aab32f6041e7ff4f22db2719ff119d06354d822621258c"
+    },
+    "6b30f1335930ade9ad784253": {
+      "title": "藤野裕美子の紹介",
+      "updated": 1798369610,
+      "hash": "40b6c2c2d790e35f6c4ac12c60605a2f8f47314fd2b982b2d18332aa68e5f96e"
+    },
+    "6b30f1542f0d662180fe5e31": {
+      "title": "鈴木崇の紹介",
+      "updated": 1798369633,
+      "hash": "20c8365f5793ce0fe1b99aa069fb38a899ca741a6652f5b74d6c275e7c4c68f0"
+    },
+    "6b30f17517c0e09e74cda216": {
+      "title": "井田照一",
+      "updated": 1798369669,
+      "hash": "acc2d3dba099de0f67a02bdd3f6bc6b41b0d1b6fb2236d3c39833b41f23ab4a8"
+    },
+    "6b30f30997ee78c72f902fc2": {
+      "title": "HITOTZUKI（ヒトツキ）",
+      "updated": 1798370088,
+      "hash": "fd8e388aac2cbbe6b1915c1c8c51dc140409b31108409bc6e16413b5ec7742fa"
+    },
+    "6b30f525cc0e3048deedb713": {
+      "title": "C7C gallery and shop",
+      "updated": 1798370617,
+      "hash": "8e998bd1d6af19efd6111b0d0ff7eae9a1f94d6af93d16a9149b1168cf60d367"
+    },
+    "6b30f80007828b9f0c91164b": {
+      "title": "ポルノ性の意味",
+      "updated": 1798371406,
+      "hash": "9c96c6158aee4d988a3763c97c9fa3445916fe97431cb556430bab212adbf8f5"
+    },
+    "6b30fd143783897ca340c7b9": {
+      "title": "認識ポルノ",
+      "updated": 1798372733,
+      "hash": "634038fe8cef3ae740cfc71ebefda2aa12cb523cc321a3aedae074ab038183b1"
+    },
+    "6b30feaa3783897ca340c802": {
+      "title": "認識する喜びと認識したように感じる喜びは、主観的には区別しにくい",
+      "updated": 1798373069,
+      "hash": "6c61a7c180d2dc88d50e0e41c053257a46044b37a67f84b38628bef0f573a328"
+    },
+    "6b30fecfb13b646c01e3e765": {
+      "title": "そういう娯楽なのだ",
+      "updated": 1798373117,
+      "hash": "e2b67ce86b3105cd8abe02e20681140a4ac2cdfeed81c3d5d163a412d945575d"
+    },
+    "6b3100c3c01554d673d69544": {
+      "title": "認識ポルノの産業史",
+      "updated": 1798373659,
+      "hash": "01f2493958b97d91d89058b22c7fd6d1030186be85638b054157cc7f81d1d298"
+    },
+    "6b3106fc2f6530853ae8d2f1": {
+      "title": "Spotify Wrapped",
+      "updated": 1798375178,
+      "hash": "7de2c7c5fcf126545353e7367fdaef856e1409d78efa03cce3686d2274d13525"
+    },
+    "6b3107781f89f6af6025f6a7": {
+      "title": "謎解きゲームは、認識の更新そのものを報酬として成立させたメディア",
+      "updated": 1798375586,
+      "hash": "a03a33836782cb41c521cdae4f5aa4e1d94e90c08816332058344459cd147038"
+    },
+    "6b3108d4b13b646c01e3e973": {
+      "title": "認識の瞬間を演出する解説",
+      "updated": 1798375670,
+      "hash": "46657ba1734e6b80e95533c3ea45aad077492d58d37e9f17b30cd6d4df6e0dfc"
+    },
+    "6b310fb8393ef8f1f671e778": {
+      "title": "いないいないばあの高度化",
+      "updated": 1798377408,
+      "hash": "2b89f11bf92caf967413028187f62fab8b058b242ad7cda3cdd2993d4a626f6a"
+    },
+    "6b3110b3b13b646c01e3ebce": {
+      "title": "いないいないばあ」の演出技法",
+      "updated": 1798377672,
+      "hash": "12278440ef4888ad1f2a406754c98d4b6b9e4f7a14f0a79d03d681d81a446745"
+    },
+    "6b3113a4f2f78dcb831e9f52": {
+      "title": "類比的収束",
+      "updated": 1798378420,
+      "hash": "23247b8e0fb8a7e0f2efbdd60062257459c09fa59e672295d210d72099a948b2"
+    },
+    "6b3119b1f348b1e82f64ec12": {
+      "title": "複数の物語系列を並置し、因果関係ではなくモチーフの反復によって作品全体を統合する作品",
+      "updated": 1798379999,
+      "hash": "c5c34600c6f54f7eb34006edd07a88de4e7e51271fbf13045e23e011181a3590"
+    },
+    "6b3199f64c2431b91411e1cd": {
+      "title": "O AGENTE SECRETO",
+      "updated": 1798412808,
+      "hash": "00620d1da2f6425721b2da74dcf68f3a501367c9e275e1e9c0b0215e16d2d803"
+    },
+    "6b319a41bd38e857c7e1287a": {
+      "title": "クレーベル・メンドンサ・フィーリョ",
+      "updated": 1798412871,
+      "hash": "710ae5447a2810baf3c1fab20b09fa14194ae7bbda1a79871ea559c1d1ff8fd8"
+    },
+    "6b319cd3d6f1097d42581783": {
+      "title": "遠い夏",
+      "updated": 1798413539,
+      "hash": "211e52c1277ef31fb6a8864e19785354941806cc2421813f958b7c4cb1e76576"
+    },
+    "6b319f5bdc1c73668b805311": {
+      "title": "MONDAY",
+      "updated": 1798414239,
+      "hash": "b7a0da4b8cd5f053ac3a9372ae64087432810f7a47c13c80ab95a2d5623a216a"
+    },
+    "6b31a3154f73ca33e405cec7": {
+      "title": "ノーネーム",
+      "updated": 1798415136,
+      "hash": "f899c6062e0a6dce50a9e8f3861abe93d7ad19f28204ab658c136fedac9d4f8b"
+    },
     "a805eb45a4f6a63932a5f555": {
       "title": "意図したずれが、いつもの線に紛れる",
       "updated": 1798226926,
       "hash": "3f14d833fd1ba53e38e604aa351552a27ca0fa61cd96778299b3fd23e02d16ed"
+    },
+    "b54c1cdfea596615764a0694": {
+      "title": "両端の距離を同じだけ短縮するリンクでも、全体の経路短縮量は異なる",
+      "updated": 1798367593,
+      "hash": "4dcc76ac662a09ec2ed28a32310e6f957bc6ffd6080f0890dbf7cc7abf6ad2de"
     },
     "d75f630dd5225397e87e8da6": {
       "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
@@ -7088,6 +7273,9 @@
     "[\"18bdfb7a651a642db85d59bc\",\"d75f630dd5225397e87e8da6\"]",
     "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\"]",
     "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\"]",
+    "[\"39e30a581ad021fe5256a2ff\",\"6b12704590904589212263e7\"]",
+    "[\"39e30a581ad021fe5256a2ff\",\"6b2e49fefc9a148214839180\"]",
+    "[\"39e30a581ad021fe5256a2ff\",\"6b2f3a50ff6640976482e771\"]",
     "[\"3d58b994663f8405eba2bb24\",\"1cfda780ec4d94afe111136a\"]",
     "[\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
     "[\"6b0b62ba87b8e762cadb97c7\",\"6b0baba3e82831f30a283259\"]",
@@ -7527,8 +7715,15 @@
     "[\"6b2efd99b629b3787f23f7ff\",\"6b0ba86d2a69b9014a2954ec\"]",
     "[\"6b2efd99b629b3787f23f7ff\",\"6b1cd82a44df0d78e758477b\"]",
     "[\"6b2efeee48407eeb041f8b71\",\"6b15a753f3049f7b9dbecb34\"]",
+    "[\"6b30fd143783897ca340c7b9\",\"6b30feaa3783897ca340c802\"]",
+    "[\"6b30feaa3783897ca340c802\",\"6b30fecfb13b646c01e3e765\"]",
+    "[\"6b3100c3c01554d673d69544\",\"6b30fd143783897ca340c7b9\"]",
     "[\"a805eb45a4f6a63932a5f555\",\"18bdfb7a651a642db85d59bc\"]",
     "[\"a805eb45a4f6a63932a5f555\",\"1cfda780ec4d94afe111136a\"]",
+    "[\"b54c1cdfea596615764a0694\",\"6b180177bdfba1fedc4aa8a3\"]",
+    "[\"b54c1cdfea596615764a0694\",\"6b1bc16b4dfb90aed7d17a5c\"]",
+    "[\"b54c1cdfea596615764a0694\",\"6b23dcf222b9f33f8be7714b\"]",
+    "[\"b54c1cdfea596615764a0694\",\"6b2fc6e35f97eb71c2f5e3de\"]",
     "[\"d75f630dd5225397e87e8da6\",\"1cfda780ec4d94afe111136a\"]",
     "[\"d75f630dd5225397e87e8da6\",\"3d58b994663f8405eba2bb24\"]"
   ]
