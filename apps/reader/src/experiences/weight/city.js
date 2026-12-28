@@ -10,9 +10,16 @@ const SEGMENTS=26,SIDES=5,ROPE=.032;
 // How a roped house sways: [height of the roof it is tied to, period in seconds, phase]. A period of 0 is still.
 // A longer rope swings more slowly; a bunch swings together.
 const STILL=[0,0,0];
+// How far the wind bows a rope: more for a longer one, which the wind has more of to push, and not the
+// same for any two. A bowed rope is longer than the straight way by about 2.86 bow² of it, so the
+// house stands that much nearer its roof and the rope keeps the length the records give it.
+export const bowOf=(length,key,lean=.05)=>.045+.011*Math.sqrt(length)+.03*hash(key,37)+lean*.2;
+export const reachOf=bow=>1/(1+2.86*bow*bow);
 const swayOf=(roofY,length,key)=>[roofY,4+1.1*Math.sqrt(length),hash(key,31)*6.2832];
 
-// One rope with thickness and weight, from a to b. Taut it is straight; with length to spare it sags.
+// One rope with thickness and weight, from a (the roof) to b (the house). Taut it is straight; with length
+// to spare it sags. The wind bows it downwind as it bows a kite's line: the belly is low, near the roof,
+// and the rope stands steeper where it meets the house. bow is the belly as a part of the way from a to b.
 // Appends to out.position / out.normal / out.index.
 export function rope(out,a,b,length,bow=0,radius=ROPE,sway=STILL){
   const d=a.distanceTo(b),ax=b.clone().sub(a).normalize(),slack=Math.max(0,length-d),sag=Math.sqrt(3*d*slack/8),wind=V(...WIND);
@@ -21,7 +28,7 @@ export function rope(out,a,b,length,bow=0,radius=ROPE,sway=STILL){
   down.normalize();
   const side=V(0,0,0).crossVectors(ax,down).normalize(),base=out.position.length/3;
   for(let i=0;i<=SEGMENTS;i++){
-    const u=i/SEGMENTS,bend=4*u*(1-u),c=a.clone().lerp(b,u).addScaledVector(down,bend*(sag+d*.004)).addScaledVector(wind,bend*d*bow);
+    const u=i/SEGMENTS,bend=4*u*(1-u),belly=6.75*u*(1-u)*(1-u),c=a.clone().lerp(b,u).addScaledVector(down,bend*(sag+d*.004)).addScaledVector(wind,belly*d*bow);
     for(let j=0;j<SIDES;j++){
       const turn=j/SIDES*6.2832,nx=down.x*Math.cos(turn)+side.x*Math.sin(turn),ny=down.y*Math.cos(turn)+side.y*Math.sin(turn),nz=down.z*Math.cos(turn)+side.z*Math.sin(turn);
       out.position.push(c.x+nx*radius,c.y+ny*radius,c.z+nz*radius);out.normal.push(nx,ny,nz);out.sway.push(...sway);
@@ -90,7 +97,7 @@ export function buildCity(model,{far=5,tiny=9}={}){
   const shown=ropes(),bunches=new Map(),swaying=[],bunchLength=new Map();
   for(const house of moored)if(house.bunch!==null)bunchLength.set(house.bunch,Math.max(bunchLength.get(house.bunch)||0,house.length));
   for(const house of moored){
-    const from=roofOf(house.anchor),p=from.clone().addScaledVector(V(...house.dir),house.length);
+    const from=roofOf(house.anchor),bow=house.bow=bowOf(house.length,house.id,house.lean),p=from.clone().addScaledVector(V(...house.dir),house.length*(house.bunch===null?reachOf(bow):1));
     const tilt=new Mat4().makeRotationFromEuler(-house.th*.35*Math.sin(house.ph),house.turn,house.th*.35*Math.cos(house.ph)).setPosition(p);
     const made=add('moored',house,tilt,1,true);
     house.sway=house.bunch===null?swayOf(from.y,house.length,house.id):swayOf(from.y,bunchLength.get(house.bunch),ground[house.bunch].id);
@@ -98,7 +105,7 @@ export function buildCity(model,{far=5,tiny=9}={}){
     house.pos=[p.x,p.y,p.z];house.tie=p.clone();house.tie.y-=made.info.dep*.6;house.drop=made.info.dep*.6;
     drop(house.pos,made.info.w*1.25,made.info.d*1.25,house.turn,made.info.dep);
     houses.push({house,part:made.part,centre:[p.x,p.y+made.info.h*.4,p.z],radius:Math.max(made.info.w,made.info.d,made.info.h)*.6});
-    if(house.bunch===null)rope(shown,from,house.tie,Math.max(house.length-house.drop,from.distanceTo(house.tie)),.01+house.lean*.07,ROPE,house.sway);
+    if(house.bunch===null)rope(shown,from,house.tie,from.distanceTo(house.tie),bow,ROPE,house.sway);
     else{if(!bunches.has(house.bunch))bunches.set(house.bunch,[]);bunches.get(house.bunch).push(house)}
   }
   // A bunch: one thicker trunk from the roof to a knot, then a rope to each house.
@@ -106,17 +113,17 @@ export function buildCity(model,{far=5,tiny=9}={}){
     const from=roofOf(anchor),knot=V(0,0,0);
     for(const house of list)knot.add(house.tie);
     knot.multiplyScalar(1/list.length).sub(from).multiplyScalar(.5).add(from);
-    rope(shown,from,knot,from.distanceTo(knot),.01,ROPE*(.9+.5*Math.sqrt(list.length)),list[0].sway);
-    for(const house of list){house.knot=knot;rope(shown,knot,house.tie,knot.distanceTo(house.tie),.008+house.lean*.05,ROPE*.8,house.sway)}
+    rope(shown,from,knot,from.distanceTo(knot),.035,ROPE*(.9+.5*Math.sqrt(list.length)),list[0].sway);
+    for(const house of list){house.knot=knot;rope(shown,knot,house.tie,knot.distanceTo(house.tie),house.bow*.75,ROPE*.8,house.sway)}
   }
   // Every rope of a house, for when it is chosen. `only`: just the rope to that ground house.
   const ropesTo=(out,house,only=null)=>{
     house.to.forEach((to,i)=>{
       if(only!==null&&to!==only)return;
       const from=roofOf(to);
-      if(i===0&&house.knot){rope(out,roofOf(house.anchor),house.knot,roofOf(house.anchor).distanceTo(house.knot),.01,ROPE*1.6,house.sway);rope(out,house.knot,house.tie,house.knot.distanceTo(house.tie),.014,ROPE,house.sway)}
+      if(i===0&&house.knot){rope(out,roofOf(house.anchor),house.knot,roofOf(house.anchor).distanceTo(house.knot),.035,ROPE*1.6,house.sway);rope(out,house.knot,house.tie,house.knot.distanceTo(house.tie),house.bow*.75,ROPE,house.sway)}
       // A rope to another page swings with the house at its far end and is still on the roof it is tied to.
-      else rope(out,from,house.tie,from.distanceTo(house.tie)*(i?1.03:1),.014,ROPE,[from.y,house.sway[1],house.sway[2]]);
+      else rope(out,from,house.tie,from.distanceTo(house.tie)*(i?1.03:1),i?house.bow*(.8+.5*hash(house.id,41+i)):house.bow,ROPE,[from.y,house.sway[1],house.sway[2]]);
     });
   };
   const byId=new Map(houses.map(one=>[one.house.id,one]));

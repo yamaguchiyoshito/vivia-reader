@@ -272,7 +272,7 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
     ['離れていく家','どこも指さず、どこからも指されていないページです。作ってからの日数ぶん、風下へ昇ります。同じ日のページは群れになります。'],
     ['綱の数','綱は一軒に一本だけ見せています。二つ以上を指す家の残り '+model.hidden+' 本は、その家か相手を選ぶと張られます。'],
     ['家の形','継ぎ足しは指しているページの数。屋根、色、窓は作った日ごとの手。大きさは書き出しの長さ。'],
-    ['景色','街の並び、通り、束の開き方、床下、土、空、霞、影は景色で、データではありません。'],
+    ['景色','街の並び、通り、束の開き方、綱のたわみ、床下、土、空、霞、影は景色で、データではありません。'],
   ].flatMap(([mark,says])=>[el('dt','',mark),el('dd','',says)]));
   // The pages most pointed at, as buttons.
   const listed=city.houses.filter(one=>one.house.kind==='ground').sort((a,b)=>b.house.w-a.house.w).slice(0,LISTED);

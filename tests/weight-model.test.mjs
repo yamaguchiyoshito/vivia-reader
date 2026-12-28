@@ -119,3 +119,14 @@ test('the view moves by hand within the air of the town',async()=>{
   const gone=u=>far(m.approachPose(whole,lee,u).eye.map((e,i)=>e-whole.eye[i]))/far(lee.eye.map((e,i)=>e-whole.eye[i]));
   assert.ok(gone(.5)>.7&&gone(.5)<1);assert.equal(gone(0),0);assert.ok(Math.abs(gone(1)-1)<1e-9);
 });
+
+test('the wind bows a rope, a longer one more, and the rope keeps its length',async()=>{
+  const {bowOf,reachOf}=await import('../apps/reader/src/experiences/weight/city.js');
+  assert.ok(bowOf(45,'a')>bowOf(6,'a')&&bowOf(6,'a')>=.09&&bowOf(45,'a')<=.17);
+  // The belly of the curve the rope is drawn with, measured: its length times the nearer reach is the straight way.
+  for(const bow of [.1,.15]){
+    let arc=0,px=0,py=0;
+    for(let i=1;i<=2000;i++){const u=i/2000,x=6.75*u*(1-u)*(1-u)*bow;arc+=Math.hypot(x-px,u-py);px=x;py=u}
+    assert.ok(Math.abs(arc*reachOf(bow)-1)<.004);
+  }
+});
