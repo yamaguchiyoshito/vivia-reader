@@ -40,48 +40,69 @@ function shapeOf(kind,room,slot,depth){
 }
 const wayShape=way=>({x:way.box.x0-(way.side%2?0:1),y:way.box.y0-(way.side%2?1:0),w:way.box.x1-way.box.x0+(way.side%2?0:2),h:way.box.y1-way.box.y0+(way.side%2?2:0),r:0});
 
+// One canvas each for what is dug, for what is not, and for the shade; kept with the canvas drawn on.
+const layers=new WeakMap();
+function layersFor(canvas){
+  let set=layers.get(canvas);
+  if(!set){const make=()=>canvas.ownerDocument.createElement('canvas');set={dug:make(),mass:make(),shade:make()};layers.set(canvas,set)}
+  for(const layer of Object.values(set))if(layer.width!==canvas.width||layer.height!==canvas.height){layer.width=canvas.width;layer.height=canvas.height}
+  return set;
+}
+
 // view: {width,height,ratio,x,y,z}. light: lit value for each room. stubs: {room,slot,depth,lit}.
 // dig: the room being dug, {room:index,way,u,from:{x,y}} — it and its corridor are seen only
 // inside a front that spreads from the door.
+// Rooms, corridors and doors are one dug space: the floor's light runs from room to room without
+// a step, and the shade follows the wall of the whole space, so no line parts a room from its way.
 export function drawMaze(ctx,maze,{view,light,stubs,dig=null,palette,grain}){
   const {width,height,ratio,z}=view,X=x=>(x-view.x)*z+width/2,Y=y=>(y-view.y)*z+height/2;
   ctx.setTransform(ratio,0,0,ratio,0,0);
   ctx.fillStyle=ctx.createPattern(grain,'repeat');ctx.fillRect(0,0,width,height);
-  const path=s=>{ctx.beginPath();if(s.r)ctx.roundRect(X(s.x),Y(s.y),s.w*z,s.h*z,s.r*z);else ctx.rect(X(s.x),Y(s.y),s.w*z,s.h*z)};
+  const path=(c,s)=>{c.beginPath();if(s.r)c.roundRect(X(s.x),Y(s.y),s.w*z,s.h*z,s.r*z);else c.rect(X(s.x),Y(s.y),s.w*z,s.h*z)};
+  const floor=l=>mix(palette.floor,palette.light,l*.94);
+  const run=(ax,ay,al,bx,by,bl)=>{const g=ctx.createLinearGradient(X(ax),Y(ay),X(bx),Y(by));g.addColorStop(0,floor(al));g.addColorStop(1,floor(bl));return g};
   const fresh=dig?new Set([dig.room]):new Set(),old=[],young=[];
-  maze.ways.forEach(way=>{const item={shape:wayShape(way),lit:Math.min(light[way.from],light[way.to])*.8};(dig&&way===dig.way?young:old).push(item)});
-  for(const stub of stubs)(fresh.has(stub.room)?young:old).push({shape:shapeOf('stub',maze.rooms[stub.room],stub.slot,stub.depth),lit:stub.lit});
-  maze.rooms.forEach((room,i)=>(fresh.has(i)?young:old).push({shape:shapeOf('room',room),lit:light[i],room:true}));
-  const paint=items=>{
-    // Light leaking into the mass, then the floors over it.
-    for(const item of items){
-      ctx.save();ctx.shadowColor='rgba('+palette.light.join(',')+','+(palette.halo*item.lit).toFixed(3)+')';ctx.shadowBlur=30*z*ratio;
-      ctx.fillStyle=mix(palette.floor,palette.light,item.lit*.94);path(item.shape);ctx.fill();ctx.restore();
-    }
-    for(const item of items){ctx.fillStyle=mix(palette.floor,palette.light,item.lit*.94);path(item.shape);ctx.fill()}
-    // Shade along the walls, falling inward: the wall has a thickness without a line.
-    for(const item of items){
-      if(!item.room)continue;
-      const s=item.shape,m=60;
-      ctx.save();path(s);ctx.clip();
-      ctx.shadowColor=palette.shade;ctx.shadowBlur=20*z*ratio;ctx.fillStyle='#000';
-      ctx.beginPath();ctx.rect(X(s.x)-m,Y(s.y)-m,s.w*z+2*m,s.h*z+2*m);ctx.roundRect(X(s.x),Y(s.y),s.w*z,s.h*z,s.r*z);ctx.fill('evenodd');
-      ctx.restore();
-    }
-  };
-  paint(old);
+  maze.ways.forEach(way=>{
+    const a=light[way.from],b=light[way.to];
+    (dig&&way===dig.way?young:old).push({shape:wayShape(way),lit:Math.min(a,b),fill:run(way.a.x,way.a.y,a,way.b.x,way.b.y,b)});
+  });
+  for(const stub of stubs){
+    const room=maze.rooms[stub.room],p=doorPoint(room,stub.slot),at=light[stub.room];
+    (fresh.has(stub.room)?young:old).push({shape:shapeOf('stub',room,stub.slot,stub.depth),lit:stub.lit,fill:run(p.x,p.y,at,p.x+p.dx*Math.max(1,stub.depth),p.y+p.dy*Math.max(1,stub.depth),stub.lit)});
+  }
+  maze.rooms.forEach((room,i)=>(fresh.has(i)?young:old).push({shape:shapeOf('room',room),lit:light[i],fill:floor(light[i])}));
+  let front=null;
   if(dig&&young.length){
     const room=maze.rooms[dig.room],cx=X(dig.from.x),cy=Y(dig.from.y);
     let far=0;for(const dx of [-1,1])for(const dy of [-1,1])far=Math.max(far,Math.hypot(X(room.x+dx*room.w/2)-cx,Y(room.y+dy*room.h/2)-cy));
     const reach=ease(0,.78,dig.u)*(far+40);
-    ctx.save();ctx.beginPath();
     // The front is uneven, as ground gives way unevenly.
-    for(let i=0;i<=72;i++){
-      const a=i/72*Math.PI*2,r=reach*(1+.16*Math.sin(3*a+dig.room)+.09*Math.sin(7*a+2.1*dig.room)+.05*Math.sin(13*a));
-      ctx[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r);
-    }
-    ctx.closePath();ctx.clip();paint(young);ctx.restore();
+    front=c=>{
+      c.beginPath();
+      for(let i=0;i<=72;i++){
+        const a=i/72*Math.PI*2,r=reach*(1+.16*Math.sin(3*a+dig.room)+.09*Math.sin(7*a+2.1*dig.room)+.05*Math.sin(13*a));
+        c[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+      }
+      c.closePath();c.clip();
+    };
   }
+  const each=(c,draw)=>{for(const item of old)draw(item);if(front){c.save();front(c);for(const item of young)draw(item);c.restore()}};
+  // Light leaking into the mass, then the floors over it.
+  each(ctx,item=>{
+    ctx.save();ctx.shadowColor='rgba('+palette.light.join(',')+','+(palette.halo*item.lit).toFixed(3)+')';ctx.shadowBlur=30*z*ratio;
+    ctx.fillStyle=item.fill;path(ctx,item.shape);ctx.fill();ctx.restore();
+  });
+  each(ctx,item=>{ctx.fillStyle=item.fill;path(ctx,item.shape);ctx.fill()});
+  // Shade along the wall of the whole dug space, falling inward: the wall has a thickness
+  // without a line, and there is no wall where a room opens into its way.
+  const {dug,mass,shade}=layersFor(ctx.canvas),d=dug.getContext('2d'),m=mass.getContext('2d'),h=shade.getContext('2d'),w=dug.width,t=dug.height;
+  d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,w,t);d.setTransform(ratio,0,0,ratio,0,0);d.fillStyle='#000';
+  each(d,item=>{path(d,item.shape);d.fill()});
+  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.fillStyle='#000';m.fillRect(0,0,w,t);m.globalCompositeOperation='destination-out';m.drawImage(dug,0,0);
+  h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-over';h.clearRect(0,0,w,t);
+  h.save();h.shadowColor=palette.shade;h.shadowBlur=20*z*ratio;h.drawImage(mass,0,0);h.restore();
+  h.globalCompositeOperation='destination-in';h.drawImage(dug,0,0);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(shade,0,0);ctx.restore();
   // Grain over the floors too, so they are of the same ground.
   ctx.save();ctx.globalAlpha=palette===PALETTES.dark?.16:.1;ctx.globalCompositeOperation='soft-light';ctx.fillStyle=ctx.createPattern(grain,'repeat');ctx.fillRect(0,0,width,height);ctx.restore();
   return {X,Y};
