@@ -113,20 +113,28 @@ export function yardForm(day){
     bottom:pick(3),tail:pick(3),rig:pick(3),castle:y()<.4};
 }
 const BARGE={rake:0,stern:1,full:.3,shift:.9,rise:.08,poop:.05,vee:.15,step:false,wide:1.3,bottom:2,tail:2,rig:0,castle:false};
+// The build of a ship follows what the page is mostly made of.
+//   barge: half quoted lines or more.      skiff: three lines or fewer, no picture.
+//   airship: nine headings or more.        tower: mostly indented lines, two steps deep or more.
+//   tall: no picture, no headings, long.   boat: the rest, a flying boat.
 export function shipShape(ship){
-  const r=rng(hash(ship.id)),L=7+6.2*Math.log10(1+ship.chars/100),br=sm(8,42,ship.mean),heads=Math.min(7,ship.heads),bag=heads>=2;
-  const n=ship.plates.length,late=ship.plates.map((p,i)=>p.later?i/n:-1).filter(x=>x>=0);
-  const barge=ship.quotes*2>=n,form=barge?BARGE:yardForm(dayOf(ship.created));
+  const r=rng(hash(ship.id)),L0=7+6.2*Math.log10(1+ship.chars/100),br=sm(8,42,ship.mean);
+  const n=ship.plates.length,late=ship.plates.map((p,i)=>p.later?i/n:-1).filter(x=>x>=0),inside=ship.plates.filter(p=>p.indent>0).length/n;
+  const kind=ship.quotes*2>=n?'barge':n<=3&&!ship.pictures?'skiff':ship.heads>=9?'airship':inside>=.5&&ship.depth>=2&&ship.heads<2?'tower':!ship.pictures&&L0>=10&&ship.heads<2?'tall':'boat';
+  const barge=kind==='barge',air=kind==='airship',tower=kind==='tower',wing=kind==='boat'||barge||tower;
+  const L=L0*(air?.62:tower?.86:1),heads=Math.min(air?12:7,ship.heads),bag=heads>=2;
+  const yard=yardForm(dayOf(ship.created)),form=barge?BARGE:kind==='tall'?{...yard,bottom:1}:tower?{...yard,wide:1.22,full:Math.min(yard.full,.5)}:yard;
   const paint=Math.floor(r()*6),S={L,B:L*(.2+.1*br)*form.wide,D:L*(.15+.06*br),form};
   // Short lines: short wings, one over another. Long lines: one long wing.
-  const planes=ship.mean<24?(n>=12&&ship.mean<19?3:2):1;
-  return {...S,br,heads,bag,paint,barge,planes:barge?1:planes,twin:ship.heads>=9,span:barge?L*.34:L*(.55+1.25*br)*(bag?.85:1),chord:L*(.25+.05*br)*(planes>1?.8:1),
-    house:barge||L<=9?0:Math.min(3,ship.depth),awning:!barge&&L>9&&ship.depth===0,
-    sails:barge||ship.pictures>0?0:L<10?1:2,hulls:Math.min(3,ship.mended?.length??1),
-    tail:late.length>=2&&late.filter(x=>x>=.66).length>=late.length*.6,boats:Math.min(4,ship.points??0),
+  const planes=barge||tower?1:ship.mean<24?(n>=12&&ship.mean<19?3:2):1;
+  const masts=kind==='tall'?[[.85,.58,.15],[.56,.7,.19],[.25,.56,.16]]:kind==='skiff'?[[.56,.8,.3]]:barge||ship.pictures>0||!wing?[]:L<10?[[.88,.42,.13]]:[[.88,.42,.13],[.2,.5,.16]];
+  return {...S,kind,wing,env:L0,br,heads,bag,paint,barge,planes,twin:!air&&ship.heads>=9,
+    span:!wing?S.B*.6:barge?L*.34:L*(.55+1.25*br)*(bag?.85:1)*(tower?.55:1),chord:L*(.25+.05*br)*(planes>1?.8:1),
+    house:barge||kind==='skiff'?0:tower?1:L<=9?0:Math.min(3,ship.depth),levels:tower?2+Math.min(3,ship.depth):0,awning:kind!=='skiff'&&!barge&&!tower&&L>9&&ship.depth===0,
+    masts,sails:masts.length,hulls:Math.min(3,ship.mended?.length??1),
+    tail:kind!=='skiff'&&late.length>=2&&late.filter(x=>x>=.66).length>=late.length*.6,boats:kind==='skiff'?0:Math.min(4,ship.points??0),
     struts:2+Math.min(3,ship.depth),wires:Math.min(8,ship.pointed),engines:barge?0:ship.pictures>0?1+Math.min(2,ship.pictures-1):0,cargo:Math.min(8,ship.quotes)};
 }
-// A flying-boat hull: a V bottom with a chine, a step under the wing and an afterbody that rises.
 const FORM={rake:0,stern:0,full:.62,shift:.78,rise:.24,poop:.14,vee:1,step:true,wide:1,bottom:0,tail:0,rig:0,castle:false};
 export function section(S,u){
   const {B,D}=S,f=S.form??FORM,uu=clamp(u,.001,.999);let hb=B/2*Math.pow(Math.sin(Math.PI*Math.pow(uu,f.shift)),f.full);
@@ -246,34 +254,34 @@ export function shipMesh(ship,detail=1){
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
   const cloth={col:INK.cloth,surface:2,glow:.42};
   // The wing: cloth over ribs, longer where the lines of the page are longer.
-  const wy=D*.42+1.25+L*.03,uw=.6,wc=at(uw,0,wy);
+  const air=S.kind==='airship',wy=D*.42+1.25+L*.03+(air?1.5:0),uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
   const wingX=(x,z)=>{const k=Math.abs(z)/span;return x*(1-.5*k*k*k)-k*k*chord*.35};
   const planes=S.planes,gap=chord*.62,lift=(planes-1)*gap;
   const onWing=(x,z,dy=0,p=0)=>add(wc,[wingX(x,z)+p*chord*.16,wingY(x,z)+dy+p*gap,z]);
   const ribs=Math.max(7,Math.round(span/.9))*2;
-  for(let p=0;p<planes;p++){
+  for(let p=0;p<(S.wing?planes:0);p++){
     m.sheet(hi?36:12,hi?10:3,(s,t)=>{const z=(s*2-1)*span,x=(t-.5)*chord;return [...onWing(x,z,0,p),s*ribs,1-t]},cloth);
     for(const side of [1,-1])m.path(Array.from({length:hi?13:5},(_,k)=>onWing(chord*.5,side*span*k/(hi?12:4),-.02,p)),.07,INK.spar,5);
     // Posts between one wing and the next.
     if(p)for(const side of [1,-1])for(const q of hi?[.28,.6,.9]:[.6])for(const x of hi?[-.3,.3]:[0])m.rod(onWing(x*chord,side*span*q,.02,p-1),onWing(x*chord,side*span*q,-.04,p),.04);
   }
   // Struts stop at a fitting under the wing; a deeper indent means more of them.
-  for(let k=0;k<S.struts;k++)for(const side of [1,-1]){
+  for(let k=0;k<(S.wing?S.struts:0);k++)for(const side of [1,-1]){
     const z=span*(.16+.5*k/Math.max(1,S.struts-1)),top=onWing((k%2?-.3:.3)*chord,side*z,-.1);
     const foot=at(uw+.06-.12*(k%2),side*.9);m.rod(foot,top,.055);if(hi){m.ball(top,.11,INK.iron);m.ball(foot,.12,INK.iron)}
   }
   // Bracing wires: one for each page that points at this one (at most eight).
-  if(detail)for(let k=0;k<S.wires;k++){
+  if(detail&&S.wing)for(let k=0;k<S.wires;k++){
     const side=k%2?-1:1,z=span*(.35+.55*((k>>1)+1)/Math.ceil(S.wires/2+.5));
     m.sag(at(uw+(k%4<2?.24:-.28),side*.9),onWing(0,side*z),.1,.016);
   }
-  for(const side of [1,-1]){const z=span*.86,f=add(wc,[-chord*.3,wingY(0,z)-1,side*z]);m.pod(f,L*.06,.2+L*.008,paint);m.rod(f,add(f,[.15,1,0]),.035)}
+  if(S.wing)for(const side of [1,-1]){const z=span*.86,f=add(wc,[-chord*.3,wingY(0,z)-1,side*z]);m.pod(f,L*.06,.2+L*.008,paint);m.rod(f,add(f,[.15,1,0]),.035)}
   // The envelope: one long body of cloth over hoops, a bay for each heading.
   let top=wc[1]+.6+lift;
   if(bag){
     // Six headings or more: two slimmer bodies side by side, the bays shared between them.
-    const twin=S.twin,bays=twin?Math.ceil(heads/2):heads,bl=L*(.74+.035*heads),R=L*(twin?.088:.115),by=wc[1]+wingY(0,0)+lift+R*.9,prof=q=>Math.pow(q,.55)*Math.pow(1-q,.42)/.563;
+    const twin=S.twin,bays=twin?Math.ceil(heads/2):heads,bl=air?S.env*1.18:L*(.74+.035*heads),R=air?S.env*.165:L*(twin?.088:.115),by=wc[1]+(S.wing?wingY(0,0)+lift:0)+R*.9,prof=q=>Math.pow(q,.55)*Math.pow(1-q,.42)/.563;
     for(const off of twin?[-1,1]:[0]){
       const z0=off*R*1.22;
       m.sheet(hi?44:14,hi?18:7,(s,t)=>{const fr=(s*bays)%1,pinch=1-.045*Math.exp(-Math.pow(Math.min(fr,1-fr)/.09,2)),rad=R*prof(clamp(s,.003,.997))*pinch,a=t*Math.PI*2;
@@ -282,6 +290,13 @@ export function shipMesh(ship,detail=1){
       if(detail)for(let k=0;k<bays;k+=2)for(const side of off?[off]:[1,-1]){
         const q=(k+.5)/bays;m.sag([(q-.42)*bl+L*.02,by-R*prof(q)*.6,z0+side*R*prof(q)*.85],at(clamp(.5+(q-.42)*.75,.1,.93),side*.96),.04,.013,INK.rope);
       }
+    }
+    if(air){
+      // Four fins at the tail of the envelope, and lines down to the car all along it.
+      const xf=(.17-.42)*bl+L*.02,fl=bl*.14,fr=R*.72;
+      for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,c=Math.cos(a),sn=Math.sin(a);
+        m.sheet(hi?4:2,1,(q,t)=>{const rr=R*prof(clamp(.17-.13*q,.005,1))*.9+(t?fr*(1-.75*q*q)*Math.sin(Math.PI*clamp(q+.12,0,1)):0);return [xf-q*fl-(t?fl*.25:0),by+c*rr*.92,sn*rr*1.12,q*4,t]},{...cloth,glow:.4})}
+      if(detail)for(const q of [.3,.42,.54,.66])for(const side of [1,-1])m.sag([(q-.42)*bl+L*.02,by-R*prof(q)*.75,side*R*prof(q)*.6],at(clamp(.5+(q-.48)*1.9,.08,.94),side*.9),.03,.014,INK.rope);
     }
     if(twin)for(const q of [.2,.5,.8])m.rod([(q-.42)*bl+L*.02,by,-R*1.22],[(q-.42)*bl+L*.02,by,R*1.22],.05);
     top=by+R;
@@ -347,8 +362,8 @@ export function shipMesh(ship,detail=1){
     }
   }
   // A deeper indent: a house on the cabin, and a bridge over that.
-  if(S.house>=2){
-    const wall=mix(paint,INK.aline,.14),glass=ship.lit?[.6,.585,.5]:INK.forest,w=section(S,.27).hb*1.25,c=at(.27,0,.95);
+  if(S.house>=2||S.kind==='tower'){
+    const wall=mix(paint,INK.aline,.14),glass=ship.lit?[.6,.585,.5]:INK.forest,tw=S.kind==='tower',w=section(S,.27).hb*1.25,c=at(tw?.25:.27,0,.95);
     // Walls that stand, then turn over into the roof, as the cabin does; the ends are closed.
     const hut=(C,l,h,d)=>{
       const prof=t=>{const a=clamp((t-.3)/.4,0,1)*Math.PI;return t<.3?[-d/2,h*.7*t/.3]:t>.7?[d/2,h*.7*(1-t)/.3]:[-d/2*Math.cos(a),h*.7+h*.3*Math.sin(a)]};
@@ -357,7 +372,14 @@ export function shipMesh(ship,detail=1){
       for(const side of [1,-1])for(const k of [-1,0,1])m.box([C[0]+k*l*.3,C[1]+h*.45,C[2]+side*d/2],[l*.16,h*.24,.06],glass,p=>p,{surface:ship.lit?5:0});
       m.box([C[0]+l/2,C[1]+h*.5,C[2]],[.06,h*.24,d*.6],glass,p=>p,{surface:ship.lit?5:0});
     };
-    hut(c,L*.13,1.5,w);
+    if(S.kind==='tower'){
+      // Indented lines, level on level: a house for each step, each on a floor that reaches past it.
+      for(let k=0;k<S.levels;k++){
+        const ck=add(c,[L*.01*k,k*1.38-.1,0]),l=L*.24*(1-.1*k),d=w*1.08*(1-.09*k);
+        m.box(add(ck,[0,-.03,0]),[l*1.16,.07,d*1.34],hex('#8D9686'));hut(ck,l,1.42,d);
+        if(hi&&k)for(const side of [1,-1])m.path([add(ck,[-l*.58,0,side*d*.64]),add(ck,[-l*.58,.5,side*d*.64]),add(ck,[l*.58,.5,side*d*.64]),add(ck,[l*.58,0,side*d*.64])],.028,INK.spar);
+      }
+    }else hut(c,L*.13,1.5,w);
     if(S.house>=3){
       const c2=add(c,[L*.015,1.42,0]),deck=hex('#8D9686');hut(c2,L*.075,1.05,w*.62);
       // The wings of the bridge reach past the side, with a rail.
@@ -396,7 +418,7 @@ export function shipMesh(ship,detail=1){
   }
   // A page without a picture has no engine: it goes under sail. The rig is the yard's.
   for(let i=0;i<S.sails;i++){
-    const u=i?.2:.88,foot=at(u,0,0),room=bag?Math.max(1.3,wc[1]+wingY(0,0)+lift-L*.02-foot[1]):L*(i?.5:.42),hm=room,w=L*(i?.16:.13),x0=foot[0],y0=foot[1]+(i&&S.house?1.9:.75),hs=Math.max(.9,foot[1]+hm-y0-.1);
+    const [u,hf,wf]=S.masts[i],foot=at(u,0,0),hm=bag?Math.max(1.3,wc[1]+wingY(0,0)+lift-L*.02-foot[1]):L*hf,w=L*wf,x0=foot[0],y0=foot[1]+(u>.1&&u<.4&&S.house?1.9:.75),hs=Math.max(.9,foot[1]+hm-y0-.1);
     m.rod(foot,add(foot,[0,hm,0]),.075,INK.spar,6);
     if(S.form.rig===0){
       // Square sails on yards across the ship, a smaller one over a larger.
@@ -414,7 +436,13 @@ export function shipMesh(ship,detail=1){
       if(fan&&hi)for(let k=1;k<6;k++)m.rod(at2(0,k/6),at2(1,k/6),.028);
     }
   }
-  if(L>12){const x=at(.5,0,0)[0]-L*.04,mast=[x,top+1.6,0];
+  // A tall ship carries a spar over the bow and a sail set on a stay from it.
+  if(S.kind==='tall'){
+    const a=at(.97,0,.05),tip=add(a,[L*.15,L*.045,0]),f=at(S.masts[0][0],0,0),head=add(f,[0,L*S.masts[0][1]*.78,0]),tack=add(f,[L*.035,.9,0]);
+    m.rod(a,tip,.06,INK.spar,6);m.rod(tip,head,.016,INK.rope,3);
+    m.sheet(hi?5:2,hi?5:2,(q,t)=>{const e=lerp(tip,tack,q),p=lerp(e,head,t);return [p[0],p[1],.05+L*.02*Math.sin(Math.PI*q)*Math.sin(Math.PI*t)*(1-t),q,t*4]},cloth);
+  }
+  if(L>12&&S.kind!=='tall'){const x=at(.5,0,0)[0]-L*.04,mast=[x,top+1.6,0];
     m.rod([x,bag?top-.4:wc[1]+wingY(0,0)+lift,0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
     m.sheet(1,1,(s,t)=>[x-.05-s*1.4,top+1.4+t*.3,0],{col:INK.sage});
   }
@@ -442,7 +470,7 @@ export function shipMesh(ship,detail=1){
     for(let i=1;i<6;i++){const p=lerp(a,b,i/6.5),w=.35+.3*r(),h=.5+.4*r(),y=p[1]-.33*Math.sin(i/6.5*Math.PI);
       m.sheet(1,1,(s,t)=>[p[0]+(s-.5)*w,y-t*h,p[2]+(s-.5)*w*.4],{col:linen[i%4]})}
   }
-  return {...m.done(),shape:S,props,lamp,chimney,reach:Math.max(L/2,span)};
+  return {...m.done(),shape:S,props,lamp,chimney,reach:Math.max(L/2,span,air?S.env*.62:0,S.sails?L*.45:0)};
 }
 // One propeller of unit size, turning about x.
 export function propellerMesh(){

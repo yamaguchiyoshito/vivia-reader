@@ -72,39 +72,49 @@ test('the shape follows the page and the mesh is finite, lighter far away',()=>{
   assert.ok(far.indices.length<near.indices.length/3);
   assert.equal(near.props.length,2);assert.ok(near.lamp);assert.equal(far.lamp,null);
 });
-test('the kind of ship follows how the page was written',()=>{
+test('the build of a ship follows what the page is mostly made of',()=>{
   const plate=(o={})=>({days:3,later:false,chars:40,indent:0,kind:0,text:'',...o});
   const ship=(plates,extra={})=>({id:id(7),title:'t',created:T0,age:9,plates,later:plates.filter(p=>p.later).length,mended:[3],last:3,fresh:false,lit:false,
     heads:0,pictures:0,depth:0,quotes:0,pointed:0,points:0,chars:plates.reduce((a,p)=>a+p.chars,0),mean:plates.reduce((a,p)=>a+p.chars,0)/plates.length,lines:[],...extra});
-  const long=Array.from({length:40},()=>plate()),short=Array.from({length:40},()=>plate({chars:14}));
-  // Long lines: one wing and, with no indent, a cloth over the deck. Short lines: three wings.
-  const one=shipShape(ship(long)),three=shipShape(ship(short));
-  assert.equal(one.planes,1);assert.equal(one.awning,true);assert.equal(one.house,0);assert.equal(three.planes,3);
-  assert.equal(shipShape(ship(Array.from({length:6},()=>plate({chars:20})))).planes,2);
-  // The indent raises the house; nine headings make two envelopes; the links out hang boats (four at most).
-  assert.deepEqual([1,2,3,5].map(depth=>shipShape(ship(long,{depth})).house),[1,2,3,3]);
-  assert.equal(shipShape(ship(long,{heads:8})).twin,false);assert.equal(shipShape(ship(long,{heads:9})).twin,true);
-  assert.deepEqual([0,3,9].map(points=>shipShape(ship(long,{points})).boats),[0,3,4]);
+  const long=Array.from({length:40},()=>plate()),short=Array.from({length:40},()=>plate({chars:14})),deep=long.map((p,i)=>i%3?{...p,indent:2}:p);
+  const kind=(plates,extra)=>shipShape(ship(plates,extra)).kind;
+  // Six builds, in this order of precedence.
+  assert.equal(kind(long.slice(0,4),{quotes:3}),'barge');assert.equal(kind(long.slice(0,3)),'skiff');assert.equal(kind(long.slice(0,3),{pictures:1}),'boat');
+  assert.equal(kind(long,{heads:9,pictures:2}),'airship');assert.equal(kind(deep,{depth:2,pictures:1}),'tower');assert.equal(kind(deep,{depth:1}),'tall');
+  assert.equal(kind(long),'tall');assert.equal(kind(long,{pictures:1}),'boat');assert.equal(kind(long,{heads:3}),'boat');const few=Array.from({length:6},()=>plate({chars:20}));assert.equal(kind(few),'boat');
+  // A flying boat: short lines stack the wings; the indent raises the house; links out hang boats.
+  const boat=extra=>shipShape(ship(long,{pictures:1,...extra}));
+  assert.equal(boat().wing,true);assert.equal(boat().planes,1);assert.equal(boat().awning,true);assert.equal(shipShape(ship(short,{pictures:1})).planes,3);
+  assert.equal(shipShape(ship(Array.from({length:6},()=>plate({chars:20})),{pictures:1})).planes,2);
+  assert.deepEqual([1,2,3,5].map(depth=>boat({depth}).house),[1,2,3,3]);
+  assert.equal(boat({heads:8}).twin,false);assert.equal(boat({heads:8}).bag,true);assert.deepEqual([0,3,9].map(points=>boat({points}).boats),[0,3,4]);
+  assert.equal(boat().engines,1);assert.equal(boat().sails,0);
+  // Without a picture a flying boat has no engine and sets sails; with headings it stays a flying boat.
+  const sailing=shipShape(ship(long,{heads:3}));assert.equal(sailing.engines,0);assert.equal(sailing.sails,2);assert.equal(shipShape(ship(few)).sails,1);
+  // An airship: no wing, a car smaller than the page is long, a bay for each heading up to twelve.
+  const air=shipShape(ship(long,{heads:20,pictures:2}));assert.equal(air.wing,false);assert.equal(air.heads,12);assert.equal(air.twin,false);assert.ok(air.L<air.env*.7);
+  // A tall ship: three masts, a long keel, no wing. A skiff: one mast and nothing else.
+  const tall=shipShape(ship(long));assert.equal(tall.sails,3);assert.equal(tall.wing,false);assert.equal(tall.form.bottom,1);
+  const skiff=shipShape(ship(long.slice(0,2),{points:3}));assert.equal(skiff.sails,1);assert.equal(skiff.wing,false);assert.equal(skiff.house,0);assert.equal(skiff.boats,0);
+  // A tower: a level for each step of the indent over two, five at most.
+  assert.deepEqual([2,3,7].map(depth=>shipShape(ship(deep,{depth})).levels),[4,5,5]);
   // Written on at the end: a gallery. Written into the middle: none.
   const at=(from,to)=>long.map((p,i)=>i>=from&&i<to?{...p,later:true}:p);
   assert.equal(shipShape(ship(at(36,40))).tail,true);assert.equal(shipShape(ship(at(10,14))).tail,false);
-  // Mostly quoted: a barge, wide, with stub wings and no engine or house.
+  // Mostly quoted: a barge, wide, with stub wings and no engine, house or sail.
   const barge=shipShape(ship(long.slice(0,4),{quotes:3,pictures:2,depth:2})),plain=shipShape(ship(long.slice(0,4),{pictures:2,depth:2}));
-  assert.equal(barge.barge,true);assert.equal(barge.engines,0);assert.equal(barge.house,0);assert.ok(barge.span<plain.span);assert.equal(plain.barge,false);
-  // No picture: no engine, and sails (two masts on a longer ship). A picture: an engine and no sail.
-  const sail=shipShape(ship(long)),motor=shipShape(ship(long,{pictures:1}));
-  assert.equal(sail.engines,0);assert.equal(sail.sails,2);assert.equal(shipShape(ship(long.slice(0,3))).sails,1);assert.equal(motor.engines,1);assert.equal(motor.sails,0);assert.equal(barge.sails,0);
+  assert.equal(barge.engines,0);assert.equal(barge.house,0);assert.equal(barge.sails,0);assert.ok(barge.span<plain.span);assert.equal(plain.barge,false);
   // A hull for each day of mending, three at most; a second hull adds to the mesh.
-  assert.deepEqual([[3],[3,5],[3,5,6],[1,2,3,4]].map(mended=>shipShape(ship(long,{mended})).hulls),[1,2,3,3]);
-  assert.ok(shipMesh(ship(long,{mended:[3,5]}),0).indices.length>shipMesh(ship(long),0).indices.length);
-  // The yards differ in the bottom, the tail and the rig as well.
-  for(const key of ['bottom','tail','rig'])assert.equal(new Set(Array.from({length:40},(_,d)=>yardForm(20786+d)[key])).size,3);
-  for(const d of [0,1,2,3,4,5,6,7])for(const detail of [0,1]){const mesh=shipMesh(ship(long,{created:T0+d*DAY,mended:[3,5,6],depth:d%4}),detail);assert.ok(mesh.vertices.every(Number.isFinite))}
-  // The same day, the same hull; and every kind makes a finite mesh, near and far.
+  assert.deepEqual([[3],[3,5],[3,5,6],[1,2,3,4]].map(mended=>boat({mended}).hulls),[1,2,3,3]);
+  assert.ok(shipMesh(ship(long,{pictures:1,mended:[3,5]}),0).indices.length>shipMesh(ship(long,{pictures:1}),0).indices.length);
+  // The same day, the same hull; the yards differ in the stern, the bottom, the tail and the rig.
   assert.deepEqual(yardForm(20786),yardForm(20786));
-  const forms=new Set(Array.from({length:30},(_,d)=>{const f=yardForm(20786+d);return f.stern+'/'+f.rake}));assert.ok(forms.size>=5);
-  for(const s of [ship(short,{depth:3,heads:12,points:4,pictures:3,lit:true}),ship(at(36,40),{depth:2,heads:4,points:2}),ship(long.slice(0,4),{quotes:3})])for(const detail of [0,1]){
-    const mesh=shipMesh(s,detail);assert.equal(mesh.vertices.length%STRIDE,0);assert.ok(mesh.vertices.every(Number.isFinite));assert.ok(mesh.indices.every(i=>i<mesh.vertices.length/STRIDE));
+  for(const key of ['stern','bottom','tail','rig'])assert.equal(new Set(Array.from({length:40},(_,d)=>yardForm(20786+d)[key])).size,3);
+  // Every build on every yard of a week makes a finite mesh, near and far.
+  const all=[ship(long.slice(0,4),{quotes:3}),ship(long.slice(0,2)),ship(long,{heads:20,pictures:2,lit:true,points:4}),ship(deep,{depth:3,pictures:1}),ship(long),ship(short,{pictures:3,depth:3,heads:4,mended:[3,5,6]}),ship(at(36,40),{pictures:1})];
+  for(const one of all)for(let d=0;d<7;d++)for(const detail of [0,1]){
+    const mesh=shipMesh({...one,created:T0+d*DAY},detail);
+    assert.equal(mesh.vertices.length%STRIDE,0);assert.ok(mesh.vertices.every(Number.isFinite));assert.ok(mesh.indices.every(i=>i<mesh.vertices.length/STRIDE));
   }
 });
 test('scenery and standing places are stable; the viewer beside a ship looks at it',()=>{
