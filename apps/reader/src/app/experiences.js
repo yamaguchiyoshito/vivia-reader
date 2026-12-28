@@ -119,7 +119,7 @@ const branches=plan(branchSources,async(ctx,signal)=>{
 const weightSources=['railway','shelf','figures'];
 const weight=plan(weightSources,async(ctx,signal)=>{
   const optional=name=>ctx.snapshot(name,signal).catch(error=>{if(signal?.aborted)throw error;return null});
-  const [model,rail,books,figures]=await Promise.all([loadModule(()=>import('../experiences/weight/model.js?v=weight1')),
+  const [model,rail,books,figures]=await Promise.all([loadModule(()=>import('../experiences/weight/model.js?v=weight2')),
     ctx.snapshot('railway',signal),ctx.snapshot('shelf',signal),optional('figures')]);
   return model.weightModel(rail,books,figures);
 });
@@ -248,7 +248,7 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountCities(panel,data,{signal,lifecycle})),
   experience('airships','空船','day','otherworld',()=>import('../experiences/airships/index.js?v=airships2-full1-name1'),airships,
     (m,panel,data,{signal,lifecycle})=>m.mountAirships(panel,data,{signal,lifecycle})),
-  experience('weight','重力','day','otherworld',()=>import('../experiences/weight/index.js?v=weight1-full1-name1'),weight,
+  experience('weight','重力','day','otherworld',()=>import('../experiences/weight/index.js?v=weight2-full1-name1'),weight,
     (m,panel,model,{signal,lifecycle})=>m.mountWeight(panel,model,{signal,lifecycle})),
   experience('wall','巨壁','day','otherworld',()=>import('../experiences/wall/index.js?v=wall1-full1-name1'),wall,
     (m,panel,data,{signal,lifecycle})=>m.mountWall(panel,data,{signal,lifecycle})),
