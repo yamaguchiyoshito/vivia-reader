@@ -91,6 +91,15 @@ test('the kind of ship follows how the page was written',()=>{
   // Mostly quoted: a barge, wide, with stub wings and no engine or house.
   const barge=shipShape(ship(long.slice(0,4),{quotes:3,pictures:2,depth:2})),plain=shipShape(ship(long.slice(0,4),{pictures:2,depth:2}));
   assert.equal(barge.barge,true);assert.equal(barge.engines,0);assert.equal(barge.house,0);assert.ok(barge.span<plain.span);assert.equal(plain.barge,false);
+  // No picture: no engine, and sails (two masts on a longer ship). A picture: an engine and no sail.
+  const sail=shipShape(ship(long)),motor=shipShape(ship(long,{pictures:1}));
+  assert.equal(sail.engines,0);assert.equal(sail.sails,2);assert.equal(shipShape(ship(long.slice(0,3))).sails,1);assert.equal(motor.engines,1);assert.equal(motor.sails,0);assert.equal(barge.sails,0);
+  // A hull for each day of mending, three at most; a second hull adds to the mesh.
+  assert.deepEqual([[3],[3,5],[3,5,6],[1,2,3,4]].map(mended=>shipShape(ship(long,{mended})).hulls),[1,2,3,3]);
+  assert.ok(shipMesh(ship(long,{mended:[3,5]}),0).indices.length>shipMesh(ship(long),0).indices.length);
+  // The yards differ in the bottom, the tail and the rig as well.
+  for(const key of ['bottom','tail','rig'])assert.equal(new Set(Array.from({length:40},(_,d)=>yardForm(20786+d)[key])).size,3);
+  for(const d of [0,1,2,3,4,5,6,7])for(const detail of [0,1]){const mesh=shipMesh(ship(long,{created:T0+d*DAY,mended:[3,5,6],depth:d%4}),detail);assert.ok(mesh.vertices.every(Number.isFinite))}
   // The same day, the same hull; and every kind makes a finite mesh, near and far.
   assert.deepEqual(yardForm(20786),yardForm(20786));
   const forms=new Set(Array.from({length:30},(_,d)=>{const f=yardForm(20786+d);return f.stern+'/'+f.rake}));assert.ok(forms.size>=5);

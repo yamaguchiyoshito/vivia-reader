@@ -109,9 +109,10 @@ export function planking(ship){
 // The hull is the hand of the yard: pages made on the same day share a bow, a stern and a bottom.
 export function yardForm(day){
   const y=rng(hash('yard'+day)),pick=n=>Math.floor(y()*n);
-  return {rake:[0,.07,.15][pick(3)],stern:pick(3),full:.42+.4*y(),shift:.68+.2*y(),rise:.1+.32*y(),poop:.04+.26*y(),vee:.5+.7*y(),step:true,wide:1};
+  return {rake:[0,.07,.15][pick(3)],stern:pick(3),full:.42+.4*y(),shift:.68+.2*y(),rise:.1+.32*y(),poop:.04+.26*y(),vee:.5+.7*y(),step:true,wide:1,
+    bottom:pick(3),tail:pick(3),rig:pick(3),castle:y()<.4};
 }
-const BARGE={rake:0,stern:1,full:.3,shift:.9,rise:.08,poop:.05,vee:.15,step:false,wide:1.3};
+const BARGE={rake:0,stern:1,full:.3,shift:.9,rise:.08,poop:.05,vee:.15,step:false,wide:1.3,bottom:2,tail:2,rig:0,castle:false};
 export function shipShape(ship){
   const r=rng(hash(ship.id)),L=7+6.2*Math.log10(1+ship.chars/100),br=sm(8,42,ship.mean),heads=Math.min(7,ship.heads),bag=heads>=2;
   const n=ship.plates.length,late=ship.plates.map((p,i)=>p.later?i/n:-1).filter(x=>x>=0);
@@ -121,16 +122,21 @@ export function shipShape(ship){
   const planes=ship.mean<24?(n>=12&&ship.mean<19?3:2):1;
   return {...S,br,heads,bag,paint,barge,planes:barge?1:planes,twin:ship.heads>=9,span:barge?L*.34:L*(.55+1.25*br)*(bag?.85:1),chord:L*(.25+.05*br)*(planes>1?.8:1),
     house:barge||L<=9?0:Math.min(3,ship.depth),awning:!barge&&L>9&&ship.depth===0,
+    sails:barge||ship.pictures>0?0:L<10?1:2,hulls:Math.min(3,ship.mended?.length??1),
     tail:late.length>=2&&late.filter(x=>x>=.66).length>=late.length*.6,boats:Math.min(4,ship.points??0),
     struts:2+Math.min(3,ship.depth),wires:Math.min(8,ship.pointed),engines:barge?0:ship.pictures>0?1+Math.min(2,ship.pictures-1):0,cargo:Math.min(8,ship.quotes)};
 }
 // A flying-boat hull: a V bottom with a chine, a step under the wing and an afterbody that rises.
-const FORM={rake:0,stern:0,full:.62,shift:.78,rise:.24,poop:.14,vee:1,step:true,wide:1};
+const FORM={rake:0,stern:0,full:.62,shift:.78,rise:.24,poop:.14,vee:1,step:true,wide:1,bottom:0,tail:0,rig:0,castle:false};
 export function section(S,u){
   const {B,D}=S,f=S.form??FORM,uu=clamp(u,.001,.999);let hb=B/2*Math.pow(Math.sin(Math.PI*Math.pow(uu,f.shift)),f.full);
   if(f.stern===1)hb=Math.max(hb,B/2*.66*(1-sm(.02,.34,u)));
-  const sheer=D*(.42+f.rise*Math.pow(sm(.72,1,u),2)+f.poop*(1-sm(0,.4,u))),kf=-D*(.58-.72*sm(.78,1,u));
-  const ka=D*.22+(-D*.46-D*.22)*Math.pow(Math.min(1,u/.48),.8),keel=ka+(kf-ka)*(f.step?sm(.45,.5,u):sm(.15,.7,u)),dead=D*.24*f.vee*sm(0,.2,u)*(1-.5*sm(.85,1,u));
+  // A stern castle: the deck steps up abaft the cabin.
+  const sheer=D*(.42+f.rise*Math.pow(sm(.72,1,u),2)+f.poop*(1-sm(0,.4,u))+(f.castle?.3*(1-sm(.19,.23,u)):0)),kf=-D*(.58-.72*sm(.78,1,u));
+  const ka=D*.22+(-D*.46-D*.22)*Math.pow(Math.min(1,u/.48),.8);
+  // The bottom: a flying boat's step, a long keel that runs deep, or a flat floor.
+  const keel=f.bottom===1?-D*(.12+.5*Math.pow(Math.sin(Math.PI*Math.pow(uu,.8)),.5)):f.bottom===2?-D*.44*sm(0,.16,u)*(1-sm(.8,1,u)):ka+(kf-ka)*(f.step?sm(.45,.5,u):sm(.15,.7,u));
+  const dead=D*.24*f.vee*(f.bottom===2?.3:1)*sm(0,.2,u)*(1-.5*sm(.85,1,u));
   return {hb,sheer,keel,dead};
 }
 // Along the ship: a raked bow reaches forward at the deck, a counter reaches aft.
@@ -212,15 +218,31 @@ const rotX=a=>p=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*M
 export function shipMesh(ship,detail=1){
   const S=shipShape(ship),{L,B,D,span,chord,heads,bag}=S,r=rng(hash(ship.id)+3),hi=detail>0,m=meshBuilder(!hi),NU=hi?64:18;
   const paint=PAINTS[S.paint],old=Math.log(1+ship.age)/Math.log(31),body=mix(paint,INK.aline,.06+.2*old);
-  // The two sides carry the planks; the bottom and the deck close the hull.
-  for(const side of [1,-1]){
-    m.sheet(NU,hi?10:4,(s,t)=>{const u=.002+s*.996,p=hullPoint(S,u,t);return [p[0],p[1],side*p[2],u,t]},{col:body,surface:side>0?1:4});
-    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,0);return t?[x,h.keel+h.dead,side*h.hb*.74]:[x,h.keel,0]},{col:mix(paint,INK.forest,.45)});
-    m.sheet(NU,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,1),w=h.hb*(.74+.26*Math.sin(Math.PI*.7));return t?[x,h.sheer+h.hb*.22,0]:[x,h.sheer,side*w]},{col:hex('#8D9686')});
+  // The two sides carry the planks; the bottom and the deck close the hull. A page mended on a second
+  // day has a second, smaller hull lashed alongside, and on a third day one on the other side.
+  const stepped=S.form.bottom===0&&S.form.step;
+  const hull=(k,dx,dy,dz)=>{
+    const P=p=>[p[0]*k+dx,p[1]*k+dy,p[2]*k+dz],n=k<1?Math.round(NU/2):NU;
+    for(const side of [1,-1]){
+      m.sheet(n,hi?10:4,(s,t)=>{const u=.002+s*.996,p=hullPoint(S,u,t);return [...P([p[0],p[1],side*p[2]]),u,t]},{col:body,surface:side>0?1:4});
+      m.sheet(n,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,0);return P(t?[x,h.keel+h.dead,side*h.hb*.74]:[x,h.keel,0])},{col:mix(paint,INK.forest,.45)});
+      m.sheet(n,1,(s,t)=>{const u=.002+s*.996,h=section(S,u),x=along(S,u,1),w=h.hb*(.74+.26*Math.sin(Math.PI*.7));return P(t?[x,h.sheer+h.hb*.22,0]:[x,h.sheer,side*w])},{col:hex('#8D9686')});
+    }
+    // A transom closes a stern that was cut square.
+    if(S.form.stern===1)m.sheet(hi?6:2,1,(s,t)=>{const p=hullPoint(S,.002,s);return P([p[0]-.02,p[1],(t*2-1)*p[2]])},{col:mix(paint,INK.forest,.3)});
+  };
+  hull(1,0,0,0);
+  for(let i=1;i<S.hulls;i++){
+    const side=i%2?1:-1,k=.56,dz=side*(B*.5+B*k*.5+1.1+L*.03),dy=D*.42*(1-k);hull(k,-L*.04,dy,dz);
+    const yb=dy+section(S,.5).sheer*k+.12;
+    for(const u of [.3,.5,.7]){const a=section(S,u),x=along(S,u,1);m.rod([x,a.sheer+.1,side*a.hb*.9],[x*k-L*.04,yb,dz],.085,INK.spar,6)}
+    // A deck of slats between the two.
+    const a0=section(S,.34),a1=section(S,.66);
+    m.sheet(1,1,(q,t)=>{const u=.34+.32*q,a=section(S,u);return [along(S,u,1)*(1-t*(1-k))-t*L*.04,(a.sheer+.16)*(1-t)+(yb+.06)*t,side*a.hb*.95*(1-t)+(dz-side*section(S,u).hb*k*.6)*t,q*3,t*6]},{col:hex('#8D9686')});
   }
-  // A transom closes a stern that was cut square.
-  if(S.form.stern===1)m.sheet(hi?6:2,1,(s,t)=>{const p=hullPoint(S,.002,s);return [p[0]-.02,p[1],(t*2-1)*p[2]]},{col:mix(paint,INK.forest,.3)});
-  if(S.form.step){const h=section(S,.48);m.box([(.48-.5)*L,h.keel+h.dead*.5+D*.03,0],[.1,D*.1,h.hb*1.3],mix(paint,INK.forest,.6))}
+  if(stepped){const h=section(S,.48);m.box([(.48-.5)*L,h.keel+h.dead*.5+D*.03,0],[.1,D*.1,h.hb*1.3],mix(paint,INK.forest,.6))}
+  // A long keel carries a fin under it; the yard that builds them so does not cut a step.
+  if(S.form.bottom===1)m.sheet(hi?10:4,1,(q,t)=>{const u=.24+.5*q,h=section(S,u);return [along(S,u,0),h.keel-t*D*.2*Math.sin(Math.PI*clamp(q,.04,.96)),0]},{col:mix(paint,INK.forest,.55)});
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
   const cloth={col:INK.cloth,surface:2,glow:.42};
   // The wing: cloth over ribs, longer where the lines of the page are longer.
@@ -285,12 +307,22 @@ export function shipMesh(ship,detail=1){
       m.pod(N,.7,.2,hex('#47584C'));props.push({at:add(N,[.62,0,0]),size:.52,phase:r()*6});
     }
   }
-  // A tall fin and a tailplane: the rudder is one of the laws that were not changed.
+  // The rudder is one of the laws that were not changed. A yard hangs it as a tall fin, as two fins at
+  // the ends of the tailplane, or as a ship's rudder under the stern with a low fin.
   {const tp=at(.035,0,0),fh=D*.95+1.1,fl=L*.15,q2=(a,b,c,t)=>add(add(scale(a,(1-t)*(1-t)),scale(b,2*t*(1-t))),scale(c,t*t));
     const lead=t=>q2([fl*.55,0,0],[fl*.1,fh*.75,0],[-fl*.35,fh,0],t),trail=t=>t<.5?q2([-fl*.3,0,0],[-fl*.42,fh*.2,0],[-fl*.6,fh*.55,0],t*2):q2([-fl*.6,fh*.55,0],[-fl*.75,fh*.98,0],[-fl*.35,fh,0],t*2-1);
-    m.sheet(hi?10:5,1,(s,t)=>{const p=add(tp,add(t?trail(s):lead(s),[0,-.1,0]));return [...p,s*5,t]},{...cloth,glow:.4});
-    m.box(add(tp,[-fl*.3,fh*.62,0]),[L*.085,.05,B*1.25],hex('#E4DFCF'),p=>p,{glow:.3});
-    m.rod(add(tp,[fl*.55,0,0]),add(tp,[-fl*.35,fh,0]),.05);
+    const fin=(O,k)=>{m.sheet(hi?10:5,1,(s,t)=>{const p=add(O,scale(add(t?trail(s):lead(s),[0,-.1,0]),k));return [...p,s*5,t]},{...cloth,glow:.4});
+      m.rod(add(O,scale([fl*.55,0,0],k)),add(O,scale([-fl*.35,fh,0],k)),.05)};
+    const kind=S.form.tail;
+    if(kind===0){fin(tp,1);m.box(add(tp,[-fl*.3,fh*.62,0]),[L*.085,.05,B*1.25],hex('#E4DFCF'),p=>p,{glow:.3})}
+    else if(kind===1){
+      const w=B*.78,y=fh*.3;m.box(add(tp,[-fl*.25,y,0]),[L*.085,.05,w*2],hex('#E4DFCF'),p=>p,{glow:.3});
+      for(const side of [1,-1]){fin(add(tp,[-fl*.05,y-fh*.2,side*w]),.62);m.rod(add(tp,[0,0,side*B*.12]),add(tp,[-fl*.25,y,side*w*.7]),.045)}
+    }else{
+      fin(tp,.5);const h=section(S,.012),x=along(S,.012,.5),bl=L*.075,top=h.sheer-.1,bot=h.keel+h.dead*.5-D*.08;
+      m.sheet(1,hi?6:2,(q,t)=>[x-.05-q*bl*(.55+.45*t),top+(bot-top)*t,0,q*2,t*6],{col:mix(paint,INK.aline,.14),surface:3});
+      m.rod([x-.04,top+.5,0],[x-.04,bot,0],.06);m.rod([x-.04,top+.45,0],[x+L*.05,top+.6,0],.04);
+    }
   }
   // The cabin is the side planking carried up and turned over into a roof, abaft the wing.
   let chimney=null;
@@ -361,6 +393,26 @@ export function shipMesh(ship,detail=1){
     m.sheet(hi?10:4,hi?6:3,(s,t)=>{const a=Math.PI*(1+t),q=bw(s);return [C[0]+(s-.5)*bl,C[1]+Math.sin(a)*q*1.1+.1*Math.pow(2*s-1,2),C[2]+Math.cos(a)*q]},{col:bc});
     m.sheet(hi?10:4,hi?6:3,(s,t)=>{const a=Math.PI*(2-t),q=bw(s)*.93;return [C[0]+(s-.5)*bl,C[1]+Math.sin(a)*q*1.1+.1*Math.pow(2*s-1,2)+.01,C[2]+Math.cos(a)*q]},{col:mix(bc,INK.forest,.45)});
     if(hi)m.box([C[0],C[1]-.03,C[2]],[.09,.03,.58],INK.cloth);
+  }
+  // A page without a picture has no engine: it goes under sail. The rig is the yard's.
+  for(let i=0;i<S.sails;i++){
+    const u=i?.2:.88,foot=at(u,0,0),room=bag?Math.max(1.3,wc[1]+wingY(0,0)+lift-L*.02-foot[1]):L*(i?.5:.42),hm=room,w=L*(i?.16:.13),x0=foot[0],y0=foot[1]+(i&&S.house?1.9:.75),hs=Math.max(.9,foot[1]+hm-y0-.1);
+    m.rod(foot,add(foot,[0,hm,0]),.075,INK.spar,6);
+    if(S.form.rig===0){
+      // Square sails on yards across the ship, a smaller one over a larger.
+      for(const [ya,yb,ww] of hs>2.6?[[0,.56,1],[.6,1,.7]]:[[0,1,1]]){
+        const W=Math.max(1.6,B*1.5)*ww,a=y0+hs*ya,b=y0+hs*yb;
+        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],cloth);
+        m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
+      }
+    }else{
+      // Fore and aft: a lugsail on a yard, or a sail stiffened with battens that stands like a fan.
+      const fan=S.form.rig===2,C=fan?[[x0+w*.38,y0],[x0-w*.72,y0+hs*.06],[x0+w*.3,y0+hs*.74],[x0-w*.8,y0+hs]]:[[x0+w*.5,y0],[x0-w*.62,y0+hs*.1],[x0+w*.36,y0+hs*.72],[x0-w*.4,y0+hs]];
+      const at2=(q,t)=>{const a=lerp([...C[0],0],[...C[1],0],q),b=lerp([...C[2],0],[...C[3],0],q),p=lerp(a,b,t);return [p[0],p[1],.07+w*.14*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.1,.9))]};
+      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],cloth);
+      m.rod(at2(0,1),at2(1,1),.05);m.rod(at2(0,0),at2(1,0),.045);
+      if(fan&&hi)for(let k=1;k<6;k++)m.rod(at2(0,k/6),at2(1,k/6),.028);
+    }
   }
   if(L>12){const x=at(.5,0,0)[0]-L*.04,mast=[x,top+1.6,0];
     m.rod([x,bag?top-.4:wc[1]+wingY(0,0)+lift,0],mast,.05);m.turned([x,top+.85,0],[x,top+1.35,0],q=>.32+.1*q,INK.spar,{nu:1,nv:8});
