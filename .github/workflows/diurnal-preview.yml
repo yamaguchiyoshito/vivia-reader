@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  stage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,17 +27,35 @@ jobs:
           name: diurnal-static-preview
           path: _site/
           include-hidden-files: true
-      - name: Browser regression and screenshot checks
+  # The same parts, on separate runners, as the publish workflow (scripts/smoke-parts.mjs).
+  verify:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [scenes, routes, shell, otherworld, maps, water, runtime]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: diurnal-static-preview
+          path: _site
+      - name: Browser regression and screenshot checks, part ${{ matrix.part }}
+        env:
+          PART: ${{ matrix.part }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
-          node scripts/smoke-reader-routes.mjs _site
-          node scripts/smoke-ripple.mjs _site
-          node scripts/smoke-world.mjs _site
+          node scripts/smoke-parts.mjs "$PART" _site
       - name: Save desktop and mobile review evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: diurnal-review
+          name: diurnal-review-${{ matrix.part }}
           path: review-diurnal/
-          if-no-files-found: warn
+          if-no-files-found: ignore

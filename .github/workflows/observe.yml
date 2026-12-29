@@ -19,10 +19,14 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     # Pin the runner to the supported Playwright OS for reproducible browser checks.
     runs-on: ubuntu-24.04
-    # The browser checks alone take 7 to 12 minutes, depending on the runner; 15 cut a slow build off.
-    timeout-minutes: 25
+    timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      reuse: ${{ steps.verification.outputs.reuse }}
+      sha: ${{ steps.staged.outputs.sha }}
+      key: ${{ steps.fingerprint.outputs.key }}
+      receipt_hit: ${{ steps.receipt.outputs.cache-hit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,11 +63,13 @@ jobs:
           path: ${{ runner.temp }}/vivia-derived/seeds.json
           key: vivia-seeds-v1-${{ steps.derived.outputs.seeds_key }}
       - name: Stage static site and validate fresh observation data
+        id: staged
         env:
           VIVIA_DERIVED_CACHE_DIR: ${{ vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && format('{0}/vivia-derived', runner.temp) || '' }}
         run: |
           node tools/build/stage-site.mjs _site
           node tools/build/validate-observations.mjs _site
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Fingerprint verification inputs
         id: fingerprint
         run: node tools/build/validation-receipt.mjs fingerprint . _site "$RUNNER_TEMP/vivia-key.json"
@@ -86,46 +92,97 @@ jobs:
           node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs tools/build/derived-cache.test.mjs
           node tools/build/check-public-sources.mjs
           node tools/build/sync-experience-markup.mjs
-      - name: Browser smoke test (published files)
-        if: steps.verification.outputs.reuse != 'true'
-        run: |
-          npm install --no-save --package-lock=false playwright@1.51.1
-          npx playwright install --with-deps chromium
-          node scripts/smoke-traces.mjs _site
-          node scripts/smoke-zenji.mjs _site
-          node scripts/smoke-maze.mjs _site
-          node scripts/smoke-ripple.mjs _site
-          node scripts/smoke-world.mjs _site
-          node scripts/smoke-reader-routes.mjs _site
-      - name: Record verified inputs
-        if: steps.verification.outputs.reuse != 'true'
-        run: node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" . _site
-      - name: Save verified receipt
-        if: github.ref == 'refs/heads/main' && steps.verification.outputs.reuse != 'true' && steps.receipt.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/vivia-validation/receipt.json
-          key: vivia-main-validation-v1-${{ steps.fingerprint.outputs.key }}
-      - name: Save verified public fragment output
+      - name: Save public fragment output
         if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.fragments-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vivia-derived/fragments.json
           key: vivia-fragments-v1-${{ steps.derived.outputs.fragments_key }}
-      - name: Save verified public seed output
+      - name: Save public seed output
         if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.seeds-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vivia-derived/seeds.json
           key: vivia-seeds-v1-${{ steps.derived.outputs.seeds_key }}
+      # The staged files, exactly as built, for the browser checks on the other runners.
+      - name: Set the staged site and its fingerprint side by side
+        if: steps.verification.outputs.reuse != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/handoff"
+          cp -r _site "$RUNNER_TEMP/handoff/_site"
+          cp "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/handoff/vivia-key.json"
+      - name: Hand the staged site to the browser checks
+        if: steps.verification.outputs.reuse != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vivia-staged-site
+          path: ${{ runner.temp }}/handoff/
+          include-hidden-files: true
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-  deploy:
+  # The browser checks, cut into parts that run at the same time on separate runners.
+  # In one job they took 12 to 18 minutes; the parts are listed in scripts/smoke-parts.mjs.
+  verify:
     needs: build
+    if: needs.build.outputs.reuse != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [scenes, routes, shell, otherworld, maps, water, runtime]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vivia-staged-site
+          path: ${{ runner.temp }}/staged
+      - name: Browser smoke test (published files), part ${{ matrix.part }}
+        env:
+          PART: ${{ matrix.part }}
+          SITE: ${{ runner.temp }}/staged/_site
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node scripts/smoke-parts.mjs "$PART" "$SITE"
+  # Remember that these exact inputs passed, so the hourly run can skip the checks. Never blocks publishing.
+  receipt:
+    needs: [build, verify]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.receipt_hit != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vivia-staged-site
+          path: ${{ runner.temp }}/staged
+      - name: Record verified inputs
+        run: node tools/build/validation-receipt.mjs record "$RUNNER_TEMP/staged/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" . "$RUNNER_TEMP/staged/_site"
+      - name: Save verified receipt
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vivia-validation/receipt.json
+          key: vivia-main-validation-v1-${{ needs.build.outputs.key }}
+  deploy:
+    needs: [build, verify]
+    # Publish only what passed: every part green, or the same inputs already verified (verify skipped).
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

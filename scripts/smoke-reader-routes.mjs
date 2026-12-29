@@ -5,6 +5,10 @@ import {existsSync,readFileSync,mkdirSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
+import {partSelector} from './smoke-parts.mjs';
+
+// Each part below is independent: it opens its own pages and closes them. See smoke-parts.mjs.
+const only=partSelector();
 
 const root=resolve(process.argv[2]??'_site');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
@@ -45,6 +49,7 @@ const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strat
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  if(only('routes')){// part:routes
   for(const e of EXPERIENCES){
     const {page,errors,requests}=await createPage();
     try{await page.goto(base+'/#'+e.id,{waitUntil:'domcontentloaded'});await ready(page,e);assert.deepEqual(errors,[],e.id);assertSelectedOnly(requests,e.id);}
@@ -85,6 +90,8 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
+  }// part:routes
+  if(only('shell')){// part:shell
   // Diurnal switch contract, including retained Reader instance and history.
   for(const width of [390,1440]){
     const {page,errors}=await createPage(width);
@@ -476,6 +483,8 @@ try{
       console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
     }finally{await page.close()}
   }
+  }// part:shell
+  if(only('otherworld')){// part:otherworld
   // 沖合: the islands of the map lie off at the distance the time since each one's last page gives.
   // The reader comes to an island, chooses a room and goes out to its page, and looks back to an earlier day.
   for(const width of [1440,390]){
@@ -937,6 +946,8 @@ try{
       console.log('READER_BRANCHES '+JSON.stringify({width,words:total,pages,few,ink:{grove:groveInk,crowded,open}}));
     }finally{await page.close()}
   }
+  }// part:otherworld
+  if(only('maps')){// part:maps
   // 街 shows one cluster of linked pages at a time as a city of cut paper; the shape of the links is the shape of the city.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
@@ -1434,6 +1445,8 @@ try{
       console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
     }finally{await page.close()}
   }
+  }// part:maps
+  if(only('water')){// part:water
   // 水底: a title is a way in; the sentences can be read without motion, and the water answers a touch.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
@@ -1710,6 +1723,8 @@ try{
       console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true,strataFullscreen:true}));
     }finally{await page.close()}
   }
+  }// part:water
+  if(only('runtime')){// part:runtime
   // 星空 motion: the environment's time is visible, active time only, and stopping it loses nothing.
   {
     const {page,errors}=await createPage(1440);
@@ -1856,4 +1871,5 @@ try{
     assert.equal(additional,1);assert.equal(measured.stats.started,1);assert.equal(measured.stats.joined,7);assert.equal(measured.stats.hits,8);
     console.log('READER_SHARED_REQUESTS '+JSON.stringify({calls:16,networkRequests:additional,joined:measured.stats.joined,hits:measured.stats.hits,sharedMs:measured.sharedMs}));
   }finally{await page.close()}
+  }// part:runtime
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
