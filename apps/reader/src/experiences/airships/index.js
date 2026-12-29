@@ -4,9 +4,10 @@
 // ship be chosen and stands the viewer beside it. Ships only ride the air: nothing is asked for.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships1';
-import {paintSide,paintClouds} from './planks.js?v=airships1';
-import {createRenderer} from './render.js?v=airships1';
+import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
+import {createCloth,createRide} from './sails.js?v=airships2';
+import {paintSide,paintLetters,paintClouds} from './planks.js?v=airships2';
+import {createRenderer} from './render.js?v=airships2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
 
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
@@ -74,6 +75,11 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     ['板','船体の板の一枚が、ページの一行です。板の長さは行の長さ。'],
     ['白い板','あとの日に書いたか、直した行です。新しいほど白く、古びると船体の色に近づきます。いつ書き足したかと、いつ直したかは区別できません。'],
     ['船の形','長さは文字の量、翼は一行の長さ、気嚢の房は見出し、発動機と丸窓は画像、支柱は字下げの深さ、張り線は指されている数、積荷は引用した行です。'],
+    ['船の大作り','ページが主に何でできているかで、船の骨格が変わります。見出しが9以上なら、大きな気嚢に小さな船を吊った気嚢船。字下げの行が半分以上で二段より深ければ、段の数だけ家を積んだ船。画像も見出しもない長いページは、三本の帆柱の帆船。三行までのページは、帆一枚の小舟。引用が半分以上なら艀。そのほかは、翼のある飛行艇です。'],
+    ['船の型','船首、艇尾、胴、船底、舵と尾、帆の型、船尾楼は、作った日ごとに違います。短い行が続くページは、短い翼を二枚か三枚重ねます。見出しが9以上あると気嚢は二本。字下げがなければ布の日よけ、深くなるほど船室、家、船橋と上へ重なります。'],
+    ['小舟と艀','吊った小舟は、このページが指しているページの数（4まで）。艇尾の張り出し台は、末尾に書き足したページ。引用が行の半分以上のページは、幅が広く底の平らな艀です。'],
+    ['帆の文字','選んだ船の帆には、あとの日に書いた行が染めてあります。帆一枚に一行、三つまで。'],
+    ['帆と継いだ胴','画像のないページには発動機がなく、帆で進みます。二日にわたって直したページは、小さな胴を一つ横に継いでいます。三日なら両側に。'],
     ['灯りと人','今日か昨日に直した船には、灯りと人と洗濯物があります。'],
     ['町','書いた日のままのページです。'+model.town+'軒。きのう今日はじめて直したページは、開いたときに港から上がってきます。'],
     ['景色','空、雲、船の色、揺れ、町の並びと丘は景色で、データではありません。空が船を浮かべること以外は、ふつうの物理のままです。'],
@@ -89,18 +95,20 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   const frames=frameScheduler.client('airships',signal,()=>lifecycle?.active!==false);
   const gfx=createRenderer(canvas);
   if(!gfx)total.textContent=headline(model)+' この端末では景色を描けないので、船は一覧から選べます。';
-  let narrow=null,chosen=null,legendOpen=false,raf=0,clock=0,last=0,vp=null,frame=0,lost=false;
+  let narrow=null,chosen=null,legendOpen=false,raf=0,clock=0,clothClock=0,last=0,vp=null,frame=0,lost=false;
   let now=null,from=null,goal=null,began=0,fleet=[],own=null,atlas=null;
-  const serif=()=>view.getComputedStyle(host).getPropertyValue('--vv-serif').trim()||'serif';
+  const serif=()=>view.getComputedStyle(host).getPropertyValue('--vv-serif').trim()||'"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
   const sheetOf=(w,h)=>{const c=doc.createElement('canvas');c.width=w;c.height=h;return c};
 
-  // A picture of both sides of one hull, the port side over the starboard side.
+  // A picture of both sides of one hull, the port side over the starboard side, and under them the
+  // letters the ship carries on its cloth.
   function sides(ship,w,h){
-    const c=sheetOf(w,h*2),g=c.getContext('2d');
+    const c=sheetOf(w,h*3),g=c.getContext('2d');
     paintSide(g,ship,1,0,0,w,h,{words:true,serif:serif()});paintSide(g,ship,0,0,h,w,h,{words:true,serif:serif()});
+    paintLetters(g,ship,0,h*2,w,h,{serif:serif()});
     return gfx.picture(c);
   }
-  const BOTH={a:[0,0,1,.5],b:[1,.5,-1,.5]};
+  const BOTH={a:[0,0,1,1/3],b:[1,1/3,-1,1/3],c:[0,2/3,1,1/3]};
   function build(){
     if(!gfx)return;
     const places=stations(ships.length,narrow);
@@ -113,7 +121,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
       atlas={picture:gfx.picture(sheet),rect:i=>[(i%COLS)/COLS,Math.floor(i/COLS)/rows,1/COLS,1/rows]};
       fleet=ships.map((ship,i)=>{
         const near=i===0,mesh=shipMesh(ship,near?1:0),rect=atlas.rect(i);
-        return {ship,index:i,far:gfx.mesh(mesh),form:mesh,L:mesh.shape.L,seed:(hash(ship.id)%97)/7,phase:(hash(ship.id)%628)/100,period:6+mesh.shape.L*.5,
+        return {ship,index:i,far:gfx.mesh(mesh),form:mesh,L:mesh.shape.L,seed:(hash(ship.id)%97)/7,phase:(hash(ship.id)%628)/100,ride:(r=>(r.settle(),r))(createRide({L:mesh.shape.L,sails:mesh.shape.sails,bag:!!mesh.shape.bag,phase:(hash(ship.id)%628)/100})),
           picture:near?sides(ship,2048,512):atlas.picture,...(near?BOTH:{a:rect,b:rect}),close:null};
       });
     }
@@ -127,24 +135,25 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   // Choosing a ship lays its planks again large enough to read, with its wires and its crew.
   function dress(index){
     if(!gfx)return;
-    if(own){own.one.close?.mesh.free();own.picture.free();own.one.close=null;own=null}
+    if(own){own.one.close?.mesh.free();own.one.close?.cloths.forEach(c=>c.mesh.free());own.picture.free();own.one.close=null;own=null}
     if(index===null)return;
-    const one=fleet[index],size=gfx.limit>=4096?[4096,1024]:[2048,512],form=shipMesh(one.ship,1),picture=sides(one.ship,...size);
-    one.close={mesh:gfx.mesh(form),form,picture};own={one,picture};
+    const one=fleet[index],size=gfx.limit>=4096?[4096,1024]:[2048,512],form=shipMesh(one.ship,1,{loose:true}),picture=sides(one.ship,...size);
+    // Its sails are cloth: they have stood in the wind for a while before they are first seen.
+    const cloths=form.rig.map(r=>{const sim=createCloth(r,one.phase);sim.settle(3);return {sim,mesh:gfx.mesh(sim,true)}});
+    one.close={mesh:gfx.mesh(form),form,picture,cloths};own={one,picture};
   }
   const rest=()=>({...(narrow?VIEW.narrow:VIEW.wide),fog:HAZE});
-  const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow),fog:HAZE*1.9};
+  const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow,(fleet[chosen].close?.form??fleet[chosen].form).crown),fog:HAZE*1.9};
   // Where a ship is at a time: riding the air at its station, or still climbing from its berth.
   function standing(one,t){
-    const p=one.place,L=one.L,w=Math.PI*2/one.period;
-    const swing=(.3+.025*L)*(Math.sin(t*w+one.phase)+.35*Math.sin(t*w/.47+one.phase*3));
-    let at=[p[0],p[1]+swing,p[2]],heading=p[3];
+    // The ride is computed (sails.js): the ship has mass and hangs below its lift, and the wind and the rising air move it.
+    const p=one.place,r=one.ride;
+    let at=[p[0],p[1]+r.heave,p[2]],heading=p[3]+r.yaw;
     if(one.berth&&!reduce.matches){
       const k=ease((t-one.berth.wait)/RISE);
       if(k<1){at=lerp3(one.berth.at,at,k);at[1]+=Math.sin(k*Math.PI)*6;heading=one.berth.heading+(heading-one.berth.heading)*ease(k*1.4)}
     }
-    const still=chosen===one.index?0:1;
-    return {at,model:pose(at,heading,(.03*Math.sin(t*w/1.1+one.phase)+one.bank)*still,.035*Math.cos(t*w+one.phase)*still)};
+    return {at,model:pose(at,heading,r.heel+one.bank,r.trim)};
   }
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!box.height||!gfx||lost||!now)return;
@@ -152,6 +161,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     // Beside a chosen ship its neighbours stand off, so that the side can be read.
     const mine=chosen===null?null:fleet[chosen].place,off=one=>mine&&one.index!==chosen&&Math.hypot(one.place[0]-mine[0],one.place[1]-mine[1],one.place[2]-mine[2])<fleet[chosen].L*4;
+    const dt=clock-clothClock;clothClock=clock;if(dt>0)for(const one of fleet)one.ride.advance(dt);
     const items=fleet.filter(one=>!(one.hidden=!!off(one))).map(one=>{
       const {at,model}=standing(one,clock),form=one.close?.form??one.form,d=Math.hypot(at[0]-now.look[0],at[1]-now.look[1],at[2]-now.look[2]);
       one.at=at;
@@ -160,6 +170,10 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
         props:d<140?form.props.map(prop=>{const a=clock*19+prop.phase,c=Math.cos(a),s=Math.sin(a),k=prop.size;
           return multiply(model,[k,0,0,0,0,c*k,s*k,0,0,-s*k,c*k,0,prop.at[0],prop.at[1],prop.at[2],1])}):[]};
     });
+    // The cloth of the chosen ship moves with the time that has passed, and is drawn in the ship's place.
+    const mine2=chosen===null?null:fleet[chosen];
+    if(mine2?.close&&!mine2.hidden){const base=items.find(item=>item.mesh===mine2.close.mesh);
+      for(const c of mine2.close.cloths){if(dt>0&&c.sim.advance(dt))c.mesh.update(c.sim.vertices);if(base)items.push({...base,mesh:c.mesh,props:[]})}}
     vp=gfx.draw({...now,drift:clock*1.6},items);frame++;
     canvas.dataset.frame=String(frame);canvas.dataset.cam=now.eye.map(v=>v.toFixed(1)).join(',');
     if(frame%24===1)place();

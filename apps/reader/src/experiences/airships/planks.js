@@ -1,7 +1,7 @@
 // 船: the picture of one side of a hull. Every line of the page is one plank; a line written or
 // changed on a later day is a pale plank laid proud over the old ones, paler the more recent.
 // A plank is a face with a lighter upper edge and a darker lap below: no outline is drawn.
-import {planking,shipShape,rng,hash,PAINTS} from './model.js?v=airships1';
+import {planking,shipShape,shipLetters,LETTERS,rng,hash,PAINTS} from './model.js?v=airships2';
 
 const IVORY=[241,238,229],SAGE=[185,200,174],FOREST=[25,40,34],ALINE=[132,152,137],STAIN=[26,38,31];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -38,10 +38,15 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
       g.fillStyle=ship.lit?'#f6f1e2':css(FOREST);g.beginPath();g.arc(cx,cy,rad,0,7);g.fill();
       g.fillStyle='rgba(185,200,174,.3)';g.beginPath();g.arc(cx,cy-rad*.3,rad*.6,3.3,6.1);g.fill();
     }else if(words&&p.text){
-      let size=Math.min(rh*.52,h/16);g.font=size+'px '+serif;
-      const wide=g.measureText(p.text).width,room=pw-10*e;
-      if(wide>room){size*=room/wide;g.font=size+'px '+serif}
-      if(size>4){g.textBaseline='middle';g.fillStyle='rgba(25,40,34,.72)';g.fillText(p.text,x0+5*e,y0+rh*.54)}
+      // One size for every plank of the ship; a line that is longer than its plank runs out under the next.
+      const size=Math.min(rh*.5,h/17),room=pw-10*e;
+      if(size>4&&room>size*2){
+        g.save();g.beginPath();g.rect(x0+3*e,y0,room+4*e,rh);g.clip();
+        g.font='500 '+size+'px '+serif;if('letterSpacing' in g)g.letterSpacing=(size*.08).toFixed(2)+'px';
+        g.textBaseline='middle';g.fillStyle='rgba(25,40,34,.78)';g.fillText(p.text,x0+6*e,y0+rh*.54);
+        if(g.measureText(p.text).width>room){const fade=g.createLinearGradient(x1-size*2.4,0,x1-4*e,0);fade.addColorStop(0,css(col,0));fade.addColorStop(1,css(col,1));g.fillStyle=fade;g.fillRect(x1-size*2.4,y0+e,size*2.4,rh-2*e)}
+        g.restore();
+      }
     }
     drawn.push({x0,x1,y0,days:p.days});
   };
@@ -55,10 +60,10 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
   // The sheer strake carries the name of the page.
   g.fillStyle=css(mix(base,FOREST,.35));g.fillRect(x,y,w,band);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+band-2*e,w,3*e);
   if(w>=1024){
-    g.font='600 '+band*.6+'px '+serif;let name=ship.title;
-    while(g.measureText(name).width>w*.36&&name.length>3)name=name.slice(0,-1);
+    g.font='400 '+band*.6+'px '+serif;if('letterSpacing' in g)g.letterSpacing=(band*.4).toFixed(2)+'px';let name=ship.title;
+    while(g.measureText(name).width>w*.46&&name.length>3)name=name.slice(0,-1);
     if(name!==ship.title)name+='…';
-    const wide=g.measureText(name).width;g.textBaseline='middle';g.fillStyle=css(IVORY,.85);g.fillText(name,side?x+w*.86-wide:x+w*.14,y+band*.5);
+    const wide=g.measureText(name).width;g.textBaseline='middle';g.fillStyle=css(SAGE,.82);g.fillText(name,side?x+w*.86-wide:x+w*.14,y+band*.5);if('letterSpacing' in g)g.letterSpacing='0px';
   }
   // Rain marks run down from a plank by the days since it was laid; the oldest hull is the most marked.
   for(const p of drawn){
@@ -72,6 +77,24 @@ export function paintSide(g,ship,side,x,y,w,h,{words=false,serif='serif'}={}){
     const sx=x+r()*w,sy=y+r()*h,rad=h*(.08+.3*r()),blot=g.createRadialGradient(sx,sy,0,sx,sy,rad);
     blot.addColorStop(0,r()<.6?css(STAIN,.09*(.4+old)):'rgba(255,255,255,.05)');blot.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=blot;g.fillRect(sx-rad,sy-rad,2*rad,2*rad);
   }
+  g.restore();
+}
+const TURNED=new Set([...'ー—―–-‐〜～…‥（）()「」『』［］[]【】〈〉《》：:；;＝=→←']);
+// The letters of the sails, in dye on nothing. A colour here is what the dye leaves of the cloth's own
+// colour (white leaves all of it), so the letters darken with the cloth under them. Nothing is labelled: a line written on a later day is
+// in the cloth the way a pattern is, a few letters of it far larger than the sail can hold, in a
+// tone a little under the cloth's own, cut off where the cloth ends.
+export function paintLetters(g,ship,x,y,w,h,{serif='serif'}={}){
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.clearRect(x,y,w,h);
+  shipLetters(ship).lines.forEach((line,i)=>{
+    const [a,b]=LETTERS.sail(i),cw=w*(b-a),x0=x+w*a,r=rng(hash(ship.id)+31*i);
+    g.save();g.beginPath();g.rect(x0,y,cw,h);g.clip();g.textAlign='center';g.textBaseline='middle';
+    const put=(ch,cx,cy,size)=>{if(TURNED.has(ch)||/[!-~]/.test(ch)){g.save();g.translate(cx,cy);g.rotate(Math.PI/2);g.fillText(ch,0,size*.04);g.restore()}else g.fillText(ch,cx,cy)};
+    const size=cw*1.34,pitch=cw*1.02,top=y-pitch*(.1+.25*r()),cx=x0+cw*(.5+.1*(r()-.5));
+    g.font='400 '+size+'px '+serif;g.fillStyle=css([206,216,204],1);
+    line.filter(ch=>/[\p{L}\p{N}]/u.test(ch)).slice(0,3).forEach((ch,k)=>put(ch,cx,top+pitch*(k+.5),size));
+    g.restore();
+  });
   g.restore();
 }
 // Five soft cloud pictures side by side, white with their own alpha.
