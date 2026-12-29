@@ -371,3 +371,14 @@ ship as it paints and marks the chosen one, and takes a click on a button itself
 stage does. The head line also carries what the scene has to say when it cannot draw. The sheet
 is this screen's own and keeps its light tone; it is no longer made again at every new size, so
 the focus stays on its close button through a resize.
+
+## Seventh screen with React outside: weight
+
+`experiences/weight/scene.js` is the picture (WebGL2), the viewer's moves (pressing, dragging, the
+wheel, the keys) and its state. `experiences/weight/index.js` draws the head line, the icon, one
+button for each listed page, the three places to stand, the sheet and the legend. The scene still
+lays each page's button on its house, marks the place to stand and paints its small picture, and
+moves the title under the pointer: these follow a hand that is still moving. The sheet comes to
+React as a value (what it says, the way along the rope, where it lies) and is this screen's own.
+The city is built before React draws, because the list of pages comes from it. When the picture
+cannot be drawn, the scene says so and React shows the one sentence in the stage.
