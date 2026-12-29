@@ -37,8 +37,8 @@ test('the workflows give every part a runner',()=>{
 
 test('publishing waits for every part, or for a receipt of the same inputs',()=>{
   const flow=read('.github/workflows/observe.yml'),deploy=flow.slice(flow.indexOf('\n  deploy:'));
-  assert.match(deploy,/needs: \[build, verify\]/);
-  assert.match(deploy,/needs\.build\.result == 'success' && \(needs\.verify\.result == 'success' \|\| \(needs\.verify\.result == 'skipped' && needs\.build\.outputs\.reuse == 'true'\)\)/);
+  assert.match(deploy,/needs: \[build, models, verify\]/);
+  assert.ok(deploy.includes("needs.build.result == 'success' && ((needs.models.result == 'success' && needs.verify.result == 'success') || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true'))"));
 });
 
 test('an unknown part is an error, and no part means all of them',()=>{

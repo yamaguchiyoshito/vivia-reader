@@ -56,6 +56,8 @@ try{
     finally{await page.close()}
   }
   console.log('READER_DIRECT_ROUTES '+JSON.stringify({passed:EXPERIENCES.length,unrelatedEntrypoints:0}));
+  }// part:routes
+  if(only('walk')){// part:walk
   for(const width of [390,1440]){
     const {page,errors,requests}=await createPage(width);
     try{
@@ -90,7 +92,7 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
-  }// part:routes
+  }// part:walk
   if(only('shell')){// part:shell
   // Diurnal switch contract, including retained Reader instance and history.
   for(const width of [390,1440]){
@@ -778,6 +780,8 @@ try{
       console.log('READER_SPRAWL '+JSON.stringify({width,words:count,near,entered,legend:true,paintMs:ms}));
     }finally{await page.close()}
   }
+  }// part:otherworld
+  if(only('depths')){// part:depths
   // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
   for(const width of [1440,390]){
     const {page,errors}=await createPage(width);
@@ -946,7 +950,7 @@ try{
       console.log('READER_BRANCHES '+JSON.stringify({width,words:total,pages,few,ink:{grove:groveInk,crowded,open}}));
     }finally{await page.close()}
   }
-  }// part:otherworld
+  }// part:depths
   if(only('maps')){// part:maps
   // 街 shows one cluster of linked pages at a time as a city of cut paper; the shape of the links is the shape of the city.
   for(const width of [1440,390]){

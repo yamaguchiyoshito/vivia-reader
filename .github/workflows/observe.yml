@@ -86,12 +86,6 @@ jobs:
           EXACT_HIT: ${{ steps.receipt.outcome == 'success' && steps.receipt.outputs.cache-hit == 'true' }}
           ALLOW_REUSE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_run') }}
         run: node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" "$EXACT_HIT" "$ALLOW_REUSE"
-      - name: Validate models and JavaScript syntax
-        if: steps.verification.outputs.reuse != 'true'
-        run: |
-          node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs tools/build/derived-cache.test.mjs
-          node tools/build/check-public-sources.mjs
-          node tools/build/sync-experience-markup.mjs
       - name: Save public fragment output
         if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.fragments-cache.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -124,8 +118,26 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+  # Model and syntax tests, beside the browser checks instead of ahead of them.
+  models:
+    needs: build
+    if: needs.build.outputs.reuse != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate models and JavaScript syntax
+        run: |
+          node --test tests/*.test.mjs tools/build/validation-receipt.test.mjs tools/build/derived-cache.test.mjs
+          node tools/build/check-public-sources.mjs
+          node tools/build/sync-experience-markup.mjs
   # The browser checks, cut into parts that run at the same time on separate runners.
-  # In one job they took 12 to 18 minutes; the parts are listed in scripts/smoke-parts.mjs.
+  # In one job on one runner they took 12 to 18 minutes; the parts are listed in scripts/smoke-parts.mjs.
   verify:
     needs: build
     if: needs.build.outputs.reuse != 'true'
@@ -134,7 +146,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        part: [scenes, routes, shell, otherworld, maps, water, runtime]
+        part: [scenes, routes, walk, shell, otherworld, depths, maps, water, runtime]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -152,11 +164,13 @@ jobs:
           SITE: ${{ runner.temp }}/staged/_site
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
-          npx playwright install --with-deps chromium
+          # The checks run headless, and the runner image already has the system libraries; fetch them only if the browser will not start.
+          npx playwright install --only-shell chromium
+          node -e "import('playwright').then(async p=>{const b=await p.chromium.launch();await b.close()})" || npx playwright install --with-deps --only-shell chromium
           node scripts/smoke-parts.mjs "$PART" "$SITE"
   # Remember that these exact inputs passed, so the hourly run can skip the checks. Never blocks publishing.
   receipt:
-    needs: [build, verify]
+    needs: [build, models, verify]
     if: github.ref == 'refs/heads/main' && needs.build.outputs.receipt_hit != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -180,9 +194,9 @@ jobs:
           path: ${{ runner.temp }}/vivia-validation/receipt.json
           key: vivia-main-validation-v1-${{ needs.build.outputs.key }}
   deploy:
-    needs: [build, verify]
-    # Publish only what passed: every part green, or the same inputs already verified (verify skipped).
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}
+    needs: [build, models, verify]
+    # Publish only what passed: every check green, or the same inputs already verified (checks skipped).
+    if: ${{ !cancelled() && needs.build.result == 'success' && ((needs.models.result == 'success' && needs.verify.result == 'success') || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

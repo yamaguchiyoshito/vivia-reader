@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  stage:
+  models:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -19,6 +19,14 @@ jobs:
           node --test tests/*.test.mjs
           node tools/build/check-public-sources.mjs
           node tools/build/sync-experience-markup.mjs
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Stage public Reader only
         run: node tools/build/stage-site.mjs _site
       - name: Save candidate static preview (no Pages deployment)
@@ -35,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [scenes, routes, shell, otherworld, maps, water, runtime]
+        part: [scenes, routes, walk, shell, otherworld, depths, maps, water, runtime]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,7 +58,9 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
-          npx playwright install --with-deps chromium
+          # The checks run headless, and the runner image already has the system libraries; fetch them only if the browser will not start.
+          npx playwright install --only-shell chromium
+          node -e "import('playwright').then(async p=>{const b=await p.chromium.launch();await b.close()})" || npx playwright install --with-deps --only-shell chromium
           node scripts/smoke-parts.mjs "$PART" _site
       - name: Save desktop and mobile review evidence
         if: always()
