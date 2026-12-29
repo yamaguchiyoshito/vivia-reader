@@ -261,6 +261,12 @@ The full run is `Diurnal environment preview` (every part, every width, the whol
 
 Measured on the branch (same workflow, GitHub-hosted runners): one runner 11 min 52 s (run 52435288641); seven parts 3 min 23 s (run 52460606415); nine parts with model tests beside them 3 min 22 s (run 52462156436; the longest part varied from 2 min 8 s to 3 min 6 s between the two runs). The quick run of all nine parts took 2 min 20 s (run 52463360968; the longest part, `water`, 1 min 51 s, the others about 1 min), and the selection step read the published commit there. The two longest parts of the quick run were then cut again (`cities` from `maps`, `lifecycle` from `water`), eleven parts in all.
 
+## A late run does not publish over a newer one (2026-12-29, implemented)
+
+On 2026-12-29 the run for commit ccd1a14 published at 12:27 UTC, and a re-run of an earlier push (ff2879b) published at 12:28 over it: three merged changes left the site for ten minutes, until a manual run put them back (run 52520957968). The `vivia-pages` concurrency group keeps runs from overlapping but does not keep an older commit from publishing later.
+
+`tools/build/publish-guard.mjs` runs in the publish job just before the deployment. It reads the commit on Pages (the latest successful `github-pages` deployment, as `select-checks.mjs` does) and skips the deployment when that commit already contains the one this run built and is not the same commit. The run still ends green, with a notice that names the newer commit. When either commit cannot be read or compared, it publishes as before. A newer build whose checks failed never reached Pages, so an older good build is still published in that case. The deployment record names the commit that started a run; an hourly or manual run adds its observation commit after that, so the site can be slightly ahead of the record. The guard then errs toward publishing, never toward skipping a newer build. Not covered: two deployments started within the same seconds, which the concurrency group already prevents. `tests/publish-guard.test.mjs` holds the decision and the order of the two steps.
+
 ## Built modules (2026-12-29, implementation candidate)
 
 Staging no longer copies each reviewed JavaScript source to a flat public name and rewrites its imports by table. `tools/build/bundle-reader.mjs` builds them with Vite (a build-time tool only; `package.json` pins it and the Reader still ships no runtime dependency). Nothing under `apps/` or `packages/` changes for this.
