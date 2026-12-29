@@ -162,7 +162,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     const items=fleet.filter(one=>!(one.hidden=!!off(one))).map(one=>{
       const {at,model}=standing(one,clock),form=one.close?.form??one.form,d=Math.hypot(at[0]-now.look[0],at[1]-now.look[1],at[2]-now.look[2]);
       one.at=at;
-      return {mesh:one.close?.mesh??one.far,model,picture:one.close?.picture??one.picture,...(one.close?BOTH:{a:one.a,b:one.b}),seed:one.seed,near:d<70,
+      return {mesh:one.close?.mesh??one.far,model,picture:one.close?.picture??one.picture,...(one.close?BOTH:{a:one.a,b:one.b}),seed:one.seed,sway:[clock*(1.12-Math.min(.4,one.L*.012)),one.phase,one.L*.02],near:d<70,
         lamp:form.lamp?[0,1,2].map(r=>model[r]*form.lamp[0]+model[4+r]*form.lamp[1]+model[8+r]*form.lamp[2]+model[12+r]).concat(7):null,
         props:d<140?form.props.map(prop=>{const a=clock*19+prop.phase,c=Math.cos(a),s=Math.sin(a),k=prop.size;
           return multiply(model,[k,0,0,0,0,c*k,s*k,0,0,-s*k,c*k,0,prop.at[0],prop.at[1],prop.at[2],1])}):[]};

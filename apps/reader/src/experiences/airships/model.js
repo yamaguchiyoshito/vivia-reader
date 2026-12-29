@@ -265,7 +265,7 @@ export function shipMesh(ship,detail=1){
   // A long keel carries a fin under it; the yard that builds them so does not cut a step.
   if(S.form.bottom===1)m.sheet(hi?10:4,1,(q,t)=>{const u=.24+.5*q,h=section(S,u);return [along(S,u,0),h.keel-t*D*.2*Math.sin(Math.PI*clamp(q,.04,.96)),0]},{col:mix(paint,INK.forest,.55)});
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
-  const cloth={col:INK.cloth,surface:2,glow:.42},lettered=(kind,i,wide,tall)=>({col:[LETTERS.sail(i)[0],wide,tall],surface:kind,glow:.42}),word=hi?shipLetters(ship):{lines:[]},dyed=word.lines.length;
+  const cloth={col:INK.cloth,surface:2,glow:.42},lettered=(kind,i,wide,tall)=>({col:[i<0?-1:LETTERS.sail(i)[0],wide,tall],surface:kind,glow:.42}),word=hi?shipLetters(ship):{lines:[]},dyed=word.lines.length;
   // The wing: cloth over ribs, longer where the lines of the page are longer.
   const air=S.kind==='airship',wy=D*.42+1.25+L*.03+(air?1.5:0),uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
@@ -481,7 +481,7 @@ export function shipMesh(ship,detail=1){
         const W=Math.max(1.6,B*1.5)*ww,a=y0+hs*ya,b=y0+hs*yb;
         // A line written on a later day is dyed into the lower sail, large and pale; a square sail shows it ahead and astern.
         const wd=Math.min(W*.92,(b-a)*.9/LETTERS.tall);
-        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],i<dyed&&ya===0?lettered(8,i,W/wd,(b-a)/(wd*LETTERS.tall)):cloth);
+        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],lettered(8,i<dyed&&ya===0?i:-1,W/wd,(b-a)/(wd*LETTERS.tall)));
         m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
       }
     }else{
@@ -490,14 +490,10 @@ export function shipMesh(ship,detail=1){
       const at2=(q,t)=>{const a=lerp([...C[0],0],[...C[1],0],q),b=lerp([...C[2],0],[...C[3],0],q),p=lerp(a,b,t);return [p[0],p[1],.07+w*.14*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.1,.9))]};
       // A line written on a later day is dyed into the sail, large and pale, and runs off its edges.
       const span=Math.hypot(C[2][0]-C[0][0],C[2][1]-C[0][1]),wd=Math.min(w*.94,span*.9/LETTERS.tall);
-      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],i<dyed?lettered(fan?7:6,i,w*1.1/wd,span/(wd*LETTERS.tall)):cloth);
+      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],lettered(fan?7:6,i<dyed?i:-1,w*1.1/wd,span/(wd*LETTERS.tall)));
       m.rod(at2(0,1),at2(1,1),.05);m.rod(at2(0,0),at2(1,0),.045);
-      if(fan&&hi)for(let k=1;k<6;k++)m.rod(at2(0,k/6),at2(1,k/6),.028);
       if(hi){
-        // A patch or two sewn on, and the sheet that holds the sail down to the deck.
-        const e=rng(hash(ship.id)+17+i);
-        for(let k=0;k<1+Math.round(old*2);k++){const q0=.15+.55*e(),t0=.12+.6*e(),tone=mix(INK.cloth,e()<.5?INK.sage:INK.aline,.25+.25*e());
-          m.sheet(1,1,(q,t)=>{const p=at2(q0+.16*q,t0+.12*t);return [p[0],p[1],p[2]+.025]},{col:tone,glow:.3})}
+        // The sheet that holds the sail down to the deck (the patches are in the cloth itself).
         m.rod(at2(1,0),at(clamp(u-wf*.75,.03,.97),.5,.05),.012,INK.rope,3);
       }
     }
