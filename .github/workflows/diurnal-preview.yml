@@ -58,9 +58,9 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
-          # The checks run headless, and the runner image already has the system libraries; fetch them only if the browser will not start.
-          npx playwright install --only-shell chromium
-          node -e "import('playwright').then(async p=>{const b=await p.chromium.launch();await b.close()})" || npx playwright install --with-deps --only-shell chromium
+          # The checks run headless, so only the headless shell is fetched. --with-deps stays: it brings the
+          # Japanese fonts, and without them the canvases hold no writing (the 痕 check fails).
+          npx playwright install --with-deps --only-shell chromium
           node scripts/smoke-parts.mjs "$PART" _site
       - name: Save desktop and mobile review evidence
         if: always()
