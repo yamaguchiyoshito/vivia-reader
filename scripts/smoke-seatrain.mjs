@@ -53,8 +53,9 @@ try{
    for(let turn=0;turn<40&&found.last<2;turn++){await acts.getByRole('button',{name:'ほかの駅から乗る'}).click();found=await ride()}}
   // With motion: the train runs when one boards, and the hand on the clock takes it along.
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await acts.getByRole('button',{name:'乗る',exact:true}).click();
-  now=await shown();assert.equal(now.seatrainPhase,'running');assert.equal(now.seatrainAt,'0');
+  // Before boarding the train itself is a way in: a press on it sets off, and does not change the view.
+  assert.equal(await train.getAttribute('aria-label'),'乗る');await train.click();
+  now=await shown();assert.equal(now.seatrainPhase,'running');assert.equal(now.seatrainAt,'0');assert.equal(now.seatrainView,'outside');assert.equal(await train.getAttribute('aria-label'),'車内からの眺めに替える');
   await advance(12);assert.equal((await shown()).seatrainAt,'0');
   assert.equal(await ui.locator('.sea-card .t').textContent(),found.stations[0],'the station ahead is not named before it is reached');
   // Stopping is the reader's.
