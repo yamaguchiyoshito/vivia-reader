@@ -191,6 +191,7 @@ jobs:
           node scripts/smoke-zenji.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-maze.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-seatrain.mjs "$RUNNER_TEMP/after-site"
+          node scripts/smoke-phase.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-ripple.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-world.mjs "$RUNNER_TEMP/after-site"
           node scripts/smoke-reader-routes.mjs "$RUNNER_TEMP/after-site"

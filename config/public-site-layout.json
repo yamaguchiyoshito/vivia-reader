@@ -154,6 +154,9 @@
     "apps/reader/src/experiences/seatrain/outside.js": "seatrain-outside.js",
     "apps/reader/src/experiences/seatrain/window.js": "seatrain-window.js",
     "apps/reader/src/experiences/seatrain/style.js": "seatrain-style.js",
+    "apps/reader/src/experiences/phase/index.js": "phase.js",
+    "apps/reader/src/experiences/phase/model.js": "phase-model.js",
+    "apps/reader/src/experiences/phase/scene.js": "phase-scene.js",
     "apps/reader/src/data/record-book.js": "record-book.js"
   },
   "trees": [
@@ -460,6 +463,22 @@
       {
         "sourceSpecifier": "./model.js?v=offing11",
         "publishedSpecifier": "./offing-model.js?v=offing11"
+      }
+    ],
+    "apps/reader/src/experiences/phase/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      }
+    ],
+    "apps/reader/src/experiences/phase/scene.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
     "apps/reader/src/experiences/town/index.js": [
