@@ -26,7 +26,7 @@ async function createPage(width=1440){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   await page.addInitScript(()=>{let seed=246813579;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}});
-  const requests=[];page.on('request',req=>{const u=new URL(req.url());if(u.origin===base)requests.push(u.pathname)});
+  const requests=[];page.on('request',req=>{const u=new URL(req.url());if(u.origin===base)requests.push(u.pathname.replace(/^\/m\/[^/]+\//,'/'))});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('mount failed'))errors.push(m.text())});
   return {page,errors,requests};
 }

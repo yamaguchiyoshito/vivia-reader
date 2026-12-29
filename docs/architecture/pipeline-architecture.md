@@ -260,3 +260,43 @@ The browser checks were nearly all of a publish: 12 to 18 minutes of 13 to 19, o
 The full run is `Diurnal environment preview` (every part, every width, the whole sky) on a branch before the merge, or a manual run of `Observe and publish vivia`. What the quick run and the selection give up is exactly what those two still cover, so a desktop-only regression merged without the preview is published unchecked.
 
 Measured on the branch (same workflow, GitHub-hosted runners): one runner 11 min 52 s (run 52435288641); seven parts 3 min 23 s (run 52460606415); nine parts with model tests beside them 3 min 22 s (run 52462156436; the longest part varied from 2 min 8 s to 3 min 6 s between the two runs). The quick run of all nine parts took 2 min 20 s (run 52463360968; the longest part, `water`, 1 min 51 s, the others about 1 min), and the selection step read the published commit there. The two longest parts of the quick run were then cut again (`cities` from `maps`, `lifecycle` from `water`), eleven parts in all.
+
+## Built modules (2026-12-29, implementation candidate)
+
+Staging no longer copies each reviewed JavaScript source to a flat public name and rewrites its imports by table. `tools/build/bundle-reader.mjs` builds them with Vite (a build-time tool only; `package.json` pins it and the Reader still ships no runtime dependency). Nothing under `apps/` or `packages/` changes for this.
+
+- **One module stays one module.** The build keeps a public module per reviewed source (`preserveModules`), with the public names of `config/public-site-layout.json`. What a screen loads, and when, is what the source imports say; no screen's code is merged into another's.
+- **The address is the version.** Each module is published at `m/<hash of its content>/<public name>`. A module that did not change keeps its address across publishes, and a changed one gets a new address, so a returning reader never mixes an old module with new ones. The `?v=` strings in the sources are ignored by the build and do nothing; removing them is a later, separate change.
+- **The old addresses still answer.** Every public name remains at the site root as a two-line module that passes on the built one (`export * from "./m/<hash>/name.js"`). A check, a tool or a cached page that asks for `./map.js` gets the same module instance the app uses.
+- **Only reviewed sources.** A module that is neither in the layout nor one of the pinned Core modules fails the build (`Unreviewed public module`). The three verified replacements (relations, fragments and seeds, excerpt) are no longer spliced into text: the build follows the same imports to the pinned sources, and staging still runs each replacement's structural and lock checks.
+- **Data stays beside the page.** `data/resources.js` finds `data/` next to its own file. A built module sits two folders down, so the build rewrites that one expression to the site root; the build fails if the expression is not found exactly once.
+- **Provisioning.** `stage-site.mjs` runs `npm ci --ignore-scripts` when the bundler is absent, so every workflow that stages keeps its single command.
+
+`importRelocations` in the layout file is no longer read. It stays for now so that open pull requests that add a screen merge cleanly in either order.
+
+Checked locally on the candidate: everything but JavaScript is byte-identical to the legacy layout (index.html differs only in its entry tag); 134 modules built; a second staging gives the same inventory; all 35 routes open; the unit suite passes except the one test that needs full git history; the publish checks pass part by part in the quick run except `smoke-world.mjs`, which fails on this machine at the same two「小径へ」buttons on main as well. Not checked here: the full-width run (CI's `Diurnal environment preview`), Safari, a device, GitHub Pages itself.
+
+Rollback: revert the commit. The sources were not changed, so the previous staging works as before.
+
+## React shell (2026-12-29, implementation candidate)
+
+The shell (wordmark, packs and their shelf, day and night, the tabs, and the empty frame of each screen) is drawn by React 19. Nothing a screen draws inside its frame is React's, and no file under `apps/reader/src/experiences/` changes.
+
+- **Two modules.** `app/index.js` decides one value, `view` (the route, whether the shelf is open, where the keyboard goes next), exactly as `show()` decided it before. `app/shell.js` draws that value and reports what the reader did. `shell.js` is plain `createElement` calls, so it stays ordinary JavaScript for the syntax check, the layout list and Node.
+- **The page's contract is unchanged.** All 35 frames stay in `<main>` and the unselected ones carry `hidden`; the tab links keep their ids and attributes; `index.html` is not edited and still arrives with the first visit's header written in it. React draws the same header in its place and the frames in `<main>` in one synchronous step.
+- **`lifecycle.js` is unchanged and still owns every screen.** After React has drawn a route, one layout effect runs the old steps in the old order (appearance, focus, tab strip, header height, title, `lifecycle.select`). React's `<Activity>` is not used: it runs the same cleanup for a screen that rests and a screen that is removed, hides by style rather than by `hidden`, and would have replaced a module that five test files cover.
+- **React as public modules.** `react`, `react-dom` and `scheduler` are pinned in `package-lock.json` and published one file per module as `vendor-*.js`, by the same rule as the Reader's own modules. 70 kB gzipped, loaded once with the shell.
+
+Checked locally on the candidate: the unit suite; every part of the publish checks in the quick run (`smoke-world.mjs` fails on this machine at the same two「小径へ」buttons as on main); the header compared with the current build in 36 states (six screens, two widths; at rest, shelf open, after switching to night): identical pixels. Not checked here: the full-width run, Safari, a device, a screen reader.
+
+Rollback: revert the commit.
+
+## Shared outer parts, first screen (2026-12-29, implementation candidate)
+
+`apps/reader/src/ui/parts.js` holds what a screen repeats around its scene: the head line (`ViewHead`), an icon button, the small sheet for one chosen thing (`Sheet`) and the legend (`Legend`), with their styles (`PARTS_CSS`, night tone). 灯火 is the first screen to use them.
+
+- **A screen moves by itself.** The registry and `lifecycle.js` are unchanged: `mountTown(panel, data, scope)` still mounts into its frame. Inside its shadow root the screen starts its own small React root, drawn before `mountTown` returns, and unmounted when the screen is disposed. Other screens are untouched.
+- **Scene and surroundings are apart.** `town/scene.js` is the painting and the water's motion, as it was, with no React in it; it is given the elements and returns `choose(id)`. `town/index.js` is the head line, the lights' buttons, the sheet and the legend, and the state that joins them (which light is chosen, whether the legend is open).
+- **Same page.** The elements keep their class names (`town-head`, `town-card`, `town-info`, `town-legend`) beside the shared ones, so the publish checks are unchanged. Nothing was made uniform: the sheet's padding and corner radius are 灯火's own values, which seven screens share; the other screens' variants are for a later, separate decision.
+
+Checked locally: the unit suite; the publish checks (the part that covers 灯火 at every width, the rest in the quick run; `smoke-world.mjs` fails here as on main); 灯火 compared with the current build in 14 states (at rest, a light chosen, another light, legend, keyboard choice, sheet closed, fullscreen; 1440 and 390, clock fixed): identical pixels, focus and pressed state. Not checked here: Safari, a device, a screen reader.

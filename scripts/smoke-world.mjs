@@ -32,7 +32,8 @@ try{
    // A clean-browser smoke test alone cannot catch missing named exports from a stale module.
    await page.route('**/wandering-model.js*',route=>{
     const url=new URL(route.request().url());
-    if(!url.searchParams.has('v'))return route.fulfill({contentType:'text/javascript',body:'export function createWalk(){}; export function projectWalk(){};'});
+    // A built module lives in a folder named after its content, so its address is already a version.
+    if(!url.searchParams.has('v')&&!/\/m\/[^/]+\//.test(url.pathname))return route.fulfill({contentType:'text/javascript',body:'export function createWalk(){}; export function projectWalk(){};'});
     return route.continue();
    });
    await page.goto('http://127.0.0.1:'+server.address().port+'/#wandering');

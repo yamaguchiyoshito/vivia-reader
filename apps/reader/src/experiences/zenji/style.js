@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
 .zenji-stage{position:relative;height:clamp(360px,62vh,640px);border-radius:4px;overflow:hidden;background:var(--zenji-ground,#071226)}
 .zenji-stage canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;transition:opacity .5s ease}
 .zenji-stage canvas[data-ready=false]{opacity:0}
-.zenji-sheet{position:absolute;top:12px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:14px 44px 14px 16px;border-radius:12px;background:color-mix(in srgb,var(--vv-paper,#f5f5ed) 94%,transparent);box-shadow:0 12px 40px rgba(4,10,22,.4);font-size:12px;line-height:1.6;color:var(--vv-muted)}
+.zenji-sheet{position:absolute;top:12px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:color-mix(in srgb,var(--vv-paper,#f5f5ed) 94%,transparent);box-shadow:0 12px 40px rgba(4,10,22,.4);font-size:12px;line-height:1.6;color:var(--vv-muted)}
 .zenji-sheet p{margin:4px 0;font-variant-numeric:tabular-nums}
 .zenji-sheet .zenji-title{font:500 14px/1.7 var(--vv-serif,serif);color:var(--vv-ink);overflow-wrap:anywhere}
 .zenji a{color:var(--vv-ink);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}

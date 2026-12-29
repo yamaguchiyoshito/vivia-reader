@@ -1,0 +1,13 @@
+{
+  "name": "vivia-reader",
+  "private": true,
+  "type": "module",
+  "description": "The Reader's shell is drawn by React; Vite builds the public modules. Nothing else is installed.",
+  "devDependencies": {
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

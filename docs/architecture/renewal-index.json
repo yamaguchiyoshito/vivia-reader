@@ -71,7 +71,14 @@
         "config/vivia-cosense.lock.json",
         "tools/build/reader-cosense.mjs",
         "tools/build/compare-public-reader.mjs",
-        "tests/reader-cosense.test.mjs"
+        "tests/reader-cosense.test.mjs",
+        "tools/build/bundle-reader.mjs",
+        "tools/build/stage-site.mjs",
+        "package.json",
+        "package-lock.json",
+        "apps/reader/src/app/shell.js",
+        "apps/reader/src/app/index.js",
+        "apps/reader/src/ui/"
       ]
     },
     {
