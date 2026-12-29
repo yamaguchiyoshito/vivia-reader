@@ -325,3 +325,13 @@ scene goes on (`flushSync`), except the first one, which arrives while React is 
 Class names, `data-kind`, `data-stop`, `data-moving` and `data-painted` are as before, so the
 checks did not change. `ViewHead` takes `live` for a head line that is announced, and `Sheet`
 leaves out the line of numbers when there is none.
+
+## Third screen with React outside: section
+
+`experiences/section/scene.js` is the picture and its state (near or far, the first scene, what is
+chosen), told as one value; `experiences/section/index.js` draws the head line, the icons, the
+marks over shafts and boxes, the sheet and the legend. A mark is placed with the same words the
+scene always wrote (`style.cssText`), so its place is the same to the last digit. One thing is
+not as before: the marks are no longer made anew each time they are placed, so the keyboard focus
+on a box stays where it was when the sheet is closed with Escape, when the legend opens, when a
+picture arrives and when the size changes. Before, it fell back to the page. `Sheet` takes `style`.
