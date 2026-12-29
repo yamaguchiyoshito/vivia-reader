@@ -25,10 +25,10 @@
 // - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
 //   is cut off: gains glide, and leaving the tab fades before the context is closed.
 // A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
-export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
+export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],THICK=.32,PULSE=[.25,500,2400],FAR=[1.4,.25],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
 export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
-  let ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null;
+  let rooted=0,hiss=null,ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null,hall=null,drone=[];
   function build(){
     ctx=context??new Context();
     master=ctx.createGain();master.gain.value=on?.5:0;
@@ -44,7 +44,7 @@ export function createSound(view,{context=null}={}){
       for(let i=0;i<length;i++){const t=i/ctx.sampleRate;last+=(random()-last)*(.16*Math.exp(-t/1.2)+.02);data[i]=last*Math.exp(-t/.75)}
     }
     const echo=ctx.createConvolver(),wet=ctx.createGain(),late=ctx.createDelay(.1);echo.buffer=room;wet.gain.value=.45;late.delayTime.value=.02;
-    bus.connect(soft);bus.connect(late);late.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(level);level.connect(master);master.connect(ctx.destination);
+    hall=late;bus.connect(soft);bus.connect(late);late.connect(echo);echo.connect(wet);wet.connect(soft);soft.connect(level);level.connect(master);master.connect(ctx.destination);
     // The echo: left, then right, then left, each pass through a low-pass.
     if(ctx.createStereoPanner){
       const send=ctx.createGain(),dull=ctx.createBiquadFilter();send.gain.value=ECHO[2];dull.type='lowpass';dull.frequency.value=1800;
@@ -55,7 +55,7 @@ export function createSound(view,{context=null}={}){
     HELD.forEach(([pitch,part])=>{
       for(const side of [-1,1]){
         const tone=ctx.createOscillator(),gain=ctx.createGain(),place=ctx.createStereoPanner?.();
-        tone.frequency.value=pitch;tone.detune.value=side*CENTS;gain.gain.value=part*.3;
+        tone.frequency.value=pitch;tone.detune.value=side*CENTS;drone.push([tone,side]);gain.gain.value=part*.3;
         tone.connect(gain);if(place){place.pan.value=side*.35;gain.connect(place);place.connect(held)}else gain.connect(held);
         tone.start();
       }
@@ -70,17 +70,25 @@ export function createSound(view,{context=null}={}){
     wake(){if(!Context&&!context)return;if(!ctx)build();if(ctx.state==='suspended')ctx.resume?.()},
     set(value){on=value;if(master)master.gain.setTargetAtTime(on?.5:0,ctx.currentTime,.08)},
     // `at` is for a context that is rendered ahead of time; the live one sounds now.
-    strike(pitch,pan,level,at=null,back=false){
+    // `shape` is what else the page carries (see `shapeOf`): back, length, thick, far.
+    strike(pitch,pan,level,at=null,{back=false,length=1,thick=1,far=0}={}){
       if(!ctx||!on||(at==null&&ctx.state!=='running')||level<.03||voices>=VOICES)return false;
       const t=at??ctx.currentTime,place=ctx.createStereoPanner?.();
       const out=place??ctx.createGain();if(place)place.pan.value=Math.max(-1,Math.min(1,pan*2-1))*.8;out.connect(bus);if(strikes)out.connect(strikes);
+      // After a long silence more of the note goes to the echo and the room, and it is a little louder.
+      if(far>0){const more=ctx.createGain();more.gain.value=far*FAR[0];out.connect(more);more.connect(hall);if(strikes)more.connect(strikes);level*=1+far*FAR[1]}
       let last=null;
-      for(const [times,part,fall,side] of PARTIALS){
+      // Two or three tones, each a fourth above the last and softer, share the loudness of one.
+      const tones=[];for(let k=0;k<thick;k++)tones.push([2**(5*k/12),(k?THICK**k:1)/(thick>1?1.25:1)]);
+      for(const [step,share] of tones)for(const [times,part,rate,side] of PARTIALS){
+        const fall=rate*length,hz=pitch*step;
+        // The tones above the first are plain: no harmonics of their own.
+        if(step>1&&times>1)continue;
         // A harmonic is left off where it would only be hiss.
-        if(pitch*times>3000)continue;
-        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=pitch*times;tone.detune.setValueAtTime(side*SPREAD-GLIDE[0],t);tone.detune.setTargetAtTime(side*SPREAD,t,GLIDE[1]);
+        if(hz*times>3000)continue;
+        const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=hz*times;tone.detune.setValueAtTime(side*SPREAD-GLIDE[0],t);tone.detune.setTargetAtTime(side*SPREAD,t,GLIDE[1]);
         // Swelling: three steps toward the peak in RISE, with no corner at the start or the top.
-        const peak=level*part*STRIKE;
+        const peak=level*part*share*STRIKE;
         if(back){
           tone.detune.cancelScheduledValues(t);tone.detune.setValueAtTime(side*SPREAD,t);tone.detune.setTargetAtTime(side*SPREAD-GLIDE[0],t+BACK[0]-.1,.12);
           // Only the tone itself, quieter than a plain note, and let go slowly: ymgc found the
@@ -95,10 +103,26 @@ export function createSound(view,{context=null}={}){
       voices++;last.onended=()=>{voices--;out.disconnect()};
       return true;
     },
-    hold(level,at=null){if(ctx&&held)held.gain.setTargetAtTime(level,at??ctx.currentTime,.4)},
+    // The beat: a breath of noise, far under the notes. `weight` is its place in the bar and
+    // `bright` how much was written in the stretch it opens; it is duller when nothing was.
+    pulse(weight,bright,at=null){
+      if(!ctx||!on||(at==null&&ctx.state!=='running'))return false;
+      if(!hiss){const length=ctx.sampleRate;hiss=ctx.createBuffer(1,length,ctx.sampleRate);const data=hiss.getChannelData(0);let seed=11;for(let i=0;i<length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=seed/2147483648-1}}
+      const t=at??ctx.currentTime,source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
+      source.buffer=hiss;source.loop=true;band.type='bandpass';band.frequency.value=PULSE[1]*(PULSE[2]/PULSE[1])**bright;band.Q.value=.9;
+      gain.gain.setValueAtTime(0,t);gain.gain.setTargetAtTime(PULSE[0]*weight*(.6+.4*bright),t,.02);gain.gain.setTargetAtTime(0,t+.06,.09+.05*weight);
+      source.connect(band);band.connect(gain);gain.connect(bus);source.start(t,(t*7.3)%.9);source.stop(t+1.2);source.onended=()=>gain.disconnect();
+      return true;
+    },
+    // `root` is in semitones from A: the held tone glides there over a few seconds.
+    hold(level,at=null,root=0){
+      if(!ctx||!held)return;
+      const t=at??ctx.currentTime;held.gain.setTargetAtTime(level,t,.4);
+      if(root!==rooted){rooted=root;for(const [tone,side] of drone)tone.detune.setTargetAtTime(side*CENTS+root*100,t,1.5)}
+    },
     close(){
       if(!ctx)return;
-      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;voices=0;
+      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;hall=null;drone=[];rooted=0;hiss=null;voices=0;
       if(context)return;
       // Faded, then closed: a context closed while it sounds ends in a click.
       try{gain.gain.setTargetAtTime(0,old.currentTime,.015)}catch{}
