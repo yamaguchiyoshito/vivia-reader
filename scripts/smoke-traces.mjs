@@ -66,11 +66,24 @@ try{
   assert.deepEqual(seen,['green','water','teal','mono','layers']);
   assert.match(await toneButton.getAttribute('aria-label'),/^色味: 重ね/);
   // Playing starts again from the first write and can be halted; the band then takes over.
-  await ui.getByRole('button',{name:'再生'}).click();
+  await ui.getByRole('button',{name:'再生',exact:true}).click();
   await page.waitForFunction(n=>{const w=Number(document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes);return w>0&&w<n},expected);
   await ui.getByRole('button',{name:'止める'}).click();
   assert.equal(await ui.locator('[data-play]').getAttribute('aria-pressed'),'false');
   const halted=Number(await canvas.getAttribute('data-writes'));assert.ok(halted>0&&halted<expected);
+  await time.focus();await page.keyboard.press('End');await ready(expected);
+  // Repeat: an icon beside playing; on, the writing starts again from the first write after the end.
+  const repeat=ui.getByRole('button',{name:'くり返し再生'});assert.equal(await repeat.getAttribute('aria-pressed'),'false');
+  {const box=await repeat.boundingBox();assert.ok(box.width>=44&&box.height>=44)}
+  await repeat.click();assert.equal(await repeat.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vivia-reader:traces-repeat')),'1');
+  assert.equal(await ui.locator('[data-play]').getAttribute('aria-pressed'),'false','repeat does not start playing');
+  await page.evaluate(()=>{const t=document.querySelector('#traces > div').shadowRoot.querySelector('.traces-band input');t.value=String(Number(t.max)-200);t.dispatchEvent(new Event('input',{bubbles:true}))});
+  await ui.getByRole('button',{name:'再生',exact:true}).click();
+  await page.waitForFunction(n=>Number(document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes)===n,expected,{timeout:20000});
+  await page.waitForFunction(n=>{const w=Number(document.querySelector('#traces > div').shadowRoot.querySelector('.traces-stage canvas').dataset.writes);return w<n},expected,{timeout:20000});
+  assert.equal(await ui.locator('[data-play]').getAttribute('aria-pressed'),'true','it goes round');
+  await ui.getByRole('button',{name:'止める'}).click();await repeat.click();assert.equal(await repeat.getAttribute('aria-pressed'),'false');
   await time.focus();await page.keyboard.press('End');await ready(expected);
   // Settings, as in 雨景: the size of the writing and the speed of playing, each one of three.
   const gear=ui.getByRole('button',{name:'覆字の設定'});await gear.click();
