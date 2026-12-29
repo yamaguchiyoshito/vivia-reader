@@ -3,6 +3,7 @@
 // line of a later day. The model builds the fleet and the shapes; this module shows them, lets a
 // ship be chosen and stands the viewer beside it. Ships only ride the air: nothing is asked for.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
 import {createCloth,createRide} from './sails.js?v=airships2';
@@ -18,15 +19,10 @@ const GLIDE=1800,RISE=14,HAZE=.0021,SLOT=[512,128],COLS=8;
 const builtOn=seconds=>{const d=new Date((seconds+9*3600)*1000);return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日に組んだ船'};
 export const mendedSaying=ship=>'板 '+ship.plates.length+'枚のうち '+ship.later+'枚を、あとの日に張り替えた。'+(ship.mended.length>1?'最後は':'')+daysAgo(ship.last)+'。';
 
-const css=`
+const css=PARTS_CSS+`
 :host{display:block}
 .ships{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .ships *{box-sizing:border-box}
-.ships-head{display:flex;align-items:center;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
-.ships-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ships-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
-.ships-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
-.ships-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .ships-stage:focus{outline:none}
 .ships-stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#d5ded2;touch-action:pan-y;cursor:default}
 .ships.narrow .ships-stage{aspect-ratio:390/720}
@@ -34,7 +30,7 @@ const css=`
 /* Every ship is a button for a keyboard and a screen reader. The stage itself takes the pointer. */
 .ships-list{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .ships-list button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
-.ships-list button:focus-visible,.ships-card a:focus-visible,.ships-card button:focus-visible,.ships-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.ships-list button:focus-visible,.ships-card a:focus-visible,.ships-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .ships-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
 .ships.narrow .ships-card{left:12px;right:12px;bottom:12px;width:auto;max-height:60%}
 .ships.narrow .ships-card q+q{display:none}
@@ -47,10 +43,8 @@ const css=`
 .ships-card a{display:inline-block;min-height:24px;margin-top:4px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .ships-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .ships-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.ships-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.ships-legend dt{font-weight:600;white-space:nowrap}
-.ships-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.ships-list button:focus-visible,.ships-info:focus-visible{outline-color:Highlight}}
+.ships-legend{width:min(400px,calc(100% - 24px))}
+@media(forced-colors:active){.ships-list button:focus-visible{outline-color:Highlight}}
 `;
 
 // model: fleetModel(stored planks, shelf, links, now). With no ship the town and the sky are drawn alone.
@@ -60,8 +54,8 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const style=el('style','',css),wrap=el('section','ships'),head=el('header','ships-head'),total=el('p','',headline(model)),info=el('button','ships-info');
-  const stage=el('div','ships-stage'),canvas=el('canvas'),list=el('ul','ships-list'),card=el('div','ships-card'),legend=el('dl','ships-legend');
+  const style=el('style','',css),wrap=el('section','ships'),head=el('header','vv-head ships-head'),total=el('p','',headline(model)),info=el('button','vv-icon ships-info');
+  const stage=el('div','ships-stage'),canvas=el('canvas'),list=el('ul','ships-list'),card=el('div','ships-card'),legend=el('dl','vv-legend ships-legend');
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');

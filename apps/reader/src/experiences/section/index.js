@@ -2,6 +2,7 @@
 // and the boxes; this module draws them from one camera, near or far, with the same geometry.
 // Far, a box is only light and dark. Near, its back wall carries the page's first words or its picture.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture,nearPoint} from './model.js?v=section1';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -248,34 +249,22 @@ function drawSection(g,M,view,T,phase,pictures,serif){
 const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v4M15 19h4v-4M5 5l5.5 5.5M19 19l-5.5-5.5"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
-const css=`
+const css=PARTS_CSS+`
 :host{display:block}
 .section{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .section *{box-sizing:border-box}
 /* View head: the tab names the view; the view shows one quiet row, a sentence and an icon. */
-.section-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
-.section-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.section-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
-.section-info,.section-back{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
-.section-info{margin-right:-10px}
-.section-info svg,.section-back svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.section-back[hidden],.section-card[hidden],.section-legend[hidden]{display:none}
+.section-back{margin-right:0}
+.section-back[hidden]{display:none}
+.section-card{bottom:12px;max-width:min(340px,calc(100% - 24px))}
+.section-legend{width:min(380px,calc(100% - 24px))}
 .section-stage{position:relative;width:100%;aspect-ratio:1440/900;border-radius:6px;overflow:hidden;background:#16251e}
 .section.narrow .section-stage{aspect-ratio:3/4}
 .section-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .section-marks{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .section-marks button{position:absolute;min-width:44px;min-height:44px;padding:0;border:0;border-radius:6px;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-50%)}
-.section-marks button:focus-visible,.section-card a:focus-visible,.section-card button:focus-visible,.section-info:focus-visible,.section-back:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
-.section-card{position:absolute;z-index:2;bottom:12px;width:max-content;max-width:min(340px,calc(100% - 24px));padding:12px 44px 12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5}
-.section-card b{display:block;font:500 16px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
-.section-card span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#B9C8AE;font-variant-numeric:tabular-nums}
-.section-card a{display:inline-block;margin-top:6px;min-height:24px;font-size:12px;line-height:24px;color:#B9C8AE;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.section-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#B9C8AE;cursor:pointer}
-.section-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.section-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.section-legend dt{font-weight:600;white-space:nowrap}
-.section-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.section-marks button:focus-visible,.section-info:focus-visible,.section-back:focus-visible{outline-color:Highlight}}
+.section-marks button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+@media(forced-colors:active){.section-marks button:focus-visible{outline-color:Highlight}}
 `;
 
 // M: the model (sectionModel). now is in milliseconds.
@@ -284,8 +273,8 @@ export function mountSection(panel,M,{signal,lifecycle,now=Date.now()}={}){
   const host=doc.createElement('section');host.id='vivia-section';host.setAttribute('aria-label','断面');
   const root=host.attachShadow({mode:'open'});panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const wrap=el('section','section'),head=el('header','section-head'),say=el('p'),info=el('button','section-info'),back=el('button','section-back');
-  const stage=el('div','section-stage'),canvas=el('canvas'),marks=el('ul','section-marks'),card=el('div','section-card'),legend=el('dl','section-legend');
+  const wrap=el('section','section'),head=el('header','vv-head section-head'),say=el('p'),info=el('button','vv-icon section-info'),back=el('button','vv-icon section-back');
+  const stage=el('div','section-stage'),canvas=el('canvas'),marks=el('ul','section-marks'),card=el('div','vv-sheet section-card'),legend=el('dl','vv-legend section-legend');
   canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');legend.hidden=true;legend.setAttribute('aria-label','凡例');back.hidden=true;
   info.type=back.type='button';info.innerHTML=INFO;back.innerHTML=BACK;
   info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');back.setAttribute('aria-label','全体にもどる');

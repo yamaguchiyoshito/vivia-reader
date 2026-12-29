@@ -4,6 +4,7 @@
 // serve every distance. Walls are one painted sheet of windows used again and again; the haze
 // is a colour mixed into each face by its distance.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityLayout,widePose,midPose,nearPlan,introPoses,haze,rng,headline,saysWord,ageOf} from './model.js?v=sprawl1';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -220,16 +221,11 @@ const inside=(points,x,y)=>{
   return hit;
 };
 
-const css=`
+const css=PARTS_CSS+`
 :host{display:block}
 .sprawl{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .sprawl *{box-sizing:border-box}
 /* View head: the tab names the view; the view shows one quiet row, a sentence and an icon. */
-.sprawl-head{display:flex;align-items:center;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
-.sprawl-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sprawl-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
-.sprawl-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
-.sprawl-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .sprawl-stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#e2e7dd;touch-action:pan-y;cursor:default}
 .sprawl-stage:focus{outline:none}
 .sprawl.narrow .sprawl-stage{aspect-ratio:3/4}
@@ -238,7 +234,7 @@ const css=`
 .sprawl-words{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .sprawl-words button,.sprawl-window{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .sprawl-window[hidden]{display:none}
-.sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible,.sprawl-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .sprawl-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
 .sprawl.narrow .sprawl-card{left:8px;right:8px;bottom:8px;width:auto;max-height:46%;padding:8px 44px 8px 12px}
 .sprawl.narrow .sprawl-card small,.sprawl.narrow .sprawl-card p{margin-top:2px;font-size:11px;line-height:1.55}
@@ -248,10 +244,8 @@ const css=`
 .sprawl-card a{display:inline-block;min-height:24px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 .sprawl-card .sprawl-close{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .sprawl-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.sprawl-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.sprawl-legend dt{font-weight:600;white-space:nowrap}
-.sprawl-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.sprawl-words button:focus-visible,.sprawl-info:focus-visible{outline-color:Highlight}}
+.sprawl-legend{width:min(400px,calc(100% - 24px))}
+@media(forced-colors:active){.sprawl-words button:focus-visible{outline-color:Highlight}}
 `;
 const MOVE=2000,BACK=450,ENTER=1700,INTRO=6500;
 
@@ -262,8 +256,8 @@ export function mountSprawl(panel,model,{signal,lifecycle}={}){
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const style=el('style','',css),wrap=el('section','sprawl'),head=el('header','sprawl-head'),total=el('p','',headline(model)),info=el('button','sprawl-info');
-  const stage=el('div','sprawl-stage'),canvas=el('canvas'),list=el('ul','sprawl-words'),through=el('button','sprawl-window'),card=el('div','sprawl-card'),legend=el('dl','sprawl-legend');
+  const style=el('style','',css),wrap=el('section','sprawl'),head=el('header','vv-head sprawl-head'),total=el('p','',headline(model)),info=el('button','vv-icon sprawl-info');
+  const stage=el('div','sprawl-stage'),canvas=el('canvas'),list=el('ul','sprawl-words'),through=el('button','sprawl-window'),card=el('div','sprawl-card'),legend=el('dl','vv-legend sprawl-legend');
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');through.type='button';through.hidden=true;
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   legend.hidden=true;legend.setAttribute('aria-label','凡例');

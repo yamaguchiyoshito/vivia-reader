@@ -300,3 +300,15 @@ Rollback: revert the commit.
 - **Same page.** The elements keep their class names (`town-head`, `town-card`, `town-info`, `town-legend`) beside the shared ones, so the publish checks are unchanged. Nothing was made uniform: the sheet's padding and corner radius are 灯火's own values, which seven screens share; the other screens' variants are for a later, separate decision.
 
 Checked locally: the unit suite; the publish checks (the part that covers 灯火 at every width, the rest in the quick run; `smoke-world.mjs` fails here as on main); 灯火 compared with the current build in 14 states (at rest, a light chosen, another light, legend, keyboard choice, sheet closed, fullscreen; 1440 and 390, clock fixed): identical pixels, focus and pressed state. Not checked here: Safari, a device, a screen reader.
+
+## Shared outer styles, by class name
+
+`apps/reader/src/ui/style.js` holds the styles of the outer parts (`PARTS_CSS`: `vv-head`,
+`vv-icon`, `vv-sheet`, `vv-legend`) and has no React in it. `ui/parts.js` re-exports it and draws
+the same classes. A screen that still builds its own elements takes the styles by putting the
+shared class beside its own (`vv-head cities-head`) and states only where it differs, such as the
+width of its legend. Its own class names stay, so the checks that find elements by them do not
+change. Town, cities and section take the head line, icons, sheet and legend this way; airships,
+sprawl, towers and weight take the head line and legend (and the legend icon, except weight). The
+light sheets of those four still state their own rules. `tests/view-head.test.mjs` accepts a head
+row either stated in the screen or taken from `ui/style.js` together with the `vv-head` class.

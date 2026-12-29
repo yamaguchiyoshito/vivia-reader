@@ -3,6 +3,7 @@
 // Nothing moves until a tower is chosen. Walls have no drawn line: a pier is a lighter and a
 // darker band, and the mist is a colour laid over each wall by its height and distance.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers3';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -269,16 +270,11 @@ const inside=(points,x,y)=>{
   return hit;
 };
 
-const css=`
+const css=PARTS_CSS+`
 :host{display:block}
 .towers{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .towers *{box-sizing:border-box}
 /* View head: the tab names the view; the view shows one quiet row, a sentence and an icon. */
-.towers-head{display:flex;align-items:center;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
-.towers-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.towers-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
-.towers-info{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
-.towers-info svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .towers-stage:focus{outline:none}
 .towers-stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:#54705f;touch-action:pan-y;cursor:default}
 .towers.narrow .towers-stage{aspect-ratio:3/4}
@@ -286,7 +282,7 @@ const css=`
 /* Every word is a button for a keyboard and a screen reader. The stage itself takes the pointer. */
 .towers-words{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .towers-words button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
-.towers-words button:focus-visible,.towers-card a:focus-visible,.towers-card button:focus-visible,.towers-info:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.towers-words button:focus-visible,.towers-card a:focus-visible,.towers-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .towers-card{position:absolute;z-index:2;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
 .towers-card[hidden],.towers-legend[hidden]{display:none}
 .towers-card time,.towers-card i,.towers-card small{display:block;font-size:12px;line-height:1.6;font-style:normal;color:#46614C;font-variant-numeric:tabular-nums}
@@ -298,10 +294,8 @@ const css=`
 .towers-card a{display:inline-block;min-height:24px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 .towers-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .towers-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.towers-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.towers-legend dt{font-weight:600;white-space:nowrap}
-.towers-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.towers-words button:focus-visible,.towers-info:focus-visible{outline-color:Highlight}}
+.towers-legend{width:min(380px,calc(100% - 24px))}
+@media(forced-colors:active){.towers-words button:focus-visible{outline-color:Highlight}}
 `;
 const REST={x:0,y:0,z:0},MOVE=2200,DRAW_BACK=450,LIGHT_UP=700;
 
@@ -312,8 +306,8 @@ export function mountTowers(panel,model,{signal,lifecycle}={}){
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const style=el('style','',css),wrap=el('section','towers'),head=el('header','towers-head'),total=el('p','',headline(model)),info=el('button','towers-info');
-  const stage=el('div','towers-stage'),canvas=el('canvas'),list=el('ul','towers-words'),card=el('div','towers-card'),legend=el('dl','towers-legend');
+  const style=el('style','',css),wrap=el('section','towers'),head=el('header','vv-head towers-head'),total=el('p','',headline(model)),info=el('button','vv-icon towers-info');
+  const stage=el('div','towers-stage'),canvas=el('canvas'),list=el('ul','towers-words'),card=el('div','towers-card'),legend=el('dl','vv-legend towers-legend');
   stage.tabIndex=-1;
   canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
   info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
