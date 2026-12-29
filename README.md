@@ -22,6 +22,7 @@ vivia. の記事を読むための独立した静的サイトです。公開時�
 - **[全字（ぜんじ）](https://yamaguchiyoshito.github.io/vivia-reader/#zenji)** は痕跡のパックの試作です。書いた字を一字一画素で、ページを作った順に並べます。再生すると、ページを作るたびに書いている縁がうねり、音が一つ鳴ります。
 - **[歩成](https://yamaguchiyoshito.github.io/vivia-reader/#maze)** は異界のパックの試作です。歩く前には迷宮がありません。部屋は一ページ、扉は一語で、直前の三部屋で通ってきた言葉が扉になります。選ばなかった扉の先は作られません。歩いた記録はこの端末にだけ残ります。
 - **[海線](https://yamaguchiyoshito.github.io/vivia-reader/#seatrain)** は異界のパックの試作です。駅はページ、線路はリンクで、六つ目の駅に届くページから乗り、最初のリンクを戻らずに六つたどります。電車を押すと車内からの眺めに替わり、つながずに書いたページが海の家として流れます。
+- **[泡沫](https://yamaguchiyoshito.github.io/vivia-reader/#foam)** は物質のパックの試作です。ページ一枚が泡一つで、大きさは文字の数。リンクした二枚は一枚の膜を分けあい、膜の多いページほど白く濁ります。塊の数も山の高さも決めていません。再生は自分からは始まらず、押すと書いた順に湧きます。意味と弱いところは [DESIGN.md](DESIGN.md) の「泡沫」、作りは [docs/architecture/foam.md](docs/architecture/foam.md)。
 
 ## データと実装
 

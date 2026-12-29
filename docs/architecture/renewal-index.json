@@ -273,6 +273,22 @@
         "scripts/smoke-seatrain.mjs",
         "tests/seatrain-model.test.mjs"
       ]
+    },
+    {
+      "id": "READER-FOAM",
+      "path": "docs/architecture/foam.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN",
+        "READER-RECORD-BOOK"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/foam/",
+        "scripts/smoke-foam.mjs",
+        "tests/foam-model.test.mjs"
+      ]
     }
   ]
 }

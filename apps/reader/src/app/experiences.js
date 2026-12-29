@@ -36,6 +36,15 @@ const zenji=plan(['record-book','catalog'],async(ctx,signal)=>{
   return {book,catalog};
 });
 
+// 泡沫 (#foam): every page a bubble, every link a film two bubbles share. The railway gives the
+// links, the record book when a page was made and how long it is; the catalogue only decides
+// whether a page opens in 試読 or at its source.
+const foamSources=['railway','record-book','catalog'];
+const foam=plan(foamSources,async(ctx,signal)=>{
+  const [railway,book,catalog]=await Promise.all(foamSources.map(name=>ctx.snapshot(name,signal)));
+  return {railway,book,catalog};
+});
+
 // 歩成 (#maze): a maze dug by walking. Rooms are the pages that hold a word of the two word
 // indexes; titles come from the shelf and lengths from the record book. The catalogue only
 // decides whether a room's page opens in 試読 or at its source.
@@ -291,6 +300,9 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji3'),zenji,
     (m,panel,data,{signal,lifecycle})=>m.mountZenji(panel,data,{signal,lifecycle})),
+  // 物質: how the record behaves as matter. Not shown until the pack is added.
+  experience('foam','泡沫','shared','matter',()=>import('../experiences/foam/index.js'),foam,
+    (m,panel,data,{signal,lifecycle})=>m.mountFoam(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
@@ -307,7 +319,8 @@ export const PACKS=freeze([
   pack('nature','自然','何が育ったか',true,'strata','rain',['strata','dive','galaxy','shoreline']),
   pack('city','都市','どこへ行けるか',true,'map','town',['rail','map','garden','town']),
   pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers']),
-  pack('traces','痕跡','何をくり返し書いてきたか',false,'traces','traces',['traces'])
+  pack('traces','痕跡','何をくり返し書いてきたか',false,'traces','traces',['traces']),
+  pack('matter','物質','この記録は、どんな物質としてふるまうか',false,'foam','foam',['foam'])
 ]);
 const packById=new Map(PACKS.map(entry=>[entry.id,entry]));
 export const DEFAULT_PACK=PACKS[0].id;

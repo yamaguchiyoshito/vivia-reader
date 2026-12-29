@@ -140,6 +140,10 @@
     "apps/reader/src/experiences/traces/model.js": "traces-model.js",
     "apps/reader/src/experiences/traces/render.js": "traces-render.js",
     "apps/reader/src/experiences/traces/style.js": "traces-style.js",
+    "apps/reader/src/experiences/foam/index.js": "foam.js",
+    "apps/reader/src/experiences/foam/model.js": "foam-model.js",
+    "apps/reader/src/experiences/foam/render.js": "foam-render.js",
+    "apps/reader/src/experiences/foam/scene.js": "foam-scene.js",
     "apps/reader/src/experiences/zenji/index.js": "zenji.js",
     "apps/reader/src/experiences/zenji/model.js": "zenji-model.js",
     "apps/reader/src/experiences/zenji/render.js": "zenji-render.js",
@@ -366,6 +370,12 @@
       {
         "sourceSpecifier": "./model.js?v=sprawl1",
         "publishedSpecifier": "./sprawl-model.js?v=sprawl1"
+      }
+    ],
+    "apps/reader/src/experiences/foam/scene.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
     "apps/reader/src/experiences/sprawl/scene.js": [
