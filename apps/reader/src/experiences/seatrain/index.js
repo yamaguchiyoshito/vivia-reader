@@ -2,10 +2,10 @@
 // Outside, the train stays in the picture and the stations come to it; pressing the train goes
 // into the car, where what was not joined passes the window. The model reads the record, the two
 // renderers paint, and this module keeps the clock, the words and the controls.
-import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,SEATRAIN_SPEC as SPEC} from './model.js?v=seatrain1';
-import {createOutside} from './outside.js?v=seatrain1';
-import {createWindow} from './window.js?v=seatrain1';
-import {STYLE} from './style.js?v=seatrain1';
+import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,SEATRAIN_SPEC as SPEC} from './model.js?v=seatrain2';
+import {createOutside} from './outside.js?v=seatrain2';
+import {createWindow} from './window.js?v=seatrain2';
+import {STYLE} from './style.js?v=seatrain2';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -198,7 +198,7 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
  doc.addEventListener('visibilitychange',()=>go(),{signal});
  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf)},{once:true});
  board(startFor(index,turn));
- if(!ride){line.textContent='リンクのあるページがないので、電車は出ません。';return}
+ if(!ride){line.textContent='六つ目の駅に届く線路がまだないので、電車は出ません。';return}
  const start=lifecycle?.onActivate??(begin=>begin(signal));
  start(()=>go());
 }

@@ -284,7 +284,7 @@ export const EXPERIENCES=freeze([
   experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze3'),maze,
     (m,panel,data,{signal,lifecycle})=>m.mountMaze(panel,data,{signal,lifecycle})),
   // 海線 (#seatrain): a train over a shallow sea that does not come back. Stations are pages, the track is the first link.
-  experience('seatrain','海線','shared','otherworld',()=>import('../experiences/seatrain/index.js?v=seatrain1'),seatrain,
+  experience('seatrain','海線','shared','otherworld',()=>import('../experiences/seatrain/index.js?v=seatrain2'),seatrain,
     (m,panel,data,{signal,lifecycle})=>m.mountSeatrain(panel,data,{signal,lifecycle})),
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces11'),traces,

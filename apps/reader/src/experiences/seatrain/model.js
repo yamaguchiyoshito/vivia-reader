@@ -37,12 +37,22 @@ export function trainIndex(books,railway){
   return {pages,out,into,lonely};
 }
 const onward=(index,id)=>(index.out.get(id)??[]).filter(link=>link.id);
-// The pages one can board at, the most lately written first: a page with a link to a page.
-export function boardingPages(index){
-  return [...index.pages.values()].filter(page=>onward(index,page.id).length>0).sort((a,b)=>b.created-a.created||(a.id<b.id?-1:1));
+// The pages one can board at, the most lately written first: only those whose ride reaches the
+// last station (owner, 2026-12-29). A track that ends sooner is not a line of this railway.
+const boards=new WeakMap();
+export function boardingPages(index,limit=S.stations){
+  const key=String(limit);if(!boards.has(index))boards.set(index,new Map());const kept=boards.get(index);
+  if(!kept.has(key))kept.set(key,[...index.pages.values()].filter(page=>onward(index,page.id).length>0&&reaches(index,page.id,limit)).sort((a,b)=>b.created-a.created||(a.id<b.id?-1:1)));
+  return kept.get(key);
 }
-export function startFor(index,turn=0){
-  const all=boardingPages(index);return all.length?all[((turn%all.length)+all.length)%all.length].id:null;
+// Whether the first links from a page run to the last station.
+export function reaches(index,startId,limit=S.stations){
+  const seen=new Set([startId]);let id=startId;
+  for(let n=0;n<limit;n++){const next=onward(index,id).find(link=>!seen.has(link.id));if(!next)return false;seen.add(next.id);id=next.id}
+  return true;
+}
+export function startFor(index,turn=0,limit=S.stations){
+  const all=boardingPages(index,limit);return all.length?all[((turn%all.length)+all.length)%all.length].id:null;
 }
 // The ride from one page. Each station: the pages that point at it besides the one come from
 // (others), the links not taken (away: out to the open sea; back: to a station already passed;
@@ -75,7 +85,7 @@ export function rideFrom(index,startId,limit=S.stations){
     const all=houses[i].sort((a,b)=>a.minutes-b.minutes||(a.id<b.id?-1:1));
     station.houses=all.slice(0,S.houses);station.more=Math.max(0,all.length-S.houses);
   });
-  return {stations,last:stations.length-1,ends:stations.length-1<limit,canGoOn:onward(index,ids[ids.length-1]).some(link=>!at.has(link.id))};
+  return {stations,last:stations.length-1,ends:stations.length-1<limit,canGoOn:stations.length-1===limit&&reaches(index,ids[ids.length-1],limit)};
 }
 // How many of those who get off at the next station are seen in the car: few, and sometimes none.
 export const ridersShown=others=>others<=0?0:others===1?1:others<=3?2:Math.min(S.riders,3);
@@ -106,7 +116,7 @@ export function wordsAt(ride,pos){
   const head=boarding?'戻りの電車はありません。行き先は、数でしか分かりません。'
     :arrived?(ride.ends?'線路はここまでです。'+stationName(last)+'が終点でした。':kan(last)+'つ目の駅です。この先へ行く電車だけがあります。')
     :'戻りの電車はありません。'+(ride.ends?'線路は、あと'+kan(left)+'駅で尽きます。':kan(last)+'つ目の駅まで、あと'+kan(left)+'つ。');
-  const name=arrived?(ride.ends?'終点　'+stationName(last):stationName(last)):boarding?'いちばん最近書いたページから乗ります'
+  const name=arrived?(ride.ends?'終点　'+stationName(last):stationName(last)):boarding?kan(last)+'つ目の駅に届くページのうち、いちばん最近書いたページから乗ります'
     :soon?'まもなく'+stationName(at+1):stationName(at)+'を出ました';
   const station=ride.stations[at];
   const sub=at===0?'':station.others?'ほかに'+kan(station.others)+'つのページが、この駅を指しています。':'この駅を指すページは、ほかにありません。';

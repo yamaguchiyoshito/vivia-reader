@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SEATRAIN_SPEC as S,norm,kan,stationName,trainIndex,boardingPages,startFor,rideFrom,ridersShown,sectionAt,wordsAt,runAt,pictureOf} from '../apps/reader/src/experiences/seatrain/model.js';
+import {SEATRAIN_SPEC as S,norm,kan,stationName,trainIndex,boardingPages,reaches,startFor,rideFrom,ridersShown,sectionAt,wordsAt,runAt,pictureOf} from '../apps/reader/src/experiences/seatrain/model.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url),'utf8'));
 const page=(id,title,created,excerpt='x')=>({id,title,created,excerpt});
@@ -28,7 +28,8 @@ test('the ride takes the first link, never to a station passed, and stops where 
   // c links back to a first; the train does not take it.
   assert.equal(rideFrom(index,'c').stations[1].id,'a');assert.deepEqual(rideFrom(index,'c').stations.map(s=>s.id),['c','a','b']);
   assert.equal(rideFrom(index,'nope'),null);
-  assert.equal(rideFrom(index,'a',2).last,2);assert.equal(rideFrom(index,'a',2).ends,false);assert.equal(rideFrom(index,'a',2).canGoOn,true);
+  assert.equal(rideFrom(index,'a',2).last,2);assert.equal(rideFrom(index,'a',2).ends,false);assert.equal(rideFrom(index,'a',2).canGoOn,true,'from c a new ride runs a, b');
+  assert.equal(rideFrom(index,'a',1).canGoOn,true,'from b one more station is reached');
 });
 test('a house stands once, by the station written nearest in time, and only within half an hour',()=>{
   const ride=rideFrom(index,'a'),by=id=>ride.stations.findIndex(s=>s.houses.some(h=>h.id===id));
@@ -53,7 +54,7 @@ test('the window shows what was not joined: houses, the links not taken, words w
 });
 test('the words say only a number for where the train is going',()=>{
   const ride=rideFrom(index,'a');
-  assert.equal(wordsAt(ride,0).name,'いちばん最近書いたページから乗ります');assert.equal(wordsAt(ride,0).boarding,true);
+  assert.equal(wordsAt(ride,0).name,'三つ目の駅に届くページのうち、いちばん最近書いたページから乗ります');assert.equal(wordsAt(ride,0).boarding,true);
   assert.equal(wordsAt(ride,1.2).head,'戻りの電車はありません。線路は、あと二駅で尽きます。');assert.equal(wordsAt(ride,1.2).name,'一つ目の駅を出ました');
   assert.equal(wordsAt(ride,1.95).name,'まもなく二つ目の駅');assert.equal(wordsAt(ride,1.95).title,'B','the station ahead is not named before it is reached');
   assert.equal(wordsAt(ride,2.1).sub,'ほかに一つのページが、この駅を指しています。');
@@ -70,17 +71,19 @@ test('the picture is given numbers only',()=>{
   assert.deepEqual(picture.ride,[['A page',1],['B',0],['C',1],['D',0]]);
   assert.deepEqual(picture.houses,[[2,7,0,0],[3,2,1,0]]);assert.deepEqual(picture.branches,{0:1});assert.deepEqual(picture.back,[[2,0]]);
 });
-test('on the library: one boards at the page written most lately that links to a page, and most rides are short',()=>{
+test('one boards only where the ride reaches the last station',()=>{
+  assert.deepEqual(boardingPages(index,3).map(p=>p.id),['p','b','a'],'the most lately written first; from c the track ends after a, b');assert.deepEqual(boardingPages(index,2).map(p=>p.id).sort(),['a','b','c','p']);assert.deepEqual(boardingPages(index,4),[]);
+  assert.equal(reaches(index,'a',3),true);assert.equal(reaches(index,'a',4),false);assert.equal(reaches(index,'d',1),false);
+  assert.equal(startFor(index,0,3),'p');assert.equal(startFor(index,1,3),'b');assert.equal(startFor(index,0,4),null);
+});
+test('on the library: one boards at the page written most lately whose ride reaches the sixth station',()=>{
   const real=trainIndex(read('shelf'),read('railway')),all=boardingPages(real);
-  assert.ok(all.length>200);assert.equal(startFor(real,0),all[0].id);assert.equal(startFor(real,all.length),all[0].id);assert.equal(startFor(real,-1),all.at(-1).id);
+  assert.ok(all.length>=5,'rides that reach the sixth station: '+all.length);assert.equal(startFor(real,0),all[0].id);assert.equal(startFor(real,all.length),all[0].id);assert.equal(startFor(real,-1),all.at(-1).id);
   for(let i=1;i<all.length;i++)assert.ok(all[i-1].created>=all[i].created);
-  let six=0;
   for(const start of all){
     const ride=rideFrom(real,start.id);
-    assert.ok(ride.last>=1&&ride.last<=S.stations);assert.equal(new Set(ride.stations.map(s=>s.id)).size,ride.stations.length);
-    if(!ride.ends)six++;
+    assert.equal(ride.last,S.stations);assert.equal(ride.ends,false);assert.equal(new Set(ride.stations.map(s=>s.id)).size,ride.stations.length);
     for(const station of ride.stations){assert.ok(station.houses.length<=S.houses);assert.ok(station.others>=0);for(const house of station.houses)assert.ok(house.minutes<=30)}
     for(let k=0;k<ride.last;k++){const part=sectionAt(ride,k);assert.ok(part.off.length<=S.riders);assert.ok(part.houses.length<=S.houses);assert.ok(part.head.length>0)}
   }
-  assert.ok(six>0&&six<all.length/2,'reaching the sixth station is the rarer ride: '+six);
 });
