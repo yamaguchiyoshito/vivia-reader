@@ -9,8 +9,8 @@ import { inlineExcerpt } from './reader-excerpt.mjs';
 import { verifyInterface } from './interface-css.mjs';
 import { verifyControls } from './reader-controls.mjs';
 import { verifyRuntime } from './reader-runtime.mjs';
-import { relocateImports } from './relocate-imports.mjs';
 import { planDerived, runDerived } from './derived-cache.mjs';
+import { ENTRY, MODULE_DIR } from './bundle-reader.mjs';
 
 const safePath = path => typeof path === 'string' && path.length > 0 &&
   !isAbsolute(path) && !path.includes('\\') && path.split('/').every(p => p && p !== '.' && p !== '..');
@@ -54,6 +54,34 @@ export function publicFiles(root, layout) {
   return [...entries].map(([source, target]) => ({source, target})).sort((a,b)=>a.target<b.target?-1:a.target>b.target?1:0);
 }
 
+// The bundler is build-time tooling pinned by package-lock.json. A checkout that has not
+// installed it yet does so once; nothing from it is published except the modules it writes.
+function ensureBundler(root) {
+  if (existsSync(join(root,'node_modules/vite/package.json'))) return;
+  execFileSync('npm',['ci','--ignore-scripts','--no-audit','--no-fund'],{cwd:root,stdio:['ignore','ignore','inherit']});
+}
+const scriptTag=/<script type="module" src="\.\/app\.js\?v=[^"]*"><\/script>/g;
+// Browser modules: m/<content hash>/<public name>. Each public name also stays at the site root
+// as a one-line module that passes its exports on, so an address published before this change,
+// a tool or a check that names a module still reaches the same module instance.
+function bundleModules(root,temp,layout) {
+  ensureBundler(root);
+  const report=join(temp,'.bundle.json');
+  execFileSync(process.execPath,[join(root,'tools/build/bundle-reader.mjs'),root,temp,report],{cwd:root,stdio:['ignore','inherit','inherit']});
+  const {entry,modules,missing,count}=readJSON(report);
+  rmSync(report);
+  if (missing.length) throw Error('Reviewed module was not built: '+missing.join(', '));
+  for (const [name,module] of Object.entries(modules)) {
+    if (!safePath(name)||name.includes('/')||!module.file.startsWith(MODULE_DIR+'/')||!lstatSync(join(temp,module.file)).isFile()) throw Error('Invalid built module: '+name);
+    const from=JSON.stringify('./'+module.file);
+    writeFileSync(join(temp,name),'export * from '+from+';\n'+(module.default?'export {default} from '+from+';\n':''),{flag:'wx'});
+  }
+  const html=join(temp,layout.files['apps/reader/index.html']),text=readFileSync(html,'utf8');
+  if (modules[layout.files[ENTRY]]?.file!==entry||text.match(scriptTag)?.length!==1) throw Error('Expected exactly one Reader entry script');
+  writeFileSync(html,text.replace(scriptTag,'<script type="module" src="./'+entry+'"></script>'));
+  return count;
+}
+
 export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=process.env.VIVIA_DERIVED_CACHE_DIR||null} = {}) {
   const root = realpathSync(sourceRoot), out = resolve(destination), rel = relative(root, out);
   if (!rel || ['assets','data','analytics','editorial','pie','publication'].some(p => rel === p || rel.startsWith(p+sep))) {
@@ -83,28 +111,27 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
   mkdirSync(dirname(out),{recursive:true});
   const temp = mkdtempSync(join(dirname(out),'.vivia-stage-'));
   try {
+    // The reviewed bridges are still read the way staging used to paste them, so that a changed
+    // bridge or a drifted Core asset stops the build; the modules themselves come from the bundler.
+    inlineRelations(readFileSync(join(root,relationsSource),'utf8'),graph.assets);
+    for (const source of Object.keys(bridges)) inlineKnowledge(source,readFileSync(join(root,source),'utf8'),assets);
+    inlineExcerpt(root,readFileSync(join(root,'apps/reader/src/data/articles.js'),'utf8'));
     for (const {source,target} of entries) {
+      if (source.endsWith('.js')) continue;
       const to=join(temp,target);
       mkdirSync(dirname(to),{recursive:true});
-      if (source===relationsSource) {
-        writeFileSync(to,inlineRelations(readFileSync(join(root,source),'utf8'),graph.assets));
-      } else if (Object.hasOwn(bridges,source)) {
-        writeFileSync(to,inlineKnowledge(source,readFileSync(join(root,source),'utf8'),assets));
-      } else if (Object.hasOwn(layout.importRelocations ?? {}, source)) {
-        const text=readFileSync(join(root,source),'utf8');
-        const content=source==='apps/reader/src/data/articles.js'?inlineExcerpt(root,text):text;
-        writeFileSync(to, relocateImports(content,source,layout));
-      } else copyFileSync(join(root,source),to);
+      copyFileSync(join(root,source),to);
     }
+    const modules=bundleModules(root,temp,layout);
     mkdirSync(join(temp,'analytics'),{recursive:true});
     // Fingerprint source inputs; only the staged public inputs are used for generation.
     const tasks=runDerived(root,join(temp,'data'),planDerived(root,entries),{cacheRoot});
     for (const name of layout.generated) if (!lstatSync(join(temp,name)).isFile()) throw Error('Missing generated file: '+name);
     verifyInterface(root,temp);
-    verifyRuntime(root,temp);
+    verifyRuntime(root);
     verifyControls(root,temp);
     renameSync(temp,out);
-    return {copied:entries.length,generated:layout.generated.length,tasks};
+    return {copied:entries.length,generated:layout.generated.length,modules,tasks};
   } finally { rmSync(temp,{recursive:true,force:true}); }
 }
 

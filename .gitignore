@@ -1,3 +1,6 @@
 
 # Screenshots the smoke run writes for review; uploaded by diurnal-preview.yml, never committed.
 review-diurnal/
+
+# Build-time tooling (npm ci); never published.
+node_modules/

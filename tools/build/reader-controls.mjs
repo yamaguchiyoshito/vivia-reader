@@ -52,8 +52,8 @@ export function verifyControls(root,staged) {
   if(pin.active==='vivia-ui')validate(pin);
   for(const spec of Object.values(assets)){
     extract(join(root,spec.source),spec);
-    // Staging relocates imports in world-surface.js, outside the component.
-    if(staged)extract(join(staged,spec.staged),spec);
+    // Staged JavaScript is built from the checked source; only the stylesheet is published as written.
+    if(staged&&spec.staged.endsWith('.css'))extract(join(staged,spec.staged),spec);
   }
   return pin;
 }

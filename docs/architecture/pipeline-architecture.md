@@ -260,3 +260,20 @@ The browser checks were nearly all of a publish: 12 to 18 minutes of 13 to 19, o
 The full run is `Diurnal environment preview` (every part, every width, the whole sky) on a branch before the merge, or a manual run of `Observe and publish vivia`. What the quick run and the selection give up is exactly what those two still cover, so a desktop-only regression merged without the preview is published unchecked.
 
 Measured on the branch (same workflow, GitHub-hosted runners): one runner 11 min 52 s (run 52435288641); seven parts 3 min 23 s (run 52460606415); nine parts with model tests beside them 3 min 22 s (run 52462156436; the longest part varied from 2 min 8 s to 3 min 6 s between the two runs). The quick run of all nine parts took 2 min 20 s (run 52463360968; the longest part, `water`, 1 min 51 s, the others about 1 min), and the selection step read the published commit there. The two longest parts of the quick run were then cut again (`cities` from `maps`, `lifecycle` from `water`), eleven parts in all.
+
+## Built modules (2026-12-29, implementation candidate)
+
+Staging no longer copies each reviewed JavaScript source to a flat public name and rewrites its imports by table. `tools/build/bundle-reader.mjs` builds them with Vite (a build-time tool only; `package.json` pins it and the Reader still ships no runtime dependency). Nothing under `apps/` or `packages/` changes for this.
+
+- **One module stays one module.** The build keeps a public module per reviewed source (`preserveModules`), with the public names of `config/public-site-layout.json`. What a screen loads, and when, is what the source imports say; no screen's code is merged into another's.
+- **The address is the version.** Each module is published at `m/<hash of its content>/<public name>`. A module that did not change keeps its address across publishes, and a changed one gets a new address, so a returning reader never mixes an old module with new ones. The `?v=` strings in the sources are ignored by the build and do nothing; removing them is a later, separate change.
+- **The old addresses still answer.** Every public name remains at the site root as a two-line module that passes on the built one (`export * from "./m/<hash>/name.js"`). A check, a tool or a cached page that asks for `./map.js` gets the same module instance the app uses.
+- **Only reviewed sources.** A module that is neither in the layout nor one of the pinned Core modules fails the build (`Unreviewed public module`). The three verified replacements (relations, fragments and seeds, excerpt) are no longer spliced into text: the build follows the same imports to the pinned sources, and staging still runs each replacement's structural and lock checks.
+- **Data stays beside the page.** `data/resources.js` finds `data/` next to its own file. A built module sits two folders down, so the build rewrites that one expression to the site root; the build fails if the expression is not found exactly once.
+- **Provisioning.** `stage-site.mjs` runs `npm ci --ignore-scripts` when the bundler is absent, so every workflow that stages keeps its single command.
+
+`importRelocations` in the layout file is no longer read. It stays for now so that open pull requests that add a screen merge cleanly in either order.
+
+Checked locally on the candidate: everything but JavaScript is byte-identical to the legacy layout (index.html differs only in its entry tag); 134 modules built; a second staging gives the same inventory; all 35 routes open; the unit suite passes except the one test that needs full git history; the publish checks pass part by part in the quick run except `smoke-world.mjs`, which fails on this machine at the same two「小径へ」buttons on main as well. Not checked here: the full-width run (CI's `Diurnal environment preview`), Safari, a device, GitHub Pages itself.
+
+Rollback: revert the commit. The sources were not changed, so the previous staging works as before.
