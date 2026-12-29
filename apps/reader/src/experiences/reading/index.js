@@ -162,26 +162,31 @@ function loadFace(face){
  })().catch(e=>{faceLoading.delete(face.id);throw e}));
  return faceLoading.get(face.id);
 }
-// The names in the card are drawn in their own faces, from a part of about 2 KB each.
-let labelsLoading=null;
-function loadLabels(){
- labelsLoading??=Promise.allSettled(FACES.filter(f=>f.slug).map(f=>{
-  const font=new FontFace(f.family+' Label','url("'+new URL(f.slug+'-l.woff2',fontBase()).href+'") format("woff2")',{display:'swap'});
-  document.fonts.add(font);return font.load();
- }));
- return labelsLoading;
+// The name shown beside the icon is drawn in its own face, from a part of about 2 KB.
+const labelLoading=new Map();
+function loadLabel(face){
+ if(!face.slug)return Promise.resolve();
+ if(!labelLoading.has(face.id)){
+  const font=new FontFace(face.family+' Label','url("'+new URL(face.slug+'-l.woff2',fontBase()).href+'") format("woff2")',{display:'swap'});
+  document.fonts.add(font);labelLoading.set(face.id,font.load().catch(()=>{}));
+ }
+ return labelLoading.get(face.id);
 }
 function faceStack(face,label=false){
  if(!face.slug)return face.stack??'var(--mincho)';
  return '"'+face.family+(label?' Label':'')+'",'+(label?'var(--sans)':face.sans?GOTHIC:'var(--mincho)');
 }
 function currentFace(host){return host.dataset.face||'mincho'}
-async function applyFace(host,id){
- const face=faceOf(id);
- try{await loadFace(face)}catch(e){console.warn('typeface',e);return false}
+function setFace(host,face){
  if(face.id==='mincho'){delete host.dataset.face;host.style.removeProperty('--serif')}
  else{host.dataset.face=face.id;host.style.setProperty('--serif',faceStack(face))}
- return true;
+}
+async function applyReady(face){
+ try{await loadFace(face);return true}catch(e){console.warn('typeface',e);return false}
+}
+async function applyFace(host,id){
+ const face=faceOf(id);
+ if(await applyReady(face))setFace(host,face);
 }
 function savedFace(){try{return localStorage.getItem(FACE_KEY)||'mincho'}catch{return 'mincho'}}
 
@@ -313,29 +318,32 @@ el('shuffle').onclick=async()=>{
 };
 el('help').onclick=()=>guide.showModal();
 // Typeface. The choice changes the passage, the body and the title; the controls stay as they are.
-const faceButton=el('face'),faces=el('faces'),hostNode=root.host;
-function showFace(open){faces.hidden=!open;faceButton.setAttribute('aria-expanded',String(open));if(open){loadLabels();fillFaces()}}
-function fillFaces(){
- faces.replaceChildren(node('strong','','書体'));
- const group=node('div');
- for(const face of FACES){
-  const {id,label}=face;
-  const b=node('button','',label);b.type='button';b.dataset.face=id;b.style.fontFamily=faceStack(face,true);b.setAttribute('aria-pressed',String(id===currentFace(hostNode)));
-  b.onclick=async()=>{
-   b.setAttribute('aria-busy','true');
-   const ok=await applyFace(hostNode,id);
-   if(signal.aborted)return;
-   if(ok){try{localStorage.setItem(FACE_KEY,id)}catch{}sizeAnchor()}
-   else el('notice').textContent='書体を読み込めませんでした。';
-   fillFaces();faces.querySelector('[aria-pressed=true]')?.focus();
-  };
-  group.append(b);
- }
- faces.append(group);
+const faceButton=el('face'),faceName=el('faces'),hostNode=root.host;
+// Each press sends the paper to the next face, as a press of 「>」 sends it to the next article.
+// The name of the face shows beside the icon for a moment; nothing is chosen from a list.
+let faceWanted=FACES.indexOf(faceOf(savedFace())),faceTimer=0;
+function nameFace(face){
+ faceButton.setAttribute('aria-label','書体を替える（いまは'+face.label+'）');faceButton.title='書体を替える';
 }
-faceButton.onclick=()=>showFace(faces.hidden);
-root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!faces.hidden){showFace(false);faceButton.focus();e.stopPropagation();e.preventDefault()}},{capture:true,signal});
-root.addEventListener('pointerdown',e=>{if(!faces.hidden&&!faces.contains(e.target)&&!faceButton.contains(e.target))showFace(false)},{capture:true,signal});
+function showFaceName(face){
+ faceName.textContent=face.label;faceName.style.fontFamily=faceStack(face,true);faceName.hidden=false;
+ clearTimeout(faceTimer);faceTimer=setTimeout(()=>{faceName.hidden=true},1800);
+}
+nameFace(FACES[faceWanted]);
+signal.addEventListener('abort',()=>clearTimeout(faceTimer),{once:true});
+faceButton.onclick=async()=>{
+ const index=faceWanted=(faceWanted+1)%FACES.length,face=FACES[index];
+ faceButton.setAttribute('aria-busy','true');
+ const [ok]=await Promise.all([applyReady(face),loadLabel(face)]);
+ if(signal.aborted||index!==faceWanted)return;
+ faceButton.removeAttribute('aria-busy');
+ if(!ok){faceWanted=FACES.indexOf(faceOf(currentFace(hostNode)));el('notice').textContent='書体を読み込めませんでした。';return}
+ setFace(hostNode,face);
+ try{localStorage.setItem(FACE_KEY,face.id)}catch{}
+ nameFace(face);showFaceName(face);sizeAnchor();
+ // The face after this one is made ready, so that the next press does not wait.
+ const next=FACES[(index+1)%FACES.length];loadFace(next).catch(()=>{});loadLabel(next);
+};
 // Full screen as in 波紋 and 波際: the mounted paper is moved, never rebuilt, so the article,
 // its opened body and its scroll position stay. The guide travels with the paper so that it
 // can open above it, and owns Escape while it is open.
@@ -424,7 +432,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"face\" type=\"button\" aria-label=\"書体\" title=\"書体\" aria-expanded=\"false\" aria-controls=\"faces\"><span aria-hidden=\"true\">あ</span></button><button id=\"full\" type=\"button\"></button><div class=\"faces\" id=\"faces\" role=\"group\" aria-label=\"書体\" hidden></div></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><p>右下の「あ」で、本文の書体を十の中から選べます。選んだ書体は次に開いたときも残ります。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"face\" type=\"button\"><span aria-hidden=\"true\">あ</span></button><button id=\"full\" type=\"button\"></button><div class=\"faces\" id=\"faces\" role=\"status\" hidden></div></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><p>右下の「あ」を押すたびに、本文の書体が次へ替わります。十で一巡します。替えた書体は次に開いたときも残ります。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -566,19 +574,14 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
   .side-prev{left:0}.side-next{right:0}
   .side svg{width:20px;height:20px}
 }
-/* Typeface: the reader's choice. One icon, a small card beside it, three named choices as in 雨景. */
+/* Typeface: the reader sends the paper to the next face with one icon. No list, no card. */
 :host{--mincho:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho",serif)}
 #face{position:absolute;right:76px;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted);font:400 18px/1 var(--serif)}
-#face:hover,#face[aria-expanded=true]{background:var(--vv-sage);color:var(--ink);text-decoration:none}
-.foot .faces{position:absolute;right:24px;bottom:calc(100% + 4px);z-index:3;display:grid;gap:8px;width:min(396px,calc(100% - 48px));box-sizing:border-box;padding:12px 14px 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--vds-interface-radius-panel,16px);box-shadow:0 8px 28px #18373218}
+#face:hover{background:var(--vv-sage);color:var(--ink);text-decoration:none}
+#face[aria-busy=true]{opacity:.55}
+.foot .faces{position:absolute;right:128px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1.4;color:var(--muted);white-space:nowrap;pointer-events:none}
 .foot .faces[hidden]{display:none}
-.foot .faces strong{font:500 14px/1.4 var(--sans);color:var(--ink);white-space:nowrap}
-.foot .faces div{display:flex;flex-wrap:wrap;gap:6px}
-.foot .faces button{min-height:44px;min-width:0;padding:6px 14px;border:1px solid var(--line);border-radius:var(--vds-interface-radius-input,8px);background:none;color:var(--muted);font-size:16px;line-height:1.3;font-weight:400;white-space:nowrap}
-.foot .faces button:hover{color:var(--ink);text-decoration:none}
-.foot .faces button[aria-pressed=true]{background:var(--green);border-color:transparent;color:var(--vv-on-active,#fff);text-decoration:underline;text-underline-offset:4px}
-.foot .faces button[aria-busy=true]{opacity:.6}
-@media(max-width:620px){#face{position:static;flex:none}.foot .faces{right:12px;width:calc(100% - 24px);padding:10px 12px 12px}.foot .faces button{padding:6px 12px}}
+@media(max-width:620px){#face{position:static;flex:none}.foot .faces{right:12px;top:auto;bottom:calc(100% + 6px);transform:none;padding:4px 12px;background:var(--paper);border:1px solid var(--line);border-radius:999px}}
 #expanded::backdrop{background:var(--paper)}
 .reader.big{box-sizing:border-box;width:100%;height:100%;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :focus-visible{outline-color:var(--vv-focus)}
