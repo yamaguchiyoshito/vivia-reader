@@ -116,7 +116,7 @@ function changedSince(root,base){
 }
 
 // The commit of the latest successful Pages deployment, or '' when it cannot be read.
-async function publishedCommit(){
+export async function publishedCommit(){
   const repo=process.env.GITHUB_REPOSITORY,token=process.env.GH_TOKEN;
   if(!repo||!token)return '';
   const get=async path=>{

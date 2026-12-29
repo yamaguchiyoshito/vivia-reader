@@ -216,10 +216,26 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      # To read which commit is on Pages and compare it with the one built here.
+      contents: read
+      deployments: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # A run that finishes late must not put its older commit over a newer one already published
+      # (2026-12-29: a re-run of an earlier push took three merged changes off the site for ten minutes).
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Publish only if Pages does not already have a newer commit
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build.outputs.sha }}
+        run: node tools/build/publish-guard.mjs "$BUILT"
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.guard.outputs.publish == 'true'
         uses: actions/deploy-pages@v4
