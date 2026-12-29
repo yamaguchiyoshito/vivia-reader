@@ -14,7 +14,10 @@ export const STYLE=`
 .traces-play [data-go]{fill:currentColor;stroke-linejoin:round}
 .traces-play [data-halt],.traces-play[aria-pressed=true] [data-go]{display:none}
 .traces-play[aria-pressed=true] [data-halt]{display:inline}
-.traces-play:disabled{opacity:.35;cursor:default}
+.traces-play:disabled,.traces-repeat:disabled{opacity:.35;cursor:default}
+.traces-repeat{margin:0 -8px 0 0}
+.traces-repeat svg{stroke-linejoin:round}
+.traces-repeat[aria-pressed=false]{color:var(--vv-muted)}
 @media(hover:hover){.traces-icon:hover{background:var(--vv-field,transparent)}}
 button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--vv-focus,#354c3d);outline-offset:2px}
 .traces-stage{position:relative;height:clamp(360px,62vh,640px);border-radius:4px;overflow:hidden;background:var(--traces-ground,#efede3)}

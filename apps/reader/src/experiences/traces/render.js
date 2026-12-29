@@ -1,4 +1,4 @@
-import {front,coverOf,freshness,yOf,rowStarts,rowCentre,LAYER} from './model.js?v=traces10';
+import {front,coverOf,freshness,yOf,rowStarts,rowCentre,LAYER} from './model.js?v=traces11';
 // Ink in families of the vivia palette. Within a family the three depths say one thing: whether
 // the word is written more, as much, or less than before. Brightness says how near a write is to
 // where the writing stands now. The family itself means nothing when one is chosen for the whole

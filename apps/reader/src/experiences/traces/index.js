@@ -1,12 +1,12 @@
-import {writingModel,layout,moduleFor,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces10';
-import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces10';
+import {writingModel,layout,moduleFor,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces11';
+import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces11';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces10';
+import {STYLE} from './style.js?v=traces11';
 
 // What the reader may set, as in 雨景: three sizes of the writing and three speeds of playing.
-const SIZES=[['小さめ',.75],['ふつう',1],['大きめ',1.4]],SPEEDS=[['ゆっくり',48,1100],['ふつう',24,700],['速め',12,450]],SIZE_KEY='vivia-reader:traces-size',SPEED_KEY='vivia-reader:traces-speed';
+const SIZES=[['小さめ',.75],['ふつう',1],['大きめ',1.4]],SPEEDS=[['ゆっくり',48,1100],['ふつう',24,700],['速め',12,450]],SIZE_KEY='vivia-reader:traces-size',SPEED_KEY='vivia-reader:traces-speed',REPEAT_KEY='vivia-reader:traces-repeat',REPEAT_REST_MS=1600;
 const NAME='覆字',MAX_ZOOM=8,TONE_KEY='vivia-reader:traces-tone',SUB=200,SETTLE_MS=220,STRIPS_UNTIL=1.3;
 export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const doc=panel.ownerDocument,view=doc.defaultView,model=writingModel(writes,shelf,catalog??[]);
@@ -14,14 +14,15 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  const host=el('div'),root=host.attachShadow({mode:'open'}),style=el('style','',STYLE),scene=el('section','traces');
  scene.innerHTML=`<header class="traces-head"><h2>${NAME}</h2><p data-sum></p><button class="traces-icon traces-tone" type="button" data-tone><span aria-hidden="true"><i></i><i></i><i></i></span></button><button class="traces-icon" type="button" data-settings aria-label="覆字の設定" title="覆字の設定" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5.5h5M12 5.5h3M3 12.5h2M9 12.5h6"/><circle cx="10" cy="5.5" r="1.8"/><circle cx="7" cy="12.5" r="1.8"/></svg></button><button class="traces-icon" type="button" data-words aria-label="言葉の一覧" title="言葉の一覧" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h7"/></svg></button></header>
  <div class="traces-stage"><canvas data-ready="false" tabindex="0" role="img"></canvas><div class="traces-list" hidden><ul></ul><div class="traces-pages" hidden></div></div><div class="traces-sheet" role="status" hidden></div><div class="traces-settings" role="group" aria-label="覆字の設定" hidden></div></div>
- <div class="traces-time"><button class="traces-icon traces-play" type="button" data-play aria-label="再生" title="再生" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path data-go d="M6 4l8 5-8 5z"/><path data-halt d="M6 4v10M12 4v10"/></svg></button><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
+ <div class="traces-time"><button class="traces-icon traces-play" type="button" data-play aria-label="再生" title="再生" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path data-go d="M6 4l8 5-8 5z"/><path data-halt d="M6 4v10M12 4v10"/></svg></button><button class="traces-icon traces-repeat" type="button" data-repeat aria-label="くり返し再生" title="くり返し再生" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 8V7a2 2 0 0 1 2-2h7.5M11.5 2.8 13.7 5l-2.2 2.2M14 10v1a2 2 0 0 1-2 2H4.5M6.5 15.2 4.3 13l2.2-2.2"/></svg></button><span data-first></span><div class="traces-band"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" aria-label="この日まで書いたところ"></div><span data-last></span></div>
  <p class="traces-note">よく書く${model.words.length}の言葉を、書いた回数ぶん、ページを作った順に並べています。面の下まで書くと上へ戻り、前の字の上に書きます。はっきり見える字ほど、いま書いているところに近い字です。濃淡は三つで、増えている言葉、変わらず書いている言葉、減っている言葉。重ねでは、面を一周するたびに色が替わります。色味そのものに意味はありません。字の位置と傾きに意味はありません。数えたのは ${dayLabel(Math.floor((model.asOf+9*3600)/86400))} 時点の本文です。</p>`;
  root.append(style,scene);panel.replaceChildren(host);
  const $=q=>scene.querySelector(q),stage=$('.traces-stage'),canvas=$('.traces-stage canvas'),sheet=$('.traces-sheet'),list=$('.traces-list'),time=$('.traces-band input'),band=$('.traces-band canvas');
  const kept=key=>{try{const v=view.localStorage.getItem(key);return v==='0'||v==='2'?Number(v):1}catch{return 1}};
  const stored=()=>{try{return view.localStorage.getItem(TONE_KEY)}catch{return null}};
  // `at` is a count of writes between two days, set while the writing is played and kept when it is halted.
- const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false,moving:false,size:kept(SIZE_KEY),speed:kept(SPEED_KEY)};
+ const state={day:Math.max(0,model.days-1),zoom:1,x:0,y:0,only:-1,chosen:-1,tone:TONES.some(([id])=>id===stored())?stored():'layers',at:null,playing:false,moving:false,size:kept(SIZE_KEY),speed:kept(SPEED_KEY),repeat:false};
+ try{state.repeat=view.localStorage.getItem(REPEAT_KEY)==='1'}catch{}
  const frames=frameScheduler.client('traces',signal,()=>!!active&&!active.aborted);
  let active=null,place=null,trend=trends(model),frame=0,observer=null,settle=0;
  const strips=createStrips(doc);
@@ -200,14 +201,18 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   const now=view.performance.now(),passed=Math.min(.25,(now-playLast)/1000);playLast=now;
   state.at=Math.min(model.total,state.at+model.total/SPEEDS[state.speed][1]*passed);follow();
   draw();
-  if(state.at>=model.total){state.day=Math.max(0,model.days-1);halt();showTime();schedule();return}
+  if(state.at>=model.total){
+   // Repeating, the whole writing rests a moment and is then written again from the first write.
+   if(state.repeat){playTimer=view.setTimeout(()=>{playTimer=0;if(!state.playing)return;state.at=0;follow();playLast=view.performance.now();playFrame=frames.request(tick)},REPEAT_REST_MS);return}
+   state.day=Math.max(0,model.days-1);halt();showTime();schedule();return;
+  }
   playFrame=frames.request(tick);
  }
  function step(){
   playTimer=0;if(!state.playing)return;
-  if(state.day>=model.days-1){halt();return}
-  state.day++;trend=trends(model,state.day);showTime();if(!list.hidden)fillList();schedule();
-  playTimer=view.setTimeout(step,SPEEDS[state.speed][2]);
+  if(state.day>=model.days-1){if(!state.repeat){halt();return}state.day=-1}
+  const rest=state.day+1>=model.days-1&&state.repeat?REPEAT_REST_MS:0;state.day++;trend=trends(model,state.day);showTime();if(!list.hidden)fillList();schedule();
+  playTimer=view.setTimeout(step,Math.max(rest,SPEEDS[state.speed][2]));
  }
  function play(){
   if(state.playing){halt();return}
@@ -218,6 +223,12 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
   if(count()>=model.total)state.at=0;else if(state.at==null)state.at=count();
   follow();playLast=view.performance.now();playFrame=frames.request(tick);
  }
+ // Repeat is one more icon beside playing. It only says what a playing the reader started does at
+ // the end; it never starts one.
+ const repeatButton=$('[data-repeat]');
+ const showRepeat=()=>repeatButton.setAttribute('aria-pressed',String(state.repeat));
+ repeatButton.onclick=()=>{state.repeat=!state.repeat;try{view.localStorage.setItem(REPEAT_KEY,state.repeat?'1':'0')}catch{}showRepeat()};
+ repeatButton.disabled=model.days<2;showRepeat();
  playButton.onclick=play;playButton.disabled=model.days<2;
  // Dragged, the band moves the writing the same way playing does: between two days it stands part
  // of the way through the later one. Let go, it is drawn sharp where it stands. With reduced motion
