@@ -251,6 +251,21 @@
         "scripts/smoke-maze.mjs",
         "tests/maze-model.test.mjs"
       ]
+    },
+    {
+      "id": "READER-SEATRAIN",
+      "path": "docs/architecture/seatrain.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/seatrain/",
+        "scripts/smoke-seatrain.mjs",
+        "tests/seatrain-model.test.mjs"
+      ]
     }
   ]
 }

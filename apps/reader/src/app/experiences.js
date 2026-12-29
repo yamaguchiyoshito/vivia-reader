@@ -45,6 +45,14 @@ const maze=plan(mazeSources,async(ctx,signal)=>{
   return {unnamed,named,books,book,catalog};
 });
 
+// 海線 (#seatrain): the links come from the rail index, the times and whether a page has words
+// from the shelf. The catalogue only decides whether a page opens in 試読 or at its source.
+const seatrainSources=['railway','shelf','catalog'];
+const seatrain=plan(seatrainSources,async(ctx,signal)=>{
+  const [railway,books,catalog]=await Promise.all(seatrainSources.map(name=>ctx.snapshot(name,signal)));
+  return {railway,books,catalog};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -275,6 +283,9 @@ export const EXPERIENCES=freeze([
   // 歩成 (#maze): nothing is there before it is walked. A door is a word; the doors not taken are never built behind.
   experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze3'),maze,
     (m,panel,data,{signal,lifecycle})=>m.mountMaze(panel,data,{signal,lifecycle})),
+  // 海線 (#seatrain): a train over a shallow sea that does not come back. Stations are pages, the track is the first link.
+  experience('seatrain','海線','shared','otherworld',()=>import('../experiences/seatrain/index.js?v=seatrain1'),seatrain,
+    (m,panel,data,{signal,lifecycle})=>m.mountSeatrain(panel,data,{signal,lifecycle})),
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces11'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
