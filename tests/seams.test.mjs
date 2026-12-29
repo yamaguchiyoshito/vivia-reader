@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSeamHistory, SEAM_LIMIT} from '../apps/reader/src/data/seams.js';
-import {seamModel, stripLayout} from '../apps/reader/src/experiences/seams/model.js';
+import {createSeamHistory, seamStore, SEAM_KEY, SEAM_LIMIT} from '../apps/reader/src/data/seams.js';
+import {seamModel, seamPrompt, stripLayout} from '../apps/reader/src/experiences/seams/model.js';
 import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
 
 const shelf = [
@@ -88,6 +88,41 @@ test('direct links in either direction count even without a citation, while miss
   assert.equal(seamModel({shelf}).direct('b','c'), null);
   assert.equal(m.a[1].image, null);
   assert.equal(m.a[2].image, 'https://scrapbox.io/files/photo.png?type=thumbnail');
+});
+
+test('the trail is kept on the device, read back, and a broken or refused store is an empty one', () => {
+  const map = new Map();
+  const storage = {getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), removeItem: k => map.delete(k)};
+  const first = createSeamHistory(seamStore(storage));
+  first.append('b', '窓の一節');
+  first.append('c');
+  assert.deepEqual(createSeamHistory(seamStore(storage)).snapshot(), [{id:'b', text:'窓の一節'}, {id:'c', text:''}]);
+  first.undo();
+  assert.deepEqual(ids(createSeamHistory(seamStore(storage)).snapshot()), ['b']);
+  first.clear();
+  assert.equal(map.has(SEAM_KEY), false);
+  map.set(SEAM_KEY, JSON.stringify({entries: [{id:'b', text:'x'}, {id:7}, null, {id:'c', text:'y'.repeat(5000)},
+    ...Array.from({length: SEAM_LIMIT + 3}, (_, i) => ({id:'p' + i, text:''}))]}));
+  const restored = createSeamHistory(seamStore(storage)).snapshot();
+  assert.equal(restored.length, SEAM_LIMIT);
+  assert.equal(restored.at(-1).id, 'p' + (SEAM_LIMIT + 2));
+  map.set(SEAM_KEY, '{broken');
+  assert.deepEqual(createSeamHistory(seamStore(storage)).snapshot(), []);
+  const refused = {getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() {}};
+  const h = createSeamHistory(seamStore(refused));
+  h.append('b');
+  assert.deepEqual(ids(h.snapshot()), ['b']);
+});
+
+test('the text carried out names both passages in order, says whether the author linked them, and asks no bridge', () => {
+  const a = {title:'一', text:'はじめの一節。'}, b = {title:'二', text:''};
+  const text = seamPrompt(a, b, {direct: false, url: t => 'https://example.test/' + t});
+  assert.ok(text.indexOf('一つめ「一」') < text.indexOf('二つめ「二」'));
+  assert.ok(text.includes('https://example.test/一') && text.includes('はじめの一節。') && text.includes('（本文抜粋なし）'));
+  assert.ok(text.includes('リンクはありません'));
+  assert.ok(seamPrompt(a, b, {direct: true}).includes('リンクがあります'));
+  assert.ok(!/リンク/.test(seamPrompt(a, b).split('\n\n')[0]));
+  assert.ok(!text.includes('橋'));
 });
 
 test('swapping the neighbour keeps the paper that is being read and loses none', () => {

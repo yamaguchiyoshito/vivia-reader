@@ -78,6 +78,22 @@ export function seamModel({shelf, figures, connections}) {
   };
 }
 
+// What the copy icon carries out. It asks what the order did, not for a bridge between the two.
+export function seamPrompt(first, second, {direct = null, url = () => ''} = {}) {
+  const passage = (label, page) => [label + '「' + page.title + '」', url(page.title), page.text || '（本文抜粋なし）']
+    .filter(Boolean).join('\n');
+  const link = direct === null ? '' : direct ? '元の記事どうしには、書いた本人のリンクがあります。' :
+    '元の記事どうしに、書いた本人のリンクはありません。';
+  return [
+    '次の二つの一節は、別々の記事から取られ、この順に続けて読まれました。隣り合わせたのは読んだ人です。' + link,
+    passage('一つめ', first), passage('二つめ', second),
+    '1. 一つめを読んだ直後に二つめを読むと、二つめのどの言葉が、単独で読むときと違って読めますか。本文の言葉を挙げて示してください。',
+    '2. 順番を逆にして、二つめのあとに一つめを読むと、何が消え、何が現れますか。',
+    '3. この継ぎ目から初めて出てくる問いを一つだけ示してください。どちらか一方の一節だけでは出てこない問いにしてください。',
+    '一節から読み取れることと、あなたの仮説を区別してください。共通点を探してなじませる必要はありません。'
+  ].join('\n\n');
+}
+
 // Scroll the paper itself. A pair should fit together even on a phone.
 export function stripLayout(viewport, h, count) {
   const cell = Math.max(Math.min(viewport / 2, viewport < 540 ? Math.round(viewport * .47) : 158), viewport / Math.max(5, count));

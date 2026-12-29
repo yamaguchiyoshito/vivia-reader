@@ -1,7 +1,7 @@
 import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/articles.js?v=r04c1';
 
 import { readerData } from '../data/resources.js?v=r04c3';
-import { createSeamHistory } from '../data/seams.js?v=seams3';
+import { createSeamHistory, seamStore } from '../data/seams.js?v=seams3';
 import { savedPassage, passageChange } from '../data/passages.js';
 import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight2-wall1-airships2-offing11-sprawl1-corner1-fullview1-packs2-seams3-traces11-zenji3-maze3-seatrain2-still1';
 
@@ -14,7 +14,7 @@ import { Shell } from './shell.js';
 // The shell (wordmark, packs, day and night, tabs, the frame of each screen) is drawn by React
 // from one value, `view`. This module decides that value; ./shell.js draws it. What a screen
 // draws inside its frame is not React's: it is mounted, rested and disposed by ./lifecycle.js.
-const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage,seamHistory:createSeamHistory()};
+const context={snapshot:readerData.snapshot,memo:createModelMemo(),readPage,routeExcerpt,articlePreviewBody,sourceURL,savedPassage,seamHistory:createSeamHistory(seamStore({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)}))};
 
 const root=document.documentElement;
 const preferenceKey='vivia-reader:environment';
