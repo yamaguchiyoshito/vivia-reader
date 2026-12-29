@@ -23,6 +23,7 @@
     "apps/reader/src/experiences/zukan/index.js": "zukan.js",
     "apps/reader/src/experiences/garden/index.js": "garden.js",
     "apps/reader/src/experiences/offing/index.js": "offing.js",
+    "apps/reader/src/experiences/offing/scene.js": "offing-scene.js",
     "apps/reader/src/experiences/offing/model.js": "offing-model.js",
     "apps/reader/src/experiences/offing/render.js": "offing-render.js",
     "apps/reader/src/experiences/town/index.js": "town.js",
@@ -469,12 +470,18 @@
     ],
     "apps/reader/src/experiences/offing/index.js": [
       {
-        "sourceSpecifier": "../../data/articles.js?v=r04c1",
-        "publishedSpecifier": "./articles.js?v=r04c1"
-      },
-      {
         "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
         "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=offing11",
+        "publishedSpecifier": "./offing-model.js?v=offing11"
+      }
+    ],
+    "apps/reader/src/experiences/offing/scene.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
