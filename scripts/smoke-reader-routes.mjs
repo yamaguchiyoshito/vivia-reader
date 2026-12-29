@@ -45,7 +45,7 @@ async function ready(page,entry){
   assert.equal(await page.locator('nav.tabs a[aria-current="page"]').count(),1);
 }
 const entry=id=>EXPERIENCES.find(x=>x.id===id);
-const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',traces:'traces.js',zenji:'zenji.js',foam:'foam.js',maze:'maze.js',seatrain:'seatrain.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',corner:'corner.js',towers:'towers.js',sprawl:'sprawl.js',branches:'branches.js',cities:'cities.js',seams:'seams.js',airships:'airships.js',weight:'weight.js',section:'section.js',wall:'wall.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
+const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strata.js',traces:'traces.js',zenji:'zenji.js',foam:'foam.js',maze:'maze.js',seatrain:'seatrain.js',phase:'phase.js',zukan:'zukan.js',wandering:'wandering.js',rain:'rain.js',ripple:'ripple.js',dive:'dive.js',shoreline:'shoreline.js',sky:'sky.js',galaxy:'galaxy.js',fog:'fog.js',town:'town.js',platform:'platform.js',corner:'corner.js',towers:'towers.js',sprawl:'sprawl.js',branches:'branches.js',cities:'cities.js',seams:'seams.js',airships:'airships.js',weight:'weight.js',section:'section.js',wall:'wall.js',garden:'garden.js',shoka:'shelf.js',offing:'offing.js',trail:'trail.js',islands:'islands.js',discovery:'discovery.js',observe:'observe.js'};
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -191,7 +191,7 @@ try{
       assert.equal(await shelf.locator('button.pack-row').count(),2);assert.equal(await shelf.locator('[data-pack-add]').count(),3);
       assert.equal(await shelf.locator('button.pack-row[aria-current=true]').getAttribute('data-pack-open'),'city');
       await page.waitForFunction(()=>[...document.querySelectorAll('#pack-shelf img')].every(i=>i.complete&&i.naturalWidth>0));
-      assert.equal(await shelf.locator('img').count(),4+4+10+1+1);
+      assert.equal(await shelf.locator('img').count(),4+4+10+1+2);
       assert.ok(await shelf.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}),'Shelf fits the viewport');
       mkdirSync('review-diurnal',{recursive:true});
       await page.screenshot({path:'review-diurnal/pack-shelf-'+width+'.png'});

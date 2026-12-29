@@ -1,0 +1,12 @@
+# 相転 / Phase — implementation contract
+
+- Route `#phase`, label 相転, shared day/night, pack 物質 (`matter`, added from the shelf; a direct link opens it as a visit). Meaning and appearance: DESIGN.md, 相転. It is a trial.
+- Data: required `railway` (the links each page writes) and `shelf` (`created`). Nothing else is read. Titles compare with case, spaces and underscores ignored. A link comes to be on the day (Japan) its later page was made.
+- Model (`model.js`, pure, no chance, no clock): `phaseIndex` (linked pages oldest first, links with their day), `graphOn`, `islands`, `steps`, `rings` (biconnected components of three or more, without recursion), `phaseDays` (a line of numbers per day; `crossing` is the day the largest island grew the most, `circling` the day on or after it the largest ring grew the most), `sentence`, `phaseLayout` (deterministic force layout done in pieces by `turns`), `phaseDay` (waves from each island of `PHASE_SPEC.island` pages or more; with a held page, the pages cut off from the largest part left), `reachOf`, `flash`, `flake`.
+- Scene (`scene.js`): canvas 2D. Flakes are polygons; the stain is laid as discs into a small float field, box-blurred twice each way, and drawn scaled up, so that it has no edge. It owns the clock (shared frame scheduler, about 30 pictures a second, stopped when hidden, suspended or with reduced motion), the day, the chosen page and the held page, and reports one value through `onView`.
+- View (`index.js`): React inside the shadow root, the shared parts of `ui/parts.js` (head, icon, sheet, legend), one button per page of a lit island (one tab stop, arrows move), and a range input for the days.
+- For checks: `host.advance(seconds)` and `data-phase-*` on the stage (`ready`, `day`, `lit`, `kept`, `held`, `lost`, `chosen`, `clock`, `cost` in ms of the last picture).
+- Measured in headless Chromium without a GPU, 2026-12-29, 472 pages and 485 links: places found in about 1.1 s, one picture 8 to 10 ms at 1440 and at 390.
+- Not verified: Safari, Firefox, touch, screen readers, real devices.
+- Validation: `node --test tests/phase-model.test.mjs tests/experience-registry.test.mjs`; stage with `node tools/build/stage-site.mjs _site`; `node scripts/smoke-phase.mjs _site` (390/768/1440, with and without reduced motion: only its data asked for, no overflow, the numbers of the last day, the three sentences, pressing, holding by pointer and by the space bar, the sheet and its way out, the legend, 44 px controls).
+- Rollback: revert the feature commit.

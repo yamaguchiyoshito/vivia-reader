@@ -1008,3 +1008,20 @@ Owner's words of 2026-12-27: a new screen thought from five operations of a scul
 - **Head** follows VDS-UIX-007: one line of counts, the legend and the full-screen icon.
 - **Weak, and said so.** Bubbles are rounds pressed together, not the many-sided cells of a dry foam. In a crowded lump some bubbles that do not link overlap, and a few films do not reach (on 2026-12-29, 447 of 462 links rest in contact). A bubble on its way passes through others that stand between. The rim of a shared film can show a thin dark seam. Near a small page the eye stays far enough that the page is small.
 - **Not verified:** frame rate on a real graphics card (measured only on software rendering: about 50 a second at 390 wide, 9 to 20 at 1440 wide while moving), Safari, Firefox, a phone in the hand, touch, a screen reader.
+
+## 相転 — Light that crosses, then stays (#phase, the 物質 pack, a trial)
+
+Owner's words, 2026-12-28: a phase transition is 「意味の発生」; 「相転移の前後で変化するのは要素の性質ではなく、要素の集合状態の秩序です」; 「相転移って、秩序のオーダーが変わることだし、下層の性質が同様には引き継がれない」; 「相転移は２段階欲しい」; and to the samples of light seeping from page to page, three times 「方向性は良いです」. To the twelfth sample: 「絵の質感、動きの気持ちよさ、意味の伝わり方　どれも」 were lacking; the thirteenth answers that and has not been answered. 2026-12-29: 「相転も進める」. This screen is that thirteenth sample made to be touched. It is a draft.
+
+- **Meaning.** What is to be noticed is 「別々に考えていたことが、ある一枚を境に、互いに通じる一つの考えになる」. The borrowed thing is percolation, not freezing: what is drawn is what passes, not a lump.
+- **Nothing about a page changes.** A page that has a link is a flake. Its place, shape and size are the same on every day. Only how far light can travel changes. Pages without a link are not drawn.
+- **Light.** A wave leaves the oldest page of an island, follows the links, reaches as far as the island reaches and dies. Its front slows as it goes (d steps after 0.012 × d² seconds); a flash rises in 0.14 s and falls to 1/e in 1 s. An island of fewer than five pages is left dark.
+- **Two orders, found in the record, not chosen.** The first is the day the largest island grew the most: light crosses to another shore. The second, on or after it, is the day the largest ring grew the most: inside a ring (a set of pages that stays joined when any one is taken out) light does not die and goes round. One sentence on the picture says which state the day is in.
+- **Places.** Linked flakes sit 1 apart; the islands of the day before the crossing are kept 2.7 apart, so a crossing is seen as one. Which way an island lies means nothing.
+- **The hand.** The band under the picture is the days; a day is as bright as its largest island is large. Pressing a page puts light in there, and a sheet says how many pages it reaches, in how many steps, and how many would be cut off; the source is one link away. Holding a page lets no light through it while it is held: the pages cut off go dark, or, in a ring, the light goes round. By keyboard: arrows, Enter, and the space bar to hold.
+- **No line is drawn** (VDS-WLD-253). A link is seen only while light is on it, as a stain without an edge. No gold. The stain's unevenness and grain, and a flake's shape and tilt, are scenery, and the legend says so.
+- **Motion.** The light moves by itself, slowly, about thirty pictures a second. With reduced motion nothing moves: the picture shows where light has been and where it stays, and holding still darkens what is cut off.
+- **Whole or not at all** (VDS-WLD-261). Finding the places takes about a second; until then only the ground is shown.
+- **Head** follows VDS-UIX-007. Controls are 44 px at least.
+- **Weak, and said so.** The places are found again on every visit, on the reader's device. The two days are whichever days have the largest growth, so they may move as the record grows. Flakes are small on a phone, and the nearest one within 24 px is taken. Days cannot be played, only moved by hand. The fluctuation before the crossing (islands of like size, each with its own beat) is weak. The pack 物質 has no rules in the design system yet.
+- **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices.

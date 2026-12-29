@@ -289,6 +289,21 @@
         "scripts/smoke-foam.mjs",
         "tests/foam-model.test.mjs"
       ]
+    },
+    {
+      "id": "READER-PHASE",
+      "path": "docs/architecture/phase.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/phase/",
+        "scripts/smoke-phase.mjs",
+        "tests/phase-model.test.mjs"
+      ]
     }
   ]
 }

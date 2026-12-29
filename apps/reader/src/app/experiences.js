@@ -62,6 +62,14 @@ const seatrain=plan(seatrainSources,async(ctx,signal)=>{
   return {railway,books,catalog};
 });
 
+// 相転 (#phase): the links come from the rail index and the day a page was made from the shelf.
+// Nothing else is read: a page is the same flake on every day, and only what light can reach changes.
+const phaseSources=['railway','shelf'];
+const phase=plan(phaseSources,async(ctx,signal)=>{
+  const [railway,shelf]=await Promise.all(phaseSources.map(name=>ctx.snapshot(name,signal)));
+  return {railway,shelf};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -303,6 +311,9 @@ export const EXPERIENCES=freeze([
   // 物質: how the record behaves as matter. Not shown until the pack is added.
   experience('foam','泡沫','shared','matter',()=>import('../experiences/foam/index.js'),foam,
     (m,panel,data,{signal,lifecycle})=>m.mountFoam(panel,data,{signal,lifecycle})),
+  // 相転 (#phase): pages are flakes that never change; the day a page joins two islands, light crosses.
+  experience('phase','相転','shared','matter',()=>import('../experiences/phase/index.js'),phase,
+    (m,panel,data,{signal,lifecycle})=>m.mountPhase(panel,data,{signal,lifecycle})),
   // Tools belong to no pack: they stay at the end of the tab row in every pack.
   experience('observe','観測','day','tool',()=>import('../experiences/observe/index.js?v=vds020-r04d1-diurnal1'),observation,
     (m,panel,data,{signal})=>m.mount(panel,signal))
@@ -320,7 +331,7 @@ export const PACKS=freeze([
   pack('city','都市','どこへ行けるか',true,'map','town',['rail','map','garden','town']),
   pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers']),
   pack('traces','痕跡','何をくり返し書いてきたか',false,'traces','traces',['traces']),
-  pack('matter','物質','この記録は、どんな物質としてふるまうか',false,'foam','foam',['foam'])
+  pack('matter','物質','この記録は、どんな物質としてふるまうか',false,'foam','foam',['foam','phase'])
 ]);
 const packById=new Map(PACKS.map(entry=>[entry.id,entry]));
 export const DEFAULT_PACK=PACKS[0].id;
