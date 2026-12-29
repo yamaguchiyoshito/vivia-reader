@@ -1,9 +1,9 @@
-import {mazeIndex,replay,walk,goBack,ages,bounds,recordOf,startFor,walksOf,openWalk,mazePrompt,doorPoint,SIDES} from './model.js?v=maze2';
-import {drawMaze,createGrain,lit,ease,PALETTES,OPEN,SCAR} from './render.js?v=maze2';
+import {mazeIndex,replay,walk,goBack,ages,bounds,recordOf,startFor,walksOf,openWalk,mazePrompt,doorPoint,SIDES} from './model.js?v=maze3';
+import {drawMaze,createGrain,lit,ease,PALETTES,OPEN,SCAR} from './render.js?v=maze3';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=maze2';
+import {STYLE} from './style.js?v=maze3';
 
 const NAME='歩成',KEY='vivia-reader:maze-walk',READ='vivia-reader:last-article',DIG_MS=1500,BACK_MS=700;
 const dayOf=ms=>new Date(ms+9*3600e3).toISOString().slice(0,10);
@@ -64,13 +64,21 @@ export function mountMaze(panel,{unnamed,named,books,book,catalog},{signal,lifec
   maze.rooms.forEach((room,i)=>{
    const b=el('button','maze-room');b.type='button';b.append(el('span','',room.title));
    b.setAttribute('aria-label',(i===maze.current?'いま居る部屋: ':'歩いた部屋: ')+room.title);if(i===maze.current)b.setAttribute('aria-current','true');
-   b.onclick=()=>showRoom(i);layer.append(b);nodes.rooms.push(b);
+   b.onclick=()=>showRoom(i);b.onfocus=()=>reveal(i);layer.append(b);nodes.rooms.push(b);
    for(const scar of room.scars){const s=el('span','maze-scar',scar.word);s.setAttribute('aria-hidden','true');layer.append(s);nodes.scars.push({node:s,room:i,slot:scar.slot})}
   });
   for(const door of maze.rooms[maze.current].doors){
    const b=el('button','maze-door',door.word);b.type='button';b.setAttribute('aria-label','扉「'+door.word+'」を開ける');
    b.onclick=()=>take(door.word);layer.append(b);nodes.doors.push({node:b,slot:door.slot});
   }
+ }
+ // A long walk does not fit the view, and the view follows the room one stands in. A room reached
+ // by the keyboard that lies outside the view is brought to its middle, so it can be seen and chosen.
+ function reveal(i){
+  if(move||!cam||!place||!maze?.rooms[i])return;
+  const room=maze.rooms[i],x=(room.x-cam.x)*cam.z+place.width/2,y=(room.y-cam.y)*cam.z+place.height/2,edge=28;
+  if(x>=edge&&x<=place.width-edge&&y>=edge&&y<=place.height-edge)return;
+  const goal=aim();pan={x:room.x-goal.x,y:room.y-goal.y};schedule();
  }
  function summary(){
   const room=maze.rooms[maze.current],open=room.doors.length,shut=maze.rooms.reduce((n,r)=>n+r.scars.length,0),n=maze.rooms.length;

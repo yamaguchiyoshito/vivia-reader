@@ -43,7 +43,10 @@ try{
   while(n<5&&await doors.count()){await doors.last().click();n++;await still(n)}
   if(screenshots){mkdirSync(screenshots,{recursive:true});await page.screenshot({path:resolve(screenshots,'maze-'+width+'.png'),fullPage:true})}
   // A room names its page, with a way out to it and a way back into the room.
-  await rooms.first().click();await sheet.waitFor();
+  // A long walk does not fit the view; a room reached by the keyboard is brought into it.
+  await rooms.first().focus();
+  await page.waitForFunction(()=>{const root=document.querySelector('#maze > div').shadowRoot,s=root.querySelector('.maze-stage').getBoundingClientRect(),r=root.querySelector('.maze-room').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return x>s.left&&x<s.right&&y>s.top&&y<s.bottom},null,{timeout:10000});
+  await page.keyboard.press('Enter');await sheet.waitFor();
   const href=await sheet.locator('a').getAttribute('href');assert.ok(href.startsWith('#shidoku/')||href.startsWith('https://scrapbox.io/'),'a way out: '+href);
   assert.match(await sheet.textContent(),/はじめの部屋/);
   await sheet.getByRole('button',{name:'この部屋へ戻る'}).click();await still(n);
