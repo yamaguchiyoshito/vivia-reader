@@ -135,3 +135,30 @@ test('the letters a ship carries are its name and the lines written on a later d
   assert.deepEqual(shipLetters({...ship,plates:[plate('a')]}),{lines:[]});
   assert.ok(LETTERS.sail(0)[1]<=LETTERS.sail(1)[0]&&LETTERS.sail(2)[1]<=1);
 });
+
+test('a sail is cloth: it keeps its length, stays on its spars, fills in a wind and hangs in a lull', async () => {
+  const {createCloth,windAt}=await import('../apps/reader/src/experiences/airships/sails.js');
+  const nu=8,nv=8,flat=(q,t)=>[2-4*q,1+5*t,.07],held=[...Array.from({length:nu+1},(_,k)=>[k,nv]),[0,0],[nu,0]];
+  const cloth=createCloth({nu,nv,flat,uv:(q,t)=>[t,q],surface:6,col:[-1,1,1],held,slack:1.08},1);
+  cloth.settle(4);
+  assert.ok([...cloth.vertices].every(Number.isFinite));
+  assert.equal(cloth.vertices.length,(nu+1)*(nv+1)*13);assert.equal(cloth.indices.length,nu*nv*6);
+  // Held points do not move; the middle has left the plane on the side the wind blows to.
+  for(const [i,j] of held)assert.deepEqual(cloth.point(i,j).map(v=>+v.toFixed(6)),flat(i/nu,j/nv).map(v=>+v.toFixed(6)));
+  const mid=cloth.point(4,4);assert.ok(mid[2]>.2&&mid[2]<1.6,String(mid[2]));
+  // Cloth does not stretch: no step along the sail is much longer than it was cut.
+  for(let j=0;j<=nv;j++)for(let i=0;i<nu;i++){const a=cloth.point(i,j),b=cloth.point(i+1,j);assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.5*1.08*1.06)}
+  // It moves: over a minute the belly is not one depth, and the wind has known a lull.
+  let lo=9,hi=-9,calm=9;for(let k=0;k<60*90;k++){cloth.advance(1/90);if(k%45===0){const z=cloth.point(4,4)[2];lo=Math.min(lo,z);hi=Math.max(hi,z);calm=Math.min(calm,Math.hypot(...windAt(0,3,0,cloth.time,1)))}}
+  assert.ok(hi-lo>.15,String(hi-lo));assert.ok(calm<1.5,String(calm));
+  // A slow frame is not made up for all at once.
+  assert.ok(cloth.advance(10)<=4);
+  // Every sail of a ship says how it is bent to its spars, and its cloth holds together.
+  const plates=Array.from({length:40},()=>({days:3,later:false,chars:40,indent:0,kind:0,text:''}));
+  let rigged=0;
+  for(const day of [0,1,2,3,4,5,6,7,8,9,10,11]){const ship={id:id(7),title:'t',created:T0+day*DAY,age:9,plates,later:0,mended:[3],last:3,fresh:false,lit:false,heads:0,pictures:0,depth:0,quotes:0,pointed:0,points:0,chars:1600,mean:40,lines:[]};
+    const form=shipMesh(ship,1,{loose:true});rigged+=form.rig.length;
+    for(const r of form.rig){const c=createCloth(r,2);c.settle(1);assert.ok([...c.vertices].every(Number.isFinite))}
+    assert.equal(shipMesh(ship,1).rig.length,0)}
+  assert.ok(rigged>0);
+});

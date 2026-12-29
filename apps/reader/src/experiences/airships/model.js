@@ -236,7 +236,8 @@ export function shipLetters(ship){
 }
 // One ship in its own space: the bow toward +x, up +y. detail: 0 far, 1 near (wires, the crew).
 // Returns the mesh, where the propellers turn, where the lamp hangs and how far the ship reaches.
-export function shipMesh(ship,detail=1){
+// loose: leave the sails out and say how each is bent to its spars (rig), for cloth that moves (sails.js).
+export function shipMesh(ship,detail=1,{loose=false}={}){
   const S=shipShape(ship),{L,B,D,span,chord,heads,bag}=S,r=rng(hash(ship.id)+3),hi=detail>0,m=meshBuilder(!hi),NU=hi?64:18;
   const paint=PAINTS[S.paint],old=Math.log(1+ship.age)/Math.log(31),body=mix(paint,INK.aline,.06+.2*old);
   // The two sides carry the planks; the bottom and the deck close the hull. A page mended on a second
@@ -265,7 +266,7 @@ export function shipMesh(ship,detail=1){
   // A long keel carries a fin under it; the yard that builds them so does not cut a step.
   if(S.form.bottom===1)m.sheet(hi?10:4,1,(q,t)=>{const u=.24+.5*q,h=section(S,u);return [along(S,u,0),h.keel-t*D*.2*Math.sin(Math.PI*clamp(q,.04,.96)),0]},{col:mix(paint,INK.forest,.55)});
   const at=(u,zf,dy=0)=>{const h=section(S,u);return [along(S,u,1),h.sheer+h.hb*.22*(1-Math.abs(zf))+dy,h.hb*zf]};
-  const cloth={col:INK.cloth,surface:2,glow:.42},lettered=(kind,i,wide,tall)=>({col:[i<0?-1:LETTERS.sail(i)[0],wide,tall],surface:kind,glow:.42}),word=hi?shipLetters(ship):{lines:[]},dyed=word.lines.length;
+  const cloth={col:INK.cloth,surface:2,glow:.42},lettered=(kind,i,wide,tall)=>({col:[i<0?-1:LETTERS.sail(i)[0],wide,tall],surface:kind,glow:.42}),word=hi?shipLetters(ship):{lines:[]},dyed=word.lines.length,rig=[];
   // The wing: cloth over ribs, longer where the lines of the page are longer.
   const air=S.kind==='airship',wy=D*.42+1.25+L*.03+(air?1.5:0),uw=.6,wc=at(uw,0,wy);
   const wingY=(x,z)=>{const k=Math.abs(z)/span;return .13*chord*(1-Math.pow(2*x/chord,2))*(1-.5*k)+k*k*span*.075};
@@ -481,8 +482,17 @@ export function shipMesh(ship,detail=1){
         const W=Math.max(1.6,B*1.5)*ww,a=y0+hs*ya,b=y0+hs*yb;
         // A line written on a later day is dyed into the lower sail, large and pale; a square sail shows it ahead and astern.
         const wd=Math.min(W*.92,(b-a)*.9/LETTERS.tall);
-        m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],lettered(8,i<dyed&&ya===0?i:-1,W/wd,(b-a)/(wd*LETTERS.tall)));
-        m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
+        const dress=lettered(8,i<dyed&&ya===0?i:-1,W/wd,(b-a)/(wd*LETTERS.tall));
+        m.rod([x0+.07,b,-W/2-.1],[x0+.07,b,W/2+.1],.05);
+        if(loose){
+          // Bent to its yard along the head; the foot is free and held by its two corners, each on a sheet.
+          const nu=10,nv=10;
+          rig.push({nu,nv,...dress,slack:1.1,flat:(q,t)=>[x0+.07,a+(b-a)*t,(q-.5)*W],uv:(q,t)=>[q*5,t],held:[...Array.from({length:nu+1},(_,k)=>[k,nv]),[0,0],[nu,0]]});
+          for(const sd of [1,-1])m.rod([x0+.07,a,sd*W/2],ya?[x0+.07,a-.25,sd*W*.6]:at(clamp(u-.06,.03,.97),sd*.9,.05),.012,INK.rope,3);
+        }else{
+          m.sheet(hi?6:2,hi?5:2,(q,t)=>[x0+.07+W*.16*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.08,.92)),a+(b-a)*t,(q-.5)*W*(1-.08*Math.sin(Math.PI*t)),q*5,t],dress);
+          m.rod([x0+.07,a,-W/2],[x0+.07,a,W/2],.04);
+        }
       }
     }else{
       // Fore and aft: a lugsail on a yard, or a sail stiffened with battens that stands like a fan.
@@ -490,8 +500,20 @@ export function shipMesh(ship,detail=1){
       const at2=(q,t)=>{const a=lerp([...C[0],0],[...C[1],0],q),b=lerp([...C[2],0],[...C[3],0],q),p=lerp(a,b,t);return [p[0],p[1],.07+w*.14*Math.sin(Math.PI*q)*Math.sin(Math.PI*clamp(t,.1,.9))]};
       // A line written on a later day is dyed into the sail, large and pale, and runs off its edges.
       const span=Math.hypot(C[2][0]-C[0][0],C[2][1]-C[0][1]),wd=Math.min(w*.94,span*.9/LETTERS.tall);
-      m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],lettered(fan?7:6,i<dyed?i:-1,w*1.1/wd,span/(wd*LETTERS.tall)));
-      m.rod(at2(0,1),at2(1,1),.05);m.rod(at2(0,0),at2(1,0),.045);
+      const dress=lettered(fan?7:6,i<dyed?i:-1,w*1.1/wd,span/(wd*LETTERS.tall));
+      m.rod(at2(0,1),at2(1,1),.05);
+      if(loose){
+        const nu=12,nv=fan?18:14,flat=(q,t)=>{const p=at2(q,t);return [p[0],p[1],.07]},head=Array.from({length:nu+1},(_,k)=>[k,nv]);
+        // A lugsail is bent to its yard and held at the two corners of its foot. A battened sail is
+        // bent to its yard; each batten is held to the mast where it crosses it, and the boom's
+        // after end is on the sheet. The other battens swing as far as their own short lines let them.
+        if(fan){const im=Math.round(nu*(C[0][0]-x0)/(C[0][0]-C[1][0])),rows=[0,3,6,9,12,15];
+          rig.push({nu,nv,...dress,slack:1.07,flat,uv:(q,t)=>[t*6,q],held:head,battens:[...rows,nv],tethers:[...rows.map(j=>[im,j,.1]),[nu,0,.22],...rows.slice(1).map(j=>[nu,j,.3+.05*j])]})}
+        else{rig.push({nu,nv,...dress,slack:1.09,flat,uv:(q,t)=>[t,q],held:[...head,[0,0],[nu,0]]});m.rod(at2(0,0),at2(1,0),.045)}
+      }else{
+        m.sheet(hi?5:2,hi?8:3,(q,t)=>[...at2(q,t),t*(fan?6:1),q],dress);
+        m.rod(at2(0,0),at2(1,0),.045);
+      }
       if(hi){
         // The sheet that holds the sail down to the deck (the patches are in the cloth itself).
         m.rod(at2(1,0),at(clamp(u-wf*.75,.03,.97),.5,.05),.012,INK.rope,3);
@@ -569,7 +591,7 @@ export function shipMesh(ship,detail=1){
       m.sheet(1,1,(s,t)=>[p[0]+(s-.5)*w,y-t*h,p[2]+(s-.5)*w*.4],{col:linen[i%4]})}
   }
   const made=m.done();let crown=0;for(let k=1;k<made.vertices.length;k+=STRIDE)if(made.vertices[k]>crown)crown=made.vertices[k];
-  return {...made,crown,shape:S,props,lamp,chimney,reach:Math.max(L/2,span,air?S.env*.62:0,S.sails?L*.45:0)};
+  return {...made,crown,rig,shape:S,props,lamp,chimney,reach:Math.max(L/2,span,air?S.env*.62:0,S.sails?L*.45:0)};
 }
 // One propeller of unit size, turning about x.
 export function propellerMesh(){

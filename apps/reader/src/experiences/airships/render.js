@@ -15,45 +15,17 @@ vec3 film(vec3 c){
   c=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c;
   return clamp(c,0.,1.);
 }`;
-// How a sail moves in the wind, as a distance out of its own plane. Sails are surfaces 6 to 8
-// (6 set fore and aft, 7 the same with battens, 8 square); qt is where on the sail: q from the
-// fore edge aft (or along the yard), t from the foot to the head. T is time, s the ship's own phase.
-// The wind is slow and never quite repeats. A sail is held at its yard and its boom. The head
-// feels a gust first and the foot follows. Cloth fills as the wind rises; as it eases, a soft wave
-// runs from the fore edge aft and dies. A sail on battens does not shake: each panel between two
-// battens fills in its turn from the head down, and the whole sail leans a little about its mast.
-const SWAY=`
-vec2 sailQT(int k,vec2 uv){return k==8?vec2(uv.x/5.,uv.y):vec2(uv.y,k==7?uv.x/6.:uv.x);}
-float gust(float x,float s){return .6*sin(x*.71+s)+.4*sin(x*.43+s*1.7);}
-float sway(int k,vec2 qt,float T,float s){
-  float q=clamp(qt.x,0.,1.),t=clamp(qt.y,0.,1.),pin=sin(3.14159*t);
-  if(k==7){float n=floor(min(t*6.,5.)),p=fract(min(t*6.,5.999));
-    return pin*(q-.38)*.45*gust(T-.6,s)+sin(3.14159*p)*sin(3.14159*q)*.6*(.55+.45*gust(T-.35*(5.-n),s));}
-  float lag=T-.8*(1.-t),g=gust(lag,s),e=clamp((gust(lag-.3,s)-gust(lag+.3,s))/.4,0.,1.);e*=e;
-  float across=sin(3.14159*(k==8?q:q*.9+.05));
-  float run=k==8?sin(6.2832*(t*1.5+T*.45)+q*2.):sin(6.2832*(q*1.5-T*.45)+t*2.);
-  return pin*across*g+pin*(k==8?across:.3+.7*q)*e*run*.45+smoothstep(.8,1.,k==8?abs(q*2.-1.):q)*pin*.06*sin(T*5.+t*11.+s)*(.5+.5*g);
-}
-// Where a point of a sail goes: out of its plane by sway, and, for a sail set fore and aft, a little
-// along the ship as well, because cloth that fills draws its free edges in. Seen from abeam this is
-// the part of the movement that shows in the outline.
-vec3 billow(int k,vec2 uv,vec3 w){
-  vec2 qt=sailQT(k,uv);float d=sway(k,qt,w.x,w.y)*w.z;
-  if(k==8)return vec3(d,0.,0.);
-  float t=clamp(qt.y,0.,1.);
-  return vec3((qt.x-.4)*sin(3.14159*t)*gust(w.x-.8*(1.-t),w.y)*w.z*.9+smoothstep(.5,1.,qt.x)*d*.6,0.,d);
-}`;
 const MAIN_VS=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec2 aUV;layout(location=3) in vec3 aCol;layout(location=4) in vec2 aKind;
-uniform mat4 uVP,uModel,uLight;uniform vec3 uSway;
-out vec3 vW,vN,vCol;out vec2 vUV;flat out vec2 vKind;out vec4 vL;`+SWAY+`
-void main(){int k=int(aKind.x+.5);vec3 p=aPos;if(k>=6)p+=billow(k,aUV,uSway);vec4 w=uModel*vec4(p,1.);vW=w.xyz;vN=mat3(uModel)*aNor;vUV=aUV;vCol=aCol;vKind=aKind;vL=uLight*(w+vec4(normalize(vN)*.07,0.));gl_Position=uVP*w;}`;
+uniform mat4 uVP,uModel,uLight;
+out vec3 vW,vN,vCol;out vec2 vUV;flat out vec2 vKind;out vec4 vL;
+void main(){vec4 w=uModel*vec4(aPos,1.);vW=w.xyz;vN=mat3(uModel)*aNor;vUV=aUV;vCol=aCol;vKind=aKind;vL=uLight*(w+vec4(normalize(vN)*.07,0.));gl_Position=uVP*w;}`;
 const MAIN_FS=COMMON+`
 precision highp sampler2DShadow;
 in vec3 vW,vN,vCol;in vec2 vUV;flat in vec2 vKind;in vec4 vL;
 uniform sampler2D uHull;uniform sampler2DShadow uShadow;
-uniform vec4 uHullA,uHullB,uHullC,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;uniform vec3 uSway;
-out vec4 o;`+SWAY+`
+uniform vec4 uHullA,uHullB,uHullC,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;
+out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   int k=int(vKind.x+.5);vec3 alb=vCol;
@@ -61,9 +33,8 @@ void main(){
   // sail). The vertex colour says where the letters lie: their column in the picture, and how many
   // times the sail is wider and taller than they are. The picture holds what the dye leaves of the
   // cloth's own colour. Seen from behind the letters read backwards, as they do through cloth.
-  vec3 dye=vec3(1.);float lift=0.;int sail=k;
+  vec3 dye=vec3(1.);int sail=k;
   if(k>=6){
-    lift=sway(k,sailQT(k,vUV),uSway.x,uSway.y)*uSway.z;
     vec2 qt=k==8?vec2(vUV.x/5.,vUV.y):vec2(vUV.y,k==7?vUV.x/6.:vUV.x);
     float qd=(qt.x-.5)*vCol.g+.5,lv=(qt.y-.5)*vCol.b+.5;
     vec4 c=texture(uHull,uHullC.xy+vec2(vCol.r+.1*(1.-clamp(qd,0.,1.)),1.-clamp(lv,0.,1.))*uHullC.zw);
@@ -94,11 +65,7 @@ void main(){
   vec3 col;
   if(k==5)col=toLin(alb)*2.4;
   else{
-    vec3 n=normalize(vN);
-    // A moving sail is lit by its own slope: the height it has left its plane by tilts the normal.
-    if(sail>=6){vec3 px=dFdx(vW),py=dFdy(vW),r1=cross(py,n),r2=cross(n,px);float det=dot(px,r1);
-      n=normalize(abs(det)*n-sign(det)*(dFdx(lift)*r1+dFdy(lift)*r2)*sign(dot(n,mat3(1.)*(sail==8?vec3(1.,0.,0.):vec3(0.,0.,1.)))));}
-    if(!gl_FrontFacing)n=-n;
+    vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
     vec3 a=toLin(alb);
     float shade=1.;
     if(uShade>.5){vec3 p=vL.xyz/vL.w*.5+.5;
@@ -114,8 +81,7 @@ void main(){
   o=vec4(toScreen(film(col)),1.);
 }`;
 const DEPTH_VS=`#version 300 es
-layout(location=0) in vec3 aPos;layout(location=2) in vec2 aUV;layout(location=4) in vec2 aKind;uniform mat4 uLight,uModel;uniform vec3 uSway;`+SWAY+`
-void main(){int k=int(aKind.x+.5);vec3 p=aPos;if(k>=6)p+=billow(k,aUV,uSway);gl_Position=uLight*uModel*vec4(p,1.);}`;
+layout(location=0) in vec3 aPos;uniform mat4 uLight,uModel;void main(){gl_Position=uLight*uModel*vec4(aPos,1.);}`;
 const DEPTH_FS=`#version 300 es
 precision highp float;void main(){}`;
 const SKY_VS=`#version 300 es
@@ -170,12 +136,13 @@ export function createRenderer(canvas){
   gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const empty=gl.createVertexArray();
 
-  function mesh({vertices,indices}){
+  // moving: the points are sent again every frame (the cloth of the chosen ship).
+  function mesh({vertices,indices},moving=false){
     const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),B=STRIDE*4;
-    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,moving?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
     for(const [loc,size,offset] of [[0,3,0],[1,3,3],[2,2,6],[3,3,8],[4,2,11]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,B,offset*4)}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
-    return {vao,count:indices.length,free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}};
+    return {vao,count:indices.length,update(points){gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,points)},free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}};
   }
   function picture(source){
     const tex=gl.createTexture();
@@ -205,7 +172,7 @@ export function createRenderer(canvas){
     sorted.forEach((c,i)=>data.set(c,i*9));
     gl.bindBuffer(gl.ARRAY_BUFFER,clouds.inst);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
   }
-  const IDENTITY=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],NONE=[0,0,0,0],NOSWAY=[0,0,0];
+  const IDENTITY=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],NONE=[0,0,0,0];
   // view: {eye,look,fov,fog,drift}. items: [{mesh,model,picture,a,b,seed,lamp,near,props:[model]}].
   function draw(view,items){
     const W=canvas.width,H=canvas.height;if(!W||!H)return;
@@ -218,7 +185,7 @@ export function createRenderer(canvas){
     gl.useProgram(depth.p);gl.uniformMatrix4fv(depth.u.uLight,false,light);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
     for(const item of items){
       if(!item.near)continue;
-      gl.uniformMatrix4fv(depth.u.uModel,false,item.model);gl.uniform3fv(depth.u.uSway,item.sway??NOSWAY);gl.bindVertexArray(item.mesh.vao);gl.drawElements(gl.TRIANGLES,item.mesh.count,gl.UNSIGNED_INT,0);
+      gl.uniformMatrix4fv(depth.u.uModel,false,item.model);gl.bindVertexArray(item.mesh.vao);gl.drawElements(gl.TRIANGLES,item.mesh.count,gl.UNSIGNED_INT,0);
       if(propeller)for(const m of item.props??[]){gl.uniformMatrix4fv(depth.u.uModel,false,m);gl.bindVertexArray(propeller.vao);gl.drawElements(gl.TRIANGLES,propeller.count,gl.UNSIGNED_INT,0)}
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -233,7 +200,7 @@ export function createRenderer(canvas){
     const one=(m,model,item)=>{
       gl.uniformMatrix4fv(main.u.uModel,false,model);
       gl.uniform4fv(main.u.uHullA,item?.a??NONE);gl.uniform4fv(main.u.uHullB,item?.b??NONE);gl.uniform4fv(main.u.uHullC,item?.c??NONE);gl.uniform4fv(main.u.uLamp,item?.lamp??NONE);
-      gl.uniform3fv(main.u.uSway,item?.sway??NOSWAY);gl.uniform1f(main.u.uSeed,item?.seed??0);gl.uniform1f(main.u.uShade,item?.near?1:0);
+      gl.uniform1f(main.u.uSeed,item?.seed??0);gl.uniform1f(main.u.uShade,item?.near?1:0);
       if(item?.picture)gl.bindTexture(gl.TEXTURE_2D,item.picture.tex);
       gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
     };

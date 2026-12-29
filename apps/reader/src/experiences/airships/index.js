@@ -5,6 +5,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
+import {createCloth} from './sails.js?v=airships2';
 import {paintSide,paintLetters,paintClouds} from './planks.js?v=airships2';
 import {createRenderer} from './render.js?v=airships2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -94,7 +95,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   const frames=frameScheduler.client('airships',signal,()=>lifecycle?.active!==false);
   const gfx=createRenderer(canvas);
   if(!gfx)total.textContent=headline(model)+' この端末では景色を描けないので、船は一覧から選べます。';
-  let narrow=null,chosen=null,legendOpen=false,raf=0,clock=0,last=0,vp=null,frame=0,lost=false;
+  let narrow=null,chosen=null,legendOpen=false,raf=0,clock=0,clothClock=0,last=0,vp=null,frame=0,lost=false;
   let now=null,from=null,goal=null,began=0,fleet=[],own=null,atlas=null;
   const serif=()=>view.getComputedStyle(host).getPropertyValue('--vv-serif').trim()||'"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
   const sheetOf=(w,h)=>{const c=doc.createElement('canvas');c.width=w;c.height=h;return c};
@@ -134,10 +135,12 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   // Choosing a ship lays its planks again large enough to read, with its wires and its crew.
   function dress(index){
     if(!gfx)return;
-    if(own){own.one.close?.mesh.free();own.picture.free();own.one.close=null;own=null}
+    if(own){own.one.close?.mesh.free();own.one.close?.cloths.forEach(c=>c.mesh.free());own.picture.free();own.one.close=null;own=null}
     if(index===null)return;
-    const one=fleet[index],size=gfx.limit>=4096?[4096,1024]:[2048,512],form=shipMesh(one.ship,1),picture=sides(one.ship,...size);
-    one.close={mesh:gfx.mesh(form),form,picture};own={one,picture};
+    const one=fleet[index],size=gfx.limit>=4096?[4096,1024]:[2048,512],form=shipMesh(one.ship,1,{loose:true}),picture=sides(one.ship,...size);
+    // Its sails are cloth: they have stood in the wind for a while before they are first seen.
+    const cloths=form.rig.map(r=>{const sim=createCloth(r,one.phase);sim.settle(3);return {sim,mesh:gfx.mesh(sim,true)}});
+    one.close={mesh:gfx.mesh(form),form,picture,cloths};own={one,picture};
   }
   const rest=()=>({...(narrow?VIEW.narrow:VIEW.wide),fog:HAZE});
   const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow,(fleet[chosen].close?.form??fleet[chosen].form).crown),fog:HAZE*1.9};
@@ -162,11 +165,15 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     const items=fleet.filter(one=>!(one.hidden=!!off(one))).map(one=>{
       const {at,model}=standing(one,clock),form=one.close?.form??one.form,d=Math.hypot(at[0]-now.look[0],at[1]-now.look[1],at[2]-now.look[2]);
       one.at=at;
-      return {mesh:one.close?.mesh??one.far,model,picture:one.close?.picture??one.picture,...(one.close?BOTH:{a:one.a,b:one.b}),seed:one.seed,sway:[clock*(1.12-Math.min(.4,one.L*.012)),one.phase,one.L*.02],near:d<70,
+      return {mesh:one.close?.mesh??one.far,model,picture:one.close?.picture??one.picture,...(one.close?BOTH:{a:one.a,b:one.b}),seed:one.seed,near:d<70,
         lamp:form.lamp?[0,1,2].map(r=>model[r]*form.lamp[0]+model[4+r]*form.lamp[1]+model[8+r]*form.lamp[2]+model[12+r]).concat(7):null,
         props:d<140?form.props.map(prop=>{const a=clock*19+prop.phase,c=Math.cos(a),s=Math.sin(a),k=prop.size;
           return multiply(model,[k,0,0,0,0,c*k,s*k,0,0,-s*k,c*k,0,prop.at[0],prop.at[1],prop.at[2],1])}):[]};
     });
+    // The cloth of the chosen ship moves with the time that has passed, and is drawn in the ship's place.
+    const mine2=chosen===null?null:fleet[chosen],dt=clock-clothClock;clothClock=clock;
+    if(mine2?.close&&!mine2.hidden){const base=items.find(item=>item.mesh===mine2.close.mesh);
+      for(const c of mine2.close.cloths){if(dt>0&&c.sim.advance(dt))c.mesh.update(c.sim.vertices);if(base)items.push({...base,mesh:c.mesh,props:[]})}}
     vp=gfx.draw({...now,drift:clock*1.6},items);frame++;
     canvas.dataset.frame=String(frame);canvas.dataset.cam=now.eye.map(v=>v.toFixed(1)).join(',');
     if(frame%24===1)place();

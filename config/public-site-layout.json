@@ -39,6 +39,7 @@
     "apps/reader/src/experiences/airships/model.js": "airships-model.js",
     "apps/reader/src/experiences/airships/planks.js": "airships-planks.js",
     "apps/reader/src/experiences/airships/render.js": "airships-render.js",
+    "apps/reader/src/experiences/airships/sails.js": "airships-sails.js",
     "apps/reader/src/experiences/weight/index.js": "weight.js",
     "apps/reader/src/experiences/weight/model.js": "weight-model.js",
     "apps/reader/src/experiences/weight/city.js": "weight-city.js",
@@ -234,6 +235,10 @@
         "publishedSpecifier": "./airships-model.js?v=airships2"
       },
       {
+        "sourceSpecifier": "./sails.js?v=airships2",
+        "publishedSpecifier": "./airships-sails.js?v=airships2"
+      },
+      {
         "sourceSpecifier": "./planks.js?v=airships2",
         "publishedSpecifier": "./airships-planks.js?v=airships2"
       },
@@ -249,6 +254,12 @@
       }
     ],
     "apps/reader/src/experiences/airships/render.js": [
+      {
+        "sourceSpecifier": "./model.js?v=airships2",
+        "publishedSpecifier": "./airships-model.js?v=airships2"
+      }
+    ],
+    "apps/reader/src/experiences/airships/sails.js": [
       {
         "sourceSpecifier": "./model.js?v=airships2",
         "publishedSpecifier": "./airships-model.js?v=airships2"
