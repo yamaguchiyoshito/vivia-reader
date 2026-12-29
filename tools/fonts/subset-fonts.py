@@ -1,9 +1,12 @@
+"""Cut a Japanese font into the parts the Reader's 試読 loads on demand.
+usage: subset-fonts.py <font.ttf> <slug> <family> <label> <repo> <out dir>
+parts: l = the label's own characters (for the card), a = kana and what the pages use today,
+b = the rest of JIS level 1, c = JIS level 2. The ranges go into <slug>.json."""
 import json,sys,os,glob,collections
 from fontTools.ttLib import TTFont
 from fontTools import subset
-src,repo,out=sys.argv[1:4]
+src,slug,family,label,repo,out=sys.argv[1:7]
 cmap=set(TTFont(src).getBestCmap())
-# characters the published pages use today
 used=collections.Counter()
 def walk(v):
     if isinstance(v,str): used.update(v)
@@ -11,7 +14,7 @@ def walk(v):
         for x in v: walk(x)
     elif isinstance(v,dict):
         for x in v.values(): walk(x)
-for f in glob.glob(os.path.join(repo,'data','**','*.json'),recursive=True):
+for f in sorted(glob.glob(os.path.join(repo,'data','**','*.json'),recursive=True)):
     try: walk(json.load(open(f,encoding='utf-8')))
     except Exception as e: print('skip',f,e)
 def jis(rows):
@@ -27,8 +30,8 @@ usedset={ord(c) for c in used}
 A=(nonkanji|(usedset&(l1|l2))|{c for c in usedset if c<0x3000 or 0xff00<=c<=0xffef})&cmap
 B=(l1-A)&cmap
 C=(l2-A)&cmap
-miss=sorted(usedset-cmap,key=lambda c:-used[chr(c)])
-print('used',len(usedset),'A',len(A),'B',len(B),'C',len(C),'not in font',len(miss),''.join(chr(c) for c in miss[:80]))
+L={ord(c) for c in label}&cmap
+assert len(L)==len(set(label)),'label not covered: '+label
 def ranges(s):
     s=sorted(s);o=[];a=b=s[0]
     for c in s[1:]:
@@ -37,12 +40,12 @@ def ranges(s):
     o.append((a,b))
     return ','.join('U+%X'%a if a==b else 'U+%X-%X'%(a,b) for a,b in o)
 os.makedirs(out,exist_ok=True)
-meta=[]
-for name,s in (('a',A),('b',B),('c',C)):
-    opt=subset.Options();opt.flavor='woff2';opt.layout_features=['*'];opt.name_IDs=['*'];opt.notdef_outline=True
+meta=[];sizes={}
+for name,s in (('l',L),('a',A),('b',B),('c',C)):
+    if not s: continue
+    opt=subset.Options();opt.flavor='woff2';opt.layout_features=['*'] if name!='l' else [];opt.notdef_outline=True
     f=subset.load_font(src,opt);sub=subset.Subsetter(opt);sub.populate(unicodes=s);sub.subset(f)
-    p=os.path.join(out,'klee-one-%s.woff2'%name);subset.save_font(f,p,opt)
-    meta.append({'file':'klee-one-%s.woff2'%name,'range':ranges(s)})
-    print(name,len(s),os.path.getsize(p))
-json.dump({'family':'Klee One','weight':'400','license':'SIL Open Font License 1.1','source':'https://github.com/fontworks-fonts/Klee','faces':meta},open(os.path.join(out,'klee-one.json'),'w'),separators=(',',':'))
-print('json',os.path.getsize(os.path.join(out,'klee-one.json')))
+    p=os.path.join(out,'%s-%s.woff2'%(slug,name));subset.save_font(f,p,opt);sizes[name]=os.path.getsize(p)
+    if name!='l': meta.append({'file':'%s-%s.woff2'%(slug,name),'range':ranges(s)})
+json.dump({'family':family,'faces':meta},open(os.path.join(out,slug+'.json'),'w'),separators=(',',':'))
+print(slug,sizes,'missing used',len(usedset-cmap))

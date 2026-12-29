@@ -170,7 +170,7 @@
     {
       "source": "assets",
       "target": "assets",
-      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|seams/(?:harbor|walls)\\.webp|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp|fonts/(?:klee-one-[abc]\\.woff2|klee-one\\.json|OFL\\.txt))$"
+      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|seams/(?:harbor|walls)\\.webp|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp|fonts/[a-z0-9]+(?:-[a-z0-9]+)*(?:-[lab]\\.woff2|\\.json|\\.OFL\\.txt))$"
     },
     {
       "source": "data",
