@@ -121,9 +121,38 @@ export async function mountReader(body,pages,{signal,lifecycle,readPage,routeExc
     host.setAttribute('aria-label','試読の紙面');body.replaceChildren(host);
     const root=host.attachShadow({mode:'open'});
     root.innerHTML='<style>'+style+'</style>'+markup;
+    // A saved face is put on before the paper is drawn; a slow font does not hold the paper back.
+    await Promise.race([applyFace(host,savedFace()),new Promise(r=>setTimeout(r,1200))]);
+    signal.throwIfAborted();
     mount(root,first,signal,(center,dir,workSignal)=>seek(center.position+dir,dir,deck.length-1,workSignal),url,randomArticle,lifecycle);
     if(resume?.id===first.id)root.querySelector('.sheet:not([inert]) .quote').click();
 }
+
+// Typeface of the paper. 明朝 and ゴシック are the device's own faces. 教科書 is Klee One, carried with
+// the site in three parts and fetched only when it is chosen, so that it is the same on every device.
+const FACE_KEY='vivia.reading.face';
+const FACES=[['mincho','明朝'],['gothic','ゴシック'],['kyokasho','教科書']];
+let kleeLoading=null;
+function loadKlee(){
+ kleeLoading??=(async()=>{
+  const base=new URL('./assets/fonts/',document.baseURI);
+  const response=await fetch(new URL('klee-one.json',base));
+  if(!response.ok)throw Error('klee-one.json '+response.status);
+  const list=(await response.json()).faces.map(f=>new FontFace('Klee One','url("'+new URL(f.file,base).href+'") format("woff2")',{weight:'400',style:'normal',display:'swap',unicodeRange:f.range}));
+  for(const f of list)document.fonts.add(f);
+  // The first part holds the kana and the characters the pages use; the others load when a page needs them.
+  await list[0].load();
+ })().catch(e=>{kleeLoading=null;throw e});
+ return kleeLoading;
+}
+function currentFace(host){return host.dataset.face||'mincho'}
+async function applyFace(host,id){
+ if(!FACES.some(f=>f[0]===id))id='mincho';
+ if(id==='kyokasho'){try{await loadKlee()}catch(e){console.warn('typeface',e);return false}}
+ if(id==='mincho')delete host.dataset.face;else host.dataset.face=id;
+ return true;
+}
+function savedFace(){try{return localStorage.getItem(FACE_KEY)||'mincho'}catch{return 'mincho'}}
 
 function mount(root,first,signal,findNeighbor,url,randomArticle,lifecycle){
 const el=id=>root.getElementById(id);
@@ -252,6 +281,29 @@ el('shuffle').onclick=async()=>{
  }
 };
 el('help').onclick=()=>guide.showModal();
+// Typeface. The choice changes the passage, the body and the title; the controls stay as they are.
+const faceButton=el('face'),faces=el('faces'),hostNode=root.host;
+function showFace(open){faces.hidden=!open;faceButton.setAttribute('aria-expanded',String(open));if(open)fillFaces()}
+function fillFaces(){
+ faces.replaceChildren(node('strong','','書体'));
+ const group=node('div');
+ for(const [id,label] of FACES){
+  const b=node('button','',label);b.type='button';b.dataset.face=id;b.setAttribute('aria-pressed',String(id===currentFace(hostNode)));
+  b.onclick=async()=>{
+   b.setAttribute('aria-busy','true');
+   const ok=await applyFace(hostNode,id);
+   if(signal.aborted)return;
+   if(ok){try{localStorage.setItem(FACE_KEY,id)}catch{}sizeAnchor()}
+   else el('notice').textContent='書体を読み込めませんでした。';
+   fillFaces();faces.querySelector('[aria-pressed=true]')?.focus();
+  };
+  group.append(b);
+ }
+ faces.append(group);
+}
+faceButton.onclick=()=>showFace(faces.hidden);
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!faces.hidden){showFace(false);faceButton.focus();e.stopPropagation();e.preventDefault()}},{capture:true,signal});
+root.addEventListener('pointerdown',e=>{if(!faces.hidden&&!faces.contains(e.target)&&!faceButton.contains(e.target))showFace(false)},{capture:true,signal});
 // Full screen as in 波紋 and 波際: the mounted paper is moved, never rebuilt, so the article,
 // its opened body and its scroll position stay. The guide travels with the paper so that it
 // can open above it, and owns Escape while it is open.
@@ -340,7 +392,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"full\" type=\"button\"></button></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"face\" type=\"button\" aria-label=\"書体\" title=\"書体\" aria-expanded=\"false\" aria-controls=\"faces\"><span aria-hidden=\"true\">あ</span></button><button id=\"full\" type=\"button\"></button><div class=\"faces\" id=\"faces\" role=\"group\" aria-label=\"書体\" hidden></div></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><p>右下の「あ」で、本文の書体を明朝、ゴシック、教科書から選べます。選んだ書体は次に開いたときも残ります。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -482,6 +534,24 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
   .side-prev{left:0}.side-next{right:0}
   .side svg{width:20px;height:20px}
 }
+/* Typeface: the reader's choice. One icon, a small card beside it, three named choices as in 雨景. */
+:host{--mincho:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho",serif)}
+:host([data-face=gothic]){--serif:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
+:host([data-face=kyokasho]){--serif:"Klee One",var(--mincho)}
+#face{position:absolute;right:76px;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted);font:400 18px/1 var(--serif)}
+#face:hover,#face[aria-expanded=true]{background:var(--vv-sage);color:var(--ink);text-decoration:none}
+.foot .faces{position:absolute;right:24px;bottom:calc(100% + 4px);z-index:3;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--vds-interface-radius-panel,16px);box-shadow:0 8px 28px #18373218}
+.foot .faces[hidden]{display:none}
+.foot .faces strong{font:500 14px/1.4 var(--sans);color:var(--ink);white-space:nowrap}
+.foot .faces div{display:flex;gap:6px}
+.foot .faces button{min-height:44px;min-width:0;padding:6px 14px;border:1px solid var(--line);border-radius:var(--vds-interface-radius-input,8px);background:none;color:var(--muted);font-size:16px;line-height:1.3;font-weight:400;white-space:nowrap}
+.foot .faces button[data-face=mincho]{font-family:var(--mincho)}
+.foot .faces button[data-face=gothic]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
+.foot .faces button[data-face=kyokasho]{font-family:"Klee One",var(--sans)}
+.foot .faces button:hover{color:var(--ink);text-decoration:none}
+.foot .faces button[aria-pressed=true]{background:var(--green);border-color:transparent;color:var(--vv-on-active,#fff);text-decoration:underline;text-underline-offset:4px}
+.foot .faces button[aria-busy=true]{opacity:.6}
+@media(max-width:620px){#face{position:static;flex:none}.foot .faces{right:12px;gap:8px;padding:8px 8px 8px 12px}.foot .faces button{padding:6px 10px}}
 #expanded::backdrop{background:var(--paper)}
 .reader.big{box-sizing:border-box;width:100%;height:100%;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :focus-visible{outline-color:var(--vv-focus)}

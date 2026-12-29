@@ -1025,3 +1025,14 @@ Owner's words, 2026-12-28: a phase transition is 「意味の発生」; 「相�
 - **Head** follows VDS-UIX-007. Controls are 44 px at least.
 - **Weak, and said so.** The places are found again on every visit, on the reader's device. The two days are whichever days have the largest growth, so they may move as the record grows. Flakes are small on a phone, and the nearest one within 24 px is taken. Days cannot be played, only moved by hand. The fluctuation before the crossing (islands of like size, each with its own beat) is weak. The pack 物質 has no rules in the design system yet.
 - **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices.
+
+## 試読 — The typeface is the reader's (#shidoku, a trial)
+
+The reader chooses the typeface of the paper: 明朝 (as before, and the first state), ゴシック, 教科書.
+
+- **What changes.** The passage, the body and the title. Sizes, line height, measure and the controls do not change.
+- **Where.** One icon, 「あ」, at the foot beside full screen; it is drawn in the chosen face. A small card opens beside it with the name 書体 and three choices, the chosen one filled, the same shape as the settings of 雨景 and 覆字 (VDS-WLD-284). Escape or a press outside closes it. The choice stays on the device (`vivia.reading.face`).
+- **Faces.** 明朝 and ゴシック are the device's own faces, so they differ by device. 教科書 is Klee One (SIL OFL 1.1, `assets/fonts/OFL.txt`), carried with the site and never fetched from another host. It is cut into three parts by `tools/fonts/subset-klee.py`: the kana and the characters the pages use today (about 0.9 MB), the rest of JIS level 1, and level 2. Nothing is fetched until 教科書 is chosen; the second and third parts are fetched only when a page needs a character in them.
+- **Whole first.** A saved face is put on before the paper is drawn, waiting at most 1.2 s. If the font cannot be read, the face stays as it was and the notice says so.
+- **Against the rule, and said so.** VDS-TYP (foundations/typography.md) says 試読 keeps 明朝 from the passage to the full text. This trial follows the owner's words of 2026-12-30 (「試読のUIは、フォントを変更可能にしたい」); the rule in vivia-design-system is not changed yet.
+- **Not verified:** Safari, Firefox, a phone in the hand, the device faces on macOS, iOS, Windows and Android (the pictures were taken with Noto in place of them), a screen reader.
