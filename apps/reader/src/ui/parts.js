@@ -14,13 +14,13 @@ export function IconButton({icon,label,expanded,className,bare=false,...rest}){
     'aria-expanded':expanded===undefined?undefined:String(expanded),...rest},ICONS[icon]());
 }
 // The tab names the screen, so the name stays for assistive technology only.
-export function ViewHead({name,children,actions,className,ref}){
-  return h('header',{className:classes('vv-head',className),ref},h('h2',null,name),h('p',null,children),actions);
+export function ViewHead({name,children,actions,className,live=false,ref}){
+  return h('header',{className:classes('vv-head',className),ref},h('h2',null,name),h('p',live?{'aria-live':'polite'}:null,children),actions);
 }
 // 札: a title, one line of numbers, and where the source is.
 export function Sheet({title,line,href,linkText='原文を開く',onClose,className,ref}){
   return h('div',{className:classes('vv-sheet',className),role:'status',ref},
-    h('b',null,title),h('span',null,line),
+    h('b',null,title),line?h('span',null,line):null,
     href?h('a',{href,target:'_blank',rel:'noopener'},linkText):null,
     h(IconButton,{icon:'close',label:'閉じる',bare:true,onClick:onClose}));
 }

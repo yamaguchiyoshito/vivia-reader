@@ -312,3 +312,16 @@ change. Town, cities and section take the head line, icons, sheet and legend thi
 sprawl, towers and weight take the head line and legend (and the legend icon, except weight). The
 light sheets of those four still state their own rules. `tests/view-head.test.mjs` accepts a head
 row either stated in the screen or taken from `ui/style.js` together with the `vv-head` class.
+
+## Second screen with React outside: cities
+
+`experiences/cities/scene.js` is the picture only: the cut paper, the passage between places, the
+folds, and where the traveller is. It owns that state and tells what stands around the picture as
+one plain value (`onView`): the sentence, the pages that can be pressed, which icons there are,
+the words of the city, what is chosen, whether it is moving. `experiences/cities/index.js` draws
+that value with React and the shared parts, inside the screen's shadow root, as town does. The
+scene tells from outside React (a frame, a resize), so the outer part draws each value before the
+scene goes on (`flushSync`), except the first one, which arrives while React is still starting.
+Class names, `data-kind`, `data-stop`, `data-moving` and `data-painted` are as before, so the
+checks did not change. `ViewHead` takes `live` for a head line that is announced, and `Sheet`
+leaves out the line of numbers when there is none.

@@ -35,6 +35,7 @@
     "apps/reader/src/experiences/section/model.js": "section-model.js",
     "apps/reader/src/experiences/cities/index.js": "cities.js",
     "apps/reader/src/experiences/cities/model.js": "cities-model.js",
+    "apps/reader/src/experiences/cities/scene.js": "cities-scene.js",
     "apps/reader/src/experiences/airships/index.js": "airships.js",
     "apps/reader/src/experiences/airships/model.js": "airships-model.js",
     "apps/reader/src/experiences/airships/sails.js": "airships-sails.js",
@@ -279,6 +280,16 @@
         "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
         "publishedSpecifier": "./fullscreen-view.js?v=full1"
       },
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "./model.js?v=cities1",
+        "publishedSpecifier": "./cities-model.js?v=cities1"
+      }
+    ],
+    "apps/reader/src/experiences/cities/scene.js": [
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
