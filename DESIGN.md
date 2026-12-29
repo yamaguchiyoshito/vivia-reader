@@ -955,3 +955,18 @@ Owner's choices of 2026-12-27: a second work for the 痕跡 pack, thought from t
 - **A way out.** Pressing the surface names the page that wrote there and opens it.
 - **Head** follows VDS-UIX-007.
 - **Not verified:** how it sounds to an ear, frame rate on real devices, Safari, Firefox, touch, a screen reader. The surface is smaller than one screen pixel a character on most screens (0.39–0.73 measured), so single characters are not seen; a nearer view is not built.
+
+## 歩成 — A maze that is not there before it is walked (#maze, the 異界 pack, a trial)
+
+Owner's choices of 2026-12-29: from the owner's own page 「迷宮が探索者の行為によって逐次生成される構造」 (a maze found is not a maze generated; an act changes what can be done next; the same acts in another order make another world), of three meanings the first, carried words; 「良いです」 on the moving sample; then a trial in the Reader. Every other tab shows what is already there. This one shows what is there only because it was walked.
+
+- **Meaning.** What is to be noticed is 「この順で読んだから、いま何が開いているか」. The law that differs from this world: there is no space before the step.
+- **Rule.** A room is one page, a door is one word. Of the words of the room one stands in, those passed in the three rooms before open first, three at most. Behind a door is the page not yet walked that holds the word and shares the most of what is carried. Its title is not shown before it is entered: the screen gives the reason a door opened, not what the door leads to (as 発見 stops before the collision). The doors not taken close; their words stay in the wall and nothing is built behind them. Going back into a room makes its doors anew from what is carried now. There is no goal: it ends when the reader stops.
+- **The reader makes it.** Nothing moves by itself; a room is dug only when a door is taken. The walk is kept on the device alone (`localStorage`), and is never sent. Walking again closes the maze for good, so it is asked once.
+- **Picture.** The mass is ground not yet dug, not darkness. Rooms are dug out of it. No outline is drawn: a room is seen by the light on its floor, the shade along its walls and the light leaking into the mass. Brightness has one meaning, how many steps ago one stood there. Size is the length of the page. The side a door is on and the direction rooms lie in mean nothing, and the note says so. Colours are vivia's own, by day and by night.
+- **Motion** is one step: the doors not taken draw back, the corridor and the room spread from the door with an uneven front, the light passes to the new room, its title appears, its doors open. 1.5 s; going back, 0.7 s. With reduced motion a step is taken at once.
+- **A way out.** Pressing a room names its page and opens it (試読, or its source), and from there one can go back into the room.
+- **Head** follows VDS-UIX-007. Rooms and doors are real buttons; a door is 46 px at least.
+- **Weak, and said so.** At rest it can read as boxes joined by passages. Only pages that hold a word of the two word indexes are rooms (about half). Broad words (構造, 空間) open often; nine thin words are kept from being doors by hand. The room a day begins in is chosen by the date, not by what was last read.
+- **Not built:** the rule itself changing with the walk (the words one keeps choosing opening sooner), other readers' walks, a wider index of words.
+- **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices, a walk of hundreds of rooms.

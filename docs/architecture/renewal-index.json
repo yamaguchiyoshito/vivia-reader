@@ -235,6 +235,22 @@
         "scripts/smoke-zenji.mjs",
         "tests/zenji-model.test.mjs"
       ]
+    },
+    {
+      "id": "READER-MAZE",
+      "path": "docs/architecture/maze.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN",
+        "READER-RECORD-BOOK"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/maze/",
+        "scripts/smoke-maze.mjs",
+        "tests/maze-model.test.mjs"
+      ]
     }
   ]
 }

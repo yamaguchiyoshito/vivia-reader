@@ -36,6 +36,15 @@ const zenji=plan(['record-book','catalog'],async(ctx,signal)=>{
   return {book,catalog};
 });
 
+// 歩成 (#maze): a maze dug by walking. Rooms are the pages that hold a word of the two word
+// indexes; titles come from the shelf and lengths from the record book. The catalogue only
+// decides whether a room's page opens in 試読 or at its source.
+const mazeSources=['unnamed-words','named-words','shelf','record-book','catalog'];
+const maze=plan(mazeSources,async(ctx,signal)=>{
+  const [unnamed,named,books,book,catalog]=await Promise.all(mazeSources.map(name=>ctx.snapshot(name,signal)));
+  return {unnamed,named,books,book,catalog};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -263,6 +272,9 @@ export const EXPERIENCES=freeze([
   // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.
   experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
+  // 歩成 (#maze): nothing is there before it is walked. A door is a word; the doors not taken are never built behind.
+  experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze1'),maze,
+    (m,panel,data,{signal,lifecycle})=>m.mountMaze(panel,data,{signal,lifecycle})),
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces10'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
