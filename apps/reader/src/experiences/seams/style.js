@@ -35,6 +35,8 @@ button svg,.src svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-
 .meet.lead.fresh{animation:arrive .42s ease-out}
 @keyframes arrive{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.meet.lead.fresh{animation:none}}
+#said{min-height:1.6em;margin:8px 0 0;text-align:center}
+.hand{width:100%;min-height:240px;font:14px/1.7 var(--vv-sans);border:1px solid #6a7e6e;border-radius:8px;padding:10px 12px;background:white;resize:vertical}
 .srcrow{display:flex;align-items:center;gap:6px;min-width:0}
 #lines.two .textpiece:first-child .srcrow{justify-content:flex-end}
 #lines.two .textpiece:first-child .src{text-align:right}

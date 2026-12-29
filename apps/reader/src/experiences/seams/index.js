@@ -1,6 +1,6 @@
 import {SEAM_LIMIT} from '../../data/seams.js?v=seams3';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {seamModel, stripLayout} from './model.js?v=seams3';
+import {seamModel, seamPrompt, stripLayout} from './model.js?v=seams3';
 import {drawPanorama, seamX, knotY} from './render.js?v=seams3';
 import {sheet} from './style.js?v=seams3';
 
@@ -18,6 +18,7 @@ const paths = {
   external:'M14 4H20V10M20 4L10 14 M10 6H5V19H18V14',
   plus:'M12 4V20 M4 12H20',
   undo:'M8 5L3 10L8 15 M3 10H15A5 5 0 0 1 15 20H12',
+  carry:'M9 9V5H19V16H15 M5 9H15V20H5Z',
   swap:'M4 8H17M13 4L17 8L13 12 M20 16H7M11 12L7 16L11 20',
   shuffle:'M3 7H7L15 17H21 M3 17H7L9.5 13.9 M12.5 10.1L15 7H21 M18 4L21 7L18 10 M18 14L21 17L18 20'
 };
@@ -56,6 +57,7 @@ const markup = `
     <button class="icon" id="prev"></button><div id="kind"></div><button class="icon" id="next"></button>
   </div>
   <div id="lines" aria-live="polite" aria-atomic="true"></div>
+  <p id="said" class="caption" role="status"></p>
 </div>
 <div class="foot">
   <span id="note" class="caption"></span>
@@ -217,6 +219,7 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     $('mist').hidden = !!n;
     $('read').hidden = !n;
     $('lines').replaceChildren();
+    $('said').textContent = '';
     if (!n) {
       $('help').textContent = '試読で本文を開くか、ここで一節を選びます。';
       resize();
@@ -262,6 +265,27 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
         };
         second.querySelector('.srcrow').append(swap);
       }
+      // The pair leaves only by the reader's hand: the words go to the clipboard on this press.
+      const carry = node('button', 'icon carry');
+      carry.innerHTML = icon('carry');
+      carry.title = 'この二つの一節を ChatGPT に渡す文をコピーする';
+      carry.setAttribute('aria-label', carry.title);
+      carry.onclick = async () => {
+        const text = seamPrompt(p, q, {direct: model.direct(p.id, q.id), url: sourceURL});
+        try {
+          await view.navigator.clipboard.writeText(text);
+          $('said').textContent = 'コピーしました。ChatGPT に貼ってください。';
+        } catch {
+          const area = node('textarea', 'hand');
+          area.readOnly = true;
+          area.value = text;
+          area.setAttribute('aria-label', 'ChatGPT に渡す文');
+          showDialog('ChatGPT に渡す文', node('p', 'caption', '自動でコピーできませんでした。下の文を選んでコピーしてください。'), area);
+          area.focus();
+          area.select();
+        }
+      };
+      second.querySelector('.srcrow').append(carry);
       $('lines').append(second);
       $('tail').replaceChildren(node('span', '', p.text || p.title));
       $('lead').textContent = q.text || q.title;
@@ -286,7 +310,7 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
       chance ? '同じ' + pages.length + '枚を、偶然の順で。もう一度押すと並び直します。' : '同じ' + pages.length + '枚を、別の順で。';
     $('shuffle').title = chance ? 'もう一度、ランダムに並べる' : 'ランダムな並び';
     $('shuffle').setAttribute('aria-label', $('shuffle').title);
-    $('note').textContent = own ? '自分の順は直近' + SEAM_LIMIT + '枚まで。再読み込みで消えます。' :
+    $('note').textContent = own ? '自分の順は直近' + SEAM_LIMIT + '枚まで、この端末に残ります。' :
       '「自分の順」には、試読で開いた一節と、ここで選んだ記事が並びます。';
     $('undo').hidden = $('erase').hidden = !own || !total;
     $('pick').innerHTML = icon('plus') + (own ? (total ? '一節を足す' : '一節を選ぶ') : (total ? '続きを継ぐ' : '自分で継ぐ'));
@@ -353,7 +377,8 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     node('p', '', '見本 A、B、C を切り替えると、同じ紙片の隣に違う言葉が来ます。'),
     node('p', '', '矢印が交わるボタンは、同じ紙片を偶然の順に並べます。押すたびに並びが変わります。'),
     node('p', '', '白い縫い目は読んだ順の印です。元記事どうしに直接リンクがあるかは、本文の上に表示します。'),
-    node('p', '', '「自分の順」には、試読で本文を開いた一節とここで選んだ記事が、直近' + SEAM_LIMIT + '枚まで残ります。同じ記事を続けて開くと最後の一枚が更新されます。再読み込みで並びは消えます。'),
+    node('p', '', '「自分の順」には、試読で本文を開いた一節とここで選んだ記事が、直近' + SEAM_LIMIT + '枚まで残ります。同じ記事を続けて開くと最後の一枚が更新されます。並びはこの端末のブラウザに残り、ほかへは送られません。「自分の並びを消す」で消せます。'),
+    node('p', '', '紙が重なったアイコンは、いま読んでいる二つの一節を、ChatGPT に渡す文としてコピーします。'),
     node('p', 'caption', '背景は生成した架空の街です。A と B は港町、C はアドリア海の城壁の街。小さな挿絵は、それぞれの記事の画像です。'));
   $('close').onclick = () => dialog.close();
   $('pick').onclick = $('begin').onclick = choose;

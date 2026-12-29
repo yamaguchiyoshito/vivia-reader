@@ -1032,11 +1032,16 @@ try{
       await readSeams();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.reload();await ready(page,entry('seams'));
-      assert.equal(await own.getAttribute('aria-pressed'),'false');
-      await own.click();
-      assert.equal(await view.locator('.seam-piece').count(),0,'A reload keeps no personal order');
+      assert.equal(await own.getAttribute('aria-pressed'),'true','A reload keeps the personal order on this device');
+      assert.equal(await view.locator('.seam-piece').count(),passages.length);
+      assert.deepEqual(await view.locator('.seam-text').allTextContents(),passages);
+      assert.equal(await view.locator('.carry').count(),1);
+      await view.locator('#erase').click();await view.locator('dialog .cta').click();
+      assert.equal(await view.locator('.seam-piece').count(),0);
+      await page.reload();await ready(page,entry('seams'));
+      assert.equal(await own.getAttribute('aria-pressed'),'false','An erased order stays erased');
       assert.deepEqual(errors,[]);
-      console.log('READER_SEAMS '+JSON.stringify({width,passages:passages.length,orderRetained:true,resetOnReload:true}));
+      console.log('READER_SEAMS '+JSON.stringify({width,passages:passages.length,orderRetained:true,keptOnReload:true,erasedStaysErased:true}));
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.
