@@ -1,5 +1,6 @@
 // 全字 in a browser, on the same staged public artifact as Pages.
 import {chromium} from 'playwright';
+import {widths} from './smoke-parts.mjs';
 import {createServer} from 'node:http';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -15,7 +16,7 @@ const expected=data.pages.reduce((n,p)=>n+p.chars,0),pages=data.pages.filter(p=>
 let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- for(const width of [390,768,1440]){
+ for(const width of widths([390,768,1440])){
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   page.on('request',r=>requests.push(new URL(r.url()).pathname));

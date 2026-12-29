@@ -22,8 +22,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # To read which commit is published, so that only what changed since is checked.
+      deployments: read
     outputs:
       reuse: ${{ steps.verification.outputs.reuse }}
+      parts: ${{ steps.checks.outputs.parts }}
       sha: ${{ steps.staged.outputs.sha }}
       key: ${{ steps.fingerprint.outputs.key }}
       receipt_hit: ${{ steps.receipt.outputs.cache-hit }}
@@ -86,6 +89,15 @@ jobs:
           EXACT_HIT: ${{ steps.receipt.outcome == 'success' && steps.receipt.outputs.cache-hit == 'true' }}
           ALLOW_REUSE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_run') }}
         run: node tools/build/validation-receipt.mjs check "$RUNNER_TEMP/vivia-key.json" "$RUNNER_TEMP/vivia-validation/receipt.json" "$EXACT_HIT" "$ALLOW_REUSE"
+      # Only the parts that the change since the published commit can reach; everything when that is
+      # unknown, when anything shared changed, and on a manual run (tools/build/select-checks.mjs).
+      - name: Choose the checks this change needs
+        id: checks
+        if: steps.verification.outputs.reuse != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: node tools/build/select-checks.mjs "$([ "$EVENT" = workflow_dispatch ] && echo --all || echo --published)"
       - name: Save public fragment output
         if: github.ref == 'refs/heads/main' && vars.VIVIA_DERIVED_REMOTE_CACHE == 'true' && steps.fragments-cache.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -140,13 +152,13 @@ jobs:
   # In one job on one runner they took 12 to 18 minutes; the parts are listed in scripts/smoke-parts.mjs.
   verify:
     needs: build
-    if: needs.build.outputs.reuse != 'true'
+    if: needs.build.outputs.reuse != 'true' && needs.build.outputs.parts != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: true
       matrix:
-        part: [scenes, routes, walk, shell, otherworld, depths, maps, water, runtime]
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -162,6 +174,8 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           SITE: ${{ runner.temp }}/staged/_site
+          # Publishing checks the phone width and the short sky; a manual run checks everything.
+          VIVIA_SMOKE_QUICK: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           # The checks run headless, so only the headless shell is fetched. --with-deps stays: it brings the
@@ -171,7 +185,7 @@ jobs:
   # Remember that these exact inputs passed, so the hourly run can skip the checks. Never blocks publishing.
   receipt:
     needs: [build, models, verify]
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.receipt_hit != 'true'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.build.outputs.receipt_hit != 'true' && needs.models.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.build.outputs.parts == '[]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     continue-on-error: true
@@ -195,8 +209,9 @@ jobs:
           key: vivia-main-validation-v1-${{ needs.build.outputs.key }}
   deploy:
     needs: [build, models, verify]
-    # Publish only what passed: every check green, or the same inputs already verified (checks skipped).
-    if: ${{ !cancelled() && needs.build.result == 'success' && ((needs.models.result == 'success' && needs.verify.result == 'success') || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}
+    # Publish only what passed: the model tests and every chosen part green (no part chosen when nothing
+    # that reaches the site changed), or the same inputs already verified (checks skipped).
+    if: ${{ !cancelled() && needs.build.result == 'success' && ((needs.models.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.build.outputs.parts == '[]'))) || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

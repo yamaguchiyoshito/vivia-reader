@@ -248,3 +248,15 @@ node tools/build/compare-sites.mjs ../read-old ../read-new
 ### Recovery
 
 For a future upgrade replace both local assets and their lock together. For a reversal of this migration, revert the P05D squash commit on a new branch and keep all subsequent library, seed and history snapshots. The migration CI reverses the isolated patch in a separate worktree, verifies its tree against the base and compares staged output offline. No operation on Cosense or on a prior Core release is required.
+
+## Publish checks in parts (2026-12-29, implemented)
+
+The browser checks were nearly all of a publish: 12 to 18 minutes of 13 to 19, on one runner, in order (runs 52430169509, 52430491840, 52451180182). The site itself stages in 3 seconds. Three changes shorten the wait; the first removes nothing.
+
+- **Parts.** `scripts/smoke-reader-routes.mjs` is cut at `// part:name` marks into the parts named in `scripts/smoke-parts.mjs`; the scene scripts form one more part. `observe.yml` stages once, hands the staged files to one runner per part, and runs the model tests beside them. `tests/smoke-parts.test.mjs` fails if a check sits outside every part. A new check goes inside a part; a new scene script goes in `SCENE_SCRIPTS`.
+- **Only what changed.** `tools/build/select-checks.mjs` compares the commit on Pages (the latest successful `github-pages` deployment) with the commit being published. A change that stays inside one screen's own folder runs the parts that name that screen, and always `routes`, which opens every screen once. Documents, node tests and the two observation files need no browser part. Everything else runs every part: shared sources, data, tools, workflows, a screen that another screen reaches into, a shared line of the contract, an unreadable or unrelated published commit. A manual run (`workflow_dispatch`) runs every part.
+- **Quick run.** Publishing sets `VIVIA_SMOKE_QUICK=1`: each check at the 390 width only, and the 星空 motion check stops after its quiet first minute. Not checked when publishing: the 768 and 1440 layouts, the sky's three-minute adaptation and its meteor.
+
+The full run is `Diurnal environment preview` (every part, every width, the whole sky) on a branch before the merge, or a manual run of `Observe and publish vivia`. What the quick run and the selection give up is exactly what those two still cover, so a desktop-only regression merged without the preview is published unchecked.
+
+Measured on the branch (same workflow, GitHub-hosted runners): one runner 11 min 52 s (run 52435288641); seven parts 3 min 23 s (run 52460606415); nine parts with model tests beside them 3 min 22 s (run 52462156436; the longest part varied from 2 min 8 s to 3 min 6 s between the two runs). `observe.yml` itself runs only on main, so its first run after the merge is its first execution.

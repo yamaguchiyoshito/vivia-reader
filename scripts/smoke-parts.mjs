@@ -11,6 +11,16 @@ export function partSelector(value=process.env.VIVIA_SMOKE_PART??''){
   };
 }
 
+// The quick run, used when publishing: each check at the phone width only. The full run (no
+// VIVIA_SMOKE_QUICK) keeps every width and is what the pre-merge preview workflow runs.
+export const QUICK=process.env.VIVIA_SMOKE_QUICK==='1';
+export const QUICK_WIDTH=390;
+export function widths(list,quick=QUICK){
+  if(!quick)return list;
+  if(!list.includes(QUICK_WIDTH))throw Error('A check has no '+QUICK_WIDTH+' width for the quick run: '+list);
+  return [QUICK_WIDTH];
+}
+
 // The scene scripts that are not part of the Reader contract; small enough to share one runner.
 export const SCENE_SCRIPTS=['smoke-traces.mjs','smoke-zenji.mjs','smoke-maze.mjs','smoke-ripple.mjs','smoke-world.mjs'];
 

@@ -3,6 +3,11 @@ on:
   push:
     branches: ['diurnal-environment-preview-20261216', 'sky-experience-preview-20261216', 'fog-experience-preview-20261216']
   workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Run the checks as publishing does (phone width, short sky) instead of in full'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -22,11 +27,22 @@ jobs:
   stage:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # For information: this workflow runs every part whatever the answer.
+      - name: Show which parts publishing this branch would check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/build/select-checks.mjs --published
       - name: Stage public Reader only
         run: node tools/build/stage-site.mjs _site
       - name: Save candidate static preview (no Pages deployment)
@@ -56,6 +72,8 @@ jobs:
       - name: Browser regression and screenshot checks, part ${{ matrix.part }}
         env:
           PART: ${{ matrix.part }}
+          # Full unless asked: every width and the whole sky.
+          VIVIA_SMOKE_QUICK: ${{ inputs.quick && '1' || '0' }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           # The checks run headless, so only the headless shell is fetched. --with-deps stays: it brings the

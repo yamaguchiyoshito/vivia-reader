@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {READER_PARTS,PUBLISH_PARTS,SCENE_SCRIPTS,partSelector} from '../scripts/smoke-parts.mjs';
+import {READER_PARTS,PUBLISH_PARTS,SCENE_SCRIPTS,QUICK_WIDTH,partSelector,widths} from '../scripts/smoke-parts.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
@@ -26,19 +26,30 @@ test('every check in the Reader contract sits in exactly one part',()=>{
 });
 
 test('the workflows give every part a runner',()=>{
-  for(const path of ['.github/workflows/observe.yml','.github/workflows/diurnal-preview.yml']){
-    const m=read(path).match(/^\s+part: \[([^\]]+)\]$/m);
-    assert.ok(m,path);
-    assert.deepEqual(m[1].split(',').map(x=>x.trim()),PUBLISH_PARTS,path);
-    assert.match(read(path),/node scripts\/smoke-parts\.mjs "\$PART" /,path);
-  }
+  // The preview before a merge runs every part at every width.
+  const preview=read('.github/workflows/diurnal-preview.yml'),m=preview.match(/^\s+part: \[([^\]]+)\]$/m);
+  assert.deepEqual(m[1].split(',').map(x=>x.trim()),PUBLISH_PARTS);
+  assert.ok(preview.includes("VIVIA_SMOKE_QUICK: ${{ inputs.quick && '1' || '0' }}")&&/quick:[^]*?default: false/.test(preview));
+  // Publishing runs the parts the build job chose.
+  const publish=read('.github/workflows/observe.yml');
+  assert.match(publish,/^\s+part: \$\{\{ fromJSON\(needs\.build\.outputs\.parts\) \}\}$/m);
+  assert.ok(publish.includes('run: node tools/build/select-checks.mjs "$([ "$EVENT" = workflow_dispatch ] && echo --all || echo --published)"'));
+  for(const flow of [preview,publish])assert.match(flow,/node scripts\/smoke-parts\.mjs "\$PART" /);
   for(const script of SCENE_SCRIPTS)read('scripts/'+script);
 });
 
-test('publishing waits for every part, or for a receipt of the same inputs',()=>{
+test('publishing waits for the chosen checks, or for a receipt of the same inputs',()=>{
   const flow=read('.github/workflows/observe.yml'),deploy=flow.slice(flow.indexOf('\n  deploy:'));
   assert.match(deploy,/needs: \[build, models, verify\]/);
-  assert.ok(deploy.includes("needs.build.result == 'success' && ((needs.models.result == 'success' && needs.verify.result == 'success') || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true'))"));
+  const checked="needs.models.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.build.outputs.parts == '[]'))";
+  assert.ok(deploy.includes("if: ${{ !cancelled() && needs.build.result == 'success' && (("+checked+") || (needs.models.result == 'skipped' && needs.verify.result == 'skipped' && needs.build.outputs.reuse == 'true')) }}"));
+});
+
+test('the quick run keeps the phone width, and the full run keeps every width',()=>{
+  assert.deepEqual(widths([1440,390],true),[QUICK_WIDTH]);
+  assert.deepEqual(widths([320,390,768,1440],true),[QUICK_WIDTH]);
+  assert.deepEqual(widths([1440,390],false),[1440,390]);
+  assert.throws(()=>widths([768,1440],true));
 });
 
 test('an unknown part is an error, and no part means all of them',()=>{
