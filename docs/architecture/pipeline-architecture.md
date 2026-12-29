@@ -355,3 +355,13 @@ writes what that button says: where they stand is part of the picture. The head 
 windows were gone through) and the sheet come to React as values. The sheet is this screen's own
 and keeps its light tone. A key goes to the scene first (any key ends the opening); React moves
 the focus back to the icon only when Esc closed the legend.
+
+## Sixth screen with React outside: airships
+
+`experiences/airships/scene.js` is the picture (WebGL) and its state (the chosen ship, the
+legend, the standing place). `experiences/airships/index.js` draws the head line, the icon, one
+button for each ship, the sheet and the legend. The scene still lays each ship's button on its
+ship as it paints and marks the chosen one, and takes a click on a button itself, before the
+stage does. The head line also carries what the scene has to say when it cannot draw. The sheet
+is this screen's own and keeps its light tone; it is no longer made again at every new size, so
+the focus stays on its close button through a resize.
