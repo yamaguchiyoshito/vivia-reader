@@ -90,6 +90,19 @@ test('direct links in either direction count even without a citation, while miss
   assert.equal(m.a[2].image, 'https://scrapbox.io/files/photo.png?type=thumbnail');
 });
 
+test('swapping the neighbour keeps the paper that is being read and loses none', () => {
+  const m = seamModel({shelf});
+  for (const pos of [0, 1, 2, 3]) {
+    for (const r of [0, .5, .999, 1]) {
+      const next = m.swapNeighbour(m.a, pos, () => r);
+      assert.equal(next[pos].id, m.a[pos].id);
+      assert.notEqual(next[pos + 1].id, m.a[pos + 1].id);
+      assert.deepEqual(next.map(p => p.id).sort(), m.a.map(p => p.id).sort());
+    }
+  }
+  assert.deepEqual(m.swapNeighbour(m.a.slice(0, 2), 0).map(p => p.id), m.a.slice(0, 2).map(p => p.id));
+});
+
 test('a pair fits on a narrow screen and all papers stay inside the scrollable strip', () => {
   for (const width of [264, 343, 540, 1200]) {
     for (let count = 0; count <= SEAM_LIMIT; count++) {

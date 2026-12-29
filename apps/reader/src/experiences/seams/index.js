@@ -16,9 +16,9 @@ const paths = {
   prev:'M15 5L8 12L15 19',
   next:'M9 5L16 12L9 19',
   external:'M14 4H20V10M20 4L10 14 M10 6H5V19H18V14',
-  knot:'M8 5L16 9 M8 10L16 14 M8 15L16 19',
   plus:'M12 4V20 M4 12H20',
   undo:'M8 5L3 10L8 15 M3 10H15A5 5 0 0 1 15 20H12',
+  swap:'M4 8H17M13 4L17 8L13 12 M20 16H7M11 12L7 16L11 20',
   shuffle:'M3 7H7L15 17H21 M3 17H7L9.5 13.9 M12.5 10.1L15 7H21 M18 4L21 7L18 10 M18 14L21 17L18 20'
 };
 function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
@@ -32,6 +32,7 @@ const markup = `
   <div id="strip" role="group" aria-label="左から順に並ぶ紙片と継ぎ目">
     <canvas id="land" aria-hidden="true"></canvas>
     <div id="hands"></div>
+    <div id="meet" aria-hidden="true"><p class="meet tail" id="tail"></p><p class="meet lead" id="lead"></p></div>
     <div id="mist" hidden>
       <p>まだ、紙片がありません。</p>
       <button id="begin" class="cta">最初の一節を選ぶ</button>
@@ -135,9 +136,6 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
       if (i + 1 === pages.length) return;
       const joint = node('button', 'seam-joint');
       joint.setAttribute('aria-label', '継ぎ目 ' + (i + 1) + '　' + p.title + ' と ' + pages[i + 1].title + ' を読む');
-      const knot = node('span', 'knot');
-      knot.innerHTML = icon('knot');
-      joint.append(knot);
       joint.onclick = () => select(i, false);
       joints.push(joint);
       $('hands').append(joint);
@@ -161,20 +159,55 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     joints.forEach((joint, i) => {
       const y = knotY(i + 1, h);
       joint.style.left = seamX(i + 1, y, layout, pages) + 'px';
-      joint.firstElementChild.style.top = y + 'px';
     });
+    // The end of one passage and the start of the next share a line across the tear.
+    const open = !single && pages.length > 1;
+    $('meet').hidden = !open;
+    pieces.forEach((piece, i) => piece.classList.toggle('open', open && (i === pos || i === pos + 1)));
+    if (open) {
+      const tail = $('tail'), lead = $('lead'), row = parseFloat(view.getComputedStyle(tail).lineHeight) || 28;
+      const left = offset + pos * u, pad = Math.min(22, u * .09), edge = 14;
+      const lean = Math.abs(seamX(pos + 1, edge, layout, pages) - seamX(pos + 1, h - edge, layout, pages)) / 2 + 12;
+      const place = y0 => {
+        const x = seamX(pos + 1, y0, layout, pages);
+        tail.style.left = (left + pad) + 'px';
+        tail.style.width = Math.max(40, x - lean - left - pad) + 'px';
+        tail.style.bottom = (h - y0 - row / 2) + 'px';
+        tail.style.maxHeight = (Math.floor((y0 + row / 2 - edge) / row) * row) + 'px';
+        lead.style.left = (x + lean) + 'px';
+        lead.style.width = Math.max(40, left + 2 * u - pad - x - lean) + 'px';
+        lead.style.top = (y0 - row / 2) + 'px';
+        lead.style.maxHeight = (Math.floor((h - y0 + row / 2 - edge) / row) * row) + 'px';
+      };
+      // Start a little under the middle; move the shared line only as far as both passages need.
+      place(Math.round(h * .56));
+      const above = tail.firstElementChild.offsetHeight, below = lead.scrollHeight;
+      const low = above - row / 2 + edge, high = h - below + row / 2 - edge;
+      const y0 = low <= high ? Math.min(high, Math.max(low, h * .56)) :
+        Math.min(h * .66, Math.max(h * .34, h * above / (above + below)));
+      place(Math.round(y0));
+      const cutTail = tail.firstElementChild.offsetHeight > tail.clientHeight + 2;
+      const cutLead = lead.scrollHeight > lead.clientHeight + 2;
+      tail.classList.toggle('cut', cutTail);
+      lead.classList.toggle('cut', cutLead);
+      // What does not fit on the papers is printed whole under them.
+      $('lines').classList.toggle('whole', !cutTail && !cutLead);
+    } else $('lines').classList.remove('whole');
     scroll.scrollLeft = offset + u * (pos + (single ? .5 : 1)) - scroll.clientWidth / 2;
     paint();
   }
 
-  function print(page) {
+  function print(page, bare) {
     const article = node('article', 'textpiece');
     const link = node('a', 'src', page.title);
     link.href = sourceURL(page.title);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.insertAdjacentHTML('beforeend', icon('external'));
-    article.append(node('p', 'seam-text', page.text || '抜粋がありません。題名から元記事を開けます。'), link);
+    const row = node('div', 'srcrow');
+    row.append(link);
+    if (bare) article.classList.add('bare');
+    article.append(node('p', 'seam-text', page.text || '抜粋がありません。題名から元記事を開けます。'), row);
     return article;
   }
   function select(index, one) {
@@ -190,7 +223,7 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
       return;
     }
     $('help').textContent = n === 1 ? '次の一節を選ぶと、継ぎ目ができます。' :
-      '紙片を押すと一節を、丸を押すと隣り合う二つの一節を読めます。';
+      '破れ目を押すと、そこで出会う二つの一節を続けて読めます。紙片を押すと一節だけを読めます。';
     const count = single ? n : n - 1, name = single ? '紙片' : '継ぎ目';
     $('prev').disabled = pos === 0;
     $('next').disabled = pos === count - 1;
@@ -206,8 +239,33 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     }
     $('kind').replaceChildren(node('b', '', name + '　' + (pos + 1) + ' / ' + count), node('i'), node('span', '', label));
     $('lines').className = single ? 'one' : 'two';
-    $('lines').append(print(p));
-    if (!single) $('lines').append(print(q));
+    $('lines').append(print(p, !single));
+    if (!single) {
+      const second = print(q, true);
+      if (mode !== 'self' && pages.length > 2) {
+        const swap = node('button', 'icon swap');
+        swap.innerHTML = icon('swap');
+        swap.title = '隣の一節だけを替える';
+        swap.setAttribute('aria-label', swap.title);
+        swap.onclick = () => {
+          pages = model.swapNeighbour(pages, pos);
+          mode = 'hand';
+          for (const button of modes) button.setAttribute('aria-pressed', 'false');
+          $('guide').textContent = '左の一節はそのまま、隣だけを替えました。';
+          const at = pos;
+          buildStrip();
+          select(at, false);
+          $('lead').classList.remove('fresh');
+          void $('lead').offsetWidth;
+          $('lead').classList.add('fresh');
+          root.querySelector('.swap')?.focus({preventScroll: true});
+        };
+        second.querySelector('.srcrow').append(swap);
+      }
+      $('lines').append(second);
+      $('tail').replaceChildren(node('span', '', p.text || p.title));
+      $('lead').textContent = q.text || q.title;
+    }
     pieces.forEach((b, i) => b.setAttribute('aria-pressed', String(pos === i || (!single && i === pos + 1))));
     joints.forEach((b, i) => b.setAttribute('aria-pressed', String(!single && pos === i)));
     resize();
@@ -290,7 +348,9 @@ export function mountSeams(panel, data, {signal, lifecycle, seamHistory, sourceU
     query.focus();
   }
   $('info').onclick = () => showDialog('継目の読み方',
-    node('p', '', '見本 A、B、C を切り替えると、同じ紙片の隣に違う言葉が来ます。丸を選び、二つの一節を続けて読んでみてください。'),
+    node('p', '', '破れ目を押すと、両側の二枚が文の面に返ります。左の一節の終わりの行と、右の一節の始まりの行が、破れ目をはさんで同じ高さに並びます。一行として続けて読んでみてください。'),
+    node('p', '', '題名の横の左右の矢印は、左の一節をそのままにして、隣の一節だけを替えます。同じ文が、隣で違って読めるかを確かめられます。'),
+    node('p', '', '見本 A、B、C を切り替えると、同じ紙片の隣に違う言葉が来ます。'),
     node('p', '', '矢印が交わるボタンは、同じ紙片を偶然の順に並べます。押すたびに並びが変わります。'),
     node('p', '', '白い縫い目は読んだ順の印です。元記事どうしに直接リンクがあるかは、本文の上に表示します。'),
     node('p', '', '「自分の順」には、試読で本文を開いた一節とここで選んだ記事が、直近' + SEAM_LIMIT + '枚まで残ります。同じ記事を続けて開くと最後の一枚が更新されます。再読み込みで並びは消えます。'),

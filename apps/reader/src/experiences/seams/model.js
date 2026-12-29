@@ -53,6 +53,15 @@ export function seamModel({shelf, figures, connections}) {
       }
       return same(next) && next.length > 1 ? next.reverse() : next;
     },
+    // Keep the paper at `pos` and bring another one beside it; the one that was there takes its place.
+    swapNeighbour(shown, pos, random = Math.random) {
+      const others = shown.map((_, i) => i).filter(i => i !== pos && i !== pos + 1);
+      if (!others.length || !shown[pos + 1]) return shown.slice();
+      const k = others[Math.min(others.length - 1, Math.floor(random() * others.length))];
+      const next = shown.slice();
+      [next[pos + 1], next[k]] = [next[k], next[pos + 1]];
+      return next;
+    },
     personal(entries) {
       return entries.filter(e => books.has(e.id)).map(e => slip(books.get(e.id), e.text));
     },
@@ -71,7 +80,7 @@ export function seamModel({shelf, figures, connections}) {
 
 // Scroll the paper itself. A pair should fit together even on a phone.
 export function stripLayout(viewport, h, count) {
-  const cell = Math.max(Math.min(viewport / 2, viewport < 540 ? 147 : 158), viewport / Math.max(5, count));
+  const cell = Math.max(Math.min(viewport / 2, viewport < 540 ? Math.round(viewport * .47) : 158), viewport / Math.max(5, count));
   const w = Math.round(Math.max(viewport, cell * count));
   return {w, h, u: count >= 5 ? w / count : cell, offset: count < 5 ? (w - cell * count) / 2 : 0};
 }
