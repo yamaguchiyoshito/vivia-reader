@@ -318,19 +318,37 @@ el('shuffle').onclick=async()=>{
 };
 el('help').onclick=()=>guide.showModal();
 // Typeface. The choice changes the passage, the body and the title; the controls stay as they are.
-const faceButton=el('face'),faceName=el('faces'),hostNode=root.host;
+const faceButton=el('face'),faceBox=el('faces'),faceName=el('face-name'),faceKeep=el('face-keep'),hostNode=root.host;
 // Each press sends the paper to the next face, as a press of 「>」 sends it to the next article.
-// The name of the face shows beside the icon for a moment; nothing is chosen from a list.
+// Sending is for now only. The face the paper opens with is the one the reader marks with the
+// ribbon beside the name; until one is marked it is 明朝.
 let faceWanted=FACES.indexOf(faceOf(savedFace())),faceTimer=0;
 function nameFace(face){
  faceButton.setAttribute('aria-label','書体を替える（いまは'+face.label+'）');faceButton.title='書体を替える';
 }
-function showFaceName(face){
- faceName.textContent=face.label;faceName.style.fontFamily=faceStack(face,true);faceName.hidden=false;
- clearTimeout(faceTimer);faceTimer=setTimeout(()=>{faceName.hidden=true},1800);
+function showKeep(face){
+ const kept=face.id===savedFace();
+ faceKeep.setAttribute('aria-pressed',String(kept));
+ faceKeep.title=kept?'いつもこの書体で開きます':'いつもこの書体で開く';
+ faceKeep.setAttribute('aria-label',kept?face.label+'。いつもこの書体で開きます':face.label+'を、いつも開く書体にする');
+}
+function hideFaceName(){
+ // The name stays while the reader is on it, so that the ribbon can be pressed.
+ if(faceBox.matches(':hover')||faceBox.contains(root.activeElement)){faceTimer=setTimeout(hideFaceName,1200);return}
+ faceBox.hidden=true;
+}
+function showFaceName(face,ms=5000){
+ faceName.textContent=face.label;faceName.style.fontFamily=faceStack(face,true);showKeep(face);faceBox.hidden=false;
+ clearTimeout(faceTimer);faceTimer=setTimeout(hideFaceName,ms);
 }
 nameFace(FACES[faceWanted]);
 signal.addEventListener('abort',()=>clearTimeout(faceTimer),{once:true});
+faceKeep.onclick=()=>{
+ const face=faceOf(currentFace(hostNode));
+ try{localStorage.setItem(FACE_KEY,face.id)}catch{el('notice').textContent='この端末には書体を残せませんでした。';return}
+ el('notice').textContent='これからは'+face.label+'で開きます。';
+ showFaceName(face,2400);
+};
 faceButton.onclick=async()=>{
  const index=faceWanted=(faceWanted+1)%FACES.length,face=FACES[index];
  faceButton.setAttribute('aria-busy','true');
@@ -339,8 +357,7 @@ faceButton.onclick=async()=>{
  faceButton.removeAttribute('aria-busy');
  if(!ok){faceWanted=FACES.indexOf(faceOf(currentFace(hostNode)));el('notice').textContent='書体を読み込めませんでした。';return}
  setFace(hostNode,face);
- try{localStorage.setItem(FACE_KEY,face.id)}catch{}
- nameFace(face);showFaceName(face);sizeAnchor();
+ nameFace(face);showFaceName(face);sizeAnchor();el('notice').textContent='書体は'+face.label+'。';
  // The face after this one is made ready, so that the next press does not wait.
  const next=FACES[(index+1)%FACES.length];loadFace(next).catch(()=>{});loadLabel(next);
 };
@@ -432,7 +449,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"face\" type=\"button\"><span aria-hidden=\"true\">あ</span></button><button id=\"full\" type=\"button\"></button><div class=\"faces\" id=\"faces\" role=\"status\" hidden></div></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><p>右下の「あ」を押すたびに、本文の書体が次へ替わります。十で一巡します。替えた書体は次に開いたときも残ります。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"face\" type=\"button\"><span aria-hidden=\"true\">あ</span></button><button id=\"full\" type=\"button\"></button><div class=\"faces\" id=\"faces\" hidden><span id=\"face-name\" aria-hidden=\"true\"></span><button id=\"face-keep\" type=\"button\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7.5 4.5h9v15l-4.5-3.6-4.5 3.6z\"/></svg></button></div></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><p>右下の「あ」を押すたびに、本文の書体が次へ替わります。十で一巡します。替えたあとに名前の横に出るしおりの印を押すと、次からその書体で開きます。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -579,9 +596,14 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
 #face{position:absolute;right:76px;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted);font:400 18px/1 var(--serif)}
 #face:hover{background:var(--vv-sage);color:var(--ink);text-decoration:none}
 #face[aria-busy=true]{opacity:.55}
-.foot .faces{position:absolute;right:128px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1.4;color:var(--muted);white-space:nowrap;pointer-events:none}
+.foot .faces{position:absolute;right:122px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;font-size:15px;line-height:1.4;color:var(--muted);white-space:nowrap}
 .foot .faces[hidden]{display:none}
-@media(max-width:620px){#face{position:static;flex:none}.foot .faces{right:12px;top:auto;bottom:calc(100% + 6px);transform:none;padding:4px 12px;background:var(--paper);border:1px solid var(--line);border-radius:999px}}
+.foot #face-keep{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.foot #face-keep:hover{background:var(--vv-sage);color:var(--ink);text-decoration:none}
+#face-keep svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+#face-keep[aria-pressed=true]{color:var(--green)}
+#face-keep[aria-pressed=true] svg{fill:currentColor}
+@media(max-width:620px){#face{position:static;flex:none}.foot .faces{right:12px;top:auto;bottom:calc(100% + 6px);transform:none;padding:0 2px 0 14px;background:var(--paper);border:1px solid var(--line);border-radius:999px}}
 #expanded::backdrop{background:var(--paper)}
 .reader.big{box-sizing:border-box;width:100%;height:100%;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :focus-visible{outline-color:var(--vv-focus)}
