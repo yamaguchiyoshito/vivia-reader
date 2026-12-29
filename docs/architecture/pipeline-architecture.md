@@ -403,3 +403,12 @@ every frame of a play; React draws those elements once and never gives them chil
 attributes of its own. `experiences/zenji/index.js` draws the frame around the surface and the
 sheet of a page, which comes as a value and is made anew each time it is shown. This screen keeps
 its own style module and does not use the shared parts.
+
+## Tenth screen with React outside: offing
+
+`experiences/offing/scene.js` paints the islands and the sea of cloud, takes the reader's hand
+(drag, press, keys) and plays the days. It writes the sentence of the head, the card of a room
+(text, link, place) and the band of time straight into the elements React made, because they
+follow the picture frame by frame; React draws those elements once and leaves them alone.
+`experiences/offing/index.js` draws the frame and holds the one thing that is plain state: whether
+the legend is open. The islands are worked out once in `mountOffing` and given to both.
