@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { publicFiles, stageSite } from './stage-site.mjs';
 import { relocateImports } from './relocate-imports.mjs';
 
@@ -36,23 +37,66 @@ function legacy(out) {
   mkdirSync(join(out,'analytics'));
   for(const p of ['latest.json','history.json'])if(existsSync('analytics/'+p))cpSync('analytics/'+p,join(out,'analytics',p));
 }
-test('candidate public output matches declared public layout and legacy data generation',()=>{
-  const dir=fixture(),old=join(dir,'legacy'),next=join(dir,'candidate');
+const moduleFile=/^m\/[A-Za-z0-9_-]{6,}\/([a-z0-9-]+\.js)$/;
+const entryTag=/<script type="module" src="\.\/[^"]+"><\/script>/;
+test('candidate public output: everything but JavaScript matches the legacy layout, and every module is built',async()=>{
+  const dir=fixture(),old=join(dir,'legacy'),next=join(dir,'candidate'),again=join(dir,'again');
   try {
     legacy(old);stageSite(next);
+    const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
+    const names=Object.entries(layout.files).filter(([source])=>source.endsWith('.js')).map(([,target])=>target).sort();
     const actual=inventory(next),expected=inventory(old);
-    // Frozen flat modules from Reader before each Core migration.
-    const baseline={
-      'relations.js':'3a7917e7a564852e7d314ed2816d255c4e1fea7398a1cc5471e6cdda6c5562f1', // 104ac8e
-      'fragments.js':'0b7160f7bf7bd8398bc800961fee881be2b5a36f37240f8222ac58558f360349',
-      'seed-model.js':'7140a935ae638c5f257ad41194b31ec1b62a07a91c296e786a3f9d2dde779fd3'
-    };
-    for(const [path,hash] of Object.entries(baseline))expected.find(e=>e.path===path).hash=hash;
-    assert.deepEqual(actual,expected);
-    assert.ok(!actual.some(f=>/^(pie|editorial|publication|docs|tools|config)\//.test(f.path)));
+    // 1. Data, pictures, styles: byte for byte what the declared layout publishes.
+    const plain=list=>list.filter(f=>!f.path.endsWith('.js')&&f.path!=='index.html');
+    assert.deepEqual(plain(actual),plain(expected));
+    // 2. The page: the same bytes except the one entry script, which names the built entry.
+    const page=readFileSync(join(next,'index.html'),'utf8'),before=readFileSync(join(old,'index.html'),'utf8');
+    const entry=/<script type="module" src="\.\/(m\/[^"]+\/app\.js)"><\/script>/.exec(page)?.[1];
+    assert.ok(entry&&existsSync(join(next,entry)));
+    assert.equal(page.replace(entryTag,''),before.replace(entryTag,''));
+    // 3. Modules: one built module per reviewed source, plus the pinned Core modules and the
+    // bundler's import helper. Nothing else is JavaScript.
+    const built=actual.filter(f=>moduleFile.test(f.path)).map(f=>moduleFile.exec(f.path)[1]).sort();
+    const extra=built.filter(name=>!names.includes(name));
+    assert.deepEqual(built.filter(name=>names.includes(name)),names);
+    assert.deepEqual(extra,['core-excerpt.js','core-graph-relations.js','core-model-seeds.js','core-parser-fragments.js','import-helper.js']);
+    assert.deepEqual(actual.filter(f=>f.path.endsWith('.js')&&!moduleFile.test(f.path)).map(f=>f.path).sort(),names);
+    // 4. Each public name at the root passes on the module built for it, and nothing else.
+    for(const name of names){
+      const text=readFileSync(join(next,name),'utf8');
+      const target=/^export \* from "\.\/(m\/[^"]+)";\n(export \{default\} from "\.\/(m\/[^"]+)";\n)?$/.exec(text);
+      assert.ok(target&&target[1].endsWith('/'+name)&&(!target[3]||target[3]===target[1])&&existsSync(join(next,target[1])),'bad public name: '+name);
+    }
+    // 5. A named module and the built one are the same instance, with the source's exports.
+    const direct=await import(pathToFileURL(join(next,'frame-scheduler.js')).href);
+    const hashed=await import(pathToFileURL(join(next,/"\.\/(m\/[^"]+)"/.exec(readFileSync(join(next,'frame-scheduler.js'),'utf8'))[1])).href);
+    assert.equal(direct.frameScheduler,hashed.frameScheduler);
+    assert.deepEqual(Object.keys(direct).sort(),Object.keys(await import('../../apps/reader/src/runtime/animation/frames.js')).sort());
+    // 6. The data is found from the site root, not beside the built module.
+    const {createReaderData}=await import(pathToFileURL(join(next,'reader-resources.js')).href);
+    let asked=null;
+    await createReaderData({fetcher:async url=>{asked=String(url);return new Response('[]')}}).snapshot('catalog').catch(()=>{});
+    assert.ok(asked.startsWith(pathToFileURL(join(next,'data/catalog.json')).href),asked);
+    // 7. No private tree, and the same input builds the same bytes.
+    assert.ok(!actual.some(f=>/^(pie|editorial|publication|docs|tools|config|node_modules)\//.test(f.path)));
     assert.ok(actual.some(f=>f.path==='data/seeds.json'));
     assert.throws(()=>stageSite(next),/already exists/);
-    console.log('PUBLIC_STAGE_EQUIVALENCE '+JSON.stringify({files:actual.length,hash:createHash('sha256').update(JSON.stringify(actual)).digest('hex')}));
+    stageSite(again);
+    assert.deepEqual(inventory(again),actual);
+    console.log('PUBLIC_STAGE_EQUIVALENCE '+JSON.stringify({files:actual.length,modules:built.length,hash:createHash('sha256').update(JSON.stringify(actual)).digest('hex')}));
+  } finally {rmSync(dir,{recursive:true,force:true})}
+});
+test('a module outside the reviewed layout is not built',async()=>{
+  const {bundleReader,publicName}=await import('./bundle-reader.mjs');
+  const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
+  assert.equal(publicName('tools/build/stage-site.mjs',layout),null);
+  assert.equal(publicName('pie/core/engine.js',layout),null);
+  assert.equal(publicName('packages/knowledge/core/graph/relations.js',layout),'core-graph-relations.js');
+  const dir=fixture();
+  try {
+    // The entry is reviewed; one of the modules it imports is taken off the list.
+    const narrowed=structuredClone(layout);delete narrowed.files['apps/reader/src/app/lifecycle.js'];
+    await assert.rejects(bundleReader(process.cwd(),join(dir,'out'),narrowed),/Unreviewed public module: apps\/reader\/src\/app\/lifecycle\.js/);
   } finally {rmSync(dir,{recursive:true,force:true})}
 });
 test('allowlist excludes private and untracked data, rejects unreviewed tracked data and symlinks',()=>{

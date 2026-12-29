@@ -100,15 +100,18 @@ test('local drift or repeated anchors fail even after rollback',async t=>{
   assert.throws(()=>verifyControls(root),/repeated/);
 });
 
-test('relocated imports are allowed but staged JS and CSS must match the controls',t=>{
+test('the staged stylesheet must match the controls; staged JavaScript is built from the checked source',t=>{
   const {root,read,write}=fixture(t);
-  write('world-surface.js',read(js).replace('../animation/frames.js','./frame-scheduler.js'));
+  // A staged module is the bundler's output, not the source text, so it is not read here.
+  write('world-surface.js','export * from "./m/hash/world-surface.js";\n');
   write('world.css',read(css));
   verifyControls(root,root);
-  for(const [file,needle] of [['world-surface.js','aria-hidden'],['world.css','outline:2px']]){
-    const original=read(file);
-    write(file,original.replace(needle,'changed'));
-    assert.throws(()=>verifyControls(root,root),/control drift/);
-    write(file,original);
-  }
+  const original=read('world.css');
+  write('world.css',original.replace('outline:2px','changed'));
+  assert.throws(()=>verifyControls(root,root),/control drift/);
+  write('world.css',original);
+  const source=read(js);
+  write(js,source.replace('aria-hidden','changed'));
+  assert.throws(()=>verifyControls(root,root),/control drift/);
+  write(js,source);
 });

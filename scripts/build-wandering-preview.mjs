@@ -1,23 +1,31 @@
 // Build a single-file, offline Wandering review from the exact staged Reader site.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
+import {resolve,dirname,posix} from 'node:path';
 const root=resolve(process.argv[2]??'_site'),out=resolve(process.argv[3]??'review-wandering/散策-preview.html');
 const read=p=>readFileSync(resolve(root,p),'utf8'),json=p=>JSON.parse(read(p)),b64=s=>'data:text/javascript;base64,'+Buffer.from(s,'utf8').toString('base64');
 const names=['shelf','landscape','connections','catalog'],snapshots=names.map(n=>json('data/'+n+'.json')),pages={};
 for(const p of snapshots[3]){if(!/^[a-f0-9]{24}$/.test(p.id))continue;try{pages[p.id]=json('data/'+p.id+'.json')}catch{}}
 const imports={},seen=new Set(),prefix='vv/';
 imports[prefix+'preview-data.js']=b64('export const snapshots='+JSON.stringify(snapshots)+';\nexport const pages='+JSON.stringify(pages)+';');
+// Follow every relative import from a module of the staged site (a public name at the root, or
+// the built module it passes on) and give each module a name in the page's import map.
 function visit(name){
- if(seen.has(name))return;seen.add(name);let source=read(name);
- if(name==='articles.js'){
-  const begin=source.indexOf('export async function readPage('),end=source.indexOf('export function routeExcerpt(',begin);
-  if(begin<0||end<0)throw Error('Article module changed');
-  source="import {pages} from 'vv/preview-data.js';\n"+source.slice(0,begin)+"export async function readPage(id,signal){if(signal?.aborted)throw new DOMException('Aborted','AbortError');const page=pages[id];if(!page)throw Error('記事を読み込めませんでした。');return {...page,lines:page.lines.map(text=>({text}))};}\n"+source.slice(end);
- }
- source=source.replace(/((?:from\s*|import\s*)['"])\.\/([A-Za-z0-9_-]+\.js)(?:\?[^'"]*)?(['"])/g,(_,a,dep,b)=>{visit(dep);return a+prefix+dep+b});
+ if(seen.has(name))return;seen.add(name);
+ const source=read(name).replace(/((?:\bfrom\s*|\bimport\s*\(?\s*)['"`])(\.{1,2}\/[^'"`?#]+\.js)(?:\?[^'"`]*)?(['"`])/g,(_,a,dep,b)=>{
+  const target=posix.normalize(posix.join(posix.dirname(name),dep));
+  if(target.startsWith('../'))throw Error('Import leaves the staged site: '+dep);
+  visit(target);return a+prefix+target+b});
  imports[prefix+name]=b64(source);
 }
-visit('wandering.js');visit('world-encounter.js');
+// The page carries its article bodies. The built article module keeps every other export; only
+// readPage is answered from the page (an own export stands before a passed-on one).
+function carryArticles(){
+ const built=/^export \* from "\.\/(m\/[^"]+\/articles\.js)";/.exec(read('articles.js'))?.[1];
+ if(!built||!seen.has(built))throw Error('Article module changed');
+ imports[prefix+'preview-articles.js']=imports[prefix+built];
+ imports[prefix+built]=b64("export * from 'vv/preview-articles.js';\nimport {pages} from 'vv/preview-data.js';\nexport async function readPage(id,signal){if(signal?.aborted)throw new DOMException('Aborted','AbortError');const page=pages[id];if(!page)throw Error('記事を読み込めませんでした。');return {...page,lines:page.lines.map(text=>({text}))};}\n");
+}
+visit('wandering.js');visit('world-encounter.js');visit('articles.js');carryArticles();
 const styles=['vds-interface.css','style.css','world.css','wandering.css'].map(read).join('\n');
 const logo='data:image/svg+xml;base64,'+Buffer.from(read('assets/logo-icon-light.svg')).toString('base64');
 const map=JSON.stringify({imports}).replace(/</g,'\\u003c');

@@ -1,0 +1,9 @@
+{
+  "name": "vivia-reader",
+  "private": true,
+  "type": "module",
+  "description": "Build-time tooling only. The Reader itself has no runtime dependencies.",
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}
