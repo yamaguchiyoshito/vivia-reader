@@ -22,7 +22,8 @@ export const STYLE=`
 .sea-tools{position:absolute;top:4px;right:6px;display:flex;color:rgba(233,238,227,.86)}
 .sea-play .halt,.sea-play[aria-pressed="true"] .go{display:none}
 .sea-play[aria-pressed="true"] .halt{display:inline}
-.sea-card{position:absolute;left:20px;bottom:14px;max-width:46%;font:12px/1.5 system-ui,sans-serif}
+.sea-card{position:absolute;left:20px;bottom:14px;max-width:46%;font:12px/1.5 system-ui,sans-serif;pointer-events:none}
+.sea-card a,.sea-card button{pointer-events:auto}
 .sea.narrow .sea-card{left:14px;max-width:calc(100% - 28px)}
 .sea-card p{margin:0}
 .sea-card .n{color:rgba(233,238,227,.74)}

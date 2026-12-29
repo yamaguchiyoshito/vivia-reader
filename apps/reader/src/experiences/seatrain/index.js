@@ -66,6 +66,8 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
    if(run>=SPEC.sectionSeconds-1e-9)arriveAt(leg+1);
   }
  }
+ // Boarding: the button under the title, or the train itself.
+ function depart(){if(!ride||!ride.last||phase!=='boarding')return;if(still())step();else{phase='running';paused=false}said='';go()}
  // With motion reduced nothing runs: each press of 次の駅へ puts the train at the next station.
  function step(){
   if(!ride||phase==='arrived')return;
@@ -121,7 +123,7 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
   acts.replaceChildren();
   const act=(text,fn)=>{const b=el('button','',text);b.type='button';b.addEventListener('click',fn,{signal});acts.append(b);return b};
   if(phase==='boarding'){
-   act(ride.last?'乗る':'この駅から線路は出ていません',()=>{if(!ride.last)return;if(still())step();else{phase='running';paused=false}said='';go()});
+   act(ride.last?'乗る':'この駅から線路は出ていません',depart);
    if(boardingPages(index).length>1)act('ほかの駅から乗る',()=>{turn++;board(startFor(index,turn));said='';go()});
   }
   if(phase==='arrived'){
@@ -130,6 +132,7 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
    if(ride.canGoOn)act('この駅から乗る',()=>{board(page.id);said='';go()});
    act('ほかの駅から乗る',()=>{turn++;board(startFor(index,turn));said='';go()});
   }
+  const hint=phase==='boarding'?'乗る':'車内からの眺めに替える';train.setAttribute('aria-label',hint);train.title=hint;
   const moving=phase==='running';
   play.hidden=!moving||still();play.setAttribute('aria-pressed',String(!paused));play.setAttribute('aria-label',paused?'進める':'止める');play.title=paused?'進める':'止める';
   next.hidden=!moving;toOutside.hidden=!inside;
@@ -173,7 +176,7 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
   if(!moving||!canMove()){previous=0;return}
   if(!raf)raf=frames.request(tick);
  }
- train.addEventListener('click',()=>setInside(true),{signal});
+ train.addEventListener('click',()=>{if(phase==='boarding')depart();else setInside(true)},{signal});
  toOutside.addEventListener('click',()=>setInside(false),{signal});
  play.addEventListener('click',()=>{paused=!paused;said='';go()},{signal});
  next.addEventListener('click',()=>{step();said='';go()},{signal});
