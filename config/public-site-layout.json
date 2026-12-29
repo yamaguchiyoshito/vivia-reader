@@ -28,6 +28,7 @@
     "apps/reader/src/experiences/town/index.js": "town.js",
     "apps/reader/src/experiences/towers/index.js": "towers.js",
     "apps/reader/src/experiences/towers/model.js": "towers-model.js",
+    "apps/reader/src/experiences/towers/scene.js": "towers-scene.js",
     "apps/reader/src/experiences/branches/index.js": "branches.js",
     "apps/reader/src/experiences/section/index.js": "section.js",
     "apps/reader/src/experiences/sprawl/index.js": "sprawl.js",
@@ -219,6 +220,12 @@
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
+      {
+        "sourceSpecifier": "./model.js?v=towers3",
+        "publishedSpecifier": "./towers-model.js?v=towers3"
+      }
+    ],
+    "apps/reader/src/experiences/towers/scene.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"

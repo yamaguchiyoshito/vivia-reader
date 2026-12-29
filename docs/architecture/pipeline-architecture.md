@@ -335,3 +335,12 @@ scene always wrote (`style.cssText`), so its place is the same to the last digit
 not as before: the marks are no longer made anew each time they are placed, so the keyboard focus
 on a box stays where it was when the sheet is closed with Escape, when the legend opens, when a
 picture arrives and when the size changes. Before, it fell back to the page. `Sheet` takes `style`.
+
+## Fourth screen with React outside: towers
+
+`experiences/towers/scene.js` is the picture and its state (the chosen word, near or not, the
+legend, because a tap on a wall closes it). `experiences/towers/index.js` draws the head line, the
+icon, one button for each word, the sheet and the legend. The scene still lays each word's button
+on its name as it paints, every frame of a walk, and marks the chosen one: where a word stands is
+part of the picture. The sheet is this screen's own, with the pages that used the word, and keeps
+its light tone and its own rules; it takes the place the scene works out for it.
