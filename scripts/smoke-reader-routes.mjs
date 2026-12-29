@@ -951,7 +951,7 @@ try{
     }finally{await page.close()}
   }
   }// part:depths
-  if(only('maps')){// part:maps
+  if(only('cities')){// part:cities
   // 街 shows one cluster of linked pages at a time as a city of cut paper; the shape of the links is the shape of the city.
   for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
@@ -999,6 +999,8 @@ try{
       console.log('READER_CITIES '+JSON.stringify({width,kinds:[...kinds],paper,pressed,folded}));
     }finally{await page.close()}
   }
+  }// part:cities
+  if(only('maps')){// part:maps
   // 継目 receives passages opened both before its first mount and while it is suspended.
   for(const width of widths([390,1440])){
     const {page,errors,requests}=await createPage(width);
@@ -1484,6 +1486,8 @@ try{
       console.log('READER_DIVE '+JSON.stringify({width,titles:5,still:true,under:true,sentences:read,bubbles:true,back:true}));
     }finally{await page.close()}
   }
+  }// part:water
+  if(only('lifecycle')){// part:lifecycle
   {
     const {page,errors}=await createPage(390);
     try{
@@ -1727,7 +1731,7 @@ try{
       console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true,strataFullscreen:true}));
     }finally{await page.close()}
   }
-  }// part:water
+  }// part:lifecycle
   if(only('runtime')){// part:runtime
   // 星空 motion: the environment's time is visible, active time only, and stopping it loses nothing.
   {

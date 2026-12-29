@@ -1,6 +1,6 @@
 // The Reader browser contract is cut into named parts so that the publish workflow can run
 // them on separate runners at the same time. Without VIVIA_SMOKE_PART every part runs, in order.
-export const READER_PARTS=['routes','walk','shell','otherworld','depths','maps','water','runtime'];
+export const READER_PARTS=['routes','walk','shell','otherworld','depths','cities','maps','water','lifecycle','runtime'];
 // The publish workflow's matrix: the Reader parts, and one runner for the smaller scene scripts.
 export const PUBLISH_PARTS=['scenes',...READER_PARTS];
 export function partSelector(value=process.env.VIVIA_SMOKE_PART??''){
