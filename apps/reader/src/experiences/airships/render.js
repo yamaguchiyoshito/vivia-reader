@@ -1,7 +1,7 @@
 // 船: a small WebGL2 renderer for the sky of ships. One sun, the light of the sky, one shadow
 // map round the place looked at, haze by distance and soft clouds that face the viewer.
 // No library: the meshes come from model.js as flat arrays (STRIDE floats a vertex).
-import {STRIDE,perspective,ortho,lookAt,multiply} from './model.js?v=airships1';
+import {STRIDE,perspective,ortho,lookAt,multiply} from './model.js?v=airships2';
 
 const COMMON=`#version 300 es
 precision highp float;
@@ -24,16 +24,30 @@ const MAIN_FS=COMMON+`
 precision highp sampler2DShadow;
 in vec3 vW,vN,vCol;in vec2 vUV;flat in vec2 vKind;in vec4 vL;
 uniform sampler2D uHull;uniform sampler2DShadow uShadow;
-uniform vec4 uHullA,uHullB,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;
+uniform vec4 uHullA,uHullB,uHullC,uLamp;uniform vec3 uEye,uSun;uniform float uFog,uSeed,uShade;
 out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   int k=int(vKind.x+.5);vec3 alb=vCol;
+  // Cloth with letters dyed into it (6 a sail set fore and aft, 7 the same with battens, 8 a square
+  // sail). The vertex colour says where the letters lie: their column in the picture, and how many
+  // times the sail is wider and taller than they are. The picture holds what the dye leaves of the
+  // cloth's own colour. Seen from behind the letters read backwards, as they do through cloth.
+  vec3 dye=vec3(1.);int sail=k;
+  if(k>=6){
+    vec2 qt=k==8?vec2(vUV.x/5.,vUV.y):vec2(vUV.y,k==7?vUV.x/6.:vUV.x);
+    float qd=(qt.x-.5)*vCol.g+.5,lv=(qt.y-.5)*vCol.b+.5;
+    vec4 c=texture(uHull,uHullC.xy+vec2(vCol.r+.1*(1.-clamp(qd,0.,1.)),1.-clamp(lv,0.,1.))*uHullC.zw);
+    if(vCol.r>=0.&&qd>0.&&qd<1.&&lv>0.&&lv<1.)dye=mix(vec3(1.),c.rgb/max(c.a,.01),c.a);
+    alb=vec3(.925,.906,.847);k=2;
+  }
   if(k==1||k==4){vec4 r=k==1?uHullA:uHullB;alb=texture(uHull,r.xy+vec2(vUV.x,1.-vUV.y)*r.zw).rgb;}
   else if(k==2){
     // Cloth over ribs: each rib shows through as a soft darker band with a lighter flank; the
     // leading edge is bound darker; a few patches are sewn on.
     float f=fract(vUV.x),v=fract(vUV.y);
+    // The battens of a battened sail are part of its cloth here, so that they move with it.
+    if(sail==7){float bat=min(f,1.-f);alb=mix(vec3(.365,.435,.376),alb,smoothstep(.018,.034,bat));}
     alb=mix(alb,vec3(.275,.38,.298),.42*max(0.,1.-abs(f-.5)/.38));
     alb=mix(alb,vec3(1.),.2*max(0.,1.-abs(f-.88)/.2));
     alb=mix(alb,vec3(.208,.298,.239),.5*(1.-smoothstep(.045,.06,v)));
@@ -47,6 +61,7 @@ void main(){
     float lap=fract(vUV.y),row=floor(vUV.y);
     alb*=(1.-.32*(1.-smoothstep(0.,.2,lap)))*(.93+.14*hash(vec2(row,floor(vUV.x*2.+3.*hash(vec2(row,uSeed))))));
   }
+  alb*=dye;
   vec3 col;
   if(k==5)col=toLin(alb)*2.4;
   else{
@@ -121,12 +136,13 @@ export function createRenderer(canvas){
   gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const empty=gl.createVertexArray();
 
-  function mesh({vertices,indices}){
+  // moving: the points are sent again every frame (the cloth of the chosen ship).
+  function mesh({vertices,indices},moving=false){
     const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),B=STRIDE*4;
-    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,moving?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
     for(const [loc,size,offset] of [[0,3,0],[1,3,3],[2,2,6],[3,3,8],[4,2,11]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,B,offset*4)}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
-    return {vao,count:indices.length,free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}};
+    return {vao,count:indices.length,update(points){gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,points)},free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}};
   }
   function picture(source){
     const tex=gl.createTexture();
@@ -183,7 +199,7 @@ export function createRenderer(canvas){
     gl.activeTexture(gl.TEXTURE0);gl.uniform1i(main.u.uHull,0);
     const one=(m,model,item)=>{
       gl.uniformMatrix4fv(main.u.uModel,false,model);
-      gl.uniform4fv(main.u.uHullA,item?.a??NONE);gl.uniform4fv(main.u.uHullB,item?.b??NONE);gl.uniform4fv(main.u.uLamp,item?.lamp??NONE);
+      gl.uniform4fv(main.u.uHullA,item?.a??NONE);gl.uniform4fv(main.u.uHullB,item?.b??NONE);gl.uniform4fv(main.u.uHullC,item?.c??NONE);gl.uniform4fv(main.u.uLamp,item?.lamp??NONE);
       gl.uniform1f(main.u.uSeed,item?.seed??0);gl.uniform1f(main.u.uShade,item?.near?1:0);
       if(item?.picture)gl.bindTexture(gl.TEXTURE_2D,item.picture.tex);
       gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
