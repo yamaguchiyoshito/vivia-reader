@@ -137,7 +137,7 @@ export function createShoreRenderer(){
    ctx.strokeStyle=css(C.swellShade,alpha*(.16+.22*near));ctx.lineWidth=Math.max(10,40*scale);path(.034);ctx.stroke();
    ctx.strokeStyle=css(C.swellLight,alpha*(.10+.20*near));ctx.lineWidth=Math.max(8,30*scale);path(-.004);ctx.stroke();
   }
-  main.save();main.imageSmoothingEnabled=true;main.imageSmoothingQuality='high';main.drawImage(swell,0,0,sw*SWELL_SCALE,sh*SWELL_SCALE);main.restore();
+  main.save();main.imageSmoothingEnabled=true;main.drawImage(swell,0,0,sw*SWELL_SCALE,sh*SWELL_SCALE);main.restore();
  }
  function lip(ctx,W,H,t,clock){
   // Short tapered white ribbons, driven by the local wave, not permanent strokes.
@@ -188,7 +188,9 @@ export function createShoreRenderer(){
   C=dark?NIGHT_COLORS:DAY_COLORS;palette=dark?NIGHT_PALETTE:P;
   field.advance(t);setup(W,H,field);
   if(lastField!==field||lastRevision!==field.revision){raster(field);lastField=field;lastRevision=field.revision}
-  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(off,0,0,W,H);
+  // Both enlargements use the browser's plain smoothing. Asking for 'high' cost about 70 ms of every
+  // frame on a 2x display and changed no pixel by more than 5 of 255; Firefox never honoured it.
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
   waves(ctx,W,H,t,clock);lip(ctx,W,H,t,clock);marks(ctx,W,H,t,field);peripheral(ctx,W,H);ctx.restore()
  }
  return result
