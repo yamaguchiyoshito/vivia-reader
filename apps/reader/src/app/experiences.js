@@ -196,7 +196,7 @@ function experience(id,label,environment,pack,load,data,mount,options={}){
 export const EXPERIENCES=freeze([
   // 自然: what grew.
   // 試読 and 発見 are in every pack and stand first in the row; 観測 stands last.
-  experience('shidoku','試読','shared','tool',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1'),catalog,(m,panel,pages,ctx)=>{
+  experience('shidoku','試読','shared','tool',()=>import('../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1'),catalog,(m,panel,pages,ctx)=>{
     const {signal,lifecycle,resumeId,savedPassage,readPage,routeExcerpt,sourceURL}=ctx;
     const resume=resumeId?{id:resumeId,passage:savedPassage(resumeId)}:null;
     return m.mountReader(panel,pages,{signal,lifecycle,readPage,routeExcerpt,url:sourceURL,resume});
