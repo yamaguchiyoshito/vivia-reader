@@ -84,22 +84,15 @@ const TURNED=new Set([...'ー—―–-‐〜～…‥（）()「」『』［］
 // colour (white leaves all of it), so the letters darken with the cloth under them. Nothing is labelled: a line written on a later day is
 // in the cloth the way a pattern is, a few letters of it far larger than the sail can hold, in a
 // tone a little under the cloth's own, cut off where the cloth ends.
-export function paintLetters(g,ship,x,y,w,h,{serif='serif',mode=globalThis.__letters??'dye'}={}){
+export function paintLetters(g,ship,x,y,w,h,{serif='serif'}={}){
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.clearRect(x,y,w,h);
-  if(mode!=='none')shipLetters(ship).lines.forEach((line,i)=>{
+  shipLetters(ship).lines.forEach((line,i)=>{
     const [a,b]=LETTERS.sail(i),cw=w*(b-a),x0=x+w*a,r=rng(hash(ship.id)+31*i);
     g.save();g.beginPath();g.rect(x0,y,cw,h);g.clip();g.textAlign='center';g.textBaseline='middle';
     const put=(ch,cx,cy,size)=>{if(TURNED.has(ch)||/[!-~]/.test(ch)){g.save();g.translate(cx,cy);g.rotate(Math.PI/2);g.fillText(ch,0,size*.04);g.restore()}else g.fillText(ch,cx,cy)};
-    if(mode==='dye'){
-      const size=cw*1.34,pitch=cw*1.02,top=y-pitch*(.1+.25*r()),cx=x0+cw*(.5+.1*(r()-.5));
-      g.font='400 '+size+'px '+serif;g.fillStyle=css([206,216,204],1);
-      line.filter(ch=>ch!==' ').slice(0,3).forEach((ch,k)=>put(ch,cx,top+pitch*(k+.5),size));
-    }else{
-      // Scattered: the line broken into short columns that begin at different heights, each paler.
-      const n=line.length,cols=n<=7?1:n<=14?2:3,per=Math.ceil(n/cols),size=cw*.19,pitch=size*1.2,starts=[.05,.26,.14];
-      g.font='500 '+size+'px '+serif;
-      for(let k=0;k<cols;k++){g.fillStyle=css([[58,84,70],[104,132,112],[146,168,148]][k],1);line.slice(k*per,(k+1)*per).forEach((ch,m)=>put(ch,x0+cw*(.76-.27*k),y+h*starts[k]+pitch*(m+.5),size))}
-    }
+    const size=cw*1.34,pitch=cw*1.02,top=y-pitch*(.1+.25*r()),cx=x0+cw*(.5+.1*(r()-.5));
+    g.font='400 '+size+'px '+serif;g.fillStyle=css([206,216,204],1);
+    line.filter(ch=>/[\p{L}\p{N}]/u.test(ch)).slice(0,3).forEach((ch,k)=>put(ch,cx,top+pitch*(k+.5),size));
     g.restore();
   });
   g.restore();
