@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [scenes, routes, walk, shell, otherworld, depths, maps, water, runtime]
+        part: [scenes, routes, walk, shell, otherworld, depths, cities, maps, water, lifecycle, runtime]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
