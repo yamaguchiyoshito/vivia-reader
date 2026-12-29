@@ -14,7 +14,9 @@ export function surfaceModel(book){
     const later=page.days.reduce((n,[day,lines])=>n+(day>0?lines:0),0);
     return {id:page.id,title:page.title,created:page.created,chars:page.chars,head:Math.min([...page.title].length,page.chars),
       // Where in a page the later lines stand is not in the book: they are put at its end.
-      later:later?Math.min(page.chars,Math.round(page.chars*later/page.lines)):0};
+      later:later?Math.min(page.chars,Math.round(page.chars*later/page.lines)):0,
+      // For the sound alone: characters to a line, and how many times the book's words stand in it.
+      line:page.chars/Math.max(1,page.lines),said:(page.words??'').length};
   }).sort((a,b)=>a.created-b.created||(a.id<b.id?-1:1));
   const start=new Float64Array(pages.length+1),made=new Float64Array(pages.length);
   pages.forEach((page,i)=>{start[i+1]=start[i]+page.chars;made[i]=page.created});
@@ -123,4 +125,36 @@ export function dayLabel(seconds){
 export function clockLabel(seconds){
   const d=new Date((seconds+9*3600)*1000);
   return String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCDate()).padStart(2,'0')+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
+}
+
+// What else of the record a note carries, each from a different column of the book, so that the
+// sound is not one thing said 1,420 times (ymgc on 2026-12-29: 「今はまだ単相的である。データを元に表現
+// できることを探す」).
+// - length: characters to a line. A page of short lines (a list) is a short note, a page of long
+//   lines (prose) a long one. From 0.4 to 1.8 of the plain length, between LINE[0] and LINE[1].
+// - thick: how often the book's words stand in the page. None is one tone, some two, many three,
+//   each a fourth above the last.
+// - far: the silence before the page. After SILENCE[0] seconds the room opens, fully at SILENCE[1]:
+//   the first note after a long pause carries further than a note in a run.
+export const LINE=[10,44],SAID=[1,10],SILENCE=[600,3600];
+export function shapeOf(page,gap){
+  const between=(value,[low,high])=>Math.max(0,Math.min(1,Math.log(Math.max(value,1e-9)/low)/Math.log(high/low)));
+  return {back:page.later>0,length:.4*(1.8/.4)**between(page.line,LINE),thick:page.said>=SAID[1]?3:page.said>=SAID[0]?2:1,far:between(gap,SILENCE)};
+}
+// The held tone's root: the quarter of the day (Japan time) the writing is in. Steps of a fourth
+// from A: night A, morning D, afternoon G (below), evening C. The six notes are those same
+// fourths, so the notes do not change and what they mean against the root does.
+export const ROOTS=[0,5,-2,3];
+export function rootAt(seconds){return ROOTS[Math.floor(((seconds+9*3600)%DAY+DAY)%DAY/(DAY/4))]}
+
+// The beat: the record's own clock, heard faintly (ymgc on 2026-12-29: 「リズム感じる環境音も入れたい。
+// 微かに」). A beat falls on every quarter of an hour of Japan time when a day takes a minute
+// (0.6 s apart), and on every quarter of a day when the whole span does. The clock is even, so
+// it is a rhythm; four beats make a bar, and BAR is how strong each is. What the record gives a
+// beat is its colour: `bright` is how many pages were made in the stretch the beat opens, none
+// dull and BUSY or more clear. `beatAt` gives the beat that `time` is in.
+export const BAR=[1,.35,.6,.35],BUSY=20;
+export function beatAt(model,time,slot){
+  const index=Math.floor((time+9*3600)/slot),from=index*slot-9*3600,made=pagesMade(model,from+slot)-pagesMade(model,from);
+  return {index,weight:BAR[((index%4)+4)%4],bright:Math.min(1,Math.log1p(made)/Math.log1p(BUSY))};
 }
