@@ -344,3 +344,14 @@ icon, one button for each word, the sheet and the legend. The scene still lays e
 on its name as it paints, every frame of a walk, and marks the chosen one: where a word stands is
 part of the picture. The sheet is this screen's own, with the pages that used the word, and keeps
 its light tone and its own rules; it takes the place the scene works out for it.
+
+## Fifth screen with React outside: sprawl
+
+`experiences/sprawl/scene.js` is the picture and its state (the valley, the chosen word, near or
+not, the windows gone through, the legend). `experiences/sprawl/index.js` draws the head line, the
+icon, one button for each word, the window's button, the sheet and the legend. The scene still
+lays each word's button on its tower and the window's button on the window as it paints, and
+writes what that button says: where they stand is part of the picture. The head line (how many
+windows were gone through) and the sheet come to React as values. The sheet is this screen's own
+and keeps its light tone. A key goes to the scene first (any key ends the opening); React moves
+the focus back to the icon only when Esc closed the legend.

@@ -33,6 +33,7 @@
     "apps/reader/src/experiences/section/index.js": "section.js",
     "apps/reader/src/experiences/sprawl/index.js": "sprawl.js",
     "apps/reader/src/experiences/sprawl/model.js": "sprawl-model.js",
+    "apps/reader/src/experiences/sprawl/scene.js": "sprawl-scene.js",
     "apps/reader/src/experiences/section/model.js": "section-model.js",
     "apps/reader/src/experiences/section/scene.js": "section-scene.js",
     "apps/reader/src/experiences/cities/index.js": "cities.js",
@@ -362,6 +363,12 @@
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
+      {
+        "sourceSpecifier": "./model.js?v=sprawl1",
+        "publishedSpecifier": "./sprawl-model.js?v=sprawl1"
+      }
+    ],
+    "apps/reader/src/experiences/sprawl/scene.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
