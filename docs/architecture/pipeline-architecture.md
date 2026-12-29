@@ -277,3 +277,16 @@ Staging no longer copies each reviewed JavaScript source to a flat public name a
 Checked locally on the candidate: everything but JavaScript is byte-identical to the legacy layout (index.html differs only in its entry tag); 134 modules built; a second staging gives the same inventory; all 35 routes open; the unit suite passes except the one test that needs full git history; the publish checks pass part by part in the quick run except `smoke-world.mjs`, which fails on this machine at the same two「小径へ」buttons on main as well. Not checked here: the full-width run (CI's `Diurnal environment preview`), Safari, a device, GitHub Pages itself.
 
 Rollback: revert the commit. The sources were not changed, so the previous staging works as before.
+
+## React shell (2026-12-29, implementation candidate)
+
+The shell (wordmark, packs and their shelf, day and night, the tabs, and the empty frame of each screen) is drawn by React 19. Nothing a screen draws inside its frame is React's, and no file under `apps/reader/src/experiences/` changes.
+
+- **Two modules.** `app/index.js` decides one value, `view` (the route, whether the shelf is open, where the keyboard goes next), exactly as `show()` decided it before. `app/shell.js` draws that value and reports what the reader did. `shell.js` is plain `createElement` calls, so it stays ordinary JavaScript for the syntax check, the layout list and Node.
+- **The page's contract is unchanged.** All 35 frames stay in `<main>` and the unselected ones carry `hidden`; the tab links keep their ids and attributes; `index.html` is not edited and still arrives with the first visit's header written in it. React draws the same header in its place and the frames in `<main>` in one synchronous step.
+- **`lifecycle.js` is unchanged and still owns every screen.** After React has drawn a route, one layout effect runs the old steps in the old order (appearance, focus, tab strip, header height, title, `lifecycle.select`). React's `<Activity>` is not used: it runs the same cleanup for a screen that rests and a screen that is removed, hides by style rather than by `hidden`, and would have replaced a module that five test files cover.
+- **React as public modules.** `react`, `react-dom` and `scheduler` are pinned in `package-lock.json` and published one file per module as `vendor-*.js`, by the same rule as the Reader's own modules. 70 kB gzipped, loaded once with the shell.
+
+Checked locally on the candidate: the unit suite; every part of the publish checks in the quick run (`smoke-world.mjs` fails on this machine at the same two「小径へ」buttons as on main); the header compared with the current build in 36 states (six screens, two widths; at rest, shelf open, after switching to night): identical pixels. Not checked here: the full-width run, Safari, a device, a screen reader.
+
+Rollback: revert the commit.

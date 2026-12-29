@@ -75,7 +75,9 @@
         "tools/build/bundle-reader.mjs",
         "tools/build/stage-site.mjs",
         "package.json",
-        "package-lock.json"
+        "package-lock.json",
+        "apps/reader/src/app/shell.js",
+        "apps/reader/src/app/index.js"
       ]
     },
     {
