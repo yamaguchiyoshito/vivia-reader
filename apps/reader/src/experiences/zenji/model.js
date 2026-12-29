@@ -146,3 +146,15 @@ export function shapeOf(page,gap){
 // fourths, so the notes do not change and what they mean against the root does.
 export const ROOTS=[0,5,-2,3];
 export function rootAt(seconds){return ROOTS[Math.floor(((seconds+9*3600)%DAY+DAY)%DAY/(DAY/4))]}
+
+// The beat: the record's own clock, heard faintly (ymgc on 2026-12-29: 「リズム感じる環境音も入れたい。
+// 微かに」). A beat falls on every quarter of an hour of Japan time when a day takes a minute
+// (0.6 s apart), and on every quarter of a day when the whole span does. The clock is even, so
+// it is a rhythm; four beats make a bar, and BAR is how strong each is. What the record gives a
+// beat is its colour: `bright` is how many pages were made in the stretch the beat opens, none
+// dull and BUSY or more clear. `beatAt` gives the beat that `time` is in.
+export const BAR=[1,.35,.6,.35],BUSY=20;
+export function beatAt(model,time,slot){
+  const index=Math.floor((time+9*3600)/slot),from=index*slot-9*3600,made=pagesMade(model,from+slot)-pagesMade(model,from);
+  return {index,weight:BAR[((index%4)+4)%4],bright:Math.min(1,Math.log1p(made)/Math.log1p(BUSY))};
+}

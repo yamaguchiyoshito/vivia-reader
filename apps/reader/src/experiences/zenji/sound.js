@@ -25,10 +25,10 @@
 // - The whole is levelled, so that any five seconds are about as loud as any other, and nothing
 //   is cut off: gains glide, and leaving the tab fades before the context is closed.
 // A lone note is as loud as the held tone at its fullest: STRIKE sets the one against the other.
-export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],THICK=.32,FAR=[1.4,.25],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
+export const VOICES=24,RISE=.045,STRIKE=1.2,GLIDE=[40,.05],BACK=[1.3,.16,.55],THICK=.32,PULSE=[.25,500,2400],FAR=[1.4,.25],ECHO=[.36,.34,.3],PARTIALS=[[1,.5,.3,-1],[1,.5,.3,1],[2,.14,.2,0],[3,.04,.14,0]],HELD=[[110,.6],[220,.2],[220*2**(5/12),.07]],CENTS=4,SPREAD=3;
 export function createSound(view,{context=null}={}){
   const Context=view.AudioContext??view.webkitAudioContext;
-  let rooted=0,ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null,hall=null,drone=[];
+  let rooted=0,hiss=null,ctx=null,bus=null,held=null,on=true,voices=0,master=null,strikes=null,hall=null,drone=[];
   function build(){
     ctx=context??new Context();
     master=ctx.createGain();master.gain.value=on?.5:0;
@@ -103,6 +103,17 @@ export function createSound(view,{context=null}={}){
       voices++;last.onended=()=>{voices--;out.disconnect()};
       return true;
     },
+    // The beat: a breath of noise, far under the notes. `weight` is its place in the bar and
+    // `bright` how much was written in the stretch it opens; it is duller when nothing was.
+    pulse(weight,bright,at=null){
+      if(!ctx||!on||(at==null&&ctx.state!=='running'))return false;
+      if(!hiss){const length=ctx.sampleRate;hiss=ctx.createBuffer(1,length,ctx.sampleRate);const data=hiss.getChannelData(0);let seed=11;for(let i=0;i<length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=seed/2147483648-1}}
+      const t=at??ctx.currentTime,source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
+      source.buffer=hiss;source.loop=true;band.type='bandpass';band.frequency.value=PULSE[1]*(PULSE[2]/PULSE[1])**bright;band.Q.value=.9;
+      gain.gain.setValueAtTime(0,t);gain.gain.setTargetAtTime(PULSE[0]*weight*(.6+.4*bright),t,.02);gain.gain.setTargetAtTime(0,t+.06,.09+.05*weight);
+      source.connect(band);band.connect(gain);gain.connect(bus);source.start(t,(t*7.3)%.9);source.stop(t+1.2);source.onended=()=>gain.disconnect();
+      return true;
+    },
     // `root` is in semitones from A: the held tone glides there over a few seconds.
     hold(level,at=null,root=0){
       if(!ctx||!held)return;
@@ -111,7 +122,7 @@ export function createSound(view,{context=null}={}){
     },
     close(){
       if(!ctx)return;
-      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;hall=null;drone=[];rooted=0;voices=0;
+      const old=ctx,gain=master;ctx=null;held=null;bus=null;master=null;strikes=null;hall=null;drone=[];rooted=0;hiss=null;voices=0;
       if(context)return;
       // Faded, then closed: a context closed while it sounds ends in a click.
       try{gain.gain.setTargetAtTime(0,old.currentTime,.015)}catch{}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,NOTES,shapeOf,rootAt,LINE,SAID,SILENCE,ROOTS,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
+import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,NOTES,shapeOf,rootAt,beatAt,BAR,BUSY,LINE,SAID,SILENCE,ROOTS,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
 
 const page=(id,created,chars,lines,days,title='題名')=>({id,title,created,updated:created,chars,lines,words:'',days});
 const book={schemaVersion:1,asOf:2000000,source:{kind:'cosense',project:'x'},words:[],pages:[
@@ -103,4 +103,15 @@ test('the held tone takes its root from the quarter of the day in Japan, a fourt
   const midnight=-9*3600;
   assert.deepEqual([0,6,12,18].map(hour=>rootAt(midnight+hour*3600)),ROOTS);
   assert.equal(rootAt(midnight+5.99*3600),ROOTS[0]);assert.equal(rootAt(midnight-1),ROOTS[3]);
+});
+
+test('the beat is the clock of the record: even in time, its place in the bar fixed, its colour the pages made',()=>{
+  const m=surfaceModel(book),slot=900,at=m.pages[0].created;
+  const one=beatAt(m,at,slot),next=beatAt(m,at+slot,slot);
+  assert.equal(next.index,one.index+1);assert.equal(beatAt(m,at+slot-1e-6,slot).index>=one.index,true);
+  assert.equal(one.weight,BAR[((one.index%4)+4)%4]);assert.ok(one.bright>0&&one.bright<=1);
+  assert.equal(beatAt(m,m.first-10*86400,slot).bright,0);
+  // On the hour in Japan the bar begins.
+  assert.equal(beatAt(m,-9*3600,slot).weight,BAR[0]);
+  assert.equal(beatAt({...m,made:Float64Array.from({length:BUSY*2},()=>5),pages:Array(BUSY*2).fill(0)},0,slot).bright,1);
 });

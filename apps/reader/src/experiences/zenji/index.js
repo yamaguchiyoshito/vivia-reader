@@ -1,4 +1,4 @@
-import {surfaceModel,gridFor,pageAt,createSea,createRun,pitches,shapeOf,rootAt,SILENCE,dayLabel,clockLabel,DAY} from './model.js?v=zenji3';
+import {surfaceModel,gridFor,pageAt,createSea,createRun,pitches,shapeOf,rootAt,beatAt,SILENCE,dayLabel,clockLabel,DAY} from './model.js?v=zenji3';
 import {createSurface,drawSurface,drawBand,groundCSS,LAG} from './render.js?v=zenji3';
 import {createSound} from './sound.js?v=zenji3';
 import {sourceURL} from '../../data/articles.js?v=r04c1';
@@ -26,7 +26,7 @@ export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
  const state={time:end,playing:false,pace:kept(PACE_KEY,'all')==='day'?'day':'all',chosen:-1};
  const frames=frameScheduler.client('zenji',signal,()=>!!active&&!active.aborted);
  const sound=createSound(view);sound.set(kept(SOUND_KEY,'on')!=='off');
- let active=null,place=null,surface=null,frame=0,observer=null,sea=null,run=createRun(),history=[],clock=0,last=0,timer=0,pace=0,cost=0;
+ let active=null,place=null,surface=null,frame=0,observer=null,sea=null,run=createRun(),history=[],clock=0,last=0,timer=0,pace=0,cost=0,beaten=null;
  const reduced=()=>view.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const dark=()=>doc.documentElement.dataset.appearance==='dark';
  time.max=String(model.days*SUB);time.dataset.days=String(model.days);time.disabled=model.pages.length<2;
@@ -104,7 +104,7 @@ export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
  function halt(){
   const was=state.playing;state.playing=false;
   if(frame){frames.cancel(frame);frame=0}if(timer){view.clearTimeout(timer);timer=0}
-  sound.hold(0);run.rest();sea?.rest();history=[];
+  sound.hold(0);beaten=null;run.rest();sea?.rest();history=[];
   if(was&&surface)surface.jump(state.time,1e-9);
   showPlay();showTime();schedule();
  }
@@ -120,6 +120,8 @@ export function mountZenji(panel,{book,catalog},{signal,lifecycle}){
    if(k%every===0)sea.strike(x*POINTS,(weight>1?every:1)/(1+run.value/8));
    sound.strike(pitch(model.pages[i].chars),x,run.strike(),null,shapeOf(model.pages[i],i?model.made[i]-model.made[i-1]:SILENCE[1]));run.add();
   });
+  const slot=speed<=DAY/30?900:DAY/4,beat=beatAt(model,state.time,slot);
+  if(beat.index!==beaten){if(beaten!==null)sound.pulse(beat.weight,beat.bright);beaten=beat.index}
   run.step(dt);sound.hold(run.held()*.9,null,speed<=DAY/30?rootAt(state.time):0);sea.step(dt);
   history.push(Float64Array.from(sea.h));if(history.length>40)history.shift();
   draw();showTime();cost+=((view.performance.now()-now)-cost)*.1;
