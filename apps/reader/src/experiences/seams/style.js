@@ -23,11 +23,21 @@ button svg,.src svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-
 .seam-piece[aria-pressed=true] .leaf:after{content:'';height:2px;position:absolute;bottom:5px;left:calc(50% - 6px);width:12px;background:var(--red)}
 #strip .seam-joint{position:absolute;z-index:3;width:46px;height:100%;top:0;transform:translateX(-50%);padding:0;border-radius:0}
 #strip .seam-joint:hover{background:transparent}
-.seam-joint .knot{width:30px;height:30px;position:absolute;left:8px;transform:translateY(-50%);display:grid;place-items:center;border-radius:50%;color:var(--red);background:#fffdf2;box-shadow:0 0 0 1px #60403140,0 2px 5px #26150040}
-.seam-joint svg{width:18px;height:18px;stroke-width:1.7}
-.seam-joint[aria-pressed=true] .knot,.seam-joint:hover .knot,.seam-joint:focus-visible .knot{background:var(--red);color:white;outline:2px solid #fffdf3;outline-offset:2px}
-#strip .seam-joint:focus-visible{outline:none}
-#strip .seam-joint:focus-visible .knot{outline:4px double white;box-shadow:0 0 0 8px #192822}
+#strip .seam-joint:hover:not([aria-pressed=true]){background:linear-gradient(90deg,transparent,#fffdf34d,transparent)}
+#strip .seam-joint:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #192822}
+.seam-piece.open .leaf{display:none}
+#meet{position:absolute;inset:0;z-index:2;pointer-events:none}
+.meet{position:absolute;margin:0;overflow:hidden;font:400 clamp(15px,1.2vw,17px)/1.75 var(--vv-serif);letter-spacing:.02em;color:#1f2620;overflow-wrap:anywhere;white-space:pre-line}
+.meet.tail{display:flex;flex-direction:column;justify-content:flex-end;text-align-last:right}
+.meet.tail.cut{-webkit-mask:linear-gradient(transparent,#000 2.2lh);mask:linear-gradient(transparent,#000 2.2lh)}
+.meet.lead.cut{-webkit-mask:linear-gradient(#000 calc(100% - 2.2lh),transparent);mask:linear-gradient(#000 calc(100% - 2.2lh),transparent)}
+#lines.whole .bare .seam-text{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.meet.lead.fresh{animation:arrive .42s ease-out}
+@keyframes arrive{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.meet.lead.fresh{animation:none}}
+.srcrow{display:flex;align-items:center;gap:6px;min-width:0}
+#lines.two .textpiece:first-child .srcrow{justify-content:flex-end}
+#lines.two .textpiece:first-child .src{text-align:right}
 #bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 6px;border-bottom:1px solid #84988956}
 .segment{display:flex;align-items:center;gap:2px;border:1px solid #849889;border-radius:40px;padding:2px}
 .segment button{padding:0 18px;white-space:nowrap}
@@ -46,7 +56,7 @@ button svg,.src svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-
 #kind b{font-weight:500;color:var(--red)}
 #kind i{height:12px;border-left:1px solid var(--vv-rule)}
 #lines{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,7vw,100px);position:relative}
-#lines.two:before{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #91432f99}
+#lines.two{gap:clamp(20px,4vw,56px)}
 #lines.one{display:block;max-width:660px;margin:0 auto}
 .textpiece{min-width:0;display:flex;flex-direction:column;gap:11px}
 .textpiece p{margin:0;font:400 20px/1.9 var(--vv-serif);letter-spacing:.025em;overflow-wrap:anywhere;white-space:pre-line;text-wrap:pretty}
@@ -91,13 +101,13 @@ dialog a{text-underline-offset:3px;overflow-wrap:anywhere}
 }
 @media(max-width:680px){
   .segment button{font-size:13px;padding-inline:9px}
-  #strip{height:clamp(320px,44svh,440px)}
+  #strip{height:clamp(340px,52svh,480px)}
   .actions .cta{padding:0 10px;font-size:13px;gap:4px}
   .actions .cta svg{width:15px}
   .actions{gap:0}
   #lines{display:flex;flex-direction:column;gap:16px}
   #lines.two:before{display:none}
-  #lines.two .textpiece+.textpiece{border-top:1px dashed #91432f99;padding-top:15px}
+
   #read{padding:6px 10px 15px}
   .pairhead{margin-bottom:4px;gap:4px}
   .textpiece{gap:3px}

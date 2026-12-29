@@ -142,7 +142,7 @@ export function drawPanorama(canvas, layout, pages, pos, single, harbor, images)
     else drawPaper(ctx, layout, x, seed);
     if (ready(image)) drawFigure(ctx, image, layout, x, seed);
     const selected = pos === i || (!single && pos + 1 === i);
-    ctx.fillStyle = selected ? 'rgba(252,248,233,.02)' : 'rgba(219,216,192,.14)';
+    ctx.fillStyle = selected ? (single ? 'rgba(252,248,233,.02)' : 'rgba(250,247,236,.9)') : 'rgba(219,216,192,.14)';
     ctx.fillRect(x - u * .25, 0, u * 1.5, h);
     ctx.restore();
   });
