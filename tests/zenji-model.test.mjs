@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,NOTES,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
+import {surfaceModel,gridFor,toneAt,TONE,poured,pagesMade,writtenAt,pageAt,createSea,createRun,pitches,NOTES,shapeOf,rootAt,LINE,SAID,SILENCE,ROOTS,POUR,LONE,PUSH} from '../apps/reader/src/experiences/zenji/model.js';
 
 const page=(id,created,chars,lines,days,title='題名')=>({id,title,created,updated:created,chars,lines,words:'',days});
 const book={schemaVersion:1,asOf:2000000,source:{kind:'cosense',project:'x'},words:[],pages:[
@@ -85,4 +85,22 @@ test('the stored record book lays the whole surface',()=>{
   const m=surfaceModel(JSON.parse(readFileSync(new URL('../data/record-book.json',import.meta.url),'utf8')));
   assert.ok(m.pages.length>1000);assert.equal(m.total,m.pages.reduce((n,p)=>n+p.chars,0));assert.ok(m.days>=2);
   assert.equal(writtenAt(m,m.last+1,1e-9),m.total);
+});
+
+test('a note carries the line length, the words, the silence before it and the later hand, each from its own column',()=>{
+  const page={line:LINE[0],said:0,later:0};
+  assert.deepEqual(shapeOf(page,10),{back:false,length:.4,thick:1,far:0});
+  assert.ok(Math.abs(shapeOf({...page,line:LINE[1]*3},10).length-1.8)<1e-9);
+  const mid=shapeOf({...page,line:Math.sqrt(LINE[0]*LINE[1])},10).length;assert.ok(mid>.4&&mid<1.8);
+  assert.equal(shapeOf({...page,said:SAID[0]},10).thick,2);assert.equal(shapeOf({...page,said:SAID[1]},10).thick,3);
+  assert.equal(shapeOf(page,SILENCE[0]).far,0);assert.equal(shapeOf(page,SILENCE[1]*5).far,1);
+  const half=shapeOf(page,Math.sqrt(SILENCE[0]*SILENCE[1])).far;assert.ok(Math.abs(half-.5)<1e-9);
+  assert.equal(shapeOf({...page,later:3},10).back,true);
+  const m=surfaceModel(book);assert.ok(m.pages.every(one=>one.line>0&&Number.isInteger(one.said)));
+});
+
+test('the held tone takes its root from the quarter of the day in Japan, a fourth apart',()=>{
+  const midnight=-9*3600;
+  assert.deepEqual([0,6,12,18].map(hour=>rootAt(midnight+hour*3600)),ROOTS);
+  assert.equal(rootAt(midnight+5.99*3600),ROOTS[0]);assert.equal(rootAt(midnight-1),ROOTS[3]);
 });
