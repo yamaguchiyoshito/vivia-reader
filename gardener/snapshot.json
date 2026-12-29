@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798421059,
+  "sourceAsOf": 1798516073,
   "pages": {
     "18bdfb7a651a642db85d59bc": {
       "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
@@ -159,8 +159,8 @@
     },
     "6b0b75c0d9a80eb62244c33d": {
       "title": "存在しなかったスーパーカーの音楽史",
-      "updated": 1795913391,
-      "hash": "611de6c13bb4f24cfcd43c3aa58ab7840489fabbea4bde7af50b1a2b79a1746d"
+      "updated": 1798504973,
+      "hash": "62db3efcd7d3fe184f75d6108a5fd230c426b4f8e632104256144f4a0776fd23"
     },
     "6b0b76b06e8d3ccc28746c81": {
       "title": "Sunoは音楽文化の進化を観測できる環境",
@@ -169,13 +169,13 @@
     },
     "6b0b770aa0dfdff3fad445f3": {
       "title": "生成音楽エコシステム",
-      "updated": 1795913524,
-      "hash": "cddbca5f9fcc5d809b7f892b0d33d5a7cf32bf9123102857e892b080b613caa7"
+      "updated": 1798504950,
+      "hash": "b0a89f4981a3c112855fc0c6b6ce55f0d9b75b54c834be1e6e19d787d58fecba"
     },
     "6b0b7736a0dfdff3fad445fc": {
       "title": "計算的音楽文化進化",
-      "updated": 1795913570,
-      "hash": "8b80ad9bf11c3b4b75d2948fcee5fc5122fe35b9c558066c22f1806b49e229cc"
+      "updated": 1798504933,
+      "hash": "d50e5a4029d32a9c3826f292033f37852ace1c2483753044bcefdeb8705a700f"
     },
     "6b0b77fd6c8cc48e8fb400a7": {
       "title": "The Engine of Scientific Discovery",
@@ -229,8 +229,8 @@
     },
     "6b0b7da8004d177a4e7a8caa": {
       "title": "認識表現の可搬性",
-      "updated": 1795992895,
-      "hash": "5d851fe045a0961c8afe441704bf5293b461a9594f84379b7bf79a09c96b9932"
+      "updated": 1798504873,
+      "hash": "5e15bbf73b444bbfbbe1759801574fbf877f80cb6c73a2fa4e55302443ff9c5d"
     },
     "6b0b7ec92d037ac3273f1612": {
       "title": "膨大な前提を共有しないとその先のことを話せない",
@@ -239,8 +239,8 @@
     },
     "6b0b7f1f19cf0335442ab1d5": {
       "title": "AIとの対話体験",
-      "updated": 1797759652,
-      "hash": "832b5c952dd97970b2af30fe4a9c144eebec91b0f92c4b6a83b3399e0639ae9e"
+      "updated": 1798504855,
+      "hash": "1c89b3945ea8b406f7b5a3c493d66179e74a60652f57cebfc22a605a7ca5ea48"
     },
     "6b0b7faa682dc93a4a558cc5": {
       "title": "人間が再集合するたびに、前提認識がゼロリセットされる",
@@ -289,8 +289,8 @@
     },
     "6b0b8d124f32113719271b0a": {
       "title": "一瞬を見ることで全体に到達したいという欲",
-      "updated": 1796422213,
-      "hash": "8eafa670bb6b3da39fb29fec6217617062c13342e24aef510e41e370cf0bfa6c"
+      "updated": 1798504783,
+      "hash": "fb19593484b62cb79064058ed5f53240e2082e02deff2a9ac87bf4d3c33f9636"
     },
     "6b0b8dbd59168b8c622879d0": {
       "title": "11人目なんていないんだよ!",
@@ -489,8 +489,8 @@
     },
     "6b0bb0d3c12e51d0d44f5f1a": {
       "title": "夢の断片記憶",
-      "updated": 1795928327,
-      "hash": "4685a7e1315f50edfd63e106e27f2936e9304abf4c1b5977f92c204c5733012a"
+      "updated": 1798504433,
+      "hash": "c265aacdb641790cfacbc969ef2b38e93bf916dd9ea03c1e519159f3992afa76"
     },
     "6b0bb10982bd5d2984a3e8fd": {
       "title": "意味が保存され、時間が失われる",
@@ -614,8 +614,8 @@
     },
     "6b0bc0c004831c7a49cd3163": {
       "title": "世界をぜんぶ知りたい欲",
-      "updated": 1795932541,
-      "hash": "bebe0971a3d0dc83f163930117314d017c0d0a1f6da43937aa63fa7daa2706ef"
+      "updated": 1798504375,
+      "hash": "a6f54772fe0f0ad2c8f0db63f5016e8a1649dd3b419df77edcd17e834c466c7e"
     },
     "6b0bc193701e7b5dc34e4daa": {
       "title": "おかゆメモ",
@@ -674,8 +674,8 @@
     },
     "6b0bc8229eb476f48aef9c37": {
       "title": "クオリア:感覚的な体験に伴う質感",
-      "updated": 1796123170,
-      "hash": "1caaab55aaa2a0e0273bd79cd2eda590cff764d4c6567c7bdc1d98627feef484"
+      "updated": 1798505648,
+      "hash": "3e0f823f3c0699c802100cb751c80a0a84926c602f4aec7e7fb5398991b5472c"
     },
     "6b0be84dedbe81b8d279e8f9": {
       "title": "『レディ・プレイヤー1』",
@@ -886,11 +886,6 @@
       "title": "会話転記システム設計",
       "updated": 1796205512,
       "hash": "1f9c353a2b7aa5230bdb97bebbe6a31f6c880dd653dc38588f6787dceb58a58d"
-    },
-    "6b0fecdaba3755fd6e09b0d4": {
-      "title": "ネットワーク効果解説",
-      "updated": 1796205788,
-      "hash": "3d5a2bf264f98c11b98750991c594ab15670547b056e2d36a49f25b6d2e71724"
     },
     "6b0fef00b419be4178924fe4": {
       "title": "ネットワーク・エフェクト",
@@ -1234,8 +1229,8 @@
     },
     "6b13708fc4f265b72b562ff1": {
       "title": "離れた時点の経験が一つの認識に合流する",
-      "updated": 1796437488,
-      "hash": "96650d21d340aaad05b68522c8b98a831bfec05fd9aba7f05f99caa888a69487"
+      "updated": 1798504021,
+      "hash": "c50fe0fc60acefed0df287296a03f761ff4d8167c615d60a4938afde648b0f70"
     },
     "6b1370d0619e3a086db84274": {
       "title": "雑然性は除去すべきノイズではない",
@@ -1444,23 +1439,23 @@
     },
     "6b153ad0b2e1cfe4c4e01367": {
       "title": "時をためる魔法",
-      "updated": 1796553432,
-      "hash": "1995f7cc3c2d831d2b218735dae1805b48df122d0990d8aa1c41c2d709b69df2"
+      "updated": 1798503740,
+      "hash": "eff5c47ae97181234b5be22f67cf0706596962df405746834e201a2517d8b574"
     },
     "6b153c266f97ffad3ad9529c": {
       "title": "魔法とは",
-      "updated": 1797720449,
-      "hash": "81d09506c694a4ab80ae466a171433da29658252d0e824cebbc029560410796d"
+      "updated": 1798503707,
+      "hash": "f8a2966252942068883865a00865bec56f7a6bef5af00178a94d190eda02f38b"
     },
     "6b153ce96dae4979fe5e2055": {
       "title": "因果を折り畳む",
-      "updated": 1797750964,
-      "hash": "6213b74894dc41c5a9b108d48d5617731d2a8d2f5987cc864e72eb2d588b347e"
+      "updated": 1798503683,
+      "hash": "e1e92dfa552f21b01d87096038b62d277b93de7126d731cafc25a0d7ca4c7307"
     },
     "6b153e18779bdaffe07719a6": {
       "title": "矛盾の繰り込み",
-      "updated": 1796554275,
-      "hash": "771b2f0c2c2eb23f2319b92748d228cfa523e1a7e725881d432c3c6a57ba9707"
+      "updated": 1798503668,
+      "hash": "6bcc6f248282c3efbb2d290f0e8a9806d292f067b0ddb19d8d33d9baa535b0ca"
     },
     "6b153f7159fd34dc99248180": {
       "title": "つまらないから面白いことに向かう",
@@ -1494,8 +1489,8 @@
     },
     "6b154c28c1e2aaaf3991c18c": {
       "title": "思考を持続させるための資本調達",
-      "updated": 1796557879,
-      "hash": "a2a878c48794dab5d4ce7bacc2a10cf19d319f3e15532ddd04645c58c10b1bd5"
+      "updated": 1798503530,
+      "hash": "3268508e427f6a43054c2f50b4b4a50540abd47f2751893c6f81d9a830c71e9c"
     },
     "6b154deb4c65f39aaae73a82": {
       "title": "本当の心隠してさ",
@@ -1714,8 +1709,8 @@
     },
     "6b15921c8ab533c9db5a89a6": {
       "title": "僕がこの会議で一番間題だなと思っていることから話します。",
-      "updated": 1796575794,
-      "hash": "8e973b2a43a1920753e86ffc8afc9a10463832130fa1e9a8bddb4467a511fa97"
+      "updated": 1798503388,
+      "hash": "900f6986c0aed405abd91035e205eea012ac018dc7f8aa10df2211033058f8be"
     },
     "6b159250323715fa2414ba4f": {
       "title": "ただひとつ恐れているのは／自分が自分の苦悩に値しなくなること",
@@ -2114,8 +2109,8 @@
     },
     "6b15ab16f9ab4d1eeaf08c23": {
       "title": "「わかる」より先に、「在ってしまう」",
-      "updated": 1796582171,
-      "hash": "c77e10896910da9d792bddcb030d994d240d2568ed60ed06174382dc3537aa43"
+      "updated": 1798503201,
+      "hash": "d04c2c1593e9fb4a72964949b62cf8c9ea7981fcb7486066d199ef8d00178ba7"
     },
     "6b15ab247ee3bef2a3459a07": {
       "title": "叙述の外側への落下",
@@ -2189,8 +2184,8 @@
     },
     "6b15ad8d025429a04b831903": {
       "title": "僕は僕が興味あることしかやらないって決めてるんです",
-      "updated": 1796582801,
-      "hash": "744148986a20075f76556b53b6961ce56fd4396a5acc19783b5ee63a3d2c079b"
+      "updated": 1798503149,
+      "hash": "ffb36fbd39469724074ea0beedc1954feea29009a9df046c152ae1d0ed9308fe"
     },
     "6b15adc8fb66d4455b9b572f": {
       "title": "考えるな、感じろ。いや、感じることそのものをちゃんと考えろ",
@@ -2354,13 +2349,13 @@
     },
     "6b17ea62c7f3bd8d35c4fff2": {
       "title": "人の成長には、“成長してみないと、それがどんな良いことなのか、よく分からない”という性質がある",
-      "updated": 1796729450,
-      "hash": "10bf55a23572362f0d990ab77464ea7402a84bd58f311e998abb8631bd5f0ee9"
+      "updated": 1798503023,
+      "hash": "b51c126d505a30c88721a7e633315dcb9dd7ee06240da8d0672a95f43c21a4db"
     },
     "6b17ea6a0b57f6aef2b08b3b": {
       "title": "もしも真実と空想が入り混じっていたら、真実が何かなんて誰にも分からない",
-      "updated": 1796729462,
-      "hash": "5b44f9be6d5c7da2ce3578e78d5d71f406a5d963903eebab5cd47962da6c6ec6"
+      "updated": 1798503001,
+      "hash": "7b1d65dbbfbd72482d99a963d14e2d87445aa00ff9de84f16645108f7532daa8"
     },
     "6b17ea77fdc3def9fa9e7219": {
       "title": "全て 汝にたうることは 力を尽くしてそれをなせ",
@@ -2524,8 +2519,8 @@
     },
     "6b17edda196300b422a88934": {
       "title": "部分に持つ機能を統合によって押し殺すことで、全体として新しい意味が生成されているから",
-      "updated": 1796730337,
-      "hash": "87691aae271b516ff0e335f98f489f07ebbd5de9f1a4e908f093ac60901107c7"
+      "updated": 1798502629,
+      "hash": "4a3474da3c509676df0425c40eeb48b01c2b1ef086d3e2db0b8f1e5d0d47dfe4"
     },
     "6b17ede289f644e52bdabc01": {
       "title": "世界の言語には３種類ある",
@@ -2534,8 +2529,8 @@
     },
     "6b17ee7f383dcc8c2874e4ca": {
       "title": "言語類型の分類",
-      "updated": 1796730511,
-      "hash": "3b11a5dce515747798dbf432ce7feda81e2487c2b8051867a5b139739ef168e1"
+      "updated": 1798502570,
+      "hash": "d0115143505b351a9952f84922ffd7bce8f8663cca104213d27cadb36ee371f0"
     },
     "6b17ee9c6bf0039c23819e48": {
       "title": "けっきょくきれいだったのは光だけだったんだ",
@@ -2784,8 +2779,8 @@
     },
     "6b19db47d291f8ad59829028": {
       "title": "チャンジャ",
-      "updated": 1797374231,
-      "hash": "081e0ccd65df77f203675ea4117fe2d00958400f16f3f64b92cc8ca8a0dca797"
+      "updated": 1798494824,
+      "hash": "0b6c7d80572b3d0d2ea44eaa0ca8ad88dd7136122ff3c7a5de3847e71c0b48f1"
     },
     "6b19dc2cd3e05dd6a3be0c40": {
       "title": "エンタープライズ営業における「窓」の概念",
@@ -3004,13 +2999,13 @@
     },
     "6b1bbae940d3e527f4a07255": {
       "title": "マネジメントの極意",
-      "updated": 1796979434,
-      "hash": "ec958e5cdc115ded8401b8f5c38b6343e6391076a2b31c80f0a2b3500df7373e"
+      "updated": 1798502102,
+      "hash": "7165b2b9a15e7b58a09ead1b3c57a3cf638dacca692bdea4f6b2ff3c147b0c9d"
     },
     "6b1bbb50ae852d5eedd77587": {
       "title": "脱出速度",
-      "updated": 1796979538,
-      "hash": "473898dee0b4f2de8c14d051691ea7d9894e2e624a429cb8f416bff94fa74656"
+      "updated": 1798502053,
+      "hash": "319484c82a59a39c97e141aac53a36dd4770c348c23046f515f713ccc475d150"
     },
     "6b1bbd488b4dbf380e527f9c": {
       "title": "Electricity (Arca Remix)",
@@ -3034,8 +3029,8 @@
     },
     "6b1bbfa130ba33c660eab4bb": {
       "title": "これからの逆輸入の話をしよう",
-      "updated": 1796980647,
-      "hash": "8fd9dadbaaaf2024e5e239f8e896e4ab80350ce19da23f095cc6aa0ceffee3af"
+      "updated": 1798502011,
+      "hash": "75274e46689532141666bec1b1e3cc8620d4ba916c8af099bbf7fc01d0ad98a2"
     },
     "6b1bc0f2e8b29953150844e1": {
       "title": "ムカシ=トッタ=キネヅカ",
@@ -3134,8 +3129,8 @@
     },
     "6b1c456c54507289422710c8": {
       "title": "魔法は全て気合と気持ちの問題",
-      "updated": 1797014962,
-      "hash": "1058fbf1df4aa8736ec002c3152960d7aa1e77e3a399cddf5c7689966f1e314e"
+      "updated": 1798501897,
+      "hash": "5d3f85ea71a1ea80ac5f0d5f5d828a8f6b1937665f7fbef3a571cb3830b104d7"
     },
     "6b1c4650f8dad388ef64a7d6": {
       "title": "波立つ暗闇をくぐる",
@@ -3364,8 +3359,8 @@
     },
     "6b1cad0995722818c72d7f65": {
       "title": "性能が低い部品要素から高機能の全体システムをつくる",
-      "updated": 1797041433,
-      "hash": "f1e0588b8138daeb12b907adfb795df1effaca60683f6ff9555f7d2fba691ce6"
+      "updated": 1798501634,
+      "hash": "dbd7429df45d890a20220ba8100984a35e89fa93e9169da28937c16d9bf0ff74"
     },
     "6b1cad322edc83733c75ff50": {
       "title": "知能とはちっぽけな生物が持つ偏見",
@@ -3379,8 +3374,8 @@
     },
     "6b1cadf00e7d272d045ca274": {
       "title": "ほんとうの望み",
-      "updated": 1797041659,
-      "hash": "c5300ccbee98d635ada3bffb5b9a0704e815f721ca7fb62cd3f1aa337d5457f9"
+      "updated": 1798501598,
+      "hash": "a48f398c142ea5e11f20d17e6dff476ce280cbce8136295215f68b48763fa002"
     },
     "6b1cae0cdc74c5bacfc545d4": {
       "title": "英語と日本語と数学語とpython語の対応で混乱する",
@@ -3474,8 +3469,8 @@
     },
     "6b1cba0d55794b0f8cfdc93f": {
       "title": "小鉢 is MVP",
-      "updated": 1797044800,
-      "hash": "af2b83244abd79bd64f50b9d6044150ecee6f0b2ceb557ec3828f9a19a19c9e8"
+      "updated": 1798501516,
+      "hash": "62fdc2cec68eb5d8613e4ee44071644412d0420a3da5d7b39dafbb0a917f72ab"
     },
     "6b1cbad87b030a10f670ff61": {
       "title": "チャンジャにも仕込みがある",
@@ -3484,8 +3479,8 @@
     },
     "6b1cbb66e7f4cd04aa5028e4": {
       "title": "未来の仕事をチャンジャに変換し続けている人",
-      "updated": 1797045565,
-      "hash": "c4ccf4f4580f2ce5e4762ef381e404974b6c92c0a65cf425c3598bec63954e68"
+      "updated": 1798501466,
+      "hash": "41190ee3e8b2628b47139fcfc4c3804340599c662bce4e3287f9a641b7c9e692"
     },
     "6b1ccc8a7594fcbbb74b929e": {
       "title": "小節をまたぐメロディ",
@@ -3714,8 +3709,8 @@
     },
     "6b1cd5c08ce5cdbd9d98c37e": {
       "title": "一対一対応ではない表現で、部分と全体が呼応しているのが好き",
-      "updated": 1797051858,
-      "hash": "4d78483be4d7f7cd9666bff92a7a8d9a9ad8b24504abc90e4a599908df648816"
+      "updated": 1798504387,
+      "hash": "426128bda61de1e1e60148b8ed2500ced1438323dc6964f5a36fdd1dd4368a49"
     },
     "6b1cd5d50c0623caa7441c88": {
       "title": "才能があると思うことと、この原稿は直したほうがいいと思うことは別物だよ",
@@ -3853,9 +3848,9 @@
       "hash": "513b77c5f55b6cfe6444f71d1b41daab7fcadf17ba8c29581c7df629fd522656"
     },
     "6b1d16f4ddefc35ed6f59677": {
-      "title": "scrapbox.io/files/6b1d17042697918539258387.png",
-      "updated": 1797068552,
-      "hash": "2f169654e3c45f447dcebfeb4fa0ffeb8954be8ceb0431a4b83960592eb10544"
+      "title": "ごみの思想",
+      "updated": 1798500938,
+      "hash": "1cf28444e1e7783a38f7570960ee00d501babea0064ea39c1a0ad807e88c3f90"
     },
     "6b1d214d4917d97ce6e60dcc": {
       "title": "人物と重なるところだけ、吹き出しの輪郭を切る",
@@ -3949,8 +3944,8 @@
     },
     "6b1e346a0445f034ca066635": {
       "title": "分人を発見するための探索戦略",
-      "updated": 1797141636,
-      "hash": "fba6373aaed1788cf1261fb1daf7345678a26ae28c5293e386f5287aff7a2bcc"
+      "updated": 1798500773,
+      "hash": "ee36a9bedf5a7e0b9895c8d6b219a4e8afa0d970a58fe898a69b187f3751782e"
     },
     "6b1e56e45dc42884ad9975aa": {
       "title": "French Kicks - The Trial Of The Century",
@@ -4083,9 +4078,9 @@
       "hash": "3aad9248eabaf1fec6b7907bf0d2ff36c419f9f6e55a4e3535dc7a1e65717bd8"
     },
     "6b1f3414d6018ed0b09a530d": {
-      "title": "www.youtube.com/watch?v=RURsc8J5LyA",
-      "updated": 1797207064,
-      "hash": "e1cf22e0c301872bbb67a69b209faa6d626b0e5e5da1db8541abc667dccc37de"
+      "title": "うららのLa",
+      "updated": 1798500615,
+      "hash": "74d82d4ab52f91628c97df04c6e58140f6a55f8cef4badebadf8af428d479dd9"
     },
     "6b1fc113429fede5ba002aa1": {
       "title": "聴こうとする意思に耳すます",
@@ -4603,9 +4598,9 @@
       "hash": "41a524cca681e6d7006b4a9b789c5234406162d52804b1c283b8b1bad3967dbc"
     },
     "6b21d3c9142d8683655b6c8d": {
-      "title": "ヒトの脳における物理シミュレーションを統御する動的資源配分",
-      "updated": 1797379040,
-      "hash": "ff9994365c708267b7292d107f7726aaa8f8aa0b5d3184cb35999052d141bda4"
+      "title": "ヒトの脳における物理シミュレーションを統御する動的資源",
+      "updated": 1798499862,
+      "hash": "c619f5444566a89afb5ea34e771a0b9bab71367dd58367fe65b2d6a213afa8c7"
     },
     "6b21d51d2174d8132bea88e7": {
       "title": "離脱",
@@ -5124,8 +5119,8 @@
     },
     "6b26268594f0b6638f912fa6": {
       "title": "サーチエンジン・システムクラッシュ",
-      "updated": 1797662373,
-      "hash": "d4bd6cbff92d6489180b09ebf0669b06de7bdfad51e61c3ec2fd1df870b9de98"
+      "updated": 1798499138,
+      "hash": "078c9885f4e0f975d1b527da30e04b7b356959abc116f8ec5e7ffe30ec3123c4"
     },
     "6b2626da28d9cdf5c41b3ddd": {
       "title": "『自己組織への序』菅谷規矩雄",
@@ -5134,8 +5129,8 @@
     },
     "6b262877215d15aaa2f8d6cb": {
       "title": "迷宮が探索者の行為によって逐次生成される構造",
-      "updated": 1797662859,
-      "hash": "7d3909fa239e5f2ccd790b22b9410ada200be4420b2a53d6bf814df57ee6019d"
+      "updated": 1798498937,
+      "hash": "389bf5d1307919dd7b1448078763ea17831f0315acb71e316a4a8b189301dcb4"
     },
     "6b26543e1e622bef1ec6cedf": {
       "title": "Laundry Lighting",
@@ -5209,8 +5204,8 @@
     },
     "6b27020c99e3550cc10729e4": {
       "title": "意思決定に関わること",
-      "updated": 1797718558,
-      "hash": "10030a9a4c27c6c5dcde11353dfd110f59baf68c5fab0f98996a5b5cb64a96fd"
+      "updated": 1798498703,
+      "hash": "3051a1b4809bc72101d7dad9c83ac95595e508327fb86de75b197b0a2ea7a01c"
     },
     "6b2704ededf8a237fac9e546": {
       "title": "公私同根",
@@ -5234,8 +5229,8 @@
     },
     "6b2708b086e331063b3ea497": {
       "title": "ベタで大事なこと",
-      "updated": 1797939065,
-      "hash": "59c36711895fea0ddfb3b2bef1cc6ad47d1b020200b05e57758bca7710602104"
+      "updated": 1798498789,
+      "hash": "99423d55a28a0590e830240baa11cebb1a74f9eda32b7516502edafdcb71bd43"
     },
     "6b27093d611aa2417c0c476f": {
       "title": "レコーディングは時間を閉じ込める魔法",
@@ -5249,8 +5244,8 @@
     },
     "6b2709ce0542fa5ee56c6275": {
       "title": "こっちの世界では魔法って呼んでる",
-      "updated": 1797720644,
-      "hash": "13f1e15bc3d84e944c3334246bc5a0500e40b6e67deba20e76fe53d60c1d7df7"
+      "updated": 1798498528,
+      "hash": "5e882136ce8ef1a2a04b0143a7a5e249ff58527ef4ee776135070d8d1168b39c"
     },
     "6b2709ddeef079ea10f0e5fd": {
       "title": "魔法が使えるはずだった世界で",
@@ -5284,8 +5279,8 @@
     },
     "6b270c64d94e6bf8eda1a4a0": {
       "title": "ファンタジーの認識秩序",
-      "updated": 1797721201,
-      "hash": "b762226a9945f9d4ee8753aa7dc3493d1f024c8b21cc09da782235d4f7965708"
+      "updated": 1798464949,
+      "hash": "a318d3438eb82462947441678813968c0d0aa1b09b4d38aebcfbf50cf5a74742"
     },
     "6b270c8fd94e6bf8eda1a4aa": {
       "title": "とうとう最後の望みを見つけたのね",
@@ -5299,8 +5294,8 @@
     },
     "6b270ce7b9b2050966fb2c0b": {
       "title": "詩化と芸術",
-      "updated": 1797721332,
-      "hash": "b83c839d1d37a03505f2d5eec8311561dc1d98ea576bddac6e72a122d025f758"
+      "updated": 1798498386,
+      "hash": "22491f9818223c70dff91e1de96265d77020f0c8fe0ec0fe87384d2e53f48b22"
     },
     "6b270d6390ff77133aaa9dd9": {
       "title": "関サバ ― 同じ魚でも、獲った場所によって価値が変わる",
@@ -5559,8 +5554,8 @@
     },
     "6b273646eef079ea10f0fc28": {
       "title": "二番目以降の理由",
-      "updated": 1797731916,
-      "hash": "431f9f50dabc21c69c088978bfd7ec06b6503fbf8f5c0cfe626cfad58b7315a0"
+      "updated": 1798497200,
+      "hash": "693b30246e1f7ab2cce118b5fc9e65f427d44cfcf76a9a77c0f324cb9c20d749"
     },
     "6b2736a9051030c52526c8c9": {
       "title": "対人反射神経",
@@ -5639,13 +5634,13 @@
     },
     "6b273da7edf8a237fac9fe24": {
       "title": "純粋持続",
-      "updated": 1797733815,
-      "hash": "fa409badfe413d7915de2868c3b31a5145a5ded2b964b44f7966a89570ae9f89"
+      "updated": 1798496920,
+      "hash": "23d9dca5520127977b7adb9d9519345e02dc19e66ac0723e0cc8405bfcb56b42"
     },
     "6b273dcf053d8a174a496473": {
       "title": "知覚と反応の延期",
-      "updated": 1797733848,
-      "hash": "6f34c36bd7e73b9a6108f62cc8a95474518008c3c0c1e4ed7b1de81af6b8cf18"
+      "updated": 1798496886,
+      "hash": "d4464db0df55e322e25d6b59148b649235c2fa58d3ef25741622e3fdf2ef8a19"
     },
     "6b273dfdda33711a8d1a1b4d": {
       "title": "スケールと知覚",
@@ -5654,8 +5649,8 @@
     },
     "6b273e1d2b82c6424178b761": {
       "title": "持続のリズムと時間階層",
-      "updated": 1797733926,
-      "hash": "9a2d76644d5f79ba9e4f03831d01bb231a138b34bd4fd4b5ed5508194c891134"
+      "updated": 1798496864,
+      "hash": "898b29f61d6118ecbbbd20665ad0c6ade89ea114d00a27b5a033859a363177fa"
     },
     "6b273e483b7963f685d8626f": {
       "title": "時間階層と知性の解説",
@@ -5738,9 +5733,9 @@
       "hash": "0d2550a9b8b6be634eaed0c7984a2bff1d1ff6dbd096dd14630608cf9b7498f6"
     },
     "6b27599bb9b2050966fb51a5": {
-      "title": "私はつまらねガキでした",
-      "updated": 1797741001,
-      "hash": "bb3ae469731e4c8d76c022ce279006adc00f117231bad1d43d13ab22fd9a9b0e"
+      "title": "理屈をこねては味を失い、それはつまらぬガキでした。",
+      "updated": 1798496549,
+      "hash": "82ad1fa2206e1f93b267075cc2e4b1d32f7c1a4b31477bed711c5e8a4f009f34"
     },
     "6b275c860d3cdccf61a9632d": {
       "title": "A Life in Pictures: Christopher Nolan",
@@ -5854,8 +5849,8 @@
     },
     "6b278c2f192574eae9706077": {
       "title": "言語類型の敷衍",
-      "updated": 1797805305,
-      "hash": "26f94ea2ba17431d4d188605e3d8a23d9bea8a68a7dcb39fd102ddc6ebb6d54b"
+      "updated": 1798502583,
+      "hash": "2a3e307e17b6444fa8568e910b0356ec7f5decd0dab937b022651105fc1479d5"
     },
     "6b278d0d4b26347f2f595255": {
       "title": "T2D2（Time to Double Density）",
@@ -6004,8 +5999,8 @@
     },
     "6b2976c94b7f2a15ead90025": {
       "title": "浅いところで計算をあきらめるな",
-      "updated": 1797879504,
-      "hash": "e7b4908f9e3ebcb7161e81abc7e1049e85106afa8762d669ffe4fd0a8a39fb2a"
+      "updated": 1798495765,
+      "hash": "4d2485d0b0e54c2203cd61b98b2978fd179763119b8e2fdf8f793739714bc5f0"
     },
     "6b297893206de1219a81f1db": {
       "title": "物語のパラドックス",
@@ -6289,8 +6284,8 @@
     },
     "6b2a614677d4786aad614bfb": {
       "title": "時間とは、もしわれわれにその実態を直観することができるとすれば、一つの幻想である",
-      "updated": 1797939562,
-      "hash": "a7e6b8829f154b292cd1afdb1156496d5dd37cc33376ae2749b321b0315f634e"
+      "updated": 1798495374,
+      "hash": "7c556a839575ffa588bb38d6502dadcaf2a1756294ebf57fab5a6eeaae4582df"
     },
     "6b2a617950e96b5e58775a7e": {
       "title": "諸経験の連結という奇跡にたえず立ち会っている",
@@ -6644,8 +6639,8 @@
     },
     "6b2b028781720b7de1e4d577": {
       "title": "ぷよぷよする",
-      "updated": 1797980825,
-      "hash": "00b7bf3e3f8af03cc6fb789c9810b4e031ecef86baa4ccce83cd2cfc62847a5e"
+      "updated": 1798494797,
+      "hash": "a8a0999fe2ae6af5287e2f349df8c0d4dee8a8cf19fdeaf08fa0a100a9721d8b"
     },
     "6b2b0b27829aeff084dc05e7": {
       "title": "ブランドとマーケティングコンセプトは異なる",
@@ -6684,8 +6679,8 @@
     },
     "6b2c4f917aff3a0234d076b0": {
       "title": "施策サイクルの整理",
-      "updated": 1798122339,
-      "hash": "c5fe99411215b53fe4e0f627599c34007191d338ffcea46ce3c62a344b1ee110"
+      "updated": 1798490269,
+      "hash": "a81f4921693f4c68b1201a34c1f81dc81fe967aaef3fbb6f90c9df1ed9a7017b"
     },
     "6b2c5d381c504addbb79befc": {
       "title": "桜木花道効果",
@@ -6734,8 +6729,8 @@
     },
     "6b2d8920e1f0b7ddb3723409": {
       "title": "部活っぽい",
-      "updated": 1798151717,
-      "hash": "4870297449634a855f4b9e5b6c9a124958045294eeba6a59ae08e7903ca1f51a"
+      "updated": 1798494475,
+      "hash": "1e313f410287cf876a825cff3bded132739966d239d744c1fdba6ba6c52173f9"
     },
     "6b2d98e45c4aa687f4aad127": {
       "title": "the dance we do",
@@ -6794,8 +6789,8 @@
     },
     "6b2e4ccc850da3d4b8b5f51c": {
       "title": "技術の社会的伝播と組織実装の時間差",
-      "updated": 1798196458,
-      "hash": "f50637152097debde03bb46c162ce4e010e6cbc822999290fb17f268e6fa019e"
+      "updated": 1798494406,
+      "hash": "9ec17d84dcf8b0ae59874aedba322b93670c31fe47f6b6d50cc74f7a715ec791"
     },
     "6b2e4fc1bf03c7ae451184c1": {
       "title": "組織変化への投資",
@@ -6824,8 +6819,8 @@
     },
     "6b2eee3d7c190a79af0b689b": {
       "title": "ファンタジスタの幻想は、本人にとっては具体的な実現計画",
-      "updated": 1798237878,
-      "hash": "8dac2c44a83a8c0e1e7491728c9ac20009ce788ed10588fd50cb965ab7d77a08"
+      "updated": 1798494327,
+      "hash": "cb8d94eb57f0d6ab8e2e164ac3af3132853f5ca3724430c781961574a508e23f"
     },
     "6b2eeff82657f458b58cf3b8": {
       "title": "ファンタジーの経済性",
@@ -6844,8 +6839,8 @@
     },
     "6b2ef8ec92c03dce10576e4f": {
       "title": "星座の変遷",
-      "updated": 1798241979,
-      "hash": "4974a86cc3fc32f79cce75cfd5968d2c01589529af5e45fa5f14d49daeb153ad"
+      "updated": 1798494222,
+      "hash": "10481769811544d4e4fb73fc750c59bedb1344400dffca69ac04b566d6f6a49c"
     },
     "6b2efa6927c73820a8bc59ab": {
       "title": "銀河の変遷",
@@ -6879,8 +6874,8 @@
     },
     "6b2f0c32e4d366500258cd23": {
       "title": "3次元散布図を2次元で表現する際、何が失われるのか",
-      "updated": 1798245458,
-      "hash": "6554c4a28d4b7635f9dca1bf7ca5e8a4c95030b884800b84e0d4f51bfd835b71"
+      "updated": 1798494102,
+      "hash": "bd2cb853d6d31a25bc51d206137b5a9ac429a1d0be63f6c0f7629c73037c5ec8"
     },
     "6b2f1340e4d366500258cecf": {
       "title": "KID FRESINO “TWO TONE feat. piz”",
@@ -6894,8 +6889,8 @@
     },
     "6b2f31017f9639adb86591f7": {
       "title": "抽象化の梯子",
-      "updated": 1798255019,
-      "hash": "9c39d51c06f6b38c8ffe70ea8356e44c19c97e8febf59ccd931dbd9b83ef1c34"
+      "updated": 1798494067,
+      "hash": "1646146eadab22b162c0ad492c06e53604ed4013b10cb072116c5a66df765dac"
     },
     "6b2f321ca6b2e959825bcd57": {
       "title": "hug",
@@ -7064,8 +7059,8 @@
     },
     "6b2fe159ea42323283bcf13c": {
       "title": "飛行艇の設計原理",
-      "updated": 1798300028,
-      "hash": "55492009ad0679a7d4f63c9907f3e526c2cc78ee0c7d8da0de75dc3f93680103"
+      "updated": 1798493666,
+      "hash": "ce21dcf807568d49534750546c3610a4a366255a13e264ccd02865cc66da8157"
     },
     "6b305348a6a436598f0c1603": {
       "title": "なんとかなるさ",
@@ -7079,8 +7074,8 @@
     },
     "6b30c268f2f78dcb831e8427": {
       "title": "テンションが上がるUIを売る",
-      "updated": 1798357642,
-      "hash": "1e32121f55771bab881b9c9a7a088a642f172d0e517de34c46587fc5acb3e447"
+      "updated": 1798493587,
+      "hash": "a78a2afec83cc71e9a4fdc732f4f3171628d1b38f34362df7b96f8b7f8388968"
     },
     "6b30c550c5d69ccb038cb5c0": {
       "title": "西野壮平の創作論:title",
@@ -7174,8 +7169,8 @@
     },
     "6b30fd143783897ca340c7b9": {
       "title": "認識ポルノ",
-      "updated": 1798372733,
-      "hash": "634038fe8cef3ae740cfc71ebefda2aa12cb523cc321a3aedae074ab038183b1"
+      "updated": 1798492271,
+      "hash": "3150b005a8c42273bf2eca6d11528e684f98d9a86e2b9f7c5eafa87b73486a0b"
     },
     "6b30feaa3783897ca340c802": {
       "title": "認識する喜びと認識したように感じる喜びは、主観的には区別しにくい",
@@ -7188,34 +7183,34 @@
       "hash": "e2b67ce86b3105cd8abe02e20681140a4ac2cdfeed81c3d5d163a412d945575d"
     },
     "6b3100c3c01554d673d69544": {
-      "title": "認識ポルノの産業史",
-      "updated": 1798373659,
-      "hash": "01f2493958b97d91d89058b22c7fd6d1030186be85638b054157cc7f81d1d298"
+      "title": "人類はいかにして「わかった」という快楽を商品化してきたか",
+      "updated": 1798490931,
+      "hash": "c9d8e183e18ee4c192863905ddd89486cdc0a6c7843510cd618ed5110308c9db"
     },
     "6b3106fc2f6530853ae8d2f1": {
       "title": "Spotify Wrapped",
-      "updated": 1798375178,
-      "hash": "7de2c7c5fcf126545353e7367fdaef856e1409d78efa03cce3686d2274d13525"
+      "updated": 1798490724,
+      "hash": "7c3db28086dfb166d4cb16a2c064e63d15b2e0a3b8775afd32c031ad8472878e"
     },
     "6b3107781f89f6af6025f6a7": {
       "title": "謎解きゲームは、認識の更新そのものを報酬として成立させたメディア",
-      "updated": 1798375586,
-      "hash": "a03a33836782cb41c521cdae4f5aa4e1d94e90c08816332058344459cd147038"
+      "updated": 1798490653,
+      "hash": "ee4cacd2e4c58d39032ab44edcff8cc34b24dcf2917170964e020bfb4d2e1259"
     },
     "6b3108d4b13b646c01e3e973": {
       "title": "認識の瞬間を演出する解説",
-      "updated": 1798375670,
-      "hash": "46657ba1734e6b80e95533c3ea45aad077492d58d37e9f17b30cd6d4df6e0dfc"
+      "updated": 1798490438,
+      "hash": "33a106f6a8a0d6edbd5390e199c8e8bba8863f2a519bf72ae65c6e5b861ad9cc"
     },
     "6b310fb8393ef8f1f671e778": {
       "title": "いないいないばあの高度化",
-      "updated": 1798377408,
-      "hash": "2b89f11bf92caf967413028187f62fab8b058b242ad7cda3cdd2993d4a626f6a"
+      "updated": 1798490483,
+      "hash": "083b1bec94499ab8eac8118b0ae05f7a71fc9874332d4110bdf435978e35008d"
     },
     "6b3110b3b13b646c01e3ebce": {
       "title": "いないいないばあ」の演出技法",
-      "updated": 1798377672,
-      "hash": "12278440ef4888ad1f2a406754c98d4b6b9e4f7a14f0a79d03d681d81a446745"
+      "updated": 1798490597,
+      "hash": "2195f4070cd4eaae23fce403b7f184aa887de835dce66966eb95ad3897dfb680"
     },
     "6b3113a4f2f78dcb831e9f52": {
       "title": "類比的収束",
@@ -7251,6 +7246,136 @@
       "title": "ノーネーム",
       "updated": 1798415136,
       "hash": "f899c6062e0a6dce50a9e8f3861abe93d7ad19f28204ab658c136fedac9d4f8b"
+    },
+    "6b31ecc9b8211bd33304577d": {
+      "title": "苦くて甘い・身勝手に来い",
+      "updated": 1798434110,
+      "hash": "8a50123f395c9e40969f4078c2bfc1561631563c02c0c29cf7ff97f9646c4551"
+    },
+    "6b31f331bbfdce91b7230110": {
+      "title": "手足が伸びなければ、その先にある欲求にも気づけない",
+      "updated": 1798435647,
+      "hash": "eb993314acac65be71659d8a75e7905dea6c5fe5948790ed869b0324ada283c9"
+    },
+    "6b31f34ef88e5ab0933d5576": {
+      "title": "能力先行型欲求生成",
+      "updated": 1798435802,
+      "hash": "71ad7d9c3632bad80395b219269477e26642c0c8e79eb00c49f46b181cff8bc3"
+    },
+    "6b31f3a9f6011dae299ec574": {
+      "title": "進捗勾配による認識伝播",
+      "updated": 1798435780,
+      "hash": "9037efda4738e38bea504bbb65d53b98f69df78f12a0c182f86fc91b25fe4919"
+    },
+    "6b31f3cb92120725a2bf138d": {
+      "title": "相手が欲しがる前に、欲しがったときに選ばれる場所に置いておく",
+      "updated": 1798435832,
+      "hash": "f9a74639cbe12a67523eddac75b07ed9c1106d7600b4d1dd57bb89299d39e5f3"
+    },
+    "6b31f5913618ca42feb37717": {
+      "title": "被験者J",
+      "updated": 1798436264,
+      "hash": "8d1a7c206d7959944fb4bd397d022338aeb9d6f8d5aac505623fc614c5e3b699"
+    },
+    "6b320ad592120725a2bf1deb": {
+      "title": "編集可能性の射影",
+      "updated": 1798441711,
+      "hash": "0f889c2d1107abccde8426db68898f3fb0f4873e96e713f0373789bc67cd963b"
+    },
+    "6b320ddccd117ffe0353a3c2": {
+      "title": "順序と時間的勾配の設計",
+      "updated": 1798442465,
+      "hash": "0f9e3de037532a4723ba4741c5d70ae81ec62fb6de7ea7a03979bf9ea3329996"
+    },
+    "6b320e7cdc1938b4f6ec1cdb": {
+      "title": "認識的地形設計",
+      "updated": 1798443783,
+      "hash": "0c3c48985b4db76e4a358b9e5aa542fb1527c608bf915d36a283651977acbf49"
+    },
+    "6b321729683a0a1b2014918f": {
+      "title": "テート美術館 ターナー展",
+      "updated": 1798444867,
+      "hash": "98614c19c35b087f4afc22ab537bfe47f4766c658d07fc8d279f2f191a727db2"
+    },
+    "6b32185b63a0ff211005f631": {
+      "title": "あなたが世界を読むために",
+      "updated": 1798445160,
+      "hash": "a14e02eb87c97d34e9dad68ac094147317f936fe1499baa6dd629045f3152671"
+    },
+    "6b3263b33d425e7c69d15940": {
+      "title": "いつかの光を今みている",
+      "updated": 1798464452,
+      "hash": "bc75caba386cfac395fc581107be7359a63ca6de5b9a7b487f6c58604ec2c8f2"
+    },
+    "6b3264cdfaa8d001f0975e45": {
+      "title": "他者にとってのファンタジーが、本人にとってのリアリティである",
+      "updated": 1798464726,
+      "hash": "6e33930120b4e9f93ce2d5ed87f56d331afd04d396c31bb6f1f6c3f9232847cd"
+    },
+    "6b32668353585c20fdb1bd1d": {
+      "title": "少女漫画・インフィニティ",
+      "updated": 1798465173,
+      "hash": "4777ec7730a1d1b723f0f86f5ac7d00622bc7fb435e816e5339ea2cd9aa9e98f"
+    },
+    "6b326711acf89fec2efe478a": {
+      "title": "ふたたびくみたてる 日本の新進作家 vol.23",
+      "updated": 1798465317,
+      "hash": "6ac7eeafb4797526cb6cc2661eec99d7c296bdd2cc1ea396523aac5e6ff02c2b"
+    },
+    "6b326768e397d6244bf3c086": {
+      "title": "オルセー美術館所蔵 いまを生きる歓び",
+      "updated": 1798465396,
+      "hash": "35206937941aa7e5e18f871bcc71facaa1ccdd81174b41edf6d0271f8ac59d22"
+    },
+    "6b326b57919ee86e5cab8fa9": {
+      "title": "少女漫画における時間の空間化と認識生成の演出技法",
+      "updated": 1798466446,
+      "hash": "af8643322f2636ef5abfdf0e8cd81766b724a49d969ec1ccbf1190eab0a9a04d"
+    },
+    "6b32de18d80e26284f4103f5": {
+      "title": "私が魅力を感じる計算とは、そういう計算のことだ",
+      "updated": 1798495782,
+      "hash": "59e8f0325069f7537783b35fa5affb925eb4e9dda6a9b51a62b09d906df8767a"
+    },
+    "6b32fff29499975ddac0cda7": {
+      "title": "計算機が視る夢",
+      "updated": 1798505431,
+      "hash": "664796f8d6de938fb764a2020dcd206d50b24a28c5419cde8e80d42d3976c86f"
+    },
+    "6b330416e2fb972891898dd8": {
+      "title": "星はかつて夢を見た",
+      "updated": 1798505496,
+      "hash": "dfb1648b55baabd6efc95d3116698314e4c2f6f504a27179c44f3bb8ad087ee8"
+    },
+    "6b330474703feda71f38d7bb": {
+      "title": "うその日記",
+      "updated": 1798505605,
+      "hash": "2580627a9c1c8b2b710181f982fe77e90f3129ef71e1bcde581307ed312bd728"
+    },
+    "6b33053d349ee0a13cab92fa": {
+      "title": "蜃気楼の気持ちがわかるよ",
+      "updated": 1798505802,
+      "hash": "37eb8e892061b8e2f3fb16dc729b5edfe68399fb3f9fb5e73cd16bd2aa85e5ac"
+    },
+    "6b3306154695cdbc27c27b5c": {
+      "title": "『クロノ・クロス』におけるタイムパラドクス",
+      "updated": 1798507250,
+      "hash": "2165b6603728e84e4c958d87f4f4849749f86627636025670bce728f63db360c"
+    },
+    "6b3306ada17e20179e4312d9": {
+      "title": "ドラクエVI：失われた記憶が二つの世界を結びつける物語",
+      "updated": 1798507469,
+      "hash": "4a2df0bee8fc635a23b7907da598bd8de18323f0b371deaa3247f9a9fa8cdc1d"
+    },
+    "6b330b1cd248cecea260f45d": {
+      "title": "ルッカの手紙",
+      "updated": 1798507402,
+      "hash": "385150ddc5351e53254261d11ec9b5226e421117dc16c2bd822ee84838afb61c"
+    },
+    "6b3312440066904d0be0f29e": {
+      "title": "メタセンタ高さ（Metacentric Height）",
+      "updated": 1798510619,
+      "hash": "b0e765f69bf4c1a31146d20ccb6e160c1f762ad64480e6cf64c043c4ef958478"
     },
     "a805eb45a4f6a63932a5f555": {
       "title": "意図したずれが、いつもの線に紛れる",
@@ -7299,9 +7424,14 @@
     "[\"6b0b7516af7592bf5c17d1f6\",\"6b0b7543221f68b88b46e3a7\"]",
     "[\"6b0b7516af7592bf5c17d1f6\",\"6b10a2adc55109316928eb48\"]",
     "[\"6b0b7543221f68b88b46e3a7\",\"6b0b75c0d9a80eb62244c33d\"]",
+    "[\"6b0b75c0d9a80eb62244c33d\",\"6b0b7516af7592bf5c17d1f6\"]",
     "[\"6b0b75c0d9a80eb62244c33d\",\"6b0b76b06e8d3ccc28746c81\"]",
     "[\"6b0b76b06e8d3ccc28746c81\",\"6b0b770aa0dfdff3fad445f3\"]",
+    "[\"6b0b770aa0dfdff3fad445f3\",\"6b0b73230008eb24f5f24d41\"]",
     "[\"6b0b770aa0dfdff3fad445f3\",\"6b0b7736a0dfdff3fad445fc\"]",
+    "[\"6b0b7736a0dfdff3fad445fc\",\"6b0b73230008eb24f5f24d41\"]",
+    "[\"6b0b7736a0dfdff3fad445fc\",\"6b0b7543221f68b88b46e3a7\"]",
+    "[\"6b0b7736a0dfdff3fad445fc\",\"6b0b76b06e8d3ccc28746c81\"]",
     "[\"6b0b7884577de46f67b6fbda\",\"6b0b78dd8a939986b82ec248\"]",
     "[\"6b0b7884577de46f67b6fbda\",\"6b0b7921cdab9a1a787990b7\"]",
     "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\"]",
@@ -7311,8 +7441,10 @@
     "[\"6b0b7cab130712298e7522bb\",\"6b0b7d09682dc93a4a558c3d\"]",
     "[\"6b0b7d09682dc93a4a558c3d\",\"6b0b7da8004d177a4e7a8caa\"]",
     "[\"6b0b7da8004d177a4e7a8caa\",\"6b0b7b222d037ac3273f1576\"]",
+    "[\"6b0b7da8004d177a4e7a8caa\",\"6b284072008456d35d8c0ab6\"]",
     "[\"6b0b7ec92d037ac3273f1612\",\"6b0b7f1f19cf0335442ab1d5\"]",
     "[\"6b0b7f1f19cf0335442ab1d5\",\"6b0b96efc84637a8c03d2caa\"]",
+    "[\"6b0b7f1f19cf0335442ab1d5\",\"6b1fefbf547cf62be6c61d4c\"]",
     "[\"6b0b7faa682dc93a4a558cc5\",\"6b0b80529555b51f4d6495a0\"]",
     "[\"6b0b80529555b51f4d6495a0\",\"6b0b81007f5065c85cbf3d72\"]",
     "[\"6b0b81007f5065c85cbf3d72\",\"6b0b81637f5065c85cbf3d80\"]",
@@ -7320,6 +7452,7 @@
     "[\"6b0b81637f5065c85cbf3d80\",\"6b0b820b0001eb0bc80b0b5f\"]",
     "[\"6b0b8b036c8cc48e8fb4045d\",\"6b127a8b1964c4c885e81a3a\"]",
     "[\"6b0b8d124f32113719271b0a\",\"6b0ba5731a8de0b5276f92a5\"]",
+    "[\"6b0b8d124f32113719271b0a\",\"6b0ba8206c8cc48e8fb40eb2\"]",
     "[\"6b0b951307428ddd5ac9a5ea\",\"6b0b9571dc496a2c78f0a5bd\"]",
     "[\"6b0b9571dc496a2c78f0a5bd\",\"6b0b942d888ccd0004122f84\"]",
     "[\"6b0b9571dc496a2c78f0a5bd\",\"6b0b951307428ddd5ac9a5ea\"]",
@@ -7371,6 +7504,8 @@
     "[\"6b0bb05738c7d6d8ae2d7d93\",\"6b0bb08cd7468e7c8574059c\"]",
     "[\"6b0bb08cd7468e7c8574059c\",\"6b0bb0d3c12e51d0d44f5f1a\"]",
     "[\"6b0bb0d3c12e51d0d44f5f1a\",\"6b0bb10982bd5d2984a3e8fd\"]",
+    "[\"6b0bb0d3c12e51d0d44f5f1a\",\"6b32de18d80e26284f4103f5\"]",
+    "[\"6b0bb0d3c12e51d0d44f5f1a\",\"6b32fff29499975ddac0cda7\"]",
     "[\"6b0bb10982bd5d2984a3e8fd\",\"6b0bb147ae999282e4134295\"]",
     "[\"6b0bb1cd7f580950d7c942fa\",\"6b0bb22da22666ee2396aa30\"]",
     "[\"6b0bb22da22666ee2396aa30\",\"6b0bb289ded3aec9c1c9a34f\"]",
@@ -7402,6 +7537,8 @@
     "[\"6b0bbd21b051bcafd5d2324c\",\"6b0bbc5074669cbb616550b7\"]",
     "[\"6b0bbd21b051bcafd5d2324c\",\"6b0bbc917b126ca9c2339acb\"]",
     "[\"6b0bbebe786bd9f61853dbc7\",\"6b0bbf854b1526c01515c511\"]",
+    "[\"6b0bc0c004831c7a49cd3163\",\"6b0b8d124f32113719271b0a\"]",
+    "[\"6b0bc0c004831c7a49cd3163\",\"6b1cd5c08ce5cdbd9d98c37e\"]",
     "[\"6b0bc193701e7b5dc34e4daa\",\"6b0b7da8004d177a4e7a8caa\"]",
     "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc4810ecd30289fbd117e\"]",
     "[\"6b0bc34d7c7e5fef3994604c\",\"6b0bc56f0c9e9447c081a2cb\"]",
@@ -7453,6 +7590,7 @@
     "[\"6b136dd0e42d4b220efe2692\",\"6b136d2f305e188070873cdc\"]",
     "[\"6b136fd15622f70dc40d1589\",\"6b1367198299ec059e42e18e\"]",
     "[\"6b13708fc4f265b72b562ff1\",\"6b0ba7ad4e515af2dadfe87c\"]",
+    "[\"6b13708fc4f265b72b562ff1\",\"6b29730b6e9f1ec0a86e47a9\"]",
     "[\"6b1370d0619e3a086db84274\",\"6b1367198299ec059e42e18e\"]",
     "[\"6b137f2abf0d631d0c6861ea\",\"6b137fdd058d295994444187\"]",
     "[\"6b137f318a52fe904e5ae6b2\",\"6b137fdd058d295994444187\"]",
@@ -7473,10 +7611,14 @@
     "[\"6b14d499160f41d788144897\",\"6b14c5f21589f0d20ed168d1\"]",
     "[\"6b14d505e05cd91d524d001a\",\"6b14c5f21589f0d20ed168d1\"]",
     "[\"6b1530b58a7b54456c69981f\",\"6b156e3844ee7e18ef0a0cf6\"]",
+    "[\"6b153ad0b2e1cfe4c4e01367\",\"6b153c266f97ffad3ad9529c\"]",
     "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
+    "[\"6b153c266f97ffad3ad9529c\",\"6b17e95fa085c813d0a573d2\"]",
     "[\"6b153c266f97ffad3ad9529c\",\"6b1c456c54507289422710c8\"]",
     "[\"6b153ce96dae4979fe5e2055\",\"6b153c266f97ffad3ad9529c\"]",
     "[\"6b15480a246a7ec537630ed2\",\"6b154763e265c638236a486a\"]",
+    "[\"6b154c28c1e2aaaf3991c18c\",\"6b0b679a4f32113719270fc8\"]",
+    "[\"6b154c28c1e2aaaf3991c18c\",\"6b153ad0b2e1cfe4c4e01367\"]",
     "[\"6b154deb4c65f39aaae73a82\",\"6b1550626a886de88c3e7061\"]",
     "[\"6b1550626a886de88c3e7061\",\"6b2713930d70259247dda686\"]",
     "[\"6b1552eb53b392b7957ef5de\",\"6b21768b06bdb7c37affd5d3\"]",
@@ -7504,11 +7646,18 @@
     "[\"6b15a587c973fdc8a3db7fa7\",\"6b15a567b7784ad35ec7c3f3\"]",
     "[\"6b15a63f3c04528a7ba2f2ba\",\"6b137fdd058d295994444187\"]",
     "[\"6b15a801898f684862d39c11\",\"6b14c5f21589f0d20ed168d1\"]",
+    "[\"6b15ab16f9ab4d1eeaf08c23\",\"6b2740b8ff98a278e9771cd1\"]",
+    "[\"6b15ad8d025429a04b831903\",\"6b17ea11a1ddd46532b259fb\"]",
     "[\"6b17e1d98c587a497b8ed720\",\"6b136d2f305e188070873cdc\"]",
     "[\"6b17e98e5102386692f5f558\",\"6b137fdd058d295994444187\"]",
     "[\"6b17e9b73901b96e4711bead\",\"6b137fdd058d295994444187\"]",
+    "[\"6b17ea6a0b57f6aef2b08b3b\",\"6b278aa779503598986b3dc1\"]",
     "[\"6b17eb8525292a813ff2a36e\",\"6b10d91c3926ebc252727779\"]",
     "[\"6b17ed881449bba979aadf18\",\"6b17ed419f74b9c21712aa1a\"]",
+    "[\"6b17edda196300b422a88934\",\"6b17eb44461baaada223a086\"]",
+    "[\"6b17edda196300b422a88934\",\"6b17f104a9d745dd7537dbdf\"]",
+    "[\"6b17edda196300b422a88934\",\"6b273d5dedf8a237fac9fe04\"]",
+    "[\"6b17ee7f383dcc8c2874e4ca\",\"6b17ede289f644e52bdabc01\"]",
     "[\"6b18000f52b5d62bb21901e4\",\"6b180177bdfba1fedc4aa8a3\"]",
     "[\"6b19d634d9ad76b677c4a1cf\",\"6b19d7056c10a534ad079800\"]",
     "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\"]",
@@ -7545,20 +7694,32 @@
     "[\"6b1bb52f89b8e945b9711d4e\",\"6b14c5f21589f0d20ed168d1\"]",
     "[\"6b1bb64289862f0fc4be1ca6\",\"6b1cbad87b030a10f670ff61\"]",
     "[\"6b1bb9f3ec91e91250f7876e\",\"6b2708b086e331063b3ea497\"]",
+    "[\"6b1bbae940d3e527f4a07255\",\"6b1bcbd251161551b2e913a0\"]",
+    "[\"6b1bbb50ae852d5eedd77587\",\"6b0fef00b419be4178924fe4\"]",
+    "[\"6b1bbb50ae852d5eedd77587\",\"6b278d0d4b26347f2f595255\"]",
+    "[\"6b1bbfa130ba33c660eab4bb\",\"6b0bb22da22666ee2396aa30\"]",
+    "[\"6b1bbfa130ba33c660eab4bb\",\"6b0bb289ded3aec9c1c9a34f\"]",
+    "[\"6b1bbfa130ba33c660eab4bb\",\"6b0bb34164b3832b83ab6085\"]",
     "[\"6b1bc2d40e9a873beea55a51\",\"6b2708b086e331063b3ea497\"]",
     "[\"6b1bc329ec69dba5bc3386c0\",\"6b1265a9a6cfe0da26ab1932\"]",
     "[\"6b1c4313f7247ea34e309c03\",\"6b137fdd058d295994444187\"]",
     "[\"6b1c4339005d4376b63df8c8\",\"6b137fdd058d295994444187\"]",
     "[\"6b1c434bdf4a381381fee3e2\",\"6b137fdd058d295994444187\"]",
+    "[\"6b1c456c54507289422710c8\",\"6b270b96c25fe479efce2a8f\"]",
     "[\"6b1caab74a79a7fd1699800f\",\"6b136d2f305e188070873cdc\"]",
     "[\"6b1caab74a79a7fd1699800f\",\"6b2148c20f16e3b3db45665b\"]",
+    "[\"6b1cadf00e7d272d045ca274\",\"6b270b96c25fe479efce2a8f\"]",
     "[\"6b1cae285dab37e63c5e4e37\",\"6b0b7b222d037ac3273f1576\"]",
     "[\"6b1cb9861e179dbf552e16eb\",\"6b1ba2bbb3c8f50ddabdac15\"]",
     "[\"6b1cb9861e179dbf552e16eb\",\"6b1ba548f2a5b2f1b99948eb\"]",
     "[\"6b1cb9861e179dbf552e16eb\",\"6b1cbad87b030a10f670ff61\"]",
     "[\"6b1cba0d55794b0f8cfdc93f\",\"6b19db47d291f8ad59829028\"]",
+    "[\"6b1cba0d55794b0f8cfdc93f\",\"6b1cb9861e179dbf552e16eb\"]",
     "[\"6b1cbad87b030a10f670ff61\",\"6b1cbb66e7f4cd04aa5028e4\"]",
     "[\"6b1cbb66e7f4cd04aa5028e4\",\"6b1bb64289862f0fc4be1ca6\"]",
+    "[\"6b1cd5c08ce5cdbd9d98c37e\",\"6b0b8d124f32113719271b0a\"]",
+    "[\"6b1cd5c08ce5cdbd9d98c37e\",\"6b0bbd21b051bcafd5d2324c\"]",
+    "[\"6b1cd5c08ce5cdbd9d98c37e\",\"6b136a944232de8ed2b3e73e\"]",
     "[\"6b1de97c5b472aaccb295be3\",\"6b0b718daf7592bf5c17d177\"]",
     "[\"6b1df676b6a4d4a08fa7cf37\",\"6b114e62d69ce3cfdc6a91c7\"]",
     "[\"6b1df676b6a4d4a08fa7cf37\",\"6b14dcb688ff7226a17dc9a9\"]",
@@ -7640,10 +7801,14 @@
     "[\"6b26144faaca1e31caedbd32\",\"6b253f9701c287d918b1a636\"]",
     "[\"6b26147560f493205abb3a07\",\"6b1fe5c026b9b26c45e671da\"]",
     "[\"6b261488d40a5165a7534e0b\",\"6b253f9701c287d918b1a636\"]",
+    "[\"6b27020c99e3550cc10729e4\",\"6b2708b086e331063b3ea497\"]",
+    "[\"6b2708b086e331063b3ea497\",\"6b270009a5d8c2bd43127841\"]",
+    "[\"6b2708b086e331063b3ea497\",\"6b27020c99e3550cc10729e4\"]",
     "[\"6b27093d611aa2417c0c476f\",\"6b153c266f97ffad3ad9529c\"]",
     "[\"6b2709ddeef079ea10f0e5fd\",\"6b153c266f97ffad3ad9529c\"]",
     "[\"6b270b66c25fe479efce2a7b\",\"6b1c456c54507289422710c8\"]",
     "[\"6b270b66c25fe479efce2a7b\",\"6b2709ddeef079ea10f0e5fd\"]",
+    "[\"6b270c64d94e6bf8eda1a4a0\",\"6b2eeff82657f458b58cf3b8\"]",
     "[\"6b2710ab6ff1fd3f3f6035db\",\"6b27116a4dc2ebc7fb179547\"]",
     "[\"6b27319ac01a3e6fa74df8a3\",\"6b23dcf222b9f33f8be7714b\"]",
     "[\"6b27319ac01a3e6fa74df8a3\",\"6b262877215d15aaa2f8d6cb\"]",
@@ -7676,6 +7841,7 @@
     "[\"6b27632328d9cdf5c41bd135\",\"6b27640bca1a2ca6dc61dd5c\"]",
     "[\"6b277e3f99a549b7d3ded4ad\",\"6b270e28018a67712bd4fcf7\"]",
     "[\"6b27874dd5013f45accfdcd6\",\"6b27346f94f0b6638f918b16\"]",
+    "[\"6b278c2f192574eae9706077\",\"6b17ede289f644e52bdabc01\"]",
     "[\"6b278dcc9702c3e6aadfa62d\",\"6b1bc135b8270d9a711cba80\"]",
     "[\"6b27a11933747dc81df3fb50\",\"6b136d2f305e188070873cdc\"]",
     "[\"6b27a79bb98f807218d79570\",\"6b1cac308140123dd3814624\"]",
@@ -7691,6 +7857,8 @@
     "[\"6b2856e82a72fd5cd98c3fb9\",\"6b28589d47891b789e008898\"]",
     "[\"6b29754e02319a403f8dd08a\",\"6b274accd40a5165a753c037\"]",
     "[\"6b29754e02319a403f8dd08a\",\"6b285aef0576aa225e136bd8\"]",
+    "[\"6b2976c94b7f2a15ead90025\",\"6b2d1088b37e1a92f2371b9d\"]",
+    "[\"6b2976c94b7f2a15ead90025\",\"6b32de18d80e26284f4103f5\"]",
     "[\"6b2a6c1af7f324bee555a1bc\",\"6b14c5f21589f0d20ed168d1\"]",
     "[\"6b2af2a15192a8f1a16d99c1\",\"6b2af42fe590d31af92f4572\"]",
     "[\"6b2af42fe590d31af92f4572\",\"6b2af2a15192a8f1a16d99c1\"]",
@@ -7705,9 +7873,11 @@
     "[\"6b2d28d5771332a41aa7b75d\",\"6b2a6bd42d625afebba56286\"]",
     "[\"6b2d8920e1f0b7ddb3723409\",\"6b1cd22248c1d2eb364dfdc7\"]",
     "[\"6b2eee3d7c190a79af0b689b\",\"6b2d1088b37e1a92f2371b9d\"]",
+    "[\"6b2eee3d7c190a79af0b689b\",\"6b3264cdfaa8d001f0975e45\"]",
     "[\"6b2eeff82657f458b58cf3b8\",\"6b1ba2bbb3c8f50ddabdac15\"]",
     "[\"6b2eeff82657f458b58cf3b8\",\"6b1cbad87b030a10f670ff61\"]",
     "[\"6b2eeff82657f458b58cf3b8\",\"6b2ef40f27c73820a8bc5855\"]",
+    "[\"6b2eeff82657f458b58cf3b8\",\"6b3264cdfaa8d001f0975e45\"]",
     "[\"6b2ef8ec92c03dce10576e4f\",\"6b15a753f3049f7b9dbecb34\"]",
     "[\"6b2efa6927c73820a8bc59ab\",\"6b2efb72a45c1e0cf88cdbe8\"]",
     "[\"6b2efb72a45c1e0cf88cdbe8\",\"6b0baae51dd301b9dc3ff581\"]",
@@ -7718,6 +7888,17 @@
     "[\"6b30fd143783897ca340c7b9\",\"6b30feaa3783897ca340c802\"]",
     "[\"6b30feaa3783897ca340c802\",\"6b30fecfb13b646c01e3e765\"]",
     "[\"6b3100c3c01554d673d69544\",\"6b30fd143783897ca340c7b9\"]",
+    "[\"6b3110b3b13b646c01e3ebce\",\"6b2afe192ce0e16145346699\"]",
+    "[\"6b31f34ef88e5ab0933d5576\",\"6b1fe5c026b9b26c45e671da\"]",
+    "[\"6b31f34ef88e5ab0933d5576\",\"6b31f3a9f6011dae299ec574\"]",
+    "[\"6b31f34ef88e5ab0933d5576\",\"6b31f3cb92120725a2bf138d\"]",
+    "[\"6b31f3a9f6011dae299ec574\",\"6b31f34ef88e5ab0933d5576\"]",
+    "[\"6b31f3a9f6011dae299ec574\",\"6b31f3cb92120725a2bf138d\"]",
+    "[\"6b31f3cb92120725a2bf138d\",\"6b2afe192ce0e16145346699\"]",
+    "[\"6b31f3cb92120725a2bf138d\",\"6b31f34ef88e5ab0933d5576\"]",
+    "[\"6b31f3cb92120725a2bf138d\",\"6b31f3a9f6011dae299ec574\"]",
+    "[\"6b32fff29499975ddac0cda7\",\"6b0b6fdf130712298e752056\"]",
+    "[\"6b330b1cd248cecea260f45d\",\"6b29730b6e9f1ec0a86e47a9\"]",
     "[\"a805eb45a4f6a63932a5f555\",\"18bdfb7a651a642db85d59bc\"]",
     "[\"a805eb45a4f6a63932a5f555\",\"1cfda780ec4d94afe111136a\"]",
     "[\"b54c1cdfea596615764a0694\",\"6b180177bdfba1fedc4aa8a3\"]",

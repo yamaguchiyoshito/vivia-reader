@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798421059,
+  "sourceAsOf": 1798516073,
   "source": "editorial/seed-state.json",
   "scope": "public seed sentences only; an evaluation is a hypothesis, not a verified reading of the full page",
   "contract": {
@@ -12,7 +12,7 @@
     "operation": "what following this loop lets a reader explain, generate, transfer or question; not a summary",
     "limits": "operation and explanation: 1-300 characters; quote: at least 4 characters"
   },
-  "totalLoops": 58,
+  "totalLoops": 67,
   "loops": [
     {
       "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7bfe538d0270596bee45\"]",
@@ -224,7 +224,7 @@
     },
     {
       "loop": "[\"6b127104992fa010722c7afb\",\"6b278c2f192574eae9706077\"]",
-      "binding": "707803ea3daccebd4025a1ba574e4fe78a1104e36c46e833a8db27543bffbc90",
+      "binding": "d942f6ca4d862d4fc35425a41ca935c57836971797629e96dda91d81428e2856",
       "kind": "tangled",
       "steps": [
         {
@@ -527,7 +527,7 @@
     },
     {
       "loop": "[\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
-      "binding": "643b14001cbddcc81753110294b0019ec49fe443dc52fbe50ac52a6401cf46a9",
+      "binding": "9f29367abb546b6421388236df38ee7d7b94a4002ba34310704f11ca0e75ad58",
       "kind": "tangled",
       "steps": [
         {
@@ -585,11 +585,6 @@
               "id": "seed-3350571a910827b303bf67b0dc417676",
               "kind": "definition",
               "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         }
@@ -597,7 +592,7 @@
     },
     {
       "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\"]",
-      "binding": "1d3398bb97fb0390d75c24da3dab6cd4d1bf0a67df925369d59ea84a94f07cbf",
+      "binding": "bf4eb16634755a188b1625ec6f00709830837ad6b5b8bc1feeb4a96a3c631a00",
       "kind": "tangled",
       "steps": [
         {
@@ -728,11 +723,6 @@
               "id": "seed-3350571a910827b303bf67b0dc417676",
               "kind": "definition",
               "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         }
@@ -855,7 +845,7 @@
     },
     {
       "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db388bd1b18dfa1e8795\",\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "binding": "8f5ffaaeee20333c323bd795adf1b6af7e12297064738ef6d8bd1ccf8e35e3b4",
+      "binding": "1c4a63710a23368169492527b02cdb91961f9ce99572ef5a1d5b988948b9b255",
       "kind": "tangled",
       "steps": [
         {
@@ -993,11 +983,6 @@
               "id": "seed-3350571a910827b303bf67b0dc417676",
               "kind": "definition",
               "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         },
@@ -2560,7 +2545,7 @@
     },
     {
       "loop": "[\"6b153c266f97ffad3ad9529c\",\"6b153ce96dae4979fe5e2055\"]",
-      "binding": "84399f0ef39b88e03f476c864b90f3aa84cf965713d772c2deae7a19cd8fca29",
+      "binding": "1c1897344ca814bec81777c63d779049e884c5eb92849525c9c12fd8692b55c6",
       "kind": "reference",
       "steps": [
         {
@@ -2728,7 +2713,7 @@
     },
     {
       "loop": "[\"6b19d80d32938d5874d25d77\",\"6b19db47d291f8ad59829028\"]",
-      "binding": "58fc0a29762ef5940c44e274fb0e74376cd29680e4541d2dcfde90d71f49ed53",
+      "binding": "39e5fbc91c567d45e6a0bec48d52cd395b73aa22734c4c97b3ffe5730d503417",
       "kind": "reference",
       "steps": [
         {
@@ -2822,11 +2807,6 @@
               "id": "seed-3350571a910827b303bf67b0dc417676",
               "kind": "definition",
               "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         }
@@ -2834,7 +2814,7 @@
     },
     {
       "loop": "[\"6b19db47d291f8ad59829028\",\"6b1ba2bbb3c8f50ddabdac15\"]",
-      "binding": "b33503c59054cfc9ba2df754ea34603eafabc257f5c0a787a1612fa4a32a9402",
+      "binding": "3e5376a6a09853d9965c2443bceb918c4c62371df5d03154c68a493ffd6060e4",
       "kind": "reference",
       "steps": [
         {
@@ -2862,11 +2842,6 @@
               "id": "seed-3350571a910827b303bf67b0dc417676",
               "kind": "definition",
               "text": "チャンジャとは、低い実行コストで捕捉できる、局所的かつ一時的な価値生成の機会である。"
-            },
-            {
-              "id": "seed-ae9ec0f4a64539f559864456bd84fc60",
-              "kind": "unclassified",
-              "text": "早く終わって提供価値の高いタスクの呼称。"
             }
           ]
         },
@@ -2878,6 +2853,81 @@
               "id": "seed-efe583246d2f3cdd22efe516fd54cdf6",
               "kind": "unclassified",
               "text": "しかし、ある人にとっては盛り付けるだけの仕事が、別の人にとっては下ごしらえから始めなければならない仕事である。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b27020c99e3550cc10729e4\",\"6b2708b086e331063b3ea497\"]",
+      "binding": "f697a62208a15ac3280eb707f26707a118b9f9bc5dc9862e558802bf1967b223",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b27020c99e3550cc10729e4",
+          "to": "6b2708b086e331063b3ea497",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b2708b086e331063b3ea497",
+          "to": "6b27020c99e3550cc10729e4",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b27020c99e3550cc10729e4",
+          "title": "意思決定に関わること",
+          "seeds": [
+            {
+              "id": "seed-bc9dae1c3bcb6d9a96d7d3241022705a",
+              "kind": "unclassified",
+              "text": "どんなに小さな意思決定でも。"
+            },
+            {
+              "id": "seed-bf263a917e60655ee2ba3c4b9d965010",
+              "kind": "unclassified",
+              "text": "その役割を一部でも担うこと。"
+            },
+            {
+              "id": "seed-d90bc343b08790f7995ff39b4723200a",
+              "kind": "unclassified",
+              "text": "それがメインスタッフになる最初の道であり、意思決定への関与こそが成長に最も寄与することがと私は思っています。"
+            },
+            {
+              "id": "seed-f8354ed4db7076c1534bf6b71cefb064",
+              "kind": "unclassified",
+              "text": "意思決定に関わると、なぜそれが決まったかが分かります。"
+            },
+            {
+              "id": "seed-9e874f15d13ca14fa968a2f57c7dbc09",
+              "kind": "unclassified",
+              "text": "背景が分かると、次の判断が速くなります。"
+            },
+            {
+              "id": "seed-2fdea60d1092ff522bf5f936b99d525d",
+              "kind": "unclassified",
+              "text": "次の判断が速くなると、またその次の意思決定に呼ばれます。"
+            }
+          ]
+        },
+        {
+          "id": "6b2708b086e331063b3ea497",
+          "title": "ベタで大事なこと",
+          "seeds": [
+            {
+              "id": "seed-1dc0e7d391f5c417e3dbb2240abc7ea0",
+              "kind": "unclassified",
+              "text": "自分の意見を主張するよりも、相手の話を聞こう。"
+            },
+            {
+              "id": "seed-91eff03b4a3cc8d55cdbfd81fe444fd0",
+              "kind": "unclassified",
+              "text": "困った時はpeerに聞こう。"
             }
           ]
         }
@@ -3750,6 +3800,471 @@
       ]
     },
     {
+      "loop": "[\"6b31f34ef88e5ab0933d5576\",\"6b31f3a9f6011dae299ec574\"]",
+      "binding": "ab6df14e98b87f3dd17e6b9750f9eb70808df8808c2dc4e03f2b58741e7e4e57",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b31f34ef88e5ab0933d5576",
+          "to": "6b31f3a9f6011dae299ec574",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b31f3a9f6011dae299ec574",
+          "to": "6b31f34ef88e5ab0933d5576",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b31f34ef88e5ab0933d5576",
+          "title": "能力先行型欲求生成",
+          "seeds": [
+            {
+              "id": "seed-4e1ff9098a3dfa4a6b1c0ea80657a18f",
+              "kind": "definition",
+              "text": "能力先行型欲求生成とは、新たに獲得した実行能力が、可能な行為についての認識を変え、その結果として本人の目的の候補が増える現象である。"
+            },
+            {
+              "id": "seed-0a2e4d5bfbdfd984239033707bb5454a",
+              "kind": "inversion",
+              "text": "そのため、本概念は潜在欲求の存在を否定するものではなく、能力への介入によって目的選択が変わるという検証可能な仮説として扱う。"
+            },
+            {
+              "id": "seed-e822befe8c8c862248b4ab09b00f3b76",
+              "kind": "inversion",
+              "text": "の知識体験でも、既存の関心に合う知識を提示するだけではなく、新しい観察方法を獲得させることで、次の問いを本人が立てられる状態を作る。"
+            },
+            {
+              "id": "seed-cd8e809e506f08d1081ac9fd5ed50dc8",
+              "kind": "unclassified",
+              "text": "人は、できるようになったことを、初めてやりたいと思うことがある。"
+            },
+            {
+              "id": "seed-070fb2cc3ebb9aca198ad6f136819259",
+              "kind": "unclassified",
+              "text": "通常の課題解決は、欲求を特定し、それを満たす手段を供給するモデルである。"
+            },
+            {
+              "id": "seed-5e01d21f87e9389b51a57f5462a65082",
+              "kind": "unclassified",
+              "text": "しかし、未知の手段による行為を想像できない人は、その行為を目的として選ぶことも難しい。"
+            },
+            {
+              "id": "seed-67a76d37ce6c686326afb128a1f5735c",
+              "kind": "unclassified",
+              "text": "たとえば、作業を定期実行できる環境を初めて手にした人は、従来は手動で処理していた別の業務にも自動化を適用したくなることがある。"
+            },
+            {
+              "id": "seed-50a7a563c95a62fad08a67cde2749cda",
+              "kind": "unclassified",
+              "text": "最初に獲得した能力が、次に解決したい課題の発見を媒介する。"
+            },
+            {
+              "id": "seed-ddb331aec48a306599f3646fc0dc0a26",
+              "kind": "unclassified",
+              "text": "能力：現実に実行可能な行為の集合。"
+            },
+            {
+              "id": "seed-03fef58adb4d3bca9cd6f5213c0de1e7",
+              "kind": "unclassified",
+              "text": "可能性の認識：その集合のうち、本人が自ら実行可能だと理解している範囲。"
+            },
+            {
+              "id": "seed-d510e931c68cc056735892332a2889bf",
+              "kind": "unclassified",
+              "text": "欲求：本人がその行為の実現に価値を感じ、自発的に追求する意向。"
+            },
+            {
+              "id": "seed-54e41a29566fd3e41554898b529a357f",
+              "kind": "unclassified",
+              "text": "能力が増えても認識されなければ、欲求につながらない。"
+            }
+          ]
+        },
+        {
+          "id": "6b31f3a9f6011dae299ec574",
+          "title": "進捗勾配による認識伝播",
+          "seeds": [
+            {
+              "id": "seed-071753c81d9dc6d07057a8e79465968d",
+              "kind": "inversion",
+              "text": "人に気づかせるために説明するのではなく、気づけるだけの差分を作る。"
+            },
+            {
+              "id": "seed-2e8d3f6ffc25c92aba96c78f44ff2745",
+              "kind": "hypothesis",
+              "text": "受け手は「自分たちにも適用できるのではないか」と、自ら問いを立てられる。"
+            },
+            {
+              "id": "seed-8fe1dec391c6be0f19065ad7f528ae64",
+              "kind": "definition",
+              "text": "進捗勾配による認識伝播とは、共通の課題を持つ主体間に観察可能な実践上の差分が生じ、その差分が他者自身の課題認識と探索を促す現象である。"
+            },
+            {
+              "id": "seed-6eb95c2188b5cf0b4817445c62cb2cc5",
+              "kind": "definition",
+              "text": "勾配とは、同種の目標に対する達成状態の差を指す。"
+            },
+            {
+              "id": "seed-24f1bdf46bbaf4594772900e048d99a0",
+              "kind": "inversion",
+              "text": "速く進むこと自体に価値があるのではなく、他者が差分の意味と再現可能性を理解できることに価値がある。"
+            },
+            {
+              "id": "seed-c127b3aad35f1ade82bcb6bd1144911e",
+              "kind": "unclassified",
+              "text": "新しい構想を理解してもらうための説明は、受け手の前提知識を揃える必要がある。"
+            },
+            {
+              "id": "seed-66dccdef48e690fb43c3bdd9167989b2",
+              "kind": "unclassified",
+              "text": "その前提を共有していない相手に説明を続けると、説明の費用が増大する。"
+            },
+            {
+              "id": "seed-f6b940d1c782bff1c5a0bee5257fabd4",
+              "kind": "unclassified",
+              "text": "別の方法は、制御可能な範囲で先行実践し、他者が観察できる成果を作ることである。"
+            },
+            {
+              "id": "seed-8d390a73b789e9bd34194549a460dfc3",
+              "kind": "unclassified",
+              "text": "成果が存在すると、抽象的な構想では分からなかった差分が見える。"
+            },
+            {
+              "id": "seed-1bc9d2ec65c886049b6842597fcc2e07",
+              "kind": "unclassified",
+              "text": "物理的な勾配や測定済みの速度ではない。"
+            },
+            {
+              "id": "seed-cf1d8ef803290be2122a3a9772b15425",
+              "kind": "unclassified",
+              "text": "図版はページ末尾に掲載。"
+            },
+            {
+              "id": "seed-a98917f9d27af315877226f315cef207",
+              "kind": "unclassified",
+              "text": "凡例：開いた矢印は成立条件を示す。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b31f34ef88e5ab0933d5576\",\"6b31f3cb92120725a2bf138d\"]",
+      "binding": "846c4407c59333dbad35bed10046a49006aff7a58b25f10132a580218f88e47b",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b31f34ef88e5ab0933d5576",
+          "to": "6b31f3cb92120725a2bf138d",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b31f3cb92120725a2bf138d",
+          "to": "6b31f34ef88e5ab0933d5576",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b31f34ef88e5ab0933d5576",
+          "title": "能力先行型欲求生成",
+          "seeds": [
+            {
+              "id": "seed-4e1ff9098a3dfa4a6b1c0ea80657a18f",
+              "kind": "definition",
+              "text": "能力先行型欲求生成とは、新たに獲得した実行能力が、可能な行為についての認識を変え、その結果として本人の目的の候補が増える現象である。"
+            },
+            {
+              "id": "seed-0a2e4d5bfbdfd984239033707bb5454a",
+              "kind": "inversion",
+              "text": "そのため、本概念は潜在欲求の存在を否定するものではなく、能力への介入によって目的選択が変わるという検証可能な仮説として扱う。"
+            },
+            {
+              "id": "seed-e822befe8c8c862248b4ab09b00f3b76",
+              "kind": "inversion",
+              "text": "の知識体験でも、既存の関心に合う知識を提示するだけではなく、新しい観察方法を獲得させることで、次の問いを本人が立てられる状態を作る。"
+            },
+            {
+              "id": "seed-cd8e809e506f08d1081ac9fd5ed50dc8",
+              "kind": "unclassified",
+              "text": "人は、できるようになったことを、初めてやりたいと思うことがある。"
+            },
+            {
+              "id": "seed-070fb2cc3ebb9aca198ad6f136819259",
+              "kind": "unclassified",
+              "text": "通常の課題解決は、欲求を特定し、それを満たす手段を供給するモデルである。"
+            },
+            {
+              "id": "seed-5e01d21f87e9389b51a57f5462a65082",
+              "kind": "unclassified",
+              "text": "しかし、未知の手段による行為を想像できない人は、その行為を目的として選ぶことも難しい。"
+            },
+            {
+              "id": "seed-67a76d37ce6c686326afb128a1f5735c",
+              "kind": "unclassified",
+              "text": "たとえば、作業を定期実行できる環境を初めて手にした人は、従来は手動で処理していた別の業務にも自動化を適用したくなることがある。"
+            },
+            {
+              "id": "seed-50a7a563c95a62fad08a67cde2749cda",
+              "kind": "unclassified",
+              "text": "最初に獲得した能力が、次に解決したい課題の発見を媒介する。"
+            },
+            {
+              "id": "seed-ddb331aec48a306599f3646fc0dc0a26",
+              "kind": "unclassified",
+              "text": "能力：現実に実行可能な行為の集合。"
+            },
+            {
+              "id": "seed-03fef58adb4d3bca9cd6f5213c0de1e7",
+              "kind": "unclassified",
+              "text": "可能性の認識：その集合のうち、本人が自ら実行可能だと理解している範囲。"
+            },
+            {
+              "id": "seed-d510e931c68cc056735892332a2889bf",
+              "kind": "unclassified",
+              "text": "欲求：本人がその行為の実現に価値を感じ、自発的に追求する意向。"
+            },
+            {
+              "id": "seed-54e41a29566fd3e41554898b529a357f",
+              "kind": "unclassified",
+              "text": "能力が増えても認識されなければ、欲求につながらない。"
+            }
+          ]
+        },
+        {
+          "id": "6b31f3cb92120725a2bf138d",
+          "title": "相手が欲しがる前に、欲しがったときに選ばれる場所に置いておく",
+          "seeds": [
+            {
+              "id": "seed-06f49e893bcb04146900188421eef24b",
+              "kind": "definition",
+              "text": "相手に特定の選択肢を選ばせるために代替案を隠すことは、本概念の目的ではない。"
+            },
+            {
+              "id": "seed-1d4f5dcc108625e1917f9ced1cf3544a",
+              "kind": "inversion",
+              "text": "先置きする価値は、接触の回数ではなく、必要時の再取得可能性と適合性に依存する。"
+            },
+            {
+              "id": "seed-d7e9259998c842e214f72e8ffa934617",
+              "kind": "unclassified",
+              "text": "課題が顕在化していない時点では、適切な解決策であっても価値を認識されにくい。"
+            },
+            {
+              "id": "seed-f2d1389def51a1f8f043a1bbd7419a19",
+              "kind": "unclassified",
+              "text": "一方、課題が顕在化してから解決策を探索すると、探索や理解に時間を要する。"
+            },
+            {
+              "id": "seed-25c39f9a5251e57547e24ee67ec0c367",
+              "kind": "unclassified",
+              "text": "そこで、課題が起きる前に解決策の存在や利用条件に触れておき、必要になったときに再発見できるようにする。"
+            },
+            {
+              "id": "seed-dd7dde663d474d2bc738b5fd48b8663f",
+              "kind": "unclassified",
+              "text": "事前接触の目的は、その場で選ばせることではない。"
+            },
+            {
+              "id": "seed-7d5959487db1cfa67ac1ca8a2d95b8db",
+              "kind": "unclassified",
+              "text": "将来の選択可能性を形成することである。"
+            },
+            {
+              "id": "seed-fc8b002a26667fef8019fd8b90922d56",
+              "kind": "unclassified",
+              "text": "認知上の先置き：存在と意味を記憶に残す。"
+            },
+            {
+              "id": "seed-a9cdc7149ea69516f0aa4ac34e963b81",
+              "kind": "unclassified",
+              "text": "環境上の先置き：必要時にアクセス可能な場所に残す。"
+            },
+            {
+              "id": "seed-61c92f321a0a65c526f60595f9a09565",
+              "kind": "unclassified",
+              "text": "実行上の先置き：利用条件や最初の一手が既に整っている。"
+            },
+            {
+              "id": "seed-d2693aef933d8ee9d482f3ced8773de6",
+              "kind": "unclassified",
+              "text": "覚えていても実行できない場合や、環境に存在していても想起できない場合がある。"
+            },
+            {
+              "id": "seed-c39543614833008fdcfc7ec961a4ab7c",
+              "kind": "unclassified",
+              "text": "ある組織で、将来必要になる開発環境の統合案を短い図解として事前共有する。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "loop": "[\"6b31f3a9f6011dae299ec574\",\"6b31f3cb92120725a2bf138d\"]",
+      "binding": "2dc5cd9368ec13fc8289ef22d147bab3c4fd16737414e790314b32baf857fed6",
+      "kind": "reference",
+      "steps": [
+        {
+          "from": "6b31f3a9f6011dae299ec574",
+          "to": "6b31f3cb92120725a2bf138d",
+          "layers": [
+            "reference"
+          ]
+        },
+        {
+          "from": "6b31f3cb92120725a2bf138d",
+          "to": "6b31f3a9f6011dae299ec574",
+          "layers": [
+            "reference"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "id": "6b31f3a9f6011dae299ec574",
+          "title": "進捗勾配による認識伝播",
+          "seeds": [
+            {
+              "id": "seed-071753c81d9dc6d07057a8e79465968d",
+              "kind": "inversion",
+              "text": "人に気づかせるために説明するのではなく、気づけるだけの差分を作る。"
+            },
+            {
+              "id": "seed-2e8d3f6ffc25c92aba96c78f44ff2745",
+              "kind": "hypothesis",
+              "text": "受け手は「自分たちにも適用できるのではないか」と、自ら問いを立てられる。"
+            },
+            {
+              "id": "seed-8fe1dec391c6be0f19065ad7f528ae64",
+              "kind": "definition",
+              "text": "進捗勾配による認識伝播とは、共通の課題を持つ主体間に観察可能な実践上の差分が生じ、その差分が他者自身の課題認識と探索を促す現象である。"
+            },
+            {
+              "id": "seed-6eb95c2188b5cf0b4817445c62cb2cc5",
+              "kind": "definition",
+              "text": "勾配とは、同種の目標に対する達成状態の差を指す。"
+            },
+            {
+              "id": "seed-24f1bdf46bbaf4594772900e048d99a0",
+              "kind": "inversion",
+              "text": "速く進むこと自体に価値があるのではなく、他者が差分の意味と再現可能性を理解できることに価値がある。"
+            },
+            {
+              "id": "seed-c127b3aad35f1ade82bcb6bd1144911e",
+              "kind": "unclassified",
+              "text": "新しい構想を理解してもらうための説明は、受け手の前提知識を揃える必要がある。"
+            },
+            {
+              "id": "seed-66dccdef48e690fb43c3bdd9167989b2",
+              "kind": "unclassified",
+              "text": "その前提を共有していない相手に説明を続けると、説明の費用が増大する。"
+            },
+            {
+              "id": "seed-f6b940d1c782bff1c5a0bee5257fabd4",
+              "kind": "unclassified",
+              "text": "別の方法は、制御可能な範囲で先行実践し、他者が観察できる成果を作ることである。"
+            },
+            {
+              "id": "seed-8d390a73b789e9bd34194549a460dfc3",
+              "kind": "unclassified",
+              "text": "成果が存在すると、抽象的な構想では分からなかった差分が見える。"
+            },
+            {
+              "id": "seed-1bc9d2ec65c886049b6842597fcc2e07",
+              "kind": "unclassified",
+              "text": "物理的な勾配や測定済みの速度ではない。"
+            },
+            {
+              "id": "seed-cf1d8ef803290be2122a3a9772b15425",
+              "kind": "unclassified",
+              "text": "図版はページ末尾に掲載。"
+            },
+            {
+              "id": "seed-a98917f9d27af315877226f315cef207",
+              "kind": "unclassified",
+              "text": "凡例：開いた矢印は成立条件を示す。"
+            }
+          ]
+        },
+        {
+          "id": "6b31f3cb92120725a2bf138d",
+          "title": "相手が欲しがる前に、欲しがったときに選ばれる場所に置いておく",
+          "seeds": [
+            {
+              "id": "seed-06f49e893bcb04146900188421eef24b",
+              "kind": "definition",
+              "text": "相手に特定の選択肢を選ばせるために代替案を隠すことは、本概念の目的ではない。"
+            },
+            {
+              "id": "seed-1d4f5dcc108625e1917f9ced1cf3544a",
+              "kind": "inversion",
+              "text": "先置きする価値は、接触の回数ではなく、必要時の再取得可能性と適合性に依存する。"
+            },
+            {
+              "id": "seed-d7e9259998c842e214f72e8ffa934617",
+              "kind": "unclassified",
+              "text": "課題が顕在化していない時点では、適切な解決策であっても価値を認識されにくい。"
+            },
+            {
+              "id": "seed-f2d1389def51a1f8f043a1bbd7419a19",
+              "kind": "unclassified",
+              "text": "一方、課題が顕在化してから解決策を探索すると、探索や理解に時間を要する。"
+            },
+            {
+              "id": "seed-25c39f9a5251e57547e24ee67ec0c367",
+              "kind": "unclassified",
+              "text": "そこで、課題が起きる前に解決策の存在や利用条件に触れておき、必要になったときに再発見できるようにする。"
+            },
+            {
+              "id": "seed-dd7dde663d474d2bc738b5fd48b8663f",
+              "kind": "unclassified",
+              "text": "事前接触の目的は、その場で選ばせることではない。"
+            },
+            {
+              "id": "seed-7d5959487db1cfa67ac1ca8a2d95b8db",
+              "kind": "unclassified",
+              "text": "将来の選択可能性を形成することである。"
+            },
+            {
+              "id": "seed-fc8b002a26667fef8019fd8b90922d56",
+              "kind": "unclassified",
+              "text": "認知上の先置き：存在と意味を記憶に残す。"
+            },
+            {
+              "id": "seed-a9cdc7149ea69516f0aa4ac34e963b81",
+              "kind": "unclassified",
+              "text": "環境上の先置き：必要時にアクセス可能な場所に残す。"
+            },
+            {
+              "id": "seed-61c92f321a0a65c526f60595f9a09565",
+              "kind": "unclassified",
+              "text": "実行上の先置き：利用条件や最初の一手が既に整っている。"
+            },
+            {
+              "id": "seed-d2693aef933d8ee9d482f3ced8773de6",
+              "kind": "unclassified",
+              "text": "覚えていても実行できない場合や、環境に存在していても想起できない場合がある。"
+            },
+            {
+              "id": "seed-c39543614833008fdcfc7ec961a4ab7c",
+              "kind": "unclassified",
+              "text": "ある組織で、将来必要になる開発環境の統合案を短い図解として事前共有する。"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "loop": "[\"1cfda780ec4d94afe111136a\",\"3d58b994663f8405eba2bb24\",\"d75f630dd5225397e87e8da6\"]",
       "binding": "3515567d488bbb338f81dcd56f581761e1e0bae205b6eb449d889a1602a8245f",
       "kind": "reference",
@@ -3972,567 +4487,6 @@
               "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
               "kind": "unclassified",
               "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"1cfda780ec4d94afe111136a\",\"d75f630dd5225397e87e8da6\",\"3d58b994663f8405eba2bb24\"]",
-      "binding": "17a402d9ec40a6593bc8ac3bf55a0e8270283a9ebdc8e41d0fe9fcfad4f107b2",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "1cfda780ec4d94afe111136a",
-          "to": "d75f630dd5225397e87e8da6",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "d75f630dd5225397e87e8da6",
-          "to": "3d58b994663f8405eba2bb24",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "3d58b994663f8405eba2bb24",
-          "to": "1cfda780ec4d94afe111136a",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "1cfda780ec4d94afe111136a",
-          "title": "連載の中に、次に描きたくなるものの居場所を作る",
-          "seeds": [
-            {
-              "id": "seed-95613776a74b58e155c49b783b733910",
-              "kind": "hypothesis",
-              "text": "そこから先は、図鑑がなくても同じ話が進むかもしれない。"
-            },
-            {
-              "id": "seed-78998960284af632f4d3b8d2e23a7522",
-              "kind": "inquiry",
-              "text": "深海魚を昼の運動場に置き換えても、同じ台詞、同じ対立、同じ決着で済むだろうか。"
-            },
-            {
-              "id": "seed-47809b7a829b17419a364babacdad9b6",
-              "kind": "unclassified",
-              "text": "巨大ロボットを描きたくなった。"
-            },
-            {
-              "id": "seed-de8500b01289730fbdf6e00d8280418a",
-              "kind": "unclassified",
-              "text": "舞台は高校で、昨日までロボットの存在を示す場面は一つもなかった。"
-            },
-            {
-              "id": "seed-0df9f6b117ace8db7acb7fab755e3f3e",
-              "kind": "unclassified",
-              "text": "ここで高校生たちがアニメを作っているなら、彼らが次に描く一枚にロボットを登場させられる。"
-            },
-            {
-              "id": "seed-6be3ba92b8d121489bafd065f52e589f",
-              "kind": "unclassified",
-              "text": "しかも、重そうに歩かせるには何枚の絵が要るか、という高校生たち自身の問題まで生まれる。"
-            },
-            {
-              "id": "seed-8e645afeb811ca9315ddbdae1c799fea",
-              "kind": "unclassified",
-              "text": "連載で繰り返す活動の選び方によって、将来持ち込める題材と、持ち込むために必要な説明が変わる。"
-            },
-            {
-              "id": "seed-614795c4b0a60a7464c4ebd3cb79e918",
-              "kind": "unclassified",
-              "text": "この発言から考えたいのは、まだ思いついていない短編のために、どこまで準備できるかである。"
-            },
-            {
-              "id": "seed-dbf64eb4c50c05f2ced07879ccb99643",
-              "kind": "unclassified",
-              "text": "先の題材を列挙する方法では、候補にないものを思いつくたびに計画を見直す。"
-            },
-            {
-              "id": "seed-3b84754a7c25f430c770df47e596fa1a",
-              "kind": "unclassified",
-              "text": "「登場人物が作品を作る」という活動を置いておけば、後で思いついた題材にも、それを誰が何のために扱うかという入口がある。"
-            },
-            {
-              "id": "seed-4a236f17e467905c26d8cf44d0990a6a",
-              "kind": "unclassified",
-              "text": "たとえば深海魚を描きたいとする。"
-            },
-            {
-              "id": "seed-db8b81ac312a18e67be538bd69e354ce",
-              "kind": "unclassified",
-              "text": "部室に図鑑を置けば一コマで描ける。"
-            }
-          ]
-        },
-        {
-          "id": "d75f630dd5225397e87e8da6",
-          "title": "他者の想像に乗る力は、自分の案を出す場面では見えにくい",
-          "seeds": [
-            {
-              "id": "seed-e6d025b74fed0d0eb5ff4929b3ceedc8",
-              "kind": "hypothesis",
-              "text": "全員が参加する場面だけを見ていたら、金森氏の働きは、空想場面を描くための漫画上の約束事に見えたかもしれない。"
-            },
-            {
-              "id": "seed-c6f129823aa56177d9306757b98a557a",
-              "kind": "unclassified",
-              "text": "二人目は最初の設定を作っていない。"
-            },
-            {
-              "id": "seed-0eba32f172ab0f670a931ab555f30123",
-              "kind": "unclassified",
-              "text": "それでも、この一言で、校舎には出航時刻が生まれ、通学の風景が動き始める。"
-            },
-            {
-              "id": "seed-242e26c9a8cbe09e6e47a81f9b21b0c8",
-              "kind": "unclassified",
-              "text": "は、元の案に潜んでいた未決定の部分を開く。"
-            },
-            {
-              "id": "seed-efbbe71788e897590e849bb4ecd68b22",
-              "kind": "unclassified",
-              "text": "どれも会話を助けうるが、三つ目の働きだけを観察したいなら、返答の後に元の想像へ戻れるかを見る。"
-            },
-            {
-              "id": "seed-7a3ac47dd52d85bfe870f87f9cfd1352",
-              "kind": "unclassified",
-              "text": "凡例　青緑は元の前提を使って生まれた問い。"
-            },
-            {
-              "id": "seed-a2426c22520791f2702b69714b962bc8",
-              "kind": "unclassified",
-              "text": "ほかの二つは相手の支持と案の変更。"
-            },
-            {
-              "id": "seed-a92fa1ccb90b7b1c0a6f086537198e93",
-              "kind": "unclassified",
-              "text": "応答の優劣や人物の能力を採点する図ではない。"
-            },
-            {
-              "id": "seed-4a826719574a3a8b9c7297e522b2b58a",
-              "kind": "unclassified",
-              "text": "自分の案を却下された直後には、別の人の案に乗りづらい。"
-            },
-            {
-              "id": "seed-57b86acb9d477d4d1c0df62753161ec3",
-              "kind": "unclassified",
-              "text": "評価を急ぐ役を任された人は、費用の穴から先に見る。"
-            },
-            {
-              "id": "seed-ab6d31e6ed5c730eb253d6e906e263d0",
-              "kind": "unclassified",
-              "text": "どちらも、その人が想像できる範囲を決める証拠にはならない。"
-            },
-            {
-              "id": "seed-b45d9e1c52a53ab0cff20c2c1aee76b2",
-              "kind": "unclassified",
-              "text": "自案を作る力と他案を展開する力は、別々の課題で観察できる。"
-            }
-          ]
-        },
-        {
-          "id": "3d58b994663f8405eba2bb24",
-          "title": "参加しなかった人のために、次の入口を残す",
-          "seeds": [
-            {
-              "id": "seed-1e27ef0bb71ce61457217fd8b047bc97",
-              "kind": "unclassified",
-              "text": "想像の世界に入り込んでいる人たちのそばで、一人だけ、その場の勢いに乗れない。"
-            },
-            {
-              "id": "seed-5b451c0ed06a2dfff5c666f4e6e2dbd9",
-              "kind": "unclassified",
-              "text": "ところが、その人の横にもヘルメットが一つ置いてある。"
-            },
-            {
-              "id": "seed-6a554e7a35b3f7f4038d2a77c0434a1f",
-              "kind": "unclassified",
-              "text": "今回参加しないという選択を尊重したまま、次に本人が動ける条件を残せる。"
-            },
-            {
-              "id": "seed-de49519a3f768fe135f92103c7a0a5ff",
-              "kind": "unclassified",
-              "text": "「いつでもどうぞ」と言われて一か月が過ぎた。"
-            },
-            {
-              "id": "seed-8213a5e9fc9aedf99d39899818516084",
-              "kind": "unclassified",
-              "text": "資料の場所は変わり、作業は先に進み、誰に何を聞けばよいかもわからない。"
-            },
-            {
-              "id": "seed-4244248826f5646959b3496058054ac1",
-              "kind": "unclassified",
-              "text": "招いた側の気持ちは変わっていない。"
-            },
-            {
-              "id": "seed-d04af4cbeb2490d8b987f211f8f2a3f0",
-              "kind": "unclassified",
-              "text": "それでも、入るにはもう一度、誰かに自分のための準備を頼まなければならない。"
-            },
-            {
-              "id": "seed-45b325b7d5beff844faf81d3419abf2a",
-              "kind": "unclassified",
-              "text": "申し出にくかった人には、最初と同じ壁が残る。"
-            },
-            {
-              "id": "seed-be1077468fb7bcbeb04d7dce86d0c560",
-              "kind": "unclassified",
-              "text": "入口の寿命は、招待した人の気持ちより短いことがある。"
-            },
-            {
-              "id": "seed-45c1ed7e987b94a8aa3dd7e9bd9f2df9",
-              "kind": "unclassified",
-              "text": "たとえば、途中から参加できる小さな自主制作の上映会を考える。"
-            },
-            {
-              "id": "seed-5621c61e645bcaeb17d135257eb19f37",
-              "kind": "unclassified",
-              "text": "場所がわかる　固定の案内ページに、現行の試写版と次の試写日がある。"
-            },
-            {
-              "id": "seed-5815fe601291ce8dcc0a4bc6ae0ce86f",
-              "kind": "unclassified",
-              "text": "最初の行為がわかる　気になった一場面の時刻だけを送れる。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0b7b222d037ac3273f1576\",\"6b0b7baec95a1420c746c375\",\"6b0b7cab130712298e7522bb\"]",
-      "binding": "c938248e5e34aae2460b16247554d87f6a9de4e627d8c5f321311c09b016158f",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0b7b222d037ac3273f1576",
-          "to": "6b0b7baec95a1420c746c375",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0b7baec95a1420c746c375",
-          "to": "6b0b7cab130712298e7522bb",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0b7cab130712298e7522bb",
-          "to": "6b0b7b222d037ac3273f1576",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0b7b222d037ac3273f1576",
-          "title": "Intelligent UI",
-          "seeds": [
-            {
-              "id": "seed-e6c8549b320f6e04e1eb872e534caae0",
-              "kind": "unclassified",
-              "text": "本質的な変化は、UIを事前に設計された情報伝達の器から、実行時に生成される認識支援の機構へと変えることにある。"
-            }
-          ]
-        },
-        {
-          "id": "6b0b7baec95a1420c746c375",
-          "title": "対話のスピードでFigが作成される",
-          "seeds": [
-            {
-              "id": "seed-b9ccf10da996c0729813714a85a5c758",
-              "kind": "inversion",
-              "text": "Intelligent UIの革新性は、Figを生成できること自体ではなく、思考と対話の速度に、視覚表現の生成速度が追いついたことにある。"
-            },
-            {
-              "id": "seed-c50c0e8b4035fee2b27fc77d6af897dd",
-              "kind": "inversion",
-              "text": "Intelligent UIが制御するのは空間的なレイアウトだけではない。"
-            },
-            {
-              "id": "seed-bf6863c1b41d60c86e36000b3272e3af",
-              "kind": "unclassified",
-              "text": "これによって、Figの役割が「思考の結果を伝達するもの」から「思考を進めるためのもの」へと変化している。"
-            },
-            {
-              "id": "seed-9a55f8ef34d6d84d57f3fe5d1bbbab88",
-              "kind": "unclassified",
-              "text": "ユーザーが知識を獲得する時間的な過程も設計対象になる。"
-            }
-          ]
-        },
-        {
-          "id": "6b0b7cab130712298e7522bb",
-          "title": "人間の思考様式そのものが変わる",
-          "seeds": [
-            {
-              "id": "seed-1c0139c6f76d0b7365e81e7cb34fa985",
-              "kind": "unclassified",
-              "text": "文章から図へ、図から数式へ、数式からシミュレーションへ、シミュレーションから新しい問いへ。"
-            },
-            {
-              "id": "seed-eca6fd918ce2ed43819ea0470acb54a6",
-              "kind": "unclassified",
-              "text": "この往復が高速化するほど、単一の認識形式に拘束されなくなる。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0b99d42d037ac3273f1cef\",\"6b0ba246e57e8405b501a57d\",\"6b0ba2bf84393f753c25800a\"]",
-      "binding": "39cc956a1da749b958f42d706674f146fdc622d0b286e8e49e455f3ba1585250",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0b99d42d037ac3273f1cef",
-          "to": "6b0ba246e57e8405b501a57d",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0ba246e57e8405b501a57d",
-          "to": "6b0ba2bf84393f753c25800a",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0ba2bf84393f753c25800a",
-          "to": "6b0b99d42d037ac3273f1cef",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0b99d42d037ac3273f1cef",
-          "title": "ユーザー理解資本",
-          "seeds": [
-            {
-              "id": "seed-4625202d56e3eb42e4165bd2879849f2",
-              "kind": "inversion",
-              "text": "重要なのは、保有するユーザーデータの量ではなく、ユーザーの行動をどれだけ説明でき、未知の状況での行動をどれだけ予測できるかである。"
-            },
-            {
-              "id": "seed-eca87daf9084dc94c2e6ba37e8697045",
-              "kind": "definition",
-              "text": "プロダクト開発とは、価値提供とユーザー理解の資本化を同時に行う活動。"
-            },
-            {
-              "id": "seed-468f1530a1d4829a36d7707beb2263c8",
-              "kind": "definition",
-              "text": "ロードマップとは、機能の実装計画であると同時に、ユーザーの解像度を高める計画。"
-            },
-            {
-              "id": "seed-d640a762a6539048dacecc5b3b5915ac",
-              "kind": "definition",
-              "text": "ピボットとは、蓄積したユーザー理解資本の再投資。"
-            },
-            {
-              "id": "seed-a361f7616270e231b878bce788894e19",
-              "kind": "definition",
-              "text": "事業の競争優位とは、競合よりも高い解像度でユーザーを認識できる状態。"
-            },
-            {
-              "id": "seed-d9a6ddaabf554d6ca4dafecc0519a5aa",
-              "kind": "unclassified",
-              "text": "事業者が保有する、特定のユーザー集団の欲求・行動・制約・意思決定に関する蓄積された理解。"
-            },
-            {
-              "id": "seed-89e3b014879b1fe507b1c9859b47dfeb",
-              "kind": "unclassified",
-              "text": "プロダクトはユーザー理解資本の、その時点における射影である。"
-            },
-            {
-              "id": "seed-17a263295ff4303aed6917da6ab31a0f",
-              "kind": "unclassified",
-              "text": "しかし、その射影を生み出す認識資本こそ、事業者が長期的に蓄積すべきものである。"
-            },
-            {
-              "id": "seed-3cb30a38fe1fbe4d19075018d00f9481",
-              "kind": "unclassified",
-              "text": "ユーザー理解資本は、蓄積に時間を要し、可搬性が低く、代替取得が困難な資本である。"
-            },
-            {
-              "id": "seed-5058e56f43fb7d6bd36ac171bd2a1f25",
-              "kind": "unclassified",
-              "text": "技術資本は異なる市場に転用できる。"
-            },
-            {
-              "id": "seed-aae92c2d8f0c931b68f1e88a48406333",
-              "kind": "unclassified",
-              "text": "金融資本は異なる事業に再配分できる。"
-            },
-            {
-              "id": "seed-218128f7858d45edfe02c668f4d184be",
-              "kind": "unclassified",
-              "text": "しかし、あるユーザー集団について獲得した高解像度の理解は、別のユーザー集団にそのまま適用できない。"
-            }
-          ]
-        },
-        {
-          "id": "6b0ba246e57e8405b501a57d",
-          "title": "ユーザー理解資本を持ったチームを解体していけない",
-          "seeds": [
-            {
-              "id": "seed-799ad533c59284954ae7607850ccc5a4",
-              "kind": "unclassified",
-              "text": "ユーザー理解資本は、ドキュメントや顧客データベースだけに存在するわけではない。"
-            },
-            {
-              "id": "seed-98df8d5eaf0ec9d71e2e3121c9c8475f",
-              "kind": "unclassified",
-              "text": "ユーザー理解資本は、個人だけでなく集団にも宿る。"
-            },
-            {
-              "id": "seed-72bf92042f655a9fdaa1f2883483174f",
-              "kind": "unclassified",
-              "text": "プロダクトの終了と、チームの存在意義の消滅は、全く異なる事象である。"
-            },
-            {
-              "id": "seed-596c8f729ac33d3d5f926b2170fe173e",
-              "kind": "unclassified",
-              "text": "チームの構成員と、その構成員間の関係性に分散して存在する。"
-            },
-            {
-              "id": "seed-6f9bfa7bed19ba2ad14b35869975d8e2",
-              "kind": "unclassified",
-              "text": "これらは、個人単位の異動や文書による引き継ぎでは完全には移転できない。"
-            },
-            {
-              "id": "seed-5a32500e5378a4b5b2193c86640cd244",
-              "kind": "unclassified",
-              "text": "個人単位での継承が難しいがゆえに、チーム単位での保存が良い方策である。"
-            }
-          ]
-        },
-        {
-          "id": "6b0ba2bf84393f753c25800a",
-          "title": "チーム解体による不可視の資本減損",
-          "seeds": [
-            {
-              "id": "seed-dd43a02496ec81bc385e36aef60b8454",
-              "kind": "unclassified",
-              "text": "財務会計上、チームを解体してもユーザー理解資本の減損損失は計上されない。"
-            },
-            {
-              "id": "seed-9ec3d3f79ab057ae35df7b24795e2d21",
-              "kind": "unclassified",
-              "text": "禁止すべきなのは、ユーザー理解資本の残存価値を評価せずに解体することである。"
-            },
-            {
-              "id": "seed-3693a37cba25b76425c96a42e45bc25e",
-              "kind": "unclassified",
-              "text": "そのため経営者には、人員配置の最適化によって経営効率が改善されたように見える。"
-            },
-            {
-              "id": "seed-cdc9fc5ff782d0886cc66ff2aedb27ac",
-              "kind": "unclassified",
-              "text": "しかし実際には、数年間かけて形成されたユーザー理解と、集団としての判断能力が失われている可能性がある。"
-            },
-            {
-              "id": "seed-372488208a43d39c2cfa981d0745b8d1",
-              "kind": "unclassified",
-              "text": "人員は再配置できても、その人員間に形成された認識状態は再配置できない。"
-            },
-            {
-              "id": "seed-d716698f539767d5db7a6c4ca5f7a27d",
-              "kind": "unclassified",
-              "text": "これは人的資本経営だけでは捉えきれない、集団認識資本の問題である。"
-            },
-            {
-              "id": "seed-8a4cafbe8a33988012feba94a921a390",
-              "kind": "unclassified",
-              "text": "もちろん、対象市場からの完全撤退やチームの機能不全まで存続させる必要はない。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "loop": "[\"6b0ba8206c8cc48e8fb40eb2\",\"6b0ba86d2a69b9014a2954ec\",\"6b0ba8fb0f93b92c6654b2ff\"]",
-      "binding": "08c74179a67f707ecfbeb55d813185b5428b84b5f20703a97f70486ca6f51506",
-      "kind": "reference",
-      "steps": [
-        {
-          "from": "6b0ba8206c8cc48e8fb40eb2",
-          "to": "6b0ba86d2a69b9014a2954ec",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0ba86d2a69b9014a2954ec",
-          "to": "6b0ba8fb0f93b92c6654b2ff",
-          "layers": [
-            "reference"
-          ]
-        },
-        {
-          "from": "6b0ba8fb0f93b92c6654b2ff",
-          "to": "6b0ba8206c8cc48e8fb40eb2",
-          "layers": [
-            "reference"
-          ]
-        }
-      ],
-      "articles": [
-        {
-          "id": "6b0ba8206c8cc48e8fb40eb2",
-          "title": "ずっとヒカルの碁の話をしてる",
-          "seeds": [
-            {
-              "id": "seed-3f65b9d88396b38e14190ab9f1eca1c7",
-              "kind": "definition",
-              "text": "連帯とは、同じ時間を生きることですらない。"
-            },
-            {
-              "id": "seed-2fe4331a77e47e68ab296ea1ae7f2a44",
-              "kind": "unclassified",
-              "text": "「神の一手」は、個人の認識能力の極致というよりも、世代を跨いだ共同認識の到達点として解釈できる。"
-            },
-            {
-              "id": "seed-91bbdec2f53a07bd4831a0eabb52d0b2",
-              "kind": "unclassified",
-              "text": "千年前の一手に、千年後の人間が応答する。"
-            },
-            {
-              "id": "seed-173c2f5da2bae1f7336e3c438bdeda5f",
-              "kind": "unclassified",
-              "text": "同じ問いの続きを生きることである。"
-            }
-          ]
-        },
-        {
-          "id": "6b0ba86d2a69b9014a2954ec",
-          "title": "遠い過去と遠い未来を繋げるために存在する",
-          "seeds": []
-        },
-        {
-          "id": "6b0ba8fb0f93b92c6654b2ff",
-          "title": "人間は認識の中継点である",
-          "seeds": [
-            {
-              "id": "seed-60ecc5c3a002284c212fea8a54e9be78",
-              "kind": "unclassified",
-              "text": "自分が受け取った認識のすべてを、自分の生涯の中で展開しきれるわけではない。"
-            },
-            {
-              "id": "seed-f7759e0334b387215df3fba9f7050a79",
-              "kind": "unclassified",
-              "text": "過去の人間が残した未完の認識を受け取り、自分の経験によって展開し、さらに未完のまま未来の人間へ渡していく。"
             }
           ]
         }
