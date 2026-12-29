@@ -162,8 +162,53 @@ export function replay(index,record){
 }
 // The room a day begins in: the same for everyone on the same day, among pages rich enough to
 // have three doors.
-export function startFor(index,day){
+// The room a walk starts in when the reader has not chosen one: fixed by the day, and by how many
+// times another room was asked for. No random number is drawn.
+export function startFor(index,day,turn=0){
   const rich=[...index.pages.values()].filter(page=>page.terms.length>=3).map(page=>page.id).sort();
   const from=rich.length?rich:[...index.pages.keys()].sort();
-  return from.length?from[hash('day',day)%from.length]:null;
+  return from.length?from[hash('day',turn?day+'#'+turn:day)%from.length]:null;
+}
+
+// The walks kept on the device: the one being walked first, then the ones left, newest first.
+export const KEPT=6;
+export function walksOf(value){
+  const list=Array.isArray(value?.walks)?value.walks:typeof value?.start==='string'?[value]:[];
+  return {
+    walks:list.filter(walk=>typeof walk?.start==='string').slice(0,KEPT).map(walk=>({start:walk.start,acts:Array.isArray(walk.acts)?walk.acts:[]})),
+    turn:Number.isInteger(value?.turn)&&value.turn>0?value.turn:0
+  };
+}
+// A walk is put in front. A maze of one room holds nothing the reader did, so it is not kept behind.
+export function openWalk(store,record){
+  const rest=store.walks.filter(walk=>walk!==record&&walk.acts.length);
+  return {...store,walks:[record,...rest].slice(0,KEPT)};
+}
+
+// The walk in words, to be carried out of the Reader by the reader's own hand. The Reader calls no
+// model and sends nothing. What is joined here was not joined before the walk, and the order is
+// part of it, so the prompt asks for one thing made of the whole way and not for a summary.
+export function mazePrompt(maze,describe=()=>({})){
+  const rooms=maze.rooms.map((room,i)=>{
+    const {url='',excerpt=''}=describe(room)??{};
+    return [
+      (i+1)+'. 「'+room.title+'」'+(i?'（'+(room.from+1)+' の部屋の扉「'+room.word+'」から）':'（はじめの部屋）'),
+      url,excerpt||'（抜粋なし）',
+      room.scars.length?'選ばなかった扉: '+room.scars.map(scar=>scar.word).join('、'):''
+    ].filter(Boolean).join('\n');
+  });
+  const here=maze.rooms[maze.current],open=here.doors.map(door=>door.word);
+  const order=maze.trail.map(i=>i+1),went=order.some((n,i)=>i&&n<=order[i-1]);
+  return [
+    '次は、一人の書き手のページを、読む人が言葉の扉を一つずつ選んで歩いた道すじです。ページどうしは、もとからつながっていたのではありません。この順で歩いたから、つながりました。扉は、直前に通ってきた言葉から開いています。',
+    ...rooms,
+    went?'歩いた順（戻りを含む）: '+order.join(' → '):'',
+    'いま居るのは '+(maze.current+1)+' の部屋です。'+(open.length?'開いている扉は「'+open.join('」「')+'」で、まだどれも選んでいません。':'ここは行き止まりです。'),
+    '要約や共通点の列挙ではなく、この道すじ全体を一つのものに統合してください。',
+    '1. この順で歩いたから初めて言える考えを、一文で名づけてください。順を入れ替えると成り立たなくなる所を、抜粋の記述に沿って示してください。',
+    '2. 扉になった言葉が、部屋を移るたびに意味をどう変えたかを、扉ごとに一行で示してください。',
+    '3. 選ばなかった扉のうち、この統合にいちばん欠けているものを一つ選び、そこを歩いていたら何が変わったかを述べてください。',
+    '4. 統合した考えを、新しい一ページとして書いてください。題名と、本文を三文で。',
+    'ページから読み取れることと、あなたの仮説を区別してください。抜粋がない部屋は資料不足として扱ってください。'
+  ].filter(Boolean).join('\n\n');
 }

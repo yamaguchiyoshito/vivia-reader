@@ -273,7 +273,7 @@ export const EXPERIENCES=freeze([
   experience('platform','列車','night','otherworld',()=>import('../experiences/platform/index.js?v=platform2-full1-name1'),shelf,
     (m,panel,books,{signal,lifecycle})=>m.mountPlatform(panel,books,signal,lifecycle),{retry:'reload',errorDetails:true}),
   // 歩成 (#maze): nothing is there before it is walked. A door is a word; the doors not taken are never built behind.
-  experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze1'),maze,
+  experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze2'),maze,
     (m,panel,data,{signal,lifecycle})=>m.mountMaze(panel,data,{signal,lifecycle})),
   // 痕跡: what was written again and again. Not shown until the pack is added.
   experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces10'),traces,
