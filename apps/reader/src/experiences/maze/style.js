@@ -27,6 +27,9 @@ canvas[data-ready=false]+.maze-layer{opacity:0}
 .maze-sheet a,.maze-sheet .maze-act{color:var(--vv-ink);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 .maze-sheet .maze-act{padding:0;border:0;background:none;font:inherit;cursor:pointer}
 .maze-close{position:absolute;top:2px;right:2px}
+.maze-sheet .maze-act{display:flex;text-align:left;overflow-wrap:anywhere}
+.maze-sheet .maze-kept{margin-top:14px}
+.maze-hand{display:block;width:100%;height:160px;margin-top:6px;padding:8px;border:0;border-radius:6px;background:color-mix(in srgb,var(--vv-muted,#6b7a70) 10%,transparent);font:12px/1.6 inherit;color:var(--vv-ink);resize:vertical}
 .maze-note{margin:12px 0 0;padding:0 var(--vv-head-inset,8px);max-width:70ch;font-size:12px;line-height:1.8;color:var(--vv-muted)}
 @media(max-width:520px){.maze-stage{height:clamp(420px,72vh,640px)}.maze-door{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.maze-stage canvas,.maze-layer{transition:none}}
