@@ -45,7 +45,7 @@ const css=`
 .offing-legend dt{font-weight:600;white-space:nowrap}
 .offing-legend dd{margin:0;color:#B9C8AE}
 /* A room's small card: the title, when it was written, and the way out to the page. */
-.offing-card{position:absolute;z-index:2;left:0;top:0;width:max-content;max-width:min(300px,calc(100% - 24px));padding:10px 14px 4px;border-radius:8px;background:rgba(38,61,48,.94);color:#F1EEE5;font:12px/1.6 system-ui,sans-serif;cursor:auto}
+.offing-card{position:absolute;z-index:2;left:0;top:0;width:max-content;max-width:min(300px,calc(100% - 24px));padding:12px 14px 4px;border-radius:8px;background:rgba(38,61,48,.94);color:#F1EEE5;font:12px/1.6 system-ui,sans-serif;cursor:auto}
 .offing-card b{display:block;font:500 15px/1.45 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;overflow-wrap:anywhere}
 .offing-card span{display:block;color:#B9C8AE;font-variant-numeric:tabular-nums}
 .offing-card a{display:inline-flex;align-items:center;min-height:44px;color:#F1EEE5;text-underline-offset:3px}
