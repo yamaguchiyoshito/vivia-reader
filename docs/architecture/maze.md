@@ -9,3 +9,4 @@
 - Not verified: Safari, Firefox, touch, screen readers, real devices, long walks.
 - Validation: `node --test tests/maze-model.test.mjs tests/experience-registry.test.mjs`; stage with `node tools/build/stage-site.mjs _site`; `node scripts/smoke-maze.mjs _site` (390/768/1440: one room and its doors, only its data asked for, no overflow, 44px controls, a step digs one room and leaves the other doors as words, a room's way out and way back, the walk kept and the same after reload, Escape, reduced motion, full screen, walking again).
 - Rollback: revert the feature commit.
+- Revision 2: `walksOf`/`openWalk` keep up to six walks under `vivia-reader:maze-walk` (`{walks,turn}`; the first release's `{start,acts}` is read as one walk); `startFor(index,day,turn)`; the first room falls back from `sessionStorage` `vivia-reader:last-article` to the day; `mazePrompt` builds the copied prompt.

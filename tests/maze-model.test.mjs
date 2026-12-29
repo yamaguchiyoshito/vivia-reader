@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mazeIndex,doorsFor,carried,createMaze,walk,goBack,ages,replay,recordOf,startFor,THIN,DOORS,corridorBox,doorPoint} from '../apps/reader/src/experiences/maze/model.js';
+import {mazeIndex,doorsFor,carried,createMaze,walk,goBack,ages,replay,recordOf,startFor,walksOf,openWalk,mazePrompt,KEPT,THIN,DOORS,corridorBox,doorPoint} from '../apps/reader/src/experiences/maze/model.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url),'utf8'));
 const index=mazeIndex({unnamed:read('unnamed-words'),named:read('named-words'),books:read('shelf'),book:read('record-book')});
@@ -101,4 +101,31 @@ test('a day begins in one room, the same all day',()=>{
   assert.notEqual(new Set(['2026-12-29','2026-12-30','2026-12-31','2027-01-01'].map(day=>startFor(index,day))).size,1);
   const way=corridorBox({x:0,y:0,dx:1,dy:0},{x:50,y:0});assert.deepEqual(way,{x0:0,x1:50,y0:-15,y1:15});
   assert.deepEqual(doorPoint({x:0,y:0,w:200,h:100},0),{x:100,y:-27,dx:1,dy:0});
+});
+
+test('another first room is fixed by the day and the turn, with no random number',()=>{
+  const day='2026-12-29';
+  assert.equal(startFor(index,day,0),startFor(index,day));assert.equal(startFor(index,day,3),startFor(index,day,3));
+  assert.ok(new Set([0,1,2,3,4,5].map(turn=>startFor(index,day,turn))).size>=4);
+});
+test('walks are kept behind the one being walked, the unwalked ones dropped, six at most',()=>{
+  assert.deepEqual(walksOf(null),{walks:[],turn:0});
+  assert.deepEqual(walksOf({start:'a',acts:['x']}),{walks:[{start:'a',acts:['x']}],turn:0});   // the record of the first release
+  let store=walksOf({walks:[{start:'a',acts:['x']}],turn:2});
+  store=openWalk(store,{start:'b',acts:[]});assert.deepEqual(store.walks.map(w=>w.start),['b','a']);assert.equal(store.turn,2);
+  store=openWalk(store,{start:'c',acts:[]});assert.deepEqual(store.walks.map(w=>w.start),['c','a']);
+  store=openWalk(store,store.walks[1]);assert.deepEqual(store.walks.map(w=>w.start),['a']);
+  for(let i=0;i<9;i++){store.walks[0].acts=['x'];store=openWalk(store,{start:'n'+i,acts:[]})}
+  assert.equal(store.walks.length,KEPT);
+});
+test('the prompt carries the way in the order it was walked, with the doors not taken',()=>{
+  const start=startFor(index,'2026-12-29'),maze=createMaze(index,start);
+  for(let i=0;i<3&&maze.rooms[maze.current].doors.length;i++)walk(maze,maze.rooms[maze.current].doors[0].word);
+  const text=mazePrompt(maze,room=>({url:'https://example.invalid/'+room.id,excerpt:'抜粋'}));
+  const at=maze.rooms.map((room,i)=>text.indexOf((i+1)+'. 「'+room.title+'」'));
+  assert.ok(at.every((n,i)=>n>=0&&(!i||n>at[i-1])));
+  for(const room of maze.rooms.slice(1))assert.ok(text.includes('の部屋の扉「'+room.word+'」から'));
+  for(const room of maze.rooms)for(const scar of room.scars)assert.ok(text.includes(scar.word));
+  assert.match(text,/統合してください/);assert.ok(!text.includes('undefined'));
+  assert.equal(mazePrompt(maze),mazePrompt(maze));
 });
