@@ -382,3 +382,14 @@ moves the title under the pointer: these follow a hand that is still moving. The
 React as a value (what it says, the way along the rope, where it lies) and is this screen's own.
 The city is built before React draws, because the list of pages comes from it. When the picture
 cannot be drawn, the scene says so and React shows the one sentence in the stage.
+
+## Eighth screen with React outside: maze
+
+`experiences/maze/scene.js` holds the walk, draws it, and lays the rooms, the doors and the words
+left in the walls over the picture: they are made again at every step and follow every frame, so
+they stay the scene's. `experiences/maze/index.js` draws the head line, the two icons, the sheet,
+the sentence for a screen reader and the note. A sheet (a room, the first room, the way carried
+out) comes to React as a value: a title or a link, a line, and what can be done from it; it is
+made anew each time it is shown. The head line is told only when it changes, because the scene
+reckons it at every frame of a walk. This screen keeps its own style module and does not use the
+shared parts.

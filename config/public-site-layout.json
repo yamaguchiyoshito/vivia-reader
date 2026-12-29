@@ -154,6 +154,7 @@
     "apps/reader/src/experiences/maze/index.js": "maze.js",
     "apps/reader/src/experiences/maze/model.js": "maze-model.js",
     "apps/reader/src/experiences/maze/render.js": "maze-render.js",
+    "apps/reader/src/experiences/maze/scene.js": "maze-scene.js",
     "apps/reader/src/experiences/maze/style.js": "maze-style.js",
     "apps/reader/src/experiences/seatrain/index.js": "seatrain.js",
     "apps/reader/src/experiences/seatrain/model.js": "seatrain-model.js",
@@ -1567,12 +1568,22 @@
         "publishedSpecifier": "./maze-model.js?v=maze3"
       },
       {
-        "sourceSpecifier": "./render.js?v=maze3",
-        "publishedSpecifier": "./maze-render.js?v=maze3"
-      },
-      {
         "sourceSpecifier": "./style.js?v=maze3",
         "publishedSpecifier": "./maze-style.js?v=maze3"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      }
+    ],
+    "apps/reader/src/experiences/maze/scene.js": [
+      {
+        "sourceSpecifier": "./model.js?v=maze3",
+        "publishedSpecifier": "./maze-model.js?v=maze3"
+      },
+      {
+        "sourceSpecifier": "./render.js?v=maze3",
+        "publishedSpecifier": "./maze-render.js?v=maze3"
       },
       {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
@@ -1581,10 +1592,6 @@
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
-      },
-      {
-        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
-        "publishedSpecifier": "./fullscreen-view.js?v=full1"
       }
     ],
     "apps/reader/src/experiences/maze/render.js": [
