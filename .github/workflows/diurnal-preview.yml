@@ -3,12 +3,17 @@ on:
   push:
     branches: ['diurnal-environment-preview-20261216', 'sky-experience-preview-20261216', 'fog-experience-preview-20261216']
   workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Run the checks as publishing does (phone width, short sky) instead of in full'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
-  verify:
+  models:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +24,25 @@ jobs:
           node --test tests/*.test.mjs
           node tools/build/check-public-sources.mjs
           node tools/build/sync-experience-markup.mjs
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # For information: this workflow runs every part whatever the answer.
+      - name: Show which parts publishing this branch would check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/build/select-checks.mjs --published
       - name: Stage public Reader only
         run: node tools/build/stage-site.mjs _site
       - name: Save candidate static preview (no Pages deployment)
@@ -27,17 +51,39 @@ jobs:
           name: diurnal-static-preview
           path: _site/
           include-hidden-files: true
-      - name: Browser regression and screenshot checks
+  # The same parts, on separate runners, as the publish workflow (scripts/smoke-parts.mjs).
+  verify:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [scenes, routes, walk, shell, otherworld, depths, maps, water, runtime]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: diurnal-static-preview
+          path: _site
+      - name: Browser regression and screenshot checks, part ${{ matrix.part }}
+        env:
+          PART: ${{ matrix.part }}
+          # Full unless asked: every width and the whole sky.
+          VIVIA_SMOKE_QUICK: ${{ inputs.quick && '1' || '0' }}
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
-          npx playwright install --with-deps chromium
-          node scripts/smoke-reader-routes.mjs _site
-          node scripts/smoke-ripple.mjs _site
-          node scripts/smoke-world.mjs _site
+          # The checks run headless, so only the headless shell is fetched. --with-deps stays: it brings the
+          # Japanese fonts, and without them the canvases hold no writing (the 痕 check fails).
+          npx playwright install --with-deps --only-shell chromium
+          node scripts/smoke-parts.mjs "$PART" _site
       - name: Save desktop and mobile review evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: diurnal-review
+          name: diurnal-review-${{ matrix.part }}
           path: review-diurnal/
-          if-no-files-found: warn
+          if-no-files-found: ignore

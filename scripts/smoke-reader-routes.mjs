@@ -5,6 +5,10 @@ import {existsSync,readFileSync,mkdirSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import {EXPERIENCES} from '../apps/reader/src/app/experiences.js';
+import {partSelector,widths,QUICK} from './smoke-parts.mjs';
+
+// Each part below is independent: it opens its own pages and closes them. See smoke-parts.mjs.
+const only=partSelector();
 
 const root=resolve(process.argv[2]??'_site');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
@@ -45,13 +49,16 @@ const publicEntry={shidoku:'reader.js',rail:'rail.js',map:'map.js',strata:'strat
 function assertSelectedOnly(requests,id){const paths=new Set(requests);assert.ok(paths.has('/'+publicEntry[id]),'Selected module missing: '+id);const unwanted=Object.entries(publicEntry).filter(([name,file])=>name!==id&&paths.has('/'+file)).map(([name])=>name);assert.deepEqual(unwanted,[],'Unrelated entrypoints: '+id);}
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  if(only('routes')){// part:routes
   for(const e of EXPERIENCES){
     const {page,errors,requests}=await createPage();
     try{await page.goto(base+'/#'+e.id,{waitUntil:'domcontentloaded'});await ready(page,e);assert.deepEqual(errors,[],e.id);assertSelectedOnly(requests,e.id);}
     finally{await page.close()}
   }
   console.log('READER_DIRECT_ROUTES '+JSON.stringify({passed:EXPERIENCES.length,unrelatedEntrypoints:0}));
-  for(const width of [390,1440]){
+  }// part:routes
+  if(only('walk')){// part:walk
+  for(const width of widths([390,1440])){
     const {page,errors,requests}=await createPage(width);
     try{
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
@@ -85,8 +92,10 @@ try{
       console.log('READER_NAVIGATION '+JSON.stringify({width,passed:EXPERIENCES.length,alias:true,resume:true,unknown:true}));
     }finally{await page.close()}
   }
+  }// part:walk
+  if(only('shell')){// part:shell
   // Diurnal switch contract, including retained Reader instance and history.
-  for(const width of [390,1440]){
+  for(const width of widths([390,1440])){
     const {page,errors}=await createPage(width);
     try{
       const env=()=>page.locator('html').getAttribute('data-environment');
@@ -155,7 +164,7 @@ try{
     }finally{await page.close()}
   }
   // Packs: the switch, the shelf, adding a pack, and visiting one that was not added.
-  for(const width of [390,1440]){
+  for(const width of widths([390,1440])){
     const {page,errors}=await createPage(width);
     try{
       const tabs=()=>page.locator('.tabs a:not([hidden])').evaluateAll(xs=>xs.map(x=>x.id.slice(5)));
@@ -261,7 +270,7 @@ try{
     }finally{await page.close()}
   }
   // 図鑑 shows every shelf page as a card; the grid and the order are adjustable and kept in this browser.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
@@ -304,7 +313,7 @@ try{
     }finally{await page.close()}
   }
   // 庭 sets one stone for each map topic; it is the same view by day and by night.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#garden');await ready(page,entry('garden'));
@@ -357,7 +366,7 @@ try{
     }finally{await page.close()}
   }
   // 町 lights the pages opened in the last three days; a light names its page and leads to the source.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#town');await ready(page,entry('town'));
@@ -407,7 +416,7 @@ try{
     }finally{await page.close()}
   }
   // ホーム: a train is one sitting. Without motion it stands with its doors open; boarding lists its pages in the order written.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.addInitScript(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'})));
@@ -476,9 +485,11 @@ try{
       console.log('READER_PLATFORM_FALLBACK '+JSON.stringify({picture:'none',readable:true}));
     }finally{await page.close()}
   }
+  }// part:shell
+  if(only('otherworld')){// part:otherworld
   // 沖合: the islands of the map lie off at the distance the time since each one's last page gives.
   // The reader comes to an island, chooses a room and goes out to its page, and looks back to an earlier day.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#offing');await ready(page,entry('offing'));
@@ -552,7 +563,7 @@ try{
     }finally{await page.close()}
   }
   // 角: the reader walks a tangled alley by hand; at the lit wall a sentence said to someone may wait, and it is the way to its page.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#corner');await ready(page,entry('corner'));
@@ -598,7 +609,7 @@ try{
     }finally{await page.close()}
   }
   // 塔 stands one tower for each word the library named; a room is lit for each later page that used the word.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#towers');await ready(page,entry('towers'));
@@ -642,7 +653,7 @@ try{
     }finally{await page.close()}
   }
   // 重 is a town where weight comes from being pointed at: a pointed-at page stands, a page that only points floats on a rope, the rest leave downwind.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#weight');await ready(page,entry('weight'));
@@ -719,7 +730,7 @@ try{
     }finally{await page.close()}
   }
   // 増 stands one tower for each word the library keeps using without naming it. A floor is a page; a window leads to another word of that page.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#sprawl');await ready(page,entry('sprawl'));
@@ -769,8 +780,10 @@ try{
       console.log('READER_SPRAWL '+JSON.stringify({width,words:count,near,entered,legend:true,paintMs:ms}));
     }finally{await page.close()}
   }
+  }// part:otherworld
+  if(only('depths')){// part:depths
   // 断面 cuts the ground open: a shaft is a word, a box is a page. Far, a shaft leads near; near, a box names its page.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#section');await ready(page,entry('section'));
@@ -814,7 +827,7 @@ try{
     }finally{await page.close()}
   }
   // 壁 is every page as a slab; the lamp's circle is one minute of reading and moves to the slab that is chosen.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#wall');await ready(page,entry('wall'));
@@ -852,7 +865,7 @@ try{
     }finally{await page.close()}
   }
   // 船 flies one ship for each page mended on a later day; a plank is a line and a pale plank is a later line.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#airships');await ready(page,entry('airships'));
@@ -890,7 +903,7 @@ try{
     }finally{await page.close()}
   }
   // 梢 puts the words nobody has written yet at the tips of bare branches; looking up, a word's sky is as crowded as the pages that point at it.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#branches');await ready(page,entry('branches'));
@@ -937,8 +950,10 @@ try{
       console.log('READER_BRANCHES '+JSON.stringify({width,words:total,pages,few,ink:{grove:groveInk,crowded,open}}));
     }finally{await page.close()}
   }
+  }// part:depths
+  if(only('maps')){// part:maps
   // 街 shows one cluster of linked pages at a time as a city of cut paper; the shape of the links is the shape of the city.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#cities');await ready(page,entry('cities'));
@@ -985,7 +1000,7 @@ try{
     }finally{await page.close()}
   }
   // 継目 receives passages opened both before its first mount and while it is suspended.
-  for(const width of [390,1440]){
+  for(const width of widths([390,1440])){
     const {page,errors,requests}=await createPage(width);
     try{
       await page.goto(base+'/#shidoku');await ready(page,entry('shidoku'));
@@ -1023,7 +1038,7 @@ try{
     }finally{await page.close()}
   }
   // 銀河 shows every page and link on the day chosen; a star is reached by search, the past by the slider.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#galaxy');await ready(page,entry('galaxy'));
@@ -1155,7 +1170,7 @@ try{
     }finally{await page.close()}
   }
   // 堆層 lays every shelf page down by creation time at three display scales.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
@@ -1257,7 +1272,7 @@ try{
   }
 
   // Sky is a temporary recognition state, never a saved constellation.
-  for(const width of [390,1440]){
+  for(const width of widths([390,1440])){
     const {page,errors,requests}=await createPage(width);
     try{
       await page.goto(base+'/#sky');await ready(page,entry('sky'));
@@ -1357,7 +1372,7 @@ try{
     }finally{await page.close()}
   }
   // Situated Fog: a bounded drifting field; one semantic toggle, no geometry shift or saved state.
-  for(const width of [320,390,768,1440]){
+  for(const width of widths([320,390,768,1440])){
     const {page,errors}=await createPage(width);
     try{
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
@@ -1434,8 +1449,10 @@ try{
       console.log('READER_FOG_FALLBACK '+JSON.stringify({static:true,readable:true,continuousFrames:false}));
     }finally{await page.close()}
   }
+  }// part:maps
+  if(only('water')){// part:water
   // 水底: a title is a way in; the sentences can be read without motion, and the water answers a touch.
-  for(const width of [1440,390]){
+  for(const width of widths([1440,390])){
     const {page,errors}=await createPage(width);
     try{
       await page.addInitScript(()=>localStorage.setItem('vivia-reader:environment',JSON.stringify({environment:'night'})));
@@ -1710,6 +1727,8 @@ try{
       console.log('READER_RELATION_LIFECYCLE '+JSON.stringify({previewClosed:true,previewReopened:true,comparisonRetained:true,fullscreenClosed:true,skyFullscreen:true,readingFullscreen:true,strataFullscreen:true}));
     }finally{await page.close()}
   }
+  }// part:water
+  if(only('runtime')){// part:runtime
   // 星空 motion: the environment's time is visible, active time only, and stopping it loses nothing.
   {
     const {page,errors}=await createPage(1440);
@@ -1727,6 +1746,9 @@ try{
       const meteors=()=>page.locator('#sky .sky-field').evaluate(f=>Number(f.dataset.meteors??0));
       await page.clock.runFor(50000);
       assert.equal(await meteors(),0,'The first minute is quiet');
+      // The quick run stops at the quiet first minute: the three minutes of adaptation and the meteor
+      // are four more minutes of frames, and are left to the full run.
+      if(!QUICK){
       await page.clock.runFor(125000);
       const adapted=await read();
       assert.equal(adapted.seen,adapted.sky);assert.equal(adapted.stars,first.stars);
@@ -1737,6 +1759,7 @@ try{
       await page.clock.runFor(5000);
       assert.equal(await page.locator('#sky .sky-meteor line').evaluate(e=>e.style.visibility),'hidden');
       assert.equal(await page.locator('#sky .sky-meteor').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+      }
       // A line grows from the earlier star; the catalog state and its text are complete at once.
       const stars=page.locator('#sky .sky-star');
       await stars.nth(2).click();await stars.nth(2).click();await stars.nth(9).click();await stars.nth(9).click();
@@ -1856,4 +1879,5 @@ try{
     assert.equal(additional,1);assert.equal(measured.stats.started,1);assert.equal(measured.stats.joined,7);assert.equal(measured.stats.hits,8);
     console.log('READER_SHARED_REQUESTS '+JSON.stringify({calls:16,networkRequests:additional,joined:measured.stats.joined,hits:measured.stats.hits,sharedMs:measured.sharedMs}));
   }finally{await page.close()}
+  }// part:runtime
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

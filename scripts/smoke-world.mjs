@@ -1,5 +1,6 @@
 // Run against the exact staged static site before publishing. No external site needed.
 import {chromium} from 'playwright';
+import {widths} from './smoke-parts.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -19,7 +20,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- for(const width of [390,768,1440]){
+ for(const width of widths([390,768,1440])){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
