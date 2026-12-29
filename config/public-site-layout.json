@@ -147,6 +147,7 @@
     "apps/reader/src/experiences/foam/render.js": "foam-render.js",
     "apps/reader/src/experiences/foam/scene.js": "foam-scene.js",
     "apps/reader/src/experiences/zenji/index.js": "zenji.js",
+    "apps/reader/src/experiences/zenji/scene.js": "zenji-scene.js",
     "apps/reader/src/experiences/zenji/model.js": "zenji-model.js",
     "apps/reader/src/experiences/zenji/render.js": "zenji-render.js",
     "apps/reader/src/experiences/zenji/sound.js": "zenji-sound.js",
@@ -1502,6 +1503,20 @@
         "publishedSpecifier": "./zenji-model.js?v=zenji3"
       },
       {
+        "sourceSpecifier": "./style.js?v=zenji3",
+        "publishedSpecifier": "./zenji-style.js?v=zenji3"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      }
+    ],
+    "apps/reader/src/experiences/zenji/scene.js": [
+      {
+        "sourceSpecifier": "./model.js?v=zenji3",
+        "publishedSpecifier": "./zenji-model.js?v=zenji3"
+      },
+      {
         "sourceSpecifier": "./render.js?v=zenji3",
         "publishedSpecifier": "./zenji-render.js?v=zenji3"
       },
@@ -1510,20 +1525,12 @@
         "publishedSpecifier": "./zenji-sound.js?v=zenji3"
       },
       {
-        "sourceSpecifier": "./style.js?v=zenji3",
-        "publishedSpecifier": "./zenji-style.js?v=zenji3"
-      },
-      {
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
-      },
-      {
-        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
-        "publishedSpecifier": "./fullscreen-view.js?v=full1"
       }
     ],
     "apps/reader/src/experiences/zenji/render.js": [

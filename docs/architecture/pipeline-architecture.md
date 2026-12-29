@@ -393,3 +393,13 @@ out) comes to React as a value: a title or a link, a line, and what can be done 
 made anew each time it is shown. The head line is told only when it changes, because the scene
 reckons it at every frame of a walk. This screen keeps its own style module and does not use the
 shared parts.
+
+## Ninth screen with React outside: zenji
+
+`experiences/zenji/scene.js` lays the surface, plays it and sounds it. It also writes the figures
+(the head line, the plate, the ends of the band) and the marks of the controls (pressed, label,
+disabled, the value of the band) straight into the elements React made, because they change at
+every frame of a play; React draws those elements once and never gives them children or changing
+attributes of its own. `experiences/zenji/index.js` draws the frame around the surface and the
+sheet of a page, which comes as a value and is made anew each time it is shown. This screen keeps
+its own style module and does not use the shared parts.
