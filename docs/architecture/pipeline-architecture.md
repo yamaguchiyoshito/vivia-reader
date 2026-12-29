@@ -290,3 +290,13 @@ The shell (wordmark, packs and their shelf, day and night, the tabs, and the emp
 Checked locally on the candidate: the unit suite; every part of the publish checks in the quick run (`smoke-world.mjs` fails on this machine at the same two「小径へ」buttons as on main); the header compared with the current build in 36 states (six screens, two widths; at rest, shelf open, after switching to night): identical pixels. Not checked here: the full-width run, Safari, a device, a screen reader.
 
 Rollback: revert the commit.
+
+## Shared outer parts, first screen (2026-12-29, implementation candidate)
+
+`apps/reader/src/ui/parts.js` holds what a screen repeats around its scene: the head line (`ViewHead`), an icon button, the small sheet for one chosen thing (`Sheet`) and the legend (`Legend`), with their styles (`PARTS_CSS`, night tone). 灯火 is the first screen to use them.
+
+- **A screen moves by itself.** The registry and `lifecycle.js` are unchanged: `mountTown(panel, data, scope)` still mounts into its frame. Inside its shadow root the screen starts its own small React root, drawn before `mountTown` returns, and unmounted when the screen is disposed. Other screens are untouched.
+- **Scene and surroundings are apart.** `town/scene.js` is the painting and the water's motion, as it was, with no React in it; it is given the elements and returns `choose(id)`. `town/index.js` is the head line, the lights' buttons, the sheet and the legend, and the state that joins them (which light is chosen, whether the legend is open).
+- **Same page.** The elements keep their class names (`town-head`, `town-card`, `town-info`, `town-legend`) beside the shared ones, so the publish checks are unchanged. Nothing was made uniform: the sheet's padding and corner radius are 灯火's own values, which seven screens share; the other screens' variants are for a later, separate decision.
+
+Checked locally: the unit suite; the publish checks (the part that covers 灯火 at every width, the rest in the quick run; `smoke-world.mjs` fails here as on main); 灯火 compared with the current build in 14 states (at rest, a light chosen, another light, legend, keyboard choice, sheet closed, fullscreen; 1440 and 390, clock fixed): identical pixels, focus and pressed state. Not checked here: Safari, a device, a screen reader.

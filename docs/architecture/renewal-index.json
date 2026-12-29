@@ -77,7 +77,8 @@
         "package.json",
         "package-lock.json",
         "apps/reader/src/app/shell.js",
-        "apps/reader/src/app/index.js"
+        "apps/reader/src/app/index.js",
+        "apps/reader/src/ui/"
       ]
     },
     {

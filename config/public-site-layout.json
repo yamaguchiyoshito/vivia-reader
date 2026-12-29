@@ -49,6 +49,8 @@
     "apps/reader/src/experiences/wall/model.js": "wall-model.js",
     "apps/reader/src/experiences/branches/model.js": "branches-model.js",
     "apps/reader/src/experiences/town/model.js": "town-model.js",
+    "apps/reader/src/experiences/town/scene.js": "town-scene.js",
+    "apps/reader/src/ui/parts.js": "ui-parts.js",
     "apps/reader/src/experiences/garden/model.js": "garden-model.js",
     "apps/reader/src/experiences/zukan/model.js": "zukan-model.js",
     "apps/reader/src/experiences/galaxy/index.js": "galaxy.js",
@@ -431,6 +433,12 @@
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
+      {
+        "sourceSpecifier": "./model.js?v=town2",
+        "publishedSpecifier": "./town-model.js?v=town2"
+      }
+    ],
+    "apps/reader/src/experiences/town/scene.js": [
       {
         "sourceSpecifier": "./model.js?v=town2",
         "publishedSpecifier": "./town-model.js?v=town2"
