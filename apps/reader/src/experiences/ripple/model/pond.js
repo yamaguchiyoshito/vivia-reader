@@ -65,6 +65,12 @@ export const POND_SPEC = {
 // The lake at dawn (night appearance). Values are tuning, not rules; the order of what appears is the rule.
 export const DAWN_SPEC=Object.freeze({
  touches:10,easePerSecond:.22,revealSeconds:26,cell:5,horizon:.245,wordTop:.31,reducedMotionFloor:.45,
+ // The water plane seen from the height the far shore is drawn from. POND_SPEC.projection looks down from
+ // high above: its plane vanishes 1.09 stage heights above the top edge, so a ring kept the same roundness
+ // right up to the foot of the mountains. Here the plane vanishes a tenth of the stage height above the top
+ // edge, just over the ridge: a ring flattens and shrinks as it nears the far shore (see vanishingLine()).
+ // Lower still (inside the ridge) is truer, but the far swell then gets finer than one cell of the grid.
+ projection:Object.freeze({baseDepth:1.25,depthSlope:.93,horizontalScale:1.65,verticalOrigin:.394,verticalSpan:.92,verticalScale:.4994}),
  ink:Object.freeze([4,6,6]),moon:Object.freeze([234,244,252]),dull:Object.freeze([112,124,120]),paper:Object.freeze([241,238,229]),
  green:Object.freeze({skyTop:[38,61,48],skyLow:[112,134,114],mtn:[25,40,34],water:[32,51,41],far:[72,96,80]}),
  indigo:Object.freeze({skyTop:[38,58,74],skyLow:[100,120,134],mtn:[26,42,50],water:[30,52,62],far:[66,92,104]}),
@@ -77,12 +83,14 @@ export const REACH_SPEC=Object.freeze({
 });
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function smooth(v){const t=clamp(v,0,1);return t*t*(3-2*t)}
-export function project(W,H,x,z){
- const p=POND_SPEC.projection,D=p.baseDepth-p.depthSlope*z;
+export function project(W,H,x,z,p=POND_SPEC.projection){
+ const D=p.baseDepth-p.depthSlope*z;
  return {x:W/2+H*p.horizontalScale*x/D,y:H*(p.verticalOrigin+p.verticalSpan*p.verticalScale*z/D)};
 }
-export function unproject(W,H,x,y){
- const p=POND_SPEC.projection,q=(y/H-p.verticalOrigin)/p.verticalSpan;
+// Where the water plane runs out, as a fraction of the stage height: the eye level the plane is seen from.
+export const vanishingLine=(p=POND_SPEC.projection)=>p.verticalOrigin-p.verticalSpan*p.verticalScale/p.depthSlope;
+export function unproject(W,H,x,y,p=POND_SPEC.projection){
+ const q=(y/H-p.verticalOrigin)/p.verticalSpan;
  const z=p.baseDepth*q/(p.verticalScale+p.depthSlope*q);
  return {x:(x-W/2)*(p.baseDepth-p.depthSlope*z)/(H*p.horizontalScale),z};
 }
