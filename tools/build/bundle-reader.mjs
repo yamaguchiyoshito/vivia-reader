@@ -17,10 +17,15 @@ const CORE=/^packages\/knowledge\/(core\/(parser|model|graph)\/[a-z-]+\.js|excer
 // there is no site root to find and none is needed: that page carries its own data.
 export const DATA_ROOT={source:'apps/reader/src/data/resources.js',before:'baseURL=import.meta.url',
   after:"baseURL=URL.canParse('../../',import.meta.url)?new URL(/* @vite-ignore */'../../',import.meta.url):import.meta.url"};
+// The shell's one runtime dependency, pinned by package-lock.json. Each of its files is published
+// as a module of its own, like the Reader's, under a name that says where it came from.
+const VENDOR=/^node_modules\/(react|react-dom|scheduler)\/((?:cjs\/)?[a-z.-]+\.js)$/;
 const posix=path=>path.split(sep).join('/');
 
 export function publicName(source,layout){
   if(Object.hasOwn(layout.files,source))return layout.files[source];
+  const vendor=VENDOR.exec(source);
+  if(vendor)return 'vendor-'+vendor[1]+'-'+vendor[2].replace('cjs/','').replace('.production','');
   if(CORE.test(source))return 'core-'+source.replace(/^packages\/knowledge\/(core\/)?/,'').replaceAll('/','-');
   return null;
 }
@@ -63,8 +68,9 @@ export async function bundleReader(root,out,layout){
   const fileName=chunk=>{
     const id=chunk.facadeModuleId??'';
     if(id.startsWith('\0')){
-      if(!id.includes('preload-helper'))throw Error('Unexpected generated module: '+JSON.stringify(id));
-      return MODULE_DIR+'/[hash]/import-helper.js';
+      if(id.includes('preload-helper'))return MODULE_DIR+'/[hash]/import-helper.js';
+      if(/runtime/.test(id))return MODULE_DIR+'/[hash]/module-helper.js';
+      throw Error('Unexpected generated module: '+JSON.stringify(id));
     }
     const name=publicName(sourceOf(id)??'',layout);
     if(!name)throw Error('No public name for module: '+id);

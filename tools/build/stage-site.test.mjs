@@ -59,7 +59,9 @@ test('candidate public output: everything but JavaScript matches the legacy layo
     const built=actual.filter(f=>moduleFile.test(f.path)).map(f=>moduleFile.exec(f.path)[1]).sort();
     const extra=built.filter(name=>!names.includes(name));
     assert.deepEqual(built.filter(name=>names.includes(name)),names);
-    assert.deepEqual(extra,['core-excerpt.js','core-graph-relations.js','core-model-seeds.js','core-parser-fragments.js','import-helper.js']);
+    assert.deepEqual(extra,['core-excerpt.js','core-graph-relations.js','core-model-seeds.js','core-parser-fragments.js','import-helper.js','module-helper.js',
+      'vendor-react-dom-client.js','vendor-react-dom-index.js','vendor-react-dom-react-dom-client.js','vendor-react-dom-react-dom.js',
+      'vendor-react-index.js','vendor-react-react.js','vendor-scheduler-index.js','vendor-scheduler-scheduler.js']);
     assert.deepEqual(actual.filter(f=>f.path.endsWith('.js')&&!moduleFile.test(f.path)).map(f=>f.path).sort(),names);
     // 4. Each public name at the root passes on the module built for it, and nothing else.
     for(const name of names){
