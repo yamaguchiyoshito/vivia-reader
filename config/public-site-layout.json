@@ -172,7 +172,7 @@
     {
       "source": "assets",
       "target": "assets",
-      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|seams/(?:harbor|walls)\\.webp|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp)$"
+      "pattern": "^(?:(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.svg|seams/(?:harbor|walls)\\.webp|corner/(?:walk\\.json|[wn]/f[0-9]{3}\\.webp)|packs/[a-z]+\\.webp|fonts/[a-z0-9]+(?:-[a-z0-9]+)*(?:-[lab]\\.woff2|\\.json|\\.OFL\\.txt))$"
     },
     {
       "source": "data",
@@ -1160,8 +1160,8 @@
         "publishedSpecifier": "./rain.js?v=vds030-r04e2a-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1",
-        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1"
+        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1-face1",
+        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1-face1"
       },
       {
         "sourceSpecifier": "../experiences/garden/index.js?v=garden5-name1",
