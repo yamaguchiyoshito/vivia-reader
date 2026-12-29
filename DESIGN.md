@@ -355,6 +355,7 @@ Both views expand through the shared `fullscreen.js` used by 波紋 and 波際: 
 
 - The mounted scene is moved or enlarged, never rebuilt. 星空 keeps its stars, lines and the opened passages; 試読 keeps the article, its opened body and its scroll position.
 - 星空: the button is the last of the dock's actions. Expanded, the field takes the height the dock leaves; the dock keeps at most 45% of the height and scrolls inside itself. The scene remains the panel's first child after returning.
+- 試読, side chevrons (2026-12-29, owner's request): a `<` at the left edge and a `>` at the right edge of the paper, vertically centred, turn to the previous and next article exactly as dragging, the arrow keys and the footer buttons do. 44px targets (28×64px at 620px and below, inside the text margin); they are disabled while the neighbour is not ready. The footer buttons stay.
 - 試読: the button sits at the right end of the footer (in the footer row at 620px and below). The 操作方法 dialog travels with the paper and owns Escape while open, so one Escape closes the guide and the next leaves full screen.
 - No new colour, type or motion. A failed switch is reported in the view's existing status line.
 

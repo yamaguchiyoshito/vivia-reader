@@ -182,14 +182,14 @@ function render(previous,fromDirection) {
  async function prepare(dir,known) {
    const workSignal=activeSignal();
    if(workSignal.aborted||neighbors.has(dir))return;
-   const button=el(dir===1?'next':'prev');button.disabled=true;
-   if(dir===1)el('edge').disabled=true;
+   const buttons=dir===1?[el('next'),el('side-next'),el('edge')]:[el('prev'),el('side-prev')];
+   for(const b of buttons)b.disabled=true;
    try{
      const article=known||await findNeighbor(center,dir,workSignal);
      if(token!==generation||workSignal.aborted||signal.aborted||!article)return;
      neighbors.set(dir,article);
      track.children[dir+1].replaceWith(makeSheet(article,false));
-     button.disabled=false;if(dir===1)el('edge').disabled=false;
+     for(const b of buttons)b.disabled=false;
      if(failed.delete(dir))warning();
    }catch(err){if(token===generation&&!signal.aborted&&!workSignal.aborted){failed.add(dir);warning();}}
  }
@@ -230,8 +230,8 @@ function finish(direction){
 function navigate(step){if(!gesture&&!wheelActive&&!guide.open)finish(step);}
 function sizeAnchor(){viewport.style.setProperty('--paper-height',viewport.clientHeight+'px');viewport.style.setProperty('--anchor',Math.round(viewport.clientHeight*.34)+'px');}
 sizeAnchor();render();
-el('next').onclick=el('edge').onclick=()=>navigate(1);
-el('prev').onclick=()=>navigate(-1);
+el('next').onclick=el('side-next').onclick=el('edge').onclick=()=>navigate(1);
+el('prev').onclick=el('side-prev').onclick=()=>navigate(-1);
 el('shuffle').onclick=async()=>{
  if(shuffling||settling||gesture||wheelActive||guide.open||signal.aborted)return;
  const button=el('shuffle'),workSignal=activeSignal();
@@ -340,7 +340,7 @@ desk.addEventListener('wheel',e=>{
 },{passive:false});
 
 }
-const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" aria-label=\"次の記事へ\" title=\"次の記事へ\"></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"full\" type=\"button\"></button></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
+const markup="<dialog id=\"expanded\" aria-label=\"試読の全画面表示\"></dialog><section class=\"reader\"><div class=\"desk\"><div class=\"viewport\" id=\"viewport\"><div class=\"track\" id=\"track\"></div></div><button class=\"edge\" id=\"edge\" tabindex=\"-1\" aria-hidden=\"true\" title=\"次の記事へ\"></button><button class=\"side side-prev\" id=\"side-prev\" type=\"button\" aria-label=\"前の記事へ\" title=\"前の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button><button class=\"side side-next\" id=\"side-next\" type=\"button\" aria-label=\"次の記事へ\" title=\"次の記事へ\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5l6.5 6.5-6.5 6.5\"/></svg></button></div>\n<div class=\"issue\" id=\"issue\" role=\"status\"></div><footer class=\"foot\"><button class=\"help\" id=\"help\" aria-haspopup=\"dialog\">操作方法</button><nav class=\"nav\" aria-label=\"記事を送る\"><button id=\"prev\">← 前へ</button><button id=\"shuffle\" type=\"button\" aria-label=\"別の記事をランダムに表示\" title=\"別の記事をランダムに表示\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h3c4 0 8 12 12 12h3m-4-4 4 4-4 4M3 18h3c4 0 8-12 12-12h3m-4-4 4 4-4 4\"/></svg></button><button id=\"next\">次へ →</button></nav><button id=\"full\" type=\"button\"></button></footer>\n</section>\n<div class=\"sr\" aria-live=\"polite\" id=\"notice\"></div>\n<dialog id=\"guide\"><h2>試読の操作</h2><p>一節を押すと、題名と前後の文章が現れます。もう一度押すと、一節だけに戻ります。</p><p>紙を左に送ると次の記事へ、右に送ると前の記事へ。途中で手を戻して離すと、元の紙面に戻ります。</p><p>トラックパッドの横スクロール、左右の矢印キー、紙面の左右の「<」「>」、画面下の「前へ」「次へ」でも送れます。中央の矢印アイコンで別の記事をランダムに表示します。</p><form method=\"dialog\"><button>閉じる</button></form></dialog>\n";
 const style=`
 *{box-sizing:border-box}
 :host{--paper:#F5F5ED;--ink:#263D30;--green:#354C3D;--muted:#46614C;--line:#849889;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;color-scheme:light}
@@ -469,6 +469,19 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
 @media(max-width:620px){#full{position:static;flex:none}}
 #full svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);overflow:hidden;overscroll-behavior:contain}
+/* Side chevrons: the same turn as dragging the paper, offered at both edges. */
+.side{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center;touch-action:pan-y pinch-zoom}
+.side-prev{left:clamp(8px,2.2vw,32px)}
+.side-next{right:clamp(8px,2.2vw,32px)}
+.side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.side-prev svg{transform:scaleX(-1)}
+.side:not(:disabled):hover{background:var(--vv-sage);color:var(--ink)}
+.side:disabled{opacity:.25}
+@media(max-width:620px){
+  .side{width:28px;height:64px;margin-top:-32px;border-radius:8px}
+  .side-prev{left:0}.side-next{right:0}
+  .side svg{width:20px;height:20px}
+}
 #expanded::backdrop{background:var(--paper)}
 .reader.big{box-sizing:border-box;width:100%;height:100%;max-height:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :focus-visible{outline-color:var(--vv-focus)}

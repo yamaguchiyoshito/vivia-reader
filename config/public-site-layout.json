@@ -1046,8 +1046,8 @@
         "publishedSpecifier": "./rain.js?v=vds030-r04e2a-diurnal2"
       },
       {
-        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1",
-        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1"
+        "sourceSpecifier": "../experiences/reading/index.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1",
+        "publishedSpecifier": "./reader.js?v=vds020-r04d2b1-diurnal2-nocue1-full1-side1"
       },
       {
         "sourceSpecifier": "../experiences/garden/index.js?v=garden5-name1",
