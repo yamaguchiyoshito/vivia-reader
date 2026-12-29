@@ -5,6 +5,7 @@
 // or the choice changes.
 // No line is drawn: a rope is a thin solid with a lit and a shaded side, a shadow is a soft patch.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {layoutCity,headline,sentence,restPose,streetPose,leePose,nearPose,footPose,orbitPose,dollyPose,rayPoint,travelTime,approachPose,openingPose,movePose,OPENING} from './model.js?v=weight2';
 import {buildCity,SUN} from './city.js?v=weight2';
@@ -86,13 +87,10 @@ const perspective=(fov,aspect,near,far)=>{const t=1/Math.tan(fov*Math.PI/360);re
 const orthographic=(l,r,b,t,n,f)=>[2/(r-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1];
 const multiply=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
 
-const css=`
+const css=PARTS_CSS+`
 :host{display:block;color:inherit}
 .weight{position:relative}
 /* View head: the tab names the view; the view shows one quiet row, a sentence and icons. */
-.weight-head{display:flex;align-items:center;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0}
-.weight-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.weight-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor)}
 .weight-head button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
 .weight-head button:last-child{margin-right:-8px}
 .weight-head button[aria-pressed=true]{background:color-mix(in srgb,currentColor 12%,transparent)}
@@ -123,9 +121,7 @@ const css=`
 .weight-card a{display:inline-block;min-height:24px;margin-top:4px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .weight-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .weight-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.weight-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(390px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.weight-legend dt{font-weight:600;white-space:nowrap}
-.weight-legend dd{margin:0;color:#B9C8AE}
+.weight-legend{width:min(390px,calc(100% - 24px))}
 @media(forced-colors:active){.weight-pages button:focus-visible,.weight-head button:focus-visible{outline-color:Highlight}}
 `;
 const MOVE=2600,LISTED=24;
@@ -265,9 +261,9 @@ export function mountWeight(panel,model,{signal,lifecycle}={}){
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const style=el('style','',css),wrap=el('section','weight'),head=el('header','weight-head'),total=el('p','',headline(model));
+  const style=el('style','',css),wrap=el('section','weight'),head=el('header','vv-head weight-head'),total=el('p','',headline(model));
   const info=el('button','weight-info'),places=el('div','weight-places'),tip=el('div','weight-tip');
-  const stage=el('div','weight-stage'),canvas=el('canvas'),list=el('ul','weight-pages'),card=el('div','weight-card'),legend=el('dl','weight-legend');
+  const stage=el('div','weight-stage'),canvas=el('canvas'),list=el('ul','weight-pages'),card=el('div','weight-card'),legend=el('dl','vv-legend weight-legend');
   stage.tabIndex=-1;canvas.setAttribute('aria-hidden','true');card.hidden=true;card.setAttribute('role','status');
   // Where to stand: three small pictures of the view itself, within reach of the thumb.
   const PLACES=[['rest','全体を見る'],['street','通りに立って見上げる'],['lee','風下から街を振り返る']];

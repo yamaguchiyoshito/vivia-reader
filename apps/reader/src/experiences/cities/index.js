@@ -4,6 +4,7 @@
 // One city is reached at a time and the next is not chosen. Leaving, the sheets are drawn out
 // one by one and the plain shows: the base paper, into which the pages of no city are pressed.
 import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {PARTS_CSS} from '../../ui/style.js';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {cityModel,citySays,journey,cityScene,plain,folds,passage,plainDepth,sheetLeaving,sheetArriving,ease,PASSAGE,FRAME,rng} from './model.js?v=cities1';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -108,24 +109,18 @@ const GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-
 const TURN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M8 5.5l8 3.5v13l-8-3.5"/></svg>';
 const CLOSE='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
 
-const css=`
+const css=PARTS_CSS+`
 :host{display:block}
 .cities{max-width:1440px;margin:0 auto;padding:var(--vv-head-inset,8px) var(--vv-padding,clamp(12px,2vw,26px)) 22px;color:var(--vv-ink)}
 .cities *{box-sizing:border-box}
 /* View head: the tab names the view; the view shows one quiet row, a sentence and an icon. */
-.cities-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
-.cities-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cities-head p{flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left}
-.cities-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--vv-head-ink,currentColor);cursor:pointer}
-.cities-icon svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.cities-info{margin-right:-10px}
 .cities-body{position:relative}
 .cities-stage{position:relative;width:100%;aspect-ratio:1440/900;border-radius:6px;overflow:hidden;background:#ECF0E6}
 .cities.narrow .cities-stage{aspect-ratio:390/520}
 .cities-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cities-pages{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .cities-pages button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-50%)}
-.cities-pages button:focus-visible,.cities-card a:focus-visible,.cities-card button:focus-visible,.cities-icon:focus-visible,.cities-line:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.cities-pages button:focus-visible,.cities-line:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 /* The words of a city: one sentence from one of its pages, in the reading face. */
 .cities-words{position:absolute;margin:0;color:#263D30;transition:opacity .5s}
 .cities-words[data-ink=cream]{color:#F1EEE5}
@@ -137,7 +132,9 @@ const css=`
 .cities-words[data-kind=line] .cities-line{font-size:clamp(13px,1.5vw,22px)}
 .cities.narrow .cities-words:not([data-middle]){position:static;margin:12px 2px 0;color:var(--vv-ink)}
 .cities.narrow .cities-words:not([data-middle]) .cities-line{font-size:17px}
+.cities-back,.cities-turn,.cities-prev,.cities-next{margin-right:0}
 .cities-icon[hidden]{display:none}
+.cities-legend{width:min(380px,calc(100% - 24px))}
 .cities-icon:disabled{opacity:.32;cursor:default}
 .cities-back svg,.cities-prev svg{transform:scaleX(-1)}
 /* Leaving is at the two edges of the stage, at the height of the hand: a mark on a little of the base paper,
@@ -146,17 +143,7 @@ const css=`
 .cities-prev{left:8px}.cities-next{right:8px}
 .cities-prev svg,.cities-next svg{width:24px;height:24px;stroke-width:1.5}
 .cities-stage[data-moving] .cities-prev,.cities-stage[data-moving] .cities-next{opacity:.4}
-.cities-card{position:absolute;z-index:2;width:max-content;max-width:min(320px,calc(100% - 24px));padding:12px 44px 12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5}
-.cities-card[hidden],.cities-legend[hidden]{display:none}
-.cities-card b{display:block;font:500 16px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
-.cities-card span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#B9C8AE;font-variant-numeric:tabular-nums}
-.cities-card a{display:inline-block;margin-top:6px;min-height:24px;font-size:12px;line-height:24px;color:#B9C8AE;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.cities-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#B9C8AE;cursor:pointer}
-.cities-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
-.cities-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;border-radius:8px;background:rgba(25,40,34,.94);color:#F1EEE5;font-size:12px;line-height:1.6}
-.cities-legend dt{font-weight:600;white-space:nowrap}
-.cities-legend dd{margin:0;color:#B9C8AE}
-@media(forced-colors:active){.cities-pages button:focus-visible,.cities-icon:focus-visible{outline-color:Highlight}}
+@media(forced-colors:active){.cities-pages button:focus-visible{outline-color:Highlight}}
 `;
 
 // data: {railway,shelf}. shelf may be null: the cities are still drawn, and say no sentence.
@@ -166,13 +153,13 @@ export function mountCities(panel,{railway,shelf},{signal,lifecycle,random=Math.
   const root=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  const icon=(cls,label,svg)=>{const b=el('button','cities-icon '+cls);b.type='button';b.innerHTML=svg;b.setAttribute('aria-label',label);return b};
-  const wrap=el('section','cities'),head=el('header','cities-head'),says=el('p'),info=icon('cities-info','凡例',INFO);
+  const icon=(cls,label,svg)=>{const b=el('button','vv-icon cities-icon '+cls);b.type='button';b.innerHTML=svg;b.setAttribute('aria-label',label);return b};
+  const wrap=el('section','cities'),head=el('header','vv-head cities-head'),says=el('p'),info=icon('cities-info','凡例',INFO);
   const body=el('div','cities-body'),stage=el('div','cities-stage'),canvas=el('canvas'),list=el('ul','cities-pages');
   const words=el('div','cities-words'),hub=el('p','cities-hub'),line=el('a','cities-line');
   const back=icon('cities-back','一折り戻る',TURN),turn=icon('cities-turn','一折り進む',TURN);
   const prev=icon('cities-prev','前の場所へ戻る',GO),next=icon('cities-next','次の街へ発つ',GO);
-  const card=el('div','cities-card'),legend=el('dl','cities-legend');
+  const card=el('div','vv-sheet cities-card'),legend=el('dl','vv-legend cities-legend');
   canvas.setAttribute('aria-hidden','true');says.setAttribute('aria-live','polite');card.hidden=true;card.setAttribute('role','status');
   info.setAttribute('aria-expanded','false');legend.hidden=true;legend.setAttribute('aria-label','凡例');
   line.target='_blank';line.rel='noopener';hub.setAttribute('aria-hidden','true');

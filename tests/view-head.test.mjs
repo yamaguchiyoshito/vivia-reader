@@ -8,7 +8,13 @@ const ROW='display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex
 const HIDDEN='position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
 const SUMMARY='flex:1 1 0;min-width:0;margin:0;font:var(--vv-head-text,12px/1.5 system-ui);font-variant-numeric:tabular-nums;color:var(--vv-head-ink,currentColor);text-align:left';
 const views={rail:'路線',map:'地図',strata:'堆層',zukan:'図鑑',garden:'石庭',branches:'冬梢',section:'断面',cities:'群街',seams:'継目',wall:'巨壁',shelf:'書架',trail:'道筋',islands:'浮島',discovery:'発見'};
-const source=name=>readFileSync(new URL(`../apps/reader/src/experiences/${name}/index.js`,import.meta.url),'utf8');
+const shared=readFileSync(new URL('../apps/reader/src/ui/style.js',import.meta.url),'utf8');
+// A view either states the row itself or takes it from the shared outer parts (ui/style.js) by
+// class name. In the second case it must both import the styles and put vv-head on its head.
+const source=name=>{
+  const text=readFileSync(new URL(`../apps/reader/src/experiences/${name}/index.js`,import.meta.url),'utf8');
+  return /import \{PARTS_CSS\} from '\.\.\/\.\.\/ui\/style\.js';/.test(text)&&/'vv-head /.test(text)&&text.includes('PARTS_CSS+`')?text+shared:text;
+};
 
 test('day views share one head row and do not paint their name',()=>{
   for(const [name,title] of Object.entries(views)){
