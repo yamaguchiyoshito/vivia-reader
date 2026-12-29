@@ -104,3 +104,35 @@ function triArea(p,a,b,c){
   const ux=p[b*3]-p[a*3],uy=p[b*3+1]-p[a*3+1],uz=p[b*3+2]-p[a*3+2],vx=p[c*3]-p[a*3],vy=p[c*3+1]-p[a*3+1],vz=p[c*3+2]-p[a*3+2];
   return Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;
 }
+
+// How a ship rides the air. Nothing here says where the ship is at a time: the ship has mass, it hangs
+// below what lifts it, and so it comes back upright like a pendulum; the wind on its sails and sides
+// heels it and trims it, and rising and sinking air lifts it, bow first. The wind is the same wind
+// that fills its sails (windAt), and only the air is varied. A long ship answers slowly; sails damp
+// the roll, as they do on a yacht.
+//   heel   about the long axis, to leeward (rad)
+//   trim   about the beam (rad)
+//   heave  up and down (m)
+//   yaw    the head falling off or coming up (rad)
+const RIDE={step:1/30,most:6,v0:5};
+const lift=(s,t,phase)=>.55*Math.sin(.19*t-.12*s+phase*1.3)+.3*Math.sin(.31*t-.2*s+phase*2.9)+.15*Math.sin(.53*t-.33*s+phase*.6);
+export function createRide({L=10,sails=0,bag=false,phase=0}={}){
+  const roll=3+.22*L,periods={heel:roll,trim:roll*1.6,heave:roll*2.4+4};
+  const damp={heel:sails?.24:bag?.16:.1,trim:.3,heave:.42};
+  const lean=sails?.045:bag?.026:.014,nose=sails?.012:.006,rise=.45+.035*L,swing=sails?.03:.012;
+  const s={heel:0,trim:0,heave:0,yaw:0},v={heel:0,trim:0,heave:0},w=[0,0,0];let time=0,owed=0;
+  const push=(k,want,dt)=>{const om=Math.PI*2/periods[k];v[k]+=(om*om*(want-s[k])-2*damp[k]*om*v[k])*dt;s[k]+=v[k]*dt};
+  function step(dt){
+    time+=dt;windAt(0,L*.3,0,time,phase,w);
+    const beam=w[2]*Math.abs(w[2])/(RIDE.v0*RIDE.v0),along=w[0]*Math.abs(w[0])/(RIDE.v0*RIDE.v0);
+    const fore=lift(L/2,time,phase),aft=lift(-L/2,time,phase);
+    push('heel',lean*beam,dt);push('trim',-nose*along+.02*(fore-aft),dt);push('heave',rise*(fore+aft)/2,dt);
+    // The head comes up into a gust and falls off in a lull; a hull turns slowly.
+    s.yaw+=(-swing*(beam-.5)-s.yaw)*dt/(4+.3*L);
+  }
+  return {
+    advance(seconds){owed+=Math.max(0,seconds);let n=0;while(owed>=RIDE.step&&n<RIDE.most){step(RIDE.step);owed-=RIDE.step;n++}if(owed>RIDE.step)owed=0;return n},
+    settle(seconds=40){for(let t=0;t<seconds;t+=RIDE.step)step(RIDE.step)},
+    get heel(){return s.heel},get trim(){return s.trim},get heave(){return s.heave},get yaw(){return s.yaw},get time(){return time},periods,
+  };
+}

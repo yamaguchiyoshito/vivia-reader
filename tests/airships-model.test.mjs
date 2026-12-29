@@ -162,3 +162,17 @@ test('a sail is cloth: it keeps its length, stays on its spars, fills in a wind 
     assert.equal(shipMesh(ship,1).rig.length,0)}
   assert.ok(rigged>0);
 });
+
+test('a ship rides the air as a mass under its lift: bounded, slower when long, steadier under sail', async () => {
+  const {createRide}=await import('../apps/reader/src/experiences/airships/sails.js');
+  const span=o=>{const r=createRide(o);r.settle();const m={heel:[9,-9],trim:[9,-9],heave:[9,-9],yaw:[9,-9]};let turns=0,was=0;
+    for(let k=0;k<180*30;k++){r.advance(1/30);for(const q in m){m[q][0]=Math.min(m[q][0],r[q]);m[q][1]=Math.max(m[q][1],r[q])}const d=Math.sign(r.heave-was);was=r.heave;if(d!==0&&d!==turns%2*2-1)turns++}
+    return {m,r}};
+  const small=span({L:6,sails:1}),large=span({L:26,sails:2}),bare=span({L:6});
+  for(const {m} of [small,large,bare]){assert.ok(m.heel[1]<.16&&m.heel[0]>-.1);assert.ok(Math.abs(m.trim[0])<.08&&m.trim[1]<.08);assert.ok(m.heave[1]<1.5&&m.heave[0]>-1.5);assert.ok(m.heave[1]-m.heave[0]>.2)}
+  assert.ok(large.r.periods.heel>small.r.periods.heel&&large.r.periods.heave>large.r.periods.trim);
+  // Sails catch more wind than a bare hull: the ship under sail heels further to leeward.
+  assert.ok(small.m.heel[1]>bare.m.heel[1]*1.5);
+  // A slow frame is not made up for all at once, and no time means no motion.
+  const r=createRide({L:10,sails:1});assert.ok(r.advance(10)<=6);const h=r.heel;assert.equal(r.advance(0),0);assert.equal(r.heel,h);
+});

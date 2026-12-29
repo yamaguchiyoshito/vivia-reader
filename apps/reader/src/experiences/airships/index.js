@@ -5,7 +5,7 @@
 import {sourceURL} from '../../data/articles.js?v=r04c1';
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
 import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
-import {createCloth} from './sails.js?v=airships2';
+import {createCloth,createRide} from './sails.js?v=airships2';
 import {paintSide,paintLetters,paintClouds} from './planks.js?v=airships2';
 import {createRenderer} from './render.js?v=airships2';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
@@ -121,7 +121,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
       atlas={picture:gfx.picture(sheet),rect:i=>[(i%COLS)/COLS,Math.floor(i/COLS)/rows,1/COLS,1/rows]};
       fleet=ships.map((ship,i)=>{
         const near=i===0,mesh=shipMesh(ship,near?1:0),rect=atlas.rect(i);
-        return {ship,index:i,far:gfx.mesh(mesh),form:mesh,L:mesh.shape.L,seed:(hash(ship.id)%97)/7,phase:(hash(ship.id)%628)/100,period:6+mesh.shape.L*.5,
+        return {ship,index:i,far:gfx.mesh(mesh),form:mesh,L:mesh.shape.L,seed:(hash(ship.id)%97)/7,phase:(hash(ship.id)%628)/100,ride:(r=>(r.settle(),r))(createRide({L:mesh.shape.L,sails:mesh.shape.sails,bag:!!mesh.shape.bag,phase:(hash(ship.id)%628)/100})),
           picture:near?sides(ship,2048,512):atlas.picture,...(near?BOTH:{a:rect,b:rect}),close:null};
       });
     }
@@ -146,15 +146,14 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
   const target=()=>chosen===null||!fleet.length?rest():{...besidePose(fleet[chosen].place,fleet[chosen].L,narrow,(fleet[chosen].close?.form??fleet[chosen].form).crown),fog:HAZE*1.9};
   // Where a ship is at a time: riding the air at its station, or still climbing from its berth.
   function standing(one,t){
-    const p=one.place,L=one.L,w=Math.PI*2/one.period;
-    const swing=(.3+.025*L)*(Math.sin(t*w+one.phase)+.35*Math.sin(t*w/.47+one.phase*3));
-    let at=[p[0],p[1]+swing,p[2]],heading=p[3];
+    // The ride is computed (sails.js): the ship has mass and hangs below its lift, and the wind and the rising air move it.
+    const p=one.place,r=one.ride;
+    let at=[p[0],p[1]+r.heave,p[2]],heading=p[3]+r.yaw;
     if(one.berth&&!reduce.matches){
       const k=ease((t-one.berth.wait)/RISE);
       if(k<1){at=lerp3(one.berth.at,at,k);at[1]+=Math.sin(k*Math.PI)*6;heading=one.berth.heading+(heading-one.berth.heading)*ease(k*1.4)}
     }
-    const still=chosen===one.index?0:1;
-    return {at,model:pose(at,heading,(.03*Math.sin(t*w/1.1+one.phase)+one.bank)*still,.035*Math.cos(t*w+one.phase)*still)};
+    return {at,model:pose(at,heading,r.heel+one.bank,r.trim)};
   }
   function paint(){
     const box=stage.getBoundingClientRect();if(!box.width||!box.height||!gfx||lost||!now)return;
@@ -162,6 +161,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     // Beside a chosen ship its neighbours stand off, so that the side can be read.
     const mine=chosen===null?null:fleet[chosen].place,off=one=>mine&&one.index!==chosen&&Math.hypot(one.place[0]-mine[0],one.place[1]-mine[1],one.place[2]-mine[2])<fleet[chosen].L*4;
+    const dt=clock-clothClock;clothClock=clock;if(dt>0)for(const one of fleet)one.ride.advance(dt);
     const items=fleet.filter(one=>!(one.hidden=!!off(one))).map(one=>{
       const {at,model}=standing(one,clock),form=one.close?.form??one.form,d=Math.hypot(at[0]-now.look[0],at[1]-now.look[1],at[2]-now.look[2]);
       one.at=at;
@@ -171,7 +171,7 @@ export function mountAirships(panel,model,{signal,lifecycle}={}){
           return multiply(model,[k,0,0,0,0,c*k,s*k,0,0,-s*k,c*k,0,prop.at[0],prop.at[1],prop.at[2],1])}):[]};
     });
     // The cloth of the chosen ship moves with the time that has passed, and is drawn in the ship's place.
-    const mine2=chosen===null?null:fleet[chosen],dt=clock-clothClock;clothClock=clock;
+    const mine2=chosen===null?null:fleet[chosen];
     if(mine2?.close&&!mine2.hidden){const base=items.find(item=>item.mesh===mine2.close.mesh);
       for(const c of mine2.close.cloths){if(dt>0&&c.sim.advance(dt))c.mesh.update(c.sim.vertices);if(base)items.push({...base,mesh:c.mesh,props:[]})}}
     vp=gfx.draw({...now,drift:clock*1.6},items);frame++;
