@@ -276,7 +276,7 @@ export const EXPERIENCES=freeze([
   experience('maze','歩成','shared','otherworld',()=>import('../experiences/maze/index.js?v=maze2'),maze,
     (m,panel,data,{signal,lifecycle})=>m.mountMaze(panel,data,{signal,lifecycle})),
   // 痕跡: what was written again and again. Not shown until the pack is added.
-  experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces10'),traces,
+  experience('traces','覆字','shared','traces',()=>import('../experiences/traces/index.js?v=traces11'),traces,
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji2'),zenji,
     (m,panel,data,{signal,lifecycle})=>m.mountZenji(panel,data,{signal,lifecycle})),
