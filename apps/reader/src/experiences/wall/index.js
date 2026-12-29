@@ -196,7 +196,7 @@ const css=`
 .wall-stage{position:relative;width:100%;aspect-ratio:1440/900;border-radius:6px;overflow:hidden;background:#4E5F56;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .wall.narrow .wall-stage{aspect-ratio:3/4}
 .wall-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.wall-card{position:absolute;z-index:2;left:12px;bottom:12px;width:max-content;max-width:min(320px,calc(100% - 24px));padding:10px 14px;border-radius:8px;background:rgba(240,241,232,.92);color:#46614C;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums;cursor:default}
+.wall-card{position:absolute;z-index:2;left:12px;bottom:12px;width:max-content;max-width:min(320px,calc(100% - 24px));padding:12px 14px;border-radius:8px;background:rgba(240,241,232,.92);color:#46614C;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums;cursor:default}
 .wall-card b{display:block;font:600 15px/1.5 var(--vv-serif,serif);color:#263D30;overflow-wrap:anywhere}
 .wall-card span{display:block}
 .wall-card a{display:inline-block;margin-top:2px;min-height:24px;line-height:24px;color:#263D30;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
