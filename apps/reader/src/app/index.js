@@ -3,7 +3,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 import { readerData } from '../data/resources.js?v=r04c3';
 import { createSeamHistory } from '../data/seams.js?v=seams3';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight2-wall1-airships1-offing11-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji2-maze1-still1';
+import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js?v=r05a2-r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-head1-sheet1-town2-branches1-towers3-section1-cities2-platform2-weight2-wall1-airships1-offing11-sprawl1-corner1-fullview1-packs2-seams3-traces10-zenji3-maze1-still1';
 
 import { createExperienceLifecycle } from './lifecycle.js?v=r04d2a';
 
