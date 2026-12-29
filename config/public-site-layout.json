@@ -40,6 +40,7 @@
     "apps/reader/src/experiences/cities/model.js": "cities-model.js",
     "apps/reader/src/experiences/cities/scene.js": "cities-scene.js",
     "apps/reader/src/experiences/airships/index.js": "airships.js",
+    "apps/reader/src/experiences/airships/scene.js": "airships-scene.js",
     "apps/reader/src/experiences/airships/model.js": "airships-model.js",
     "apps/reader/src/experiences/airships/sails.js": "airships-sails.js",
     "apps/reader/src/experiences/airships/planks.js": "airships-planks.js",
@@ -140,6 +141,10 @@
     "apps/reader/src/experiences/traces/model.js": "traces-model.js",
     "apps/reader/src/experiences/traces/render.js": "traces-render.js",
     "apps/reader/src/experiences/traces/style.js": "traces-style.js",
+    "apps/reader/src/experiences/foam/index.js": "foam.js",
+    "apps/reader/src/experiences/foam/model.js": "foam-model.js",
+    "apps/reader/src/experiences/foam/render.js": "foam-render.js",
+    "apps/reader/src/experiences/foam/scene.js": "foam-scene.js",
     "apps/reader/src/experiences/zenji/index.js": "zenji.js",
     "apps/reader/src/experiences/zenji/model.js": "zenji-model.js",
     "apps/reader/src/experiences/zenji/render.js": "zenji-render.js",
@@ -248,6 +253,12 @@
         "sourceSpecifier": "../../data/articles.js?v=r04c1",
         "publishedSpecifier": "./articles.js?v=r04c1"
       },
+      {
+        "sourceSpecifier": "./model.js?v=airships2",
+        "publishedSpecifier": "./airships-model.js?v=airships2"
+      }
+    ],
+    "apps/reader/src/experiences/airships/scene.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
@@ -369,6 +380,12 @@
       {
         "sourceSpecifier": "./model.js?v=sprawl1",
         "publishedSpecifier": "./sprawl-model.js?v=sprawl1"
+      }
+    ],
+    "apps/reader/src/experiences/foam/scene.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
       }
     ],
     "apps/reader/src/experiences/sprawl/scene.js": [

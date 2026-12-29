@@ -22,7 +22,7 @@ export function widths(list,quick=QUICK){
 }
 
 // The scene scripts that are not part of the Reader contract; small enough to share one runner.
-export const SCENE_SCRIPTS=['smoke-traces.mjs','smoke-zenji.mjs','smoke-maze.mjs','smoke-seatrain.mjs','smoke-phase.mjs','smoke-ripple.mjs','smoke-world.mjs'];
+export const SCENE_SCRIPTS=['smoke-traces.mjs','smoke-zenji.mjs','smoke-foam.mjs','smoke-maze.mjs','smoke-seatrain.mjs','smoke-phase.mjs','smoke-ripple.mjs','smoke-world.mjs'];
 
 // node scripts/smoke-parts.mjs <part> <staged site>: run one part of the publish checks.
 import {spawnSync} from 'node:child_process';
