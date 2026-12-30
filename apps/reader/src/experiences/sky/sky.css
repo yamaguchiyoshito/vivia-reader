@@ -88,4 +88,12 @@
 .sky-scene.big .sky-header,.sky-scene:fullscreen .sky-header,.sky-scene.big .sky-caption,.sky-scene:fullscreen .sky-caption{flex:none}
 .sky-scene.big .sky-field,.sky-scene:fullscreen .sky-field{flex:1 1 0;height:auto;min-height:200px}
 .sky-scene.big .sky-dock,.sky-scene:fullscreen .sky-dock{flex:0 1 auto;min-height:0;max-height:45%;overflow-y:auto;overscroll-behavior:contain}
+/* Enlarged, the sky is the whole screen, edge to edge. The hint and the tools lie on it at the top;
+   the passage and the caption lie on the dark land at the bottom, on a veil of the ground's colour. */
+.sky-scene.big,.sky-scene:fullscreen{position:relative;padding:0}
+.sky-scene.big .sky-field,.sky-scene:fullscreen .sky-field{position:absolute;inset:0;z-index:0;flex:none;height:auto;min-height:0}
+.sky-scene.big .sky-header,.sky-scene:fullscreen .sky-header{position:relative;z-index:1;padding-top:max(8px,env(safe-area-inset-top,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));background:none;pointer-events:none}
+.sky-scene.big .sky-header :is(button,a),.sky-scene:fullscreen .sky-header :is(button,a){pointer-events:auto}
+.sky-scene.big .sky-dock,.sky-scene:fullscreen .sky-dock{position:relative;z-index:1;margin-top:auto;padding-top:28px;border:0;background:linear-gradient(rgba(16,28,22,0),rgba(16,28,22,.9) 28px)}
+.sky-scene.big .sky-caption,.sky-scene:fullscreen .sky-caption{position:relative;z-index:1;margin:0;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));background:rgba(16,28,22,.9)}
 @media(prefers-reduced-motion:reduce){.sky-scene *{scroll-behavior:auto}.sky-star.sky-emerging::after,.sky-star.sky-emerging .sky-dot,.sky-field.sky-arriving .sky-stars,.sky-field :is(.sky-stars,.sky-lines,.sky-dust){animation:none}}

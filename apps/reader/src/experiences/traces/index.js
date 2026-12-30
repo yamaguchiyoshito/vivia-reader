@@ -272,7 +272,7 @@ export function mountTraces(panel,{writes,shelf,catalog},{signal,lifecycle}){
  scene.addEventListener('keydown',e=>{if(e.key==='Escape'&&!setup.hidden){showSettings(false);gear.focus();e.stopPropagation()}},true);
  scene.addEventListener('pointerdown',e=>{if(!setup.hidden&&!setup.contains(e.target)&&!gear.contains(e.target))showSettings(false)},true);
  showTone();showPlay();
- attachFullscreen({scene,head:$('.traces-head'),root,signal,lifecycle,label:NAME,sheet:false,onChange:schedule});
+ attachFullscreen({scene,head:$('.traces-head'),root,signal,lifecycle,label:NAME,sheet:false,bleed:true,onChange:schedule});
  summary();
  lifecycle.onActivate(activeSignal=>{
   active=activeSignal;observer=new view.ResizeObserver(schedule);observer.observe(stage);

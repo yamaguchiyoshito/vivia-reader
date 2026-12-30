@@ -40,9 +40,17 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
 .zenji-band input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .zenji-band:focus-within{outline:2px solid var(--vv-focus,#354c3d);outline-offset:2px;border-radius:6px}
 .zenji-note{margin:6px var(--vv-head-inset,8px) 0;font-size:12px;line-height:1.7;color:var(--vv-muted);max-width:60em}
-.zenji.big{padding-bottom:12px}
-.zenji.big .zenji-stage{height:calc(100dvh - 190px)}
+/* Enlarged, the surface is the whole screen, edge to edge. The head, the plate and the band of days
+   lie on it, on a veil of the plate's own dark; the long note is left to the ordinary view. */
+.zenji.big{position:relative;padding:0}
+.zenji.big .zenji-stage{height:100dvh;border-radius:0}
+.zenji.vv-full-bleed.big .zenji-head.vv-full-head{height:auto;min-height:calc(52px + env(safe-area-inset-top));padding-bottom:22px;background:linear-gradient(rgba(14,16,18,.82) 34%,transparent)}
+.zenji.big .zenji-time{position:absolute;z-index:5;left:0;right:0;bottom:0;margin:0;padding:0 max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:rgba(14,16,18,.82);color:#d6d8d6}
+.zenji.big .zenji-time .zenji-icon{color:#d6d8d6}
+.zenji.big .zenji-plate{position:absolute;z-index:5;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));padding:26px max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));border-radius:0;background:linear-gradient(transparent,rgba(14,16,18,.82) 62%)}
+.zenji.big .zenji-note{display:none}
+.zenji.big .zenji-sheet{top:calc(56px + env(safe-area-inset-top));max-height:calc(100% - 180px)}
 [hidden]{display:none!important}
-@media(max-width:700px){.zenji{padding:0 2px 16px}.zenji-stage{height:clamp(340px,58vh,560px)}.zenji-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.zenji-plate span:last-child{margin-left:0}}
+@media(max-width:700px){.zenji{padding:0 2px 16px}.zenji-stage{height:clamp(340px,58vh,560px)}.zenji-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.zenji-plate span:last-child{margin-left:0}.zenji.big .zenji-sheet{top:auto;bottom:calc(124px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.zenji-stage canvas{transition:none}}
 `;

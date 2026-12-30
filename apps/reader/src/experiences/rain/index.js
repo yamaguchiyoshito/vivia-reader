@@ -50,6 +50,10 @@ header{min-height:56px;padding:2px 14px}#toggle{width:38px;height:38px;min-heigh
 :host{--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho",serif);font-family:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif)}
 .wrap{border:0;border-radius:var(--vds-interface-radius-panel,16px)}
 .wrap.big{border-radius:0}
+/* Enlarged, the rain is the whole screen, edge to edge, and the controls lie on it. */
+.wrap.big{padding:0}
+.wrap.big header{position:absolute;top:0;left:0;right:0;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));border:0;background:none}
+.wrap.big main{position:absolute;inset:0}
 header{border-bottom:0;min-height:60px;padding:8px 12px}
 nav{gap:4px}
 nav button{border-radius:var(--vds-interface-radius-tab,999px);min-height:44px;letter-spacing:0}
