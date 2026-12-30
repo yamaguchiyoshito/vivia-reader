@@ -456,3 +456,9 @@ the band of time, the legend, the chronicle and the key below. React holds wheth
 open and which of the two readings is shown (the galaxy, or 星座 from an observer); the scene says
 when that changes, and asks for the legend to be put away when the sheet opens or full screen
 ends. `bindFullscreen` is called from `index.js`, at the point where the scene asks for it.
+
+## Screens without a picture: observe
+
+`experiences/observe/index.js` has no scene: the screen is numbers and bars, so all of it is
+React. The period chosen is the only state, and the report is worked out from it when it is drawn.
+`mount` reads the two analytics files as before and draws each stage before the next read begins.
