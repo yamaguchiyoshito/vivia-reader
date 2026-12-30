@@ -112,6 +112,8 @@
     "packages/knowledge/seeds/model.js": "seed-model.js",
     "apps/reader/src/app/lifecycle.js": "experience-lifecycle.js",
     "apps/reader/src/app/shell.js": "shell.js",
+    "apps/reader/src/front/index.js": "front.js",
+    "apps/reader/src/front/model.js": "front-model.js",
     "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
     "apps/reader/src/experiences/sky/index.js": "sky.js",
     "apps/reader/src/experiences/sky/firmament.js": "sky-firmament.js",

@@ -68,6 +68,13 @@ export function createExperienceLifecycle({mount,onError}){
     record.pending=run(record,entry);
     return record.pending;
   }
+  // Nothing is selected: the front page is shown in place of every screen. The screen that was
+  // selected keeps its state and is activated again when it is selected next.
+  function rest(){
+    if(!current)return;
+    if(current.state==='mounting')discard(current);
+    else{suspend(current);current=null}
+  }
   function dispose(id){
     const record=records.get(id);
     if(record)discard(record);
@@ -76,5 +83,5 @@ export function createExperienceLifecycle({mount,onError}){
     for(const record of records.values())discard(record);
   }
   function state(id){return records.get(id)?.state??'unmounted'}
-  return {select,dispose,disposeAll,state};
+  return {select,rest,dispose,disposeAll,state};
 }
