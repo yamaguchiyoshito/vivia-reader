@@ -4,7 +4,7 @@
 // every tool that reads the public sources.
 import { createElement as h, Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { EXPERIENCES, PACKS, TOOL_PACK, packScreens, packCounts, packSwitchCollapsed } from './experiences.js?v=r04e2b-diurnal2-sky13-situated2-rail3-read2-full1-cutup1-strata9-zukan1-garden5-galaxy10-rain1-discovery2-town2-branches1-towers3-section1-cities2-platform2-weight2-wall1-airships2-offing6-sprawl1-corner1-dive2-names2-fog4-ripple4-pack1-traces11-seams1-zenji1-maze3';
+import { EXPERIENCES, PACKS, TOOL_PACK, packScreens, packCounts, packSwitchCollapsed } from './experiences.js';
 
 const NARROW='(max-width:680px)';
 function useNarrow(){

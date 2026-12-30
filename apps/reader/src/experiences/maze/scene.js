@@ -1,10 +1,10 @@
 // 歩成, the scene only: the maze that is dug by walking (DESIGN.md, 歩成). This module holds the
 // walk, draws it, lays the rooms and doors over the picture as buttons, and tells what stands
 // around it as one value (onView). The outer parts are ./index.js.
-import {replay,walk,goBack,ages,bounds,recordOf,startFor,walksOf,openWalk,mazePrompt,doorPoint,SIDES} from './model.js?v=maze3';
-import {drawMaze,createGrain,lit,ease,PALETTES,OPEN,SCAR} from './render.js?v=maze3';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {replay,walk,goBack,ages,bounds,recordOf,startFor,walksOf,openWalk,mazePrompt,doorPoint,SIDES} from './model.js';
+import {drawMaze,createGrain,lit,ease,PALETTES,OPEN,SCAR} from './render.js';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
 
 export const NAME='歩成';
 const KEY='vivia-reader:maze-walk',READ='vivia-reader:last-article',DIG_MS=1500,BACK_MS=700;

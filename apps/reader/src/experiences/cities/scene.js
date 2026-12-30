@@ -2,9 +2,9 @@
 // It draws on the canvas it is given and tells what stands around the picture as one value
 // (onView): the sentence, the pages that can be pressed, which icons there are. The outer parts
 // are ./index.js. Nothing here makes a button or a sheet.
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {citySays,cityScene,plain,folds,passage,plainDepth,sheetLeaving,sheetArriving,ease,PASSAGE,FRAME,rng} from './model.js?v=cities1';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {citySays,cityScene,plain,folds,passage,plainDepth,sheetLeaving,sheetArriving,ease,PASSAGE,FRAME,rng} from './model.js';
 
 
 // One family: the vivia greens, from the far pale sheet to the near dark one, on the paper.

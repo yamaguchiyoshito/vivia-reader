@@ -1,4 +1,4 @@
-import {FOG,MOON,WIND,linear,srgb,createNoiseVolume,cameraRay,integrateRay,renderSize} from './volume-model.js?v=situated2';
+import {FOG,MOON,WIND,linear,srgb,createNoiseVolume,cameraRay,integrateRay,renderSize} from './volume-model.js';
 const vec=v=>'vec3('+v.map(x=>Number(x).toFixed(8)).join(',')+')';
 const vertex=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;

@@ -5,10 +5,10 @@
 import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {layoutCity,headline,sentence} from './model.js?v=weight2';
-import {buildCity} from './city.js?v=weight2';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {sourceURL} from '../../data/articles.js';
+import {layoutCity,headline,sentence} from './model.js';
+import {buildCity} from './city.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {weightScene} from './scene.js';
 import {ViewHead,IconButton,Legend,PARTS_CSS} from '../../ui/parts.js';
 

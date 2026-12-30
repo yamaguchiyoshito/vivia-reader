@@ -1,9 +1,9 @@
 // 庭: the map topics as stones in a dry garden, seen from the veranda (DESIGN.md, GDN-001–017).
 // The sand lies deep and clear round the stones the hand came back to; elsewhere it is nearly still.
 // No line is drawn in the sand: the furrows show as light on the relief and as gathered grains.
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {gardenTopics,returnedPages,layout,sandFieldSteps,noise,rng} from './model.js?v=garden2';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {sourceURL} from '../../data/articles.js';
+import {gardenTopics,returnedPages,layout,sandFieldSteps,noise,rng} from './model.js';
 
 // One family: the vivia greens with paper and ink (GDN-012). No colour stands for a material.
 const PALETTE={

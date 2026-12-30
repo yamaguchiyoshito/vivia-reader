@@ -2,11 +2,11 @@
 // lays the surface, plays it and sounds it, and writes the figures and the marks of its controls
 // straight into the elements React made: they change at every frame of a play. Only the sheet of
 // a page is told as a value (onView). The outer parts are ./index.js.
-import {gridFor,pageAt,createSea,createRun,pitches,shapeOf,rootAt,beatAt,SILENCE,dayLabel,clockLabel,DAY} from './model.js?v=zenji3';
-import {createSurface,drawSurface,drawBand,groundCSS,LAG} from './render.js?v=zenji3';
-import {createSound} from './sound.js?v=zenji3';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {gridFor,pageAt,createSea,createRun,pitches,shapeOf,rootAt,beatAt,SILENCE,dayLabel,clockLabel,DAY} from './model.js';
+import {createSurface,drawSurface,drawBand,groundCSS,LAG} from './render.js';
+import {createSound} from './sound.js';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
 
 export const NAME='全字';
 const SUB=48,POINTS=360,SOUND_KEY='vivia-reader:zenji-sound',PACE_KEY='vivia-reader:zenji-pace',STEP_MS=700,MOST_STRIKES=40;

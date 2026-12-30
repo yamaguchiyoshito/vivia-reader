@@ -1,8 +1,8 @@
-import {SEAM_LIMIT} from '../../data/seams.js?v=seams3';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {seamModel, seamPrompt, stripLayout} from './model.js?v=seams3';
-import {drawPanorama, seamX, knotY} from './render.js?v=seams3';
-import {sheet} from './style.js?v=seams3';
+import {SEAM_LIMIT} from '../../data/seams.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {seamModel, seamPrompt, stripLayout} from './model.js';
+import {drawPanorama, seamX, knotY} from './render.js';
+import {sheet} from './style.js';
 
 const css = sheet + `
 .head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}

@@ -7,7 +7,7 @@
 //                           (the rope's far end: the page it links to; its length: days since it was made)
 //   a house leaving         a page with neither (height and distance downwind: days since it was made)
 // The placing of the town, the street, the spread of a flock and the opening of a bundle are scenery.
-import {hash,gauss} from './houses.js?v=weight2';
+import {hash,gauss} from './houses.js';
 
 const DAY=86400,JST=32400;
 // Titles are compared as Cosense compares them: case, spaces and underscores do not count.

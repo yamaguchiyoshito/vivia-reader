@@ -1,5 +1,5 @@
 import {buildRelations} from '../../../../packages/knowledge/core/graph/relations.js';
-import { articlePreviewBody, readPage, sourceURL as url } from './articles.js?v=r04c1';
+import { articlePreviewBody, readPage, sourceURL as url } from './articles.js';
 
 export const normalize = value => String(value ?? '').replace(/_/g, ' ').normalize('NFKC').toLowerCase().trim();
 export function el(tag, text) {

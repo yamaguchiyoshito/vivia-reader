@@ -97,16 +97,9 @@ test('staged runtime and local identity are enforced even in fallback mode',asyn
   assert.throws(()=>verifyRuntime(root),/local drift/);
 });
 
-test('Reader keeps one frame queue and the original versioned URLs for each importer',()=>{
+test('Reader keeps one frame queue, one fullscreen module and one ambient module under their public names',()=>{
   const layout=JSON.parse(readFileSync('config/public-site-layout.json'));
-  const imports=Object.values(layout.importRelocations).flat().map(r=>r.publishedSpecifier);
-  const contract={
-    'frame-scheduler.js':['./frame-scheduler.js?v=r04e2a'],
-    'fullscreen.js':['./fullscreen.js?v=r04d2b2'],
-    'ambient.js':['./ambient.js?v=diurnal1','./ambient.js?v=vds030-diurnal1']
-  };
-  for(const [file,urls] of Object.entries(contract)){
-    const used=imports.filter(i=>i.split('?')[0]==='./'+file);
-    assert.deepEqual([...new Set(used)].sort(),urls);
-  }
+  const named=Object.entries(layout.files).filter(([,target])=>['frame-scheduler.js','fullscreen.js','ambient.js'].includes(target));
+  assert.deepEqual(named.map(([,target])=>target).sort(),['ambient.js','frame-scheduler.js','fullscreen.js']);
+  assert.equal(Object.hasOwn(layout,'importRelocations'),false);
 });

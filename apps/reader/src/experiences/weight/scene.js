@@ -5,10 +5,10 @@
 // or the choice changes.
 // No line is drawn: a rope is a thin solid with a lit and a shaded side, a shadow is a soft patch.
 // What stands around the picture is told as one value (onView); the outer parts are ./index.js.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {layoutCity,headline,sentence,restPose,streetPose,leePose,nearPose,footPose,orbitPose,dollyPose,rayPoint,travelTime,approachPose,openingPose,movePose,OPENING} from './model.js?v=weight2';
-import {buildCity,SUN} from './city.js?v=weight2';
-import {grimePicture,windowPicture,groundPicture} from './pictures.js?v=weight2';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {layoutCity,headline,sentence,restPose,streetPose,leePose,nearPose,footPose,orbitPose,dollyPose,rayPoint,travelTime,approachPose,openingPose,movePose,OPENING} from './model.js';
+import {buildCity,SUN} from './city.js';
+import {grimePicture,windowPicture,groundPicture} from './pictures.js';
 
 const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
 const colour=hex=>[1,3,5].map(i=>lin(parseInt(hex.slice(i,i+2),16)/255));

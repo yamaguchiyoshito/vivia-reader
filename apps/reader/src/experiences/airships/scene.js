@@ -1,11 +1,11 @@
 // 船, the scene only: a sky that carries ships like a sea (DESIGN.md, 船). The model builds the
 // fleet and the shapes; this module shows them, lets a ship be chosen, stands the viewer beside
 // it, and tells what stands around the picture as one value (onView). The outer parts are ./index.js.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js?v=airships2';
-import {createCloth,createRide} from './sails.js?v=airships2';
-import {paintSide,paintLetters,paintClouds} from './planks.js?v=airships2';
-import {createRenderer} from './render.js?v=airships2';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {headline,daysAgo,shipMesh,propellerMesh,landMesh,cloudField,stations,besidePose,VIEW,PIERS,ground,pose,multiply,project,hash} from './model.js';
+import {createCloth,createRide} from './sails.js';
+import {paintSide,paintLetters,paintClouds} from './planks.js';
+import {createRenderer} from './render.js';
 
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(6*t-15)+10)};
 const lerp3=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];

@@ -4,7 +4,7 @@
 // each small face by how squarely the face stands to it. Everything seen (the belly, the edge
 // drawing in, a wave running aft when the wind eases, the folds of a slack sail) comes out of
 // that, and nothing is drawn on top. Turbulence changes the wind only; it never moves a point.
-import {STRIDE} from './model.js?v=airships2';
+import {STRIDE} from './model.js';
 
 const STEP=1/90,PASSES=7,DAMP=.992,GRAVITY=-9.8,DENSITY=.6,PUSH=2.3;
 

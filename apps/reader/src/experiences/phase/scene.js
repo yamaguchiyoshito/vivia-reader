@@ -3,7 +3,7 @@
 // No line is drawn: a link is seen only while light is on it, as a stain without an edge.
 // This module owns the clock and what the reader's hand did (the day, the chosen page, the held
 // page); what stands around the picture is drawn by ./index.js from the one value it reports.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {frameScheduler} from '../../runtime/animation/frames.js';
 import {PHASE_SPEC,phaseDay,phaseLayout,layoutBox,steps,flash,flake,hash01,dayLabel,sentence,reachOf} from './model.js';
 
 const GROUND=[13,23,18],QUIET=[0xB9,0xC8,0xAE],IVORY=[0xF1,0xEE,0xE5],STAIN=[200,212,192];

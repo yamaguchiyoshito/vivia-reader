@@ -1,4 +1,4 @@
-import {figureURL, thumbURL, tidyExcerpt} from '../zukan/model.js?v=zukan2';
+import {figureURL, thumbURL, tidyExcerpt} from '../zukan/model.js';
 
 // These are locators, not replacement excerpts. Only print words still in the shelf.
 const samples = new Map([

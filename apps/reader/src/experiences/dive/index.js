@@ -1,8 +1,8 @@
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt,leafWidth} from './model.js?v=dive1';
-import {createWater,createFlatWater} from './water.js?v=dive1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {sourceURL} from '../../data/articles.js';
+import {DIVE_SPEC as S,clamp,smooth,lerp,mulberry,diveArticles,chooseTitles,batches,fitCount,wrapText,readEnds,releaseAt,riseSpeed,createWaves,focusAt,depthAt,exposureAt,zenithAt,veilAt,pitchFor,velocityAt,recede,createTuft,stepBlade,tracePoints,swellAt,faceAt,leafWidth} from './model.js';
+import {createWater,createFlatWater} from './water.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#f1f5ee;font:14px/1.6 var(--sans)}

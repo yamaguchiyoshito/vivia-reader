@@ -1,7 +1,7 @@
 // The water of 水底. One model of the surface decides everything that is seen: what shows through it,
 // where it mirrors the dark below, the light it gathers, and the shafts that light leaves in the water.
 // Nothing is drawn as an outline. Without WebGL2 a still, dim picture of the same depth is painted instead.
-import {WAVE_COUNT} from './model.js?v=dive1';
+import {WAVE_COUNT} from './model.js';
 
 const VERTEX=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;

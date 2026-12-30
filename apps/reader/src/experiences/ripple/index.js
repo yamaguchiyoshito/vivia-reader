@@ -1,14 +1,14 @@
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildGraph,formatPath} from './model/graph.js?v=vds040';
-import {POND_SPEC as spec,REACH_SPEC as REACH,DAWN_SPEC as DS,reachIndex,linkedCompanion,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js?v=vds050-reach1';
-import {createAmbientClock} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js?v=vds0140';
-import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js?v=vds080-recovery1';
-import {createDisturbanceScheduler,paintDisturbance} from './rendering/disturbance.js?v=vds0100';
-import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js?v=vds0120-diurnal2';
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {cutupPrompt} from './model/cutup.js?v=cutup1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {buildGraph,formatPath} from './model/graph.js';
+import {POND_SPEC as spec,REACH_SPEC as REACH,DAWN_SPEC as DS,reachIndex,linkedCompanion,clamp,smooth,project,unproject,nextAutoDelay} from './model/pond.js';
+import {createAmbientClock} from '../../runtime/animation/ambient.js';
+import {sourceURL} from '../../data/articles.js';
+import {SEED_SPEC,createSeedSelector} from '../../../../../packages/knowledge/seeds/model.js';
+import {FRAGMENT_SPEC as fragmentSpec,fragmentHold,fragmentLifetime,fragmentOpacity} from '../../../../../packages/knowledge/fragments/index.js';
+import {createDisturbanceScheduler,paintDisturbance} from './rendering/disturbance.js';
+import {peripheralInsets,paintPeripheralWater,paintPeripheralForeground} from './rendering/peripheral.js';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {cutupPrompt} from './model/cutup.js';
 
 const styles=`
 :host{display:block;--paper:#F5F5ED;--bg:#E9EEE3;--ink:#263D30;--muted:#46614C;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:var(--ink);font:14px/1.6 var(--sans)}

@@ -4,9 +4,9 @@
 import { createElement as h, Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {sourceURL} from '../../data/articles.js';
 import {foamModel,headline,dayLabel} from './model.js';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {foamScene,BAND} from './scene.js';
 import {GROUND} from './render.js';
 import {ViewHead,IconButton,Legend,PARTS_CSS} from '../../ui/parts.js';

@@ -92,17 +92,14 @@ export function stageSite(destination, sourceRoot = process.cwd(), {cacheRoot=pr
   const entries = publicFiles(root, layout);
   const {assets}=verifyKnowledge(root);
   const graph=verifyGraph(root);
-  if(layout.files[relationsSource]!=='relations.js'||Object.hasOwn(layout.importRelocations??{},relationsSource)){
-    throw Error('Invalid relations bridge');
-  }
+  if(layout.files[relationsSource]!=='relations.js')throw Error('Invalid relations bridge');
   for(const [source,target] of Object.entries(bridges)){
-    if(layout.files[source]!==target || Object.hasOwn(layout.importRelocations??{},source))throw Error('Invalid knowledge bridge: '+source);
+    if(layout.files[source]!==target)throw Error('Invalid knowledge bridge: '+source);
   }
   execFileSync('git',['ls-files','--error-unmatch','packages/knowledge/excerpt.js','config/vivia-core.lock.json'],{cwd:root,stdio:'pipe'});
-  if(!Object.hasOwn(layout.importRelocations ?? {}, 'apps/reader/src/data/articles.js'))throw Error('Missing articles bridge');
-  for (const source of Object.keys(layout.importRelocations ?? {})) {
-    if (!Object.hasOwn(layout.files, source)) throw Error('Unknown relocated source: ' + source);
-  }
+  if(!Object.hasOwn(layout.files,'apps/reader/src/data/articles.js'))throw Error('Missing articles bridge');
+  // The table that once rewrote imports for the flat layout is gone: the bundler follows the sources.
+  if(Object.hasOwn(layout,'importRelocations'))throw Error('importRelocations is no longer read; remove it from the layout');
   const state = join(root,'editorial/seed-state.json');
   if (existsSync(state)) {
     execFileSync('git',['ls-files','--error-unmatch','editorial/seed-state.json'],{cwd:root,stdio:'pipe'});

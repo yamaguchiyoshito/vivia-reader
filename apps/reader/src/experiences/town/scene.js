@@ -3,8 +3,8 @@
 // Only the lights lying on the water move: they sway, swell and sink, and now and then a
 // dash catches the light. A window never blinks.
 // By day a city is its lines; at night no outline is drawn and the lights imply the houses.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {streakAt,brightestStretch,rng} from './model.js?v=town2';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {streakAt,brightestStretch,rng} from './model.js';
 
 const rgb=(c,a=1)=>'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+a+')';
 const scale=(c,f)=>c.map(v=>Math.max(0,Math.min(255,v*f)));
