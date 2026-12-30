@@ -562,3 +562,13 @@ focus are set by hand afterwards as they were. Two things stay outside React's h
 follows the book under the pointer, so `Day` writes it straight into the elements. And the pointer
 arriving is heard on each book itself (`pointerenter`), because React hears no arrival when the
 shelf is made anew under a still pointer.
+
+## Outer parts in React: rain
+
+雨景: `experiences/rain/index.js` draws the frame once (the controls above, the three canvases,
+the place for the falling titles, the preview, the settings sheet) and sets no handler.
+`experiences/rain/scene.js` keeps the rain: the land and the water, the titles and their
+depths, the preview, the settings, and the switch to the whole screen, which is the rain's own.
+It finds its elements in the shadow root as before. The titles are placed frame by frame and
+measured as they are written, so they stay with the scene. `autofocus` on the sheet's close
+button is set as an attribute by hand, since React would focus the button at once instead.
