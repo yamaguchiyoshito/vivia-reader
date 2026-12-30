@@ -552,3 +552,13 @@ orders, the place where a pair is read, the dialog, with the ids they had) and s
 the pair being read, the dialogs. It finds the elements by id as before and fills what changes
 with the order and the choice. Here React holds only the frame: the papers and the pair are laid
 out by measuring what was just written, so they stay with the scene.
+
+## Screens without a picture: shelf
+
+書架 has no picture, so `experiences/shelf/index.js` is React throughout: `Shelf` (the head), `Day`
+(the books of one day, the slip, the days below) and `Book`. Each choice of day makes the whole
+shelf anew (a key that counts the draws), as the shelf was written again before, so scroll and
+focus are set by hand afterwards as they were. Two things stay outside React's hands. The slip
+follows the book under the pointer, so `Day` writes it straight into the elements. And the pointer
+arriving is heard on each book itself (`pointerenter`), because React hears no arrival when the
+shelf is made anew under a still pointer.
