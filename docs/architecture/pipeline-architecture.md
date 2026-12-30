@@ -619,3 +619,16 @@ as before. The words are made and removed by the clock and measured as they are 
 stay with the scene. The view keeps its own switch (`bindFullscreen`), handed over by
 index.js. On leaving for good, `#scene` is put back into the shadow root before React takes
 the frame away.
+
+## Outer parts in React: reading
+
+試読: `experiences/reading/index.js` draws the frame once (the desk with its track and the
+controls at its sides, the line for a trouble, the foot, the notice, the guide, the dialog for
+the whole screen) with the same ids and no handlers, and holds the stylesheet.
+`experiences/reading/scene.js` keeps the deck, the sheets and their turning, the typeface and
+everything that is pressed, and finds the elements by id as before; it asks for the frame
+(`frame()`) at the moment it used to write it, after the first passage is read. The sheets are
+laid three at a time and slid by the hand, so they stay with the scene. The scene moves the
+guide into the paper and, for the whole screen, the paper into its dialog; on leaving for good
+everything is put back where React drew it before the frame is taken away. `readArticle` is
+still exported from index.js for the front page.

@@ -73,6 +73,7 @@
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/rain/scene.js": "rain-scene.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
+    "apps/reader/src/experiences/reading/scene.js": "reading-scene.js",
     "apps/reader/src/experiences/ripple/index.js": "ripple.js",
     "apps/reader/src/experiences/ripple/scene.js": "ripple-scene.js",
     "apps/reader/src/experiences/ripple/model/graph.js": "ripple-model.js",
