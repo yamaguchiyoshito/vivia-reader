@@ -1,12 +1,14 @@
 // 各刻, the scene only (DESIGN.md, 各刻). Every lit page is a thin fragment that turns on three
 // axes and strays around its own place; how fast is the page's own interval. The few with the
 // longest intervals stand near, large, dim and slow; the short ones are far, small and quick.
-// Behind everything is dust that is no page. Softness is not a filter: each layer is drawn small
-// and scaled up. This module owns the clock and what the hand did; ./index.js draws the rest.
+// Behind everything is dust that is no page. The picture is made on the GPU (./gl.js); without
+// WebGL2 each layer is drawn small on a 2D canvas and scaled up. This module owns the clock and what the hand did; ./index.js draws the rest.
 import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {createPainter} from './gl.js';
 import {KAKKOKU_SPEC,beats,level,shard,motion,pose,sheetLine,hash01} from './model.js';
 
-const GROUND='#0e1713',LOW=[125,150,126],HIGH=[241,238,229];
+const GROUND='#0e1713',GROUND_RGB=[14,23,19],LOW=[125,150,126],HIGH=[241,238,229];
+const RIM=.3;                                  // how much of a fragment's light is left at its edge (GPU)
 const {scale:SCALE,wander:WANDER,gain:GAIN,dust:DUST}=KAKKOKU_SPEC;
 const DEPTH=[.45,.3,.2],RES=[1/6,.6,.5];      // how much nearer and farther it comes; how finely a layer is drawn
 const SLOW=.18,NEAR=26;                        // a chosen fragment moves this much as fast; how near a press must be
@@ -20,6 +22,14 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
   const slot=new Map(lit.map((page,k)=>[page.i,k])),order=[2,1,0].flatMap(layer=>parts.filter(part=>part.page.layer===layer));
   const dust=Array.from({length:DUST},(_,i)=>({x:(i*.61803398875)%1,y:(i*.7548776662)%1,v:(i*.569840291)%1,p:(i*.3819660113)%1}));
   const layers=RES.map(()=>doc.createElement('canvas')),glow=doc.createElement('canvas'),at={};
+  // The GPU picture, where there is a GPU. For checks: ?kakkoku=2d never asks for it, ?kakkoku=gl
+  // takes WebGL2 even when the browser would run it without a GPU.
+  const asked=/[?&]kakkoku=(2d|gl)\b/.exec(view.location.search)?.[1];
+  const painter=asked==='2d'?null:createPainter(canvas,{ground:GROUND_RGB,low:LOW,high:HIGH,anyway:asked==='gl'});
+  const corners=part=>part.shape.length/2*3;
+  const sharp={vertices:new Float32Array((parts.reduce((sum,part)=>sum+corners(part),0)+DUST*3)*3),count:0};
+  const near={vertices:new Float32Array(parts.filter(part=>part.page.layer===0).reduce((sum,part)=>sum+corners(part),0)*3),count:0};
+  stage.dataset.kakkokuPicture=painter?'webgl':'2d';
   let W=0,H=0,dpr=1,sc=1,narrow=false,clock=0,previous=0,raf=0,running=true,chosen=-1,pointed=-1,ease=0,told=null,tick=0,buttons=null;
 
   function fit(){
@@ -46,8 +56,49 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
     }
     g.closePath();
   }
+  // A fragment as a fan: full light at its middle, falling evenly to the rim.
+  function fan(into,part,k,a){
+    const s=part.shape,v=into.vertices,n=s.length;
+    let o=into.count*3,px=part.x+(s[n-2]*at.xx+s[n-1]*at.xy)*k,py=part.y+(s[n-2]*at.yx+s[n-1]*at.yy)*k;
+    for(let j=0;j<n;j+=2){
+      const x=part.x+(s[j]*at.xx+s[j+1]*at.xy)*k,y=part.y+(s[j]*at.yx+s[j+1]*at.yy)*k;
+      v[o++]=part.x;v[o++]=part.y;v[o++]=a;v[o++]=px;v[o++]=py;v[o++]=a*RIM;v[o++]=x;v[o++]=y;v[o++]=a*RIM;
+      px=x;py=y;
+    }
+    into.count=o/3;
+  }
+  function paintGpu(began){
+    const picked=chosen>=0?slot.get(chosen):undefined,fade=1-.6*ease;
+    let shown=0;sharp.count=near.count=0;
+    // Dust first: no page. It only says that there is depth behind the pages.
+    const v=sharp.vertices;let o=0;
+    for(let i=0;i<DUST;i++){
+      const d=dust[i],w=.25+.5*d.v,amp=(18+30*d.p)*sc,x=d.x*W+amp*Math.sin(w*clock+i),y=d.y*H+amp*Math.cos(.8*w*clock+2.1*i);
+      const r=(.8+1.1*d.p)*Math.max(.7,sc),turn=w*clock*3+i,flat=Math.abs(Math.cos(w*clock*2+i));
+      const a=(.1+.22*d.v)*(.55+.45*Math.sin(clock*(.5+d.v)+i*1.7))*fade;
+      for(let j=0;j<3;j++){const th=turn+j*2.1;v[o++]=x+r*Math.cos(th);v[o++]=y+r*Math.sin(th)*flat;v[o++]=a}
+    }
+    sharp.count=o/3;
+    for(const part of order){
+      const page=part.page,layer=page.layer,mine=picked!==undefined&&parts[picked]===part;
+      pose(part.move,clock-part.lag,at);
+      const amp=WANDER[layer]*sc,k=SCALE[layer]*sc*1.25*(1+DEPTH[layer]*at.z);
+      part.x=page.place[0]*W+amp*at.dx;part.y=page.place[1]*H+amp*at.dy;part.r=k*9;
+      let a=level(page,clock,part.cycle)*at.facing*GAIN[layer];
+      if(mine)a+=(1.1-a)*ease;else a*=1-.7*ease;
+      part.a=a;
+      if(a<.012)continue;
+      shown++;
+      // The chosen fragment is drawn sharp wherever it stands.
+      fan(layer===0&&!(mine&&ease>.5)?near:sharp,part,k,a*1.5);
+    }
+    if(!painter.draw(sharp,near,W,H))return;
+    if(++tick%6===1||!moving())place();
+    Object.assign(stage.dataset,{kakkokuClock:clock.toFixed(2),kakkokuShown:String(shown),kakkokuCost:(view.performance.now()-began).toFixed(1)});
+  }
   function paint(){
     if(!W)return;
+    if(painter)return paintGpu(view.performance.now());
     const began=view.performance.now(),g=canvas.getContext('2d'),ctx=layers.map((layer,k)=>{const c=layer.getContext('2d');c.setTransform(RES[k],0,0,RES[k],0,0);c.clearRect(0,0,W,H);return c});
     const picked=chosen>=0?slot.get(chosen):undefined;
     let shown=0;
@@ -152,7 +203,7 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
   const observer=new view.ResizeObserver(compose);observer.observe(wrap);
   reduce.addEventListener('change',()=>{tell();wake()},{signal});
   doc.addEventListener('visibilitychange',wake,{signal});
-  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf)},{once:true});
+  signal?.addEventListener('abort',()=>{observer.disconnect();frames.cancel(raf);painter?.release()},{once:true});
   compose();tell();paint();
   wrap.classList.add('ready');stage.dataset.kakkokuReady='true';stage.dataset.kakkokuLit=String(n);
   (lifecycle?.onActivate??(begin=>begin(signal)))(()=>{previous=0;wake()});
