@@ -594,3 +594,15 @@ their classes as before. The station buttons are kept from one drawing to the ne
 with the canvas while panning, so they stay with the scene. `attachFullscreen` is called from
 index.js at the moment the scene asks for it. With no station the one sentence is written as
 before and there is no frame.
+
+## Outer parts in React: sky
+
+星空: `experiences/sky/index.js` draws the outer parts for each visit (the hint and its tools,
+the field with its layers and the two turning controls, the notes, the dock, the dialog for the
+whole screen) and sets no handler. `experiences/sky/scene.js` keeps the skies, the stars, the
+lines, the passages, the environment's clock and everything that is pressed; it receives the
+elements once the frame exists and starts from there (`begin`). That is at once on a first
+visit; when the tab is entered while the shell itself is rendering, React draws the frame just
+after, and the scene starts then. There is no Shadow DOM, so on leaving the root is unmounted
+in a microtask and the panel emptied after it. The view keeps its own switch (`bindFullscreen`),
+called from index.js.

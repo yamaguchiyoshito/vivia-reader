@@ -123,6 +123,7 @@
     "apps/reader/src/front/model.js": "front-model.js",
     "apps/reader/src/runtime/animation/frames.js": "frame-scheduler.js",
     "apps/reader/src/experiences/sky/index.js": "sky.js",
+    "apps/reader/src/experiences/sky/scene.js": "sky-scene.js",
     "apps/reader/src/experiences/sky/firmament.js": "sky-firmament.js",
     "apps/reader/src/experiences/sky/model.js": "sky-model.js",
     "apps/reader/src/experiences/sky/motion.js": "sky-motion.js",
