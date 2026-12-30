@@ -4,8 +4,8 @@
 // Nothing moves until the viewer chooses. One projection and one order of drawing (far to near)
 // serve every distance. Walls are one painted sheet of windows used again and again; the haze
 // is a colour mixed into each face by its distance.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {cityLayout,widePose,midPose,nearPlan,introPoses,haze,rng,headline,saysWord,ageOf} from './model.js?v=sprawl1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {cityLayout,widePose,midPose,nearPlan,introPoses,haze,rng,headline,saysWord,ageOf} from './model.js';
 
 // vivia greens. No gold (kept for candidates) and no lit window: this is a day view.
 const DARK=[27,40,34],WALL=[150,170,152],ROOF=[166,184,166],MIST=[226,231,221],SKY=[241,239,231],PAPER=[238,236,224],WIRE=[40,54,46];

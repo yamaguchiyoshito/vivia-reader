@@ -1,7 +1,7 @@
 // 銀河: every page as a star and every link as a line, with the day as a control (DESIGN.md, 銀河).
 // Positions come from data/galaxy.json; this file only draws them and answers the observer.
-import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,openView,constellationDepths,ownDepths,timeShape,momentAt,placesAt,appeared,ORBIT,orbits,orbitAt,reachAt,flattening} from './model.js?v=galaxy12';
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
+import {skyAt,lastEpoch,clampEpoch,summary,dayLabel,searchStars,describeStar,chronicle,tween,fitView,zoomView,nearestStar,constellationFrom,constellationView,ringRadius,streamOf,streamsAt,luminosity,brightest,fromOutside,joinedEpoch,arrivals,DEPTH,depths,placer,project,clampTilt,crowding,leanView,openView,constellationDepths,ownDepths,timeShape,momentAt,placesAt,appeared,ORBIT,orbits,orbitAt,reachAt,flattening} from './model.js';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
 
 // The night material of 星空: field, ink, muted and rule. Gold is the possibility accent and marks
 // only a candidate: a star whose title resembles the observer's and that no link reaches.

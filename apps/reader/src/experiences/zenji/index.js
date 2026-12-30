@@ -5,9 +5,9 @@
 import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {surfaceModel,dayLabel} from './model.js?v=zenji3';
-import {STYLE} from './style.js?v=zenji3';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {surfaceModel,dayLabel} from './model.js';
+import {STYLE} from './style.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {zenjiScene,NAME} from './scene.js';
 
 const icon=(...paths)=>h('svg',{viewBox:'0 0 18 18','aria-hidden':'true'},paths.map((p,i)=>h('path',{key:i,...p})));

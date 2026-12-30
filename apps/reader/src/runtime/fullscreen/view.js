@@ -1,7 +1,7 @@
 // One fullscreen switch for every view: the icon, the viewport dialog that stands in where an
 // element cannot go fullscreen (iPhone Safari), and the layout of the enlarged view.
 // The switching itself is bindFullscreen, whose bytes are frozen (config/vivia-runtime.lock.json).
-import {bindFullscreen} from './index.js?v=r04d2b2';
+import {bindFullscreen} from './index.js';
 
 // The enlarged view keeps its own head row. The stage keeps its proportion and takes the largest
 // size that fits under the head; whatever the view shows below the stage is reached by scrolling.

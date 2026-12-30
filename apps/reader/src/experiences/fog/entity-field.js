@@ -1,4 +1,4 @@
-import {FOG,densityAt} from './volume-model.js?v=situated2';
+import {FOG,densityAt} from './volume-model.js';
 export const WORDS=Object.freeze({enter:.48,exit:.36,enterMs:1500,exitMs:2000,maxVisible:3,raySteps:12});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function hash(seed,i,j=0){

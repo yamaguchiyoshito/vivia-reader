@@ -1,8 +1,8 @@
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {skyState,STILL_SKY,speckVisibility,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js?v=sky8';
-import {FIRMAMENT,cellOf,cellStars,milkyWay,groundAt,scintillation} from './firmament.js?v=sky13';
-import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,galaxyDistances,galaxyNote,MAX_ARTICLE_STARS} from './model.js?v=sky6';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {skyState,STILL_SKY,speckVisibility,nightTint,observerEnd,factSegment,sequenceMs,createSkyClock,meteorAt,meteorPath,meteorTrail,SKY_MOTION} from './motion.js';
+import {FIRMAMENT,cellOf,cellStars,milkyWay,groundAt,scintillation} from './firmament.js';
+import {sampleSky,thirdStar,linkDirection,createConstellation,starPosition,skySlots,seededRandom,skyNight,analysisPrompt,galaxyDistances,galaxyNote,MAX_ARTICLE_STARS} from './model.js';
 
 const svgNS='http://www.w3.org/2000/svg';
 const candidateReason=['偶然に出会う星・関係は未確定','既存リンクのある候補（片方）','既存リンクのある候補（両方）'];

@@ -1,7 +1,7 @@
-import {loadFogPool} from './model.js?v=situated2';
-import {createFogRenderer} from './motion.js?v=situated3';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {createWordField,worldPose,projectPoint,transmittance,visibilityState,advanceVisibility,bounds,inside,clampPoint,selectVisible,WORDS} from './entity-field.js?v=situated2';
+import {loadFogPool} from './model.js';
+import {createFogRenderer} from './motion.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {createWordField,worldPose,projectPoint,transmittance,visibilityState,advanceVisibility,bounds,inside,clampPoint,selectVisible,WORDS} from './entity-field.js';
 
 // Only a world clock, seed and previous pool survive activation; no storage.
 const memory={seed:Math.floor(Math.random()*2**32),activeTimeMs:0,lastOfferedIds:new Set()};

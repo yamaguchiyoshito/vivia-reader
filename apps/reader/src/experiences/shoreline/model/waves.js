@@ -1,6 +1,6 @@
 // Deterministic multi-event swash. Scene coordinates, not metres or a CFD solver.
-import {MEMORY_WAVES as D} from '../design/memory-tokens.js?v=vds0200-memory1';
-import {LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
+import {MEMORY_WAVES as D} from '../design/memory-tokens.js';
+import {LIMINAL_SPEC as L} from '../design/tokens.js';
 import {clamp,mix,smooth,between,seededRandom} from '../../../runtime/world/encounter.js';
 const I=D.incident,P=D.propagation,TAU=2*Math.PI;
 const derivative=u=>u<=0||u>=1?0:6*u*(1-u);

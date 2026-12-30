@@ -1,8 +1,8 @@
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {readerData} from '../../data/resources.js?v=r04c3';
-import {mountHistory} from './history.js?v=history1';
-import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js?v=full1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {sourceURL} from '../../data/articles.js';
+import {readerData} from '../../data/resources.js';
+import {mountHistory} from './history.js';
+import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js';
 
 // Island geometry and camera motion are shared with the original vivia. map.
 export function mountMap(panel,record,signal,lifecycle){

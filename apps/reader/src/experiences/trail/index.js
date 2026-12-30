@@ -1,6 +1,6 @@
-import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js?v=r04d2b2';
-import {sourceURL as url} from '../../data/articles.js?v=r04c1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js';
+import {sourceURL as url} from '../../data/articles.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 function buildProjectGraph(records) {
   const nodes=[], edges=[], exact=new Map(), folded=new Map(), seenIds=new Set();

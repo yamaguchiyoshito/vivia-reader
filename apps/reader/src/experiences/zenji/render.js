@@ -1,5 +1,5 @@
 // 全字: the surface (one pixel a character) and the bending of its edge. Canvas only.
-import {toneAt,poured,pagesMade,POUR,GLOW} from './model.js?v=zenji3';
+import {toneAt,poured,pagesMade,POUR,GLOW} from './model.js';
 
 // The work's own colours: blueprint blue. They are not the Reader's and do not change by day or night.
 export const PALETTE={ground:[7,18,38],title:[126,168,208],body:[27,70,126],later:[255,255,255],fresh:[150,190,226]};

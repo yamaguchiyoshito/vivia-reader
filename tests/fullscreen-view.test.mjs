@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {aspectOf,stageRoom,FULLSCREEN_CSS} from '../apps/reader/src/runtime/fullscreen/view.js?v=full1';
+import {aspectOf,stageRoom,FULLSCREEN_CSS} from '../apps/reader/src/runtime/fullscreen/view.js';
 
 test('a stage proportion is read from the computed aspect-ratio', () => {
   assert.equal(aspectOf('1440 / 680'),1440/680);

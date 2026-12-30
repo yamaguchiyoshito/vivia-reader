@@ -1,7 +1,7 @@
 // 船: the picture of one side of a hull. Every line of the page is one plank; a line written or
 // changed on a later day is a pale plank laid proud over the old ones, paler the more recent.
 // A plank is a face with a lighter upper edge and a darker lap below: no outline is drawn.
-import {planking,shipShape,shipLetters,LETTERS,rng,hash,PAINTS} from './model.js?v=airships2';
+import {planking,shipShape,shipLetters,LETTERS,rng,hash,PAINTS} from './model.js';
 
 const IVORY=[241,238,229],SAGE=[185,200,174],FOREST=[25,40,34],ALINE=[132,152,137],STAIN=[26,38,31];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);

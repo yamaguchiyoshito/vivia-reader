@@ -2,7 +2,7 @@
 // ./index.js draws what stands around it and is told through onView.
 import {createLayout,createMotion,headline,countAt,clockLabel,dayLabel,neighbourInTime} from './model.js';
 import {createPainter,cameraFor,pick,PITCH,FAR} from './render.js';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {frameScheduler} from '../../runtime/animation/frames.js';
 
 export const BAND=1000,WHOLE=90,EACH=1/3,STEP_MS=700,PACE_KEY='vivia-reader:foam-pace';
 const HOME=[0,-4,0],NEAR=.055,SHOWN=5;

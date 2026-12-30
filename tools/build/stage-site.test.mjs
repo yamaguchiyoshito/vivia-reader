@@ -7,7 +7,6 @@ import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { publicFiles, stageSite } from './stage-site.mjs';
-import { relocateImports } from './relocate-imports.mjs';
 
 const fixture=()=>realpathSync(mkdtempSync(join(tmpdir(),'vivia-stage-test-')));
 function inventory(root) {
@@ -22,14 +21,8 @@ function legacy(out) {
   const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
   for(const [source,target] of Object.entries(layout.files)) {
     const to=join(out,target);
-    if(target==='articles.js'){
-      // Independent legacy oracle: reconstruct the inline function from the frozen Reader copy.
-      const text=readFileSync(source,'utf8').replace(
-        "import {routeExcerpt} from '../../../../packages/knowledge/excerpt.js';\nexport {routeExcerpt};\n",
-        ()=>readFileSync('tools/build/baselines/reader-excerpt.txt','utf8'));
-      writeFileSync(to,relocateImports(text,source,layout));
-    }else if(Object.hasOwn(layout.importRelocations??{},source))writeFileSync(to,relocateImports(readFileSync(source,'utf8'),source,layout));
-    else cpSync(source,to);
+    // JavaScript is not compared with this layout (the modules are built), so it is only copied.
+    cpSync(source,to);
   }
   for(const p of ['assets','data'])cpSync(p,join(out,p),{recursive:true});
   execFileSync(process.execPath,['scripts/build-fragments.mjs','data',join(out,'data/fragments.json')]);
@@ -119,30 +112,8 @@ test('allowlist excludes private and untracked data, rejects unreviewed tracked 
   } finally {rmSync(root,{recursive:true,force:true})}
 });
 
-test('relocation preserves module identity, query and untouched code bytes',()=>{
-  const source='apps/reader/src/experiences/a/index.js';
-  const spec='../../../../../articles.js?v=1';
-  const layout={files:{[source]:'a.js','articles.js':'articles.js'},importRelocations:{
-    [source]:[{sourceSpecifier:spec,publishedSpecifier:'./articles.js?v=1'}]
-  }};
-  const before="import {readPage} from '"+spec+"';\nconst label = '"+spec+"';\n";
-  assert.equal(relocateImports(before,source,layout),"import {readPage} from './articles.js?v=1';\nconst label = '"+spec+"';\n");
-  assert.throws(()=>relocateImports('const x=1;',source,layout),/Expected one/);
-  assert.throws(()=>relocateImports(before+before,source,layout),/Expected one/);
-  const wrong=structuredClone(layout);wrong.importRelocations[source][0].publishedSpecifier='./other.js?v=1';
-  assert.throws(()=>relocateImports(before,source,wrong),/changes module identity/);
-  const dynamic={files:{'app.js':'app.js',[source]:'a.js'},importRelocations:{
-    'app.js':[{sourceSpecifier:'./'+source+'?v=1',publishedSpecifier:'./a.js?v=1'}]
-  }};
-  assert.equal(relocateImports("const load=()=>import('./"+source+"?v=1');",'app.js',dynamic),"const load=()=>import('./a.js?v=1');");
-});
-
-test('relocation supports a scene model re-export and preserves query and module identity',()=>{
-  const source='apps/reader/src/experiences/shoreline/model/geometry.js';
-  const target='apps/reader/src/experiences/shoreline/model/waves.js';
-  const spec='./waves.js?v=1';
-  const layout={files:{[source]:'shoreline-geometry.js',[target]:'shoreline-waves.js'},importRelocations:{
-    [source]:[{sourceSpecifier:spec,publishedSpecifier:'./shoreline-waves.js?v=1'}]
-  }};
-  assert.equal(relocateImports("export {createWaveClock} from '"+spec+"';",source,layout),"export {createWaveClock} from './shoreline-waves.js?v=1';");
+test('the layout no longer carries a table of rewritten imports, and staging refuses one',()=>{
+  const layout=JSON.parse(readFileSync('config/public-site-layout.json','utf8'));
+  assert.equal(Object.hasOwn(layout,'importRelocations'),false);
+  assert.match(readFileSync('tools/build/stage-site.mjs','utf8'),/importRelocations is no longer read/);
 });

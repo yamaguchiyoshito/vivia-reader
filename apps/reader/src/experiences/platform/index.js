@@ -2,11 +2,11 @@
 // The model makes the timetable; this module lets one train come in, stand and leave, and lets
 // the reader board it: the pages of the sitting, in the order they were written.
 // The picture is drawn small and stretched, and it is not drawn again while nothing moves.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,stopAt,wordsFor,clockLabel} from './model.js?v=platform1';
-import {VERTEX,fragmentSource} from './shader.js?v=platform1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {sourceURL} from '../../data/articles.js';
+import {PLATFORM_SPEC as S,sittings,timetable,nextDeparture,formation,darkWindows,arrivalSeconds,timeline,headAt,doorAt,settleAt,movingAt,stopAt,wordsFor,clockLabel} from './model.js';
+import {VERTEX,fragmentSource} from './shader.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#e9ecdf;font:14px/1.6 var(--sans)}

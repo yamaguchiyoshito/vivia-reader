@@ -1,9 +1,9 @@
-import {writingModel,layout,moduleFor,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js?v=traces11';
-import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js?v=traces11';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
-import {STYLE} from './style.js?v=traces11';
+import {writingModel,layout,moduleFor,front,pick,trends,weekly,dayLabel,countAt,posOf,TREND_LABEL} from './model.js';
+import {drawWriting,drawBand,createStrips,PALETTE,TONES,tonesFor,SERIES,PASS_ORDER} from './render.js';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {STYLE} from './style.js';
 
 // What the reader may set, as in 雨景: three sizes of the writing and three speeds of playing.
 const SIZES=[['小さめ',.75],['ふつう',1],['大きめ',1.4]],SPEEDS=[['ゆっくり',48,1100],['ふつう',24,700],['速め',12,450]],SIZE_KEY='vivia-reader:traces-size',SPEED_KEY='vivia-reader:traces-speed',REPEAT_KEY='vivia-reader:traces-repeat',REPEAT_REST_MS=1600;

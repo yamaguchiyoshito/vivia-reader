@@ -2,9 +2,9 @@
 // A card is one of three kinds: a figure with its title, a title with its opening words,
 // or a title alone.
 // Ported from the vivia. project user script (the 図鑑 tab).
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js?v=zukan2';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {sourceURL} from '../../data/articles.js';
+import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 const KEY='vivia-reader-zukan-v1',STEP=120;
 const css=`

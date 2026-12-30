@@ -3,10 +3,10 @@
 // frames rendered ahead with the light computed; only the sentence comes from the pages, set on
 // the wall of each frame. Nothing moves unless the reader walks, and nothing is drawn again
 // while the reader stands still. No person is drawn and the lamp itself is never seen.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {CORNER_SPEC as S,voices,setting,rng,nextMeeting,clamp,frameAt,cover,wallTransform,wallShown} from './model.js?v=corner1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {sourceURL} from '../../data/articles.js';
+import {CORNER_SPEC as S,voices,setting,rng,nextMeeting,clamp,frameAt,cover,wallTransform,wallShown} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#e9ecdf;font:14px/1.7 var(--sans)}

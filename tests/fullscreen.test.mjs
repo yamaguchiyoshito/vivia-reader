@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createExperienceLifecycle} from '../apps/reader/src/app/lifecycle.js';
-import {bindFullscreen} from '../apps/reader/src/runtime/fullscreen/index.js?v=r04d2b2';
+import {bindFullscreen} from '../apps/reader/src/runtime/fullscreen/index.js';
 
 function readerScene(native = false) {
   const root = new EventTarget(), button = new EventTarget(), expanded = new EventTarget();

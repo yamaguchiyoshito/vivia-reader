@@ -2,13 +2,13 @@
 // Outside, the train stays in the picture and the stations come to it; pressing the train goes
 // into the car, where what was not joined passes the window. The model reads the record, the two
 // renderers paint, and this module keeps the clock, the words and the controls.
-import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,SEATRAIN_SPEC as SPEC} from './model.js?v=seatrain2';
-import {createOutside} from './outside.js?v=seatrain2';
-import {createWindow} from './window.js?v=seatrain2';
-import {STYLE} from './style.js?v=seatrain2';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,SEATRAIN_SPEC as SPEC} from './model.js';
+import {createOutside} from './outside.js';
+import {createWindow} from './window.js';
+import {STYLE} from './style.js';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 const NAME='海線',FADE=.7,FRAME=1/31;
 const ICON={

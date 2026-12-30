@@ -1,8 +1,8 @@
 // VDS-WLD-139/141: words are anchored by an exposure event; physical RNG is independent.
-import {SHORE_SPEC as S,LIMINAL_SPEC as L} from '../design/tokens.js?v=vds0200-memory1';
-import {createWaveClock,projectShore} from './geometry.js?v=vds0200-memory1';
+import {SHORE_SPEC as S,LIMINAL_SPEC as L} from '../design/tokens.js';
+import {createWaveClock,projectShore} from './geometry.js';
 import {smooth,choose,seededRandom,between} from '../../../runtime/world/encounter.js';
-import {DYNAMIC_SPEC as D} from '../design/dynamic-tokens.js?v=vds0200-memory1';
+import {DYNAMIC_SPEC as D} from '../design/dynamic-tokens.js';
 // 打ち上げ線: Reader tuning. A title is laid near the top of a wave's reach and stays until
 // water covers that place again, so the titles lie along the line the water came to.
 // Not part of the pinned VDS profiles; the values are scene proportions, not measurements.

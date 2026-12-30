@@ -5,9 +5,9 @@
 import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {wallModel,readingTime,headline,READ,LIT_DAYS} from './model.js?v=wall1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {sourceURL} from '../../data/articles.js';
+import {wallModel,readingTime,headline,READ,LIT_DAYS} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {wallScene} from './scene.js';
 export {wallGeometry,TIMING} from './scene.js';
 

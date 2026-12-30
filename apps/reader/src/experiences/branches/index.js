@@ -4,9 +4,9 @@
 // word would fill: a tree stands there for each page that points at it, so a word reached for
 // once has a wide sky and one limb, and a word reached for often is closed in.
 // The trees are scenery and stand for nothing; no dot, ring or drawn line marks a word.
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,emptiness,pointingPages,VIEW,TIMING,RECEDE,ease} from './model.js?v=branches1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {sourceURL} from '../../data/articles.js';
+import {decodeShape,pathFromRoot,camera,project,wordTips,nearest,ringLimbs,emptiness,pointingPages,VIEW,TIMING,RECEDE,ease} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 // One family: the vivia greens with paper and ink. No colour stands for a material.
 const INK=[24,38,32],PAPER='#EEF0E6';

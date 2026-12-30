@@ -1,7 +1,7 @@
-import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../design/tokens.js?v=vds0150-landscape5';
-import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from '../model/geometry.js?v=vds0150-landscape5';
-import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './landscape.js?v=vds0150-landscape5';
-import {buildGroundMaterial} from './ground.js?v=vds0150-landscape5';
+import {LANDSCAPE_SPEC as L,WALK_SPEC as S} from '../design/tokens.js';
+import {clamp,mix,smooth,heightAt,distance,projectCamera,clipPlane,cameraSpace,focal} from '../model/geometry.js';
+import {PALETTE as P,colorMix,windAt,grassTriangles,detailTriangles} from './landscape.js';
+import {buildGroundMaterial} from './ground.js';
 const pack=(r,g,b)=>((255<<24)|(clamp(Math.round(b),0,255)<<16)|(clamp(Math.round(g),0,255)<<8)|clamp(Math.round(r),0,255))>>>0;
 const fog=d=>smooth((d-L.visibility.pathFogStart)/(L.visibility.pathFogEnd-L.visibility.pathFogStart));
 const NIGHT_SKY={...P,sky:[25,40,34],fog:[38,61,48],farHill:[48,70,56],groundShade:[29,46,37]};

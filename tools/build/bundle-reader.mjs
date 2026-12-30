@@ -1,7 +1,7 @@
 // Build the Reader's browser modules with Vite. One output module per source module, as before;
 // what changes is the address: m/<content hash>/<public name>. A module's address changes exactly
 // when its bytes or the address of something it imports change, so nothing has to be versioned by
-// hand. The hand-written ?v= on import specifiers is ignored here and can be removed over time.
+// hand. The sources no longer write ?v= on import specifiers; one that does is still read without it.
 // No network. Runs in its own process so that staging stays synchronous.
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
