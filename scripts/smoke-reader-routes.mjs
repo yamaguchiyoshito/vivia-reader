@@ -978,7 +978,18 @@ try{
             await page.keyboard.press('Escape');await view.locator('.cities-card').waitFor({state:'hidden'});opened=true;
           }
         }
-        await view.locator('.cities-next').click();await page.waitForTimeout(40);
+        // This click has timed out on the checking machine now and then, never here. Before failing, record
+        // whether the page still answers and what stands under the button, so the next one can be explained.
+        await view.locator('.cities-next').click().catch(async error=>{
+          const state=await Promise.race([
+            page.evaluate(()=>{const root=document.querySelector('#vivia-cities').shadowRoot,stage=root.querySelector('.cities-stage'),b=root.querySelector('.cities-next').getBoundingClientRect(),
+              under=root.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2);
+              return {kind:stage.dataset.kind,stop:stage.dataset.stop,under:under?.className??null,visible:document.visibilityState,focus:document.hasFocus(),fullscreen:!!document.fullscreenElement}}),
+            new Promise(resolve=>setTimeout(()=>resolve('the page did not answer within 5 seconds'),5000))]).catch(reason=>'the page could not be asked: '+reason.message);
+          console.log('CITIES_NEXT_STUCK '+JSON.stringify({step:i,kinds:[...kinds],state}));
+          throw error;
+        });
+        await page.waitForTimeout(40);
       }
       // leaving is at the two edges of the stage, at mid height; the way back is there once a place is behind
       const edge=async name=>view.locator('.cities-'+name).evaluate((node,left)=>{const b=node.getBoundingClientRect(),s=node.closest('.cities-stage').getBoundingClientRect();return {side:left?b.left-s.left:s.right-b.right,mid:Math.abs((b.top+b.bottom)/2-(s.top+s.bottom)/2),size:Math.min(b.width,b.height)}},name==='prev');
@@ -1751,7 +1762,10 @@ try{
       const first=await read();
       assert.ok(first.reach<.4&&first.sky>300&&first.seen<first.sky*.6,'The background stars are not all visible at first');
       await page.clock.runFor(5000);
-      assert.ok(Math.abs((await read()).reach-first.reach)<.01,'Five seconds change little');
+      // From the first moment five seconds move the reach by 0.0089. The page's clock also runs while the
+      // checks wait, and from half a second in the same five seconds move it by 0.0107, so a slow machine
+      // failed a limit of 0.01. 0.02 holds up to three seconds in and is still 3% of the whole range.
+      assert.ok(Math.abs((await read()).reach-first.reach)<.02,'Five seconds change little');
       const meteors=()=>page.locator('#sky .sky-field').evaluate(f=>Number(f.dataset.meteors??0));
       await page.clock.runFor(50000);
       assert.equal(await meteors(),0,'The first minute is quiet');
