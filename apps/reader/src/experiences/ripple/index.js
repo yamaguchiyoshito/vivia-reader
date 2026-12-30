@@ -95,7 +95,9 @@ export function mountRipple(panel,index,signal,lifecycle){
  let W=0,H=0,dpr=1,t=0,last=null,raf=0,visible=false,paused=reduce.matches,events=[],nodes=[],pin=null,nextAuto=T.initialAuto,lastBg=-Infinity;
  const title=id=>graph.byId.get(selector.byId.get(id)?.articleId)?.title??'';
  const random=(a,b)=>a+Math.random()*(b-a);
- const projectAt=(x,z)=>project(W,H,x,z),unprojectAt=(x,y)=>unproject(W,H,x,y);
+ // At night the water lies under the far shore of the lake at dawn, so it is seen from that shore's eye level.
+ const lens=()=>darkAppearance()?DS.projection:P;
+ const projectAt=(x,z)=>project(W,H,x,z,lens()),unprojectAt=(x,y)=>unproject(W,H,x,y,lens());
  const limit=()=>W<F.mobileBreakpoint?F.mobileMax:F.desktopMax;
  function noteSeed(seed){
   for(const [arr,value,cap] of [[recent,seed.id,SEED_SPEC.selection.avoidRecent],[recentArticles,seed.articleId,3],[recentKinds,seed.kind,2]]){
@@ -150,9 +152,11 @@ export function mountRipple(panel,index,signal,lifecycle){
   const q=darkAppearance()?DS.cell:REACH.shadeCell,cw=Math.ceil(W/q),ch=Math.ceil(H/q);
   if(shade&&shade.q===q&&shade.cw===cw&&shade.ch===ch&&shade.W===W&&shade.H===H)return shade;
   const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
-  const ctx=canvas.getContext('2d'),image=ctx.createImageData(cw,ch),xs=new Float32Array(cw*ch),zs=new Float32Array(cw*ch);
-  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const u=unprojectAt((i+.5)*q,(j+.5)*q);xs[j*cw+i]=u.x;zs[j*cw+i]=u.z}
-  return shade={canvas,ctx,image,xs,zs,cw,ch,W,H,q};
+  const ctx=canvas.getContext('2d'),image=ctx.createImageData(cw,ch),xs=new Float32Array(cw*ch),zs=new Float32Array(cw*ch),za=new Float32Array(cw*ch);
+  // za: the depth the lake's own small waves are drawn in. It keeps the pond's gentler scale, because at the
+  // far shore the true depth packs those waves finer than one cell.
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const u=unprojectAt((i+.5)*q,(j+.5)*q);xs[j*cw+i]=u.x;zs[j*cw+i]=u.z;za[j*cw+i]=unproject(W,H,(i+.5)*q,(j+.5)*q).z}
+  return shade={canvas,ctx,image,xs,zs,za,cw,ch,W,H,q};
  }
  const frontRadius=age=>R.initialRadius+age*R.radiusPerSecond;
 
@@ -223,7 +227,7 @@ export function mountRipple(panel,index,signal,lifecycle){
      }
      const rv0=rev[n]*decay,rvn=pass*3.2>rv0?Math.min(1,pass*3.2):rv0;rev[n]=rvn;
      // The lake's own small waves never stop: that the water moves is how it is known to be there.
-     const amb=.6*Math.sin(z*38-now*.5+Math.sin(x*6+now*.13)*2.2)+.4*Math.sin(z*71+x*5-now*.33+Math.sin(x*11-now*.09)*1.4);
+     const zw=g.za[n],amb=.6*Math.sin(zw*38-now*.5+Math.sin(x*6+now*.13)*2.2)+.4*Math.sin(zw*71+x*5-now*.33+Math.sin(x*11-now*.09)*1.4);
      const glint=amb>0?Math.pow(amb,2.2)*glintDepth:0;
      // What stands on the far side lies on the water; a swell that passes breaks it.
      const rv=HZ-(v-HZ)*.72-amb*.006-slope*.085,ru=(i+.5)/cw+slope*.03+amb*.002;
