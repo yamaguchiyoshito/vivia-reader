@@ -514,3 +514,12 @@ the play, repeat and tone buttons) straight into its element. `experiences/trace
 the head, the sheet for one write, the list of words and the settings. The scene tells React each
 of those three on its own (`tell({sheet|list|setup})`), with a number that makes the part anew when
 its content is drawn again, so focus and what stays in a hidden part are as before.
+
+## Outer parts in React: branches
+
+冬梢: `experiences/branches/scene.js` keeps the wood, the gaze and what is chosen, and writes what
+follows the picture frame by frame (where the two tags stand and whether they and the word are
+seen) straight into the elements. `experiences/branches/index.js` draws the page around it: the
+line that says what is there, the way back down, the two lists, the tags, the note. The scene tells
+React only the parts that change (`show(next)` is merged), so a part out of sight keeps what it
+last held. React sets no handler: the stage is the control and the scene listens on it.
