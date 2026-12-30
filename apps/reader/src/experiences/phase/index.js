@@ -20,6 +20,8 @@ const PHASE_CSS=`
 .phase.ready .phase-stage canvas{opacity:1}
 .phase-says{position:absolute;z-index:1;left:16px;top:12px;right:16px;margin:0;font:400 15px/1.7 var(--vv-serif,serif);color:#D6DECD;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .phase.ready .phase-says{opacity:1}
+.phase.big .phase-says{top:calc(52px + env(safe-area-inset-top))}
+.phase.big.narrow .phase-says{top:calc(68px + env(safe-area-inset-top))}
 .phase-says b{display:block;font-weight:500;color:#F1EEE5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phase-marks{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .phase-marks button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
@@ -55,7 +57,7 @@ function Phase({railway,shelf,signal,lifecycle,shadow,host}){
   const empty=!index.links.length;
   useLayoutEffect(()=>{
     const doc=wrap.current.ownerDocument;
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,root:shadow,signal,lifecycle,label:'相転',doc});
+    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,ink:'light',root:shadow,signal,lifecycle,label:'相転',doc});
     if(empty)return;
     // The scene reports from outside React (a frame, a resize, a finger), so it is drawn at once.
     scene.current=phaseScene({wrap:wrap.current,stage:stage.current,canvas:canvas.current},{index,found},{signal,lifecycle,doc,
