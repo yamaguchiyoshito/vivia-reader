@@ -166,6 +166,9 @@
     "apps/reader/src/experiences/phase/index.js": "phase.js",
     "apps/reader/src/experiences/phase/model.js": "phase-model.js",
     "apps/reader/src/experiences/phase/scene.js": "phase-scene.js",
+    "apps/reader/src/experiences/kakkoku/index.js": "kakkoku.js",
+    "apps/reader/src/experiences/kakkoku/model.js": "kakkoku-model.js",
+    "apps/reader/src/experiences/kakkoku/scene.js": "kakkoku-scene.js",
     "apps/reader/src/data/record-book.js": "record-book.js"
   },
   "trees": [
@@ -513,6 +516,22 @@
       }
     ],
     "apps/reader/src/experiences/phase/scene.js": [
+      {
+        "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
+        "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"
+      }
+    ],
+    "apps/reader/src/experiences/kakkoku/index.js": [
+      {
+        "sourceSpecifier": "../../data/articles.js?v=r04c1",
+        "publishedSpecifier": "./articles.js?v=r04c1"
+      },
+      {
+        "sourceSpecifier": "../../runtime/fullscreen/view.js?v=full1",
+        "publishedSpecifier": "./fullscreen-view.js?v=full1"
+      }
+    ],
+    "apps/reader/src/experiences/kakkoku/scene.js": [
       {
         "sourceSpecifier": "../../runtime/animation/frames.js?v=r04e2a",
         "publishedSpecifier": "./frame-scheduler.js?v=r04e2a"

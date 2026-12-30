@@ -304,6 +304,21 @@
         "scripts/smoke-phase.mjs",
         "tests/phase-model.test.mjs"
       ]
+    },
+    {
+      "id": "READER-KAKKOKU",
+      "path": "docs/architecture/kakkoku.md",
+      "status": "active",
+      "kind": "architecture",
+      "dependsOn": [
+        "REN-RUNTIME",
+        "READER-DESIGN"
+      ],
+      "scope": [
+        "apps/reader/src/experiences/kakkoku/",
+        "scripts/smoke-kakkoku.mjs",
+        "tests/kakkoku-model.test.mjs"
+      ]
     }
   ]
 }

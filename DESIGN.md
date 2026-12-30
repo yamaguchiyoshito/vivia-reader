@@ -1027,6 +1027,22 @@ Owner's words, 2026-12-28: a phase transition is 「意味の発生」; 「相�
 - **Weak, and said so.** The places are found again on every visit, on the reader's device. The two days are whichever days have the largest growth, so they may move as the record grows. Flakes are small on a phone, and the nearest one within 24 px is taken. Days cannot be played, only moved by hand. The fluctuation before the crossing (islands of like size, each with its own beat) is weak. The pack 物質 has no rules in the design system yet.
 - **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices.
 
+## 各刻 — Every page keeps its own time (#kakkoku, the 痕跡 pack, a trial)
+
+Owner's words, 2026-12-28 to 12-30, to the samples: 「数字案は却下」; 「粒じゃなくflagmentが良かったよ」; 「動いていないのが違和感」; 「前景と中景と後景でスピード表現を変えて。さらに後ろに、実際の記事以外の目眩しのかけらがあって良い」; 「３軸での回転要素が必要。横スライドのみなのが一番NG要素」; 「手前の動きがうるさいな」. The name 各刻 and the pack are a proposal, not the owner's decision.
+
+- **Meaning.** Not how old a page is, but what state of time it is in now. Two pages last touched on the same day differ: one whose own interval is ten hours is long asleep, one whose interval is a week is still awake.
+- **A moment** is one of: written again on a later day, linked from a page made later, opened. Moments within an hour are one. The time of a link is the making of the page that links, an estimate; who opened a page is not known. Both are said in the legend.
+- **Interval and place.** Interval = time from the first to the last moment, divided by the moments less one. Where a page stands = time since its last moment over its interval. Inside the interval or once past it, the page is a fragment of light. Twice past it, or never moved at all, it is not drawn. The dark is most of the record and is kept; it is not shown as neglect, and nothing asks for upkeep.
+- **Fragment.** A thin chip of five to seven sides with a chipped edge, brighter inside. It tumbles on three axes and strays around its own place in three dimensions; it is never slid sideways. The shorter the interval, the faster it turns. Its brightness rises and falls in the order of the page's real gaps (a day is 1.6 s). Shape, tilt and place mean nothing, and the legend says so.
+- **Three depths.** Near: the longest 5% of intervals, large, blurred, dim and slow, so the front stays quiet. Middle: the next half. Far: the shortest, small and quick. Behind them, dust that is no page, said to be scenery.
+- **Colour.** One family of vivia: ivory light on the green-black ground. No gold, no line, no ring, no number in the picture (VDS-WLD-253).
+- **The hand.** Pressing a fragment slows it and opens a small sheet: its interval, where it stands, the last moment and the way to the original. Pressing the dark finds a sleeping page. One icon stops and releases the motion.
+- **Motion.** It moves by itself and can be stopped. With reduced motion nothing moves and there is nothing to stop; the fragments stand where they are.
+- **Head** follows VDS-UIX-007. Controls are 44 px at least.
+- **Weak, and said so.** The history of views starts on 2026-12-13, so older pages look quieter than they were. With few moments an interval is a rough number. A small fragment is hard to press on a phone. An account without links or views shows little.
+- **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices, and the motion watched from start to end.
+
 ## 試読 — The typeface is the reader's (#shidoku, a trial)
 
 The reader changes the typeface of the paper, one press at a time, through ten: 明朝 (as before, and the first state), ゴシック, 教科書, 古明朝, 細明朝, アンチック, 丸ゴ, 楷書, ペン字, ドット.
