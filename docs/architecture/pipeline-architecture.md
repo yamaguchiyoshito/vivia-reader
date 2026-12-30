@@ -447,3 +447,12 @@ controls, the tag of a house and the list of stations, all of which it writes it
 `experiences/seatrain/index.js` draws the head line, the stage with its controls and the legend.
 React holds whether the legend is open; Escape puts the legend away first and otherwise asks the
 scene to close what is open, innermost first.
+
+## Screens without a card: galaxy
+
+`experiences/galaxy/scene.js` keeps the picture, time, the view, the search and the sheet of a
+chosen star, which it fills itself. `experiences/galaxy/index.js` draws the head line, the icons,
+the band of time, the legend, the chronicle and the key below. React holds whether the legend is
+open and which of the two readings is shown (the galaxy, or 星座 from an observer); the scene says
+when that changes, and asks for the legend to be put away when the sheet opens or full screen
+ends. `bindFullscreen` is called from `index.js`, at the point where the scene asks for it.
