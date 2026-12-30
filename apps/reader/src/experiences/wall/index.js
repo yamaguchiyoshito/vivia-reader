@@ -223,7 +223,7 @@ export function mountWall(panel,data,{signal,lifecycle}={}){
   canvas.setAttribute('aria-hidden','true');card.setAttribute('role','status');card.hidden=true;legend.hidden=true;legend.setAttribute('aria-label','凡例');
   step.type=info.type='button';info.innerHTML=INFO;info.setAttribute('aria-label','凡例');info.setAttribute('aria-expanded','false');
   stage.append(canvas,card,legend);head.append(el('h2','','巨壁'),say,step,info);wrap.append(head,stage,list,note);root.replaceChildren(el('style','',css),wrap);
-  attachFullscreen({scene:wrap,head,stage,fill:true,root,signal,lifecycle,label:'巨壁',doc});
+  attachFullscreen({scene:wrap,head,stage,fill:true,ink:'light',root,signal,lifecycle,label:'巨壁',doc});
 
   const model=wallModel(data.shelf,data.volumes,data.strata,data.figures,new Set((data.catalog??[]).map(page=>page.id)));
   say.textContent=headline(model);

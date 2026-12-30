@@ -45,7 +45,7 @@ function Section({M,now,signal,lifecycle,host,shadow}){
   // comes from outside React (a frame, a resize, a picture that has come), and is drawn before it goes on.
   useLayoutEffect(()=>{
     const doc=wrap.current.ownerDocument;
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,root:shadow,signal,lifecycle,label:'断面',doc});
+    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,ink:'light',root:shadow,signal,lifecycle,label:'断面',doc});
     starting.current=true;
     scene.current=sectionScene({host,wrap:wrap.current,stage:stage.current,canvas:canvas.current},M,
       {signal,lifecycle,doc,now,onView:next=>{if(starting.current)setView(next);else flushSync(()=>setView(next))}});

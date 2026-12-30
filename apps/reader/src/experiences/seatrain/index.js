@@ -195,7 +195,7 @@ export function mountSeatrain(panel,{railway,books,catalog},{signal,lifecycle}={
  host.advance=seconds=>{advance(seconds);said='';paint()};
  host.ride=()=>ride?{last:ride.last,ends:ride.ends,stations:ride.stations.map(station=>station.title)}:null;
  host.houses=()=>inner?inner.houses().map(h=>({...h,scale:place.scale})):[];
- attachFullscreen({scene,head,stage,fill:true,root,signal,lifecycle,label:NAME,doc,onChange:()=>go()});
+ attachFullscreen({scene,head,stage,fill:true,ink:'light',root,signal,lifecycle,label:NAME,doc,onChange:()=>go()});
  const observer=new view.ResizeObserver(()=>go());observer.observe(stage);
  reduce.addEventListener('change',()=>{said='';go()},{signal});
  doc.addEventListener('visibilitychange',()=>go(),{signal});
