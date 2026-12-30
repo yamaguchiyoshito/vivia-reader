@@ -197,8 +197,18 @@ const css=`
 .garden-key{margin:4px 0 0;font-size:12px;color:var(--vv-subtle)}
 .garden-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--vv-paper);overflow:hidden;overscroll-behavior:contain}
 .garden-expanded::backdrop{background:var(--vv-paper)}
-.garden.big{display:flex;flex-direction:column;justify-content:center;max-width:none;height:100dvh;margin:0;overflow:hidden;background:var(--vv-paper);padding:max(12px,env(safe-area-inset-top)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(var(--vv-padding,clamp(12px,2vw,26px)),env(safe-area-inset-left))}
-.garden.big .garden-stage{width:min(100%,calc((100dvh - 190px)*var(--ratio,1.778)))}
+/* Enlarged, the garden is the whole screen, edge to edge: no paper round it, no rounded corner.
+   The eave above carries the one sentence and the boards below carry the words about a stone.
+   On a screen taller than the picture the eave and the boards run on; on a wider one the
+   picture keeps its boards at the bottom and loses sky under the eave. */
+.garden.big{position:relative;max-width:none;height:100dvh;margin:0;padding:0;overflow:hidden;background:var(--garden-ground,var(--vv-paper));--garden-eave:calc(52px + env(safe-area-inset-top))}
+.garden.big .garden-head{position:absolute;z-index:2;top:0;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;height:var(--garden-eave);margin:0;padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));background:var(--garden-room,#262C25);--vv-head-ink:#e6eadf;color:#e6eadf}
+.garden.big .garden-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--garden-room,#262C25),transparent);pointer-events:none}
+.garden.big .garden-full{color:#e6eadf}
+.garden.big .garden-full:hover{background:rgba(230,234,223,.12)}
+.garden.big .garden-stage{position:absolute;left:0;top:min(var(--garden-eave),calc(100dvh - 100vw / var(--ratio,1.778)));width:100%;border-radius:0}
+.garden.big .garden-foot{position:absolute;z-index:2;left:0;right:0;bottom:0;box-sizing:border-box;min-height:calc(100dvh - var(--garden-eave) - 100vw / var(--ratio,1.778));max-height:60dvh;overflow:auto;padding:8px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:repeating-linear-gradient(transparent 0 calc(var(--garden-board,2.3vw) - 1px),var(--garden-seam,transparent) calc(var(--garden-board,2.3vw) - 1px) var(--garden-board,2.3vw)),linear-gradient(var(--garden-floor0,var(--vv-paper)),var(--garden-floor1,var(--vv-paper)))}
+.garden.big .garden-note{margin-top:0}
 @media(forced-colors:active){.garden-stones button:focus-visible{outline-color:Highlight}}
 `;
 
@@ -215,7 +225,7 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
   const stage=el('div','garden-stage'),canvas=el('canvas'),list=el('ul','garden-stones'),note=el('p','garden-note'),key=el('p','garden-key');
   const expanded=el('dialog','garden-expanded');expanded.setAttribute('aria-label','庭の全画面表示');
   full.type='button';canvas.setAttribute('aria-hidden','true');note.setAttribute('aria-live','polite');
-  head.append(el('h2','','石庭'),total,full);stage.append(canvas,list);wrap.append(head,stage,note,key);root.replaceChildren(style,wrap,expanded);
+  head.append(el('h2','','石庭'),total,full);stage.append(canvas,list);const foot=el('div','garden-foot');foot.append(note,key);wrap.append(head,stage,foot);root.replaceChildren(style,wrap,expanded);
 
   const topics=gardenTopics(landscape,facts,created,now),known=topics.some(topic=>topic.known>0),SHOWN=3;
   total.textContent=topics.length+'の石 · '+(known?returnedPages(topics)+'ページに、書いたあとで手が戻っています':'書いた日時か更新日時を読めないため、戻った手は描いていません');
@@ -268,6 +278,10 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
     const night=doc.documentElement.dataset.appearance==='dark',selected=say()??null;
     const sand=laid(night,Math.min(1.5,Math.max(.5,Math.round(width/W*4)/4)));
     stage.style.setProperty('--garden-ground',(night?PALETTE.dark:PALETTE.light).gravel0);
+    // Enlarged, the eave and the boards of the veranda run on past the picture, in its own colours.
+    {const P=night?PALETTE.dark:PALETTE.light,set=(name,value)=>wrap.style.setProperty(name,value);
+      set('--garden-room',P.room);set('--garden-floor0',P.floor0);set('--garden-floor1',P.floor1);set('--garden-seam',rgba(P.shade,night?.5:.2));
+      set('--garden-board',((H-L.frame.yFloor)/3*1.05/W*100).toFixed(3)+'vw')}
     if(!sand){
       // The picture for this size is on its way: the one on show stays, stretched, unless it
       // is of another light or another composition, in which case it sinks into the sand.
@@ -281,7 +295,8 @@ export function mountGarden(panel,{landscape,facts,created},{signal,lifecycle,no
   }
   // The composition is fixed for a width class; only a change of class lays the stones again.
   function compose(){
-    const next=wrap.getBoundingClientRect().width<620&&!wrap.classList.contains('big');
+    // Enlarged, a tall screen takes the tall composition; a wide one takes the wide one.
+    const next=wrap.getBoundingClientRect().width<620&&(!wrap.classList.contains('big')||view.innerHeight>view.innerWidth);
     if(next!==narrow||!L){
       narrow=next;L=layout(topics,narrow);const {W,H}=L.frame;
       stage.style.setProperty('--aspect',W+'/'+H);wrap.style.setProperty('--ratio',String(W/H));

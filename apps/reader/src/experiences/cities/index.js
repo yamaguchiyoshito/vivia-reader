@@ -26,6 +26,11 @@ const CITIES_CSS=`
 .cities-body{position:relative}
 .cities-stage{position:relative;width:100%;aspect-ratio:1440/900;border-radius:6px;overflow:hidden;background:#ECF0E6}
 .cities.narrow .cities-stage{aspect-ratio:390/520}
+/* Enlarged, the street's own ground is the whole screen: no frame, no margin, no rounded corner.
+   The picture keeps the proportion it is drawn in and stands in the middle of that ground. */
+.cities.big{background:#ECF0E6}
+.cities.big .cities-body{display:grid;align-content:center;min-height:100dvh}
+.cities.big.narrow .cities-words:not([data-middle]){margin-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
 .cities-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cities-pages{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .cities-pages button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-50%)}
@@ -79,7 +84,7 @@ function Cities({railway,shelf,random,signal,lifecycle,host,shadow}){
   // comes from outside React (a frame, a resize), and is drawn before it goes on.
   useLayoutEffect(()=>{
     const doc=wrap.current.ownerDocument;
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,root:shadow,signal,lifecycle,label:'群街',doc});
+    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,bleed:true,root:shadow,signal,lifecycle,label:'群街',doc});
     starting.current=true;
     scene.current=citiesScene({host,wrap:wrap.current,stage:stage.current,canvas:canvas.current},{model,stops},
       {signal,lifecycle,doc,onView:next=>{if(starting.current)setView(next);else flushSync(()=>setView(next))}});

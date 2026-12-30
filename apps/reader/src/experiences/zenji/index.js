@@ -20,7 +20,7 @@ function Zenji({model,catalog,signal,lifecycle,shadow}){
   // comes from outside React (a press on the surface, a new size), and is drawn before it goes on.
   useLayoutEffect(()=>{
     // The surface is laid again when the view is made large or small.
-    attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:NAME,sheet:false,onChange:()=>scene.current?.schedule()});
+    attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:NAME,sheet:false,bleed:true,ink:'light',onChange:()=>scene.current?.schedule()});
     starting.current=true;
     scene.current=zenjiScene(wrap.current,{model,catalog},{signal,lifecycle,doc:wrap.current.ownerDocument,onView:next=>{if(starting.current)setView(next);else flushSync(()=>setView(next))}});
     starting.current=false;

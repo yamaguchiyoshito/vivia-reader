@@ -38,6 +38,18 @@ test('a filling picture bleeds to the edges and keeps its head on the picture', 
     assert.match(readFileSync(new URL('../apps/reader/src/experiences/'+folder+'/index.js',import.meta.url),'utf8'),/attachFullscreen\(\{[^\n]*ink:'light'/,folder);
 });
 
+// The views whose words and controls stood round the picture: enlarged, they lie on it instead.
+test('the remaining pictures take the whole screen too', () => {
+  const read=path=>readFileSync(new URL('../apps/reader/src/experiences/'+path,import.meta.url),'utf8');
+  assert.match(read('rain/index.js'),/\.wrap\.big main\{position:absolute;inset:0\}/);
+  assert.match(read('sky/sky.css'),/\.sky-scene\.big \.sky-field,\.sky-scene:fullscreen \.sky-field\{position:absolute;inset:0/);
+  assert.match(read('traces/style.js'),/\.traces\.big \.traces-stage\{height:100dvh;border-radius:0\}/);
+  assert.match(read('zenji/style.js'),/\.zenji\.big \.zenji-stage\{height:100dvh;border-radius:0\}/);
+  assert.match(read('garden/index.js'),/\.garden\.big \.garden-stage\{position:absolute;left:0;[^}]*width:100%;border-radius:0\}/);
+  assert.match(read('cities/index.js'),/attachFullscreen\(\{[^\n]*bleed:true/);
+  for(const file of ['traces/index.js','zenji/index.js'])assert.match(read(file),/attachFullscreen\(\{[^\n]*bleed:true/,file);
+});
+
 // Every view that mounts a picture or a sheet carries the same switch. 観測 is a plain table of
 // numbers with no view head; the views listed under own keep the switch they already had.
 test('every view carries a fullscreen switch', () => {

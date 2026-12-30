@@ -53,9 +53,15 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
 .traces-band input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .traces-band:focus-within{outline:2px solid var(--vv-focus,#354c3d);outline-offset:2px;border-radius:6px}
 .traces-note{margin:6px var(--vv-head-inset,8px) 0;font-size:12px;line-height:1.7;color:var(--vv-muted);max-width:60em}
-.traces.big{padding-bottom:12px}
-.traces.big .traces-stage{height:calc(100dvh - 150px)}
+/* Enlarged, the surface is the whole screen, edge to edge. The head and the band of days lie on it,
+   each on a veil of the ground's colour; the long note is left to the ordinary view. */
+.traces.big{position:relative;padding:0}
+.traces.big .traces-stage{height:100dvh;border-radius:0}
+.traces.vv-full-bleed.big .traces-head.vv-full-head{height:auto;min-height:calc(52px + env(safe-area-inset-top));padding-bottom:22px;background:linear-gradient(var(--traces-ground,var(--vv-bg,#efede3)) 34%,transparent)}
+.traces.big .traces-time{position:absolute;z-index:5;left:0;right:0;bottom:0;margin:0;padding:26px max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--traces-ground,var(--vv-bg,#efede3)) 62%)}
+.traces.big .traces-note{display:none}
+.traces.big :is(.traces-sheet,.traces-list,.traces-settings){top:calc(56px + env(safe-area-inset-top));max-height:calc(100% - 136px)}
 [hidden]{display:none!important}
-@media(max-width:700px){.traces{padding:0 2px 16px}.traces-stage{height:clamp(340px,58vh,560px)}.traces-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.traces-list{left:10px;right:10px;width:auto}.traces-settings{left:10px;right:10px;width:auto}}
+@media(max-width:700px){.traces{padding:0 2px 16px}.traces-stage{height:clamp(340px,58vh,560px)}.traces-sheet{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:55%}.traces-list{left:10px;right:10px;width:auto}.traces-settings{left:10px;right:10px;width:auto}.traces.big :is(.traces-list,.traces-settings){top:calc(68px + env(safe-area-inset-top))}.traces.big .traces-sheet{top:auto;bottom:calc(72px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.traces-stage canvas{transition:none}}
 `;
