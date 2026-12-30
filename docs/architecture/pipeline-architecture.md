@@ -469,3 +469,12 @@ React. The period chosen is the only state, and the report is worked out from it
 The state is the grid settings, how many cards are shown, and how many times the cards were laid
 out anew (a new sort or order starts from the first 120 with fresh cards, as before). A range
 keeps its value in the element, set after each draw, so that no `value` attribute appears.
+
+## Screens without a head line: fog
+
+霧中 has no head line or legend: around the picture there is only the line that says what is
+happening (searching, nothing found, could not read, try again). `experiences/fog/index.js` draws
+the stage and that line; `experiences/fog/scene.js` keeps the fog, the words and the held word.
+The screen is built anew at each activation, straight in the panel as before. Leaving is told from
+inside the shell's own drawing, so the root is taken down in a microtask and the panel emptied
+after it: emptying the panel first makes React fail on a node that is already gone.
