@@ -422,3 +422,12 @@ the legend is open, whether the card is shown, the page the lamp is on, and the 
 pages and the note from that value. The scene marks the pressed page in the list and moves the
 tab stop itself. `wallGeometry` and `TIMING` are passed on from `index.js`. With this, every
 screen that had a card of its own has its outer parts in React.
+
+## Screens without a card: corner
+
+The screens that have no card follow the same split. `experiences/corner/scene.js` loads the
+frames, sets the sentence on the lit wall, takes the walk (wheel, keys, drag) and the turn into
+another alley, and shows and fills the link over the sentence, the icon for the next alley, the
+spoken line and the note itself. `experiences/corner/index.js` draws the stage, the three icons
+and the reading guide; the only state React holds is whether the guide is open. Ids and class
+names are as before.
