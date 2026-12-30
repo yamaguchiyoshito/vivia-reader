@@ -123,6 +123,7 @@
     "apps/reader/src/experiences/sky/sky.css": "sky.css",
     "apps/reader/src/experiences/fog/index.js": "fog.js",
     "apps/reader/src/experiences/fog/model.js": "fog-model.js",
+    "apps/reader/src/experiences/fog/scene.js": "fog-scene.js",
     "apps/reader/src/experiences/fog/entity-field.js": "fog-entity-field.js",
     "apps/reader/src/experiences/fog/motion.js": "fog-motion.js",
     "apps/reader/src/experiences/fog/fog.css": "fog.css",
