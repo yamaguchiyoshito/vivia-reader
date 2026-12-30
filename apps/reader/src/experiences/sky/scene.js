@@ -72,7 +72,7 @@ export function skyScene(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   // The frame is drawn first; begin() runs once its elements exist, which is at once except when the
   // tab is entered while the shell itself is rendering.
   const activate=active=>frame(active,parts=>begin(active,parts));
-  function begin(active,{expanded,scene,field,meteorLayer,connections,starLayer,hollow,described,readNote,detailTitle,connectButton,read,candidateText,candidateEvidence,candidateButton,hollowButton,hollowText,drawn,drawnList,copyButton,copyStatus,manual,pairNote,galaxyLine,galaxyText,galaxyLink,passages,caption,firmament,flicker,turnLeft,turnRight,unravel,tonightButton,full,leave}){
+  function begin(active,{expanded,scene,field,meteorLayer,connections,starLayer,hollow,described,readNote,detailTitle,connectButton,read,candidateText,candidateEvidence,candidateButton,hollowButton,hollowText,drawn,drawnList,copyButton,copyStatus,manual,pairNote,galaxyLine,galaxyText,galaxyLink,passages,caption,firmament,flicker,turnLeft,turnRight,unravel,tonightButton,full}){
     // The whole scene (field, passages and controls) can fill the screen, as in 波紋 and 波際.
     // A meteor is drawn above the dust and below lines and stars, and never receives input (VDS-MOT-114).
     const meteor=line(meteorLayer,{x:0,y:0},{x:0,y:0});meteor.style.visibility='hidden';
@@ -464,8 +464,6 @@ export function skyScene(panel,pages,{lifecycle,signal,readPage,routeExcerpt,sou
   // The scene stays the panel's first child, where the route readiness check looks for it.
   onChange:big=>{if(!big)panel.prepend(scene)},
       onError:()=>{copyStatus.textContent='全画面表示を切り替えられませんでした。'}});
-    // Registered after the fullscreen binding: leaving the tab first restores the scene, then clears it.
-    active.addEventListener('abort',leave,{once:true});
     // A visit opens on a sky drawn by chance; tonight's shared sky is one press away.
     mount(sky??viewAt(heading));
     const observer=new ResizeObserver(()=>{prepare();paint(held());layout()});observer.observe(field);

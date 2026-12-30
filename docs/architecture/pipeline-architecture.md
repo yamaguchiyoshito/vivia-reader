@@ -604,5 +604,7 @@ lines, the passages, the environment's clock and everything that is pressed; it 
 elements once the frame exists and starts from there (`begin`). That is at once on a first
 visit; when the tab is entered while the shell itself is rendering, React draws the frame just
 after, and the scene starts then. There is no Shadow DOM, so on leaving the root is unmounted
-in a microtask and the panel emptied after it. The view keeps its own switch (`bindFullscreen`),
+in a microtask and the panel emptied after it. When the lifecycle discards a visit (a reload, a
+closed page) it empties the panel first; the frame's nodes are then put back for the moment of
+the unmount, so that React finds what it takes away. 霧中 leaves the same way. The view keeps its own switch (`bindFullscreen`),
 called from index.js.

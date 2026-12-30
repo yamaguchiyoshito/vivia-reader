@@ -7,10 +7,11 @@ import {skyScene} from './scene.js';
 // turning controls, the dock, the notes. They are drawn once for a visit and carry no handlers;
 // sky/scene.js keeps the sky, the lines, the passages and everything that is pressed.
 const turnIcon=path=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('path',{d:path}));
-function Sky({panel,active,begin,leave}){
+function Sky({panel,active,begin,drawn}){
   useLayoutEffect(()=>{
+    drawn([...panel.childNodes]);
     if(active.aborted)return;
-    const parts={leave};
+    const parts={};
     for(const [name,selector] of Object.entries(PARTS))parts[name]=panel.querySelector(selector);
     begin(parts);
   },[]);
@@ -74,15 +75,25 @@ const PARTS={scene:'.sky-scene',expanded:'.sky-expanded',field:'.sky-field',mete
   galaxyText:'.sky-galaxy-note span',galaxyLink:'.sky-galaxy-note a',passages:'.sky-passages',caption:'.sky-caption',
   firmament:'.sky-firmament',flicker:'.sky-flicker',turnLeft:'.sky-turn-left',turnRight:'.sky-turn-right',
   unravel:'.sky-tools>button:nth-of-type(1)',tonightButton:'.sky-tools>button:nth-of-type(2)',full:'.sky-fullscreen'};
+// Leaving takes the frame away and empties the panel, as before. The lifecycle empties the panel
+// itself when a visit is discarded (a reload, a page closed); React must still find its nodes to
+// take them away, so they are put back for that moment and whatever else was there is restored.
+function takeDown(root,panel,nodes){
+  if(nodes.every(node=>node.parentNode===panel)){root.unmount();panel.replaceChildren();return}
+  const others=[...panel.childNodes].filter(node=>!nodes.includes(node));
+  panel.replaceChildren(...nodes);root.unmount();panel.replaceChildren(...others);
+}
 export function mountSky(panel,pages,context){
   // One root for each visit: leaving the tab clears the panel, coming back draws the frame again.
   const frame=(active,begin)=>{
     panel.replaceChildren();
     const root=createRoot(panel);
-    // The leaving signal can arrive while the shell is rendering; React then puts the unmount off,
-    // so the panel is emptied only after it.
-    const leave=()=>queueMicrotask(()=>{root.unmount();panel.replaceChildren()});
-    flushSync(()=>root.render(h(Sky,{panel,active,begin,leave})));
+    let nodes=[];
+    // The leaving signal can arrive while the shell is rendering, where a root cannot be taken down
+    // at once, so it goes in a microtask. Registered here, so that it holds even when the visit ends
+    // before the scene has begun.
+    active.addEventListener('abort',()=>queueMicrotask(()=>takeDown(root,panel,nodes)),{once:true});
+    flushSync(()=>root.render(h(Sky,{panel,active,begin,drawn:made=>{nodes=made}})));
   };
   return skyScene(panel,pages,context,{frame,fullscreen:options=>bindFullscreen({...options,root:panel})});
 }
