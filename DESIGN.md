@@ -1041,6 +1041,7 @@ Owner's words, 2026-12-28 to 12-30, to the samples: 「数字案は却下」; �
 - **The hand.** Pressing a fragment slows it and opens a small sheet: its interval, where it stands, the last moment and the way to the original. Pressing the dark finds a sleeping page. One icon stops and releases the motion.
 - **Motion.** It moves by itself and can be stopped. With reduced motion nothing moves and there is nothing to stop; the fragments stand where they are.
 - **Head** follows VDS-UIX-007. Controls are 44 px at least.
+- **Enlarged.** The picture is the whole screen, edge to edge: no frame, no margin, no rounded corner. The one sentence and the icons lie on the picture, pale.
 - **Weak, and said so.** The history of views starts on 2026-12-13, so older pages look quieter than they were. With few moments an interval is a rough number. A small fragment is hard to press on a phone. An account without links or views shows little.
 - **Not verified:** Safari, Firefox, a phone in the hand, touch, a screen reader, frame rate on real devices, and the motion watched from start to end.
 

@@ -76,6 +76,12 @@ try{
    // The legend, and only one of the legend and the sheet.
    await ui.locator('.kakkoku-info').click();assert.equal(await ui.locator('.kakkoku-legend').isVisible(),true);
    await page.keyboard.press('Escape');assert.equal(await ui.locator('.kakkoku-legend').isVisible(),false);
+   // Enlarged, the picture is the whole screen and the head lies on it.
+   const full=ui.locator('.vv-full-button');await full.click();
+   await page.waitForFunction(()=>document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku').classList.contains('big'));
+   await page.waitForFunction(()=>{const b=document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku-stage').getBoundingClientRect();return b.left===0&&b.top===0&&Math.round(b.width)===innerWidth&&Math.round(b.height)===innerHeight},null,{timeout:5000});
+   const headBox=await ui.locator('.kakkoku-head').boundingBox();assert.ok(headBox.y===0&&headBox.height<=60,'the head lies on the picture');
+   await full.click();await page.waitForFunction(()=>!document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku').classList.contains('big'));
    assert.deepEqual(errors,[]);
    await page.close();
   }
