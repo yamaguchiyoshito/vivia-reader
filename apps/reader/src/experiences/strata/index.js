@@ -2,9 +2,9 @@
 // newest on top; a layer is darker the more later sittings link back into it, and the thoughts used again
 // most often show their titles where they were written and where they returned.
 // Ported from the vivia. project script (scrapbox.io/vivia/custom-scripts, strata.js).
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
-import {SECTION,SEAM,gapHeight,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,groupStrata,anchorPlan} from './model.js?v=strata3';
+import {sourceURL} from '../../data/articles.js';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {SECTION,SEAM,gapHeight,standing,layerWords,layerTone,stratumDepth,sectionHeight,sectionFit,groupStrata,anchorPlan} from './model.js';
 
 const scales=[[SECTION,'広域','断面'],[90,'標準','90分'],[15,'細部','15分']];
 const key=p=>p.id||p.title;

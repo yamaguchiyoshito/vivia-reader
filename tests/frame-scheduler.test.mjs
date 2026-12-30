@@ -1,24 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {createExperienceLifecycle} from '../apps/reader/src/app/lifecycle.js';
-import {createFrameScheduler, frameScheduler} from '../apps/reader/src/runtime/animation/frames.js?v=r04e2a';
+import {createFrameScheduler, frameScheduler} from '../apps/reader/src/runtime/animation/frames.js';
 
-test('Reader scenes resolve the same scheduler instance before and after URL relocation', async () => {
-  const root = new URL('../', import.meta.url);
-  const layout = JSON.parse(readFileSync(new URL('config/public-site-layout.json', root)));
-  const consumers = new Set();
-  for (const [path, imports] of Object.entries(layout.importRelocations)) {
-    for (const {sourceSpecifier, publishedSpecifier} of imports) {
-      if (!sourceSpecifier.includes('/animation/frames.js')) continue;
-      consumers.add(path);
-      const importer = new URL(path, root);
-      assert.ok(readFileSync(importer, 'utf8').includes(sourceSpecifier), path);
-      assert.equal((await import(new URL(sourceSpecifier, importer))).frameScheduler, frameScheduler);
-      assert.equal(publishedSpecifier, './frame-scheduler.js?v=r04e2a');
+// Every source that asks for the frame scheduler gets the one instance. A specifier with a query
+// (the old ?v=) would be another module to Node and to a browser, so none may carry one.
+function sources(dir, out = []) {
+  for (const entry of readdirSync(dir, {withFileTypes: true})) {
+    const path = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
+    if (entry.isDirectory()) sources(path, out); else if (entry.name.endsWith('.js')) out.push(path);
+  }
+  return out;
+}
+const specifiers = text => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)(['"])(\.{1,2}\/[^'"\n]+)\1/gm)].map(m => m[2]);
+test('Reader scenes resolve the same scheduler instance, by one specifier each', async () => {
+  const root = new URL('../', import.meta.url), consumers = new Set();
+  for (const importer of sources(new URL('apps/reader/src/', root))) {
+    for (const specifier of specifiers(readFileSync(importer, 'utf8'))) {
+      if (!specifier.includes('/animation/frames.js')) continue;
+      consumers.add(importer.href);
+      assert.equal(specifier.endsWith('/animation/frames.js'), true, importer.pathname);
+      assert.equal((await import(new URL(specifier, importer))).frameScheduler, frameScheduler);
     }
   }
-  assert.equal(consumers.size, 26);
+  assert.ok(consumers.size >= 26, 'the scenes that draw by frames still ask for the scheduler');
+});
+test('no module specifier in the Reader sources carries a query', () => {
+  const root = new URL('../', import.meta.url), found = [];
+  for (const importer of sources(new URL('apps/reader/src/', root)))
+    for (const specifier of specifiers(readFileSync(importer, 'utf8')))
+      if (/[?#]/.test(specifier)) found.push(importer.pathname.split('/apps/')[1] + ' ' + specifier);
+  assert.deepEqual(found, [], 'write the import without ?v=: the built address carries the version');
 });
 
 test('route changes share one frame queue and suspended scenes cannot redraw', async () => {

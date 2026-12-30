@@ -1,6 +1,6 @@
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js?v=vds030-diurnal1';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {sourceURL} from '../../data/articles.js';
+import {AMBIENT_SPEC,createAmbientClock,paintAtmosphere} from '../../runtime/animation/ambient.js';
 
 // Adapted from the vivia. rain module; article metadata comes from the static snapshot.
 export function mountRain(container,pages,signal,lifecycle){

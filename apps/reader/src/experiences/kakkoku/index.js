@@ -4,8 +4,8 @@
 import { createElement as h, Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { sourceURL } from '../../data/articles.js?v=r04c1';
-import { attachFullscreen } from '../../runtime/fullscreen/view.js?v=full1';
+import { sourceURL } from '../../data/articles.js';
+import { attachFullscreen } from '../../runtime/fullscreen/view.js';
 import { kakkokuModel, headline } from './model.js';
 import { kakkokuScene } from './scene.js';
 import { ViewHead, IconButton, Sheet, Legend, PARTS_CSS } from '../../ui/parts.js';

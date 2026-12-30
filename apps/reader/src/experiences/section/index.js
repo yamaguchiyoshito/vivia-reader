@@ -4,8 +4,8 @@
 import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {LIGHT_DAYS} from './model.js?v=section1';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {LIGHT_DAYS} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {sectionScene} from './scene.js';
 import {ViewHead,IconButton,Sheet,Legend,PARTS_CSS} from '../../ui/parts.js';
 

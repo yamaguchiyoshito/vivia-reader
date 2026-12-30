@@ -2,10 +2,10 @@
 // hand, and the days. It paints the canvas and writes the sentence, the card of a room and the
 // band of time straight into the elements React made: they follow the picture frame by frame.
 // The outer parts (the head line, the legend, the frame of the stage) are ./index.js.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {buildTown,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,OFF} from './model.js?v=offing11';
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {renderTown} from './render.js?v=offing11';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {buildTown,islandAt,offingDays,offingText,offingLinks,linkAt,reefRocks,dayEnd,dayText,OFF} from './model.js';
+import {sourceURL} from '../../data/articles.js';
+import {renderTown} from './render.js';
 
 const MIST='220,228,212',HORIZON=.4,KEY='vivia-offing-far2';
 // How pale an island is at its depth: the haze is the time. Past ten days it pales only a little more.

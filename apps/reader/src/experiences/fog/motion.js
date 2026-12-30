@@ -1,6 +1,6 @@
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {FOG} from './volume-model.js?v=situated2';
-import {createVolumeRenderer} from './volume-renderer.js?v=situated2';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {FOG} from './volume-model.js';
+import {createVolumeRenderer} from './volume-renderer.js';
 
 export function createFogRenderer(canvas,field,signal,memory,onFrame=()=>{}){
   const reduced=matchMedia('(prefers-reduced-motion:reduce)'),frames=frameScheduler.client('fog',signal);

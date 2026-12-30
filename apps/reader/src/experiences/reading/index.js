@@ -1,5 +1,5 @@
 import {rememberPassage} from '../../data/passages.js';
-import {bindFullscreen} from '../../runtime/fullscreen/index.js?v=r04d2b2';
+import {bindFullscreen} from '../../runtime/fullscreen/index.js';
 
 function textNode(tag, cls, text) {
   const element = document.createElement(tag);

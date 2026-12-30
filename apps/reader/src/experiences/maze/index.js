@@ -4,9 +4,9 @@
 import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import {mazeIndex} from './model.js?v=maze3';
-import {STYLE} from './style.js?v=maze3';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {mazeIndex} from './model.js';
+import {STYLE} from './style.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {mazeScene,NAME,dayOf} from './scene.js';
 
 const icon=d=>h('svg',{viewBox:'0 0 18 18','aria-hidden':'true'},h('path',{d}));

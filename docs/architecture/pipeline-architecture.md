@@ -278,7 +278,7 @@ Staging no longer copies each reviewed JavaScript source to a flat public name a
 - **Data stays beside the page.** `data/resources.js` finds `data/` next to its own file. A built module sits two folders down, so the build rewrites that one expression to the site root; the build fails if the expression is not found exactly once.
 - **Provisioning.** `stage-site.mjs` runs `npm ci --ignore-scripts` when the bundler is absent, so every workflow that stages keeps its single command.
 
-`importRelocations` in the layout file is no longer read. It stays for now so that open pull requests that add a screen merge cleanly in either order.
+`importRelocations` is gone from the layout file, and staging refuses a layout that brings it back. The sources no longer write `?v=` on module specifiers: a specifier with a query is another module to Node and to a browser, so `tests/frame-scheduler.test.mjs` fails on one. A new screen adds its files to `files` and nothing else. The `?v=` on the style sheets and the entry script in `index.html`, and on data snapshots, is unchanged.
 
 Checked locally on the candidate: everything but JavaScript is byte-identical to the legacy layout (index.html differs only in its entry tag); 134 modules built; a second staging gives the same inventory; all 35 routes open; the unit suite passes except the one test that needs full git history; the publish checks pass part by part in the quick run except `smoke-world.mjs`, which fails on this machine at the same two「小径へ」buttons on main as well. Not checked here: the full-width run (CI's `Diurnal environment preview`), Safari, a device, GitHub Pages itself.
 

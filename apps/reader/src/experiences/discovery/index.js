@@ -1,7 +1,7 @@
-import {el, frame, iconButton, readState, routeArticlePreview, saveState} from '../../data/relations.js?v=r04d2b2';
-import {routeExcerpt, sourceURL as url} from '../../data/articles.js?v=r04c1';
-import {PARTING_MS, arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js?v=discovery2';
-import {attachFullscreen} from '../../runtime/fullscreen/view.js?v=full1';
+import {el, frame, iconButton, readState, routeArticlePreview, saveState} from '../../data/relations.js';
+import {routeExcerpt, sourceURL as url} from '../../data/articles.js';
+import {PARTING_MS, arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js';
+import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
 // The screen stops just before the collision: two titles approach, stop short, and leave the space
 // between them open. Pressing that space copies the text that starts the collision elsewhere.

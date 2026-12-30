@@ -1,6 +1,6 @@
 // 歩成: the mass not yet dug, and the rooms dug out of it. No outline is drawn: a room is seen by
 // the light on its floor, the shade along its walls and the light that leaks into the mass.
-import {SIDES,doorPoint} from './model.js?v=maze3';
+import {SIDES,doorPoint} from './model.js';
 
 export const CORRIDOR=30,OPEN=40,SCAR=17;
 export const PALETTES=Object.freeze({

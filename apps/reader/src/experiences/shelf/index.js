@@ -1,8 +1,8 @@
-import {sourceURL} from '../../data/articles.js?v=r04c1';
+import {sourceURL} from '../../data/articles.js';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
-import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js?v=shelf3';
-import {tidyExcerpt} from '../zukan/model.js?v=zukan2';
-import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js?v=full1';
+import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js';
+import {tidyExcerpt} from '../zukan/model.js';
+import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
 const zone='Asia/Tokyo';

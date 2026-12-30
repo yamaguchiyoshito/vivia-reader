@@ -2,9 +2,9 @@
 // from one camera, near or far, with the same geometry, and tells what stands around the picture as one
 // value (onView). The outer parts are ./index.js. Far, a box is only light and dark. Near, its back wall
 // carries the page's first words or its picture.
-import {sourceURL} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture,nearPoint} from './model.js?v=section1';
+import {sourceURL} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {FRAME,DAY,LIGHT_DAYS,dayOf,rng,openness,liveWords,mended,firstWords,camera,ageWords,smallPicture,nearPoint} from './model.js';
 
 const PAPER=[245,245,237],INK=[38,61,48],RULE=[70,90,75],MID=[132,152,137],PALE=[185,200,174];
 // Cream for a lit box. Gold is kept for candidates and is not used.

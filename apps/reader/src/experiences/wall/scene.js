@@ -4,9 +4,9 @@
 // wall is. Nothing is outlined: slabs are separated by light, shade and the haze.
 // This module draws the wall and moves the lamp and the eye. What is round the picture (the
 // step, the legend, the card, the note) it tells as one value (onView); ./index.js draws it.
-import {readPage} from '../../data/articles.js?v=r04c1';
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {heightField,lightMap,pick,lampOn,firstLamp,camera,basis,rayThrough,circleText,circleRows,LAMP_RADIUS,READ,SUN} from './model.js?v=wall1';
+import {readPage} from '../../data/articles.js';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {heightField,lightMap,pick,lampOn,firstLamp,camera,basis,rayThrough,circleText,circleRows,LAMP_RADIUS,READ,SUN} from './model.js';
 
 const STRIDE=14,FOG=165;
 const COMMON=`

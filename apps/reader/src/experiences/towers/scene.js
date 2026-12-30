@@ -3,8 +3,8 @@
 // what stands around the picture as one value (onView). The outer parts are ./index.js.
 // Nothing moves until a tower is chosen. Walls have no drawn line: a pier is a lighter and a
 // darker band, and the mist is a colour laid over each wall by its height and distance.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
-import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js?v=towers3';
+import {frameScheduler} from '../../runtime/animation/frames.js';
+import {cityLayout,viewOf,nearPose,mist,rng,namedOn,usedSince,headline} from './model.js';
 
 // vivia greens. The lit room is cream; gold is kept for candidates and is not used.
 const FOREST=[25,40,34],PANEL=[38,61,48],MOSS=[70,97,76],SAGE=[132,152,137],FOG=[221,229,216],IVORY=[248,241,224];

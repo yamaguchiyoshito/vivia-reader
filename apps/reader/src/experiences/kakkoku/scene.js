@@ -3,7 +3,7 @@
 // longest intervals stand near, large, dim and slow; the short ones are far, small and quick.
 // Behind everything is dust that is no page. The picture is made on the GPU (./gl.js); without
 // WebGL2 each layer is drawn small on a 2D canvas and scaled up. This module owns the clock and what the hand did; ./index.js draws the rest.
-import {frameScheduler} from '../../runtime/animation/frames.js?v=r04e2a';
+import {frameScheduler} from '../../runtime/animation/frames.js';
 import {createPainter} from './gl.js';
 import {KAKKOKU_SPEC,beats,level,shard,motion,pose,sheetLine,hash01} from './model.js';
 
