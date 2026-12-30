@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildGraph} from '../apps/reader/src/experiences/ripple/model/graph.js';
-import {POND_SPEC as spec,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from '../apps/reader/src/experiences/ripple/model/pond.js';
+import {POND_SPEC as spec,DAWN_SPEC,vanishingLine,project,unproject,opacityAt,nextAutoDelay,chooseOrigin,sampleRelated} from '../apps/reader/src/experiences/ripple/model/pond.js';
 test('projection and inverse preserve a clicked water position at all review widths',()=>{
  for(const W of [390,768,1440])for(const H of [380,600,900])for(const x of [0,W*.2,W*.5,W*.8,W])for(const y of [0,H*.2,H*.5,H*.8,H]){
   const q=unproject(W,H,x,y),p=project(W,H,q.x,q.z);assert.ok(Math.abs(p.x-x)<1e-8);assert.ok(Math.abs(p.y-y)<1e-8);
@@ -63,4 +63,16 @@ test('the dawn opens by touch and keeps sentences on the water',async()=>{
  for(const c of Object.values(D.indigo))assert.ok(c[2]-c[0]<=40,'indigo must stay dull: '+c);
  for(const c of Object.values(D.green))assert.ok(c[1]>=c[0]&&c[1]>=c[2],'green family: '+c);
  assert.ok(D.reducedMotionFloor>.3&&D.reducedMotionFloor<1);
+});
+
+test('at night the water is seen from the far shore\'s eye level, and a ring flattens toward it',()=>{
+ const p=DAWN_SPEC.projection,W=1440,H=900;
+ // The pond looks down from far above the stage; the lake's plane runs out just over the ridge.
+ assert.ok(vanishingLine()<-1);
+ assert.ok(vanishingLine(p)>-.2&&vanishingLine(p)<DAWN_SPEC.horizon);
+ for(const [x,y] of [[200,300],[720,450],[1300,880]]){const q=unproject(W,H,x,y,p),r=project(W,H,q.x,q.z,p);assert.ok(Math.abs(r.x-x)<1e-8&&Math.abs(r.y-y)<1e-8)}
+ const round=(y,lens)=>{const q=unproject(W,H,W/2,y*H,lens);return (project(W,H,0,q.z+.01,lens).y-project(W,H,0,q.z-.01,lens).y)/2/(project(W,H,.01,q.z,lens).x-W/2)};
+ // Near the far shore a ring is less than a quarter as tall as it is wide; at the near edge it is still an open oval.
+ assert.ok(round(DAWN_SPEC.wordTop,p)<.25&&round(.95,p)>.55);
+ assert.ok(round(DAWN_SPEC.wordTop,p)<round(DAWN_SPEC.wordTop)*.6);
 });

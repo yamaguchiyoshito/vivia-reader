@@ -24,7 +24,7 @@ const TOWN_CSS=`
 .town.narrow .town-stage{aspect-ratio:3/4}
 .town.narrow .town-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
 .town.narrow .town-scroll::-webkit-scrollbar{display:none}
-.town-lamps{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.town-lamps{position:absolute;inset:0;margin:0;padding:0;list-style:none;overflow:clip}
 .town-lamps button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;cursor:pointer;transform:translate(-50%,-50%)}
 .town-lamps button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 @media(forced-colors:active){.town-lamps button:focus-visible{outline-color:Highlight}}

@@ -63,7 +63,7 @@ function Foam({model,catalog,signal,lifecycle,shadow}){
  const wrap=useRef(null),head=useRef(null),stage=useRef(null),canvas=useRef(null),band=useRef(null),info=useRef(null),scene=useRef(null),starting=useRef(false);
  useLayoutEffect(()=>{
   const doc=wrap.current.ownerDocument;
-  attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,root:shadow,signal,lifecycle,label:NAME,doc,onChange:()=>scene.current?.schedule()});
+  attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,ink:'light',root:shadow,signal,lifecycle,label:NAME,doc,onChange:()=>scene.current?.schedule()});
   starting.current=true;
   scene.current=foamScene({wrap:wrap.current,stage:stage.current,canvas:canvas.current,band:band.current},model,
    {signal,lifecycle,doc,reviewed,href:(page,inside)=>inside?'#shidoku/'+page.id:sourceURL(page.title),

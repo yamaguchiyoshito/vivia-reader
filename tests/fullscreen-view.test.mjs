@@ -25,6 +25,19 @@ test('the switch keeps a 44px target and the dialog covers the viewport', () => 
   assert.match(FULLSCREEN_CSS,/\.vv-full-expanded\{[^}]*width:100vw;height:100dvh/);
 });
 
+// A picture that fills takes the whole screen: no padding, no radius, and the head row lies on it.
+test('a filling picture bleeds to the edges and keeps its head on the picture', () => {
+  assert.match(FULLSCREEN_CSS,/\.vv-full-scene\.vv-full-bleed\.big\{[^}]*padding:0;border-radius:0/);
+  assert.match(FULLSCREEN_CSS,/\.vv-full-bleed\.big \.vv-full-stage\{border-radius:0\}/);
+  assert.match(FULLSCREEN_CSS,/\.vv-full-bleed\.big \.vv-full-head\{position:absolute;[^}]*pointer-events:none\}/);
+  assert.match(FULLSCREEN_CSS,/\.vv-full-head :is\(button,a[^)]*\)\{pointer-events:auto\}/);
+  const source=readFileSync(new URL('../apps/reader/src/runtime/fullscreen/view.js',import.meta.url),'utf8');
+  assert.match(source,/bleed=fill&&!!stage/);
+  // The pictures that are dark under a light page ask for pale ink.
+  for(const folder of ['section','wall','seatrain','foam','phase'])
+    assert.match(readFileSync(new URL('../apps/reader/src/experiences/'+folder+'/index.js',import.meta.url),'utf8'),/attachFullscreen\(\{[^\n]*ink:'light'/,folder);
+});
+
 // Every view that mounts a picture or a sheet carries the same switch. 観測 is a plain table of
 // numbers with no view head; the views listed under own keep the switch they already had.
 test('every view carries a fullscreen switch', () => {

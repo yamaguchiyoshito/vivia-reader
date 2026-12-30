@@ -20,6 +20,13 @@ export const FULLSCREEN_CSS=`
 .vv-full-scene.vv-full-pad.big{padding:max(var(--vv-head-inset,8px),env(safe-area-inset-top)) max(var(--vv-padding,12px),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--vv-padding,12px),env(safe-area-inset-left))}
 .vv-full-scene.vv-full-sheet.big{background:var(--vv-paper,Canvas)}
 .vv-full-scene.vv-full-bleed.big{--vv-head-inset:max(8px,env(safe-area-inset-top));padding:0;border-radius:0;overflow:hidden}
+.vv-full-scene.vv-full-bleed.big:has(>.vv-full-head,.vv-full-head){position:relative}
+.vv-full-scene.vv-full-bleed.big .vv-full-stage{border-radius:0}
+.vv-full-scene.vv-full-bleed.big .vv-full-head{position:absolute;z-index:5;top:0;left:0;right:0;box-sizing:border-box;min-height:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));border:0;background:none;pointer-events:none}
+.vv-full-scene.vv-full-bleed.big .vv-full-head :is(button,a,input,select,label){pointer-events:auto}
+.vv-full-scene.vv-full-bleed.big :is(.vv-legend,[class*="-legend"]):not(button){top:calc(56px + env(safe-area-inset-top));max-height:calc(100% - 68px - env(safe-area-inset-top))}
+.vv-full-scene.vv-full-bleed.vv-full-light.big .vv-full-head{--vv-head-ink:#e9ecdf;--vv-field:rgba(233,236,223,.12);color:#e9ecdf;opacity:.78;text-shadow:0 0 6px rgba(8,14,11,.5)}
+.vv-full-scene.vv-full-bleed.vv-full-light.big .vv-full-head :is(p,span,strong,button,a){color:#e9ecdf}
 .vv-full-scene.big .vv-full-stage{width:min(100%,var(--vv-full-width,100%));max-width:none;margin-inline:auto}
 .vv-full-scene.big .vv-full-stage.vv-full-fill{width:100%;height:var(--vv-full-height,auto);min-height:0;max-height:none;aspect-ratio:auto}
 `;
@@ -39,19 +46,22 @@ export function stageRoom({sceneTop,sceneHeight,stageTop,scrollTop=0,paddingBott
 // that takes the icon. stage: the picture inside the scene, if the view has one (an element, or a
 // function for a view that rebuilds it). fill: the stage takes the whole room instead of keeping
 // its proportion (only for a stage that redraws itself at any proportion). over: the icon lies on
-// the picture, top right. bleed: the scene itself is the picture and takes the whole screen.
+// the picture, top right. bleed: the picture takes the whole screen, edge to edge, and the head row
+// lies on it; a stage that fills is a picture, so it bleeds unless the view says otherwise.
+// ink: 'light' when the picture under the head is dark, whatever the page around it is.
 // sheet: the view is a paper sheet, so the enlarged scene is paper too.
 // pad: the enlarged scene takes the page's own padding (off for a scene that pads itself).
 // className: the view's own icon class, which then decides the icon's colour and size.
 // styles: 'outer' when the view writes FULLSCREEN_CSS into its own shadow root itself.
-export function attachFullscreen({scene,head=scene,stage=null,root,signal,lifecycle,label='',fill=false,over=false,bleed=false,pad=!bleed,sheet=false,
+export function attachFullscreen({scene,head=scene,stage=null,root,signal,lifecycle,label='',fill=false,over=false,bleed=fill&&!!stage,ink='',pad=!bleed,sheet=false,
   className='',before=null,styles=true,onChange=()=>{},blocked=()=>false,doc=scene.ownerDocument}){
   const view=doc.defaultView,home=scene.parentNode;
   const css=()=>{const style=doc.createElement('style');style.textContent=FULLSCREEN_CSS;return style};
   const button=doc.createElement('button'),expanded=doc.createElement('dialog');
   button.type='button';button.className='vv-full-button '+(className||'vv-full-icon')+(over?' vv-full-over':'');
   expanded.className='vv-full-expanded';expanded.setAttribute('aria-label',label?label+'の全画面表示':'全画面表示');
-  scene.classList.add('vv-full-scene');if(bleed)scene.classList.add('vv-full-bleed');if(pad)scene.classList.add('vv-full-pad');if(sheet)scene.classList.add('vv-full-sheet');
+  scene.classList.add('vv-full-scene');if(bleed)scene.classList.add('vv-full-bleed');if(pad)scene.classList.add('vv-full-pad');if(ink==='light')scene.classList.add('vv-full-light');
+  if(bleed&&head&&head!==scene&&scene.contains(head))head.classList.add('vv-full-head');if(sheet)scene.classList.add('vv-full-sheet');
   const picture=()=>typeof stage==='function'?stage():stage;
   if(stage&&typeof stage!=='function'){stage.classList.add('vv-full-stage');if(fill)stage.classList.add('vv-full-fill')}
   head?.insertBefore(button,before);home.append(expanded);

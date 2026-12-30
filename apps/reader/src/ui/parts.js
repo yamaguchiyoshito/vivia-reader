@@ -5,7 +5,9 @@ import { createElement as h } from 'react';
 
 const ICONS={
   info:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('circle',{cx:12,cy:12,r:8.5}),h('path',{d:'M12 11v5.5'}),h('circle',{cx:12,cy:7.8,r:.6,fill:'currentColor'})),
-  close:()=>h('svg',{viewBox:'0 0 14 14','aria-hidden':'true'},h('path',{d:'M2 2l10 10M12 2L2 12'}))
+  close:()=>h('svg',{viewBox:'0 0 14 14','aria-hidden':'true'},h('path',{d:'M2 2l10 10M12 2L2 12'})),
+  pause:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('path',{d:'M9 6.5v11M15 6.5v11'})),
+  play:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('path',{d:'M9 6.5l9 5.5-9 5.5z'}))
 };
 const classes=(...names)=>names.filter(Boolean).join(' ');
 

@@ -50,7 +50,7 @@ function Wall({host,shadow,model,signal,lifecycle}){
   // comes from outside React (a press on the wall, a key), and is drawn before it goes on.
   useLayoutEffect(()=>{
     const doc=wrap.current.ownerDocument;
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,root:shadow,signal,lifecycle,label:'巨壁',doc});
+    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,ink:'light',root:shadow,signal,lifecycle,label:'巨壁',doc});
     if(empty)return;
     starting.current=true;
     scene.current=wallScene({host,root:shadow,wrap:wrap.current,stage:stage.current,canvas:canvas.current,list:list.current,info:info.current},model,
