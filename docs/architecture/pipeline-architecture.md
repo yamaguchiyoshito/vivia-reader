@@ -488,3 +488,12 @@ writes the pair, moves it and copies. React keeps no state here. The first pair 
 while the stage was out of the document, so nothing moves on opening; the scene takes the stage
 out for that one call to keep it so. The preview card is not React's: the scene puts it before
 the stage, where it stood.
+
+## Screens without a picture inside frame(): islands
+
+浮島 has no picture. Its head row and paper still come from the pinned `frame()`; everything
+inside is React in `experiences/islands/index.js`. What the screen shows is worked out in one
+place (`view()` in `mount`) and handed to React whole. Each drawing carries a new key, so the old
+screen is taken away whole and nothing typed, opened or focused carries over, as before. The
+preview card is not React's: it is closed before every drawing, which puts it back beside the
+content.

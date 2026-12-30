@@ -1,4 +1,10 @@
-import {action, el, frame, iconButton, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js';
+// 浮島: pages no link reaches, and a place to keep a link for one of them in this browser. There is no
+// picture, so everything inside the frame is React. What is shown is worked out in one place (view)
+// and drawn anew each time, as the screen always did: nothing on it survives a change.
+import { createElement as h, Fragment, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import {frame, normalize, readState, routeArticlePreview, saveState, shufflePath, similarPages} from '../../data/relations.js';
 import {sourceURL as url} from '../../data/articles.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
@@ -52,6 +58,67 @@ const islandCss=`
 
 const recordPrefix = 'vivia-reader:island-link:';
 
+const STROKE={fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round',strokeLinejoin:'round'};
+const Act=({label,onClick,disabled,className})=>h('button',{type:'button',className,disabled,onClick},label);
+// A title that opens its page, with the preview bound to it as it is put on the page.
+function Named({page,core}){
+  return h('a',{href:url(page.title),ref:node=>{if(node)core.preview.bind(node,page,node.closest('.island-source,.island-option,.island-targets'))}},page.title);
+}
+function Saved({view,core}){
+  if(!view.saved.length)return null;
+  return h('details',{className:'island-saved'},h('summary',null,'このブラウザーに保存した接続（'+view.saved.length+'件）'),
+    view.saved.map(([from,to])=>h(Act,{key:from.id,label:from.title+' → '+to.title,onClick:()=>core.openIsland(from)})));
+}
+// Looking for another page by name. What is typed lives only until the screen is drawn again.
+function Search({core}){
+  const [found,setFound]=useState(null);
+  return h('div',{className:'island-search'},
+    h('label',{htmlFor:'vivia-island-search'},'別の接続先を探す'),
+    h('input',{type:'search',id:'vivia-island-search',placeholder:'記事名で検索',onInput:event=>setFound(core.search(event.target.value))}),
+    h('div',{className:'island-results'},found===null?null:found.length
+      ?found.map(page=>h(Act,{key:page.id,label:page.title,onClick:()=>core.choose(page,true)}))
+      :h('small',null,'一致する記事がありません。')));
+}
+function Seed({view,core}){
+  const {source,receipt}=view;
+  return h('article',{className:'island-seed'+(receipt?' is-connected':'')},
+    h('div',{className:'island-map','aria-hidden':'true'},
+      h('div',{className:'island-contours'},[0,1,2,3,4].map(i=>h('i',{key:i,style:{'--inset':i*8+'%'}}))),h('b'),h('em')),
+    h('div',{className:'island-source'},h('small',null,'接続する記事'),h('h3',null,h(Named,{page:source,core})),
+      h('small',null,'入るリンク '+view.inbound+'　／　出るリンク '+(receipt?'1':'0'))),
+    h('div',{className:'island-pager'},h('small',null,receipt?'接続済み':(view.position+1)+' / '+view.count+' 島'),
+      h('div',null,
+        receipt?h(Act,{label:'次の浮島へ',onClick:()=>core.turn(1),disabled:!view.count})
+          :h(Fragment,null,h(Act,{label:'戻る',onClick:()=>core.turn(-1),disabled:view.count<2}),h(Act,{label:'次へ',onClick:()=>core.turn(1),disabled:view.count<2})),
+        h('button',{type:'button',title:'浮島をシャッフル','aria-label':'浮島をシャッフル',className:'island-shuffle',disabled:!view.alternatives,onClick:core.shuffle},
+          h('svg',{'aria-hidden':'true',viewBox:'0 0 24 24'},h('path',{d:shufflePath,...STROKE}))))));
+}
+function Targets({view,core}){
+  if(view.receipt)return h('section',{className:'island-targets'},h('h3',null,'保存した接続'),h(Named,{page:view.receipt,core}),
+    h('p',null,'このブラウザーの浮島に保存しました。'),h(Act,{label:'取り消す',onClick:()=>core.commit(view.receipt,true)}));
+  return h('section',{className:'island-targets'},h('h3',null,'接続候補'),
+    view.suggestions.length?null:h('p',null,'候補がありません。記事名から接続先を選べます。'),
+    view.suggestions.map(({p,kind,reason})=>{
+      const chosen=p===view.pick;
+      return h('article',{key:p.id,className:'island-option'+(chosen?' selected':'')},
+        h('header',null,h('div',null,h('small',null,kind),h('h4',null,h(Named,{page:p,core}))),
+          chosen?null:h(Act,{label:'候補を選ぶ',onClick:()=>core.choose(p,false)})),
+        chosen&&reason?h('p',null,reason):null,
+        chosen?h('div',{className:'island-line'},h('small',null,'このブラウザーに保存するリンク'),h('strong',null,'['+p.title+']')):null,
+        chosen?h(Act,{label:'この接続を保存',className:'island-commit',onClick:()=>core.commit(p)}):null);
+    }),
+    h(Search,{core}));
+}
+function Islands({core}){
+  const [view,setView]=useState(null);core.show=setView;
+  // Each drawing is a new screen: the key takes the old one away whole, so nothing typed, opened or
+  // focused carries over, as before.
+  return h('div',{className:'islands',ref:core.wrapper},h('div',{ref:core.content},view&&h(Fragment,{key:view.n},
+    view.message?h('p',{className:'island-message',role:'status'},view.message):null,
+    view.source?h('section',{className:'island-grid'},h(Seed,{view,core}),h(Targets,{view,core})):h('p',null,'リンクのない記事はありません。'),
+    h(Saved,{view,core}))));
+}
+
 export function mount(panel, model, signal,lifecycle) {
   const {body, setSummary} = frame(panel, '浮島', islandCss + `
     .island-saved{margin-top:18px;padding-top:8px;border-top:1px solid var(--vv-rule)}
@@ -75,17 +142,13 @@ export function mount(panel, model, signal,lifecycle) {
   }
   syncLinks();
   const state = readState('islands') || {};
-  let source, islands;
-  const wrapper=el('div');wrapper.className='islands';
-  const content=el('div');wrapper.append(content);body.append(wrapper);
-  const preview=routeArticlePreview(wrapper, model.readArticle, 'island-preview',lifecycle);
+  let source, islands, drawn=0;
+  const core={wrapper:{current:null},content:{current:null},show:null,preview:null};
+  const root=createRoot(body);
+  flushSync(()=>root.render(h(Islands,{core})));
+  const content=core.content.current;
+  const preview=core.preview=routeArticlePreview(core.wrapper.current, model.readArticle, 'island-preview',lifecycle);
   function remember(){saveState('islands', {source:source?.id,target:state.target});}
-  function namedLink(page, host) {
-    const link=el('a',page.title);
-    link.href=url(page.title);
-    preview.bind(link,page,host);
-    return link;
-  }
   function updateIslands() {
     const connected = new Set([...local.keys(), ...local.values()]);
     islands = originals.filter(page => !connected.has(page.id));
@@ -116,62 +179,19 @@ export function mount(panel, model, signal,lifecycle) {
     const at=islands.indexOf(source);
     openIsland(at<0?(islands.find(p=>p.id===state.next)||islands[0]):islands[(at+step+islands.length)%islands.length]);
   }
-  function drawSaved() {
-    if (!local.size) return;
-    const details=el('details');details.className='island-saved';
-    details.append(el('summary','このブラウザーに保存した接続（'+local.size+'件）'));
-    for (const [from,to] of local) {
-      const sourceBook=byId.get(from),target=byId.get(to);
-      details.append(action(sourceBook.title+' → '+target.title,()=>openIsland(sourceBook)));
-    }
-    content.append(details);
-  }
-
-  function draw(){
-    preview.close();content.replaceChildren();
-    const targetId=local.get(source?.id);
-    const receipt=targetId ? {target:targetId} : null;
-    setSummary(islands.length+'件 · 作成日の古い順');
-    if(state.message){const msg=el('p',state.message);msg.className='island-message';msg.setAttribute('role','status');content.append(msg);}
-    if(!source){content.append(el('p','リンクのない記事はありません。'));drawSaved();return;}
-    const grid=el('section');grid.className='island-grid';content.append(grid);
-    const seed=el('article');seed.className='island-seed'+(receipt?' is-connected':'');
-    const map=el('div');map.className='island-map';map.setAttribute('aria-hidden','true');
-    const contours=el('div');contours.className='island-contours';
-    for(let i=0;i<5;i++){const ring=el('i');ring.style.setProperty('--inset',i*8+'%');contours.append(ring);}
-    map.append(contours,el('b'),el('em'));
-    const label=el('div');label.className='island-source';
-    const title=el('h3');title.append(namedLink(source,label));
-    const inbound = [...local.values()].filter(id=>id===source.id).length;
-    label.append(el('small','接続する記事'),title,el('small','入るリンク '+inbound+'　／　出るリンク '+(receipt?'1':'0')));
-    const foot=el('div');foot.className='island-pager';
-    const position=islands.findIndex(p=>p.id===source.id);
-    foot.append(el('small',receipt?'接続済み':(position+1)+' / '+islands.length+' 島'));
-    const pager=el('div');
-    if(receipt){
-      const next=action('次の浮島へ',()=>turn(1));next.disabled=!islands.length;pager.append(next);
-    }else{
-      const prev=action('戻る',()=>turn(-1)),next=action('次へ',()=>turn(1));
-      prev.disabled=next.disabled=islands.length<2;pager.append(prev,next);
-      state.next=islands[(position+1)%islands.length]?.id;
-    }
-    const alternatives=islands.filter(page=>page.id!==source.id);
-    const shuffle=iconButton('浮島をシャッフル',shufflePath,()=>{
-      if(!alternatives.length)return;
-      openIsland(alternatives[Math.floor(Math.random()*alternatives.length)]);
-      content.querySelector('.island-shuffle')?.focus({preventScroll:true});
-    });
-    shuffle.className='island-shuffle';shuffle.disabled=!alternatives.length;pager.append(shuffle);
-    foot.append(pager);seed.append(map,label,foot);grid.append(seed);
-    const targets=el('section');targets.className='island-targets';grid.append(targets);
-    if(receipt){
-      const dest=byId.get(receipt.target);
-      targets.append(el('h3','保存した接続'),namedLink(dest,targets),el('p','このブラウザーの浮島に保存しました。'),
-        action('取り消す',()=>commit(dest,true)));
-      drawSaved();
-      return;
-    }
-    const eligible=p=>p&&p.id!==source.id&&islandTitleSupported(p.title);
+  const eligible=p=>p&&p.id!==source.id&&islandTitleSupported(p.title);
+  // What the screen shows now. Working it out also keeps what the next visit starts from.
+  function view(){
+    const saved=[...local].map(([from,to])=>[byId.get(from),byId.get(to)]);
+    const seen={n:++drawn,message:state.message,saved,source,count:islands.length};
+    if(!source)return seen;
+    const targetId=local.get(source.id);
+    seen.receipt=targetId?byId.get(targetId):null;
+    seen.inbound=[...local.values()].filter(id=>id===source.id).length;
+    seen.position=islands.findIndex(p=>p.id===source.id);
+    if(!seen.receipt)state.next=islands[(seen.position+1)%islands.length]?.id;
+    seen.alternatives=islands.filter(page=>page.id!==source.id).length;
+    if(seen.receipt)return seen;
     const suggestions=(curatedConnections.get(source.title)||[]).filter(c=>eligible(byTitle.get(c.target)))
       .map(c=>({p:byTitle.get(c.target),kind:c.kind,reason:c.reason}));
     if(!suggestions.length){
@@ -180,37 +200,31 @@ export function mount(panel, model, signal,lifecycle) {
     }
     const selected=byId.get(state.target);
     if(eligible(selected)&&!suggestions.some(c=>c.p.id===selected.id))suggestions.unshift({p:selected,kind:'記事名で選択',reason:''});
-    const pick=eligible(selected)?selected:suggestions[0]?.p;
-    state.source=source.id;state.target=pick?.id;remember();
-    targets.append(el('h3','接続候補'));
-    if(!suggestions.length)targets.append(el('p','候補がありません。記事名から接続先を選べます。'));
-    for(const {p,kind,reason} of suggestions){
-      const row=el('article'),chosen=p===pick;
-      row.className='island-option'+(chosen?' selected':'');
-      const head=el('header'),info=el('div'),name=el('h4');name.append(namedLink(p,row));info.append(el('small',kind),name);head.append(info);
-      if(!chosen)head.append(action('候補を選ぶ',()=>{state.target=p.id;draw();}));
-      row.append(head);
-      if(chosen){
-        if(reason)row.append(el('p',reason));
-        const box=el('div');box.className='island-line';box.append(el('small','このブラウザーに保存するリンク'),el('strong','['+p.title+']'));
-        const add=action('この接続を保存',()=>commit(p));add.className='island-commit';row.append(box,add);
-      }
-      targets.append(row);
-    }
-    const search=el('div');search.className='island-search';
-    const caption=el('label','別の接続先を探す'),input=el('input'),results=el('div');
-    input.type='search';input.id='vivia-island-search';input.placeholder='記事名で検索';caption.htmlFor=input.id;
-    results.className='island-results';
-    input.addEventListener('input',()=>{
-      results.replaceChildren();const q=normalize(input.value);if(!q)return;
+    seen.pick=eligible(selected)?selected:suggestions[0]?.p;
+    state.source=source.id;state.target=seen.pick?.id;remember();
+    seen.suggestions=suggestions;
+    return seen;
+  }
+  function draw(){
+    preview.close();
+    setSummary(islands.length+'件 · 作成日の古い順');
+    const seen=view();
+    flushSync(()=>core.show(seen));
+  }
+  Object.assign(core,{commit,openIsland,turn,
+    shuffle(){
+      const alternatives=islands.filter(page=>page.id!==source.id);
+      if(!alternatives.length)return;
+      openIsland(alternatives[Math.floor(Math.random()*alternatives.length)]);
+      content.querySelector('.island-shuffle')?.focus({preventScroll:true});
+    },
+    choose(page,fromSearch){state.target=page.id;draw();if(fromSearch)content.querySelector('.island-commit')?.focus();},
+    search(text){
+      const q=normalize(text);if(!q)return null;
       const matches=all.filter(p=>eligible(p)&&normalize(p.title).includes(q));
       matches.sort((a,b)=>Number(normalize(b.title)===q)-Number(normalize(a.title)===q)||a.title.localeCompare(b.title,'ja'));
-      for(const p of matches.slice(0,12))results.append(action(p.title,()=>{state.target=p.id;draw();targetsFocus();}));
-      if(!matches.length)results.append(el('small','一致する記事がありません。'));
-    });
-    function targetsFocus(){content.querySelector('.island-commit')?.focus();}
-    search.append(caption,input,results);targets.append(search);drawSaved();
-  }
+      return matches.slice(0,12);
+    }});
   draw();
   const onActivate=lifecycle?.onActivate??(start=>start(signal));
   onActivate(activeSignal=>{
@@ -222,5 +236,5 @@ export function mount(panel, model, signal,lifecycle) {
       }
     },{signal:activeSignal});
   });
-  signal.addEventListener('abort',()=>preview.dispose(),{once:true});
+  signal.addEventListener('abort',()=>{preview.dispose();root.unmount()},{once:true});
 }
