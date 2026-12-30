@@ -64,6 +64,7 @@
     "apps/reader/src/experiences/zukan/model.js": "zukan-model.js",
     "apps/reader/src/experiences/galaxy/index.js": "galaxy.js",
     "apps/reader/src/experiences/galaxy/model.js": "galaxy-model.js",
+    "apps/reader/src/experiences/galaxy/scene.js": "galaxy-scene.js",
     "apps/reader/src/experiences/rain/index.js": "rain.js",
     "apps/reader/src/experiences/reading/index.js": "reader.js",
     "apps/reader/src/experiences/ripple/index.js": "ripple.js",
