@@ -523,3 +523,14 @@ seen) straight into the elements. `experiences/branches/index.js` draws the page
 line that says what is there, the way back down, the two lists, the tags, the note. The scene tells
 React only the parts that change (`show(next)` is merged), so a part out of sight keeps what it
 last held. React sets no handler: the stage is the control and the scene listens on it.
+
+## Outer parts in React: garden
+
+石庭: `experiences/garden/scene.js` keeps the picture (the sand, the stones, the veranda), the
+composition for a width class, the chosen stone and the sand on its way, and writes what follows
+the light and the size (the colours handed to the page, the picture coming up once it is whole)
+straight into the elements. `experiences/garden/index.js` draws the page around it: the one row
+above, the stones as buttons, the words about the chosen stone, the key. The scene tells React two
+things, `list` when the composition changes and `say` each time it paints; both carry a number, so
+the buttons and the words are made anew as before. The garden keeps its own switch
+(`bindFullscreen`), called from index.js. With no topic there is no stage and no scene.

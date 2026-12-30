@@ -23,6 +23,7 @@
     "apps/reader/src/experiences/strata/model.js": "strata-model.js",
     "apps/reader/src/experiences/zukan/index.js": "zukan.js",
     "apps/reader/src/experiences/garden/index.js": "garden.js",
+    "apps/reader/src/experiences/garden/scene.js": "garden-scene.js",
     "apps/reader/src/experiences/offing/index.js": "offing.js",
     "apps/reader/src/experiences/offing/scene.js": "offing-scene.js",
     "apps/reader/src/experiences/offing/model.js": "offing-model.js",
