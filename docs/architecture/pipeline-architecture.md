@@ -583,3 +583,14 @@ as they are laid and their bands are kept from one distance to the next so that 
 seen to move, so they stay with the scene. The view keeps its own switch (`bindFullscreen`),
 which index.js calls when the scene asks for it. With no dated page there is no section and
 no scene beyond the one sentence.
+
+## Outer parts in React: rail
+
+路線: `experiences/rail/index.js` draws the frame once (the heading, the row of controls, the
+diagram's canvas and its buttons' layer, the route row, the preview, and the block for 路線の変遷
+when there is a history) and sets no handler. `experiences/rail/scene.js` holds the network,
+the station plan, the diagram and everything that is pressed, and finds those elements by
+their classes as before. The station buttons are kept from one drawing to the next and moved
+with the canvas while panning, so they stay with the scene. `attachFullscreen` is called from
+index.js at the moment the scene asks for it. With no station the one sentence is written as
+before and there is no frame.
