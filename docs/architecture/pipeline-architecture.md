@@ -632,3 +632,13 @@ laid three at a time and slid by the hand, so they stay with the scene. The scen
 guide into the paper and, for the whole screen, the paper into its dialog; on leaving for good
 everything is put back where React drew it before the frame is taken away. `readArticle` is
 still exported from index.js for the front page.
+
+## Outer parts in React: map
+
+地図: the frame here is thin. `experiences/map/index.js` draws the stylesheet, the head row (the
+heading kept for assistive technology and the count) and the section for the record of changes,
+once and without handlers, and calls `attachFullscreen` when the scene asks. `experiences/map/scene.js`
+builds the islands anew for every view (each step into an island or back makes a new one) and
+sets them between the head row and that section, as before; React's three nodes are only put
+back in the same order around it. Everything pressed, the camera, the preview and the lists
+stay with the scene.
