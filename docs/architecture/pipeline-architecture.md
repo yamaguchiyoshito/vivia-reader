@@ -534,3 +534,12 @@ above, the stones as buttons, the words about the chosen stone, the key. The sce
 things, `list` when the composition changes and `say` each time it paints; both carry a number, so
 the buttons and the words are made anew as before. The garden keeps its own switch
 (`bindFullscreen`), called from index.js. With no topic there is no stage and no scene.
+
+## Outer parts in React: dive
+
+水底: `experiences/dive/scene.js` keeps the lake (the water, the letters, the bubbles, the weed)
+and the course of one dive. `experiences/dive/index.js` draws the elements round it, with the ids
+they had: the two canvases, the titles, the way up, the still sentences, the hint, the link. The
+scene finds them by id as before. What it lists it tells React (`tell({titles|lines|still})`, each
+with a number so the list is made anew); what follows the dive (what is hidden, the hint, the link)
+it writes straight into the elements. A pressed title goes back to the scene as `pick`.

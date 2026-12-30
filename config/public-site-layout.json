@@ -135,6 +135,7 @@
     "editorial/landscape-history.json": "data/landscape-history.json",
     "editorial/railway-history.json": "data/railway-history.json",
     "apps/reader/src/experiences/dive/index.js": "dive.js",
+    "apps/reader/src/experiences/dive/scene.js": "dive-scene.js",
     "apps/reader/src/experiences/dive/model.js": "dive-model.js",
     "apps/reader/src/experiences/dive/water.js": "dive-water.js",
     "apps/reader/src/experiences/platform/index.js": "platform.js",
