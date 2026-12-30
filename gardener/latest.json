@@ -1,346 +1,30 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798516073,
+  "sourceAsOf": 1798595908,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1478,
+    "articles": 1484,
     "directedEdges": 513,
-    "isolated": 1006,
-    "components": 1062,
+    "isolated": 1012,
+    "components": 1068,
     "largestComponent": 251,
     "unresolvedReferences": 319
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1798421059,
+    "previousAsOf": 1798516073,
     "added": [
-      "6b31ecc9b8211bd33304577d",
-      "6b31f331bbfdce91b7230110",
-      "6b31f34ef88e5ab0933d5576",
-      "6b31f3a9f6011dae299ec574",
-      "6b31f3cb92120725a2bf138d",
-      "6b31f5913618ca42feb37717",
-      "6b320ad592120725a2bf1deb",
-      "6b320ddccd117ffe0353a3c2",
-      "6b320e7cdc1938b4f6ec1cdb",
-      "6b321729683a0a1b2014918f",
-      "6b32185b63a0ff211005f631",
-      "6b3263b33d425e7c69d15940",
-      "6b3264cdfaa8d001f0975e45",
-      "6b32668353585c20fdb1bd1d",
-      "6b326711acf89fec2efe478a",
-      "6b326768e397d6244bf3c086",
-      "6b326b57919ee86e5cab8fa9",
-      "6b32de18d80e26284f4103f5",
-      "6b32fff29499975ddac0cda7",
-      "6b330416e2fb972891898dd8",
-      "6b330474703feda71f38d7bb",
-      "6b33053d349ee0a13cab92fa",
-      "6b3306154695cdbc27c27b5c",
-      "6b3306ada17e20179e4312d9",
-      "6b330b1cd248cecea260f45d",
-      "6b3312440066904d0be0f29e"
+      "6b335ed20a8208f975e53639",
+      "6b336e3ada78d876b3ecfead",
+      "6b336f97c3484a59aa93691c",
+      "6b336fe1b51582b0fd76117d",
+      "6b3370c9cbc7a9d65ee0b18e",
+      "6b33a7c91e4d115218d7d229"
     ],
-    "removed": [
-      "6b0fecdaba3755fd6e09b0d4"
-    ],
-    "changed": [
-      "6b0b75c0d9a80eb62244c33d",
-      "6b0b770aa0dfdff3fad445f3",
-      "6b0b7736a0dfdff3fad445fc",
-      "6b0b7da8004d177a4e7a8caa",
-      "6b0b7f1f19cf0335442ab1d5",
-      "6b0b8d124f32113719271b0a",
-      "6b0bb0d3c12e51d0d44f5f1a",
-      "6b0bc0c004831c7a49cd3163",
-      "6b0bc8229eb476f48aef9c37",
-      "6b13708fc4f265b72b562ff1",
-      "6b153ad0b2e1cfe4c4e01367",
-      "6b153c266f97ffad3ad9529c",
-      "6b153ce96dae4979fe5e2055",
-      "6b153e18779bdaffe07719a6",
-      "6b154c28c1e2aaaf3991c18c",
-      "6b15921c8ab533c9db5a89a6",
-      "6b15ab16f9ab4d1eeaf08c23",
-      "6b15ad8d025429a04b831903",
-      "6b17ea62c7f3bd8d35c4fff2",
-      "6b17ea6a0b57f6aef2b08b3b",
-      "6b17edda196300b422a88934",
-      "6b17ee7f383dcc8c2874e4ca",
-      "6b19db47d291f8ad59829028",
-      "6b1bbae940d3e527f4a07255",
-      "6b1bbb50ae852d5eedd77587",
-      "6b1bbfa130ba33c660eab4bb",
-      "6b1c456c54507289422710c8",
-      "6b1cad0995722818c72d7f65",
-      "6b1cadf00e7d272d045ca274",
-      "6b1cba0d55794b0f8cfdc93f",
-      "6b1cbb66e7f4cd04aa5028e4",
-      "6b1cd5c08ce5cdbd9d98c37e",
-      "6b1d16f4ddefc35ed6f59677",
-      "6b1e346a0445f034ca066635",
-      "6b1f3414d6018ed0b09a530d",
-      "6b21d3c9142d8683655b6c8d",
-      "6b26268594f0b6638f912fa6",
-      "6b262877215d15aaa2f8d6cb",
-      "6b27020c99e3550cc10729e4",
-      "6b2708b086e331063b3ea497",
-      "6b2709ce0542fa5ee56c6275",
-      "6b270c64d94e6bf8eda1a4a0",
-      "6b270ce7b9b2050966fb2c0b",
-      "6b273646eef079ea10f0fc28",
-      "6b273da7edf8a237fac9fe24",
-      "6b273dcf053d8a174a496473",
-      "6b273e1d2b82c6424178b761",
-      "6b27599bb9b2050966fb51a5",
-      "6b278c2f192574eae9706077",
-      "6b2976c94b7f2a15ead90025",
-      "6b2a614677d4786aad614bfb",
-      "6b2b028781720b7de1e4d577",
-      "6b2c4f917aff3a0234d076b0",
-      "6b2d8920e1f0b7ddb3723409",
-      "6b2e4ccc850da3d4b8b5f51c",
-      "6b2eee3d7c190a79af0b689b",
-      "6b2ef8ec92c03dce10576e4f",
-      "6b2f0c32e4d366500258cd23",
-      "6b2f31017f9639adb86591f7",
-      "6b2fe159ea42323283bcf13c",
-      "6b30c268f2f78dcb831e8427",
-      "6b30fd143783897ca340c7b9",
-      "6b3100c3c01554d673d69544",
-      "6b3106fc2f6530853ae8d2f1",
-      "6b3107781f89f6af6025f6a7",
-      "6b3108d4b13b646c01e3e973",
-      "6b310fb8393ef8f1f671e778",
-      "6b3110b3b13b646c01e3ebce"
-    ],
-    "edgesAdded": [
-      [
-        "6b0b75c0d9a80eb62244c33d",
-        "6b0b7516af7592bf5c17d1f6"
-      ],
-      [
-        "6b0b770aa0dfdff3fad445f3",
-        "6b0b73230008eb24f5f24d41"
-      ],
-      [
-        "6b0b7736a0dfdff3fad445fc",
-        "6b0b73230008eb24f5f24d41"
-      ],
-      [
-        "6b0b7736a0dfdff3fad445fc",
-        "6b0b7543221f68b88b46e3a7"
-      ],
-      [
-        "6b0b7736a0dfdff3fad445fc",
-        "6b0b76b06e8d3ccc28746c81"
-      ],
-      [
-        "6b0b7da8004d177a4e7a8caa",
-        "6b284072008456d35d8c0ab6"
-      ],
-      [
-        "6b0b7f1f19cf0335442ab1d5",
-        "6b1fefbf547cf62be6c61d4c"
-      ],
-      [
-        "6b0b8d124f32113719271b0a",
-        "6b0ba8206c8cc48e8fb40eb2"
-      ],
-      [
-        "6b0bb0d3c12e51d0d44f5f1a",
-        "6b32de18d80e26284f4103f5"
-      ],
-      [
-        "6b0bb0d3c12e51d0d44f5f1a",
-        "6b32fff29499975ddac0cda7"
-      ],
-      [
-        "6b0bc0c004831c7a49cd3163",
-        "6b0b8d124f32113719271b0a"
-      ],
-      [
-        "6b0bc0c004831c7a49cd3163",
-        "6b1cd5c08ce5cdbd9d98c37e"
-      ],
-      [
-        "6b13708fc4f265b72b562ff1",
-        "6b29730b6e9f1ec0a86e47a9"
-      ],
-      [
-        "6b153ad0b2e1cfe4c4e01367",
-        "6b153c266f97ffad3ad9529c"
-      ],
-      [
-        "6b153c266f97ffad3ad9529c",
-        "6b17e95fa085c813d0a573d2"
-      ],
-      [
-        "6b154c28c1e2aaaf3991c18c",
-        "6b0b679a4f32113719270fc8"
-      ],
-      [
-        "6b154c28c1e2aaaf3991c18c",
-        "6b153ad0b2e1cfe4c4e01367"
-      ],
-      [
-        "6b15ab16f9ab4d1eeaf08c23",
-        "6b2740b8ff98a278e9771cd1"
-      ],
-      [
-        "6b15ad8d025429a04b831903",
-        "6b17ea11a1ddd46532b259fb"
-      ],
-      [
-        "6b17ea6a0b57f6aef2b08b3b",
-        "6b278aa779503598986b3dc1"
-      ],
-      [
-        "6b17edda196300b422a88934",
-        "6b17eb44461baaada223a086"
-      ],
-      [
-        "6b17edda196300b422a88934",
-        "6b17f104a9d745dd7537dbdf"
-      ],
-      [
-        "6b17edda196300b422a88934",
-        "6b273d5dedf8a237fac9fe04"
-      ],
-      [
-        "6b17ee7f383dcc8c2874e4ca",
-        "6b17ede289f644e52bdabc01"
-      ],
-      [
-        "6b1bbae940d3e527f4a07255",
-        "6b1bcbd251161551b2e913a0"
-      ],
-      [
-        "6b1bbb50ae852d5eedd77587",
-        "6b0fef00b419be4178924fe4"
-      ],
-      [
-        "6b1bbb50ae852d5eedd77587",
-        "6b278d0d4b26347f2f595255"
-      ],
-      [
-        "6b1bbfa130ba33c660eab4bb",
-        "6b0bb22da22666ee2396aa30"
-      ],
-      [
-        "6b1bbfa130ba33c660eab4bb",
-        "6b0bb289ded3aec9c1c9a34f"
-      ],
-      [
-        "6b1bbfa130ba33c660eab4bb",
-        "6b0bb34164b3832b83ab6085"
-      ],
-      [
-        "6b1c456c54507289422710c8",
-        "6b270b96c25fe479efce2a8f"
-      ],
-      [
-        "6b1cadf00e7d272d045ca274",
-        "6b270b96c25fe479efce2a8f"
-      ],
-      [
-        "6b1cba0d55794b0f8cfdc93f",
-        "6b1cb9861e179dbf552e16eb"
-      ],
-      [
-        "6b1cd5c08ce5cdbd9d98c37e",
-        "6b0b8d124f32113719271b0a"
-      ],
-      [
-        "6b1cd5c08ce5cdbd9d98c37e",
-        "6b0bbd21b051bcafd5d2324c"
-      ],
-      [
-        "6b1cd5c08ce5cdbd9d98c37e",
-        "6b136a944232de8ed2b3e73e"
-      ],
-      [
-        "6b27020c99e3550cc10729e4",
-        "6b2708b086e331063b3ea497"
-      ],
-      [
-        "6b2708b086e331063b3ea497",
-        "6b270009a5d8c2bd43127841"
-      ],
-      [
-        "6b2708b086e331063b3ea497",
-        "6b27020c99e3550cc10729e4"
-      ],
-      [
-        "6b270c64d94e6bf8eda1a4a0",
-        "6b2eeff82657f458b58cf3b8"
-      ],
-      [
-        "6b278c2f192574eae9706077",
-        "6b17ede289f644e52bdabc01"
-      ],
-      [
-        "6b2976c94b7f2a15ead90025",
-        "6b2d1088b37e1a92f2371b9d"
-      ],
-      [
-        "6b2976c94b7f2a15ead90025",
-        "6b32de18d80e26284f4103f5"
-      ],
-      [
-        "6b2eee3d7c190a79af0b689b",
-        "6b3264cdfaa8d001f0975e45"
-      ],
-      [
-        "6b2eeff82657f458b58cf3b8",
-        "6b3264cdfaa8d001f0975e45"
-      ],
-      [
-        "6b3110b3b13b646c01e3ebce",
-        "6b2afe192ce0e16145346699"
-      ],
-      [
-        "6b31f34ef88e5ab0933d5576",
-        "6b1fe5c026b9b26c45e671da"
-      ],
-      [
-        "6b31f34ef88e5ab0933d5576",
-        "6b31f3a9f6011dae299ec574"
-      ],
-      [
-        "6b31f34ef88e5ab0933d5576",
-        "6b31f3cb92120725a2bf138d"
-      ],
-      [
-        "6b31f3a9f6011dae299ec574",
-        "6b31f34ef88e5ab0933d5576"
-      ],
-      [
-        "6b31f3a9f6011dae299ec574",
-        "6b31f3cb92120725a2bf138d"
-      ],
-      [
-        "6b31f3cb92120725a2bf138d",
-        "6b2afe192ce0e16145346699"
-      ],
-      [
-        "6b31f3cb92120725a2bf138d",
-        "6b31f34ef88e5ab0933d5576"
-      ],
-      [
-        "6b31f3cb92120725a2bf138d",
-        "6b31f3a9f6011dae299ec574"
-      ],
-      [
-        "6b32fff29499975ddac0cda7",
-        "6b0b6fdf130712298e752056"
-      ],
-      [
-        "6b330b1cd248cecea260f45d",
-        "6b29730b6e9f1ec0a86e47a9"
-      ]
-    ],
+    "removed": [],
+    "changed": [],
+    "edgesAdded": [],
     "edgesRemoved": []
   },
   "candidates": {
@@ -392,32 +76,6 @@
         "score": 0.832
       },
       {
-        "id": "[\"6b15ab3d18a9f8480abb64af\",\"6b2a5e8ebf20d822bf5d8a73\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b15ab3d18a9f8480abb64af",
-            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない",
-            "updated": 1796582214
-          },
-          {
-            "id": "6b2a5e8ebf20d822bf5d8a73",
-            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない　術師の能力を爆発的に高める栄養剤(エサ)",
-            "updated": 1797938863
-          }
-        ],
-        "sharedTerms": [
-          "飛び道具",
-          "llm",
-          "単なる",
-          "多い",
-          "違い"
-        ],
-        "lexicalSimilarity": 0.681,
-        "structuralBand": "disconnected",
-        "score": 0.793
-      },
-      {
         "id": "[\"6b2709ce0542fa5ee56c6275\",\"6b2f3b669a7564f412249a75\"]",
         "type": "connection",
         "articles": [
@@ -461,7 +119,7 @@
         ],
         "lexicalSimilarity": 0.65,
         "structuralBand": "disconnected",
-        "score": 0.773
+        "score": 0.772
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -482,32 +140,35 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.724,
+        "lexicalSimilarity": 0.723,
         "structuralBand": "disconnected",
-        "score": 0.721
+        "score": 0.72
       },
       {
-        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
+        "id": "[\"6b15ab3d18a9f8480abb64af\",\"6b2a5e8ebf20d822bf5d8a73\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b17ef9ec7e435bc67493bb7",
-            "title": "全ての言葉は例外なく呪文として作用する",
-            "updated": 1797720489
+            "id": "6b15ab3d18a9f8480abb64af",
+            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない",
+            "updated": 1796582214
           },
           {
-            "id": "6b2a6c31b1ad68243db4fe10",
-            "title": "全て言葉",
-            "updated": 1797942348
+            "id": "6b2a5e8ebf20d822bf5d8a73",
+            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない　術師の能力を爆発的に高める栄養剤(エサ)",
+            "updated": 1797938863
           }
         ],
         "sharedTerms": [
-          "全て",
-          "言葉"
+          "飛び道具",
+          "llm",
+          "単なる",
+          "多い",
+          "違い"
         ],
-        "lexicalSimilarity": 0.503,
+        "lexicalSimilarity": 0.681,
         "structuralBand": "disconnected",
-        "score": 0.677
+        "score": 0.693
       },
       {
         "id": "[\"6b27093d611aa2417c0c476f\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -699,7 +360,7 @@
         ],
         "lexicalSimilarity": 0.398,
         "structuralBand": "disconnected",
-        "score": 0.609
+        "score": 0.608
       },
       {
         "id": "[\"6b2efeee48407eeb041f8b71\",\"6b2f014b3042a596abd2daed\"]",
@@ -725,7 +386,7 @@
           "存在",
           "時間"
         ],
-        "lexicalSimilarity": 0.387,
+        "lexicalSimilarity": 0.388,
         "structuralBand": "disconnected",
         "score": 0.602
       },
@@ -751,31 +412,6 @@
         "lexicalSimilarity": 0.384,
         "structuralBand": "disconnected",
         "score": 0.599
-      },
-      {
-        "id": "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b2afd0b06692413ce995812\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0bb2df0f3ec8f1ef40cf6f",
-            "title": "認識空間とは何か",
-            "updated": 1797747747
-          },
-          {
-            "id": "6b2afd0b06692413ce995812",
-            "title": "生成結果と生成可能状態は異なる",
-            "updated": 1797979460
-          }
-        ],
-        "sharedTerms": [
-          "結果",
-          "可能",
-          "生成",
-          "異なる"
-        ],
-        "lexicalSimilarity": 0.38,
-        "structuralBand": "disconnected",
-        "score": 0.597
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -822,7 +458,7 @@
         ],
         "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.593
       },
       {
         "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
@@ -895,7 +531,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.517,
+        "lexicalSimilarity": 0.518,
         "structuralBand": "disconnected",
         "score": 0.586
       },
@@ -946,9 +582,9 @@
           "time",
           "no"
         ],
-        "lexicalSimilarity": 0.358,
+        "lexicalSimilarity": 0.36,
         "structuralBand": "disconnected",
-        "score": 0.583
+        "score": 0.584
       },
       {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
@@ -972,6 +608,29 @@
         "lexicalSimilarity": 0.504,
         "structuralBand": "disconnected",
         "score": 0.578
+      },
+      {
+        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ef9ec7e435bc67493bb7",
+            "title": "全ての言葉は例外なく呪文として作用する",
+            "updated": 1797720489
+          },
+          {
+            "id": "6b2a6c31b1ad68243db4fe10",
+            "title": "全て言葉",
+            "updated": 1797942348
+          }
+        ],
+        "sharedTerms": [
+          "全て",
+          "言葉"
+        ],
+        "lexicalSimilarity": 0.503,
+        "structuralBand": "disconnected",
+        "score": 0.577
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -1015,30 +674,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.343,
-        "structuralBand": "disconnected",
-        "score": 0.573
-      },
-      {
-        "id": "[\"6b2622b6611aa2417c0bed41\",\"6b2a634763c75a3922441a10\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b2622b6611aa2417c0bed41",
-            "title": "現代詩の歴史解説",
-            "updated": 1797661429
-          },
-          {
-            "id": "6b2a634763c75a3922441a10",
-            "title": "言葉による表現とは",
-            "updated": 1797940185
-          }
-        ],
-        "sharedTerms": [
-          "言葉",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.342,
+        "lexicalSimilarity": 0.344,
         "structuralBand": "disconnected",
         "score": 0.573
       },
@@ -1070,29 +706,6 @@
         "score": 0.573
       },
       {
-        "id": "[\"6b14d499160f41d788144897\",\"6b2a6e410f4998416d39f7ae\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b14d499160f41d788144897",
-            "title": "彼らの感情も僕に何をさせたいのかも全く理解できなかった",
-            "updated": 1796527301
-          },
-          {
-            "id": "6b2a6e410f4998416d39f7ae",
-            "title": "問題発見や分野発見をする人は",
-            "updated": 1797943010
-          }
-        ],
-        "sharedTerms": [
-          "彼ら",
-          "全く"
-        ],
-        "lexicalSimilarity": 0.34,
-        "structuralBand": "disconnected",
-        "score": 0.571
-      },
-      {
         "id": "[\"6b1593daebce0af762889cf8\",\"6b2d9d78ad11c5b33b3885b9\"]",
         "type": "connection",
         "articles": [
@@ -1111,9 +724,9 @@
           "i'm",
           "you"
         ],
-        "lexicalSimilarity": 0.34,
+        "lexicalSimilarity": 0.337,
         "structuralBand": "disconnected",
-        "score": 0.571
+        "score": 0.569
       },
       {
         "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
@@ -1139,29 +752,6 @@
         "score": 0.568
       },
       {
-        "id": "[\"6b26143b4bee3de90139b008\",\"6b2a634763c75a3922441a10\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b26143b4bee3de90139b008",
-            "title": "認識空間を開く表現",
-            "updated": 1797947480
-          },
-          {
-            "id": "6b2a634763c75a3922441a10",
-            "title": "言葉による表現とは",
-            "updated": 1797940185
-          }
-        ],
-        "sharedTerms": [
-          "言葉",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.335,
-        "structuralBand": "disconnected",
-        "score": 0.567
-      },
-      {
         "id": "[\"6b30f0375989cb402f43d516\",\"6b30f10f6992ae40f0176ae8\"]",
         "type": "connection",
         "articles": [
@@ -1184,7 +774,7 @@
           "ui",
           "作品"
         ],
-        "lexicalSimilarity": 0.333,
+        "lexicalSimilarity": 0.332,
         "structuralBand": "disconnected",
         "score": 0.566
       },
@@ -1261,7 +851,7 @@
           "現在",
           "過去"
         ],
-        "lexicalSimilarity": 0.326,
+        "lexicalSimilarity": 0.327,
         "structuralBand": "disconnected",
         "score": 0.562
       },
@@ -1310,35 +900,214 @@
           "物語",
           "関係"
         ],
-        "lexicalSimilarity": 0.324,
+        "lexicalSimilarity": 0.325,
         "structuralBand": "disconnected",
-        "score": 0.56
+        "score": 0.561
+      },
+      {
+        "id": "[\"6b2a60f6ac6d4b26ccf7ece7\",\"6b30f10f6992ae40f0176ae8\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b2a60f6ac6d4b26ccf7ece7",
+            "title": "社会に出て創作に殉じようとする人は",
+            "updated": 1797939489
+          },
+          {
+            "id": "6b30f10f6992ae40f0176ae8",
+            "title": "田島美加",
+            "updated": 1798369573
+          }
+        ],
+        "sharedTerms": [
+          "社会",
+          "創作"
+        ],
+        "lexicalSimilarity": 0.32,
+        "structuralBand": "disconnected",
+        "score": 0.558
+      },
+      {
+        "id": "[\"6b0d56b230cbe05dc9191fb5\",\"6b2f1340e4d366500258cecf\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b0d56b230cbe05dc9191fb5",
+            "title": "箱根駅伝CM KID FRESINO 書き起こし",
+            "updated": 1796036326
+          },
+          {
+            "id": "6b2f1340e4d366500258cecf",
+            "title": "KID FRESINO “TWO TONE feat. piz”",
+            "updated": 1798247257
+          }
+        ],
+        "sharedTerms": [
+          "fresino",
+          "kid"
+        ],
+        "lexicalSimilarity": 0.317,
+        "structuralBand": "disconnected",
+        "score": 0.556
+      },
+      {
+        "id": "[\"6b153ad0b2e1cfe4c4e01367\",\"6b2709ab28961d5eaf1d0bdc\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b153ad0b2e1cfe4c4e01367",
+            "title": "時をためる魔法",
+            "updated": 1798503740
+          },
+          {
+            "id": "6b2709ab28961d5eaf1d0bdc",
+            "title": "魔法を信じれないやつはとりあえず愛を信じてくれ",
+            "updated": 1797720515
+          }
+        ],
+        "sharedTerms": [
+          "魔法ガチ勢",
+          "魔法"
+        ],
+        "lexicalSimilarity": 0.317,
+        "structuralBand": "disconnected",
+        "score": 0.556
+      },
+      {
+        "id": "[\"6b28589d47891b789e008898\",\"6b285c84a99bc281778fdd1d\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b28589d47891b789e008898",
+            "title": "予期的郷愁",
+            "updated": 1797806260
+          },
+          {
+            "id": "6b285c84a99bc281778fdd1d",
+            "title": "ボルヘス『現在への郷愁』",
+            "updated": 1797807266
+          }
+        ],
+        "sharedTerms": [
+          "郷愁",
+          "消失",
+          "未来",
+          "現在",
+          "経験",
+          "状態",
+          "時間",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.471,
+        "structuralBand": "disconnected",
+        "score": 0.556
       }
     ],
     "rediscovery": [
       {
-        "id": "[\"6b0b70fb1a8de0b5276f8595\",\"6b2afd0b06692413ce995812\"]",
+        "id": "[\"6b0baeb8f0a890928c9d6d3f\",\"6b326b57919ee86e5cab8fa9\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b70fb1a8de0b5276f8595",
-            "title": "表現が認識を変化させ、変化した認識が次の表現の構成原理を変化させる",
-            "updated": 1795911996
+            "id": "6b0baeb8f0a890928c9d6d3f",
+            "title": "漫画というメディアによる時間の表現",
+            "updated": 1795927934
           },
           {
-            "id": "6b2afd0b06692413ce995812",
-            "title": "生成結果と生成可能状態は異なる",
-            "updated": 1797979460
+            "id": "6b326b57919ee86e5cab8fa9",
+            "title": "少女漫画における時間の空間化と認識生成の演出技法",
+            "updated": 1798466446
           }
         ],
         "sharedTerms": [
-          "状態",
-          "生成",
-          "異なる"
+          "漫画",
+          "読者",
+          "メディア",
+          "出来事",
+          "空間",
+          "時間"
         ],
-        "lexicalSimilarity": 0.249,
+        "lexicalSimilarity": 0.319,
         "structuralBand": "disconnected",
-        "score": 0.512
+        "score": 0.558
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b3263b33d425e7c69d15940\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b3263b33d425e7c69d15940",
+            "title": "いつかの光を今みている",
+            "updated": 1798464452
+          }
+        ],
+        "sharedTerms": [
+          "保存",
+          "現在",
+          "構成",
+          "過去",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.277,
+        "structuralBand": "disconnected",
+        "score": 0.53
+      },
+      {
+        "id": "[\"6b0c2cb610c459a7f389f413\",\"6b31f34ef88e5ab0933d5576\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0c2cb610c459a7f389f413",
+            "title": "BIV-Cテンプレート",
+            "updated": 1795960159
+          },
+          {
+            "id": "6b31f34ef88e5ab0933d5576",
+            "title": "能力先行型欲求生成",
+            "updated": 1798435802
+          }
+        ],
+        "sharedTerms": [
+          "解決",
+          "課題",
+          "既存",
+          "新しい",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.273,
+        "structuralBand": "disconnected",
+        "score": 0.528
+      },
+      {
+        "id": "[\"6b0baba3e82831f30a283259\",\"6b336e3ada78d876b3ecfead\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0baba3e82831f30a283259",
+            "title": "時間認識が異なる他者との対話",
+            "updated": 1795927076
+          },
+          {
+            "id": "6b336e3ada78d876b3ecfead",
+            "title": "加害者／支配者の語りが美文化され、読者が一度その視線に巻き込まれる作品",
+            "updated": 1798532678
+          }
+        ],
+        "sharedTerms": [
+          "一時",
+          "以前",
+          "行為",
+          "異なる",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.258,
+        "structuralBand": "disconnected",
+        "score": 0.517
       },
       {
         "id": "[\"6b0b6fa55ff235f0365c6d9c\",\"6b326b57919ee86e5cab8fa9\"]",
@@ -1362,9 +1131,32 @@
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.234,
+        "lexicalSimilarity": 0.233,
         "structuralBand": "disconnected",
         "score": 0.502
+      },
+      {
+        "id": "[\"6b0baf03040e0735f2d129b9\",\"6b326b57919ee86e5cab8fa9\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0baf03040e0735f2d129b9",
+            "title": "漫画における時間の操作技法",
+            "updated": 1795927831
+          },
+          {
+            "id": "6b326b57919ee86e5cab8fa9",
+            "title": "少女漫画における時間の空間化と認識生成の演出技法",
+            "updated": 1798466446
+          }
+        ],
+        "sharedTerms": [
+          "漫画",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.231,
+        "structuralBand": "disconnected",
+        "score": 0.5
       },
       {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b2efd99b629b3787f23f7ff\"]",
@@ -1388,9 +1180,60 @@
           "対象",
           "認識"
         ],
-        "lexicalSimilarity": 0.23,
+        "lexicalSimilarity": 0.229,
         "structuralBand": "disconnected",
         "score": 0.499
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b262877215d15aaa2f8d6cb\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b262877215d15aaa2f8d6cb",
+            "title": "迷宮が探索者の行為によって逐次生成される構造",
+            "updated": 1798498937
+          }
+        ],
+        "sharedTerms": [
+          "経路",
+          "探索",
+          "空間",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.228,
+        "structuralBand": "disconnected",
+        "score": 0.498
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b3100c3c01554d673d69544\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b3100c3c01554d673d69544",
+            "title": "人類はいかにして「わかった」という快楽を商品化してきたか",
+            "updated": 1798490931
+          }
+        ],
+        "sharedTerms": [
+          "自身",
+          "ai",
+          "自分",
+          "生成",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.219,
+        "structuralBand": "disconnected",
+        "score": 0.492
       },
       {
         "id": "[\"6b0b675f5d7cda4d4c8739eb\",\"6b2f80d2be144f521ed95002\"]",
@@ -1413,7 +1256,7 @@
         ],
         "lexicalSimilarity": 0.218,
         "structuralBand": "disconnected",
-        "score": 0.492
+        "score": 0.491
       },
       {
         "id": "[\"6b0b746ab88d19f641651c9b\",\"6b0b75c0d9a80eb62244c33d\"]",
@@ -1440,30 +1283,34 @@
         ],
         "lexicalSimilarity": 0.333,
         "structuralBand": "three-or-more",
-        "score": 0.492
+        "score": 0.491
       },
       {
-        "id": "[\"6b0b65158378c7e10910a515\",\"6b2a63f873f5f151e744b6aa\"]",
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b30fd143783897ca340c7b9\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b65158378c7e10910a515",
-            "title": "ストルガツキー兄弟のSF小説『路傍のピクニック』",
-            "updated": 1795909296
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
           },
           {
-            "id": "6b2a63f873f5f151e744b6aa",
-            "title": "ＡＩが「人類という存在はわかるが、人間はわからない」と主張します。",
-            "updated": 1797940228
+            "id": "6b30fd143783897ca340c7b9",
+            "title": "認識ポルノ",
+            "updated": 1798492271
           }
         ],
         "sharedTerms": [
-          "人類",
-          "存在"
+          "獲得",
+          "知識",
+          "ai",
+          "自分",
+          "生成",
+          "認識"
         ],
-        "lexicalSimilarity": 0.213,
+        "lexicalSimilarity": 0.215,
         "structuralBand": "disconnected",
-        "score": 0.488
+        "score": 0.49
       },
       {
         "id": "[\"6b0b679a4f32113719270fc8\",\"6b0bb0d3c12e51d0d44f5f1a\"]",
@@ -1566,6 +1413,79 @@
         "score": 0.484
       },
       {
+        "id": "[\"6b0ba688374ef59d921d2360\",\"6b2ef8ec92c03dce10576e4f\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0ba688374ef59d921d2360",
+            "title": "認識ストライドの非対称性",
+            "updated": 1795925655
+          },
+          {
+            "id": "6b2ef8ec92c03dce10576e4f",
+            "title": "星座の変遷",
+            "updated": 1798494222
+          }
+        ],
+        "sharedTerms": [
+          "距離",
+          "移動",
+          "既存",
+          "成立"
+        ],
+        "lexicalSimilarity": 0.207,
+        "structuralBand": "disconnected",
+        "score": 0.484
+      },
+      {
+        "id": "[\"6b0c2ab00b472bffbdb609cc\",\"6b2d06f410659c3736210e41\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0c2ab00b472bffbdb609cc",
+            "title": "好奇心を制御するメディア",
+            "updated": 1795959534
+          },
+          {
+            "id": "6b2d06f410659c3736210e41",
+            "title": "間主観性を目的関数とするXR空間制御システム",
+            "updated": 1798113043
+          }
+        ],
+        "sharedTerms": [
+          "制御",
+          "設計",
+          "状態",
+          "空間"
+        ],
+        "lexicalSimilarity": 0.206,
+        "structuralBand": "disconnected",
+        "score": 0.484
+      },
+      {
+        "id": "[\"6b0bbad056f2532fd3db42ca\",\"6b320e7cdc1938b4f6ec1cdb\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bbad056f2532fd3db42ca",
+            "title": "認識生成型セレンディピティ",
+            "updated": 1795931063
+          },
+          {
+            "id": "6b320e7cdc1938b4f6ec1cdb",
+            "title": "認識的地形設計",
+            "updated": 1798443783
+          }
+        ],
+        "sharedTerms": [
+          "セレンディピティ",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.205,
+        "structuralBand": "disconnected",
+        "score": 0.483
+      },
+      {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b3106fc2f6530853ae8d2f1\"]",
         "type": "rediscovery",
         "articles": [
@@ -1589,6 +1509,80 @@
         "lexicalSimilarity": 0.203,
         "structuralBand": "disconnected",
         "score": 0.482
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b326b57919ee86e5cab8fa9\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b326b57919ee86e5cab8fa9",
+            "title": "少女漫画における時間の空間化と認識生成の演出技法",
+            "updated": 1798466446
+          }
+        ],
+        "sharedTerms": [
+          "漫画",
+          "構成",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.202,
+        "structuralBand": "disconnected",
+        "score": 0.481
+      },
+      {
+        "id": "[\"6b0c29b5051e5cf3f8b2bd2b\",\"6b2f31017f9639adb86591f7\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0c29b5051e5cf3f8b2bd2b",
+            "title": "好奇心の適応的制御",
+            "updated": 1795959372
+          },
+          {
+            "id": "6b2f31017f9639adb86591f7",
+            "title": "抽象化の梯子",
+            "updated": 1798494067
+          }
+        ],
+        "sharedTerms": [
+          "変数",
+          "固定",
+          "環境",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.202,
+        "structuralBand": "disconnected",
+        "score": 0.481
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b26268594f0b6638f912fa6\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1798499138
+          }
+        ],
+        "sharedTerms": [
+          "検索",
+          "探索",
+          "生成",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.199,
+        "structuralBand": "disconnected",
+        "score": 0.479
       },
       {
         "id": "[\"6b0b7baec95a1420c746c375\",\"6b2d0cc5a6b8a68d12042225\"]",
@@ -1616,6 +1610,107 @@
         "score": 0.479
       },
       {
+        "id": "[\"6b0ba8fb0f93b92c6654b2ff\",\"6b2efeee48407eeb041f8b71\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0ba8fb0f93b92c6654b2ff",
+            "title": "人間は認識の中継点である",
+            "updated": 1795926387
+          },
+          {
+            "id": "6b2efeee48407eeb041f8b71",
+            "title": "中継点の例示",
+            "updated": 1798242092
+          }
+        ],
+        "sharedTerms": [
+          "中継",
+          "未来",
+          "過去",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.197,
+        "structuralBand": "disconnected",
+        "score": 0.478
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b297c1fd9899e94f8f7b9c7\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b297c1fd9899e94f8f7b9c7",
+            "title": "佐伯胖『イメージ化による知識と学習』",
+            "updated": 1798142496
+          }
+        ],
+        "sharedTerms": [
+          "獲得",
+          "知識",
+          "ai",
+          "生成",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.192,
+        "structuralBand": "disconnected",
+        "score": 0.475
+      },
+      {
+        "id": "[\"6b0bb147ae999282e4134295\",\"6b3306ada17e20179e4312d9\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb147ae999282e4134295",
+            "title": "時間の再構成性",
+            "updated": 1795928419
+          },
+          {
+            "id": "6b3306ada17e20179e4312d9",
+            "title": "ドラクエVI：失われた記憶が二つの世界を結びつける物語",
+            "updated": 1798507469
+          }
+        ],
+        "sharedTerms": [
+          "現在",
+          "記憶",
+          "過去",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.192,
+        "structuralBand": "disconnected",
+        "score": 0.475
+      },
+      {
+        "id": "[\"6b0bb97c16e06801bd97b147\",\"6b31f331bbfdce91b7230110\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb97c16e06801bd97b147",
+            "title": "セレンディピティを評価関数とする推薦システム研究",
+            "updated": 1795930824
+          },
+          {
+            "id": "6b31f331bbfdce91b7230110",
+            "title": "手足が伸びなければ、その先にある欲求にも気づけない",
+            "updated": 1798435647
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "ユーザー",
+          "既存",
+          "モデル"
+        ],
+        "lexicalSimilarity": 0.192,
+        "structuralBand": "disconnected",
+        "score": 0.475
+      },
+      {
         "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b3107781f89f6af6025f6a7\"]",
         "type": "rediscovery",
         "articles": [
@@ -1638,7 +1733,33 @@
         ],
         "lexicalSimilarity": 0.19,
         "structuralBand": "disconnected",
-        "score": 0.473
+        "score": 0.474
+      },
+      {
+        "id": "[\"6b0baeb8f0a890928c9d6d3f\",\"6b335ed20a8208f975e53639\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0baeb8f0a890928c9d6d3f",
+            "title": "漫画というメディアによる時間の表現",
+            "updated": 1795927934
+          },
+          {
+            "id": "6b335ed20a8208f975e53639",
+            "title": "リチャード・マグワイア Here",
+            "updated": 1798528752
+          }
+        ],
+        "sharedTerms": [
+          "メディア",
+          "出来事",
+          "空間",
+          "時間",
+          "異なる"
+        ],
+        "lexicalSimilarity": 0.191,
+        "structuralBand": "disconnected",
+        "score": 0.474
       },
       {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b26268594f0b6638f912fa6\"]",
@@ -1692,6 +1813,53 @@
         "score": 0.472
       },
       {
+        "id": "[\"6b0ba7038fee7b425e6820d7\",\"6b2ef40f27c73820a8bc5855\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0ba7038fee7b425e6820d7",
+            "title": "認識ストライドの時間的拡張",
+            "updated": 1795925802
+          },
+          {
+            "id": "6b2ef40f27c73820a8bc5855",
+            "title": "認識の非対称性",
+            "updated": 1798239474
+          }
+        ],
+        "sharedTerms": [
+          "非対称",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.303,
+        "structuralBand": "three-or-more",
+        "score": 0.472
+      },
+      {
+        "id": "[\"6b0ba8fb0f93b92c6654b2ff\",\"6b2f014b3042a596abd2daed\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0ba8fb0f93b92c6654b2ff",
+            "title": "人間は認識の中継点である",
+            "updated": 1795926387
+          },
+          {
+            "id": "6b2f014b3042a596abd2daed",
+            "title": "中継点の８つの時間構造",
+            "updated": 1798243768
+          }
+        ],
+        "sharedTerms": [
+          "中継",
+          "未来",
+          "過去"
+        ],
+        "lexicalSimilarity": 0.187,
+        "structuralBand": "disconnected",
+        "score": 0.472
+      },
+      {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b3263b33d425e7c69d15940\"]",
         "type": "rediscovery",
         "articles": [
@@ -1713,60 +1881,130 @@
           "異なる",
           "認識"
         ],
-        "lexicalSimilarity": 0.186,
+        "lexicalSimilarity": 0.185,
         "structuralBand": "disconnected",
-        "score": 0.471
+        "score": 0.47
       },
       {
-        "id": "[\"6b0b7faa682dc93a4a558cc5\",\"6b2e48923c338ab7554e9460\"]",
+        "id": "[\"6b0baba3e82831f30a283259\",\"6b336fe1b51582b0fd76117d\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b7faa682dc93a4a558cc5",
-            "title": "人間が再集合するたびに、前提認識がゼロリセットされる",
-            "updated": 1795915853
+            "id": "6b0baba3e82831f30a283259",
+            "title": "時間認識が異なる他者との対話",
+            "updated": 1795927076
           },
           {
-            "id": "6b2e48923c338ab7554e9460",
-            "title": "挑戦の前提資本",
-            "updated": 1798195391
+            "id": "6b336fe1b51582b0fd76117d",
+            "title": "愛着スタイルの認識可能性",
+            "updated": 1798533102
           }
         ],
         "sharedTerms": [
-          "前提",
-          "意思",
-          "決定",
-          "活動"
+          "他者",
+          "相手",
+          "時間",
+          "異なる"
         ],
-        "lexicalSimilarity": 0.181,
+        "lexicalSimilarity": 0.185,
         "structuralBand": "disconnected",
-        "score": 0.468
+        "score": 0.47
       },
       {
-        "id": "[\"6b0b73230008eb24f5f24d41\",\"6b0b75c0d9a80eb62244c33d\"]",
+        "id": "[\"6b0baf03040e0735f2d129b9\",\"6b32668353585c20fdb1bd1d\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b73230008eb24f5f24d41",
-            "title": "反実仮想音楽史の生成",
-            "updated": 1795912715
+            "id": "6b0baf03040e0735f2d129b9",
+            "title": "漫画における時間の操作技法",
+            "updated": 1795927831
           },
           {
-            "id": "6b0b75c0d9a80eb62244c33d",
-            "title": "存在しなかったスーパーカーの音楽史",
-            "updated": 1798504973
+            "id": "6b32668353585c20fdb1bd1d",
+            "title": "少女漫画・インフィニティ",
+            "updated": 1798465173
           }
         ],
         "sharedTerms": [
-          "仮想",
-          "音楽",
-          "作品",
-          "可能性",
-          "存在"
+          "漫画",
+          "時間"
         ],
-        "lexicalSimilarity": 0.182,
-        "structuralBand": "three-or-more",
-        "score": 0.393
+        "lexicalSimilarity": 0.185,
+        "structuralBand": "disconnected",
+        "score": 0.47
+      },
+      {
+        "id": "[\"6b0bb746b23cb32c8665e70b\",\"6b320e7cdc1938b4f6ec1cdb\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb746b23cb32c8665e70b",
+            "title": "空間間合成とセレンディピティ",
+            "updated": 1795930006
+          },
+          {
+            "id": "6b320e7cdc1938b4f6ec1cdb",
+            "title": "認識的地形設計",
+            "updated": 1798443783
+          }
+        ],
+        "sharedTerms": [
+          "横断",
+          "セレンディピティ",
+          "異なる",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.185,
+        "structuralBand": "disconnected",
+        "score": 0.47
+      },
+      {
+        "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b3106fc2f6530853ae8d2f1\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b99d42d037ac3273f1cef",
+            "title": "ユーザー理解資本",
+            "updated": 1795924547
+          },
+          {
+            "id": "6b3106fc2f6530853ae8d2f1",
+            "title": "Spotify Wrapped",
+            "updated": 1798490724
+          }
+        ],
+        "sharedTerms": [
+          "データ",
+          "プロダクト",
+          "ユーザー",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.183,
+        "structuralBand": "disconnected",
+        "score": 0.469
+      },
+      {
+        "id": "[\"6b0bb08cd7468e7c8574059c\",\"6b2e47dfb9f60ffc9cd6f145\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb08cd7468e7c8574059c",
+            "title": "意味的時間の可変解像度",
+            "updated": 1795928273
+          },
+          {
+            "id": "6b2e47dfb9f60ffc9cd6f145",
+            "title": "役割の通過性",
+            "updated": 1798195201
+          }
+        ],
+        "sharedTerms": [
+          "地点",
+          "認識"
+        ],
+        "lexicalSimilarity": 0.183,
+        "structuralBand": "disconnected",
+        "score": 0.469
       }
     ],
     "bridge": [
@@ -1817,32 +2055,6 @@
         "score": 0.832
       },
       {
-        "id": "[\"6b15ab3d18a9f8480abb64af\",\"6b2a5e8ebf20d822bf5d8a73\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b15ab3d18a9f8480abb64af",
-            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない",
-            "updated": 1796582214
-          },
-          {
-            "id": "6b2a5e8ebf20d822bf5d8a73",
-            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない　術師の能力を爆発的に高める栄養剤(エサ)",
-            "updated": 1797938863
-          }
-        ],
-        "sharedTerms": [
-          "飛び道具",
-          "llm",
-          "単なる",
-          "多い",
-          "違い"
-        ],
-        "lexicalSimilarity": 0.681,
-        "structuralBand": "disconnected",
-        "score": 0.793
-      },
-      {
         "id": "[\"6b2709ce0542fa5ee56c6275\",\"6b2f3b669a7564f412249a75\"]",
         "type": "connection",
         "articles": [
@@ -1886,7 +2098,7 @@
         ],
         "lexicalSimilarity": 0.65,
         "structuralBand": "disconnected",
-        "score": 0.773
+        "score": 0.772
       },
       {
         "id": "[\"6b1e247d0acb8db98ee7a216\",\"6b1e2550cd89296fb2ac111b\"]",
@@ -1907,32 +2119,35 @@
           "分人",
           "形成"
         ],
-        "lexicalSimilarity": 0.724,
+        "lexicalSimilarity": 0.723,
         "structuralBand": "disconnected",
-        "score": 0.721
+        "score": 0.72
       },
       {
-        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
+        "id": "[\"6b15ab3d18a9f8480abb64af\",\"6b2a5e8ebf20d822bf5d8a73\"]",
         "type": "connection",
         "articles": [
           {
-            "id": "6b17ef9ec7e435bc67493bb7",
-            "title": "全ての言葉は例外なく呪文として作用する",
-            "updated": 1797720489
+            "id": "6b15ab3d18a9f8480abb64af",
+            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない",
+            "updated": 1796582214
           },
           {
-            "id": "6b2a6c31b1ad68243db4fe10",
-            "title": "全て言葉",
-            "updated": 1797942348
+            "id": "6b2a5e8ebf20d822bf5d8a73",
+            "title": "かん違いしてる奴が多いがLLMは単なる飛び道具じゃない　術師の能力を爆発的に高める栄養剤(エサ)",
+            "updated": 1797938863
           }
         ],
         "sharedTerms": [
-          "全て",
-          "言葉"
+          "飛び道具",
+          "llm",
+          "単なる",
+          "多い",
+          "違い"
         ],
-        "lexicalSimilarity": 0.503,
+        "lexicalSimilarity": 0.681,
         "structuralBand": "disconnected",
-        "score": 0.677
+        "score": 0.693
       },
       {
         "id": "[\"6b27093d611aa2417c0c476f\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -2124,7 +2339,7 @@
         ],
         "lexicalSimilarity": 0.398,
         "structuralBand": "disconnected",
-        "score": 0.609
+        "score": 0.608
       },
       {
         "id": "[\"6b2efeee48407eeb041f8b71\",\"6b2f014b3042a596abd2daed\"]",
@@ -2150,7 +2365,7 @@
           "存在",
           "時間"
         ],
-        "lexicalSimilarity": 0.387,
+        "lexicalSimilarity": 0.388,
         "structuralBand": "disconnected",
         "score": 0.602
       },
@@ -2176,31 +2391,6 @@
         "lexicalSimilarity": 0.384,
         "structuralBand": "disconnected",
         "score": 0.599
-      },
-      {
-        "id": "[\"6b0bb2df0f3ec8f1ef40cf6f\",\"6b2afd0b06692413ce995812\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0bb2df0f3ec8f1ef40cf6f",
-            "title": "認識空間とは何か",
-            "updated": 1797747747
-          },
-          {
-            "id": "6b2afd0b06692413ce995812",
-            "title": "生成結果と生成可能状態は異なる",
-            "updated": 1797979460
-          }
-        ],
-        "sharedTerms": [
-          "結果",
-          "可能",
-          "生成",
-          "異なる"
-        ],
-        "lexicalSimilarity": 0.38,
-        "structuralBand": "disconnected",
-        "score": 0.597
       },
       {
         "id": "[\"6b153c266f97ffad3ad9529c\",\"6b2709ce0542fa5ee56c6275\"]",
@@ -2247,7 +2437,7 @@
         ],
         "lexicalSimilarity": 0.373,
         "structuralBand": "disconnected",
-        "score": 0.592
+        "score": 0.593
       },
       {
         "id": "[\"6b23c9277e2369c2169054c5\",\"6b23c9d0c7851604ddf43796\"]",
@@ -2320,7 +2510,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.517,
+        "lexicalSimilarity": 0.518,
         "structuralBand": "disconnected",
         "score": 0.586
       },
@@ -2371,9 +2561,9 @@
           "time",
           "no"
         ],
-        "lexicalSimilarity": 0.358,
+        "lexicalSimilarity": 0.36,
         "structuralBand": "disconnected",
-        "score": 0.583
+        "score": 0.584
       },
       {
         "id": "[\"6b20029326b9b26c45e6799b\",\"6b200335429fede5ba005760\"]",
@@ -2397,6 +2587,29 @@
         "lexicalSimilarity": 0.504,
         "structuralBand": "disconnected",
         "score": 0.578
+      },
+      {
+        "id": "[\"6b17ef9ec7e435bc67493bb7\",\"6b2a6c31b1ad68243db4fe10\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b17ef9ec7e435bc67493bb7",
+            "title": "全ての言葉は例外なく呪文として作用する",
+            "updated": 1797720489
+          },
+          {
+            "id": "6b2a6c31b1ad68243db4fe10",
+            "title": "全て言葉",
+            "updated": 1797942348
+          }
+        ],
+        "sharedTerms": [
+          "全て",
+          "言葉"
+        ],
+        "lexicalSimilarity": 0.503,
+        "structuralBand": "disconnected",
+        "score": 0.577
       },
       {
         "id": "[\"6b2709ab28961d5eaf1d0bdc\",\"6b270b96c25fe479efce2a8f\"]",
@@ -2440,30 +2653,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.343,
-        "structuralBand": "disconnected",
-        "score": 0.573
-      },
-      {
-        "id": "[\"6b2622b6611aa2417c0bed41\",\"6b2a634763c75a3922441a10\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b2622b6611aa2417c0bed41",
-            "title": "現代詩の歴史解説",
-            "updated": 1797661429
-          },
-          {
-            "id": "6b2a634763c75a3922441a10",
-            "title": "言葉による表現とは",
-            "updated": 1797940185
-          }
-        ],
-        "sharedTerms": [
-          "言葉",
-          "表現"
-        ],
-        "lexicalSimilarity": 0.342,
+        "lexicalSimilarity": 0.344,
         "structuralBand": "disconnected",
         "score": 0.573
       },
@@ -2493,6 +2683,52 @@
         "lexicalSimilarity": 0.343,
         "structuralBand": "disconnected",
         "score": 0.573
+      },
+      {
+        "id": "[\"6b1593daebce0af762889cf8\",\"6b2d9d78ad11c5b33b3885b9\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1593daebce0af762889cf8",
+            "title": "I'm with you",
+            "updated": 1796576261
+          },
+          {
+            "id": "6b2d9d78ad11c5b33b3885b9",
+            "title": "この夜、あるいは魔法",
+            "updated": 1798151641
+          }
+        ],
+        "sharedTerms": [
+          "i'm",
+          "you"
+        ],
+        "lexicalSimilarity": 0.337,
+        "structuralBand": "disconnected",
+        "score": 0.569
+      },
+      {
+        "id": "[\"6b158919397b6753d5bc2510\",\"6b15894906f69babaec0de65\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b158919397b6753d5bc2510",
+            "title": "end spring",
+            "updated": 1796573496
+          },
+          {
+            "id": "6b15894906f69babaec0de65",
+            "title": "END展～死から問うあなたの人生の物語～",
+            "updated": 1796573589
+          }
+        ],
+        "sharedTerms": [
+          "end",
+          "ある地点から見た死"
+        ],
+        "lexicalSimilarity": 0.489,
+        "structuralBand": "disconnected",
+        "score": 0.568
       }
     ]
   },
