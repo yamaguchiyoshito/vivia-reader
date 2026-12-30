@@ -15,6 +15,7 @@
     "apps/reader/src/experiences/discovery/scene.js": "discovery-scene.js",
     "apps/reader/src/experiences/islands/index.js": "islands.js",
     "apps/reader/src/experiences/map/index.js": "map.js",
+    "apps/reader/src/experiences/map/scene.js": "map-scene.js",
     "apps/reader/src/experiences/map/history.js": "map-history.js",
     "apps/reader/src/experiences/observe/index.js": "observe.js",
     "apps/reader/src/experiences/rail/index.js": "rail.js",
