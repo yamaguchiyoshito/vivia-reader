@@ -132,6 +132,7 @@
     "apps/reader/src/experiences/dive/water.js": "dive-water.js",
     "apps/reader/src/experiences/platform/index.js": "platform.js",
     "apps/reader/src/experiences/platform/model.js": "platform-model.js",
+    "apps/reader/src/experiences/platform/scene.js": "platform-scene.js",
     "apps/reader/src/experiences/platform/shader.js": "platform-shader.js",
     "apps/reader/src/experiences/corner/index.js": "corner.js",
     "apps/reader/src/experiences/corner/model.js": "corner-model.js",

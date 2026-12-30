@@ -431,3 +431,11 @@ another alley, and shows and fills the link over the sentence, the icon for the 
 spoken line and the note itself. `experiences/corner/index.js` draws the stage, the three icons
 and the reading guide; the only state React holds is whether the guide is open. Ids and class
 names are as before.
+
+## Screens without a card: platform
+
+`experiences/platform/scene.js` holds the WebGL picture, the clock of one train (coming in,
+standing, leaving), boarding, and the head line, the slip and the list of pages, which it writes
+itself as the train moves. `experiences/platform/index.js` draws the stage, the icons, the slip,
+the list's frame and the reading guide. React holds whether the guide is open; Escape puts the
+guide away first and otherwise asks the scene to let the reader off the train.
