@@ -20,6 +20,7 @@
     "apps/reader/src/experiences/rail/index.js": "rail.js",
     "apps/reader/src/experiences/rail/history.js": "rail-history.js",
     "apps/reader/src/experiences/strata/index.js": "strata.js",
+    "apps/reader/src/experiences/strata/scene.js": "strata-scene.js",
     "apps/reader/src/experiences/strata/model.js": "strata-model.js",
     "apps/reader/src/experiences/zukan/index.js": "zukan.js",
     "apps/reader/src/experiences/garden/index.js": "garden.js",
