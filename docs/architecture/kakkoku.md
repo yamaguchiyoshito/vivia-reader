@@ -6,7 +6,7 @@
 - Scene (`scene.js`): canvas 2D. Each layer is drawn on its own small canvas and scaled up, which gives the near layer its blur; the dust behind is drawn directly. It owns the clock (shared frame scheduler, stopped when hidden, suspended, stopped by the reader or with reduced motion), the chosen page, and reports one value through `onView`.
 - View (`index.js`): React inside the shadow root, the shared parts of `ui/parts.js` (head, icon, sheet, legend; `pause` and `play` were added to the icons), one button per lit page (one tab stop, arrows move).
 - For checks: `host.advance(seconds)` and `data-kakkoku-*` on the stage (`ready`, `lit`, `shown`, `clock`, `chosen`, `running`, `cost` in ms of the last picture).
-- Measured in headless Chromium without a GPU, 2026-12-30, 1,420 pages of which 291 are drawn: one picture 3.4 to 4.6 ms at 1440, 2.6 to 3.1 ms at 390.
+- Measured in headless Chromium without a GPU, 2026-12-30, 1,420 pages of which 291 are drawn: one picture 5.3 to 6.4 ms at 1440, 4.6 to 5.4 ms at 390.
 - Not verified: Safari, Firefox, touch, screen readers, real devices, and how the motion reads when watched (only frames and positions were compared).
 - Validation: `node --test tests/kakkoku-model.test.mjs tests/experience-registry.test.mjs`; stage with `node tools/build/stage-site.mjs _site`; `node scripts/smoke-kakkoku.mjs _site` (390/768/1440, with and without reduced motion: only its data asked for, no overflow, the head, one button per lit page, the fragments stray, stop and go, the dark is kept, pressing and the keyboard, the sheet and its way out, the legend, 44 px controls).
 - Rollback: revert the feature commit.

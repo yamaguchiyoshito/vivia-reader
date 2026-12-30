@@ -10,7 +10,7 @@ const GROUND='#0e1713',LOW=[125,150,126],HIGH=[241,238,229];
 const {scale:SCALE,wander:WANDER,gain:GAIN,dust:DUST}=KAKKOKU_SPEC;
 const DEPTH=[.45,.3,.2],RES=[1/6,.6,.5];      // how much nearer and farther it comes; how finely a layer is drawn
 const SLOW=.18,NEAR=26;                        // a chosen fragment moves this much as fast; how near a press must be
-const tone=a=>{const k=Math.min(1,a*1.15);return 'rgba('+Math.round(LOW[0]+(HIGH[0]-LOW[0])*k)+','+Math.round(LOW[1]+(HIGH[1]-LOW[1])*k)+','+Math.round(LOW[2]+(HIGH[2]-LOW[2])*k)+','+Math.min(1,a).toFixed(3)+')'};
+const tone=a=>{const k=Math.min(1,a*1.9);return 'rgba('+Math.round(LOW[0]+(HIGH[0]-LOW[0])*k)+','+Math.round(LOW[1]+(HIGH[1]-LOW[1])*k)+','+Math.round(LOW[2]+(HIGH[2]-LOW[2])*k)+','+Math.min(1,a).toFixed(3)+')'};
 
 export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
   const {wrap,stage,canvas,marks}=els,view=doc.defaultView,reduce=view.matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,7 +54,7 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
     for(const part of order){
       const page=part.page,layer=page.layer,mine=picked!==undefined&&parts[picked]===part;
       pose(part.move,clock-part.lag,at);
-      const amp=WANDER[layer]*sc,k=SCALE[layer]*sc*(1+DEPTH[layer]*at.z);
+      const amp=WANDER[layer]*sc,k=SCALE[layer]*sc*1.25*(1+DEPTH[layer]*at.z);
       part.x=page.place[0]*W+amp*at.dx;part.y=page.place[1]*H+amp*at.dy;part.r=k*9;
       let a=level(page,clock,part.cycle)*at.facing*GAIN[layer];
       if(mine)a+=(1.1-a)*ease;else a*=1-.7*ease;
@@ -82,7 +82,7 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
     g.drawImage(layers[1],0,0,W,H);
     // The light that spills past an edge: the middle layer once more, drawn small and scaled up.
     const small=glow.getContext('2d');small.clearRect(0,0,glow.width,glow.height);small.drawImage(layers[1],0,0,glow.width,glow.height);small.drawImage(layers[2],0,0,glow.width,glow.height);
-    g.globalAlpha=.9;g.drawImage(glow,0,0,W,H);
+    g.globalAlpha=1;g.drawImage(glow,0,0,W,H);g.globalAlpha=.5;g.drawImage(glow,0,0,W,H);
     g.globalAlpha=1;g.drawImage(layers[0],0,0,W,H);
     g.globalCompositeOperation='source-over';
     if(++tick%6===1||!moving())place();
