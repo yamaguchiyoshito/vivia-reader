@@ -572,3 +572,14 @@ depths, the preview, the settings, and the switch to the whole screen, which is 
 It finds its elements in the shadow root as before. The titles are placed frame by frame and
 measured as they are written, so they stay with the scene. `autofocus` on the sheet's close
 button is set as an attribute by hand, since React would focus the button at once instead.
+
+## Outer parts in React: strata
+
+堆層: `experiences/strata/index.js` draws the frame once (the sentence above, the three pictures
+of distance, the way to read it, the section and the list beside it, the note) and sets no
+handler. `experiences/strata/scene.js` is handed those elements and fills the layers, the list,
+the sentence and the note, and keeps the distance and the chosen page. The layers are measured
+as they are laid and their bands are kept from one distance to the next so that they can be
+seen to move, so they stay with the scene. The view keeps its own switch (`bindFullscreen`),
+which index.js calls when the scene asks for it. With no dated page there is no section and
+no scene beyond the one sentence.
