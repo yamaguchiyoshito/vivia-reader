@@ -147,6 +147,7 @@
     "apps/reader/src/experiences/corner/scene.js": "corner-scene.js",
     "apps/reader/src/data/seams.js": "seam-history.js",
     "apps/reader/src/experiences/seams/index.js": "seams.js",
+    "apps/reader/src/experiences/seams/scene.js": "seams-scene.js",
     "apps/reader/src/experiences/seams/model.js": "seams-model.js",
     "apps/reader/src/experiences/seams/render.js": "seams-render.js",
     "apps/reader/src/experiences/seams/style.js": "seams-style.js",
