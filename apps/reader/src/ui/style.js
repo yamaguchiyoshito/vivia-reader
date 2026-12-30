@@ -2,7 +2,8 @@
 // the small sheet for one chosen thing, and the legend. No React here: a screen that still builds
 // its own elements takes these by class name (vv-head, vv-icon, vv-sheet, vv-legend), and
 // ./parts.js draws the same classes. A screen states only where it differs.
-// Night tone. A day tone is the same shapes with other colours (the three --sheet-* variables).
+// Night tone. The day tone (vv-sheet-day) is the same shape on a light ground, for the sheets
+// that hold more than a title and one line: the screen places it and adds only its own parts.
 export const PARTS_CSS=`
 .vv-head{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;min-height:var(--vv-head-row,44px);margin:0 0 var(--vv-head-gap,8px);padding:0;border:0;background:none}
 .vv-head h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -21,5 +22,11 @@ export const PARTS_CSS=`
 .vv-legend{position:absolute;z-index:3;top:12px;right:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;margin:0;padding:12px 14px;font-size:12px;line-height:1.6}
 .vv-legend dt{font-weight:600;white-space:nowrap}
 .vv-legend dd{margin:0;color:var(--sheet-quiet)}
+/* 昼の札 */
+.vv-sheet-day{position:absolute;z-index:2;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
+.vv-sheet-day[hidden]{display:none}
+.vv-sheet-day b{display:block;margin:0;font:500 16px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
+.vv-sheet-day time,.vv-sheet-day small,.vv-sheet-day i,.vv-sheet-day p{display:block;margin:2px 0 0;font-size:12px;line-height:1.5;font-style:normal;color:#46614C;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vv-sheet-day a{display:inline-block;min-height:24px;margin-top:6px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 @media(forced-colors:active){.vv-icon:focus-visible{outline-color:Highlight}}
 `;

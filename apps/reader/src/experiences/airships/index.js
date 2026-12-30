@@ -27,16 +27,11 @@ const SHIPS_CSS=`
 .ships-list{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .ships-list button{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .ships-list button:focus-visible,.ships-card a:focus-visible,.ships-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
-.ships-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
+.ships-card{left:24px;bottom:24px}
 .ships.narrow .ships-card{left:12px;right:12px;bottom:12px;width:auto;max-height:60%}
 .ships.narrow .ships-card q+q{display:none}
 .ships-card[hidden],.ships-legend[hidden]{display:none}
-.ships-card time,.ships-card small{display:block;font-size:12px;line-height:1.6;color:#46614C;font-variant-numeric:tabular-nums}
-.ships-card b{display:block;margin:2px 0;font:500 18px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
-.ships-card p{margin:4px 0;font-size:12px;line-height:1.7;color:#192822;font-variant-numeric:tabular-nums}
-.ships-card q{display:block;margin:7px 0 0;padding-left:9px;box-shadow:inset 3px 0 #B9C8AE;font:400 13px/1.7 var(--vv-serif,serif);color:#263D30;quotes:none;overflow-wrap:anywhere}
-.ships-card small{margin-top:7px}
-.ships-card a{display:inline-block;min-height:24px;margin-top:4px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ships-card q{display:block;margin:6px 0 0;padding-left:9px;box-shadow:inset 3px 0 #B9C8AE;font:400 13px/1.7 var(--vv-serif,serif);color:#263D30;quotes:none;overflow-wrap:anywhere}
 .ships-card button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .ships-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .ships-legend{width:min(400px,calc(100% - 24px))}
@@ -86,7 +81,7 @@ function Airships({model,signal,lifecycle,host,shadow}){
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('ul',{className:'ships-list',ref:list},ships.map((one,i)=>h('li',{key:i},
           h('button',{type:'button','data-index':String(i),'aria-pressed':'false'},one.title+'、'+mendedSaying(one))))),
-        ship?h('div',{className:'ships-card',role:'status'},
+        ship?h('div',{className:'vv-sheet-day ships-card',role:'status'},
           h('time',null,builtOn(ship.created)),h('b',null,ship.title),h('p',null,mendedSaying(ship)),
           ship.lines.map((line,i)=>h('q',{key:i},line)),
           h('small',null,[['見出し',ship.heads],['画像',ship.pictures],['引用した行',ship.quotes],['指されている数',ship.pointed]].map(([k,n])=>k+' '+n).join(' · ')),
