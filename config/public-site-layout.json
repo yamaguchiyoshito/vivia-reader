@@ -165,6 +165,7 @@
     "apps/reader/src/experiences/maze/style.js": "maze-style.js",
     "apps/reader/src/experiences/seatrain/index.js": "seatrain.js",
     "apps/reader/src/experiences/seatrain/model.js": "seatrain-model.js",
+    "apps/reader/src/experiences/seatrain/scene.js": "seatrain-scene.js",
     "apps/reader/src/experiences/seatrain/outside.js": "seatrain-outside.js",
     "apps/reader/src/experiences/seatrain/window.js": "seatrain-window.js",
     "apps/reader/src/experiences/seatrain/style.js": "seatrain-style.js",

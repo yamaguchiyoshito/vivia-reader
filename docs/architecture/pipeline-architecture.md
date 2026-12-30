@@ -439,3 +439,11 @@ standing, leaving), boarding, and the head line, the slip and the list of pages,
 itself as the train moves. `experiences/platform/index.js` draws the stage, the icons, the slip,
 the list's frame and the reading guide. React holds whether the guide is open; Escape puts the
 guide away first and otherwise asks the scene to let the reader off the train.
+
+## Screens without a card: seatrain
+
+`experiences/seatrain/scene.js` keeps the ride: the clock, the two views, the words, the
+controls, the tag of a house and the list of stations, all of which it writes itself.
+`experiences/seatrain/index.js` draws the head line, the stage with its controls and the legend.
+React holds whether the legend is open; Escape puts the legend away first and otherwise asks the
+scene to close what is open, innermost first.
