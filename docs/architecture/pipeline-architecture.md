@@ -497,3 +497,11 @@ place (`view()` in `mount`) and handed to React whole. Each drawing carries a ne
 screen is taken away whole and nothing typed, opened or focused carries over, as before. The
 preview card is not React's: it is closed before every drawing, which puts it back beside the
 content.
+
+## Screens without a picture inside frame(): trail
+
+道筋 is the same kind as 浮島: the pinned `frame()` gives the head row and paper, and
+`experiences/trail/index.js` draws the rest in React. The tools stay on the page, so the pressed
+button keeps the focus; the stops and the sentences carry a key per drawing and are made anew for
+each pair, which also binds the preview to each title once. Whether the route stands upright is a
+second state, set from the width and the length of the route.
