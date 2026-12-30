@@ -478,3 +478,13 @@ the stage and that line; `experiences/fog/scene.js` keeps the fog, the words and
 The screen is built anew at each activation, straight in the panel as before. Leaving is told from
 inside the shell's own drawing, so the root is taken down in a microtask and the panel emptied
 after it: emptying the panel first makes React fail on a node that is already gone.
+
+## Screens whose head comes from frame(): discovery
+
+発見 takes its head row and paper from `data/relations.js` `frame()`, which is pinned and stays as it
+is. `experiences/discovery/index.js` draws the stage inside it once (the two sides, the space
+between them, the two arrows, the text for copying by hand); `experiences/discovery/scene.js`
+writes the pair, moves it and copies. React keeps no state here. The first pair was always set
+while the stage was out of the document, so nothing moves on opening; the scene takes the stage
+out for that one call to keep it so. The preview card is not React's: the scene puts it before
+the stage, where it stood.
