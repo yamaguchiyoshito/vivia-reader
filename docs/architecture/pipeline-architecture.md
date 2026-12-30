@@ -543,3 +543,12 @@ they had: the two canvases, the titles, the way up, the still sentences, the hin
 scene finds them by id as before. What it lists it tells React (`tell({titles|lines|still})`, each
 with a number so the list is made anew); what follows the dive (what is hidden, the hint, the link)
 it writes straight into the elements. A pressed title goes back to the scene as `pick`.
+
+## Outer parts in React: seams
+
+継目: `experiences/seams/index.js` draws the frame once (the row above, the strip, the bar of
+orders, the place where a pair is read, the dialog, with the ids they had) and sets no handler.
+`experiences/seams/scene.js` keeps the table: the order of the papers, the strip and its seams,
+the pair being read, the dialogs. It finds the elements by id as before and fills what changes
+with the order and the choice. Here React holds only the frame: the papers and the pair are laid
+out by measuring what was just written, so they stay with the scene.
