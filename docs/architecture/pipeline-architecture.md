@@ -412,3 +412,13 @@ its own style module and does not use the shared parts.
 follow the picture frame by frame; React draws those elements once and leaves them alone.
 `experiences/offing/index.js` draws the frame and holds the one thing that is plain state: whether
 the legend is open. The islands are worked out once in `mountOffing` and given to both.
+
+## Eleventh screen with React outside: wall
+
+`experiences/wall/scene.js` draws the wall (WebGL2), moves the lamp and the eye, and takes the
+press on the wall and the keys of the list. It tells one value: which way the step goes, whether
+the legend is open, whether the card is shown, the page the lamp is on, and the note.
+`experiences/wall/index.js` draws the head line, the two icons, the card, the legend, the list of
+pages and the note from that value. The scene marks the pressed page in the list and moves the
+tab stop itself. `wallGeometry` and `TIMING` are passed on from `index.js`. With this, every
+screen that had a card of its own has its outer parts in React.
