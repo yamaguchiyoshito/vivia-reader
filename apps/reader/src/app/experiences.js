@@ -70,6 +70,16 @@ const phase=plan(phaseSources,async(ctx,signal)=>{
   return {railway,shelf};
 });
 
+// 各刻 (#kakkoku): every page has a time of its own. The record book says when a page was made and
+// on which later days it was written again, the rail index which later page linked to it, and the
+// history of views when it was opened. Without the history the first two still give intervals.
+const kakkoku=plan(['record-book','railway','analytics/history.json'],async(ctx,signal)=>{
+  const history=fetch('./analytics/history.json',{cache:'no-store',signal}).then(r=>r.ok?r.json():null)
+    .catch(error=>{if(signal?.aborted)throw error;return null});
+  const [book,railway,rows]=await Promise.all([ctx.snapshot('record-book',signal),ctx.snapshot('railway',signal),history]);
+  return {book,railway,history:Array.isArray(rows)?rows:null};
+});
+
 const relations=composed('relations',['shelf','connections','catalog','landscape'],
   ()=>import('../data/relations.js?v=r04d2b2'),(m,books,links,catalog,landscape)=>m.relationModel(books,links,catalog,landscape.pages));
 const world=composed('world',['shelf','landscape','connections','catalog'],
@@ -308,6 +318,9 @@ export const EXPERIENCES=freeze([
     (m,panel,data,{signal,lifecycle})=>m.mountTraces(panel,data,{signal,lifecycle})),
   experience('zenji','全字','shared','traces',()=>import('../experiences/zenji/index.js?v=zenji3'),zenji,
     (m,panel,data,{signal,lifecycle})=>m.mountZenji(panel,data,{signal,lifecycle})),
+  // 各刻 (#kakkoku): each page a fragment that turns at the pace of its own interval.
+  experience('kakkoku','各刻','shared','traces',()=>import('../experiences/kakkoku/index.js'),kakkoku,
+    (m,panel,data,{signal,lifecycle})=>m.mountKakkoku(panel,data,{signal,lifecycle})),
   // 物質: how the record behaves as matter. Not shown until the pack is added.
   experience('foam','泡沫','shared','matter',()=>import('../experiences/foam/index.js'),foam,
     (m,panel,data,{signal,lifecycle})=>m.mountFoam(panel,data,{signal,lifecycle})),
