@@ -608,3 +608,14 @@ in a microtask and the panel emptied after it. When the lifecycle discards a vis
 closed page) it empties the panel first; the frame's nodes are then put back for the moment of
 the unmount, so that React finds what it takes away. 霧中 leaves the same way. The view keeps its own switch (`bindFullscreen`),
 called from index.js.
+
+## Outer parts in React: ripple
+
+波紋: `experiences/ripple/index.js` draws the frame once (the pond's layers, the three controls,
+the hint, the card for a chosen word, the dialog for 余韻, the dialog for the whole screen) with
+the same ids and no handlers, and holds the stylesheet. `experiences/ripple/scene.js` keeps the
+water, the swell, the words, 余韻 and everything that is pressed, and finds the elements by id
+as before. The words are made and removed by the clock and measured as they are placed, so they
+stay with the scene. The view keeps its own switch (`bindFullscreen`), handed over by
+index.js. On leaving for good, `#scene` is put back into the shadow root before React takes
+the frame away.
