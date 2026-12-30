@@ -32,7 +32,7 @@ try{
    const advance=seconds=>page.evaluate(s=>document.querySelector('#vivia-kakkoku').advance(s),seconds);
    const mark=i=>ui.locator('.kakkoku-marks button[data-i="'+i+'"]');
    const centre=async i=>{const box=await mark(i).boundingBox();return [box.x+box.width/2,box.y+box.height/2]};
-   const ink=()=>stage.locator('canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0,lit=0;for(let i=0;i<d.length;i+=52){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i]);if(d[i]>60)lit++}return {span:hi-lo,lit:lit/(d.length/52)}});
+   const ink=()=>stage.locator('canvas').evaluate(c=>{document.querySelector('#vivia-kakkoku').advance(0);const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;const g=copy.getContext('2d');g.drawImage(c,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let lo=255,hi=0,lit=0;for(let i=0;i<d.length;i+=52){lo=Math.min(lo,d[i]);hi=Math.max(hi,d[i]);if(d[i]>60)lit++}return {span:hi-lo,lit:lit/(d.length/52)}});
    await page.goto(base+'/#kakkoku');
    await page.waitForFunction(()=>document.querySelector('#vivia-kakkoku')?.shadowRoot?.querySelector('.kakkoku-stage')?.dataset.kakkokuReady==='true',null,{timeout:30000});
    assert.equal(await page.title(),'各刻 | vivia.');
@@ -41,7 +41,7 @@ try{
    assert.deepEqual(requests.filter(p=>p.startsWith('/data/')&&!/catalog|railway|record-book/.test(p)),[],'no other data');
    // The head says how many pages are inside their own interval; one button for every lit page.
    assert.equal(await head.innerText(),headline(model));
-   assert.equal(Number((await shown()).kakkokuLit),model.lit.length);assert.equal(await ui.locator('.kakkoku-marks button').count(),model.lit.length);
+   assert.equal(Number((await shown()).kakkokuLit),model.lit.length);assert.match((await shown()).kakkokuPicture,/^(webgl|2d)$/);assert.equal(await ui.locator('.kakkoku-marks button').count(),model.lit.length);
    if(reducedMotion==='reduce'){
     // Nothing moves, and there is nothing to stop.
     const before=await shown();await page.waitForTimeout(400);assert.equal((await shown()).kakkokuClock,before.kakkokuClock);
@@ -76,9 +76,25 @@ try{
    // The legend, and only one of the legend and the sheet.
    await ui.locator('.kakkoku-info').click();assert.equal(await ui.locator('.kakkoku-legend').isVisible(),true);
    await page.keyboard.press('Escape');assert.equal(await ui.locator('.kakkoku-legend').isVisible(),false);
+   // Enlarged, the picture is the whole screen and the head lies on it.
+   const full=ui.locator('.vv-full-button');await full.click();
+   await page.waitForFunction(()=>document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku').classList.contains('big'));
+   await page.waitForFunction(()=>{const b=document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku-stage').getBoundingClientRect();return b.left===0&&b.top===0&&Math.round(b.width)===innerWidth&&Math.round(b.height)===innerHeight},null,{timeout:5000});
+   const headBox=await ui.locator('.kakkoku-head').boundingBox();assert.ok(headBox.y===0&&headBox.height<=60,'the head lies on the picture');
+   await full.click();await page.waitForFunction(()=>!document.querySelector('#vivia-kakkoku').shadowRoot.querySelector('.kakkoku').classList.contains('big'));
    assert.deepEqual(errors,[]);
    await page.close();
   }
+ }
+ // Both painters, asked for by name: the GPU one (here WebGL2 may run without a GPU) and the 2D one.
+ for(const [ask,want] of [['gl','webgl'],['2d','2d']]){
+  const page=await browser.newPage({viewport:{width:390,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+  await page.goto(base+'/?kakkoku='+ask+'#kakkoku');
+  await page.waitForFunction(()=>document.querySelector('#vivia-kakkoku')?.shadowRoot?.querySelector('.kakkoku-stage')?.dataset.kakkokuReady==='true',null,{timeout:30000});
+  const got=await page.evaluate(()=>{const host=document.querySelector('#vivia-kakkoku');host.advance(1);const stage=host.shadowRoot.querySelector('.kakkoku-stage'),c=stage.querySelector('canvas'),copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;const g=copy.getContext('2d');g.drawImage(c,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let hi=0,lit=0;for(let i=0;i<d.length;i+=52){hi=Math.max(hi,d[i]);if(d[i]>60)lit++}return {picture:stage.dataset.kakkokuPicture,shown:Number(stage.dataset.kakkokuShown),hi,lit:lit/(d.length/52)}});
+  assert.equal(got.picture,want);assert.ok(got.shown>0&&got.hi>80&&got.lit<.5,ask+' has light on dark ground: '+JSON.stringify(got));assert.deepEqual(errors,[]);
+  await page.close();
  }
  console.log('SMOKE_KAKKOKU ok',JSON.stringify({pages:model.pages.length,lit:model.lit.length,within:model.within,once:model.once,slept:model.slept}));
 }finally{await browser?.close();server.close()}

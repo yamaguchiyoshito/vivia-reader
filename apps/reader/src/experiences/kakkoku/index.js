@@ -23,6 +23,13 @@ const KAKKOKU_CSS=`
 .kakkoku-marks button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:-10px}
 .kakkoku-card{left:12px;bottom:12px}
 .kakkoku.narrow .kakkoku-card{right:12px;width:auto;max-width:none}
+/* Enlarged, the picture is the whole screen: no frame, no margin. The head lies on it. */
+.kakkoku.big{position:relative;background:#0e1713}
+.kakkoku.big .kakkoku-stage{border-radius:0}
+.kakkoku.big .kakkoku-head{position:absolute;z-index:5;top:0;left:0;right:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));--vv-head-ink:#e9ecdf;--vv-field:rgba(233,236,223,.12);color:#e9ecdf;opacity:.78;pointer-events:none}
+.kakkoku.big .kakkoku-head :is(button,a){pointer-events:auto}
+.kakkoku.big .kakkoku-legend{top:calc(56px + env(safe-area-inset-top))}
+.kakkoku.big .kakkoku-card{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
 @media(forced-colors:active){.kakkoku-marks button:focus-visible{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){.kakkoku-stage canvas{transition:none}}
 `;
@@ -45,7 +52,7 @@ function Kakkoku({book,railway,history,signal,lifecycle,shadow,host}){
   const wrap=useRef(null),head=useRef(null),stage=useRef(null),canvas=useRef(null),marks=useRef(null),info=useRef(null),scene=useRef(null),first=useRef(true);
   useLayoutEffect(()=>{
     const doc=wrap.current.ownerDocument;
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,root:shadow,signal,lifecycle,label:'各刻',doc});
+    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,fill:true,bleed:true,root:shadow,signal,lifecycle,label:'各刻',doc});
     // The scene reports from outside React (a press, a resize), so it is drawn at once.
     scene.current=kakkokuScene({wrap:wrap.current,stage:stage.current,canvas:canvas.current,marks:marks.current},model,{signal,lifecycle,doc,
       onView:next=>{if(first.current)setView(next);else flushSync(()=>setView(next))}});

@@ -169,6 +169,7 @@
     "apps/reader/src/experiences/kakkoku/index.js": "kakkoku.js",
     "apps/reader/src/experiences/kakkoku/model.js": "kakkoku-model.js",
     "apps/reader/src/experiences/kakkoku/scene.js": "kakkoku-scene.js",
+    "apps/reader/src/experiences/kakkoku/gl.js": "kakkoku-gl.js",
     "apps/reader/src/data/record-book.js": "record-book.js"
   },
   "trees": [
