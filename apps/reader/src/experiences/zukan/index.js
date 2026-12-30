@@ -2,6 +2,11 @@
 // A card is one of three kinds: a figure with its title, a title with its opening words,
 // or a title alone.
 // Ported from the vivia. project user script (the 図鑑 tab).
+// There is no picture here, so the whole screen is React: the settings and how many cards are
+// shown are its state, and the head line, the controls and the cards follow from them.
+import { createElement as h, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import {sourceURL} from '../../data/articles.js';
 import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
@@ -49,111 +54,87 @@ const css=`
 @media(forced-colors:active){.zukan-card>a{border-color:CanvasText}.zukan-card .description{-webkit-mask-image:none;mask-image:none}}
 `;
 
+const COLUMNS=[['auto','自動'],...Array.from({length:11},(_,i)=>[String(i+2),(i+2)+'列'])];
+
+// A reviewed article opens in 試読; every other page opens its public source in a new tab.
+function Card({page,reviewed}){
+  // A figure that cannot be read gives way to the opening words.
+  const [failed,setFailed]=useState(false);
+  const figure=page.image&&!failed,words=figure?null:tidyExcerpt(page.title,page.excerpt);
+  const out=reviewed?{href:'#shidoku/'+page.id}:{href:sourceURL(page.title),target:'_blank',rel:'noopener'};
+  return h('li',{className:'zukan-card'},h('a',{title:page.title,...out,className:figure?'figured':words.text?'':'bare'},
+    h('span',{className:'title'},page.title),
+    figure?h('span',{className:'figure'},h('img',{alt:'',loading:'lazy',decoding:'async',referrerPolicy:'no-referrer',onError:()=>setFailed(true),src:thumbURL(page.image)})):
+      words.text?h('span',{className:words.quote?'description quote':'description'},words.text):null,
+    reviewed?null:h('span',{className:'sr'},'（新しいタブで開く）'),
+    reviewed?null:h('span',{className:'out','aria-hidden':'true'},'↗')));
+}
+
+function Zukan({shadow,records,reviewed,signal,lifecycle}){
+  const wrap=useRef(null),head=useRef(null),more=useRef(null),controls=useRef(null);
+  const view=shadow.ownerDocument.defaultView;
+  // The grid and the order are a display preference of this browser, kept in local storage.
+  const [settings,setSettings]=useState(()=>{try{return gridSettings(JSON.parse(view.localStorage.getItem(KEY)))}catch{return gridSettings(null)}});
+  // `drawn` counts the times the cards were laid out anew; cards are added 120 at a time after that.
+  const [drawn,setDrawn]=useState(0),[shown,setShown]=useState(STEP),[live,setLive]=useState(null);
+  const direction=settings.order||naturalOrder(settings.sort),asc=direction==='asc';
+  const items=useMemo(()=>sortRecords(records,settings.sort,direction),[records,settings.sort,direction]);
+  const count=Math.min(items.length,shown),rest=useRef(false);rest.current=count<items.length;
+  const change=(next,again)=>{
+    try{view.localStorage.setItem(KEY,JSON.stringify(next))}catch{}
+    setSettings(next);if(again){setDrawn(drawn+1);setShown(STEP)}
+  };
+  const set=key=>event=>{const next=gridSettings({...settings,[key]:event.target.value,...(key==='sort'?{order:''}:{})});change(next,next.sort!==settings.sort)};
+  useLayoutEffect(()=>{
+    attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:'図鑑',sheet:true,doc:shadow.ownerDocument});
+    const onActivate=lifecycle?.onActivate??(start=>start(signal));
+    onActivate(active=>setLive(active));
+  },[]);
+  // More cards as the end of the grid approaches the viewport, while the screen is active.
+  useEffect(()=>{
+    if(!rest.current||!live||live.aborted)return;
+    const watch=new view.IntersectionObserver(entries=>{
+      if(!entries.some(e=>e.isIntersecting))return;
+      flushSync(()=>setShown(n=>n+STEP));
+      if(!rest.current)watch.disconnect();
+    },{rootMargin:'1200px 0px'});
+    watch.observe(more.current);
+    const stop=()=>watch.disconnect();live.addEventListener('abort',stop,{once:true});
+    return ()=>{watch.disconnect();live.removeEventListener('abort',stop)};
+  },[drawn,live]);
+  // A range keeps its place in the element, not in an attribute, as it did before.
+  useLayoutEffect(()=>{for(const input of controls.current.querySelectorAll('input[data-key]'))input.value=String(settings[input.dataset.key])});
+  const shape=gridStyle(settings);
+  const select=(key,options)=>h('select',{'data-key':key,value:String(settings[key]),onChange:set(key)},options.map(([value,label])=>h('option',{key:value,value},label)));
+  const range=(key,min,max,disabled)=>[
+    h('input',{key:'i',type:'range',min:String(min),max:String(max),step:'1','data-key':key,disabled,onInput:set(key)}),
+    h('output',{key:'o','data-value':key},settings[key]+'px')];
+  return h(Fragment,null,
+    h('style',null,css),
+    h('section',{className:'zukan',ref:wrap},
+      h('header',{className:'zukan-head',ref:head},h('h2',null,'図鑑'),
+        h('p',null,records.length+'ページ · '+SORTS.find(([key])=>key===settings.sort)[1]+'・'+WORDS[settings.sort][asc?0:1])),
+      h('div',{className:'zukan-controls',role:'group','aria-label':'図鑑の表示設定',ref:controls},
+        h('label',null,'並べ替え',select('sort',SORTS)),
+        h('label',null,'並び順',h('button',{type:'button',title:'クリックで'+(asc?'降順':'昇順')+'に切り替え',onClick:()=>{
+          const next=asc?'desc':'asc';change({...settings,order:next===naturalOrder(settings.sort)?'':next},true)}},
+          (asc?'昇順':'降順')+'（'+WORDS[settings.sort][asc?0:1]+'）')),
+        h('label',null,'列数',select('columns',COLUMNS)),
+        h('label',null,'サイズ',range('size',100,400,settings.columns!=='auto')),h('label',null,'縦横比',select('ratio',RATIOS)),h('label',null,'間隔',range('gap',2,32,false)),
+        h('button',{type:'button',onClick:()=>change(gridSettings(null),settings.sort!==GRID_DEFAULTS.sort||settings.order!=='')},'初期化')),
+      h('ul',{className:'zukan-grid',style:{'--columns':shape.columns,'--ratio':shape.ratio,'--gap':shape.gap}},
+        items.slice(0,count).map(page=>h(Card,{key:drawn+':'+page.id,page,reviewed:reviewed.has(page.id)}))),
+      h('div',{className:'zukan-more',ref:more})));
+}
+
 // records: see zukanRecords. reviewed: ids with a published trial-reading body.
 export function mountZukan(panel,records,{signal,lifecycle,reviewed=new Set()}={}){
-  const doc=panel.ownerDocument,view=doc.defaultView;
+  const doc=panel.ownerDocument;
   const host=doc.createElement('section');host.id='vivia-zukan';host.setAttribute('aria-label','図鑑');
-  const root=host.attachShadow({mode:'open'});
+  const shadow=host.attachShadow({mode:'open'});
   panel.replaceChildren(host);
-  const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n};
-  const style=el('style',css),wrap=el('section'),head=el('header'),total=el('p'),controls=el('div'),grid=el('ul'),more=el('div');
-  wrap.className='zukan';head.className='zukan-head';controls.className='zukan-controls';grid.className='zukan-grid';more.className='zukan-more';
-  controls.setAttribute('role','group');controls.setAttribute('aria-label','図鑑の表示設定');
-  head.append(el('h2','図鑑'),total);wrap.append(head,controls,grid,more);root.replaceChildren(style,wrap);
-  attachFullscreen({scene:wrap,head,root,signal,lifecycle,label:'図鑑',sheet:true,doc});
-  // The grid and the order are a display preference of this browser, kept in local storage.
-  let settings;
-  try{settings=gridSettings(JSON.parse(view.localStorage.getItem(KEY)))}catch{settings=gridSettings(null)}
-  const save=()=>{try{view.localStorage.setItem(KEY,JSON.stringify(settings))}catch{}};
-  const direction=()=>settings.order||naturalOrder(settings.sort);
-
-  function select(key,options){
-    const s=el('select');s.dataset.key=key;
-    for(const [value,label] of options){const o=el('option',label);o.value=value;s.append(o)}
-    return s;
-  }
-  function range(key,min,max){
-    const input=el('input'),value=el('output');
-    input.type='range';input.min=String(min);input.max=String(max);input.step='1';input.dataset.key=key;value.dataset.value=key;
-    return [input,value];
-  }
-  const label=(text,...nodes)=>{const l=el('label',text);l.append(...nodes);return l};
-  const order=el('button'),reset=el('button','初期化');order.type=reset.type='button';
-  controls.append(
-    label('並べ替え',select('sort',SORTS)),label('並び順',order),
-    label('列数',select('columns',[['auto','自動'],...Array.from({length:11},(_,i)=>[String(i+2),(i+2)+'列'])])),
-    label('サイズ',...range('size',100,400)),label('縦横比',select('ratio',RATIOS)),label('間隔',...range('gap',2,32)),reset);
-
-  function sync(){
-    for(const input of controls.querySelectorAll('[data-key]'))input.value=String(settings[input.dataset.key]);
-    for(const value of controls.querySelectorAll('[data-value]'))value.textContent=settings[value.dataset.value]+'px';
-    controls.querySelector('[data-key="size"]').disabled=settings.columns!=='auto';
-    const asc=direction()==='asc';
-    order.textContent=(asc?'昇順':'降順')+'（'+WORDS[settings.sort][asc?0:1]+'）';
-    order.title='クリックで'+(asc?'降順':'昇順')+'に切り替え';
-    const shape=gridStyle(settings);
-    grid.style.setProperty('--columns',shape.columns);grid.style.setProperty('--ratio',shape.ratio);grid.style.setProperty('--gap',shape.gap);
-  }
-  // A reviewed article opens in 試読; every other page opens its public source in a new tab.
-  function card(p){
-    const li=el('li'),a=el('a'),title=el('span',p.title);
-    li.className='zukan-card';title.className='title';a.title=p.title;a.append(title);
-    if(reviewed.has(p.id))a.href='#shidoku/'+p.id;
-    else{
-      const mark=el('span','↗'),words=el('span','（新しいタブで開く）');
-      mark.className='out';mark.setAttribute('aria-hidden','true');words.className='sr';
-      a.href=sourceURL(p.title);a.target='_blank';a.rel='noopener';a.append(words,mark);
-    }
-    const describe=()=>{
-      const {text,quote}=tidyExcerpt(p.title,p.excerpt);
-      a.className=text?'':'bare';if(!text)return;
-      const d=el('span',text);d.className=quote?'description quote':'description';title.after(d);
-    };
-    if(p.image){
-      const box=el('span'),img=el('img');
-      a.className='figured';box.className='figure';img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-      img.onerror=()=>{box.remove();describe()};img.src=thumbURL(p.image);box.append(img);title.after(box);
-    }else describe();
-    li.append(a);return li;
-  }
-  // Cards are added 120 at a time as the end of the grid approaches the viewport.
-  let items=[],shown=0,watch=null;
-  function next(){
-    const frag=doc.createDocumentFragment();
-    for(const p of items.slice(shown,shown+STEP))frag.append(card(p));
-    shown=Math.min(items.length,shown+STEP);grid.append(frag);
-    if(shown>=items.length){watch?.disconnect();watch=null}
-  }
-  function render(){
-    items=sortRecords(records,settings.sort,direction());shown=0;grid.replaceChildren();
-    total.textContent=records.length+'ページ · '+SORTS.find(([key])=>key===settings.sort)[1]+'・'+WORDS[settings.sort][direction()==='asc'?0:1];
-    next();observe();
-  }
-  function observe(){
-    watch?.disconnect();watch=null;
-    if(shown>=items.length||!activeSignal||activeSignal.aborted)return;
-    watch=new view.IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))next()},{rootMargin:'1200px 0px'});
-    watch.observe(more);
-  }
-  controls.addEventListener('input',event=>{
-    const key=event.target.dataset?.key;if(!key)return;
-    const before=settings.sort;
-    settings=gridSettings({...settings,[key]:event.target.value,...(key==='sort'?{order:''}:{})});
-    save();sync();if(settings.sort!==before)render();
-  },{signal});
-  order.addEventListener('click',()=>{
-    const nextOrder=direction()==='asc'?'desc':'asc';
-    settings={...settings,order:nextOrder===naturalOrder(settings.sort)?'':nextOrder};save();sync();render();
-  },{signal});
-  reset.addEventListener('click',()=>{
-    const resort=settings.sort!==GRID_DEFAULTS.sort||settings.order!=='';
-    settings=gridSettings(null);save();sync();if(resort)render();
-  },{signal});
-  let activeSignal=null;
-  const onActivate=lifecycle?.onActivate??(start=>start(signal));
-  sync();render();
-  onActivate(live=>{
-    activeSignal=live;observe();
-    live?.addEventListener('abort',()=>{watch?.disconnect();watch=null},{once:true});
-  });
+  const root=createRoot(shadow);
+  // Drawn before this returns, as the screen was before.
+  flushSync(()=>root.render(h(Zukan,{shadow,records,reviewed,signal,lifecycle})));
+  signal?.addEventListener('abort',()=>root.unmount(),{once:true});
 }
