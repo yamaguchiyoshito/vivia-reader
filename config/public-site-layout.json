@@ -12,6 +12,7 @@
     "apps/reader/src/data/resources.js": "reader-resources.js",
     "apps/reader/src/experiences/discovery/index.js": "discovery.js",
     "apps/reader/src/experiences/discovery/model.js": "discovery-model.js",
+    "apps/reader/src/experiences/discovery/scene.js": "discovery-scene.js",
     "apps/reader/src/experiences/islands/index.js": "islands.js",
     "apps/reader/src/experiences/map/index.js": "map.js",
     "apps/reader/src/experiences/map/history.js": "map-history.js",

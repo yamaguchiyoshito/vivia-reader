@@ -1,7 +1,12 @@
-import {el, frame, iconButton, readState, routeArticlePreview, saveState} from '../../data/relations.js';
-import {routeExcerpt, sourceURL as url} from '../../data/articles.js';
-import {PARTING_MS, arrival, collisionPrompt, drawPair, fragment, restoreHistory, stepHistory, titlePhrases} from './model.js';
+// 発見: the stage in React. The head row and the paper come from data/relations.js frame(), which
+// is pinned; the pair, its motion and the copied text are scene.js.
+import { createElement as h, useLayoutEffect, useRef } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import {frame, readState, saveState} from '../../data/relations.js';
+import {restoreHistory, stepHistory} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {copyName, discoveryScene, drawFrom} from './scene.js';
 
 // The screen stops just before the collision: two titles approach, stop short, and leave the space
 // between them open. Pressing that space copies the text that starts the collision elsewhere.
@@ -49,136 +54,52 @@ const discoveryCss=`
   @media(max-width:700px){.discovery-stage{--reach:16px;min-height:clamp(380px,calc(100svh - 300px),560px);padding-top:18px}.discovery-page{max-width:92%}.discovery-copy{font-size:13px;min-height:3.7em}.discovery .discovery-gap{min-height:80px}}
   @media(prefers-reduced-motion:reduce){.discovery-word,.discovery .discovery-gap,.discovery-copy{transition:none!important}.discovery-page{transform:none!important;transition:opacity var(--leave) linear!important}}
 `;
-const copyName='この二つをぶつける。ChatGPT用の文をコピーします';
-function discoveryView(model,saved,remember,signal,lifecycle){
-  const wrapper=el('section');wrapper.className='discovery';
-  const pages=model.pages,byId=new Map(pages.map(page=>[page.id,page]));
-  const view=wrapper.ownerDocument.defaultView;
-  const reduce=view?.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const draw=avoid=>drawPair(pages,Math.random,avoid);
-  let history=restoreHistory(saved,id=>byId.has(id));
-  const restored=history.pairs.length>0;
-  if(!restored)history=stepHistory(history,1,draw);
-  if(!history.pairs.length){wrapper.append(el('p','並べられる記事がまだありません。'));return {wrapper,dispose(){}};}
+const ICON={'aria-hidden':'true',viewBox:'0 0 24 24'};
+const STROKE={fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round',strokeLinejoin:'round'};
+function Side({extra,refs}){
+  return h('article',{className:'discovery-page '+extra,ref:refs.box},h('h3',{ref:refs.name}),h('p',{className:'discovery-copy',ref:refs.copy}));
+}
+function Arrow({label,d,onClick,button}){
+  return h('button',{type:'button',title:label,'aria-label':label,onClick,ref:button},h('svg',ICON,h('path',{d,...STROKE})));
+}
+const side=()=>({box:{current:null},name:{current:null},copy:{current:null}});
+const held=refs=>({box:refs.box.current,name:refs.name.current,copy:refs.copy.current});
 
-  const stage=el('div');stage.className='discovery-stage';
-  const preview=routeArticlePreview(wrapper,model.readArticle,'discovery-preview',lifecycle);
-  const articles=new Map();let disposed=false,version=0,readyPrompt='',leaving=null;
-  const activeSignal=()=>lifecycle?.activationSignal??signal;
-  function readArticle(page){
-    const workSignal=activeSignal();
-    if(workSignal.aborted)return Promise.reject(workSignal.reason);
-    const previous=articles.get(page.id);
-    if(previous&&(previous.done||previous.signal===workSignal))return previous.promise;
-    const record={signal:workSignal,done:false};
-    record.promise=model.readArticle(page,workSignal).then(article=>{
-      workSignal.throwIfAborted();
-      if(!Array.isArray(article.lines))throw Error('本文の形式を確認してください。');
-      record.done=true;return article;
-    }).catch(error=>{if(articles.get(page.id)===record)articles.delete(page.id);throw error;});
-    articles.set(page.id,record);return record.promise;
-  }
-  function side(extra){
-    const box=el('article');box.className='discovery-page '+extra;
-    const name=el('h3'),copy=el('p');copy.className='discovery-copy';
-    box.append(name,copy);
-    return {box,name,copy};
-  }
-  const first=side('discovery-seed'),second=side('discovery-peer');
-  const gap=el('button');gap.type='button';gap.className='discovery-gap';gap.setAttribute('aria-label',copyName);gap.disabled=true;
-  const word=el('span','ぶつける');word.className='discovery-word';gap.append(word);
-  stage.append(first.box,gap,second.box);
-  const status=el('output');status.className='discovery-status';status.setAttribute('aria-live','polite');
-  const manual=el('div');manual.className='discovery-manual';manual.hidden=true;
-  const manualText=el('textarea');manualText.readOnly=true;manualText.setAttribute('aria-label','手動コピー用の文');
-  manual.append(el('p','自動でコピーできませんでした。下の文を選んでコピーしてください。'),manualText);
-  const nav=el('div');nav.className='discovery-nav';
-  const back=iconButton('前の組','m15 5-7 7 7 7',()=>move(-1)),forward=iconButton('次の組','m9 5 7 7-7 7',()=>move(1));
-  nav.append(back,forward);wrapper.append(stage,status,manual,nav);
-
-  function showTitle(card,page){
-    const link=el('a');link.href=url(page.title);
-    for(const phrase of titlePhrases(page.title))link.append(phrase,el('wbr'));
-    preview.bind(link,page);card.name.replaceChildren(link);card.copy.textContent='';
-  }
-  function promptArticle(page,article){
-    const body=article?routeExcerpt(article.lines,1000,12):'（本文を取得できませんでした）';
-    return {title:page.title,url:new URL(url(page.title),location.origin).href,body};
-  }
-  function settle(kind){
-    const pace=arrival(kind,Boolean(reduce?.matches));
-    stage.style.setProperty('--settle',pace.settleMs+'ms');stage.style.setProperty('--word-delay',pace.wordDelayMs+'ms');
-    stage.style.setProperty('--approach',pace.near?'var(--part)':'var(--reach)');
-    stage.classList.remove('discovery-leaving');
-    if(!pace.settleMs&&!pace.fadeMs){stage.classList.remove('discovery-far');return;}
-    // Placed far without a transition, so the approach starts from the far position.
-    stage.classList.add('discovery-far','discovery-placing');void stage.offsetWidth;
-    stage.classList.remove('discovery-far','discovery-placing');
-  }
-  function show(kind){
-    preview.close();const current=++version,[a,b]=history.pairs[history.at].map(id=>byId.get(id));
-    readyPrompt='';gap.disabled=true;stage.classList.remove('discovery-copied');word.textContent='ぶつける';gap.setAttribute('aria-label',copyName);
-    status.textContent='';manual.hidden=true;manualText.value='';
-    showTitle(first,a);showTitle(second,b);settle(kind);
-    const read=(card,page)=>readArticle(page).then(article=>{
-      if(!disposed&&current===version)card.copy.textContent=fragment(routeExcerpt(article.lines,160,3));
-      return article;
-    }).catch(()=>null);
-    Promise.all([read(first,a),read(second,b)]).then(([x,y])=>{
-      if(disposed||current!==version)return;
-      readyPrompt=collisionPrompt(promptArticle(a,x),promptArticle(b,y));gap.disabled=false;
-    });
-    back.disabled=history.at===0;remember(history);
-  }
-  function move(step){
-    const next=stepHistory(history,step,draw);
-    if(next===history)return;
-    history=next;
-    const pace=arrival(step<0?'again':'later',Boolean(reduce?.matches)),kind=pace.fadeMs?'fade':step<0?'again':'later';
-    if(leaving){leaving.kind=kind;return;}
-    // The pair on screen parts without having met. Presses during the parting only change what arrives.
-    preview.close();version++;gap.disabled=true;
-    const partingMs=pace.fadeMs||PARTING_MS;
-    stage.style.setProperty('--leave',partingMs+'ms');stage.classList.add('discovery-leaving');
-    leaving={kind};
-    leaving.timer=view.setTimeout(()=>{const k=leaving.kind;leaving=null;if(!disposed)show(k);},partingMs);
-  }
-  gap.addEventListener('click',async()=>{
-    if(!readyPrompt)return;
-    const current=version;
-    const done=()=>{stage.classList.add('discovery-copied');word.textContent='コピーしました。ChatGPT に貼ってください。';gap.setAttribute('aria-label','ぶつける文をもう一度コピーします');};
-    try{
-      await navigator.clipboard.writeText(readyPrompt);
-      if(disposed||current!==version)return;
-      manual.hidden=true;done();status.textContent='コピーしました。ChatGPT に貼ってください。';
-    }catch{
-      if(disposed||current!==version)return;
-      manualText.value=readyPrompt;manual.hidden=false;manualText.focus();manualText.select();
-      status.textContent='自動でコピーできませんでした。表示した文を選んでコピーしてください。';
-    }
-  });
-  const onActivate=lifecycle?.onActivate??(start=>start(signal));
-  let activated=false;
-  onActivate(workSignal=>{
-    // Coming back to the tab finds the pair where it stopped; the approach is not replayed.
-    if(activated)show('still');
-    activated=true;
-    workSignal.addEventListener('abort',()=>{
-      version++;preview.close();
-      // Leaving the tab while a pair parts: the next pair is found at rest on return.
-      if(leaving){view.clearTimeout(leaving.timer);leaving=null;stage.classList.remove('discovery-leaving');}
-      for(const [id,record] of articles)if(!record.done)articles.delete(id);
-    },{once:true});
-  });
-  show(restored?'still':'first');
-  return {wrapper,dispose(){disposed=true;version++;preview.dispose();}};
+// Everything inside the stage is written by the scene: this draws it once and leaves it alone.
+function Discovery({model,start,remember,signal,lifecycle,scene}){
+  const wrapper=useRef(null),stage=useRef(null),gap=useRef(null),word=useRef(null),status=useRef(null);
+  const manual=useRef(null),manualText=useRef(null),back=useRef(null),first=useRef(side()).current,second=useRef(side()).current;
+  useLayoutEffect(()=>{
+    if(!start)return;
+    scene.current=discoveryScene({wrapper:wrapper.current,stage:stage.current,first:held(first),second:held(second),gap:gap.current,word:word.current,
+      status:status.current,manual:manual.current,manualText:manualText.current,back:back.current},model,{...start,remember,signal,lifecycle});
+  },[]);
+  if(!start)return h('section',{className:'discovery'},h('p',null,'並べられる記事がまだありません。'));
+  return h('section',{className:'discovery',ref:wrapper},
+    h('div',{className:'discovery-stage',ref:stage},
+      h(Side,{extra:'discovery-seed',refs:first}),
+      h('button',{type:'button',className:'discovery-gap','aria-label':copyName,disabled:true,ref:gap},h('span',{className:'discovery-word',ref:word},'ぶつける')),
+      h(Side,{extra:'discovery-peer',refs:second})),
+    h('output',{className:'discovery-status','aria-live':'polite',ref:status}),
+    h('div',{className:'discovery-manual',hidden:true,ref:manual},
+      h('p',null,'自動でコピーできませんでした。下の文を選んでコピーしてください。'),
+      h('textarea',{readOnly:true,'aria-label':'手動コピー用の文',ref:manualText})),
+    h('div',{className:'discovery-nav'},
+      h(Arrow,{label:'前の組',d:'m15 5-7 7 7 7',onClick:()=>scene.current.move(-1),button:back}),
+      h(Arrow,{label:'次の組',d:'m9 5 7 7-7 7',onClick:()=>scene.current.move(1)})));
 }
 
 export function mount(panel, model, signal,lifecycle) {
   const {body,setSummary} = frame(panel, '発見', discoveryCss);
   {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'発見',pad:false,sheet:true});}
   setSummary('まだ、出会っていない二つ。');
-  const view = discoveryView(model, readState('discovery'), state => saveState('discovery', state),signal,lifecycle);
-  body.append(view.wrapper);
-  signal.addEventListener('abort', () => view.dispose(), {once:true});
+  // The pair to open with is decided before anything is drawn: a pair kept from before, or a new one.
+  const byId=new Set(model.pages.map(page=>page.id));
+  let history=restoreHistory(readState('discovery'),id=>byId.has(id));
+  const restored=history.pairs.length>0;
+  if(!restored)history=stepHistory(history,1,drawFrom(model.pages));
+  const start=history.pairs.length?{history,restored}:null;
+  const scene={current:null},root=createRoot(body);
+  flushSync(()=>root.render(h(Discovery,{model,start,remember:state=>saveState('discovery',state),signal,lifecycle,scene})));
+  signal.addEventListener('abort', () => {scene.current?.dispose();root.unmount()}, {once:true});
 }
