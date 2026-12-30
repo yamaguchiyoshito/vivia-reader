@@ -26,13 +26,10 @@ const SPRAWL_CSS=`
 .sprawl-words button,.sprawl-window{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .sprawl-window[hidden]{display:none}
 .sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
-.sprawl-card{position:absolute;z-index:2;left:24px;bottom:24px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:12px 44px 12px 14px;border-radius:8px;background:rgba(244,243,235,.96);color:#192822}
+.sprawl-card{left:24px;bottom:24px}
 .sprawl.narrow .sprawl-card{left:8px;right:8px;bottom:8px;width:auto;max-height:46%;padding:8px 44px 8px 12px}
 .sprawl.narrow .sprawl-card small,.sprawl.narrow .sprawl-card p{margin-top:2px;font-size:11px;line-height:1.55}
 .sprawl-card[hidden],.sprawl-legend[hidden]{display:none}
-.sprawl-card b{display:block;margin:0 0 2px;font:500 19px/1.5 var(--vv-serif,serif);overflow-wrap:anywhere}
-.sprawl-card small,.sprawl-card p{display:block;margin:4px 0 0;font-size:12px;line-height:1.7;color:#263D30;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sprawl-card a{display:inline-block;min-height:24px;font-size:12px;line-height:24px;color:#46614C;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 .sprawl-card .sprawl-close{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
 .sprawl-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .sprawl-legend{width:min(400px,calc(100% - 24px))}
@@ -77,7 +74,7 @@ function Sprawl({model,signal,lifecycle,host,shadow}){
         h('ul',{className:'sprawl-words',ref:list},words.map((one,i)=>h('li',{key:i},
           h('button',{type:'button','data-index':String(i)},one.term+'、'+saysWord(one))))),
         h('button',{type:'button',className:'sprawl-window',ref:through}),
-        sheet?h('div',{className:'sprawl-card',role:'status'},
+        sheet?h('div',{className:'vv-sheet-day sprawl-card',role:'status'},
           h('b',null,'「'+sheet.term+'」'),h('small',null,sheet.small),
           sheet.floor?h(Fragment,null,h('p',null,'この階のページ'),
             h('a',{href:sourceURL(sheet.floor.title),target:'_blank',rel:'noopener'},sheet.floor.title),
