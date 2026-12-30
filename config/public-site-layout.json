@@ -57,6 +57,7 @@
     "apps/reader/src/experiences/wall/scene.js": "wall-scene.js",
     "apps/reader/src/experiences/wall/model.js": "wall-model.js",
     "apps/reader/src/experiences/branches/model.js": "branches-model.js",
+    "apps/reader/src/experiences/branches/scene.js": "branches-scene.js",
     "apps/reader/src/experiences/town/model.js": "town-model.js",
     "apps/reader/src/experiences/town/scene.js": "town-scene.js",
     "apps/reader/src/ui/parts.js": "ui-parts.js",
