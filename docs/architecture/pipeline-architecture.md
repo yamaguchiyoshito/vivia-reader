@@ -462,3 +462,10 @@ ends. `bindFullscreen` is called from `index.js`, at the point where the scene a
 `experiences/observe/index.js` has no scene: the screen is numbers and bars, so all of it is
 React. The period chosen is the only state, and the report is worked out from it when it is drawn.
 `mount` reads the two analytics files as before and draws each stage before the next read begins.
+
+## Screens without a picture: zukan
+
+`experiences/zukan/index.js` has no scene either: the cards are elements, so all of it is React.
+The state is the grid settings, how many cards are shown, and how many times the cards were laid
+out anew (a new sort or order starts from the first 120 with fresh cards, as before). A range
+keeps its value in the element, set after each draw, so that no `value` attribute appears.
