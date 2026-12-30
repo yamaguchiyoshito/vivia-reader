@@ -505,3 +505,12 @@ content.
 button keeps the focus; the stops and the sentences carry a key per drawing and are made anew for
 each pair, which also binds the preview to each title once. Whether the route stands upright is a
 second state, set from the width and the length of the route.
+
+## Outer parts in React: traces
+
+覆字 follows 全字. `experiences/traces/scene.js` keeps the surface, the band of days, playing, the
+view and what is chosen, and writes what changes with every frame (the line of numbers, the band,
+the play, repeat and tone buttons) straight into its element. `experiences/traces/index.js` draws
+the head, the sheet for one write, the list of words and the settings. The scene tells React each
+of those three on its own (`tell({sheet|list|setup})`), with a number that makes the part anew when
+its content is drawn again, so focus and what stays in a hidden part are as before.
