@@ -178,14 +178,55 @@ document.addEventListener('click', event => {
     if (title) sessionStorage.setItem('vivia-reader:last-article', JSON.stringify({title}));
   } catch {}
 });
-window.addEventListener('hashchange', ()=>show());
-window.addEventListener('popstate', ()=>show());
-show();
 // The page arrives with the first visit's header and frames already written in it. React draws
 // the same header in its place and the frames in <main>, in one step, so no empty frame is shown.
-const main=document.querySelector('main');
-const shell=createRoot(document.querySelector('.masthead'));
-flushSync(()=>{
-  for(const frame of [...main.querySelectorAll(':scope > section')])frame.remove();
-  shell.render(createElement(Shell,{subscribe,current:()=>view,actions,main}));
-});
+let shell=null;
+function drawShell(){
+  if(shell)return;
+  const main=document.querySelector('main');
+  shell=createRoot(document.querySelector('.masthead'));
+  flushSync(()=>{
+    for(const frame of [...main.querySelectorAll(':scope > section')])frame.remove();
+    shell.render(createElement(Shell,{subscribe,current:()=>view,actions,main}));
+  });
+}
+
+// The front page: the address with no #. It stands in place of the header and every screen, and
+// is not one of them: it has no tab and belongs to no pack. A passage pressed there opens in 試読,
+// by day from the first passage and by night from the second.
+const frontHost=document.getElementById('front');
+const atFront=()=>location.hash.length<2;
+let front=null,frontScroll=0;
+function enterFromFront(href,tone){
+  history.pushState({viviaEnvironment:tone},'',href);
+  route();
+}
+function showFront(){
+  if(!frontHost.hidden&&front)return;
+  lifecycle.rest();
+  root.dataset.front='';frontHost.hidden=false;
+  document.title='vivia.';
+  if(front){front.then(page=>page?.resume(frontScroll));return}
+  const abort=new AbortController();
+  front=import('../front/index.js').then(module=>module.mountFront(frontHost,
+    {snapshot:context.snapshot,readPage,routeExcerpt,signal:abort.signal,enter:enterFromFront}));
+  // With nothing to show, the address with no # opens 試読, as it did before there was a front page.
+  front.catch(error=>{console.error('vivia-reader: front page failed',error);return null}).then(page=>{
+    if(page||!atFront())return;
+    front=null;history.replaceState(history.state,'','#shidoku');route();
+  });
+}
+function leaveFront(){
+  if(!('front' in root.dataset))return;
+  if(!frontHost.hidden)frontScroll=window.scrollY;
+  delete root.dataset.front;frontHost.hidden=true;
+  front?.then(page=>page?.rest(),()=>{});
+  window.scrollTo(0,0);
+}
+function route(){
+  if(atFront()){showFront();return}
+  leaveFront();show();drawShell();
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+route();

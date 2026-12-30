@@ -14,7 +14,8 @@ function hash(value) {
   return h >>> 0;
 }
 
-function readArticle(detail, routeExcerpt, seed, preferredText) {
+// Also read by the front page, which shows the same passage before 試読 does.
+export function readArticle(detail, routeExcerpt, seed, preferredText) {
   if (!Array.isArray(detail.lines)) throw Error('記事の本文を読み取れませんでした');
   const rows = [], candidates = [];
   let blockIndent = null;
