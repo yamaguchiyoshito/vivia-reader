@@ -1,4 +1,9 @@
-import {action, el, frame, iconButton, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js';
+// 道筋: the shortest way between two pages, one pair at a time, with the sentence that holds each
+// link. There is no picture, so everything inside the frame is React; the pair shown is its state.
+import { createElement as h, Fragment, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import {frame, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js';
 import {sourceURL as url} from '../../data/articles.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 
@@ -144,104 +149,79 @@ const routeCss=`
   .route-vertical .route-stop::after{top:50%}
   @media(max-width:700px){.route-tools{padding:12px}.route-row{grid-template-columns:1fr;gap:3px}.route-quote{font-size:14px}.route-ehead h3{font-size:18px}}
 `;
-function projectRouteView(graph, model, setSummary,lifecycle){
-  const wrapper=el('div');wrapper.className='route';
-  const book=routePages(graph);
-  if(!book.total){
-    wrapper.append(el('p','リンクでつながったページができると、ここに道筋が表示されます。'));
-    setSummary('0本');return {wrapper,dispose(){}};
-  }
+const STROKE={fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round',strokeLinejoin:'round'};
+// The sentence in the page the link starts from, or a plain way into that page.
+function Citation({source,target,model}){
+  const match=model.outgoing.get(source.id)?.get(target.id),open={target:'_blank',rel:'noopener noreferrer'};
+  if(!match)return h('a',{href:url(source.title),...open},'リンク元の本文を開く');
+  const [id,before,label,after]=match;
+  return h('a',{href:url(source.title)+'#'+encodeURIComponent(id),...open,className:'route-quote'},before,h('mark',null,label),after);
+}
+function Trail({core,model,total}){
+  const [seen,setSeen]=useState(null),[vertical,setVertical]=useState(false);
+  core.show=setSeen;core.stand=setVertical;
+  if(!total)return h('div',{className:'route'},h('p',null,'リンクでつながったページができると、ここに道筋が表示されます。'));
+  const path=seen?.path??[],length=path.length,few=total<2;
+  // The stops and the sentences are made anew for each pair, as before; the tools stay.
+  return h('div',{className:vertical?'route route-vertical':'route',ref:core.wrapper},
+    h('div',{className:'route-map'},
+      h('div',{className:'route-tools'},h('small',null,'最短の道筋'),
+        h('div',{className:'route-pager'},
+          h('small',{role:'status','aria-atomic':'true'},seen?.counter),
+          h('button',{type:'button',hidden:few,onClick:()=>core.turn(-1)},'戻る'),
+          h('button',{type:'button',hidden:few,onClick:()=>core.turn(1)},'次へ'),
+          h('button',{type:'button',title:'道筋をシャッフル','aria-label':'道筋をシャッフル',className:'route-shuffle',hidden:few,onClick:core.shuffle},
+            h('svg',{'aria-hidden':'true',viewBox:'0 0 24 24'},h('path',{d:shufflePath,...STROKE}))))),
+      h('ol',{className:'route-stops','aria-label':'ページをたどる順番',style:seen?{'--stops':length}:undefined},
+        path.map((node,i)=>h('li',{key:seen.n+':'+i,className:'route-stop'},
+          h('small',null,i===0?'出発':i===length-1?'到着':'経由'),h('i',{className:'route-dot','aria-hidden':'true'}),
+          h('strong',null,h('a',{href:url(node.title),className:'route-title',ref:link=>{if(link)core.preview.bind(link,node,link.closest('.route-stop'))}},node.title)))))),
+    h('section',{className:'route-evidence'},
+      h('div',{className:'route-ehead'},h('h3',null,'リンクのある一文'),h('small',null,'リンク元 → リンク先')),
+      h('div',null,(seen?.rows??[]).map(([source,target],i)=>h('div',{key:seen.n+':'+i,className:'route-row'},
+        h('small',{className:'direction'},source.title+' → '+target.title),h('div',null,h(Citation,{source,target,model})))))));
+}
+
+export function mount(panel, model, signal,lifecycle) {
+  const {body, setSummary} = frame(panel, '道筋', routeCss);
+  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'道筋',pad:false,sheet:true});}
+  const graph=buildProjectGraph(model.pages),book=routePages(graph);
+  const core={wrapper:{current:null},show:null,stand:null,preview:null};
+  const root=createRoot(body);
+  flushSync(()=>root.render(h(Trail,{core,model,total:book.total})));
+  signal.addEventListener('abort', () => root.unmount(), {once: true});
+  if(!book.total){setSummary('0本');return;}
   const outgoing=new Map();
   for(const [source,target] of graph.edges){
     if(!outgoing.has(source))outgoing.set(source,new Set());
     outgoing.get(source).add(target);
   }
   const key='vivia-reader:trail:endpoints';
-  let page=0;
+  let page=0,drawn=0,length=0;
   try{page=book.position(JSON.parse(localStorage.getItem(key)));}catch{}
-  const map=el('div');map.className='route-map';
-  const tools=el('div');tools.className='route-tools';
-  const caption=el('small','最短の道筋'), pager=el('div');pager.className='route-pager';
-  const counter=el('small');counter.setAttribute('role','status');counter.setAttribute('aria-atomic','true');
-  function turnPage(step){
+  function turn(step){
     page=(page+step+book.total)%book.total;
     try{localStorage.setItem(key,JSON.stringify(book.pairAt(page).map(node=>node.id)));}catch{}
     draw();
   }
-  const previous=action('戻る',()=>turnPage(-1));
-  const next=action('次へ',()=>turnPage(1));
-  const shuffle=iconButton('道筋をシャッフル',shufflePath,()=>{
-    if(book.total>1)turnPage(1+Math.floor(Math.random()*(book.total-1)));
-  });
-  shuffle.className='route-shuffle';
-  for(const button of [previous,next,shuffle]){
-    button.type='button';button.hidden=book.total<2;
-  }
-  pager.append(counter,previous,next,shuffle);
-  const trail=el('ol');trail.className='route-stops';trail.setAttribute('aria-label','ページをたどる順番');
-  tools.append(caption,pager);map.append(tools,trail);
-  const evidence=el('section');evidence.className='route-evidence';
-  const header=el('div');header.className='route-ehead';header.append(el('h3','リンクのある一文'),el('small','リンク元 → リンク先'));
-  const rows=el('div');evidence.append(header,rows);wrapper.append(map,evidence);
+  core.turn=turn;
+  core.shuffle=()=>{if(book.total>1)turn(1+Math.floor(Math.random()*(book.total-1)));};
   const compact=matchMedia('(max-width:700px)');
-  let length=0;
-  function orient(){wrapper.classList.toggle('route-vertical',compact.matches||length>4);}
+  function orient(){flushSync(()=>core.stand(compact.matches||length>4));}
   const lifetime=new AbortController();
   const onActivate=lifecycle?.onActivate??(start=>start(lifetime.signal));
   onActivate(activeSignal=>{
-    const signal=AbortSignal.any([activeSignal,lifetime.signal]);
-    orient();compact.addEventListener('change',orient,{signal});
+    const active=AbortSignal.any([activeSignal,lifetime.signal]);
+    orient();compact.addEventListener('change',orient,{signal:active});
   });
-  const preview=routeArticlePreview(wrapper, model.readArticle, 'trail-preview',lifecycle);
-  function citation(source, target, slot) {
-    const match = model.outgoing.get(source.id)?.get(target.id);
-    const link = el('a');
-    link.href = url(source.title);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    if (match) {
-      const [id,before,label,after] = match;
-      link.className = 'route-quote';
-      link.href += '#' + encodeURIComponent(id);
-      link.append(document.createTextNode(before),el('mark',label),document.createTextNode(after));
-    } else {
-      link.textContent = 'リンク元の本文を開く';
-    }
-    slot.append(link);
-  }
+  const preview=core.preview=routeArticlePreview(core.wrapper.current, model.readArticle, 'trail-preview',lifecycle);
   function draw(){
-    const pair=book.pairAt(page);
-    const path=shortestRoute(...pair);length=path.length;orient();
-    preview.close();trail.replaceChildren();rows.replaceChildren();
-    counter.textContent=(page+1).toLocaleString('ja-JP')+' / '+book.total.toLocaleString('ja-JP')+' 本';
+    const path=shortestRoute(...book.pairAt(page));length=path.length;orient();
+    preview.close();
     setSummary('経由 '+(length-2)+'ページ · '+(length-1)+'リンク');
-    trail.style.setProperty('--stops',length);
-
-    path.forEach((node,i)=>{
-      const stop=el('li');stop.className='route-stop';
-      const dot=el('i');dot.className='route-dot';dot.setAttribute('aria-hidden','true');
-      const heading=el('strong'), trigger=el('a',node.title);
-      trigger.href=url(node.title);trigger.className='route-title';heading.append(trigger);
-      stop.append(el('small',i===0?'出発':i===length-1?'到着':'経由'),dot,heading);trail.append(stop);
-      preview.bind(trigger,node,stop);
-      if(!i)return;
-      const prev=path[i-1];
-      const [source,target]=outgoing.get(prev)?.has(node)?[prev,node]:[node,prev];
-      const row=el('div');row.className='route-row';
-      const direction=el('small',source.title+' → '+target.title);direction.className='direction';
-      const slot=el('div');citation(source,target,slot);row.append(direction,slot);rows.append(row);
-
-    });
-
+    const rows=path.slice(1).map((node,i)=>outgoing.get(path[i])?.has(node)?[path[i],node]:[node,path[i]]);
+    flushSync(()=>core.show({n:++drawn,path,rows,counter:(page+1).toLocaleString('ja-JP')+' / '+book.total.toLocaleString('ja-JP')+' 本'}));
   }
   draw();
-  return {wrapper,dispose(){lifetime.abort();preview.dispose();}};
-}
-
-export function mount(panel, model, signal,lifecycle) {
-  const {body, setSummary} = frame(panel, '道筋', routeCss);
-  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'道筋',pad:false,sheet:true});}
-  const view = projectRouteView(buildProjectGraph(model.pages), model, setSummary,lifecycle);
-  body.append(view.wrapper);
-  signal.addEventListener('abort', () => view.dispose(), {once: true});
+  signal.addEventListener('abort', () => {lifetime.abort();preview.dispose();}, {once: true});
 }
