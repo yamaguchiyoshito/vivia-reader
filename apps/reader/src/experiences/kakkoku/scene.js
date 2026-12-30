@@ -8,7 +8,7 @@ import {KAKKOKU_SPEC,beats,level,shard,motion,pose,sheetLine,hash01} from './mod
 
 const GROUND='#0e1713',LOW=[125,150,126],HIGH=[241,238,229];
 const {scale:SCALE,wander:WANDER,gain:GAIN,dust:DUST}=KAKKOKU_SPEC;
-const DEPTH=[.45,.3,.2],RES=[1/6,1,.75];      // how much nearer and farther it comes; how finely a layer is drawn
+const DEPTH=[.45,.3,.2],RES=[1/6,.6,.5];      // how much nearer and farther it comes; how finely a layer is drawn
 const SLOW=.18,NEAR=26;                        // a chosen fragment moves this much as fast; how near a press must be
 const tone=a=>{const k=Math.min(1,a*1.15);return 'rgba('+Math.round(LOW[0]+(HIGH[0]-LOW[0])*k)+','+Math.round(LOW[1]+(HIGH[1]-LOW[1])*k)+','+Math.round(LOW[2]+(HIGH[2]-LOW[2])*k)+','+Math.min(1,a).toFixed(3)+')'};
 
@@ -63,8 +63,8 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
       shown++;
       // The chosen fragment is drawn sharp wherever it stands.
       const c=ctx[mine&&ease>.5?1:layer];
-      path(c,part,k,1);c.fillStyle=tone(a*.6);c.fill();
-      path(c,part,k,.55);c.fillStyle=tone(a);c.fill();
+      // Four fills, each inside the last, so the light falls off toward the edge without a step.
+      for(let j=0;j<4;j++){path(c,part,k,1-.16*j);c.fillStyle=tone(a*(.34+.22*j));c.fill()}
     }
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=GROUND;g.fillRect(0,0,W,H);
     g.globalCompositeOperation='lighter';
@@ -82,7 +82,7 @@ export function kakkokuScene(els,model,{signal,lifecycle,doc,onView}){
     g.drawImage(layers[1],0,0,W,H);
     // The light that spills past an edge: the middle layer once more, drawn small and scaled up.
     const small=glow.getContext('2d');small.clearRect(0,0,glow.width,glow.height);small.drawImage(layers[1],0,0,glow.width,glow.height);small.drawImage(layers[2],0,0,glow.width,glow.height);
-    g.globalAlpha=.6;g.drawImage(glow,0,0,W,H);
+    g.globalAlpha=.9;g.drawImage(glow,0,0,W,H);
     g.globalAlpha=1;g.drawImage(layers[0],0,0,W,H);
     g.globalCompositeOperation='source-over';
     if(++tick%6===1||!moving())place();
