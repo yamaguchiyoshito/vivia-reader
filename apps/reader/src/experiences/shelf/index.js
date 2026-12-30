@@ -1,3 +1,6 @@
+import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import {sourceURL} from '../../data/articles.js';
 import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js';
 import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js';
@@ -9,46 +12,32 @@ const zone='Asia/Tokyo';
 const dayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
 const labelFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:zone,year:'numeric',month:'long',day:'numeric',weekday:'short'});
 const hourFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-const element=(tag,cls,text)=>{
-  const el=document.createElement(tag);
-  if(cls)el.className=cls;
-  if(text!==undefined)el.textContent=text;
-  return el;
-};
-function makeBook(book,i,item,[cover,ink],pick,focusBy){
+// One book: a spine, a cover or a book lying flat. What marks the chosen one is written by the day (pick).
+function Book({book,i,item,tone:[cover,ink],api}){
   const form=item.kind==='cover'?coverOf(book.title):item.kind==='flat'?flatOf(book.title):spineOf(book.title);
-  const button=element('button','book '+form.kind);
-  button.type='button';button.setAttribute('aria-label',book.title+'、'+registrationTime(book)+'登録');
-  button.title=book.title;
-  const set=(name,value)=>button.style.setProperty(name,value);
-  set('--cover',cover);set('--print',ink);set('--width',form.width+'px');
+  const style={'--cover':cover,'--print':ink,'--width':form.width+'px'};let className='book '+form.kind,inside;
   if(form.kind==='cover'){
-    button.classList.add(form.layout);
-    set('--height',form.height+'px');set('--font',form.font+'px');set('--lines',form.lines);
-    if(form.layout==='type')button.append(element('span','cover-frame'));
-    button.append(element('span','cover-title',book.title));
-    if(form.layout==='art'){
-      const canvas=element('canvas','cover-art');canvas.setAttribute('aria-hidden','true');
-      coverArt(canvas,form.art,ink);button.append(canvas);
-    }
-    button.append(element('span','spine-base',registrationTime(book)));
+    className+=' '+form.layout;
+    Object.assign(style,{'--height':form.height+'px','--font':form.font+'px','--lines':String(form.lines)});
+    inside=[form.layout==='type'?h('span',{key:'f',className:'cover-frame'}):null,h('span',{key:'t',className:'cover-title'},book.title),
+      form.layout==='art'?h('canvas',{key:'a',className:'cover-art','aria-hidden':'true',ref:node=>{if(node)coverArt(node,form.art,ink)}}):null,
+      h('span',{key:'b',className:'spine-base'},registrationTime(book))];
   }else if(form.kind==='flat'){
-    set('--height',form.thick+'px');set('--shift',form.shift+'px');
-    button.append(element('span','flat-title',book.title));
+    Object.assign(style,{'--height':form.thick+'px','--shift':form.shift+'px'});
+    inside=[h('span',{key:'t',className:'flat-title'},book.title)];
   }else{
-    button.classList.add('f-'+form.format,'p-'+form.pattern);
-    if(item.lean)button.classList.add('lean');
-    set('--height',form.height+'px');set('--font',form.font+'px');set('--sub',form.subFont+'px');
-    const title=element('span','spine-title');
-    for(const column of form.columns)title.append(element('span',column.sub?'sub':'',column.text));
-    button.append(title);
-    if(form.format!=='thin')button.append(element('span','spine-base',book.at===null?'—':registrationTime(book)));
+    className+=' f-'+form.format+' p-'+form.pattern+(item.lean?' lean':'');
+    Object.assign(style,{'--height':form.height+'px','--font':form.font+'px','--sub':form.subFont+'px'});
+    inside=[h('span',{key:'t',className:'spine-title'},form.columns.map((column,k)=>h('span',{key:k,className:column.sub?'sub':undefined},column.text))),
+      form.format!=='thin'?h('span',{key:'b',className:'spine-base'},book.at===null?'—':registrationTime(book)):null];
   }
-  button.append(element('span','top-tab'));
-  button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pick(i);});
-  button.onfocus=()=>pick(i);button.onclick=()=>pick(i);
-  button.onkeydown=e=>{const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(step&&focusBy(i+step))e.preventDefault();};
-  return button;
+  return h('button',{className,type:'button','aria-label':book.title+'、'+registrationTime(book)+'登録',title:book.title,style,'aria-pressed':'false',
+    // The hand arriving is heard on the book itself: when the shelf is made anew under a still
+    // pointer, React hears no arrival (the element the pointer left is gone), the book does.
+    ref:node=>{if(node&&api.buttons[i]!==node){api.buttons[i]=node;node.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')api.pick(i)})}},
+    onFocus:()=>api.pick(i),onClick:()=>api.pick(i),
+    onKeyDown:e=>{const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(step&&api.focusBy(i+step))e.preventDefault()}},
+    inside,h('span',{className:'top-tab'}));
 }
 const noDay='unknown';
 function createdTime(value){
@@ -75,14 +64,94 @@ function groupArrivals(pages){
   }
   return groups;
 }
+// One day on the shelf and the days below it. Made anew for every choice of day (see Shelf), as
+// the shelf was written again before. The slip follows the book under the hand many times a
+// second, so the day writes it straight into the elements.
+function Day({core,view}){
+  const {whole,list,pickIndex,prevScroll}=view,{groups,dayKeys}=core;
+  const r=useRef({}).current,at=name=>node=>{if(node)r[name]=node};
+  const api=useRef(null);
+  if(!api.current){
+    let activeButton;
+    const changeBook=book=>{
+      const passage=savedPassage(book.key);
+      r.slipTitle.textContent=book.title;
+      r.slipTime.textContent=book.at===null?'登録時刻不明':registrationTime(book)+' 入荷';
+      r.caption.textContent=passage?'試読で開いた一節':'記事の冒頭';
+      const text=passage?.text||tidyExcerpt(book.title,book.excerpt).text;
+      r.snippet.textContent=text;r.snippet.hidden=!text;r.slip.classList.toggle('brief',!text);
+      if(!text)r.caption.textContent='題名のみ';
+      // Fade the last line only when the passage is longer than the slip shows.
+      r.snippet.classList.toggle('clipped',r.snippet.scrollHeight>r.snippet.clientHeight+1);
+      r.source.href=sourceURL(book.title);
+      r.source.textContent=passage?'元記事 ↗':'記事を開く ↗';
+      r.resume.hidden=!passage;
+      if(passage)r.resume.href='#shidoku/'+book.key;
+      else r.resume.removeAttribute('href');
+    };
+    const buttons=[];
+    api.current={buttons,
+      pick(i){
+        const book=list[i],button=buttons[i];
+        if(activeButton!==button){
+          activeButton?.classList.remove('chosen');activeButton?.setAttribute('aria-pressed','false');
+          activeButton=button;button.classList.add('chosen');button.setAttribute('aria-pressed','true');
+        }
+        core.selectedKey=book.key;core.updateSlip=()=>changeBook(book);core.updateSlip();
+      },
+      focusBy:i=>{buttons[i]?.focus();return Boolean(buttons[i])}};
+  }
+  useLayoutEffect(()=>{
+    const {dates,collection}=r,{buttons,pick}=api.current;
+    dates.scrollTop=prevScroll;
+    const on=dates.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(),box=dates.getBoundingClientRect();
+    if(on&&(on.top<box.top||on.bottom>box.bottom))dates.scrollTop+=on.top-box.top-3;
+    pick(pickIndex);
+    if(pickIndex)collection.scrollLeft=Math.max(0,buttons[pickIndex].offsetLeft-collection.offsetLeft-collection.clientWidth+buttons[pickIndex].offsetWidth+12);
+  },[]);
+  const tones=tonesOf(list),first=registrationTime(whole[0]),last=registrationTime(whole.at(-1));
+  const place=(i,item)=>h(Book,{key:i,book:list[i],i,item,tone:tones[i],api:api.current});
+  return h(Fragment,null,
+    h('section',{className:'desk'},
+      h('div',{className:'desk-head'},
+        h('div',{className:'day-label'},h('h2',null,dayLabel(whole[0])),h('span',null,whole.length+' 冊')),
+        h('span',{className:'time-range'},first===last?first:first+' – '+last)),
+      h('div',{className:'scene'},
+        h('div',{className:'scene-inner'},
+          h('div',{className:'collection',role:'group','aria-label':'登録した順に並ぶ本',ref:at('collection')},
+            h('div',{className:'books'},arrange(list).map((cluster,c)=>h(Fragment,{key:c},
+              cluster.map((item,k)=>item.kind!=='pile'?place(item.index,item):h('span',{key:'p'+k,className:'pile'},item.members.map(i=>place(i,{kind:'flat'})))),
+              h('span',{className:'spacer-end'}))))),
+          h('div',{className:'slip',ref:at('slip')},
+            h('div',{className:'slip-head'},h('span',{className:'type-label',ref:at('caption')}),h('time',{className:'mono',ref:at('slipTime')})),
+            h('div',{className:'slip-text'},h('h3',{ref:at('slipTitle')}),h('p',{ref:at('snippet')})),
+            h('div',{className:'slip-links'},h('a',{className:'continue',ref:at('resume')},'ここから読む'),
+              h('a',{className:'continue',target:'_blank',rel:'noopener noreferrer',ref:at('source')})))),
+        h('div',{className:'shelf-board'})),
+      h('div',{className:'scene-foot'},h('span',null,'背表紙に触れると、その本の一節が見えます。'),
+        list.length<whole.length?h('button',{className:'more',type:'button',onClick:()=>core.more(list.at(-1).key)},'残り '+(whole.length-list.length)+' 冊を並べる'):null)),
+    h('section',{className:'archive'},h('h2',null,'入荷日をさかのぼる'),
+      h('div',{className:'dates',ref:at('dates')},dayKeys.map(day=>{
+        const dayRows=groups.get(day),dayTones=tonesOf(dayRows),title=dayLabel(dayRows[0]);
+        return h('button',{key:day,className:'date-tile',type:'button','data-day':day,'aria-pressed':String(core.selectedDay===day),title,onClick:()=>core.choose(day)},
+          h('span',null,h('span',{className:'tile-title'},title),h('span',{className:'tile-n'},dayRows.length+' 冊')),
+          h('span',{className:'mini-shelf','aria-hidden':'true'},[...dayRows.entries()].slice(-7).map(([n,row])=>
+            h('i',{key:n,style:{background:dayTones[n][0],height:14+hashOf(row.title)%12+'px'}}))));
+      }))));
+}
+// The whole shelf. Each choice of day (or of the rest of a long day) makes everything anew.
+function Shelf({core,first}){
+  const [view,setView]=useState(first);core.set=setView;
+  return h(Fragment,{key:view.n},h('style',null,style+FULLSCREEN_CSS),
+    h('header',{className:'shelf-heading',ref:node=>{if(node)node.append(core.full.button)}},h('h2',null,'書架'),h('span',null,core.summary)),
+    !core.dayKeys.length?h('p',{className:'empty'},'まだ登録された記事がありません。'):h(Day,{core,view}));
+}
 export function mountShelf(body,pages,signal,lifecycle){
     const groups=groupArrivals(pages);
-    let selectedDay,selectedKey,updateSlip;
-    const opened=new Set();
-    const host=element('section','vivia-shoka');host.setAttribute('aria-label','書架');
+    const host=document.createElement('section');host.className='vivia-shoka';host.setAttribute('aria-label','書架');
     const root=host.attachShadow({mode:'open'});
     body.replaceChildren(host);
-    // The shelf is written again on every choice, so the switch is kept and put back into each new head.
+    // The shelf is made anew on every choice, so the switch is kept and put back into each new head.
     const full=attachFullscreen({scene:host,head:null,root,signal,lifecycle,label:'書架',pad:false,sheet:true,styles:'outer'});
     const dayKeys=[...groups.keys()].reverse();
     const amount=[...groups.values()].reduce((total,day)=>total+day.length,0);
@@ -96,113 +165,39 @@ export function mountShelf(body,pages,signal,lifecycle){
       if(day&&day!==dayKeys[0])url.searchParams.set('day',day);else url.searchParams.delete('day');
       if(url.href!==location.href)history.replaceState(history.state,'',url.href);
     };
-    selectedDay=linkedDay()??dayKeys[0];
-    function render(){
+    const opened=new Set();let drawn=0;
+    const core={groups,dayKeys,summary,full,selectedDay:linkedDay()??dayKeys[0],selectedKey:undefined,updateSlip:undefined,set:null,
+      more(key){opened.add(core.selectedDay);core.selectedKey=key;render();root.querySelector('.book.chosen')?.focus({preventScroll:true})},
+      choose(day){
+        if(day===core.selectedDay)return;
+        core.selectedDay=day;core.selectedKey=null;linkDay(day);render();
+        root.querySelector('.date-tile[aria-pressed="true"]')?.focus({preventScroll:true});
+      }};
+    function view(){
       const prevScroll=root.querySelector('.dates')?.scrollTop||0;
-      root.innerHTML='<style>'+style+FULLSCREEN_CSS+'</style>';
-      const heading=element('header','shelf-heading');
-      heading.append(element('h2','','書架'),element('span','',summary),full.button);root.append(heading);
-      if(!dayKeys.length){
-        root.append(element('p','empty','まだ登録された記事がありません。'));
-        return;
-      }
-      const whole=groups.get(selectedDay);
-      if(whole.findIndex(r=>r.key===selectedKey)>=OPENING)opened.add(selectedDay);
-      const list=whole.length>LONG_DAY&&!opened.has(selectedDay)?whole.slice(0,OPENING):whole;
-      const pickIndex=Math.max(0,list.findIndex(r=>r.key===selectedKey));
-      const desk=element('section','desk'),head=element('div','desk-head'),label=element('div','day-label');
-      label.append(element('h2','',dayLabel(whole[0])),element('span','',whole.length+' 冊'));
-      const first=registrationTime(whole[0]),last=registrationTime(whole.at(-1));
-      head.append(label,element('span','time-range',first===last?first:first+' – '+last));
-      const scene=element('div','scene'),inside=element('div','scene-inner'),collection=element('div','collection'),books=element('div','books');
-      collection.setAttribute('role','group');collection.setAttribute('aria-label','登録した順に並ぶ本');
-      const slip=element('div','slip'),slipHead=element('div','slip-head'),slipTime=element('time','mono'),slipTitle=element('h3'),snippet=element('p'),slipText=element('div','slip-text');
-      const caption=element('span','type-label');
-      slipHead.append(caption,slipTime);slipText.append(slipTitle,snippet);
-      const links=element('div','slip-links'),resume=element('a','continue','ここから読む'),source=element('a','continue');
-      source.target='_blank';source.rel='noopener noreferrer';
-      links.append(resume,source);slip.append(slipHead,slipText,links);
-      const bookButtons=[];
-      let activeButton;
-      function changeBook(book){
-        const passage=savedPassage(book.key);
-        slipTitle.textContent=book.title;
-        slipTime.textContent=book.at===null?'登録時刻不明':registrationTime(book)+' 入荷';
-        caption.textContent=passage?'試読で開いた一節':'記事の冒頭';
-        const text=passage?.text||tidyExcerpt(book.title,book.excerpt).text;
-        snippet.textContent=text;snippet.hidden=!text;slip.classList.toggle('brief',!text);
-        if(!text)caption.textContent='題名のみ';
-        // Fade the last line only when the passage is longer than the slip shows.
-        snippet.classList.toggle('clipped',snippet.scrollHeight>snippet.clientHeight+1);
-        source.href=sourceURL(book.title);
-        source.textContent=passage?'元記事 ↗':'記事を開く ↗';
-        resume.hidden=!passage;
-        if(passage)resume.href='#shidoku/'+book.key;
-        else resume.removeAttribute('href');
-      }
-      function pick(i){
-        const book=list[i],button=bookButtons[i];
-        if(activeButton!==button){
-          activeButton?.classList.remove('chosen');activeButton?.setAttribute('aria-pressed','false');
-          activeButton=button;button.classList.add('chosen');button.setAttribute('aria-pressed','true');
-        }
-        selectedKey=book.key;updateSlip=()=>changeBook(book);updateSlip();
-      }
-      const focusBy=i=>{bookButtons[i]?.focus();return Boolean(bookButtons[i]);};
-      const tones=tonesOf(list);
-      const place=(i,item,parent)=>{const b=makeBook(list[i],i,item,tones[i],pick,focusBy);b.setAttribute('aria-pressed','false');bookButtons[i]=b;parent.append(b);};
-      for(const cluster of arrange(list)){
-        for(const item of cluster){
-          if(item.kind!=='pile'){place(item.index,item,books);continue;}
-          const pile=element('span','pile');
-          for(const i of item.members)place(i,{kind:'flat'},pile);
-          books.append(pile);
-        }
-        books.append(element('span','spacer-end'));
-      }
-      collection.append(books);inside.append(collection,slip);scene.append(inside,element('div','shelf-board'));
-      const foot=element('div','scene-foot');
-      foot.append(element('span','','背表紙に触れると、その本の一節が見えます。'));
-      if(list.length<whole.length){
-        const more=element('button','more','残り '+(whole.length-list.length)+' 冊を並べる');more.type='button';
-        more.onclick=()=>{opened.add(selectedDay);selectedKey=list.at(-1).key;render();root.querySelector('.book.chosen')?.focus({preventScroll:true});};
-        foot.append(more);
-      }
-      desk.append(head,scene,foot);
-      const archive=element('section','archive'),dates=element('div','dates');
-      archive.append(element('h2','','入荷日をさかのぼる'),dates);
-      for(const day of dayKeys){
-        const dayRows=groups.get(day),b=element('button','date-tile'),t=element('span');b.type='button';b.dataset.day=day;b.setAttribute('aria-pressed',String(selectedDay===day));
-        b.title=dayLabel(dayRows[0]);t.append(element('span','tile-title',b.title),element('span','tile-n',dayRows.length+' 冊'));
-        const mini=element('span','mini-shelf');mini.setAttribute('aria-hidden','true');
-        const dayTones=tonesOf(dayRows);
-        for(const [n,row] of [...dayRows.entries()].slice(-7)){const h=hashOf(row.title),bar=element('i');bar.style.background=dayTones[n][0];bar.style.height=14+h%12+'px';mini.append(bar);}
-        b.append(t,mini);b.onclick=()=>{
-          if(day===selectedDay)return;
-          selectedDay=day;selectedKey=null;linkDay(day);render();
-          root.querySelector('.date-tile[aria-pressed="true"]')?.focus({preventScroll:true});
-        };dates.append(b);
-      }
-      root.append(desk,archive);dates.scrollTop=prevScroll;
-      const on=dates.querySelector('[aria-pressed="true"]')?.getBoundingClientRect(),box=dates.getBoundingClientRect();
-      if(on&&(on.top<box.top||on.bottom>box.bottom))dates.scrollTop+=on.top-box.top-3;
-      pick(pickIndex);
-      if(pickIndex)collection.scrollLeft=Math.max(0,bookButtons[pickIndex].offsetLeft-collection.offsetLeft-collection.clientWidth+bookButtons[pickIndex].offsetWidth+12);
+      if(!dayKeys.length)return {n:++drawn};
+      const whole=groups.get(core.selectedDay);
+      if(whole.findIndex(r=>r.key===core.selectedKey)>=OPENING)opened.add(core.selectedDay);
+      const list=whole.length>LONG_DAY&&!opened.has(core.selectedDay)?whole.slice(0,OPENING):whole;
+      return {n:++drawn,whole,list,pickIndex:Math.max(0,list.findIndex(r=>r.key===core.selectedKey)),prevScroll};
     }
+    function render(){const next=view();flushSync(()=>core.set(next))}
     function refresh(e){
-      if(e.type==='storage' ? isPassageKey(e.key,selectedKey) : e.detail===selectedKey)updateSlip?.();
+      if(e.type==='storage' ? isPassageKey(e.key,core.selectedKey) : e.detail===core.selectedKey)core.updateSlip?.();
     }
     // The slip follows the reader down a long day, below the page's own sticky masthead.
     const clearMasthead=()=>host.style.setProperty('--masthead',(document.querySelector('.masthead')?.offsetHeight||0)+'px');
-    render();
+    const reactRoot=createRoot(root);
+    flushSync(()=>reactRoot.render(h(Shelf,{core,first:view()})));
+    signal?.addEventListener('abort',()=>reactRoot.unmount(),{once:true});
     const onActivate=lifecycle?.onActivate??(start=>start(signal));
     onActivate(activeSignal=>{
       // Reconcile writes that happened while this shelf was suspended.
-      updateSlip?.();clearMasthead();
+      core.updateSlip?.();clearMasthead();
       // Follow a link or the back button to its day, and keep ?day to this tab only.
       const linked=linkedDay();
-      if(linked&&linked!==selectedDay){selectedDay=linked;selectedKey=null;render();}
-      linkDay(selectedDay);
+      if(linked&&linked!==core.selectedDay){core.selectedDay=linked;core.selectedKey=null;render();}
+      linkDay(core.selectedDay);
       activeSignal.addEventListener('abort',()=>linkDay(null),{once:true});
       window.addEventListener('resize',clearMasthead,{signal:activeSignal});
       window.addEventListener(passageChange,refresh,{signal:activeSignal});
