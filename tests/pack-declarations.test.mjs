@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync} from 'node:fs';
-import {EXPERIENCES,PACKS,TOOL_PACK} from '../apps/reader/src/app/experiences.js';
+import {EXPERIENCES,PACKS,TOOL_PACK,LOOK_COLORS} from '../apps/reader/src/app/experiences.js';
 
 const folder=new URL('../apps/reader/src/packs/',import.meta.url);
 const declared=readdirSync(folder).filter(name=>name.endsWith('.js')&&name!=='plans.js'&&name!=='tools.js').map(name=>name.slice(0,-3));
@@ -37,4 +37,16 @@ test('the tab row is the first tools, the packs in the order of the switch, the 
   assert.deepEqual(EXPERIENCES,[...tools.first,...PACKS.flatMap(pack=>pack.screens),...tools.last]);
   for(const screen of [...tools.first,...tools.last])assert.equal(screen.pack,TOOL_PACK,screen.id);
   assert.equal(new Set(EXPERIENCES.map(screen=>screen.id)).size,EXPERIENCES.length);
+});
+
+// What surrounds a pack's pictures may wear the pack's own colours; the pictures are not told.
+test('a pack that names a look names every colour of the frame, and only 物質 names one',()=>{
+  assert.deepEqual(PACKS.filter(pack=>pack.look).map(pack=>pack.id),['matter']);
+  for(const pack of PACKS){
+    if(!pack.look){assert.equal(pack.look,null,pack.id);continue}
+    assert.ok(['dark','light'].includes(pack.look.scheme),pack.id);
+    assert.deepEqual(Object.keys(pack.look.colors).sort(),[...LOOK_COLORS].sort(),pack.id);
+    for(const value of Object.values(pack.look.colors))assert.match(value,/^#[0-9A-F]{6}$/,pack.id);
+    assert.ok(Object.isFrozen(pack.look)&&Object.isFrozen(pack.look.colors));
+  }
 });

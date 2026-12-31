@@ -62,7 +62,7 @@ function Bar({view,actions}){
   const visited=PACKS.find(entry=>entry.id===route.pack);
   return h('div',{className:'bar'},
     h('a',{className:'wordmark',href:'#','aria-label':'vivia.'},
-      h('img',{src:route.appearance==='dark'?'./assets/logo-icon-ivory.svg':'./assets/logo-icon-light.svg',alt:'',width:36,height:36}),h('span',null,'vivia.')),
+      h('img',{src:(route.look?route.look.scheme:route.appearance)==='dark'?'./assets/logo-icon-ivory.svg':'./assets/logo-icon-light.svg',alt:'',width:36,height:36}),h('span',null,'vivia.')),
     h('div',{className:'environment-tools',onKeyDown:event=>{if(event.key==='Escape'&&shelf){event.stopPropagation();actions.closeShelf(true)}}},
       h('div',{ref:packSwitch,className:'pack-switch'+(collapsed?' is-collapsed':''),role:'group','aria-label':'パック'},
         PACKS.map(entry=>h('button',{key:entry.id,type:'button','data-pack-choice':entry.id,
