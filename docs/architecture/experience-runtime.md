@@ -107,3 +107,21 @@ The new night-only `sky` entry uses the existing catalog data plan and a lazy mo
 ## 霧 candidate: Situated Fog revision 2
 
 The night-only fog activation now owns a bounded pool of up to six source fragments (max 20 body requests, max four concurrently). model.js extracts normalized contiguous source spans without adjacent context. entity-field.js owns deterministic article-independent anchors, poses, projection, CPU transmittance and visibility hysteresis/collision. volume-renderer.js exposes the existing volume reference; motion.js supplies the same active time, viewport, volume and motion state on the existing shared fog paint tick. The DOM reuses up to six entities; measure only on font/viewport/content change, reserve source title area, limit visible entities to three. A hold or keyboard/pointer latch affects only displayed position; no physics input or extra frame client. Pagehide/disposal abort requests and erase the activation pool and attention state. Only world seed/time and previous offered IDs live in page memory. The existing appearance policy pauses both projections and medium; static fallback keeps at least one readable fragment when the pool is nonempty. See [DESIGN.md](../../DESIGN.md#霧--situated-fog--revision-2-candidate) and [VDS PR #3](https://github.com/yamaguchiyoshito/vivia-design-system/pull/3). Long-dwell perceived quality and device timing remain review tasks.
+
+## Pack declarations (stage A of the pack contract)
+
+A pack declares itself in `apps/reader/src/packs/<id>.js`: its id, two-kanji name, question, whether it
+is there from the start, the screens it opens on by day and by night, the screens that picture it on
+the shelf, and its screens. A screen is declared as before (id, label, environment, loader, data plan,
+mount adapter). `packs/tools.js` holds the three tools, which belong to no pack. `packs/plans.js` holds
+what the declarations are written with: the data plans, `experience()` and `pack()`.
+
+`app/experiences.js` gathers the declarations into `EXPERIENCES` (first tools, the packs in the order of
+the switch, last tools) and `PACKS`, and keeps every function it exported. Nothing that reads the
+registry changes: ids, order, labels, loaders, plans and the plans two screens share are the same.
+
+To add a pack: write its declaration, import it in `app/experiences.js`, add its row to
+`config/public-site-layout.json`. `tests/pack-declarations.test.mjs` checks the shape of every
+declaration. A minimum amount of record, a pack's own colours and typeface, and who owns a pack are
+not part of the declaration yet.
+
