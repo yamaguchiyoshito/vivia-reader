@@ -135,7 +135,7 @@ export function citiesScene({host,wrap,stage,canvas},{model,stops},{signal,lifec
     anchors=one.plain?ground.titles.map(title=>({...title,y:(title.top+title.y)/2})):scene.anchors;
     told={empty:false,stop:at,kind:one.plain?'plain':one.city.kind,
       says:one.plain?'どの街にも入らない'+model.lone.length+'ページ。':citySays(one.city),words,
-      vast,turnOff:vast&&here>=folds(one.city)-1,backOff:vast&&here<=0,next:stops.length>=2,prev:gone>=1,W,H};
+      vast,fold:here,turnOff:vast&&here>=folds(one.city)-1,backOff:vast&&here<=0,next:stops.length>=2,prev:gone>=1,W,H};
     publish();
   }
   function choose(index){chosen=index;publish();if(stop()?.plain)draw()}

@@ -32,6 +32,7 @@ const quotedTitle=title=>/^[「『>"“‘']/.test(title);
 export function cityModel(railway,shelf){
   const pages=Array.isArray(railway)?railway.filter(page=>page&&typeof page.id==='string'&&typeof page.title==='string'):[];
   const excerpts=new Map(Array.isArray(shelf)?shelf.filter(book=>book&&typeof book.excerpt==='string').map(book=>[book.id,book.excerpt]):[]);
+  const born=new Map(Array.isArray(shelf)?shelf.filter(book=>book&&Number(book.created)>0).map(book=>[book.id,Number(book.created)]):[]);
   const index=new Map();pages.forEach((page,i)=>{const key=titleKey(page.title);if(key&&!index.has(key))index.set(key,i)});
   const out=pages.map(()=>new Set()),into=pages.map(()=>new Set()),ghosts=pages.map(()=>new Map());
   pages.forEach((page,i)=>{
@@ -48,7 +49,7 @@ export function cityModel(railway,shelf){
     if(!near[start].size){lone.push({id:pages[start].id,title:pages[start].title});continue}
     const members=[start];
     for(let k=0;k<members.length;k++)for(const j of near[members[k]])if(!seen[j]){seen[j]=1;members.push(j)}
-    cities.push(describe(members,pages,out,into,near,ghosts,excerpts));
+    cities.push(describe(members,pages,out,into,near,ghosts,excerpts,born));
   }
   cities.sort((a,b)=>b.n-a.n||(a.pages[0].id<b.pages[0].id?-1:1));
   return {cities,lone,pages:pages.length};
@@ -58,7 +59,7 @@ function distances(from,inside,near){
   for(let k=0;k<queue.length;k++)for(const j of near[queue[k]])if(inside.has(j)&&!dist.has(j)){dist.set(j,dist.get(queue[k])+1);queue.push(j)}
   return {dist,order:queue};
 }
-function describe(members,pages,out,into,near,ghosts,excerpts){
+function describe(members,pages,out,into,near,ghosts,excerpts,born){
   const inside=new Set(members),n=members.length;
   let edges=0,mutual=0;
   for(const i of members){edges+=near[i].size;for(const j of out[i])if(out[j].has(i))mutual++}
@@ -86,6 +87,11 @@ function describe(members,pages,out,into,near,ghosts,excerpts){
   }
   const city={kind,n,steps,forks,mutual,unwritten,sentence,seed:hash(pages[walk[0]].id),
     pages:walk.map(page),hub:page(hub),hubBare:!plainSentence(excerpts.get(pages[hub].id))};
+  // For the copy icon alone: every page, oldest first, with what it points at inside the city
+  // (by its place in this list) and the unwritten words it points at.
+  const old=[...members].sort((a,b)=>(born.get(pages[a].id)??0)-(born.get(pages[b].id)??0)||(pages[a].id<pages[b].id?-1:1)),place=new Map(old.map((i,k)=>[i,k]));
+  city.book=old.map(i=>({id:pages[i].id,title:pages[i].title,created:born.get(pages[i].id)??0,excerpt:excerpts.get(pages[i].id)??'',
+    to:[...out[i]].map(j=>place.get(j)).sort((a,b)=>a-b),words:[...ghosts[i].values()]}));
   if(kind==='pair'){   // the one that points first; when both point, both have windows
     const [a,b]=members,first=out[a].has(b)?a:b,second=first===a?b:a;
     city.pages=[page(first),page(second)];
@@ -110,6 +116,53 @@ export function citySays(city){
   if(kind==='unbuilt')return '建っていない家のほうが多い街。'+n+'ページ、まだ書かれていない言葉'+city.unwritten.length+'。';
   if(kind==='vast')return '端の見えない街。'+n+'ページ、端から端まで'+steps+'歩。';
   return city.forks?'道が分かれる街。'+n+'ページ、いちばん長い道は'+steps+'歩。':'道が一本だけの街。'+n+'ページ、端から端まで'+steps+'歩。';
+}
+// What the copy icon in the head copies: the city the traveller is in, as one text for ChatGPT
+// (owner, 2026-12-31). Every page, oldest first: title, address, day written, which pages of the
+// city it points at, which unwritten words it points at, and the opening the shelf keeps. Then
+// the unwritten words, each with the pages that point at it. The text says the city was cut out
+// by following links and not by the writer. It asks what each page does in the city, what the
+// city says as a whole, what was to be written under each unwritten word, what the pages rely on
+// without saying, and for the one page the city lacks: a title and three sentences. The answer
+// is not fixed to an unwritten word, and a page that already does the work is to be named
+// instead of a new one. The screen itself says none of this. Of the city whose ends are out of
+// sight only the fold the traveller stands at is carried, and the text says it is a part.
+// The Reader calls no model and sends nothing.
+const dayOf=created=>created>0?new Date((created+9*3600)*1000).toISOString().slice(0,10):'';
+export function cityPrompt(city,urlOf=()=>'',fold){
+  const book=city?.book??[];if(book.length<2)return '';
+  const part=city.kind==='vast';
+  const here=part?new Set(facePages(city,fold??Math.floor(folds(city)/2)).flat().map(page=>page.id)):null;
+  const pages=book.map((page,k)=>({...page,k})).filter(page=>!here||here.has(page.id));
+  if(pages.length<2)return '';
+  const n=pages.length,number=new Map(pages.map((page,i)=>[page.k,i+1])),unwritten=new Map();
+  const blocks=pages.map((page,i)=>{
+    const inside=page.to.filter(k=>number.has(k)).map(k=>number.get(k)),outside=page.to.filter(k=>!number.has(k)).map(k=>book[k].title);
+    for(const word of page.words){const key=titleKey(word);if(!unwritten.has(key))unwritten.set(key,{word,from:[]});unwritten.get(key).from.push(i+1)}
+    return [(i+1)+'. 「'+page.title+'」',urlOf(page),dayOf(page.created)&&'書いた日 '+dayOf(page.created),
+      '指しているページ '+(inside.length?inside.join('、'):'なし'),
+      outside.length&&'指している、ここに載せていない街のページ '+outside.map(title=>'「'+title+'」').join(''),
+      page.words.length&&'指している、まだ書かれていない言葉 '+page.words.map(word=>'［'+word+'］').join(''),
+      page.excerpt.replace(/\s*\n\s*/g,' ').trim()||'（本文抜粋なし）'].filter(Boolean).join('\n');
+  });
+  const words=[...unwritten.values()].sort((a,b)=>b.from.length-a.from.length||(a.word<b.word?-1:1)),town=part?'街のこの一角':'この街';
+  return [
+    '次の '+n+' ページは、一人の書き手が別々の日に書いたものです。'+(part
+      ?'この書き手のページのうち '+city.n+' ページは、互いへのリンクをたどると一つにつながります。ここではこのまとまりを「街」と呼びます。街が大きいので、ここに載せるのは、その中で隣り合う '+n+' ページだけです。'
+      :'この '+n+' ページは、互いへのリンクをたどると一つにつながり、書き手のほかのページとはつながっていません。ここではこのまとまりを「街」と呼びます。')
+      +'街を区切ったのは本人ではなく、リンクをたどった結果です。ページは古い順に並んでいます。「指しているページ」の数字は、この並びの番号です。# で始まる語はタグで、リンクと同じ働きをします。> で始まる抜粋は、書き手がほかの人の文を写したものです。',
+    ...blocks,
+    words.length?[(part?'ここに載せたページ':'この街のページ')+'が指しているのに、まだ書かれていない言葉が '+words.length+' あります。リンクだけがあり、ページはありません。',...words.map(one=>'［'+one.word+'］ 指しているページ '+one.from.join('、'))].join('\n')
+      :(part?'ここに載せたページ':'この街')+'には、指しているのにまだ書かれていない言葉はありません。',
+    '題名の印象ではなく、抜粋の具体的な記述と、どのページがどのページを指しているかに沿って読んでください。',
+    '1. ページごとに、'+town+'の中でしている仕事を一行で示してください。ほかのページの前提を置いているのか、言い換えているのか、例を出しているのか、別の話を持ち込んでいるのか。',
+    '2. '+town+'は、全体で何を言おうとしていますか。一つの文で言い切ってください。その言い切りに入らないページは、無理になじませず、外れたまま挙げてください。',
+    words.length?'3. まだ書かれていない言葉のそれぞれについて、指しているページの書き方から、そこに何が書かれるはずだったかを一行で示してください。読み取れないものは、資料不足としてください。'
+      :'3. リンクがあるのに、指す側と指される側で話がつながっていない所を挙げてください。なければ、ないと示してください。',
+    '4. どのページも言葉にしていないのに、二つ以上のページが当てにしている前提を一つ挙げてください。どのページのどの記述が当てにしているかを添えてください。',
+    '5. '+town+'に欠けている一ページを、一つだけ選んでください。'+(words.length?'3 の言葉の一つでも、':'')+'4 の前提でも、どちらでもないものでもかまいません。題名と、本文を三文で書いてください。そのページが、上のどのページから指され、どのページを指すのかを番号で示してください。上のページのどれかがすでにその役をしているなら、新しく作らずに、その番号を挙げてください。',
+    'ページから読み取れることと、あなたの仮説を区別してください。抜粋は書き出しだけです。抜粋にない内容は、資料不足として扱ってください。'
+  ].join('\n\n');
 }
 // The order of the journey. The traveller does not choose: the kinds take turns, in an order
 // drawn for this visit, so that two cities of one kind do not follow each other while others wait.

@@ -9,7 +9,7 @@ import { createElement as h, Fragment, useLayoutEffect, useMemo, useRef, useStat
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {sourceURL} from '../../data/articles.js';
-import {cityModel,journey} from './model.js';
+import {cityModel,journey,cityPrompt} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {citiesScene} from './scene.js';
 import {ViewHead,IconButton,Sheet,Legend,PARTS_CSS} from '../../ui/parts.js';
@@ -17,6 +17,9 @@ import {ViewHead,IconButton,Sheet,Legend,PARTS_CSS} from '../../ui/parts.js';
 const GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg>';
 const TURN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M8 5.5l8 3.5v13l-8-3.5"/></svg>';
 
+// The copy icon in the head: what it is called, and what the head says after a press.
+const COPY={label:'この街のページと、まだ書かれていない言葉を、ChatGPT 用の文にしてコピーする',done:'コピーしました。ChatGPT に貼ってください。',
+  failed:'自動でコピーできませんでした。下の文を選んでコピーしてください。'};
 // What only this screen has: the stage, the pages, the words of a city, and the way on.
 const CITIES_CSS=`
 :host{display:block}
@@ -46,8 +49,15 @@ const CITIES_CSS=`
 .cities-words[data-kind=line] .cities-line{font-size:clamp(13px,1.5vw,22px)}
 .cities.narrow .cities-words:not([data-middle]){position:static;margin:12px 2px 0;color:var(--vv-ink)}
 .cities.narrow .cities-words:not([data-middle]) .cities-line{font-size:17px}
-.cities-back,.cities-turn,.cities-prev,.cities-next{margin-right:0}
+.cities-back,.cities-turn,.cities-copy,.cities-prev,.cities-next{margin-right:0}
 .cities-icon[hidden]{display:none}
+/* Where the clipboard is refused: the same text, to be copied by hand. */
+.cities-hand{top:12px;right:12px;width:min(340px,calc(100% - 24px))}
+.cities-hand textarea{display:block;width:100%;height:120px;margin-top:6px;padding:6px;border:1px solid rgba(70,97,76,.4);border-radius:4px;background:#fff;color:#192822;font:12px/1.5 var(--vv-sans,sans-serif);resize:none}
+.cities.narrow .cities-hand textarea{height:64px}
+.cities-hand button{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
+.cities-hand svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
+.cities-hand textarea:focus-visible,.cities-hand button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .cities-legend{width:min(380px,calc(100% - 24px))}
 .cities-icon:disabled{opacity:.32;cursor:default}
 .cities-back svg,.cities-prev svg{transform:scaleX(-1)}
@@ -75,11 +85,13 @@ function Cities({railway,shelf,random,signal,lifecycle,host,shadow}){
       ['押し跡','紙が貼られていない形は、リンクされているのに、まだ書かれていない言葉です。'],
       ['野','街と街のあいだ。どの街にも入らない'+model.lone.length+'ページが、台紙に押されています。置かれているのは一部です。'],
       ['一文','その街のページの書き出しから、一文だけ。押すと原文を開きます。'],
-      ['順番','次に着く街は選べません。開くたびに順番が変わります。来た道は、左の端から戻れます。']
+      ['順番','次に着く街は選べません。開くたびに順番が変わります。来た道は、左の端から戻れます。'],
+      ['持ち出す','上のコピーの印を押すと、いまいる街のページと、まだ書かれていない言葉が、ChatGPT に渡す文としてコピーされます。端の見えない街は、いまいる折りのページだけです。どこにも送りません。']
     ]};
   },[railway,shelf]);
   const [view,setView]=useState({empty:true,says:'',anchors:[],words:null,chosen:null,moving:false}),[legend,setLegend]=useState(false);
-  const wrap=useRef(null),head=useRef(null),stage=useRef(null),canvas=useRef(null),list=useRef(null),card=useRef(null),info=useRef(null),scene=useRef(null),starting=useRef(false);
+  const [copied,setCopied]=useState(null);
+  const wrap=useRef(null),head=useRef(null),stage=useRef(null),canvas=useRef(null),list=useRef(null),card=useRef(null),info=useRef(null),copyIcon=useRef(null),area=useRef(null),scene=useRef(null),starting=useRef(false);
   // The scene is started once, with the elements React made for it. What it tells afterwards
   // comes from outside React (a frame, a resize), and is drawn before it goes on.
   useLayoutEffect(()=>{
@@ -100,23 +112,38 @@ function Cities({railway,shelf,random,signal,lifecycle,host,shadow}){
     el.style.cssText='left:'+left+'px;top:'+top+'px';
   },[view]);
   // Only one of the legend and the sheet is shown, so that neither covers the other.
-  const choose=index=>{if(index!==null)setLegend(false);scene.current.choose(index)};
-  const openLegend=open=>{setLegend(open);if(open&&chosen!==null)scene.current.choose(null)};
+  const choose=index=>{if(index!==null){setLegend(false);setCopied(null)}scene.current.choose(index)};
+  const openLegend=open=>{setLegend(open);if(open){setCopied(null);if(chosen!==null)scene.current.choose(null)}};
   const close=()=>{const was=chosen;choose(null);list.current.querySelector('button[data-at="'+was+'"]')?.focus({preventScroll:true})};
-  const depart=step=>{scene.current.depart(step)};
+  const depart=step=>{setCopied(null);scene.current.depart(step)};
+  // The city leaves only by the reader's hand: on this press its pages go to the clipboard and
+  // nowhere else. Where the clipboard is refused the same text is shown to be copied by hand.
+  // What was said belongs to the place it was said in, and goes when the traveller moves.
+  const here=view.empty?null:stops[view.stop]?.city??null,city=view.moving?null:here,spot=city?view.stop+':'+(view.fold??0):null;
+  const said=spot!==null&&copied?.spot===spot?copied:null;
+  async function copyCity(){
+    const text=city?cityPrompt(city,page=>sourceURL(page.title),view.fold):'';if(!text)return;
+    const at=spot;let done=true;
+    try{await wrap.current.ownerDocument.defaultView.navigator.clipboard.writeText(text)}catch{done=false}
+    if(signal?.aborted)return;
+    if(!done){setLegend(false);if(chosen!==null)scene.current.choose(null)}
+    setCopied({spot:at,done,text});
+  }
+  useLayoutEffect(()=>{if(said&&!said.done&&area.current){area.current.focus();area.current.select()}},[copied]);
   const words=view.words;
   return h(Fragment,null,
     h('style',null,PARTS_CSS+CITIES_CSS),
     h('section',{className:'cities',ref:wrap,onKeyDown:event=>{
       if((event.key==='ArrowRight'||event.key==='ArrowLeft')&&!event.target.closest?.('a,input')){event.preventDefault();depart(event.key==='ArrowRight'?1:-1);return}
       if(event.key!=='Escape')return;
-      if(legend){setLegend(false);info.current.focus()}else if(chosen!==null)choose(null);else return;
+      if(legend){setLegend(false);info.current.focus()}else if(said&&!said.done){setCopied(null);copyIcon.current.focus()}else if(chosen!==null)choose(null);else return;
       event.stopPropagation();   // what was open closes first; nothing outside the view answers the same key
     }},
       h(ViewHead,{name:'群街',className:'cities-head',ref:head,live:true,actions:h(Fragment,null,
-        h(Mark,{name:'back',label:'一折り戻る',svg:TURN,hidden:!view.vast,disabled:!!view.backOff,onClick:()=>scene.current.turnFold(-1)}),
-        h(Mark,{name:'turn',label:'一折り進む',svg:TURN,hidden:!view.vast,disabled:!!view.turnOff,onClick:()=>scene.current.turnFold(1)}),
-        h(IconButton,{icon:'info',label:'この画面の読み方',className:'cities-icon cities-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},view.says),
+        h(Mark,{name:'back',label:'一折り戻る',svg:TURN,hidden:!view.vast,disabled:!!view.backOff,onClick:()=>{setCopied(null);scene.current.turnFold(-1)}}),
+        h(Mark,{name:'turn',label:'一折り進む',svg:TURN,hidden:!view.vast,disabled:!!view.turnOff,onClick:()=>{setCopied(null);scene.current.turnFold(1)}}),
+        h(IconButton,{icon:'copy',label:COPY.label,title:COPY.label,className:'cities-icon cities-copy',hidden:!here,ref:copyIcon,onClick:copyCity}),
+        h(IconButton,{icon:'info',label:'この画面の読み方',className:'cities-icon cities-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},said?(said.done?COPY.done:COPY.failed):view.says),
       h('div',{className:'cities-body'},
         h('div',{className:'cities-stage',ref:stage,'data-kind':view.kind,'data-stop':view.empty?undefined:String(view.stop),'data-moving':view.moving?'true':undefined},
           h('canvas',{'aria-hidden':'true',ref:canvas}),
@@ -129,6 +156,9 @@ function Cities({railway,shelf,random,signal,lifecycle,host,shadow}){
           anchor?(anchor.word
             ?h(Sheet,{ref:card,className:'cities-card',title:anchor.word,line:'まだ書かれていません · '+anchor.pages+'ページが指しています',onClose:close})
             :h(Sheet,{ref:card,className:'cities-card',title:anchor.title,href:sourceURL(anchor.title),onClose:close})):null,
+          said&&!said.done?h('div',{className:'vv-sheet-day cities-hand'},
+            h('textarea',{readOnly:true,value:said.text,'aria-label':'手動コピー用の文',ref:area}),
+            h(IconButton,{icon:'close',label:'閉じる',bare:true,onClick:()=>{setCopied(null);copyIcon.current.focus()}})):null,
           h(Legend,{open:legend,items:legendItems,className:'cities-legend'})),
         h('div',{className:'cities-words',hidden:!words,'data-ink':words?.ink,'data-kind':words?.kind,'data-middle':words?.middle?'':undefined,
           style:{...(words?.place??{}),opacity:view.moving?0:undefined}},
