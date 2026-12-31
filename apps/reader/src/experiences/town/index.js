@@ -80,7 +80,7 @@ function Town({landscape,history,now,signal,lifecycle,host,shadow}){
       if(legend){setLegend(false);info.current.focus()}else if(chosen)setChosen(null);
     }},
       h(ViewHead,{name:'灯火',className:'town-head',ref:head,
-        actions:h(IconButton,{icon:'info',label:'凡例',className:'town-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)})},total),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'town-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)})},total),
       h('div',{className:'town-stage',ref:stage},
         h('div',{className:'town-scroll',ref:scroll},h('div',{className:'town-plate',ref:plate},
           h('canvas',{'aria-hidden':'true',ref:canvas}),h('canvas',{className:'town-water','aria-hidden':'true',ref:water}),

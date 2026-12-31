@@ -16,6 +16,11 @@ test('every screen has an i: the shared note or a legend of its own',()=>{
   const missing=screens.filter(name=>!shared.test(source(name))&&!own.test(source(name)));
   assert.deepEqual(missing,[]);
 });
+test('the i has one name on every screen',()=>{
+  const stray=/(?:label:|ICON\.info,|-info',type:'button','aria-label':)\s*'(?:凡例|読み方)'/;
+  assert.deepEqual(screens.filter(name=>stray.test(source(name))),[]);
+  assert.equal(NOTE_LABEL,'この画面の読み方');
+});
 test('the shared note of a screen has words, and no words are left without a screen',()=>{
   const used=new Set(screens.map(name=>source(name).match(shared)).filter(Boolean).map(found=>found[1]??found[2]));
   assert.deepEqual([...used].filter(id=>!NOTES[id]),[]);

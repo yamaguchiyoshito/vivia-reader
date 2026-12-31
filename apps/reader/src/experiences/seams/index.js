@@ -26,7 +26,7 @@ function Seams({root, data, signal, lifecycle, seamHistory, sourceURL, doc}) {
   return h(Fragment, null, h('style', null, css), h('div', {className: 'seams', ref: scene},
     h('header', {className: 'head', ref: head},
       h('h2', null, '継目'), h('p', {id: 'help'}),
-      h('button', {id: 'info', className: 'icon', 'aria-label': '読み方', title: '読み方'}, icon('info'))),
+      h('button', {id: 'info', className: 'icon', 'aria-label': 'この画面の読み方', title: 'この画面の読み方'}, icon('info'))),
     h('div', {id: 'scroll'},
       h('div', {id: 'strip', role: 'group', 'aria-label': '左から順に並ぶ紙片と継ぎ目'},
         h('canvas', {id: 'land', 'aria-hidden': 'true'}),
