@@ -73,6 +73,8 @@
     "apps/reader/src/experiences/town/scene.js": "town-scene.js",
     "apps/reader/src/ui/parts.js": "ui-parts.js",
     "apps/reader/src/ui/style.js": "ui-style.js",
+    "apps/reader/src/ui/info.js": "ui-info.js",
+    "apps/reader/src/ui/notes.js": "ui-notes.js",
     "apps/reader/src/experiences/garden/model.js": "garden-model.js",
     "apps/reader/src/experiences/zukan/model.js": "zukan-model.js",
     "apps/reader/src/experiences/galaxy/index.js": "galaxy.js",

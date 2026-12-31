@@ -21,6 +21,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:4px}
 .tab{font:600 15px/1 var(--serif);letter-spacing:.12em;border-left:1px solid var(--line);padding-left:18px}
 .help{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:14px;padding:10px 0 10px 10px;text-underline-offset:5px}
 .help:hover,.foot button:hover{text-decoration:underline}
+.help svg{display:block;width:22px;height:22px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .desk{position:relative;overflow:hidden;background:#E9EEE3}
 .viewport{position:absolute;inset:0 12px 0 0;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
 .track{height:100%;width:100%;display:flex;transform:translate3d(-100%,0,0);will-change:transform}
@@ -97,7 +98,7 @@ button:disabled{opacity:.4;cursor:default}
 .open .paper-title{font:400 22px/1.6 var(--serif);padding:24px 0 16px}
 .quote:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .foot{background:var(--paper);min-height:64px;border:0;padding:8px 24px;position:relative;justify-content:center;gap:8px}
-.foot .help{position:absolute;left:24px;margin:0;font-size:13px;color:var(--muted)}
+.foot .help{position:absolute;left:14px;display:grid;place-items:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border-radius:50%;color:var(--muted)}
 .foot button{min-height:44px;font:500 14px/1.4 var(--sans)}
 .nav{gap:8px}
 .nav button{border:0;border-radius:var(--vds-interface-radius-tab,999px);padding:8px 16px;background:#DCE4D4;color:var(--ink);white-space:nowrap}
@@ -118,7 +119,7 @@ dialog button{min-height:44px;border-radius:var(--vds-interface-radius-input,8px
   .open .paper-title{font-size:20px}
   .open .excerpt::before{left:-12px}
   .foot{padding:8px 12px;justify-content:space-between}
-  .foot .help{position:static;font-size:12px;padding:0;min-width:0}
+  .foot .help{position:static;margin-left:-10px}
   .nav{gap:4px}.nav button{padding-inline:10px}
 }
 
@@ -182,7 +183,8 @@ function Reader(){
       n,
       h('div',{className:'issue',id:'issue',role:'status'}),
       h('footer',{className:'foot'},
-        h('button',{className:'help',id:'help','aria-haspopup':'dialog'},'操作方法'),
+        h('button',{className:'help',id:'help','aria-haspopup':'dialog','aria-label':'操作方法',title:'操作方法'},
+          h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('circle',{cx:12,cy:12,r:8.5}),h('path',{d:'M12 11v5.5'}),h('circle',{cx:12,cy:7.8,r:.6,fill:'currentColor'}))),
         h('nav',{className:'nav','aria-label':'記事を送る'},
           h('button',{id:'prev'},'← 前へ'),
           h('button',{id:'shuffle',type:'button','aria-label':'別の記事をランダムに表示',title:'別の記事をランダムに表示'},

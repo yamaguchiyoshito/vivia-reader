@@ -1,3 +1,4 @@
+import {attachInfo} from '../../ui/info.js';
 import {WALK_SPEC as S,LANDSCAPE_SPEC as L} from './design/tokens.js';
 import {createWalk,distance} from './model/walk.js';
 import {articleProjection} from './model/visibility.js';
@@ -29,7 +30,7 @@ export function mount(panel,world,signal,lifecycle){
  const reset=control('新しい散策',null,()=>{closeOptions();walk=createWalk(world,Math.floor(Math.random()*0xffffffff));for(const b of buttons.values())b.remove();buttons.clear();ui.stage.focus({preventScroll:true});paintWhenIdle()});
  const alt=control('小径へ',null,()=>{closeOptions();take()});alt.hidden=true;menu.append(left,right,reset,alt);options.append(summary,menu);
  const list=control('近くの言葉','history',()=>{options.open=false;const items=[...new Set(walk.nearArticles().map(x=>x.id))].map(id=>world.byId.get(id)).filter(Boolean);ui.list('近くの言葉',items,list,'この辺りにはまだ言葉がありません。')});
- ui.controls.append(list,options);
+ ui.controls.append(list,options);attachInfo({id:'wandering',host:ui.controls,className:'world-control',signal});
  // The optional affordance lives on the path itself, not in a row of choices.
  const detour=control('小径へ',null,take);detour.classList.add('walk-detour');detour.hidden=true;detour.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19c0-6 3-9 9-12M11 7h6v6"/></svg>';ui.words.append(detour);
  options.addEventListener('toggle',paintWhenIdle,{signal});

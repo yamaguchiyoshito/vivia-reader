@@ -2,6 +2,7 @@ import {createElement as h} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {network,railScene} from './scene.js';
 // vivia-rail-module v3
 // The frame of 路線 is React; the diagram, the selectors, the routes and the preview are rail/scene.js,
@@ -112,7 +113,7 @@ export function mountWhole(shadow,all,signal,{readPage,articlePreviewBody,routeE
   try{
     return railScene({shadow,past:past??shadow.ownerDocument.createElement('div'),records},all,signal,
       {readPage,articlePreviewBody,routeExcerpt,lifecycle,history,
-        fullscreen:()=>attachFullscreen({scene:shadow.host,head:shadow.querySelector('#vv-fullnet header'),root:shadow,signal,lifecycle,label:'路線',pad:false,sheet:true})});
+        fullscreen:()=>withInfo('rail',attachFullscreen({scene:shadow.host,head:shadow.querySelector('#vv-fullnet header'),root:shadow,signal,lifecycle,label:'路線',pad:false,sheet:true}),signal)});
   }catch(error){
     root.unmount();
     throw error;

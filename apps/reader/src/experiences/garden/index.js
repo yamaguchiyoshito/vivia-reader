@@ -5,6 +5,7 @@ import { createElement as h, Fragment, useLayoutEffect, useRef, useState } from 
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {attachInfo} from '../../ui/info.js';
 import {sourceURL} from '../../data/articles.js';
 import {gardenTopics,returnedPages} from './model.js';
 import {gardenScene,describe,drawGarden} from './scene.js';
@@ -77,6 +78,7 @@ function Garden({root,topics,total,keyText,prompt,signal,lifecycle,doc}){
     const merge=next=>setView(was=>({...was,...next}));
     const scene=gardenScene(r,topics,{signal,doc,tell:next=>{if(starting.current)merge(next);else flushSync(()=>merge(next))}});
     bindFullscreen({scene:r.wrap,root,expanded:r.expanded,button:r.full,signal,lifecycle,doc,onChange:scene.compose});
+    attachInfo({id:'garden',by:r.full,signal});
     scene.compose();
     starting.current=false;
   },[]);

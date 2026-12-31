@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import {frame, normalize, routeArticlePreview, shufflePath} from '../../data/relations.js';
 import {sourceURL as url} from '../../data/articles.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 
 function buildProjectGraph(records) {
   const nodes=[], edges=[], exact=new Map(), folded=new Map(), seenIds=new Set();
@@ -184,7 +185,7 @@ function Trail({core,model,total}){
 
 export function mount(panel, model, signal,lifecycle) {
   const {body, setSummary} = frame(panel, '道筋', routeCss);
-  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'道筋',pad:false,sheet:true});}
+  {const host=panel.firstElementChild,root=host.shadowRoot;withInfo('trail',attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'道筋',pad:false,sheet:true}),signal);}
   const graph=buildProjectGraph(model.pages),book=routePages(graph);
   const core={wrapper:{current:null},show:null,stand:null,preview:null};
   const root=createRoot(body);

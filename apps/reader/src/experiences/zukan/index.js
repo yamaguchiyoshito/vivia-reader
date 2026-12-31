@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom';
 import {sourceURL} from '../../data/articles.js';
 import {SORTS,WORDS,RATIOS,GRID_DEFAULTS,naturalOrder,sortRecords,gridSettings,gridStyle,thumbURL,tidyExcerpt} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 
 const KEY='vivia-reader-zukan-v1',STEP=120;
 const css=`
@@ -86,7 +87,7 @@ function Zukan({shadow,records,reviewed,signal,lifecycle}){
   };
   const set=key=>event=>{const next=gridSettings({...settings,[key]:event.target.value,...(key==='sort'?{order:''}:{})});change(next,next.sort!==settings.sort)};
   useLayoutEffect(()=>{
-    attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:'図鑑',sheet:true,doc:shadow.ownerDocument});
+    withInfo('zukan',attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:'図鑑',sheet:true,doc:shadow.ownerDocument}),signal);
     const onActivate=lifecycle?.onActivate??(start=>start(signal));
     onActivate(active=>setLive(active));
   },[]);

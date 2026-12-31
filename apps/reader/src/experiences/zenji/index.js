@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import {surfaceModel,dayLabel} from './model.js';
 import {STYLE} from './style.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {zenjiScene,NAME} from './scene.js';
 
 const icon=(...paths)=>h('svg',{viewBox:'0 0 18 18','aria-hidden':'true'},paths.map((p,i)=>h('path',{key:i,...p})));
@@ -20,7 +21,7 @@ function Zenji({model,catalog,signal,lifecycle,shadow}){
   // comes from outside React (a press on the surface, a new size), and is drawn before it goes on.
   useLayoutEffect(()=>{
     // The surface is laid again when the view is made large or small.
-    attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:NAME,sheet:false,bleed:true,ink:'light',onChange:()=>scene.current?.schedule()});
+    withInfo('zenji',attachFullscreen({scene:wrap.current,head:head.current,root:shadow,signal,lifecycle,label:NAME,sheet:false,bleed:true,ink:'light',onChange:()=>scene.current?.schedule()}),signal);
     starting.current=true;
     scene.current=zenjiScene(wrap.current,{model,catalog},{signal,lifecycle,doc:wrap.current.ownerDocument,onView:next=>{if(starting.current)setView(next);else flushSync(()=>setView(next))}});
     starting.current=false;

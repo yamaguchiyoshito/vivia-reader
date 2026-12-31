@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import {mazeIndex} from './model.js';
 import {STYLE} from './style.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {mazeScene,NAME,dayOf} from './scene.js';
 
 const icon=d=>h('svg',{viewBox:'0 0 18 18','aria-hidden':'true'},h('path',{d}));
@@ -21,7 +22,7 @@ function Maze({data,index,signal,lifecycle,shadow}){
   // comes from outside React (a frame, a press on a room), and is drawn before it goes on.
   useLayoutEffect(()=>{
     // The picture is drawn again when the view is made large or small.
-    attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,root:shadow,signal,lifecycle,label:NAME,fill:true,onChange:()=>scene.current?.schedule()});
+    withInfo('maze',attachFullscreen({scene:wrap.current,head:head.current,stage:stage.current,root:shadow,signal,lifecycle,label:NAME,fill:true,onChange:()=>scene.current?.schedule()}),signal);
     starting.current=true;
     scene.current=mazeScene({wrap:wrap.current,stage:stage.current,canvas:canvas.current,layer:layer.current,sheet:sheetEl.current,again:again.current,carry:carry.current},
       {index,books:data.books,catalog:data.catalog},{signal,lifecycle,doc:wrap.current.ownerDocument,onView:next=>{if(starting.current)setView(next);else flushSync(()=>setView(next))}});

@@ -1074,3 +1074,15 @@ The owner's words (2026-12-30): 「トップページを新設する」, then to
 - **If it cannot be drawn.** With no passage to show, the address with no `#` opens 試読, as it did before.
 - **Values.** `FRONT` in `apps/reader/src/front/model.js`: 6.2 screens of scroll; letters to grains from 7% to 40%; night from 10% to 40%; gathering from 62% to 90%. These are tuning, not principle.
 - **Not verified:** Safari, Firefox, a phone in the hand (the address bar changing the height while scrolling), touch, a screen reader, the frame rate on a slow device. The design system has no rule for a front page yet; none was written here.
+
+## The i on every view — how the screen is read (candidate)
+
+The owner asked on 2026-12-31 that every screen show an i that explains it. Eighteen screens already had one (a legend or a reading guide of their own: 灯火, 辻灯, 泡沫, 相転, 堆層, 銀河, 断面, 群街, 空船, 重力, 巨壁, 増殖, 雲居, 言塔, 列車, 海線, 継目, 各刻). The other twenty-one now carry the same icon. The front page (the address with no `#`) is not a screen and takes none: it is not to explain (the owner, 2026-12-30).
+
+- **One icon, one small note.** `apps/reader/src/ui/info.js` (`attachInfo`, and `withInfo` round `attachFullscreen`) adds the icon and a note that opens by the icon that was pressed (VDS-UIX-006, VDS-WLD-263). The note has the shape of the legend (`vv-legend`): a short name and one or two sentences, two to five pairs. The label is この画面の読み方.
+- **Where the icon stands.** Just before the fullscreen switch, in the view head or in the screen's own row of icons. 水底 and 霧中 have no head: the icon lies on the picture beside the switch. 観測 has neither: the icon stands top right above the report. 試読 already had its guide behind the words 操作方法 at the foot; the words became the same icon, and the guide is unchanged.
+- **What the words say.** What one mark stands for, what stands for nothing, what a press does (`apps/reader/src/ui/notes.js`). They do not say what a pair or a neighbour means: 発見 and 継目 keep that for the reader. The words are drafts until the owner has read them.
+- **Closing.** The icon again, Escape (the focus goes back to the icon), or a press anywhere else. The note does not open by itself.
+- **Not changed.** The eighteen screens with a legend keep their words, their label (凡例 or この画面の読み方) and their icon as they were. Making the labels one is not done here.
+- **Adding it to a new view.** Give the view a legend of its own, or add its words to `notes.js` and call `withInfo('<id>',attachFullscreen({…}),signal)`. `tests/info.test.mjs` fails for a screen without either.
+- **Not verified.** Checked in Chromium at 1440px and 390px, and enlarged. Safari, Firefox, real phones, touch and screen readers were not checked. In native fullscreen the browser's own Escape leaves fullscreen before the note closes.

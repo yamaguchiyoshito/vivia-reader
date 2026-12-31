@@ -6,6 +6,7 @@ import {savedPassage, passageChange, isPassageKey} from '../../data/passages.js'
 import {ROW,hashOf,spineOf,coverOf,flatOf,arrange,tonesOf} from './model.js';
 import {tidyExcerpt} from '../zukan/model.js';
 import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 // A day longer than this opens with its first books; the rest follow on request.
 const LONG_DAY=60,OPENING=48;
 const zone='Asia/Tokyo';
@@ -143,7 +144,7 @@ function Day({core,view}){
 function Shelf({core,first}){
   const [view,setView]=useState(first);core.set=setView;
   return h(Fragment,{key:view.n},h('style',null,style+FULLSCREEN_CSS),
-    h('header',{className:'shelf-heading',ref:node=>{if(node)node.append(core.full.button)}},h('h2',null,'書架'),h('span',null,core.summary)),
+    h('header',{className:'shelf-heading',ref:node=>{if(node){node.append(core.full.button);core.full.info.put(node,core.full.button)}}},h('h2',null,'書架'),h('span',null,core.summary)),
     !core.dayKeys.length?h('p',{className:'empty'},'まだ登録された記事がありません。'):h(Day,{core,view}));
 }
 export function mountShelf(body,pages,signal,lifecycle){
@@ -152,7 +153,7 @@ export function mountShelf(body,pages,signal,lifecycle){
     const root=host.attachShadow({mode:'open'});
     body.replaceChildren(host);
     // The shelf is made anew on every choice, so the switch is kept and put back into each new head.
-    const full=attachFullscreen({scene:host,head:null,root,signal,lifecycle,label:'書架',pad:false,sheet:true,styles:'outer'});
+    const full=withInfo('shoka',attachFullscreen({scene:host,head:null,root,signal,lifecycle,label:'書架',pad:false,sheet:true,styles:'outer'}),signal);
     const dayKeys=[...groups.keys()].reverse();
     const amount=[...groups.values()].reduce((total,day)=>total+day.length,0);
     const knownDays=groups.size-Number(groups.has(noDay));

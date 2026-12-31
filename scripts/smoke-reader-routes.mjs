@@ -1396,7 +1396,9 @@ try{
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
       const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),title=scene.locator('.fog-title:visible').first();
       await fragment.waitFor({state:'visible'});
-      assert.ok(await scene.locator('button:visible').count()>=1&&await scene.locator('button:visible').count()<=3);
+      // The i (data-info) is the screen's own control, not a word in the fog.
+      const fogButtons='button:visible:not([data-info])';
+      assert.ok(await scene.locator(fogButtons).count()>=1&&await scene.locator(fogButtons).count()<=3);
       assert.ok(Number(await scene.getAttribute('data-fog-pool'))<=6);
       assert.equal(await title.count(),0);assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
       const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));

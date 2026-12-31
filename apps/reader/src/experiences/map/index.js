@@ -2,6 +2,7 @@ import {createElement as h} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {attachFullscreen,FULLSCREEN_CSS} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {mapScene} from './scene.js';
 // The frame of 地図 is React: the stylesheet, the head row (the heading kept for assistive
 // technology and the count) and the section for the record of changes. map/scene.js builds the
@@ -37,7 +38,7 @@ export function mountMap(panel,record,signal,lifecycle){
   signal.addEventListener('abort',()=>frame.unmount(),{once:true});
   try{
     return mapScene({root,css,header,history},record,signal,lifecycle,
-      ()=>attachFullscreen({scene:host,head:header,root,signal,lifecycle,label:'地図',pad:false,sheet:true,styles:'outer'}));
+      ()=>withInfo('map',attachFullscreen({scene:host,head:header,root,signal,lifecycle,label:'地図',pad:false,sheet:true,styles:'outer'}),signal));
   }catch(error){
     frame.unmount();
     throw error;
