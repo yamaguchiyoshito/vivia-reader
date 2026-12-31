@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,yardForm,shipLetters,LETTERS,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
+import {copyLine,pagePrompt,lineOf,buildShipPlates,validShipPlates,fleetModel,headline,planking,shipShape,yardForm,shipLetters,LETTERS,shipMesh,landMesh,cloudField,stations,besidePose,pose,project,multiply,perspective,lookAt,dayOf,STRIDE} from '../apps/reader/src/experiences/airships/model.js';
 
 const DAY=86400,T0=1796958000,id=n=>String(n).padStart(24,'a');
 const line=(text,created,updated=created)=>({text,created,updated});
@@ -24,7 +24,12 @@ test('a page is a ship only when a line was written or changed on a later day in
   assert.deepEqual(data.ships[0].plates.map(p=>p[1]),[0,1,1]);
   assert.deepEqual(data.ships[0].words,['直した行','足した行']);
   assert.equal(data.ships[0].quotes,1);
-  // Only the words of later lines are kept, cut at 90 characters.
+  // The whole page is kept for the copy icon, every line with its mark: as written, changed, added, quoted.
+  assert.deepEqual(data.ships[0].page.map(l=>[l[0],l[3]]),[[0,'はじめの行'],[1,'直した行'],[2,'足した行'],[3,'引用']]);
+  assert.equal(data.ships[0].page[1][2],dayOf(T0+2*DAY));
+  assert.equal(validShipPlates({...data,ships:[{...data.ships[0],page:undefined}]}),false);
+  assert.equal(validShipPlates({schemaVersion:1,asOf:1,ships:[{...data.ships[0],page:undefined}]}),true,'A file of schema 1 still flies');
+  // Only the words of later lines are kept for the hull, cut at 90 characters.
   const long=buildShipPlates([page(3,T0,[line('あ'.repeat(200),T0+DAY)])],T0+DAY);
   assert.equal([...long.ships[0].words[0]].length,90);
   assert.equal(validShipPlates({...data,ships:[{...data.ships[0],words:[]}]}),false);
@@ -175,4 +180,27 @@ test('a ship rides the air as a mass under its lift: bounded, slower when long, 
   assert.ok(small.m.heel[1]>bare.m.heel[1]*1.5);
   // A slow frame is not made up for all at once, and no time means no motion.
   const r=createRide({L:10,sails:1});assert.ok(r.advance(10)<=6);const h=r.heel;assert.equal(r.advance(0),0);assert.equal(r.heel,h);
+});
+
+test('the copy icon gives the whole page with the later hand marked, and asks which line to mend, not for the mended line',()=>{
+  assert.equal(copyLine('[** 見出し]'),'■ 見出し');assert.equal(copyLine('\t[https://gyazo.com/abc]'),'（画像）');
+  assert.equal(copyLine(' > 引いた文'),'引いた文');assert.equal(copyLine(' \t行\t列'),'行 | 列');
+  assert.equal(copyLine(' [変化と反復]は[* 強い]、[https://example.com 話]'),'[変化と反復]は強い、[話]');
+  assert.equal([...copyLine('あ'.repeat(500))].length,400);
+  const data=buildShipPlates([page(2,T0,[line(' はじめの行',T0),line('[* 見出し]',T0),line(' \t直した行',T0,T0+2*DAY),line(' 足した行',T0+2*DAY),line('> 引用',T0)]),
+    page(3,T0,[line('a',T0,T0+DAY),line('b',T0+3*DAY)])],T0+3*DAY);
+  const model=fleetModel(data,[{id:id(2),title:'二',created:T0},{id:id(3),title:'三',created:T0}],null,T0+3*DAY);
+  const two=model.ships.find(s=>s.title==='二'),three=model.ships.find(s=>s.title==='三');
+  const text=pagePrompt(two,'https://scrapbox.io/vivia/x'),born=new Date((T0+9*3600)*1000).toISOString().slice(0,10);
+  assert.ok(text.startsWith('次は、一人の書き手が書いた一ページです。題は「二」。書いた日は '+born+' で、2 日後の '));
+  assert.ok(text.includes('5 行のうち 2 行に、あとの日の手が入っています（直した行 1、足した行 1）。'));
+  // The lines in the order of the page; the indent is counted from the page's own margin.
+  assert.ok(text.includes('元｜はじめの行\n元｜■ 見出し\n直｜　直した行\n足｜足した行\n引｜引用'));
+  assert.ok(text.includes('引｜ほかの人の文を引いた行')&&text.includes('https://scrapbox.io/vivia/x'));
+  assert.ok(text.includes('直す前の文は残っていません。')&&text.includes('直した文は書かないでください。直すのは書き手です。')&&text.endsWith('直す前の文を推測で復元しないでください。'));
+  // Mended on more than one day: each later line carries its own day.
+  const days=pagePrompt(three);
+  assert.ok(days.includes('あとの 2 日に手が戻りました。最後は 3 日後の ')&&/直 \d\d-\d\d｜a\n足 \d\d-\d\d｜b/.test(days)&&!days.includes('引｜'));
+  // Nothing to copy from a ship without its page (a file of schema 1).
+  assert.equal(pagePrompt({...two,page:null}),'');assert.equal(pagePrompt(null),'');
 });

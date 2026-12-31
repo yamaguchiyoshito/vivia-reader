@@ -2,7 +2,8 @@
 // data/ship-plates.json. Read-only and anonymous: no credentials and no writes to Cosense.
 // Only a page whose last change falls on a later day than its making is read, one at a time; for
 // each line the day it was last changed, whether that was a later day, its length, indent and kind
-// are kept, and the words of the later lines only (at most 90 characters), never a page body.
+// are kept, the words of the later lines for the hull (at most 90 characters), and every line of
+// the page with its mark for the copy icon (schema 2). All of it is already public in Cosense.
 // The library sync does not run this: the file is as of the day it was built. Run:
 //   node scripts/build-ship-plates.mjs            read the public project (a few minutes)
 //   --out <file>   write somewhere else      --limit <n>   read at most n pages (a check)
