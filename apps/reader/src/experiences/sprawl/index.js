@@ -6,11 +6,14 @@ import { createElement as h, Fragment, useLayoutEffect, useMemo, useRef, useStat
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {sourceURL} from '../../data/articles.js';
-import {headline,saysWord} from './model.js';
+import {headline,saysWord,namingPrompt} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
 import {sprawlScene} from './scene.js';
 import {ViewHead,IconButton,Legend,PARTS_CSS} from '../../ui/parts.js';
 
+// The copy icon on a word's sheet: what it is called, and what the sheet says after a press.
+const COPY={label:'この言葉と、出てくるページを、ChatGPT 用の文にしてコピーする',done:'コピーしました。ChatGPT に貼ってください。',
+  failed:'自動でコピーできませんでした。下の文を選んでコピーしてください。'};
 // What only this screen has: the stage, the words, the window, and its own light sheet.
 const SPRAWL_CSS=`
 :host{display:block}
@@ -25,12 +28,17 @@ const SPRAWL_CSS=`
 .sprawl-words{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .sprawl-words button,.sprawl-window{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:transparent;font-size:1px;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none}
 .sprawl-window[hidden]{display:none}
-.sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
+.sprawl-words button:focus-visible,.sprawl-window:focus-visible,.sprawl-card a:focus-visible,.sprawl-card button:focus-visible,.sprawl-card textarea:focus-visible{outline:2px solid var(--vv-focus,#C6AC73);outline-offset:2px}
 .sprawl-card{left:24px;bottom:24px}
 .sprawl.narrow .sprawl-card{left:8px;right:8px;bottom:8px;width:auto;max-height:46%;padding:8px 44px 8px 12px}
 .sprawl.narrow .sprawl-card small,.sprawl.narrow .sprawl-card p{margin-top:2px;font-size:11px;line-height:1.55}
 .sprawl-card[hidden],.sprawl-legend[hidden]{display:none}
 .sprawl-card .sprawl-close{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
+.sprawl-card .sprawl-copy{display:grid;place-items:center;position:absolute;top:44px;right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#46614C;cursor:pointer}
+.sprawl-card .sprawl-copy svg{width:18px;height:18px;stroke-linejoin:round}
+.sprawl-card{min-height:88px}
+.sprawl-card textarea{display:block;width:100%;height:120px;margin-top:6px;padding:6px;border:1px solid rgba(70,97,76,.4);border-radius:4px;background:#fff;color:#192822;font:12px/1.5 var(--vv-sans,sans-serif);resize:none}
+.sprawl.narrow .sprawl-card textarea{height:64px}
 .sprawl-card svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.35;fill:none;stroke-linecap:round}
 .sprawl-legend{width:min(400px,calc(100% - 24px))}
 @media(forced-colors:active){.sprawl-words button:focus-visible{outline-color:Highlight}}
@@ -45,6 +53,7 @@ function Sprawl({model,signal,lifecycle,host,shadow}){
       ['階','その言葉が出てくるページです。古いページほど下にあり、壁が古びています。二時間のうちに書いたページは一つの塊になります。'],
       ['窓','その階のページにある、もう一つの言葉の塔が見えます。入ると、その塔の前に立ちます。'],
       ['電線','同じページは二つの言葉の塔の両方に階を持ちます。その二つの階を結ぶ線と、電柱づたいの束です。束の本数は、そろって出たページの数（六本まで）。早くからそろって出ていた組ほど、黒く太くたるみます。'],
+      ['持ち出す','言葉を選ぶと、札にコピーのアイコンが出ます。その言葉と、出てくるページの題名と書き出しを、ChatGPT に貼る文にして写します。押したときに手元へ写すだけで、どこにも送りません。'],
       ['低い家','どの言葉も持たないページです。'],
       ['景色','塔の並び、家と柱の形、霞は景色で、データではありません。'],
       ...(asOf?[['時点',asOf+' に拾った言葉です。同期では更新されません。']]:[])
@@ -64,6 +73,19 @@ function Sprawl({model,signal,lifecycle,host,shadow}){
     starting.current=false;
   },[]);
   const {sheet}=view;
+  // The chosen word leaves only by the reader's hand: on this press the words go to the clipboard
+  // and nowhere else. Where the clipboard is refused the same words are shown to be copied by hand.
+  // What was said belongs to the word it was said about, and goes when another word is chosen.
+  const [copied,setCopied]=useState(null),area=useRef(null);
+  const said=sheet&&copied?.term===sheet.term?copied:null;
+  async function copyWord(){
+    const word=words[sheet.index],text=namingPrompt(word,page=>sourceURL(page.title));if(!text)return;
+    let done=true;
+    try{await wrap.current.ownerDocument.defaultView.navigator.clipboard.writeText(text)}catch{done=false}
+    if(signal?.aborted)return;
+    setCopied({term:word.term,done,text});
+  }
+  useLayoutEffect(()=>{if(said&&!said.done&&area.current){area.current.focus();area.current.select()}},[copied]);
   return h(Fragment,null,
     h('style',null,PARTS_CSS+SPRAWL_CSS),
     h('section',{className:'sprawl',ref:wrap,onKeyDown:event=>{if(scene.current.key(event.key)==='legend')info.current.focus()}},
@@ -80,7 +102,10 @@ function Sprawl({model,signal,lifecycle,host,shadow}){
             h('a',{href:sourceURL(sheet.floor.title),target:'_blank',rel:'noopener'},sheet.floor.title),
             h('p',null,'窓の先は「'+sheet.floor.beyond+'」。このページにある、もう一つの名づけていない言葉です。'))
             :sheet.hint?h('p',null,'もう一度選ぶと、階の前まで寄ります。'):null,
-          h(IconButton,{icon:'close',label:'閉じる',bare:true,className:'sprawl-close',onClick:()=>scene.current.close()})):null,
+          said?h('p',{className:'sprawl-copied'},said.done?COPY.done:COPY.failed):null,
+          said&&!said.done?h('textarea',{readOnly:true,value:said.text,'aria-label':'手動コピー用の文',ref:area}):null,
+          h(IconButton,{icon:'close',label:'閉じる',bare:true,className:'sprawl-close',onClick:()=>scene.current.close()}),
+          h(IconButton,{icon:'copy',label:COPY.label,title:COPY.label,bare:true,className:'sprawl-copy',onClick:copyWord})):null,
         h(Legend,{open:view.legend,items:legendItems,className:'sprawl-legend'}))));
 }
 

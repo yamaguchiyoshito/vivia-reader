@@ -6,6 +6,7 @@ import { createElement as h } from 'react';
 const ICONS={
   info:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('circle',{cx:12,cy:12,r:8.5}),h('path',{d:'M12 11v5.5'}),h('circle',{cx:12,cy:7.8,r:.6,fill:'currentColor'})),
   close:()=>h('svg',{viewBox:'0 0 14 14','aria-hidden':'true'},h('path',{d:'M2 2l10 10M12 2L2 12'})),
+  copy:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('rect',{x:8.5,y:8.5,width:11,height:11,rx:2}),h('path',{d:'M15.5 5.5v-.5a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 5v8A1.5 1.5 0 0 0 6 14.5h.5'})),
   pause:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('path',{d:'M9 6.5v11M15 6.5v11'})),
   play:()=>h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('path',{d:'M9 6.5l9 5.5-9 5.5z'}))
 };

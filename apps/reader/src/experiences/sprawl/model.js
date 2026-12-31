@@ -17,7 +17,7 @@ export const validUnnamedWords=x=>!!x&&typeof x==='object'&&x.schemaVersion===1&
 export function cityModel(data,shelf){
   const books=new Map((Array.isArray(shelf)?shelf:[]).filter(b=>b&&typeof b.id==='string').map(b=>[b.id,b]));
   const words=(validUnnamedWords(data)?data.words:[]).map(w=>({term:w.term,
-    pages:[...new Set(w.pages)].map(id=>books.get(id)).filter(Boolean).map(b=>({id:b.id,title:String(b.title??''),created:Number(b.created)||0}))
+    pages:[...new Set(w.pages)].map(id=>books.get(id)).filter(Boolean).map(b=>({id:b.id,title:String(b.title??''),created:Number(b.created)||0,excerpt:String(b.excerpt??'')}))
       .sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id))})).filter(w=>w.pages.length>=2)
     .sort((a,b)=>b.pages.length-a.pages.length||a.term.localeCompare(b.term));
   const used=new Set(words.flatMap(w=>w.pages.map(p=>p.id)));
@@ -29,6 +29,29 @@ export function cityModel(data,shelf){
 }
 export const headline=model=>model.words.length?'名づけないまま増えた言葉 '+model.words.length+'。':'名づけないまま増えた言葉は、まだありません。';
 export const saysWord=word=>word.pages.length+' ページに出てきます。この題のページはありません。';
+// What the copy icon on a word's sheet copies: the word, and every page that has it, oldest first,
+// as one text for ChatGPT (owner, 2026-12-31). The word was picked by counting and the text says
+// so. It asks what the writer has been pointing at with the word and for a name for that; the
+// screen itself says neither. The word as it stands may not be the name, and a title already
+// among the pages is to be given instead of a new one. The Reader calls no model and sends nothing.
+const dayOf=created=>created>0?new Date((created+9*HOUR)*1000).toISOString().slice(0,10):'';
+export function namingPrompt(word,urlOf=()=>''){
+  const pages=word?.pages??[];if(!word?.term||pages.length<2)return '';
+  const q='「'+word.term+'」',n=pages.length;
+  const page=(one,i)=>[(i+1)+'. 「'+one.title+'」（'+(one.title.includes(word.term)?'題名':'書き出し')+'に出る）',urlOf(one),
+    dayOf(one.created)&&'書いた日 '+dayOf(one.created),one.excerpt||'（本文抜粋なし）'].filter(Boolean).join('\n');
+  return [
+    '次の '+n+' ページは、一人の書き手が別々の日に書いたものです。どのページにも'+q+'という言葉が、題名か書き出しに出てきます。書いた本人は、この言葉を題にしたページを一度も書いておらず、リンクにしたこともありません。この言葉を選んだのは本人ではなく、数えた結果です。くり返し使っているのに、まだ名づけていない言葉として読んでください。ページは古い順に並んでいます。',
+    ...pages.map(page),
+    '辞書の意味を説明するのではなく、この書き手がこの '+n+' ページで'+q+'に何をさせているかを読んでください。',
+    '1. ページごとに、'+q+'が何を指しているかを一行で示してください。何が、どこに、どうなることを言っているのか、抜粋の具体的な記述に沿ってください。',
+    '2. この書き手が'+q+'という言葉で、くり返し指してきたものは何ですか。一つの文で言い切ってください。辞書の'+q+'とどこが違うかを添えてください。',
+    '3. 同じ'+q+'でも、2 の言い切りに入らないページを挙げてください。無理になじませず、外れたまま残してください。',
+    '4. 古いページから新しいページへ、'+q+'の指すものは動きましたか。動いた所を一つ、動いていなければそう示してください。',
+    '5. 2 で言い切ったものに名前を付けてください。'+q+'という語そのままは名前にしないでください。新しい一ページとして、題名と、本文を三文で書いてください。上のページの題名のどれかが、すでにその名前になっているなら、新しい名前を作らずに、その題名を挙げてください。',
+    'ページから読み取れることと、あなたの仮説を区別してください。抜粋がない箇所、抜粋にこの言葉が見えない箇所は資料不足として扱ってください。'
+  ].join('\n\n');
+}
 // 0 new, 1 as old as the oldest page.
 export const ageOf=(model,created)=>clamp((model.now-created)/model.span,0,1);
 

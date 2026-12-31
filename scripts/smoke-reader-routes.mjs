@@ -752,6 +752,19 @@ try{
         assert.match(await card.locator('small').textContent(),/^\d+ ページに出てきます。この題のページはありません。$/);
         assert.equal(await card.locator('a').count(),0);assert.equal(await view.locator('.sprawl-words button[aria-pressed=true]').count(),1);
         const above=await cam();assert.notEqual(above,rest,'Choosing goes to the tower');
+        // The copy icon hands the word and its pages to the reader's clipboard; the Reader sends nothing. A refused clipboard shows the same words.
+        const copy=card.locator('.sprawl-copy'),term=(await card.locator('b').textContent()).slice(1,-1);
+        assert.equal(await copy.evaluate(node=>{const b=node.getBoundingClientRect();return b.width>=44&&b.height>=44}),true);
+        await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text}}})});
+        await copy.click();await card.locator('.sprawl-copied').waitFor();
+        assert.equal(await card.locator('.sprawl-copied').textContent(),'コピーしました。ChatGPT に貼ってください。');
+        const prompt=await page.evaluate(()=>window.__copied);
+        assert.ok(prompt.startsWith('次の '+(await card.locator('small').textContent()).match(/^\d+/)[0]+' ページは、')&&prompt.includes('「'+term+'」という語そのままは名前にしないでください。')&&prompt.includes('https://scrapbox.io/vivia/'));
+        await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})});
+        await copy.click();await card.locator('textarea').waitFor();
+        assert.equal(await card.locator('textarea').inputValue(),prompt,'A refused clipboard still gives the same words');
+        assert.equal(await cam(),above,'Copying moves nothing');
+        await first.focus();
         await page.keyboard.press('Enter');
         near=await card.locator('a').count()===1;
         if(near){

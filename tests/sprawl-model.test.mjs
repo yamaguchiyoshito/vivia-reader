@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validUnnamedWords,cityModel,cityLayout,widePose,midPose,nearPlan,haze,headline,saysWord,ageOf,CELL} from '../apps/reader/src/experiences/sprawl/model.js';
+import {validUnnamedWords,cityModel,cityLayout,widePose,midPose,nearPlan,haze,headline,saysWord,ageOf,namingPrompt,CELL} from '../apps/reader/src/experiences/sprawl/model.js';
 
 const id=n=>n.toString(16).padStart(24,'0'),DAY=86400;
 const shelf=Array.from({length:40},(_,i)=>({id:id(i+1),title:'page '+(i+1),created:1000000+i*DAY/4,excerpt:''}));
@@ -67,4 +67,25 @@ test('the stored index of this library builds a city',()=>{
   assert.ok(validUnnamedWords(stored));
   const model=cityModel(stored,books),layout=cityLayout(model);
   assert.ok(model.words.length>50&&layout.towers.length===model.words.length&&layout.wires.length>0);
+});
+
+test('the copy icon gives the word and its pages, oldest first, and asks for a name that is not the word',()=>{
+  const DAY0=1796000000;
+  const books=[
+    {id:id(1),title:'蓄積する時間',created:DAY0,excerpt:'経験された時間は記憶として残り続ける。'},
+    {id:id(2),title:'認識の複利',created:DAY0+3*DAY,excerpt:'知識の蓄積が加算的であるのに対し、接続可能性は組み合わせ的に増加する'},
+    {id:id(3),title:'a b',created:DAY0+5*DAY,excerpt:''}];
+  const word=cityModel({schemaVersion:1,asOf:1,words:[{term:'蓄積',pages:[id(3),id(1),id(2)]}]},books).words[0];
+  const text=namingPrompt(word,page=>'https://example.test/'+encodeURIComponent(page.title.replace(/ /g,'_')));
+  const parts=text.split('\n\n');
+  assert.match(parts[0],/^次の 3 ページは、/);assert.match(parts[0],/この言葉を選んだのは本人ではなく、数えた結果です。/);
+  assert.equal(parts[1],['1. 「蓄積する時間」（題名に出る）','https://example.test/'+encodeURIComponent('蓄積する時間'),'書いた日 '+new Date((DAY0+9*3600)*1000).toISOString().slice(0,10),'経験された時間は記憶として残り続ける。'].join('\n'));
+  assert.match(parts[2],/^2\. 「認識の複利」（書き出しに出る）\n/);
+  assert.match(parts[3],/^3\. 「a b」（書き出しに出る）\nhttps:\/\/example\.test\/a_b\n書いた日 \d{4}-\d\d-\d\d\n（本文抜粋なし）$/);
+  assert.equal(parts.length,1+3+1+5+1);
+  // The word as it stands is not to be the name, and a title that already is the name is given instead of a new one.
+  assert.match(parts[9],/「蓄積」という語そのままは名前にしないでください。/);assert.match(parts[9],/新しい名前を作らずに、その題名を挙げてください。/);
+  // The text says nothing of what the word means: that is for the reader and the model.
+  assert.doesNotMatch(parts.slice(4).join(''),/資本|記憶|時間/);
+  assert.equal(namingPrompt(null),'');assert.equal(namingPrompt({term:'x',pages:[{title:'a',created:0,excerpt:''}]}),'');
 });
