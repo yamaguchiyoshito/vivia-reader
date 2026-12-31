@@ -903,6 +903,19 @@ try{
         assert.equal(await view.locator('.ships-list button[aria-pressed=true]').count(),1);
         beside=await cam()!==rest;assert.ok(beside,'Choosing stands beside the ship');
         assert.ok(await colours()>40,'The chosen ship is painted');
+        // The copy icon hands the whole page, its later lines marked, to the reader's clipboard; the Reader sends nothing. A refused clipboard shows the same text.
+        const copy=card.locator('.ships-copy'),title=await card.locator('b').textContent(),beside0=await cam();
+        assert.equal(await copy.evaluate(node=>{const b=node.getBoundingClientRect();return b.width>=44&&b.height>=44}),true);
+        await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text}}})});
+        await copy.click();await card.locator('.ships-copied').waitFor();
+        assert.equal(await card.locator('.ships-copied').textContent(),'コピーしました。ChatGPT に貼ってください。');
+        const prompt=await page.evaluate(()=>window.__copied),planks=(await card.locator('p').first().textContent()).match(/のうち (\d+)枚/)[1];
+        assert.ok(prompt.startsWith('次は、一人の書き手が書いた一ページです。題は「'+title+'」。')&&prompt.includes(' 行のうち '+planks+' 行に、あとの日の手が入っています')&&prompt.includes('https://scrapbox.io/vivia/')&&/\n(直|足)[^\n]*｜/.test(prompt));
+        await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})});
+        await copy.click();await card.locator('textarea').waitFor();
+        assert.equal(await card.locator('textarea').inputValue(),prompt,'A refused clipboard still gives the same text');
+        assert.equal(await cam(),beside0,'Copying moves nothing');
+        assert.equal(await card.evaluate(node=>{const s=node.closest('.ships-stage').getBoundingClientRect(),c=node.getBoundingClientRect();return c.top>=s.top-1&&c.bottom<=s.bottom+1}),true,'The sheet stays on the stage');
         await page.keyboard.press('Escape');await card.waitFor({state:'hidden'});
         assert.equal(await cam(),rest);assert.equal(await view.locator('.ships-list button[aria-pressed=true]').count(),0);
       }

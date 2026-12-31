@@ -4,7 +4,7 @@
 // A plank is one line of the page; a pale plank is a line written or changed on a later day than
 // the page. This module is pure: the stored index, the fleet, the planking and the shapes.
 
-export const SCHEMA=1,LEAD=5;
+export const SCHEMA=2,LEAD=5;
 const JST=9*3600;
 export const dayOf=seconds=>Math.floor((seconds+JST)/86400);
 export function rng(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -25,31 +25,49 @@ export function lineOf(text){
     .replace(/\[([^\]]+?) https?:\/\/\S+\]/g,'$1').replace(/\[https?:\/\/[^\]]+\]/g,'').replace(/\[([^\]]+)\]/g,'$1').replace(/`/g,'').trim();
   return {quote:false,indent,kind,chars:kind===2?0:[...plain].length,plain};
 }
+// One line of a page as it is copied out (pagePrompt): a heading as "■ …", a picture as （画像）, a
+// table row with its cells parted, a quoted line without its mark, emphasis without its brackets.
+// Links keep their brackets, for a link added on a later day is part of what the later hand did; a
+// link with a label keeps the label and drops the address. At most 400 characters.
+export function copyLine(text){
+  const body=String(text).trim(),head=/^\[\*+ ([^\]]+)\]$/.exec(body);
+  const words=head?'■ '+head[1]:IMAGE.test(body)||/^\[https?:\/\/scrapbox\.io\/files\/[^\]\s]+\]$/.test(body)?'（画像）':body.replace(/^>\s*/,'').replace(/\t+/g,' | ')
+    .replace(/\[\*+ ([^\]]+)\]/g,'$1').replace(/\[https?:\/\/\S+ ([^\]]+)\]/g,'[$1]').replace(/\[([^\]]+?) https?:\/\/\S+\]/g,'[$1]');
+  return [...words].slice(0,400).join('');
+}
 // pages: [{id,created,lines:[{text,created,updated}]}], the first line being the title.
 // A page is a ship when a plank of it was laid or changed on a later day (Japan time) than the
-// page was made. Only the words of those planks are kept (at most 90 characters), never a body.
+// page was made. The words of those planks are kept for the hull (at most 90 characters). Since
+// schema 2 the page is kept too, for the copy icon alone: every line that is not empty, in the
+// order of the page, as [mark, indent, day last changed, words]. mark: 0 as it was written,
+// 1 there on the first day and changed on a later one, 2 added on a later day, 3 a quoted line.
+// What a changed line said before is not public and is not kept.
 export function buildShipPlates(pages,asOf){
   const ships=[];
   for(const page of pages){
-    const born=dayOf(page.created),plates=[],words=[];let quotes=0;
+    const born=dayOf(page.created),plates=[],words=[],whole=[];let quotes=0;
     for(const line of page.lines.slice(1)){
       const one=lineOf(line.text);
       if(!one)continue;
-      if(one.quote){quotes++;continue}
       const later=dayOf(line.created)>born||dayOf(line.updated)>born;
+      whole.push([one.quote?3:dayOf(line.created)>born?2:later?1:0,one.quote?0:one.indent,dayOf(line.updated),copyLine(line.text)]);
+      if(one.quote){quotes++;continue}
       plates.push([dayOf(line.updated),later?1:0,one.chars,one.indent,one.kind]);
       if(later)words.push([...one.plain].slice(0,90).join(''));
     }
-    if(words.length)ships.push({id:page.id,plates,words,quotes});
+    if(words.length)ships.push({id:page.id,plates,words,quotes,page:whole});
   }
   return {schemaVersion:SCHEMA,asOf,ships};
 }
 const whole=n=>Number.isInteger(n)&&n>=0;
+// A file of schema 1 (no page kept) is still read: its ships fly, and have nothing to copy.
 export function validShipPlates(data){
-  return !!data&&data.schemaVersion===SCHEMA&&Number.isFinite(data.asOf)&&Array.isArray(data.ships)&&data.ships.every(ship=>
+  return !!data&&(data.schemaVersion===SCHEMA||data.schemaVersion===1)&&Number.isFinite(data.asOf)&&Array.isArray(data.ships)&&data.ships.every(ship=>
     /^[a-f0-9]{24}$/.test(ship?.id)&&whole(ship.quotes)&&Array.isArray(ship.plates)&&Array.isArray(ship.words)&&
     ship.plates.every(p=>Array.isArray(p)&&p.length===5&&p.every(whole)&&p[1]<=1&&p[4]<=2)&&
-    ship.words.every(w=>typeof w==='string'&&[...w].length<=90)&&ship.words.length===ship.plates.filter(p=>p[1]).length&&ship.words.length>0);
+    ship.words.every(w=>typeof w==='string'&&[...w].length<=90)&&ship.words.length===ship.plates.filter(p=>p[1]).length&&ship.words.length>0&&
+    (data.schemaVersion===1?ship.page===undefined:Array.isArray(ship.page)&&ship.page.length>=ship.plates.length&&
+      ship.page.every(l=>Array.isArray(l)&&l.length===4&&whole(l[0])&&l[0]<=3&&whole(l[1])&&l[1]<=9&&whole(l[2])&&typeof l[3]==='string'&&[...l[3]].length<=400)));
 }
 
 /* ---------- the fleet ---------- */
@@ -76,7 +94,7 @@ export function fleetModel(data,shelf,railway,now){
       mended:ago,last:ago[0],fresh:ago[ago.length-1]<=1,lit:ago[0]<=1,
       heads:plates.filter(p=>p.kind===1).length,pictures:plates.filter(p=>p.kind===2).length,depth:Math.max(0,...plates.map(p=>p.indent)),
       quotes:stored.quotes,pointed:pointed.get(stored.id)??0,points:points.get(stored.id)??0,chars:plates.reduce((a,p)=>a+p.chars,0),
-      mean:text.reduce((a,p)=>a+p.chars,0)/Math.max(1,text.length),lines:later.filter(p=>p.text).slice(0,2).map(p=>p.text)});
+      mean:text.reduce((a,p)=>a+p.chars,0)/Math.max(1,text.length),lines:later.filter(p=>p.text).slice(0,2).map(p=>p.text),page:stored.page??null});
   }
   ships.sort((a,b)=>a.last-b.last||b.later-a.later||(a.id<b.id?-1:1));
   // The ship that flies near is the one mended last among those with five or more later planks,
@@ -87,6 +105,40 @@ export function fleetModel(data,shelf,railway,now){
 }
 export const headline=model=>model.ships.length?model.ships.length+'隻の船。あとの日に張り替えた板は '+model.planks+'枚。':'あとの日に直したページは、まだありません。';
 export const daysAgo=d=>d===0?'今日':d===1?'昨日':d+'日前';
+// What the copy icon on a ship's sheet copies: the whole page in its own order, every line marked
+// as written that day, changed on a later day or added on a later day, as one text for ChatGPT
+// (owner, 2026-12-31). What a changed line said before is not known, and whether the change was to
+// its words, its indent or a link is not known either: the text says both and forbids restoring
+// the old words by guessing. It asks what the later hand did to the page and which one line to
+// mend next; it does not ask for the mended line, which is the writer's to write. The screen says
+// none of this itself. The Reader calls no model and sends nothing.
+const dateOf=day=>new Date(day*86400000).toISOString().slice(0,10);
+const MARK=['元','直','足','引'];
+export function pagePrompt(ship,url=''){
+  const page=ship?.page??[],mended=page.filter(l=>l[0]===1||l[0]===2);
+  if(!ship?.title||!mended.length)return '';
+  const born=dayOf(ship.created),days=[...new Set(mended.map(l=>l[2]))].sort((a,b)=>a-b),last=days[days.length-1];
+  const count=mark=>page.filter(l=>l[0]===mark).length,quoted=count(3)>0;
+  const base=Math.min(...page.filter(l=>l[0]!==3&&!l[3].startsWith('■ ')).map(l=>l[1]),9);
+  const many=days.length>1;
+  const row=l=>MARK[l[0]]+(many&&(l[0]===1||l[0]===2)?' '+dateOf(l[2]).slice(5):'')+'｜'+'　'.repeat(l[0]===3||l[3].startsWith('■ ')?0:Math.max(0,l[1]-base))+l[3];
+  return [
+    '次は、一人の書き手が書いた一ページです。題は「'+ship.title+'」。書いた日は '+dateOf(born)+' で、'+(many?'あとの '+days.length+' 日に手が戻りました。最後は ':'')+(last-born)+' 日後の '+dateOf(last)+(many?' です。':' に手が戻りました。')+
+      page.length+' 行のうち '+mended.length+' 行に、あとの日の手が入っています（直した行 '+count(1)+'、足した行 '+count(2)+'）。行はページの上からの順です。',
+    ['行頭の印の意味は次のとおりです。','元｜書いた日のままの行','直｜書いた日にあった行を、あとの日に直した行','足｜あとの日に足した行',
+      ...(quoted?['引｜ほかの人の文を引いた行。書き手の言葉ではありません']:[]),...(many?['「直」と「足」の印の横の月日は、その行に最後に手が入った日です。']:[])].join('\n'),
+    '直す前の文は残っていません。「直」の行は直したあとの姿です。変わったのが言葉なのか、字下げなのか、リンクなのかは、記録からは分かりません。行頭の空白は字下げ、[ ] は別のページへのリンク、■ は見出しです。',
+    ['「'+ship.title+'」',url].filter(Boolean).join('\n'),
+    page.map(row).join('\n'),
+    '要約や感想ではなく、あとの日の手がこのページに何をしたかを読んでください。',
+    '1. 「直」と「足」の行を一つずつ取り上げ、その行がページの中でしている仕事を一行で示してください。言い切る、名づける、条件を付ける、例を足す、ほかの行につなぐ、など。その行の言葉に沿ってください。',
+    '2. 「元」の行だけを続けて読んだページと、いまのページとで、言っていることはどこが違いますか。一つの文で言い切ってください。違いがなければ、そう示してください。',
+    '3. あとの日の手は、ページのどこに集まり、どこには入っていませんか。手が入らなかったまとまりを、見出しで挙げてください。',
+    '4. あとの日の行が言い始めたことと、噛み合わなくなった「元」の行はありますか。あれば一行だけ、そのまま引いてください。無理に見つけず、なければそう示してください。',
+    '5. 次に手を入れる行を一つ選んでください。その行をそのまま引き、いまのページのどの行と噛み合わないのかを示してください。直した文は書かないでください。直すのは書き手です。',
+    '行から読み取れることと、あなたの仮説を区別してください。直す前の文を推測で復元しないでください。'
+  ].join('\n\n');
+}
 
 /* ---------- planking: which line lies where on the side of the hull ---------- */
 const weight=p=>p.kind===2?5:Math.min(90,Math.max(p.kind===1?8:4,p.chars))*(p.later?2.2:1);

@@ -80,7 +80,7 @@ const snapshots=Object.freeze({
   galaxy:{check:x=>object(x)&&x.schemaVersion===1&&[x.days,x.stars,x.lines,x.frames].every(Array.isArray)},
   'unnamed-words':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)},
   'record-book':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)&&Array.isArray(x.pages)&&x.pages.every(page=>object(page)&&typeof page.words==='string')},
-  'ship-plates':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.ships)},
+  'ship-plates':{check:x=>object(x)&&(x.schemaVersion===1||x.schemaVersion===2)&&Number.isFinite(x.asOf)&&Array.isArray(x.ships)},
   'named-words':{check:x=>object(x)&&x.schemaVersion===1&&Number.isFinite(x.asOf)&&Array.isArray(x.words)},
   'branch-shapes':{check:x=>object(x)&&x.version===2&&[x.grove,x.sky].every(shape=>object(shape)&&typeof shape.nodes==='string'&&Array.isArray(shape.roots)&&Array.isArray(shape.bases))},
   'railway-history':{check:x=>object(x)&&x.schemaVersion===1&&Array.isArray(x.entries)},
