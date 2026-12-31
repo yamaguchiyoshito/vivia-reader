@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {pointingPages} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {PAPER,branchesScene,count} from './scene.js';
 
 const css=`
@@ -41,7 +42,7 @@ function Branches({host,root,words,shapes,signal,doc}){
   const [view,setView]=useState({sky:false,chosen:-1,say:null,note:null,word:null,pages:null,leaf:null,tag:null});
   const starting=useRef(true),r=useRef({host}).current,at=name=>node=>{r[name]=node};
   useLayoutEffect(()=>{
-    attachFullscreen({scene:r.wrap,head:r.head,stage:r.stage,fill:true,root,signal,label:'冬梢',doc});
+    withInfo('branches',attachFullscreen({scene:r.wrap,head:r.head,stage:r.stage,fill:true,root,signal,label:'冬梢',doc}),signal);
     const merge=next=>setView(was=>({...was,...next}));
     branchesScene(r,{words,shapes},{signal,doc,show:next=>{if(starting.current)merge(next);else flushSync(()=>merge(next))}});
     starting.current=false;

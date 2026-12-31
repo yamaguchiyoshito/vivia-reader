@@ -4,6 +4,7 @@ import { createElement as h, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {fogScene} from './scene.js';
 
 function Fog({panel,pages,active,readPage,routeExcerpt,leave,stage}){
@@ -12,7 +13,7 @@ function Fog({panel,pages,active,readPage,routeExcerpt,leave,stage}){
   const scene=useRef(null),canvas=useRef(null),fog=useRef(null),starting=useRef(true);
   useLayoutEffect(()=>{
     stage.current=scene.current;
-    attachFullscreen({scene:scene.current,root:panel,signal:active,label:'霧中',bleed:true,over:true});
+    withInfo('fog',attachFullscreen({scene:scene.current,root:panel,signal:active,label:'霧中',bleed:true,over:true}),active);
     const say=next=>{const set=()=>setStatus(was=>next.shown?next:{...was,shown:false});if(starting.current)set();else flushSync(set)};
     fog.current=fogScene({scene:scene.current,canvas:canvas.current},pages,{active,readPage,routeExcerpt,say,leave});
     starting.current=false;

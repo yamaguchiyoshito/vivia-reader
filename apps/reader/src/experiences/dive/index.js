@@ -7,6 +7,7 @@ import {frameScheduler} from '../../runtime/animation/frames.js';
 import {diveArticles} from './model.js';
 import {diveScene} from './scene.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 
 const styles=`
 :host{display:block;--serif:var(--vds-interface-profiles-contemplative-font,Georgia,"Yu Mincho","Hiragino Mincho ProN",serif);--sans:var(--vds-interface-profiles-exploratory-font,system-ui,sans-serif);color:#f1f5ee;font:14px/1.6 var(--sans)}
@@ -37,7 +38,7 @@ function Dive({host,root,panel,articles,frames,signal,lifecycle,failed}){
   const [view,setView]=useState({titles:null,lines:null,still:null});
   const starting=useRef(true),lake=useRef(null),scene=useRef(null);
   useLayoutEffect(()=>{
-    attachFullscreen({scene:lake.current,root,signal,lifecycle,label:'水底',bleed:true,over:true});
+    withInfo('dive',attachFullscreen({scene:lake.current,root,signal,lifecycle,label:'水底',bleed:true,over:true}),signal);
     const merge=next=>setView(was=>({...was,...next}));
     try{scene.current=diveScene({host,root,panel},articles,{frames,signal,lifecycle,tell:next=>{if(starting.current)merge(next);else flushSync(()=>merge(next))}})}
     catch(error){failed(error)}

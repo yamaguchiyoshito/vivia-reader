@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import {frame, readState, saveState} from '../../data/relations.js';
 import {restoreHistory, stepHistory} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {copyName, discoveryScene, drawFrom} from './scene.js';
 
 // The screen stops just before the collision: two titles approach, stop short, and leave the space
@@ -91,7 +92,7 @@ function Discovery({model,start,remember,signal,lifecycle,scene}){
 
 export function mount(panel, model, signal,lifecycle) {
   const {body,setSummary} = frame(panel, '発見', discoveryCss);
-  {const host=panel.firstElementChild,root=host.shadowRoot;attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'発見',pad:false,sheet:true});}
+  {const host=panel.firstElementChild,root=host.shadowRoot;withInfo('discovery',attachFullscreen({scene:host,head:root.querySelector('.view-heading'),root,signal,lifecycle,label:'発見',pad:false,sheet:true}),signal);}
   setSummary('まだ、出会っていない二つ。');
   // The pair to open with is decided before anything is drawn: a pair kept from before, or a new one.
   const byId=new Set(model.pages.map(page=>page.id));

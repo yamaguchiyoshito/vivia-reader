@@ -1,5 +1,6 @@
 // 雨景, the frame: the controls above, the three canvases, the place for the falling titles,
 // the preview and the settings sheet. React draws it once; the rain is the scene's (scene.js).
+import {attachInfo} from '../../ui/info.js';
 import { createElement as h, Fragment, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -125,6 +126,7 @@ export function mountRain(container,pages,signal,lifecycle){
  const root=createRoot(doc);
  // Drawn before this returns, as the screen was before.
  flushSync(()=>root.render(h(Rain,{box,doc,frames,pages,signal,lifecycle})));
+ attachInfo({id:'rain',by:doc.getElementById('full'),className:'action icon',signal});
  signal.addEventListener('abort',()=>{
   // The enlarged rain may still be inside its dialog: put it back where React drew it first.
   const wrap=doc.querySelector('.wrap');if(wrap&&wrap.parentNode!==doc)doc.append(wrap);
