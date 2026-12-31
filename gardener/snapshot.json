@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798595908,
+  "sourceAsOf": 1798681582,
   "pages": {
     "18bdfb7a651a642db85d59bc": {
       "title": "名前を知ると、別々の出会いが同じ対象の観察になる",
@@ -7406,6 +7406,36 @@
       "title": "I told you 響くbeats K to da M",
       "updated": 1798547404,
       "hash": "4dbf8f8d3d19b714b3ecb94123e2daecf77b7771b6440918cbfce0d86b5da2b3"
+    },
+    "6b346992c5896d12cb5bc3d2": {
+      "title": "AIの要約が一般論で平坦になるので尖らせたい",
+      "updated": 1798597024,
+      "hash": "f26ef3f986aec3efe191e729d6c3c36539399fb71de97e1f45926cc9f8e1e46c"
+    },
+    "6b346c6446f572fa102aa8b2": {
+      "title": "vivia-reader",
+      "updated": 1798597750,
+      "hash": "5021123ac713060dc81d6dd0d5dfa38f73b6fd95d9fe6933ef0f3b85e40cd8ad"
+    },
+    "6b347dedd0af2243e268d2eb": {
+      "title": "文字に仮想的な物性を与える",
+      "updated": 1798602224,
+      "hash": "c2dc074105a0d8a86fefcce57ab20914881b0c7fda6464ab574fbde950a122de"
+    },
+    "6b34dc1891b82fa43932bcd0": {
+      "title": "「グリッド配置してから変形する」のと、「配置してからグリッドに吸着させる」のでは、生成される文字構造が異なる",
+      "updated": 1798626345,
+      "hash": "c97f88c8d7613e396e9c6218b64350dffa4e763c5a03d080162880a407f68c76"
+    },
+    "6b34f1d0a25e425cb458cbcf": {
+      "title": "太陽がまた輝くとき",
+      "updated": 1798631912,
+      "hash": "bc258ff2f0574e4b9c2f8eca7c01b68b0648c90bf8b5e8407564ab36ae997bda"
+    },
+    "6b359f8ba109e9210f09f7ec": {
+      "title": "qmd検索精度の改善",
+      "updated": 1798676386,
+      "hash": "0f962e0dc48624bc419287335f70a0d5343355899d8f63f46b16f2324c5da29b"
     },
     "a805eb45a4f6a63932a5f555": {
       "title": "意図したずれが、いつもの線に紛れる",

@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798595908,
+  "sourceAsOf": 1798681582,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; lexical proxy, not semantic proof",
   "metrics": {
-    "articles": 1484,
+    "articles": 1490,
     "directedEdges": 513,
-    "isolated": 1012,
-    "components": 1068,
+    "isolated": 1018,
+    "components": 1074,
     "largestComponent": 251,
     "unresolvedReferences": 319
   },
   "delta": {
     "baseline": false,
-    "previousAsOf": 1798516073,
+    "previousAsOf": 1798595908,
     "added": [
-      "6b335ed20a8208f975e53639",
-      "6b336e3ada78d876b3ecfead",
-      "6b336f97c3484a59aa93691c",
-      "6b336fe1b51582b0fd76117d",
-      "6b3370c9cbc7a9d65ee0b18e",
-      "6b33a7c91e4d115218d7d229"
+      "6b346992c5896d12cb5bc3d2",
+      "6b346c6446f572fa102aa8b2",
+      "6b347dedd0af2243e268d2eb",
+      "6b34dc1891b82fa43932bcd0",
+      "6b34f1d0a25e425cb458cbcf",
+      "6b359f8ba109e9210f09f7ec"
     ],
     "removed": [],
     "changed": [],
@@ -71,7 +71,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.741,
+        "lexicalSimilarity": 0.742,
         "structuralBand": "disconnected",
         "score": 0.832
       },
@@ -358,7 +358,7 @@
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.398,
+        "lexicalSimilarity": 0.397,
         "structuralBand": "disconnected",
         "score": 0.608
       },
@@ -676,7 +676,7 @@
         ],
         "lexicalSimilarity": 0.344,
         "structuralBand": "disconnected",
-        "score": 0.573
+        "score": 0.574
       },
       {
         "id": "[\"6b31f331bbfdce91b7230110\",\"6b31f34ef88e5ab0933d5576\"]",
@@ -774,7 +774,7 @@
           "ui",
           "作品"
         ],
-        "lexicalSimilarity": 0.332,
+        "lexicalSimilarity": 0.333,
         "structuralBand": "disconnected",
         "score": 0.566
       },
@@ -832,6 +832,29 @@
         "score": 0.564
       },
       {
+        "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b1cccec39d0bdc87b66d5b5",
+            "title": "世界の隠された秩序",
+            "updated": 1797049589
+          },
+          {
+            "id": "6b270c64d94e6bf8eda1a4a0",
+            "title": "ファンタジーの認識秩序",
+            "updated": 1798464949
+          }
+        ],
+        "sharedTerms": [
+          "秩序",
+          "世界"
+        ],
+        "lexicalSimilarity": 0.325,
+        "structuralBand": "disconnected",
+        "score": 0.562
+      },
+      {
         "id": "[\"6b21799e5908e8d9a4f2c8b1\",\"6b2f014b3042a596abd2daed\"]",
         "type": "connection",
         "articles": [
@@ -854,29 +877,6 @@
         "lexicalSimilarity": 0.327,
         "structuralBand": "disconnected",
         "score": 0.562
-      },
-      {
-        "id": "[\"6b1cccec39d0bdc87b66d5b5\",\"6b270c64d94e6bf8eda1a4a0\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b1cccec39d0bdc87b66d5b5",
-            "title": "世界の隠された秩序",
-            "updated": 1797049589
-          },
-          {
-            "id": "6b270c64d94e6bf8eda1a4a0",
-            "title": "ファンタジーの認識秩序",
-            "updated": 1798464949
-          }
-        ],
-        "sharedTerms": [
-          "秩序",
-          "世界"
-        ],
-        "lexicalSimilarity": 0.325,
-        "structuralBand": "disconnected",
-        "score": 0.561
       },
       {
         "id": "[\"6b3113a4f2f78dcb831e9f52\",\"6b3119b1f348b1e82f64ec12\"]",
@@ -926,29 +926,6 @@
         "lexicalSimilarity": 0.32,
         "structuralBand": "disconnected",
         "score": 0.558
-      },
-      {
-        "id": "[\"6b0d56b230cbe05dc9191fb5\",\"6b2f1340e4d366500258cecf\"]",
-        "type": "connection",
-        "articles": [
-          {
-            "id": "6b0d56b230cbe05dc9191fb5",
-            "title": "箱根駅伝CM KID FRESINO 書き起こし",
-            "updated": 1796036326
-          },
-          {
-            "id": "6b2f1340e4d366500258cecf",
-            "title": "KID FRESINO “TWO TONE feat. piz”",
-            "updated": 1798247257
-          }
-        ],
-        "sharedTerms": [
-          "fresino",
-          "kid"
-        ],
-        "lexicalSimilarity": 0.317,
-        "structuralBand": "disconnected",
-        "score": 0.556
       },
       {
         "id": "[\"6b153ad0b2e1cfe4c4e01367\",\"6b2709ab28961d5eaf1d0bdc\"]",
@@ -1001,6 +978,33 @@
         "lexicalSimilarity": 0.471,
         "structuralBand": "disconnected",
         "score": 0.556
+      },
+      {
+        "id": "[\"6b154c28c1e2aaaf3991c18c\",\"6b2f6484507764c5ca96f8cf\"]",
+        "type": "connection",
+        "articles": [
+          {
+            "id": "6b154c28c1e2aaaf3991c18c",
+            "title": "思考を持続させるための資本調達",
+            "updated": 1798503530
+          },
+          {
+            "id": "6b2f6484507764c5ca96f8cf",
+            "title": "作中作がある構造を作ることで、自分が書きたいことを書く構造を手にいれる",
+            "updated": 1798268049
+          }
+        ],
+        "sharedTerms": [
+          "新規",
+          "事業",
+          "構想",
+          "獲得",
+          "価値",
+          "自分"
+        ],
+        "lexicalSimilarity": 0.312,
+        "structuralBand": "disconnected",
+        "score": 0.553
       }
     ],
     "rediscovery": [
@@ -1027,9 +1031,32 @@
           "空間",
           "時間"
         ],
-        "lexicalSimilarity": 0.319,
+        "lexicalSimilarity": 0.318,
         "structuralBand": "disconnected",
-        "score": 0.558
+        "score": 0.557
+      },
+      {
+        "id": "[\"6b0d56b230cbe05dc9191fb5\",\"6b2f1340e4d366500258cecf\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0d56b230cbe05dc9191fb5",
+            "title": "箱根駅伝CM KID FRESINO 書き起こし",
+            "updated": 1796036326
+          },
+          {
+            "id": "6b2f1340e4d366500258cecf",
+            "title": "KID FRESINO “TWO TONE feat. piz”",
+            "updated": 1798247257
+          }
+        ],
+        "sharedTerms": [
+          "fresino",
+          "kid"
+        ],
+        "lexicalSimilarity": 0.317,
+        "structuralBand": "disconnected",
+        "score": 0.556
       },
       {
         "id": "[\"6b0bb147ae999282e4134295\",\"6b3263b33d425e7c69d15940\"]",
@@ -1081,7 +1108,7 @@
         ],
         "lexicalSimilarity": 0.273,
         "structuralBand": "disconnected",
-        "score": 0.528
+        "score": 0.527
       },
       {
         "id": "[\"6b0baba3e82831f30a283259\",\"6b336e3ada78d876b3ecfead\"]",
@@ -1107,7 +1134,7 @@
         ],
         "lexicalSimilarity": 0.258,
         "structuralBand": "disconnected",
-        "score": 0.517
+        "score": 0.518
       },
       {
         "id": "[\"6b0b6fa55ff235f0365c6d9c\",\"6b326b57919ee86e5cab8fa9\"]",
@@ -1210,6 +1237,30 @@
         "score": 0.498
       },
       {
+        "id": "[\"6b0c337fc374c77b86ffde18\",\"6b346992c5896d12cb5bc3d2\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0c337fc374c77b86ffde18",
+            "title": "読書の評価関数",
+            "updated": 1795961737
+          },
+          {
+            "id": "6b346992c5896d12cb5bc3d2",
+            "title": "AIの要約が一般論で平坦になるので尖らせたい",
+            "updated": 1798597024
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "評価",
+          "価値"
+        ],
+        "lexicalSimilarity": 0.221,
+        "structuralBand": "disconnected",
+        "score": 0.494
+      },
+      {
         "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b3100c3c01554d673d69544\"]",
         "type": "rediscovery",
         "articles": [
@@ -1259,33 +1310,6 @@
         "score": 0.491
       },
       {
-        "id": "[\"6b0b746ab88d19f641651c9b\",\"6b0b75c0d9a80eb62244c33d\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0b746ab88d19f641651c9b",
-            "title": "可聴的反実仮想歴史学",
-            "updated": 1795912878
-          },
-          {
-            "id": "6b0b75c0d9a80eb62244c33d",
-            "title": "存在しなかったスーパーカーの音楽史",
-            "updated": 1798504973
-          }
-        ],
-        "sharedTerms": [
-          "音響",
-          "仮想",
-          "実現",
-          "歴史",
-          "音楽",
-          "対象"
-        ],
-        "lexicalSimilarity": 0.333,
-        "structuralBand": "three-or-more",
-        "score": 0.491
-      },
-      {
         "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b30fd143783897ca340c7b9\"]",
         "type": "rediscovery",
         "articles": [
@@ -1310,6 +1334,33 @@
         ],
         "lexicalSimilarity": 0.215,
         "structuralBand": "disconnected",
+        "score": 0.49
+      },
+      {
+        "id": "[\"6b0b746ab88d19f641651c9b\",\"6b0b75c0d9a80eb62244c33d\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b746ab88d19f641651c9b",
+            "title": "可聴的反実仮想歴史学",
+            "updated": 1795912878
+          },
+          {
+            "id": "6b0b75c0d9a80eb62244c33d",
+            "title": "存在しなかったスーパーカーの音楽史",
+            "updated": 1798504973
+          }
+        ],
+        "sharedTerms": [
+          "音響",
+          "仮想",
+          "実現",
+          "歴史",
+          "音楽",
+          "対象"
+        ],
+        "lexicalSimilarity": 0.331,
+        "structuralBand": "three-or-more",
         "score": 0.49
       },
       {
@@ -1383,7 +1434,7 @@
           "知識",
           "ai"
         ],
-        "lexicalSimilarity": 0.21,
+        "lexicalSimilarity": 0.209,
         "structuralBand": "disconnected",
         "score": 0.486
       },
@@ -1433,7 +1484,7 @@
           "既存",
           "成立"
         ],
-        "lexicalSimilarity": 0.207,
+        "lexicalSimilarity": 0.206,
         "structuralBand": "disconnected",
         "score": 0.484
       },
@@ -1506,7 +1557,7 @@
           "活動",
           "認識"
         ],
-        "lexicalSimilarity": 0.203,
+        "lexicalSimilarity": 0.204,
         "structuralBand": "disconnected",
         "score": 0.482
       },
@@ -1560,31 +1611,6 @@
         "score": 0.481
       },
       {
-        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b26268594f0b6638f912fa6\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0b6e21c95a1420c746bed2",
-            "title": "生成AIによる30分間の知識探索",
-            "updated": 1795992813
-          },
-          {
-            "id": "6b26268594f0b6638f912fa6",
-            "title": "サーチエンジン・システムクラッシュ",
-            "updated": 1798499138
-          }
-        ],
-        "sharedTerms": [
-          "検索",
-          "探索",
-          "生成",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.199,
-        "structuralBand": "disconnected",
-        "score": 0.479
-      },
-      {
         "id": "[\"6b0b7baec95a1420c746c375\",\"6b2d0cc5a6b8a68d12042225\"]",
         "type": "rediscovery",
         "articles": [
@@ -1635,7 +1661,7 @@
         "score": 0.478
       },
       {
-        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b297c1fd9899e94f8f7b9c7\"]",
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b26268594f0b6638f912fa6\"]",
         "type": "rediscovery",
         "articles": [
           {
@@ -1644,21 +1670,20 @@
             "updated": 1795992813
           },
           {
-            "id": "6b297c1fd9899e94f8f7b9c7",
-            "title": "佐伯胖『イメージ化による知識と学習』",
-            "updated": 1798142496
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1798499138
           }
         ],
         "sharedTerms": [
-          "獲得",
-          "知識",
-          "ai",
+          "検索",
+          "探索",
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.192,
+        "lexicalSimilarity": 0.195,
         "structuralBand": "disconnected",
-        "score": 0.475
+        "score": 0.477
       },
       {
         "id": "[\"6b0bb147ae999282e4134295\",\"6b3306ada17e20179e4312d9\"]",
@@ -1686,50 +1711,51 @@
         "score": 0.475
       },
       {
-        "id": "[\"6b0bb97c16e06801bd97b147\",\"6b31f331bbfdce91b7230110\"]",
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b297c1fd9899e94f8f7b9c7\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0bb97c16e06801bd97b147",
-            "title": "セレンディピティを評価関数とする推薦システム研究",
-            "updated": 1795930824
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
           },
           {
-            "id": "6b31f331bbfdce91b7230110",
-            "title": "手足が伸びなければ、その先にある欲求にも気づけない",
-            "updated": 1798435647
+            "id": "6b297c1fd9899e94f8f7b9c7",
+            "title": "佐伯胖『イメージ化による知識と学習』",
+            "updated": 1798142496
           }
         ],
         "sharedTerms": [
-          "関数",
-          "ユーザー",
-          "既存",
-          "モデル"
+          "獲得",
+          "知識",
+          "ai",
+          "生成",
+          "認識"
         ],
         "lexicalSimilarity": 0.192,
         "structuralBand": "disconnected",
-        "score": 0.475
+        "score": 0.474
       },
       {
-        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b3107781f89f6af6025f6a7\"]",
+        "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b26268594f0b6638f912fa6\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b6a88e58bda03033b8cf0",
-            "title": "時間体験の設計パターン",
-            "updated": 1795911180
+            "id": "6b0b6e55e83fb22965f2b405",
+            "title": "時間体験設計（Temporal Experience Design）",
+            "updated": 1795911268
           },
           {
-            "id": "6b3107781f89f6af6025f6a7",
-            "title": "謎解きゲームは、認識の更新そのものを報酬として成立させたメディア",
-            "updated": 1798490653
+            "id": "6b26268594f0b6638f912fa6",
+            "title": "サーチエンジン・システムクラッシュ",
+            "updated": 1798499138
           }
         ],
         "sharedTerms": [
-          "体験",
-          "設計",
-          "知識",
-          "ai"
+          "目的",
+          "現在",
+          "経験",
+          "認識"
         ],
         "lexicalSimilarity": 0.19,
         "structuralBand": "disconnected",
@@ -1762,29 +1788,79 @@
         "score": 0.474
       },
       {
-        "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b26268594f0b6638f912fa6\"]",
+        "id": "[\"6b0b6a88e58bda03033b8cf0\",\"6b3107781f89f6af6025f6a7\"]",
         "type": "rediscovery",
         "articles": [
           {
-            "id": "6b0b6e55e83fb22965f2b405",
-            "title": "時間体験設計（Temporal Experience Design）",
-            "updated": 1795911268
+            "id": "6b0b6a88e58bda03033b8cf0",
+            "title": "時間体験の設計パターン",
+            "updated": 1795911180
           },
           {
-            "id": "6b26268594f0b6638f912fa6",
-            "title": "サーチエンジン・システムクラッシュ",
-            "updated": 1798499138
+            "id": "6b3107781f89f6af6025f6a7",
+            "title": "謎解きゲームは、認識の更新そのものを報酬として成立させたメディア",
+            "updated": 1798490653
           }
         ],
         "sharedTerms": [
-          "目的",
-          "現在",
-          "経験",
-          "認識"
+          "体験",
+          "設計",
+          "知識",
+          "ai"
         ],
         "lexicalSimilarity": 0.19,
         "structuralBand": "disconnected",
         "score": 0.473
+      },
+      {
+        "id": "[\"6b0bb97c16e06801bd97b147\",\"6b31f331bbfdce91b7230110\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0bb97c16e06801bd97b147",
+            "title": "セレンディピティを評価関数とする推薦システム研究",
+            "updated": 1795930824
+          },
+          {
+            "id": "6b31f331bbfdce91b7230110",
+            "title": "手足が伸びなければ、その先にある欲求にも気づけない",
+            "updated": 1798435647
+          }
+        ],
+        "sharedTerms": [
+          "関数",
+          "ユーザー",
+          "既存",
+          "モデル"
+        ],
+        "lexicalSimilarity": 0.19,
+        "structuralBand": "disconnected",
+        "score": 0.473
+      },
+      {
+        "id": "[\"6b0b6e21c95a1420c746bed2\",\"6b359f8ba109e9210f09f7ec\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0b6e21c95a1420c746bed2",
+            "title": "生成AIによる30分間の知識探索",
+            "updated": 1795992813
+          },
+          {
+            "id": "6b359f8ba109e9210f09f7ec",
+            "title": "qmd検索精度の改善",
+            "updated": 1798676386
+          }
+        ],
+        "sharedTerms": [
+          "検索",
+          "探索",
+          "知識",
+          "生成"
+        ],
+        "lexicalSimilarity": 0.188,
+        "structuralBand": "disconnected",
+        "score": 0.472
       },
       {
         "id": "[\"6b0b70fb1a8de0b5276f8595\",\"6b3108d4b13b646c01e3e973\"]",
@@ -1860,6 +1936,29 @@
         "score": 0.472
       },
       {
+        "id": "[\"6b0baf03040e0735f2d129b9\",\"6b32668353585c20fdb1bd1d\"]",
+        "type": "rediscovery",
+        "articles": [
+          {
+            "id": "6b0baf03040e0735f2d129b9",
+            "title": "漫画における時間の操作技法",
+            "updated": 1795927831
+          },
+          {
+            "id": "6b32668353585c20fdb1bd1d",
+            "title": "少女漫画・インフィニティ",
+            "updated": 1798465173
+          }
+        ],
+        "sharedTerms": [
+          "漫画",
+          "時間"
+        ],
+        "lexicalSimilarity": 0.185,
+        "structuralBand": "disconnected",
+        "score": 0.471
+      },
+      {
         "id": "[\"6b0b6e55e83fb22965f2b405\",\"6b3263b33d425e7c69d15940\"]",
         "type": "rediscovery",
         "articles": [
@@ -1909,102 +2008,6 @@
         "lexicalSimilarity": 0.185,
         "structuralBand": "disconnected",
         "score": 0.47
-      },
-      {
-        "id": "[\"6b0baf03040e0735f2d129b9\",\"6b32668353585c20fdb1bd1d\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0baf03040e0735f2d129b9",
-            "title": "漫画における時間の操作技法",
-            "updated": 1795927831
-          },
-          {
-            "id": "6b32668353585c20fdb1bd1d",
-            "title": "少女漫画・インフィニティ",
-            "updated": 1798465173
-          }
-        ],
-        "sharedTerms": [
-          "漫画",
-          "時間"
-        ],
-        "lexicalSimilarity": 0.185,
-        "structuralBand": "disconnected",
-        "score": 0.47
-      },
-      {
-        "id": "[\"6b0bb746b23cb32c8665e70b\",\"6b320e7cdc1938b4f6ec1cdb\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0bb746b23cb32c8665e70b",
-            "title": "空間間合成とセレンディピティ",
-            "updated": 1795930006
-          },
-          {
-            "id": "6b320e7cdc1938b4f6ec1cdb",
-            "title": "認識的地形設計",
-            "updated": 1798443783
-          }
-        ],
-        "sharedTerms": [
-          "横断",
-          "セレンディピティ",
-          "異なる",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.185,
-        "structuralBand": "disconnected",
-        "score": 0.47
-      },
-      {
-        "id": "[\"6b0b99d42d037ac3273f1cef\",\"6b3106fc2f6530853ae8d2f1\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0b99d42d037ac3273f1cef",
-            "title": "ユーザー理解資本",
-            "updated": 1795924547
-          },
-          {
-            "id": "6b3106fc2f6530853ae8d2f1",
-            "title": "Spotify Wrapped",
-            "updated": 1798490724
-          }
-        ],
-        "sharedTerms": [
-          "データ",
-          "プロダクト",
-          "ユーザー",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.183,
-        "structuralBand": "disconnected",
-        "score": 0.469
-      },
-      {
-        "id": "[\"6b0bb08cd7468e7c8574059c\",\"6b2e47dfb9f60ffc9cd6f145\"]",
-        "type": "rediscovery",
-        "articles": [
-          {
-            "id": "6b0bb08cd7468e7c8574059c",
-            "title": "意味的時間の可変解像度",
-            "updated": 1795928273
-          },
-          {
-            "id": "6b2e47dfb9f60ffc9cd6f145",
-            "title": "役割の通過性",
-            "updated": 1798195201
-          }
-        ],
-        "sharedTerms": [
-          "地点",
-          "認識"
-        ],
-        "lexicalSimilarity": 0.183,
-        "structuralBand": "disconnected",
-        "score": 0.469
       }
     ],
     "bridge": [
@@ -2050,7 +2053,7 @@
           "魔法ガチ勢",
           "魔法"
         ],
-        "lexicalSimilarity": 0.741,
+        "lexicalSimilarity": 0.742,
         "structuralBand": "disconnected",
         "score": 0.832
       },
@@ -2337,7 +2340,7 @@
           "生成",
           "認識"
         ],
-        "lexicalSimilarity": 0.398,
+        "lexicalSimilarity": 0.397,
         "structuralBand": "disconnected",
         "score": 0.608
       },
@@ -2655,7 +2658,7 @@
         ],
         "lexicalSimilarity": 0.344,
         "structuralBand": "disconnected",
-        "score": 0.573
+        "score": 0.574
       },
       {
         "id": "[\"6b31f331bbfdce91b7230110\",\"6b31f34ef88e5ab0933d5576\"]",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceAsOf": 1798595908,
+  "sourceAsOf": 1798681582,
   "source": "editorial/seed-state.json",
   "scope": "eligible public source pages; structural proxy, not semantic proof",
   "parameters": {
@@ -10,7 +10,7 @@
     "minTitleLength": 2
   },
   "metrics": {
-    "articles": 1484,
+    "articles": 1490,
     "layerEdges": {
       "reference": 513,
       "specialization": 50
