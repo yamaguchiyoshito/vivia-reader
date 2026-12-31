@@ -37,12 +37,12 @@ function sources(root,dir){
   });
 }
 // A screen folder is its own when no browser source outside it reaches into it. The registry
-// (app/experiences.js) is the one place that names every screen, so it does not count.
+// (app/experiences.js) and the pack declarations (packs/) name every screen, so they do not count.
 export function ownFolders(root){
   const folders=readdirSync(join(root,SCREENS),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name);
   const shared=new Set();
   for(const path of [...sources(root,'apps/reader'),...(existsSync(join(root,'packages'))?sources(root,'packages'):[])]){
-    if(path==='apps/reader/src/app/experiences.js')continue;
+    if(path==='apps/reader/src/app/experiences.js'||path.startsWith('apps/reader/src/packs/'))continue;
     const inside=path.startsWith(SCREENS+'/')?path.slice(SCREENS.length+1).split('/')[0]:null,text=read(root,path);
     for(const name of folders){
       if(name===inside)continue;

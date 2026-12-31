@@ -50,7 +50,7 @@ The source tree is not directly served. Asset URLs and the two module-relative a
 
 ## Experience registration
 
-The canonical entry is `src/app/experiences.js` (route, title, label, loader, data plan, mount adapter and retry policy). Add or modify an entry there, regenerate accessible markup with `node tools/build/sync-experience-markup.mjs --write`, update the public layout if a new module is added, and extend the route contract and browser tests. Do not reintroduce per-tab mount branches in the shell.
+The canonical registry is `src/app/experiences.js`; it gathers what each pack declares in `src/packs/<id>.js` (route, title, label, loader, data plan, mount adapter and retry policy). Add or modify an entry in its pack's declaration, regenerate accessible markup with `node tools/build/sync-experience-markup.mjs --write`, update the public layout if a new module is added, and extend the route contract and browser tests. Do not reintroduce per-tab mount branches in the shell.
 
 Each entry also names its pack (`nature`, `city`, `otherworld`, or `tool` for the screens shown in every pack). The table `PACKS` in the same file lists the packs, their questions, whether they are in the switch from the start, and where each opens by day and by night. A new pack is one row there and its screens; give it shelf pictures with `node scripts/build-pack-pictures.mjs <url of a served build>` and commit `assets/packs/`. See DESIGN.md, Packs.
 

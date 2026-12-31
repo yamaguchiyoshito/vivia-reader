@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {aspectOf,stageRoom,FULLSCREEN_CSS} from '../apps/reader/src/runtime/fullscreen/view.js';
 
 test('a stage proportion is read from the computed aspect-ratio', () => {
@@ -53,7 +53,9 @@ test('the remaining pictures take the whole screen too', () => {
 // Every view that mounts a picture or a sheet carries the same switch. 観測 is a plain table of
 // numbers with no view head; the views listed under own keep the switch they already had.
 test('every view carries a fullscreen switch', () => {
-  const registry=readFileSync(new URL('../apps/reader/src/app/experiences.js',import.meta.url),'utf8');
+  // The screens are named by the pack declarations.
+  const packs=new URL('../apps/reader/src/packs/',import.meta.url);
+  const registry=readdirSync(packs).map(name=>readFileSync(new URL(name,packs),'utf8')).join('\n');
   const folders=[...registry.matchAll(/import\('\.\.\/experiences\/([a-z]+)\/index\.js/g)].map(match=>match[1]);
   const own=new Set(['reading','strata','wandering','rain','ripple','shoreline','sky','galaxy','garden']),none=new Set(['observe']);
   assert.ok(folders.length>=30);
