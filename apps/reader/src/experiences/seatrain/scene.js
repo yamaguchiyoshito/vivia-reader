@@ -1,16 +1,20 @@
 // 海線: the ride itself. The model reads the record, the two renderers paint, and this keeps the
 // clock, the two views, the words and the controls. It draws into the elements ./index.js made,
 // and writes the head line, the card, the tag of a house and the list of stations itself.
-import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,SEATRAIN_SPEC as SPEC} from './model.js';
+import {trainIndex,rideFrom,startFor,boardingPages,wordsAt,sectionAt,pictureOf,runAt,stationName,kan,chainPrompt,SEATRAIN_SPEC as SPEC} from './model.js';
 import {createOutside} from './outside.js';
 import {createWindow} from './window.js';
 import {sourceURL} from '../../data/articles.js';
 import {frameScheduler} from '../../runtime/animation/frames.js';
 
 const FADE=.7,FRAME=1/31;
+// The copy icon in the head: what it is called before and after the last station, and what it says.
+const COPY={wait:'六つ目の駅に着くと、連なりをコピーできます',ready:'通ってきた駅の連なりを、ChatGPT 用の文にしてコピーする',
+ early:'六つ目の駅に着くと、通ってきたページの連なりを ChatGPT 用の文にしてコピーできます。',done:'コピーしました。ChatGPT に貼ってください。',
+ failed:'自動でコピーできませんでした。表示した文を選んでコピーしてください。'};
 const CLOSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
-export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play,next,cn,ct,cs,acts,tag,sheet},{railway,books,catalog},{signal,lifecycle,doc}){
+export function seatrainScene({host,scene,line,copy,stage,canvas,train,toOutside,play,next,cn,ct,cs,acts,tag,sheet},{railway,books,catalog},{signal,lifecycle,doc}){
  const view=doc.defaultView,index=trainIndex(books,railway),reviewed=new Set((catalog??[]).map(entry=>entry.id));
  const el=(tag,cls='',text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
  const icon=(cls,svg,label)=>{const b=el('button','sea-icon '+cls);b.type='button';b.innerHTML=svg;b.setAttribute('aria-label',label);b.title=label;return b};
@@ -23,7 +27,7 @@ export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play
  let outside=null,inner=null,place=null,grain=null,raf=0,previous=0,owed=0,said='',detail=1,slow=0,timed=0;
  function board(startId){
   ride=startId?rideFrom(index,startId):null;picture=ride?pictureOf(ride):null;
-  phase='boarding';leg=0;run=0;rest=0;paused=false;inside=false;fade=0;seen=[];outside=inner=null;tag.hidden=sheet.hidden=true;
+  phase='boarding';leg=0;run=0;rest=0;paused=false;inside=false;fade=0;seen=[];delete stage.dataset.seatrainCopied;outside=inner=null;tag.hidden=sheet.hidden=true;
  }
  const posNow=()=>!ride?0:phase==='boarding'?0:phase==='arrived'?ride.last:leg+(rest>0?0:runAt(run/SPEC.sectionSeconds));
  const speedNow=()=>phase!=='running'||rest>0?0:Math.max(0,Math.min(1,run/3,(SPEC.sectionSeconds-run)/3));
@@ -105,6 +109,8 @@ export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play
    act('ほかの駅から乗る',()=>{turn++;board(startFor(index,turn));said='';go()});
   }
   const hint=phase==='boarding'?'乗る':'車内からの眺めに替える';train.setAttribute('aria-label',hint);train.title=hint;
+  const ready=phase==='arrived'&&ride.last>0,tip=ready?COPY.ready:COPY.wait;
+  copy.setAttribute('aria-disabled',String(!ready));copy.setAttribute('aria-label',tip);copy.title=tip;
   const moving=phase==='running';
   play.hidden=!moving||still();play.setAttribute('aria-pressed',String(!paused));play.setAttribute('aria-label',paused?'進める':'止める');play.title=paused?'進める':'止める';
   next.hidden=!moving;toOutside.hidden=!inside;
@@ -118,6 +124,19 @@ export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play
   sheet.replaceChildren(close,el('h3','','通ってきた駅'),list);
   if(seen.length){const ul=el('ul');for(const house of seen){const li=el('li');li.append(el('span','',kan(house.minutes)+'分ちがい'),linkTo(el('a','',house.title),house));ul.append(li)}sheet.append(el('h3','','車窓から見えたもの'),ul)}
   close.focus();
+ }
+ // The stations taken, as one text for ChatGPT. Where the clipboard is refused the text is shown to be copied by hand.
+ const promptNow=()=>ride&&phase==='arrived'?chainPrompt(ride,station=>sourceURL(station.title)):'';
+ async function copyChain(){
+  const text=promptNow();if(!text){line.textContent=COPY.early;return}
+  const was=ride;
+  try{await view.navigator.clipboard.writeText(text);if(signal?.aborted||ride!==was)return;line.textContent=COPY.done;stage.dataset.seatrainCopied='true'}
+  catch{
+   if(signal?.aborted||ride!==was)return;
+   const close=icon('',CLOSE,'閉じる');close.addEventListener('click',()=>{showSheet(false);copy.focus()},{signal});
+   const area=el('textarea');area.readOnly=true;area.value=text;area.setAttribute('aria-label','手動コピー用の文');
+   sheet.replaceChildren(close,el('h3','','ChatGPT に貼る文'),area);sheet.hidden=false;area.focus();area.select();line.textContent=COPY.failed;
+  }
  }
  function showTag(hit){
   if(!hit){tag.hidden=true;return}
@@ -152,6 +171,7 @@ export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play
  toOutside.addEventListener('click',()=>setInside(false),{signal});
  play.addEventListener('click',()=>{paused=!paused;said='';go()},{signal});
  next.addEventListener('click',()=>{step();said='';go()},{signal});
+ copy.addEventListener('click',()=>{copyChain()},{signal});
  canvas.addEventListener('click',event=>{
   if(!inside||!inner||!place)return;
   stage.focus({preventScroll:true});
@@ -160,6 +180,7 @@ export function seatrainScene({host,scene,line,stage,canvas,train,toOutside,play
  // For the checks: move the clock by hand, and read where the houses stand.
  host.advance=seconds=>{advance(seconds);said='';paint()};
  host.ride=()=>ride?{last:ride.last,ends:ride.ends,stations:ride.stations.map(station=>station.title)}:null;
+ host.prompt=()=>promptNow();
  host.houses=()=>inner?inner.houses().map(h=>({...h,scale:place.scale})):[];
  const observer=new view.ResizeObserver(()=>go());observer.observe(stage);
  reduce.addEventListener('change',()=>{said='';go()},{signal});
