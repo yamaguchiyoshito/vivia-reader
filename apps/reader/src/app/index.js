@@ -48,10 +48,24 @@ function storePreference(){
 // a retry after a failed mount selects the same screen again. Opening or closing the shelf
 // keeps the route, so it never reaches a screen.
 let view=null,shelf=false;
+// What the screens of the packs not yet added can draw from these records: {id:{state,text}} for
+// the ones that cannot, or only thinly. Asked once, the first time the shelf opens; a screen whose
+// records cannot be read says nothing here and reports it when it is opened.
+let fits=null,fitsAsked=false;
+function askFits(){
+  if(fitsAsked)return;
+  fitsAsked=true;
+  const asked=EXPERIENCES.filter(entry=>entry.amount&&!owned().includes(entry.pack));
+  Promise.all(asked.map(entry=>entry.amount(context).catch(()=>null))).then(answers=>{
+    const found=Object.fromEntries(asked.map((entry,n)=>[entry.id,answers[n]]).filter(([,answer])=>answer));
+    if(!Object.keys(found).length)return;
+    fits=Object.freeze(found);publish(view.route);
+  });
+}
 const listeners=new Set();
 const subscribe=listener=>{listeners.add(listener);return()=>listeners.delete(listener)};
 function publish(route=view.route,focus=null){
-  view={route,shelf,focus};
+  view={route,shelf,focus,fits};
   for(const listener of listeners)listener();
 }
 function show(focus=null) {
@@ -109,6 +123,7 @@ function closeShelf(focus){
 }
 function toggleShelf(){
   shelf=!shelf;publish();
+  if(shelf)askFits();
 }
 function changePack(target){
   target=normalizePack(target);

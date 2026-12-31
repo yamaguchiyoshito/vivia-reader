@@ -19,23 +19,27 @@ function useNarrow(){
 
 // A cover that failed to load is left out, here and the next time the shelf opens.
 const missingCovers=new Set();
-function Cover({id}){
+function Cover({id,lacking}){
   const [,redraw]=useState(0);
   if(missingCovers.has(id))return null;
-  return h('img',{width:360,height:207,alt:'',decoding:'async',src:'./assets/packs/'+id+'.webp',onError:()=>{missingCovers.add(id);redraw(n=>n+1)}});
+  return h('img',{width:360,height:207,alt:'',decoding:'async',className:lacking?'is-lacking':undefined,src:'./assets/packs/'+id+'.webp',onError:()=>{missingCovers.add(id);redraw(n=>n+1)}});
 }
-function PackRow({entry,route,actions}){
+function PackRow({entry,route,actions,fits}){
   const has=route.owned.includes(entry.id),counts=packCounts(entry.id),screens=packScreens(entry.id);
   const body=[
     h('span',{key:'name',className:'pack-name'},entry.label,h('small',null,'昼 '+counts.day+' · 夜 '+counts.night)),
     h('span',{key:'question',className:'pack-question'},entry.question),
-    h('span',{key:'strip',className:'pack-strip'},(has?entry.covers:screens.map(screen=>screen.id)).map(id=>h(Cover,{key:id,id})))
+    h('span',{key:'strip',className:'pack-strip'},(has?entry.covers:screens.map(screen=>screen.id)).map(id=>h(Cover,{key:id,id,lacking:!has&&fits?.[id]?.state==='none'})))
   ];
   // A pack that is here is entered by its row; one that is not shows every screen and is added.
   if(has)return h('button',{type:'button',className:'pack-row','data-pack-open':entry.id,'aria-current':entry.id===route.pack?'true':undefined,
     onClick:()=>{actions.closeShelf();actions.changePack(entry.id)}},body);
+  // Before a pack is added, the screens these records cannot fill yet say so, each in its own words.
+  const lacking=screens.filter(screen=>fits?.[screen.id]);
   return h('div',{className:'pack-row'},body,
     h('span',{key:'screens',className:'pack-screens'},screens.map(screen=>screen.label).join('　')),
+    lacking.length?h('span',{key:'fit',className:'pack-fit','data-pack-fit':entry.id},lacking.map(screen=>
+      h('span',{key:screen.id,'data-fit':fits[screen.id].state},h('b',null,screen.label),fits[screen.id].text))):null,
     h('button',{key:'take',type:'button',className:'pack-take','data-pack-add':entry.id,onClick:()=>actions.addPack(entry.id)},'追加する'));
 }
 
@@ -69,7 +73,7 @@ function Bar({view,actions}){
         h('button',{ref:shelfToggle,type:'button',className:'pack-add','aria-label':'パックの棚','aria-controls':'pack-shelf','aria-expanded':String(shelf),
           onClick:()=>actions.toggleShelf()},'＋')),
       h('div',{ref:packShelf,id:'pack-shelf',className:'pack-shelf',role:'region','aria-label':'パックの棚',hidden:!shelf},
-        shelf?PACKS.map(entry=>h(PackRow,{key:entry.id,entry,route,actions})):null),
+        shelf?PACKS.map(entry=>h(PackRow,{key:entry.id,entry,route,actions,fits:view.fits})):null),
       h('div',{className:'environment-switch',role:'group','aria-label':'探索環境'},
         [['day','昼'],['night','夜']].map(([id,label])=>h('button',{key:id,type:'button','data-environment-choice':id,
           'aria-pressed':String(id===route.environment),onClick:()=>actions.changeEnvironment(id)},label)))),

@@ -141,6 +141,14 @@ export function front(place,count){
   const i=count-1;
   return {wrap:place.wrap[i],row:place.row[i],x:place.x[i],passes:place.wrap[i]+(place.row[i]+1)/place.rows};
 }
+// What the shelf says before the pack is added. The smallest face the screen is given (a phone
+// 320 wide, measured) is the easiest to cover: a record that cannot cover it once covers none.
+export const SMALLEST_FACE=Object.freeze([300,464]);
+export function amount(model){
+  if(!model.total)return {state:'none',text:'よく書く言葉が、まだ見つかっていません。'};
+  const place=layout(model,...SMALLEST_FACE);
+  return front(place,model.total).passes<1?{state:'thin',text:'面を一回覆うほどには、まだ書かれていません。'}:null;
+}
 // How many later passes lie over write i.
 export function coverOf(place,at,i){
   const behind=at.wrap-place.wrap[i];
