@@ -1,4 +1,4 @@
-import {experience,pack,shelf,maze,seatrain,world,offing,towers,weight,sprawl,section,airships,cities,wall,mountScene} from './plans.js';
+import {experience,pack,shelf,maze,seatrain,world,offing,towers,weight,sprawl,section,airships,cities,wall,mountScene,towersAmount} from './plans.js';
 
 export default pack('otherworld','異界','見えていないものは何か',false,'section','towers',['section','airships','sprawl','towers'],[
   // 異界: what is not seen. Not shown until the pack is added.
@@ -17,7 +17,7 @@ export default pack('otherworld','異界','見えていないものは何か',fa
   experience('offing','雲居','day','otherworld',()=>import('../experiences/offing/index.js'),offing,
     (m,panel,data,{signal,lifecycle})=>m.mountOffing(panel,data,{signal,lifecycle})),
   experience('towers','言塔','night','otherworld',()=>import('../experiences/towers/index.js'),towers,
-    (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle})),
+    (m,panel,data,{signal,lifecycle})=>m.mountTowers(panel,data,{signal,lifecycle}),{amount:towersAmount}),
   experience('wandering','散策','night','otherworld',()=>import('../experiences/wandering/index.js'),world,mountScene,
     {retry:'replace',errorMessage:'散策を読み込めませんでした。',errorDetails:true}),
   // ホーム (#platform): each train is one sitting; it leaves at the clock time the sitting began.

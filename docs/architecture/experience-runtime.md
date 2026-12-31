@@ -125,3 +125,16 @@ To add a pack: write its declaration, import it in `app/experiences.js`, add its
 declaration. A minimum amount of record, a pack's own colours and typeface, and who owns a pack are
 not part of the declaration yet.
 
+## What a screen can draw from the records (stage B of the pack contract)
+
+A screen may name an `amount` in its declaration (`experience(..., {amount})`). It answers `null`
+when the screen can be drawn from the records as they are, or `{state, text}`: `none` when there
+is nothing for it to draw, `thin` when the picture is mostly empty. The rule and the sentence are
+the screen's own, in its `model.js`, and are counted in the screen's own unit: named words for 言塔,
+one pass over the smallest face for 覆字, pages with an interval for 各刻. A page count is not a
+measure any screen uses.
+
+The shelf asks the screens of the packs not yet added, once, the first time it opens
+(`askFits` in `app/index.js`), and shows their sentences under the pack; the cover of a screen with
+nothing to draw is dimmed. A pack whose screens can all be drawn gets no line. A screen that names
+no amount is not spoken of. With the published record no screen answers, so the shelf is unchanged.

@@ -127,3 +127,9 @@ export function sheetLine(page){
   return span(page.period)+' · いまは'+where+' · '+when;
 }
 export function headline(model){return model.within+' のページが、それぞれの周期のなかにいる'}
+// What the shelf says before the pack is added. A page needs two moments to have an interval;
+// under ten lit pages the near layer (S.near of them) is one fragment whatever the record holds.
+export function amount(model){
+  if(!model.lit.length)return {state:'none',text:'二度動いたページが、まだありません。'};
+  return model.lit.length<Math.ceil(.5/S.near)?{state:'thin',text:headline(model)+'。'}:null;
+}
