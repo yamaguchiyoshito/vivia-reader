@@ -239,5 +239,10 @@ function experience(id,label,environment,pack,load,data,mount,options={}){
 // belongs to one pack; `included` packs are in the switch from the start, the others are added
 // from the shelf. `covers` are the screens whose pictures stand for a pack that is already there.
 export const TOOL_PACK='tool';
-const pack=(id,label,question,included,day,night,covers,screens)=>freeze({id,label,question,included,defaults:freeze({day,night}),covers:freeze(covers),screens:freeze(screens)});
-export {towersAmount,tracesAmount,kakkokuAmount,freeze,plan,single,composed,catalog,shelf,landscape,traces,zenji,foamSources,foam,mazeSources,maze,seatrainSources,seatrain,phaseSources,phase,kakkoku,relations,world,railSources,railway,strataSources,strata,zukanModel,zukanSources,zukan,gardenSources,garden,galaxySources,galaxy,town,offing,towerSources,towers,branchSources,branches,weightSources,weight,sprawlSources,sprawl,sectionSources,section,airshipSources,airships,citySources,cities,seams,wall,seedSources,seeds,observation,mountScene,experience,loadModule,pack};
+// A pack may name a `look`: the colours of what surrounds its pictures (ground, tabs, the head of a
+// view, legends), worn on its own screens by day and by night. `scheme` says whether that ground is
+// dark or light. A pack that names none wears the Reader's own colours. The pictures are not told.
+const LOOK_COLORS=freeze(['bg','paper','raised','ink','muted','rule','sage','active','action','on-active','control','focus','candidate','error']);
+const look=(scheme,colors)=>freeze({scheme,colors:freeze(colors)});
+const pack=(id,label,question,included,day,night,covers,screens,look=null)=>freeze({id,label,question,included,defaults:freeze({day,night}),covers:freeze(covers),screens:freeze(screens),look});
+export {LOOK_COLORS,look,towersAmount,tracesAmount,kakkokuAmount,freeze,plan,single,composed,catalog,shelf,landscape,traces,zenji,foamSources,foam,mazeSources,maze,seatrainSources,seatrain,phaseSources,phase,kakkoku,relations,world,railSources,railway,strataSources,strata,zukanModel,zukanSources,zukan,gardenSources,garden,galaxySources,galaxy,town,offing,towerSources,towers,branchSources,branches,weightSources,weight,sprawlSources,sprawl,sectionSources,section,airshipSources,airships,citySources,cities,seams,wall,seedSources,seeds,observation,mountScene,experience,loadModule,pack};

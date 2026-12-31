@@ -138,3 +138,17 @@ The shelf asks the screens of the packs not yet added, once, the first time it o
 (`askFits` in `app/index.js`), and shows their sentences under the pack; the cover of a screen with
 nothing to draw is dimmed. A pack whose screens can all be drawn gets no line. A screen that names
 no amount is not spoken of. With the published record no screen answers, so the shelf is unchanged.
+
+## A pack's look (stage B of the pack contract)
+
+A pack may name a `look` as the last argument of `pack(...)`: `look(scheme, colors)`, where
+`colors` gives every name in `LOOK_COLORS` (the `--vv-*` colours the frame is drawn with: ground,
+paper, ink, tabs, controls, focus) and `scheme` says whether that ground is dark or light. The
+shell (`settle` in `app/index.js`) sets those custom properties on the root while a screen of
+that pack is shown, by day and by night, and removes them on any other screen, tools included.
+`data-appearance` is not changed, so no scene is told; the wordmark and `theme-color` follow the
+look. A pack that names none wears the Reader's colours.
+
+物質 names one: its two pictures stand on the same deep green by day and by night, and the frame
+takes that ground. The pictures themselves are unchanged. A typeface is not part of a look yet.
+

@@ -3,7 +3,7 @@ import { readPage, routeExcerpt, articlePreviewBody, sourceURL } from '../data/a
 import { readerData } from '../data/resources.js';
 import { createSeamHistory, seamStore } from '../data/seams.js';
 import { savedPassage, passageChange } from '../data/passages.js';
-import { EXPERIENCES, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js';
+import { EXPERIENCES, LOOK_COLORS, resolveRoute, createModelMemo, mountExperience, retryFor, ExperienceModuleError, normalizeEnvironment, appearanceFor, environmentFor, switchDestination, PACKS, TOOL_PACK, DEFAULT_PACK, normalizePack, ownedPacks, packFor, packScreens, packCounts, packDestination, packSwitchCollapsed } from './experiences.js';
 
 import { createExperienceLifecycle } from './lifecycle.js';
 import { createElement } from 'react';
@@ -84,14 +84,23 @@ function show(focus=null) {
   storePreference();
   // Appearance always follows the environment: day is light, night is dark. An appearance
   // stored by an earlier version is ignored and dropped at the next save.
-  publish({entry,resumeId,environment,appearance:appearanceFor(environment,'auto'),pack,visiting,owned:owned(),focusBefore:document.activeElement},focus);
+  // A pack's look is worn on its own screens only: a tool opened from the pack keeps the Reader's colours.
+  const look=entry.pack===pack?PACKS.find(item=>item.id===pack).look:null;
+  publish({entry,resumeId,environment,appearance:appearanceFor(environment,'auto'),look,pack,visiting,owned:owned(),focusBefore:document.activeElement},focus);
 }
 // Runs after the shell has drawn a route: the same steps, in the same order, as before.
 function settle(route){
   const {entry,resumeId,appearance}=route,previous=root.dataset.appearance;
   root.dataset.environment=route.environment;
   root.dataset.appearance=appearance;
-  document.querySelector('meta[name="theme-color"]').content=appearance==='dark'?'#101C16':'#E9EEE3';
+  // The colours around the picture: the pack's own where it names them, else the Reader's.
+  const look=route.look;
+  for(const name of LOOK_COLORS){
+    if(look)root.style.setProperty('--vv-'+name,look.colors[name]);else root.style.removeProperty('--vv-'+name);
+  }
+  if(look){root.dataset.look=route.pack;root.style.setProperty('color-scheme',look.scheme)}
+  else{delete root.dataset.look;root.style.removeProperty('color-scheme')}
+  document.querySelector('meta[name="theme-color"]').content=look?look.colors.bg:appearance==='dark'?'#101C16':'#E9EEE3';
   if(previous!==appearance)window.dispatchEvent(new Event('vivia-appearance-change'));
   const activeLink=document.getElementById('link-'+entry.id);
   if(route.focusBefore?.matches?.('.tabs a[hidden]'))activeLink.focus({preventScroll:true});

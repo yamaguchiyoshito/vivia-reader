@@ -1,13 +1,13 @@
 // Canonical experience registry. Safe to import from Node: browser work starts at mount.
 // It gathers what each pack declares (../packs/) and answers questions about the whole.
-import {ExperienceModuleError,loadModule,TOOL_PACK} from '../packs/plans.js';
+import {ExperienceModuleError,loadModule,TOOL_PACK,LOOK_COLORS} from '../packs/plans.js';
 import tools from '../packs/tools.js';
 import nature from '../packs/nature.js';
 import city from '../packs/city.js';
 import otherworld from '../packs/otherworld.js';
 import traces from '../packs/traces.js';
 import matter from '../packs/matter.js';
-export {ExperienceModuleError,TOOL_PACK};
+export {ExperienceModuleError,TOOL_PACK,LOOK_COLORS};
 export function retryFor(entry,error){
   // Failed ESM evaluation/import is cached by the document. Network data errors
   // can be retried in place, but module errors require a fresh navigation.
