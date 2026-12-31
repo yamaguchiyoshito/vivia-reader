@@ -76,6 +76,11 @@ try{
   await page.keyboard.press('Escape');if((await shown()).seatrainView==='window')await page.keyboard.press('Escape');
   assert.equal((await shown()).seatrainView,'outside');
   await train.click();await ui.locator('.sea-view').click();assert.equal((await shown()).seatrainView,'outside');
+  // The copy icon sits in the head beside the legend's. Before the last station it copies nothing and says when it will.
+  const copy=ui.locator('.sea-copy'),prompt=()=>page.evaluate(()=>document.querySelector('#vivia-seatrain').prompt());
+  assert.equal(await copy.getAttribute('aria-disabled'),'true');assert.equal(await prompt(),'');
+  {const a=await copy.boundingBox(),b=await ui.locator('.sea-info').boundingBox();assert.ok(a.width>=43.5&&a.height>=43.5&&a.x+a.width<=b.x+12&&Math.abs(a.y-b.y)<1,'the copy icon is left of the legend icon: '+JSON.stringify([a,b]))}
+  await copy.click({force:true});assert.match(await ui.locator('.sea-head p').textContent(),/六つ目の駅に着くと/);
   // 次の駅へ, then the end of the ride.
   await ui.locator('.sea-next').click();assert.equal((await shown()).seatrainAt,'1');
   await advance(10000);now=await shown();assert.equal(now.seatrainPhase,'arrived');assert.equal(now.seatrainAt,String(found.last));
@@ -86,6 +91,18 @@ try{
   await acts.getByRole('button',{name:'通ってきた駅'}).click();await sheet.waitFor();
   assert.equal(await sheet.locator('ol li').count(),found.last+1);
   await page.keyboard.press('Escape');assert.equal(await sheet.isVisible(),false);
+  // At the last station the stations taken are one text for ChatGPT, in the order taken. Refused by the clipboard, it is shown to be copied by hand.
+  assert.equal(await copy.getAttribute('aria-disabled'),'false');
+  const text=await prompt();let from=-1;
+  for(const title of found.stations){const at=text.indexOf('「'+title+'」',from+1);assert.ok(at>from,'the prompt names '+title+' in order');from=at}
+  assert.match(text,/意味のある一つの流れとして読んでください/);assert.match(text,/https:\/\/scrapbox\.io\/vivia\//);
+  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('refused'))}})});
+  await copy.click();await sheet.locator('textarea').waitFor();assert.equal(await sheet.locator('textarea').inputValue(),text);
+  assert.match(await ui.locator('.sea-head p').textContent(),/自動でコピーできませんでした/);
+  await page.keyboard.press('Escape');assert.equal(await sheet.isVisible(),false);
+  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:value=>{window.__copied=value;return Promise.resolve()}}})});
+  await copy.click();await page.waitForFunction(()=>window.__copied);assert.equal(await page.evaluate(()=>window.__copied),text);
+  assert.match(await ui.locator('.sea-head p').textContent(),/コピーしました/);assert.equal(await sheet.isVisible(),false);
   await shot('seatrain-arrived');
   // Full screen and back.
   await ui.getByRole('button',{name:/全画面/}).first().click();await page.waitForTimeout(300);await ready();

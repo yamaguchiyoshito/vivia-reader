@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SEATRAIN_SPEC as S,norm,kan,stationName,trainIndex,boardingPages,reaches,startFor,rideFrom,ridersShown,sectionAt,wordsAt,runAt,pictureOf} from '../apps/reader/src/experiences/seatrain/model.js';
+import {SEATRAIN_SPEC as S,norm,kan,stationName,trainIndex,boardingPages,reaches,startFor,rideFrom,ridersShown,sectionAt,wordsAt,runAt,pictureOf,chainPrompt} from '../apps/reader/src/experiences/seatrain/model.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url),'utf8'));
 const page=(id,title,created,excerpt='x')=>({id,title,created,excerpt});
@@ -86,4 +86,13 @@ test('on the library: one boards at the page written most lately whose ride reac
     for(const station of ride.stations){assert.ok(station.houses.length<=S.houses);assert.ok(station.others>=0);for(const house of station.houses)assert.ok(house.minutes<=30)}
     for(let k=0;k<ride.last;k++){const part=sectionAt(ride,k);assert.ok(part.off.length<=S.riders);assert.ok(part.houses.length<=S.houses);assert.ok(part.head.length>0)}
   }
+});
+test('the prompt gives the stations in the order taken, as one succession nobody meant',()=>{
+  const ride=rideFrom(index,'p',3),text=chainPrompt(ride,station=>'u:'+station.id),parts=text.split('\n\n');
+  assert.deepEqual(ride.stations.map(s=>s.id),['p','c','a','b']);
+  assert.match(parts[0],/^次の四つの記事は/);assert.match(parts[0],/乗った駅から三つ目の駅までの連なり全体は、だれも意図していません/);
+  assert.equal(parts[1],'乗った駅「Pointer」\nu:p\n書いた日 1970-01-01\nx');assert.equal(parts[4],'三つ目の駅「B」\nu:b\n書いた日 1970-01-01\nx');
+  assert.equal(parts.length,1+4+5+1);assert.match(parts.at(-1),/資料不足として扱ってください/);
+  const bare=chainPrompt({stations:[{title:'T',created:0,excerpt:''},{title:'U',created:0,excerpt:''}]});
+  assert.match(bare,/乗った駅「T」\n（本文抜粋なし）/);assert.equal(chainPrompt(null),'');assert.equal(chainPrompt({stations:[{title:'T'}]}),'');
 });

@@ -18,7 +18,7 @@ export function trainIndex(books,railway){
   const pages=new Map(),byKey=new Map();
   for(const book of books??[]){
     if(!book?.id||pages.has(book.id))continue;
-    const page={id:book.id,title:String(book.title??''),created:Number(book.created)||0,lit:String(book.excerpt??'').trim().length>0};
+    const page={id:book.id,title:String(book.title??''),created:Number(book.created)||0,lit:String(book.excerpt??'').trim().length>0,excerpt:String(book.excerpt??'').trim()};
     pages.set(page.id,page);const key=norm(page.title);if(key&&!byKey.has(key))byKey.set(key,page);
   }
   const out=new Map(),into=new Map();
@@ -67,7 +67,7 @@ export function rideFrom(index,startId,limit=S.stations){
   const stations=ids.map((id,i)=>{
     const page=index.pages.get(id),links=index.out.get(id)??[],taken=ids[i+1]??null,inbound=index.into.get(id)??new Set();
     const rest=links.filter(link=>link.id&&link.id!==taken);
-    return {id,title:page.title,created:page.created,lit:page.lit,
+    return {id,title:page.title,created:page.created,lit:page.lit,excerpt:page.excerpt,
       others:inbound.size-(i>0&&inbound.has(ids[i-1])?1:0),
       away:rest.filter(link=>!at.has(link.id)).map(link=>({id:link.id,title:link.title})),
       back:rest.filter(link=>at.get(link.id)<i).map(link=>at.get(link.id)),
@@ -135,4 +135,24 @@ export function pictureOf(ride){
     for(const to of new Set(station.back))back.push([i,to]);
   });
   return {ride:ride.stations.map(station=>[station.title,station.others]),last:ride.last,ends:ride.ends,houses,branches,back};
+}
+
+// What the copy icon copies once the last station is reached: the stations in the order the
+// train took them, as one succession to be read for its meaning (owner, 2026-12-31). The
+// neighbours were joined by the writer; the whole line was not meant by anyone, and it says so.
+const dayOf=created=>created>0?new Date((created+9*3600)*1000).toISOString().slice(0,10):'';
+export function chainPrompt(ride,urlOf=()=>''){
+  const stations=ride?.stations??[];if(stations.length<2)return '';
+  const count=kan(stations.length),last=stationName(stations.length-1);
+  const article=(station,i)=>[stationName(i)+'「'+station.title+'」',urlOf(station),dayOf(station.created)&&'書いた日 '+dayOf(station.created),station.excerpt||'（本文抜粋なし）'].filter(Boolean).join('\n');
+  return [
+    '次の'+count+'つの記事は、書いた本人が一本の道として並べたものではありません。それぞれの記事が本文で最初に張ったリンクを、戻らずに一つずつたどったら、この順に連なりました。隣り合う二つは本人がつないでいますが、乗った駅から'+last+'までの連なり全体は、だれも意図していません。この連なりを、意味のある一つの流れとして読んでください。',
+    ...stations.map(article),
+    '1. 隣り合う駅のあいだで、何が受け渡され、何が置いていかれたかを、区間ごとに一行で示してください。抜粋の具体的な記述に沿ってください。',
+    '2. 乗った駅から'+last+'までを通すと、考えはどこからどこへ動きましたか。一つの文で言い切ってください。',
+    '3. 乗った駅の記事を、'+last+'の記事から読み返すと、何が別のものに見えますか。',
+    '4. 連なりがいちばん大きく飛んでいる区間を一つ挙げてください。無理になじませず、飛んだまま残してください。',
+    '5. この連なりを通して初めて出てくる問いを一つだけ示してください。どれか一つの記事だけでは出てこない問いにしてください。',
+    '記事から読み取れることと、あなたの仮説を区別してください。抜粋がない箇所は資料不足として扱ってください。'
+  ].join('\n\n');
 }

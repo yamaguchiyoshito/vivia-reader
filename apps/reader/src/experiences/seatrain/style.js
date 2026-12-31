@@ -48,6 +48,8 @@ export const STYLE=`
 .sea-sheet li span{color:#B9C8AE}
 .sea-sheet a{font:14px/1.45 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;overflow-wrap:anywhere}
 .sea-sheet button{position:sticky;top:0;float:right}
+.sea-sheet textarea{box-sizing:border-box;display:block;width:100%;min-height:11em;margin:4px 0 8px;padding:8px;border:1px solid rgba(241,238,229,.3);border-radius:4px;background:none;color:#F1EEE5;font:13px/1.6 system-ui,sans-serif}
+.sea-copy[aria-disabled="true"]{opacity:.42;cursor:default}
 @media(prefers-reduced-motion:reduce){.sea-stage canvas{transition:none}}
 @media(forced-colors:active){.sea-icon:focus-visible,.sea-train:focus-visible{outline-color:Highlight}}
 `;
