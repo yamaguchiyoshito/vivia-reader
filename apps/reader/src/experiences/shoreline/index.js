@@ -1,3 +1,4 @@
+import {attachInfo} from '../../ui/info.js';
 import {SHORE_SPEC as S,LIMINAL_SPEC as L} from './design/tokens.js';
 import {MEMORY_WAVES as M} from './design/memory-tokens.js';
 import {createShore,WRACK} from './model/shore.js';
@@ -12,7 +13,7 @@ export function mount(panel,world,signal,lifecycle){
  ui.stage.setAttribute('aria-label','波際：波が置いた題名は、次の波がそこへ届くまで残ります。並びは偶然で、記事どうしの関係を表しません。開いた記事は余韻から再び読めます');
  const limit=()=>ui.width<S.mobileBreakpoint?WRACK.mobileMax:WRACK.desktopMax;
  const history=control('余韻','history',()=>ui.list('余韻',[...model.history.values()].reverse(),history,'まだ何も拾っていません。'));
- ui.controls.append(history);
+ ui.controls.append(history);attachInfo({id:'shoreline',host:ui.controls,className:'world-control',signal});
  const reveal=control('言葉を表示',null,()=>{model.add(ui.clock.seconds,limit(),true);ui.paint()});reveal.hidden=true;ui.bottom.append(reveal);
  const drift=createShoreDrift(world,model.waves,model.seed);
  const bottle=node('button','world-bottle shore-drift-bottle');bottle.type='button';bottle.setAttribute('aria-label','瓶を開封する');bottle.innerHTML=BOTTLE_SVG;bottle.hidden=true;const film=node('canvas','shore-bottle-film');film.setAttribute('aria-hidden','true');bottle.append(film);ui.words.append(bottle);

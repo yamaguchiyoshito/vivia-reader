@@ -3,6 +3,7 @@
 import { createElement as h, Fragment, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
+import {attachInfo} from '../../ui/info.js';
 
 // Same URL form as data/articles.js sourceURL; kept local so this module reads no article data.
 const sourceURL=title=>'https://scrapbox.io/vivia/'+encodeURIComponent(title.replace(/ /g,'_'));
@@ -63,8 +64,12 @@ export async function mount(panel,signal) {
   signal?.throwIfAborted();
   const holder=document.createElement('div');
   holder.style.cssText='padding:clamp(16px,4vw,42px);max-width:1000px;margin:auto;line-height:1.5;font-variant-numeric:tabular-nums';
-  panel.replaceChildren(holder);
-  const root=createRoot(holder);
+  // The i stands top right, above the report; React draws the report under it.
+  const bar=document.createElement('div'),sheet=document.createElement('div');
+  bar.style.cssText='display:flex;justify-content:flex-end;height:44px;margin:-8px 0 -36px';
+  holder.append(bar,sheet);panel.replaceChildren(holder);
+  if(signal)attachInfo({id:'observe',host:bar,signal});
+  const root=createRoot(sheet);
   signal?.addEventListener('abort',()=>root.unmount(),{once:true});
   // Each stage is drawn before the next read begins, as the screen was before.
   const show=props=>flushSync(()=>root.render(h(Observe,props)));

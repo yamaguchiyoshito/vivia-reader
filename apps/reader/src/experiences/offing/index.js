@@ -93,7 +93,7 @@ function Offing({host,shadow,data,islands,single,signal,lifecycle,now}){
     h('style',null,css),
     h('section',{className:'offing',ref:wrap},
       h('header',{className:'offing-head',ref:head},h('h2',null,'雲居'),h('p',{'aria-live':'polite'}),
-        h('button',{className:'offing-info',type:'button','aria-label':'凡例','aria-expanded':String(open),ref:info,onClick:()=>setOpen(!open)},
+        h('button',{className:'offing-info',type:'button','aria-label':'この画面の読み方','aria-expanded':String(open),ref:info,onClick:()=>setOpen(!open)},
           h('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},h('circle',{cx:'12',cy:'12',r:'8.5'}),h('path',{d:'M12 11v5.5'}),h('circle',{cx:'12',cy:'7.8',r:'.6',fill:'currentColor'})))),
       h('div',{className:'offing-stage',ref:stage,tabIndex:0,role:'group','aria-label':single?'空に浮く街。Enter で部屋を選び、上下の矢印で部屋を移ります。':'空に浮く島々。左右の矢印で島へ寄り、Enter で部屋を選び、上下の矢印で部屋を移ります。Escape で離れます。'},
         h('canvas',{'aria-hidden':'true'}),

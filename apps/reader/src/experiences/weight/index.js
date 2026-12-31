@@ -79,7 +79,7 @@ function Weight({model,street,city,listed,signal,lifecycle,shadow}){
     h('style',null,PARTS_CSS+WEIGHT_CSS),
     h('section',{className:'weight',ref:wrap},
       h(ViewHead,{name:'重力',className:'weight-head',ref:head,
-        actions:h(IconButton,{icon:'info',label:'凡例',bare:true,className:'weight-info',expanded:view.legend,ref:info,onClick:()=>scene.current?.showLegend(!view.legend)})},headline(model)),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',bare:true,className:'weight-info',expanded:view.legend,ref:info,onClick:()=>scene.current?.showLegend(!view.legend)})},headline(model)),
       // When the picture cannot be drawn the stage says so and holds nothing else.
       h('div',{className:'weight-stage',tabIndex:-1,ref:stage},view.failed?h('p',null,'この端末では、この景色を描けませんでした。'):h(Fragment,null,
         h('canvas',{'aria-hidden':'true',ref:canvas}),

@@ -68,7 +68,7 @@ function Section({M,now,signal,lifecycle,host,shadow}){
       h(ViewHead,{name:'断面',className:'section-head',ref:head,actions:h(Fragment,null,
         h('button',{type:'button',className:'vv-icon section-back','aria-label':'全体にもどる',hidden:!view.near,dangerouslySetInnerHTML:{__html:BACK},
           onClick:()=>{scene.current.leave();info.current.focus({preventScroll:true})}}),
-        h(IconButton,{icon:'info',label:'凡例',className:'section-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},view.says),
+        h(IconButton,{icon:'info',label:'この画面の読み方',className:'section-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},view.says),
       h('div',{className:'section-stage',ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('ul',{className:'section-marks',ref:marks},view.marks.map(one=>one.word!==undefined

@@ -2,6 +2,7 @@ import {createElement as h} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {attachInfo} from '../../ui/info.js';
 import {rippleScene} from './scene.js';
 // The frame of 波紋 is React: the pond's layers, the three controls, the hint, the card for a chosen
 // word, and the dialog for 余韻. It is drawn once and carries no handlers; ripple/scene.js keeps the
@@ -116,6 +117,7 @@ export function mountRipple(panel,index,signal,lifecycle){
   const scene=root.getElementById('scene');
   try{
     rippleScene({host,root,panel},index,signal,lifecycle,bindFullscreen);
+    attachInfo({id:'ripple',by:root.getElementById('full'),className:'icon',signal});
   }catch(error){
     frame.unmount();
     throw error;

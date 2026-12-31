@@ -51,7 +51,7 @@ function Seatrain({host,shadow,data,signal,lifecycle,doc}){
   h('section',{className:'sea',ref:r.scene},
    h('header',{className:'sea-head',ref:r.head},h('h2',null,NAME),h('p',{'aria-live':'polite',ref:r.line}),
     iconButton('sea-copy',ICON.copy,'六つ目の駅に着くと、連なりをコピーできます',{'aria-disabled':'true',ref:r.copy}),
-    iconButton('sea-info',ICON.info,'凡例',{'aria-expanded':String(open),ref:r.info,onClick:()=>setOpen(!open)})),
+    iconButton('sea-info',ICON.info,'この画面の読み方',{'aria-expanded':String(open),ref:r.info,onClick:()=>setOpen(!open)})),
    h('div',{className:'sea-stage',tabIndex:-1,ref:r.stage},
     h('canvas',{'aria-hidden':'true',ref:r.canvas}),
     // The scene places, fills and shows what follows; React draws it once and leaves it alone.

@@ -63,7 +63,7 @@ function Wall({host,shadow,model,signal,lifecycle}){
     h('section',{className:'wall',ref:wrap},
       h('header',{className:'wall-head',ref:head},h('h2',null,'巨壁'),h('p',null,headline(model)),
         h('button',empty?{className:'wall-step',type:'button',hidden:true}:{className:'wall-step',type:'button','aria-label':view.far?'灯りへ近づく':'壁から離れる',onClick:()=>scene.current.step()},empty?null:view.far?CLOSER:AWAY),
-        h('button',{className:'wall-info',type:'button','aria-label':'凡例','aria-expanded':String(view.legend),hidden:empty,ref:info,onClick:()=>scene.current.toggleLegend()},INFO)),
+        h('button',{className:'wall-info',type:'button','aria-label':'この画面の読み方','aria-expanded':String(view.legend),hidden:empty,ref:info,onClick:()=>scene.current.toggleLegend()},INFO)),
       h('div',{className:'wall-stage',ref:stage,hidden:empty},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('div',{className:'wall-card',role:'status',hidden:!view.card},slab?h(Fragment,null,

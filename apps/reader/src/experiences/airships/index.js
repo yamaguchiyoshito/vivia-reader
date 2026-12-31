@@ -76,7 +76,7 @@ function Airships({model,signal,lifecycle,host,shadow}){
     h('style',null,PARTS_CSS+SHIPS_CSS),
     h('section',{className:'ships',ref:wrap,onKeyDown:event=>{if(scene.current.key(event.key)==='legend')info.current.focus()}},
       h(ViewHead,{name:'空船',className:'ships-head',ref:head,
-        actions:h(IconButton,{icon:'info',label:'凡例',className:'ships-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},view.says),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'ships-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},view.says),
       h('div',{className:'ships-stage',tabIndex:-1,ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('ul',{className:'ships-list',ref:list},ships.map((one,i)=>h('li',{key:i},

@@ -1124,7 +1124,7 @@ try{
       assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),false);assert.equal(await slider.isVisible(),true);assert.equal(await seek.isVisible(),true);
       // In full screen the caption is outside, so a legend opens from its icon; Escape closes it and keeps the full screen.
       const info=galaxy.locator('.galaxy-info'),legend=galaxy.locator('.galaxy-legend');
-      assert.equal(await info.getAttribute('aria-label'),'凡例');assert.equal(await legend.isVisible(),false);
+      assert.equal(await info.getAttribute('aria-label'),'この画面の読み方');assert.equal(await legend.isVisible(),false);
       await info.click();assert.match(await legend.textContent(),/闇まだ結ばれていないページ/);assert.equal(await info.getAttribute('aria-expanded'),'true');
       await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);assert.equal(await big(),true);
       // On a narrow screen the chosen star's sheet opens small in full screen, and its button opens the rest.
@@ -1409,7 +1409,9 @@ try{
       await page.goto(base+'/#fog');await ready(page,entry('fog'));
       const scene=page.locator('#fog .fog-scene'),fragment=scene.locator('.fog-fragment:visible').first(),title=scene.locator('.fog-title:visible').first();
       await fragment.waitFor({state:'visible'});
-      assert.ok(await scene.locator('button:visible').count()>=1&&await scene.locator('button:visible').count()<=3);
+      // The i (data-info) is the screen's own control, not a word in the fog.
+      const fogButtons='button:visible:not([data-info])';
+      assert.ok(await scene.locator(fogButtons).count()>=1&&await scene.locator(fogButtons).count()<=3);
       assert.ok(Number(await scene.getAttribute('data-fog-pool'))<=6);
       assert.equal(await title.count(),0);assert.equal(await scene.locator('.fog-before,.fog-after').count(),0);
       const storage=()=>page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));

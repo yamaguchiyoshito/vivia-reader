@@ -90,7 +90,7 @@ function Sprawl({model,signal,lifecycle,host,shadow}){
     h('style',null,PARTS_CSS+SPRAWL_CSS),
     h('section',{className:'sprawl',ref:wrap,onKeyDown:event=>{if(scene.current.key(event.key)==='legend')info.current.focus()}},
       h(ViewHead,{name:'増殖',className:'sprawl-head',ref:head,
-        actions:h(IconButton,{icon:'info',label:'凡例',className:'sprawl-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},view.says),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'sprawl-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},view.says),
       h('div',{className:'sprawl-stage',tabIndex:-1,ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('ul',{className:'sprawl-words',ref:list},words.map((one,i)=>h('li',{key:i},

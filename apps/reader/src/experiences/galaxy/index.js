@@ -192,7 +192,7 @@ function Galaxy({shadow,model,story,shape,signal,sourceURL,lifecycle,galaxyFocus
             h('div',{className:'galaxy-find',ref:keep('find')},icon(ICON.search,'ページ名で検索',{'aria-expanded':'false',ref:keep('seek')}),
               h('input',{type:'search',placeholder:'ページ名で検索','aria-label':'銀河のページ名検索',hidden:true,ref:keep('search')})),
             h('ul',{className:'galaxy-results',hidden:true,ref:keep('results')}),
-            icon(ICON.info,'凡例',{className:'galaxy-info','aria-expanded':String(open),onClick:toggle,ref:keep('info')}),
+            icon(ICON.info,'この画面の読み方',{className:'galaxy-info','aria-expanded':String(open),onClick:toggle,ref:keep('info')}),
             h('button',{type:'button',className:'galaxy-icon galaxy-full',ref:keep('full')}),
             h('dl',{className:'galaxy-legend',hidden:!open,'aria-label':'凡例'},(view.seiza?SEIZA_LEGEND:GALAXY_LEGEND).map(([mark,says],i)=>h(Fragment,{key:i},h('dt',null,mark),h('dd',null,says)))),
             // Tilting, scale and the way back to the whole: the scene answers these and draws the dial.

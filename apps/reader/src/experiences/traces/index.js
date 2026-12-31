@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {writingModel,dayLabel} from './model.js';
 import {attachFullscreen} from '../../runtime/fullscreen/view.js';
+import {withInfo} from '../../ui/info.js';
 import {STYLE} from './style.js';
 import {NAME,SIZES,SPEEDS,tracesScene} from './scene.js';
 
@@ -47,7 +48,7 @@ function Traces({model,root,signal,lifecycle,doc}){
     // Each part is told on its own; what is not told stays as it was.
     const merge=patch=>setView(was=>{const next={...was};for(const key in patch)next[key]={...was[key],...patch[key]};return next});
     const tell=patch=>{if(starting.current)merge(patch);else flushSync(()=>merge(patch))};
-    const fullscreen=onChange=>attachFullscreen({scene:r.scene,head:r.head,root,signal,lifecycle,label:NAME,sheet:false,bleed:true,onChange});
+    const fullscreen=onChange=>withInfo('traces',attachFullscreen({scene:r.scene,head:r.head,root,signal,lifecycle,label:NAME,sheet:false,bleed:true,onChange}),signal);
     scene.current=tracesScene(r,model,{signal,lifecycle,doc,tell,fullscreen});
     starting.current=false;
   },[]);

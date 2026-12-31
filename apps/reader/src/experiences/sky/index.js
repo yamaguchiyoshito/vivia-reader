@@ -2,6 +2,7 @@ import {createElement as h,useLayoutEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {bindFullscreen} from '../../runtime/fullscreen/index.js';
+import {attachInfo} from '../../ui/info.js';
 import {skyScene} from './scene.js';
 // The outer parts of 星空 are React: the hint and its tools, the field with its layers and the two
 // turning controls, the dock, the notes. They are drawn once for a visit and carry no handlers;
@@ -13,6 +14,8 @@ function Sky({panel,active,begin,drawn}){
     if(active.aborted)return;
     const parts={};
     for(const [name,selector] of Object.entries(PARTS))parts[name]=panel.querySelector(selector);
+    // Here, not after the render: coming back to the tab, the frame is drawn late (see mountSky).
+    attachInfo({id:'sky',by:parts.full,at:panel.querySelector('.sky-header'),signal:active});
     begin(parts);
   },[]);
   return [
