@@ -81,7 +81,7 @@ function Foam({model,catalog,signal,lifecycle,shadow}){
   h('style',null,PARTS_CSS+FOAM_CSS),
   h('section',{className:'foam',ref:wrap},
    h(ViewHead,{name:NAME,className:'foam-head',ref:head,live:!view.playing,
-    actions:h(IconButton,{icon:'info',label:'凡例',className:'foam-info',expanded:legend,ref:info,onClick:()=>setLegend(!legend)})},view.says),
+    actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'foam-info',expanded:legend,ref:info,onClick:()=>setLegend(!legend)})},view.says),
    h('div',{className:'foam-stage',tabIndex:0,role:'group','aria-label':NAME+'。ページを泡として、リンクを分けあう膜として見ます。左右の矢印で見回し、上下の矢印で前後のページを選びます。',ref:stage,onKeyDown:onKey,
      onClick:()=>{if(legend)setLegend(false)}},
     h('canvas',{'aria-hidden':'true','data-ready':'false',ref:canvas}),

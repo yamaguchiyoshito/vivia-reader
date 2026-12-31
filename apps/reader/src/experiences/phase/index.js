@@ -93,7 +93,7 @@ function Phase({railway,shelf,signal,lifecycle,shadow,host}){
     h('style',null,PARTS_CSS+PHASE_CSS),
     h('section',{className:'phase',ref:wrap,onKeyDown:keys,onKeyUp:event=>{if(event.key===' '&&event.target.closest?.('button[data-i]')){event.preventDefault();scene.current.hold(-1)}}},
       h(ViewHead,{name:'相転',className:'phase-head',ref:head,live:true,
-        actions:h(IconButton,{icon:'info',label:'凡例',className:'phase-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)})},total),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'phase-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)})},total),
       h('div',{className:'phase-stage',ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('p',{className:'phase-says','aria-live':'polite'},held?h(Fragment,null,h('b',null,held.title),

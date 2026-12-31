@@ -116,7 +116,7 @@ function Cities({railway,shelf,random,signal,lifecycle,host,shadow}){
       h(ViewHead,{name:'群街',className:'cities-head',ref:head,live:true,actions:h(Fragment,null,
         h(Mark,{name:'back',label:'一折り戻る',svg:TURN,hidden:!view.vast,disabled:!!view.backOff,onClick:()=>scene.current.turnFold(-1)}),
         h(Mark,{name:'turn',label:'一折り進む',svg:TURN,hidden:!view.vast,disabled:!!view.turnOff,onClick:()=>scene.current.turnFold(1)}),
-        h(IconButton,{icon:'info',label:'凡例',className:'cities-icon cities-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},view.says),
+        h(IconButton,{icon:'info',label:'この画面の読み方',className:'cities-icon cities-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},view.says),
       h('div',{className:'cities-body'},
         h('div',{className:'cities-stage',ref:stage,'data-kind':view.kind,'data-stop':view.empty?undefined:String(view.stop),'data-moving':view.moving?'true':undefined},
           h('canvas',{'aria-hidden':'true',ref:canvas}),

@@ -72,7 +72,7 @@ function Towers({model,signal,lifecycle,host,shadow}){
       event.stopPropagation();event.preventDefault();
     }},
       h(ViewHead,{name:'言塔',className:'towers-head',ref:head,
-        actions:h(IconButton,{icon:'info',label:'凡例',className:'towers-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},headline(model)),
+        actions:h(IconButton,{icon:'info',label:'この画面の読み方',className:'towers-info',expanded:view.legend,ref:info,onClick:()=>scene.current.showLegend(!view.legend)})},headline(model)),
       h('div',{className:'towers-stage',tabIndex:-1,ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),
         h('ul',{className:'towers-words',ref:list},words.map((one,i)=>h('li',{key:i},

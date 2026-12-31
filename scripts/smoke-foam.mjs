@@ -56,7 +56,7 @@ try{
   if(await link.count()){const to=await link.getAttribute('data-link');await link.click();await chosen(to)}
   await sheet.getByRole('button',{name:'閉じる'}).click();await sheet.waitFor({state:'detached'});
   // The legend says what is data and what is scenery.
-  const info=ui.getByRole('button',{name:'凡例'});await info.click();assert.match(await ui.locator('.foam-legend').textContent(),/ページ一枚が泡一つ.*データではありません/s);await info.click();
+  const info=ui.getByRole('button',{name:'この画面の読み方'});await info.click();assert.match(await ui.locator('.foam-legend').textContent(),/ページ一枚が泡一つ.*データではありません/s);await info.click();
   // Playing starts before the first page, moves, and can be halted.
   await ui.getByRole('button',{name:'再生'}).click();
   await page.waitForFunction(n=>{const c=document.querySelector('#vivia-foam').shadowRoot.querySelector('.foam-stage canvas'),b=Number(c.dataset.bubbles);return c.dataset.playing==='true'&&b>0&&b<n&&c.dataset.fps},pages,{timeout:30000});

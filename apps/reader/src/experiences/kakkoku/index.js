@@ -78,7 +78,7 @@ function Kakkoku({book,railway,history,signal,lifecycle,shadow,host}){
         actions:h(Fragment,null,
           view?.still?null:h(IconButton,{icon:view?.running===false?'play':'pause',label:view?.running===false?'動かす':'止める',className:'kakkoku-run',
             'aria-pressed':String(view?.running===false),onClick:()=>scene.current.toggle()}),
-          h(IconButton,{icon:'info',label:'凡例',className:'kakkoku-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},
+          h(IconButton,{icon:'info',label:'この画面の読み方',className:'kakkoku-info',expanded:legend,ref:info,onClick:()=>openLegend(!legend)}))},
         lit.length?headline(model):'二回以上動いたページが、まだありません。'),
       h('div',{className:'kakkoku-stage',ref:stage},
         h('canvas',{'aria-hidden':'true',ref:canvas}),

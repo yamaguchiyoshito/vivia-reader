@@ -1111,7 +1111,7 @@ try{
       assert.equal(await galaxy.locator('.galaxy-chronicle').isVisible(),false);assert.equal(await slider.isVisible(),true);assert.equal(await seek.isVisible(),true);
       // In full screen the caption is outside, so a legend opens from its icon; Escape closes it and keeps the full screen.
       const info=galaxy.locator('.galaxy-info'),legend=galaxy.locator('.galaxy-legend');
-      assert.equal(await info.getAttribute('aria-label'),'凡例');assert.equal(await legend.isVisible(),false);
+      assert.equal(await info.getAttribute('aria-label'),'この画面の読み方');assert.equal(await legend.isVisible(),false);
       await info.click();assert.match(await legend.textContent(),/闇まだ結ばれていないページ/);assert.equal(await info.getAttribute('aria-expanded'),'true');
       await page.keyboard.press('Escape');assert.equal(await legend.isVisible(),false);assert.equal(await big(),true);
       // On a narrow screen the chosen star's sheet opens small in full screen, and its button opens the rest.
