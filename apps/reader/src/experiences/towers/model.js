@@ -168,4 +168,6 @@ export function namedOn(seconds){
   return parts.month+'月'+parts.day+'日に名づけた';
 }
 export const usedSince=word=>word.uses.length?'そのあと '+word.uses.length+' ページがこの言葉を使った':'そのあと、この言葉を使ったページはない';
+// What the shelf says before the pack is added: with no named word there is nothing to build.
+export const amount=model=>model.words.length?null:{state:'none',text:headline(model)};
 export const headline=model=>model.words.length?'名づけた言葉は '+model.words.length+'。そのあと使われたのは '+model.used+'。':'名づけた言葉は、まだ見つかっていません。';

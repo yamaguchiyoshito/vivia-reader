@@ -219,6 +219,17 @@ const seeds=plan(seedSources,async(ctx,signal)=>{
 });
 // The observe module owns the independently refreshed analytics reads.
 const observation=plan(['analytics/latest.json','analytics/history.json'],()=>undefined);
+// What a screen can draw from the records as they are now, said before its pack is added. A
+// screen that names an `amount` answers null (it can be drawn), or {state,text}: 'none' when
+// there is nothing for it to draw, 'thin' when the picture is mostly empty. The sentence is the
+// screen's own. Most screens name none: the shelf then says nothing about them.
+const amountOf=(importModel,data,build=(m,x)=>x)=>async(ctx,signal)=>{
+  const [m,records]=await Promise.all([loadModule(importModel),data.load(ctx,signal)]);
+  return m.amount(build(m,records));
+};
+const towersAmount=amountOf(()=>import('../experiences/towers/model.js'),towers);
+const tracesAmount=amountOf(()=>import('../experiences/traces/model.js'),traces,(m,{writes,shelf,catalog})=>m.writingModel(writes,shelf,catalog??[]));
+const kakkokuAmount=amountOf(()=>import('../experiences/kakkoku/model.js'),kakkoku,(m,records)=>m.kakkokuModel(records));
 const mountScene=(m,panel,data,{signal,lifecycle})=>m.mount(panel,data,signal,lifecycle);
 const normalError='記事を読み込めませんでした。';
 function experience(id,label,environment,pack,load,data,mount,options={}){
@@ -229,4 +240,4 @@ function experience(id,label,environment,pack,load,data,mount,options={}){
 // from the shelf. `covers` are the screens whose pictures stand for a pack that is already there.
 export const TOOL_PACK='tool';
 const pack=(id,label,question,included,day,night,covers,screens)=>freeze({id,label,question,included,defaults:freeze({day,night}),covers:freeze(covers),screens:freeze(screens)});
-export {freeze,plan,single,composed,catalog,shelf,landscape,traces,zenji,foamSources,foam,mazeSources,maze,seatrainSources,seatrain,phaseSources,phase,kakkoku,relations,world,railSources,railway,strataSources,strata,zukanModel,zukanSources,zukan,gardenSources,garden,galaxySources,galaxy,town,offing,towerSources,towers,branchSources,branches,weightSources,weight,sprawlSources,sprawl,sectionSources,section,airshipSources,airships,citySources,cities,seams,wall,seedSources,seeds,observation,mountScene,experience,loadModule,pack};
+export {towersAmount,tracesAmount,kakkokuAmount,freeze,plan,single,composed,catalog,shelf,landscape,traces,zenji,foamSources,foam,mazeSources,maze,seatrainSources,seatrain,phaseSources,phase,kakkoku,relations,world,railSources,railway,strataSources,strata,zukanModel,zukanSources,zukan,gardenSources,garden,galaxySources,galaxy,town,offing,towerSources,towers,branchSources,branches,weightSources,weight,sprawlSources,sprawl,sectionSources,section,airshipSources,airships,citySources,cities,seams,wall,seedSources,seeds,observation,mountScene,experience,loadModule,pack};

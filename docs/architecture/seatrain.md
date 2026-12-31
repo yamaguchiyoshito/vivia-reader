@@ -9,3 +9,4 @@
 - Not verified: Safari, Firefox, touch, screen readers, real devices, frame rate with a GPU.
 - Validation: `node --test tests/seatrain-model.test.mjs tests/experience-registry.test.mjs`; stage with `node tools/build/stage-site.mjs _site`; `node scripts/smoke-seatrain.mjs _site` (390/768/1440: boarding, only its data asked for, no overflow, 44px controls, reduced motion steps by station, the clock by hand, stopping, into the car and out, a house's way out, the next station, the last station and its ways out, full screen).
 - Rollback: revert the feature commit.
+- Copy (2026-12-31): `chainPrompt(ride, urlOf)` in model.js is pure and makes the text; pages and stations carry `excerpt`. The `.sea-copy` icon in the head is `aria-disabled` until `phase==='arrived'`. scene.js writes the clipboard, sets `data-seatrain-copied` on the stage, and on refusal shows a read-only textarea in the sheet. For the checks: `host.prompt()` returns the text, or '' before the last station.
