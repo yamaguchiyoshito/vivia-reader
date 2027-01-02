@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cityModel,citySays,plainSentence,journey,cityScene,plain,folds,facePages,passage,plainDepth,sheetLeaving,sheetArriving,rng,FRAME,FACE,VAST} from '../apps/reader/src/experiences/cities/model.js';
+import {cityModel,citySays,plainSentence,journey,cityScene,plain,folds,facePages,passage,plainDepth,sheetLeaving,sheetArriving,rng,FRAME,FACE,VAST,cityPrompt} from '../apps/reader/src/experiences/cities/model.js';
 
 const page=(id,title,...links)=>({id,title,links});
 const chain=(prefix,count)=>Array.from({length:count},(_,i)=>page(prefix+i,prefix+' '+i,...(i+1<count?[prefix+' '+(i+1)]:[])));
@@ -124,4 +124,37 @@ test('leaving, the nearest sheet goes first; arriving, the farthest comes first;
   // stopping at the plain: it stays; leaving it: it is there from the start
   const stay=passage(7,0);assert.equal(plainDepth(stay.total,stay,true,false),1);
   const leave=passage(0,3);assert.equal(plainDepth(0,leave,false,true),1);assert.equal(leave.out,0);
+});
+
+test('the copy icon carries the city: its pages oldest first, what points at what, and the unwritten words',()=>{
+  const rail=[page('p1','Later','Earlier','Not Yet','not_yet','Other word'),page('p2','Earlier','not yet'),page('p3','Third','Later')];
+  const books=[{id:'p1',created:1767000000,excerpt:'あとのページの書き出し。\n二行目。'},{id:'p2',created:1766000000,excerpt:'>写した文'},{id:'p3',created:1768000000,excerpt:''}];
+  const [city]=cityModel(rail,books).cities;
+  const text=cityPrompt(city,one=>'https://example.test/'+encodeURIComponent(one.title));
+  assert.ok(text.startsWith('次の 3 ページは、一人の書き手が別々の日に書いたものです。この 3 ページは、互いへのリンクをたどると一つにつながり'));
+  assert.ok(text.includes('街を区切ったのは本人ではなく、リンクをたどった結果です。'));
+  const at=part=>text.indexOf(part);
+  assert.ok(at('1. 「Earlier」')>0&&at('1. 「Earlier」')<at('2. 「Later」')&&at('2. 「Later」')<at('3. 「Third」'),'oldest first');
+  assert.ok(text.includes('2. 「Later」\nhttps://example.test/Later\n書いた日 2025-12-29\n指しているページ 1\n指している、まだ書かれていない言葉 ［Not Yet］［Other word］\nあとのページの書き出し。 二行目。'));
+  assert.ok(text.includes('1. 「Earlier」\nhttps://example.test/Earlier\n書いた日 2025-12-18\n指しているページ なし\n指している、まだ書かれていない言葉 ［not yet］\n>写した文'));
+  assert.ok(text.includes('3. 「Third」\nhttps://example.test/Third\n書いた日 2026-01-10\n指しているページ 2\n（本文抜粋なし）'));
+  assert.ok(text.includes('まだ書かれていない言葉が 2 あります。リンクだけがあり、ページはありません。\n［not yet］ 指しているページ 1、2\n［Other word］ 指しているページ 2'),'a word is counted once, as Cosense compares titles');
+  assert.ok(text.includes('5. この街に欠けている一ページを、一つだけ選んでください。3 の言葉の一つでも、4 の前提でも'));
+  assert.ok(text.includes('新しく作らずに、その番号を挙げてください。'));
+  assert.ok(!/欠けているのは|答えは/.test(text),'the text does not say what is missing');
+});
+test('a city with no unwritten word asks where the links do not hold; a long city carries one fold and says so',()=>{
+  const pair=by('pair')[0],text=cityPrompt(pair);
+  assert.ok(text.includes('この街には、指しているのにまだ書かれていない言葉はありません。'));
+  assert.ok(text.includes('3. リンクがあるのに、指す側と指される側で話がつながっていない所を挙げてください。'));
+  assert.ok(text.includes('5. この街に欠けている一ページを、一つだけ選んでください。4 の前提でも'));
+  assert.ok(!text.includes('書いた日'),'no shelf, no day');
+  const [vast]=by('vast'),count=FACE[0]+FACE[1],part=cityPrompt(vast,()=>'',0);
+  assert.ok(part.startsWith('次の '+count+' ページは、一人の書き手が別々の日に書いたものです。この書き手のページのうち '+vast.n+' ページは'));
+  assert.ok(part.includes('ここに載せるのは、その中で隣り合う '+count+' ページだけです。'));
+  assert.equal((part.match(/^\d+\. 「/gm)||[]).length,count);
+  assert.ok(part.includes('指している、ここに載せていない街のページ 「'),'a link that leaves the fold is named, not numbered');
+  assert.ok(part.includes('5. 街のこの一角に欠けている一ページ'));
+  assert.notEqual(cityPrompt(vast,()=>'',1),part);
+  assert.equal(cityPrompt(null),'');assert.equal(cityPrompt({book:[{}]}),'');
 });

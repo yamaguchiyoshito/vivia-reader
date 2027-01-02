@@ -987,7 +987,7 @@ try{
       await stage.locator('canvas[data-painted]').waitFor({state:'attached'});
       assert.ok(await view.locator('.cities-head h2').evaluate(node=>node.getBoundingClientRect().width<=1));
       const ink=()=>page.evaluate(()=>{const c=document.querySelector('#vivia-cities').shadowRoot.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]<560)n++;return n});
-      const kinds=new Set(),said=new Set();let paper=0,pressed=0,folded=false,opened=false;
+      const kinds=new Set(),said=new Set();let paper=0,pressed=0,folded=false,opened=false,carried=0;
       for(let i=0;i<70&&kinds.size<7;i++){
         const kind=await stage.getAttribute('data-kind');
         if(!kinds.has(kind)){
@@ -1002,6 +1002,25 @@ try{
             await view.locator('.cities-pages button').first().evaluate(node=>{node.focus();node.click()});
             await view.locator('.cities-card').waitFor({state:'visible'});
             await page.keyboard.press('Escape');await view.locator('.cities-card').waitFor({state:'hidden'});opened=true;
+          }
+          // The copy icon in the head hands the city to the reader's clipboard; the Reader sends nothing. On the plain there is none.
+          // A refused clipboard shows the same text. Copying moves nothing.
+          const copy=view.locator('.cities-copy');
+          if(kind==='plain')assert.equal(await copy.isVisible(),false);
+          else if(!carried){
+            assert.equal(await copy.evaluate(node=>{const b=node.getBoundingClientRect();return b.width>=44&&b.height>=44}),true);
+            const line=await say.textContent(),stop=await stage.getAttribute('data-stop'),inked=await ink();
+            await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text}}})});
+            await copy.click();await page.waitForFunction(()=>window.__copied);
+            await view.locator('.cities-head p',{hasText:'コピーしました。ChatGPT に貼ってください。'}).waitFor();
+            const prompt=await page.evaluate(()=>window.__copied);
+            assert.ok(/^次の \d+ ページは、一人の書き手が別々の日に書いたものです。/.test(prompt)&&prompt.includes('ここではこのまとまりを「街」と呼びます。')&&prompt.includes('https://scrapbox.io/vivia/')&&prompt.includes('に欠けている一ページを、一つだけ選んでください。'));
+            await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})});
+            await copy.click();await view.locator('.cities-hand textarea').waitFor();
+            assert.equal(await view.locator('.cities-hand textarea').inputValue(),prompt,'A refused clipboard still gives the same text');
+            await page.keyboard.press('Escape');await view.locator('.cities-hand').waitFor({state:'hidden'});
+            assert.equal(await say.textContent(),line);assert.equal(await stage.getAttribute('data-stop'),stop);assert.equal(await ink(),inked,'Copying moves nothing');
+            carried=prompt.length;
           }
         }
         // This click has timed out on the checking machine now and then, never here. Before failing, record
@@ -1027,13 +1046,13 @@ try{
       assert.equal(await stage.getAttribute('data-stop'),here);
       assert.equal(await view.locator('.cities-go').count(),0);
       assert.ok(kinds.has('plain')&&kinds.size>=3,'cities and the plain between them are reached');
-      assert.equal(said.size,kinds.size);assert.ok(paper>0&&pressed>0&&opened);
+      assert.equal(said.size,kinds.size);assert.ok(paper>0&&pressed>0&&opened&&carried>1000);
       if(kinds.has('vast'))assert.ok(folded);
       await view.locator('.cities-info').click();await view.locator('.cities-legend').waitFor({state:'visible'});
       await page.keyboard.press('Escape');await view.locator('.cities-legend').waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);
-      console.log('READER_CITIES '+JSON.stringify({width,kinds:[...kinds],paper,pressed,folded}));
+      console.log('READER_CITIES '+JSON.stringify({width,kinds:[...kinds],paper,pressed,folded,carried}));
     }finally{await page.close()}
   }
   }// part:cities
